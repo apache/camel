@@ -76,7 +76,7 @@ class BoxEventsConsumerTest {
         BoxAPIConnection connection = new BoxAPIConnection("test-token");
         connection.setRequestInterceptor(this::respond);
         helper = Mockito.mockStatic(BoxConnectionHelper.class);
-        helper.when(() -> BoxConnectionHelper.createConnection(Mockito.any())).thenReturn(connection);
+        helper.when(() -> BoxConnectionHelper.createConnection(Mockito.any(), Mockito.any())).thenReturn(connection);
     }
 
     @AfterEach
