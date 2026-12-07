@@ -90,8 +90,11 @@ xref:components:others:opentelemetry2.adoc[OpenTelemetry2] component documentati
 
 With `disableStreamCache=true`, a consumer now finishes writing a streamed response before honoring
 `Connection: close`. If writing the headers, reading the source stream, or writing the body fails, the
-consumer's exception handler receives the cause. The default handler uses `serverClosedChannelExceptionCaughtLogLevel`
-(default `DEBUG`) for a `ClosedChannelException` and `serverExceptionCaughtLogLevel` (default `WARN`) for
+consumer's exception handler receives a `CamelExchangeException` wrapping the original failure. If both the
+headers and body fail, the header failure is its cause. A client can receive a success status followed by
+an incomplete body, even if the source fails on its first read.
+The default handler uses `serverClosedChannelExceptionCaughtLogLevel` (default `DEBUG`) for a
+`ClosedChannelException` in the cause chain and `serverExceptionCaughtLogLevel` (default `WARN`) for
 other failures, including a peer reset or broken pipe reported as an ordinary `IOException`.
 
 === camel-netty-http - CamelHttpScheme, CamelHttpHost and CamelHttpPort populated for relative request lines
