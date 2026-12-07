@@ -258,6 +258,17 @@ public final class CatalogDocs {
         String filter = filterTerms(optionsFilter);
         JsonObject answer = answer(catalog, name, endpoint, kind, filter, includeOptions, includeHeaders, includeDoc,
                 docPage, limit, kameletsVersion);
+        if (kind != null && !kind.isBlank() && (endpoint == null || endpoint.isBlank()) && notFound(answer)) {
+            // the name is of another kind: in the local-model benchmark (qwen4, Dec 2026) a model asked for the Rest
+            // DSL with kind=bean 15 times, and each answer said only that there is no such bean
+            JsonObject anyKind = answer(catalog, name, null, null, filter, includeOptions, includeHeaders, includeDoc,
+                    docPage, limit, kameletsVersion);
+            if (!anyKind.containsKey("error")) {
+                anyKind.put("kindNote", name.trim() + " is not of kind " + kind.trim() + ": this is the answer for it without"
+                                        + " kind.");
+                answer = anyKind;
+            }
+        }
         if (name != null && "citrus".equalsIgnoreCase(name.trim()) && !CitrusTestDocs.NAME.equals(answer.getString("kind"))) {
             // the citrus component is for routes; a model that wants to write a Citrus test asks for it too
             answer.put("citrusTest", CitrusTestDocs.HINT);
@@ -2136,6 +2147,11 @@ public final class CatalogDocs {
      * Error for a catalog lookup that found nothing, with the names the catalog suggests for the term (a protocol or
      * product name such as mqtt or s3) so the next call can use one of them.
      */
+    /** Whether the answer is a {@link #notFound(String, String, List)} error: the name is not one of that kind. */
+    private static boolean notFound(JsonObject answer) {
+        return answer.get("error") instanceof String error && error.contains(" not found: ");
+    }
+
     private static JsonObject notFound(String kind, String name, List<String> suggestions) {
         JsonObject err = error(kind + " not found: " + name);
         if (!suggestions.isEmpty()) {
