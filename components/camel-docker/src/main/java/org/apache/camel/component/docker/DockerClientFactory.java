@@ -141,13 +141,32 @@ public final class DockerClientFactory {
 
             if (cmdExecFactory.equals(JerseyDockerCmdExecFactory.class.getName())) {
                 factory = new JerseyDockerCmdExecFactory();
-                ((JerseyDockerCmdExecFactory) factory)
-                        .withReadTimeout(clientProfile.getRequestTimeout())
-                        .withConnectTimeout(clientProfile.getRequestTimeout());
+                JerseyDockerCmdExecFactory jerseyFactory = (JerseyDockerCmdExecFactory) factory;
+                if (clientProfile.getRequestTimeout() != null) {
+                    jerseyFactory
+                            .withReadTimeout(clientProfile.getRequestTimeout())
+                            .withConnectTimeout(clientProfile.getRequestTimeout());
+                }
+                if (clientProfile.getMaxTotalConnections() != null) {
+                    jerseyFactory.withMaxTotalConnections(clientProfile.getMaxTotalConnections());
+                }
+                if (clientProfile.getMaxPerRouteConnections() != null) {
+                    jerseyFactory.withMaxPerRouteConnections(clientProfile.getMaxPerRouteConnections());
+                }
             } else if (cmdExecFactory.equals(NettyDockerCmdExecFactory.class.getName())) {
                 factory = new NettyDockerCmdExecFactory();
-                ((NettyDockerCmdExecFactory) factory)
-                        .withConnectTimeout(clientProfile.getRequestTimeout());
+                NettyDockerCmdExecFactory nettyFactory = (NettyDockerCmdExecFactory) factory;
+                if (clientProfile.getRequestTimeout() != null) {
+                    nettyFactory
+                            .withConnectTimeout(clientProfile.getRequestTimeout())
+                            .withReadTimeout(clientProfile.getRequestTimeout());
+                }
+                if (clientProfile.getMaxTotalConnections() != null) {
+                    nettyFactory.withMaxTotalConnections(clientProfile.getMaxTotalConnections());
+                }
+                if (clientProfile.getMaxPerRouteConnections() != null) {
+                    nettyFactory.withMaxPerRouteConnections(clientProfile.getMaxPerRouteConnections());
+                }
             } else {
                 Class<DockerCmdExecFactory> clazz
                         = camelContext.getClassResolver().resolveMandatoryClass(cmdExecFactory, DockerCmdExecFactory.class);

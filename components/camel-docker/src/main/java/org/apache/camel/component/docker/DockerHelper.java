@@ -99,12 +99,18 @@ public final class DockerHelper {
 
         if (prop != null) {
 
-            if (prop.getClass().isAssignableFrom(clazz)) {
+            if (clazz.isAssignableFrom(prop.getClass())) {
                 return (T) prop;
-            } else if (Integer.class == clazz) {
-                return (T) Integer.valueOf((String) prop);
-            } else if (Boolean.class == clazz) {
-                return (T) BooleanUtils.toBooleanObject((String) prop, "true", "false", "null");
+            } else if (message != null && message.getExchange() != null) {
+                // Use CamelContext TypeConverter for all type conversions
+                return message.getExchange().getContext().getTypeConverter().convertTo(clazz, prop);
+            } else {
+                // Fallback to old logic if message/exchange not available
+                if (Integer.class == clazz) {
+                    return (T) Integer.valueOf((String) prop);
+                } else if (Boolean.class == clazz) {
+                    return (T) BooleanUtils.toBooleanObject((String) prop, "true", "false", "null");
+                }
             }
         } else if (defaultValue != null) {
             return defaultValue;
