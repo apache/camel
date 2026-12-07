@@ -809,9 +809,9 @@ Since Apache Avro 1.12.2, the Pub/Sub API operations needed the `org.apache.avro
 `org.apache.avro.SERIALIZABLE_PACKAGES` JVM system property to publish or receive events with the generated
 `SpecificRecord` classes of the `com.sforce.eventbus` package or with a `pubSubPojoClass`. When a Pub/Sub endpoint
 starts, Camel now adds these classes, and the records, enums and fixed types their schemas refer to (except `java`,
-`javax`, `jdk` and `sun` classes), to the Avro `ClassSecurityValidator`. The trust applies to the whole JVM, so to every Avro reader and writer in it, and is added on
-top of a custom validator installed with `ClassSecurityValidator.setGlobal`. The system properties can be removed if
-they only listed these classes.
+`javax`, `jdk` and `sun` classes), to the Avro `ClassSecurityValidator`. The trust applies to the whole JVM, so to
+every Avro reader and writer in it, and is added on top of a custom validator installed with
+`ClassSecurityValidator.setGlobal`. The system properties can be removed if they only listed these classes.
 
 === camel-spring-redis - SpringRedisIdempotentRepository.clear() deletes only the set of the repository
 
