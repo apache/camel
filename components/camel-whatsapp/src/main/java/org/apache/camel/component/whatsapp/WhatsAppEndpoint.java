@@ -49,9 +49,10 @@ import org.slf4j.LoggerFactory;
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.TEXT, Carrier.NULL },
                                    description = "In webhook mode (webhook:whatsapp:...), the event that WhatsApp posts, as JSON"
                                                  + " text. The verification request of WhatsApp (a GET) also reaches the route,"
-                                                 + " with the hub.challenge as the body when hub.mode is subscribe and"
-                                                 + " hub.verify_token matches webhookVerifyToken, else with no body (403, or 400"
-                                                 + " when the parameters are missing). An event without a valid"
+                                                 + " with the hub.challenge as the body, when hub.mode is subscribe and"
+                                                 + " hub.verify_token matches webhookVerifyToken; else it is answered with 403"
+                                                 + " (or 400 when the parameters are missing) and does not reach the route. An"
+                                                 + " event without a valid"
                                                  + " X-Hub-Signature-256 is answered with 403 and does not reach the route, unless"
                                                  + " webhookVerification is false"),
            consumerReply = @BodyType(value = Carrier.ANY,

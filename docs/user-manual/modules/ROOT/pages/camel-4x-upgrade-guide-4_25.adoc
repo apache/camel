@@ -25,6 +25,13 @@ If a proxy rewrites the host or mount path, or terminates TLS, check the URL in 
 from the address clients must use, configure `supportedInterfaces` in the consumer's card with the public URL,
 binding, and protocol version before upgrading. The same applies if the transport advertises a bind address.
 
+=== camel-a2a - HTTP headers on server-sent events
+
+The A2A consumer now leaves connection persistence to the HTTP transport. When a client requests
+`Connection: close` on a streaming call to an A2A consumer running on `netty-http`, the response now
+includes `Connection: close`. If a custom HTTP binding relied on A2A setting `Cache-Control: no-cache`
+for streams, configure that directive at the HTTP server or proxy.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an
@@ -79,12 +86,39 @@ header for such an option need to write the expression in the uri instead.
   the new `EndpointUriFactory.expressionPropertyNames()` method, which the build generates for each component.
   `recipientList`, `routingSlip` and `dynamicRouter` are not changed.
 
+=== camel-a2a - SendMessage task history
+
+Previously, the history in a blocking `SendMessage` reply contained only the final route reply. It now includes accepted client messages, route-emitted messages, and route replies in turn order. The consumer retains the last 100 messages per task by default. Configure `maxTaskHistory` to change this limit or set it to zero to disable history.
+Set `configuration.historyLength` to limit the number of messages returned. This response limit leaves the retained history available to `GetTask`.
+A new message addressed to a completed, failed, canceled, or rejected task returns `UnsupportedOperationError` before the route runs. To start another task in the same conversation, send its `contextId` and omit the terminal `taskId`.
+
+`SendStreamingMessage` previously created a new task even when `message.taskId` was supplied. It now continues the identified task and returns `TaskNotFoundError` for an unknown ID. Omit `taskId` when creating a task.
+Previously, a successful streaming turn always ended in `TASK_STATE_COMPLETED`. For task replies, `SendStreamingMessage` now stores the state selected by `CamelA2AReplyTaskState` and sends it in the last status update before closing the stream. Clients can continue a task left in `TASK_STATE_INPUT_REQUIRED`.
+Blocking, asynchronous, and streaming turns now publish `SUBMITTED` and `WORKING` to existing subscribers. An overlapping send to a queued or executing task returns `ServerBusyError`. Retry after the turn returns if the task still accepts input.
+A blocking continuation with `CamelA2AReplyType=message` now completes the existing task, matching asynchronous and streaming continuations. Previously the task could retain its earlier state, such as `INPUT_REQUIRED`. To keep a conversation open for more input, return a task with `CamelA2AReplyTaskState=TASK_STATE_INPUT_REQUIRED`.
+For both `SendMessage` and `SendStreamingMessage`, omit `message.contextId` on a continuation or send the stored context ID. A conflicting value now returns `InvalidParamsError`.
+
+For custom task stores and subscribers, `notifySubscribers`, `updateStatusAndNotify`, and `A2AProgress.emit*` can now return before `onEvent` runs. Another thread already delivering events for that task can invoke the callback in task order.
+
+Custom `A2ATaskStore` implementations with writers outside Camel's store lock must override `putIfNotTerminal` to check the current state and write atomically in the backing store. A losing writer returns `false` and preserves the terminal task.
+
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage.
 Set an Exchange property named `CamelBaggage_<name>` instead, for example
 `.setProperty("CamelBaggage_tenant.id", constant("1234"))`, as described in the
 xref:components:others:opentelemetry2.adoc[OpenTelemetry2] component documentation.
+
+=== camel-netty-http - connection closure on streamed responses
+
+With `disableStreamCache=true`, a consumer now finishes writing a streamed response before honoring
+`Connection: close`. If writing the headers, reading the source stream, or writing the body fails, the
+consumer's exception handler receives a `CamelExchangeException` wrapping the original failure. If both the
+headers and body fail, the header failure is its cause. A client can receive a success status followed by
+an incomplete body, even if the source fails on its first read.
+The default handler uses `serverClosedChannelExceptionCaughtLogLevel` (default `DEBUG`) for a
+`ClosedChannelException` in the cause chain and `serverExceptionCaughtLogLevel` (default `WARN`) for
+other failures, including a peer reset or broken pipe reported as an ordinary `IOException`.
 
 === camel-netty-http - CamelHttpScheme, CamelHttpHost and CamelHttpPort populated for relative request lines
 
@@ -602,6 +636,18 @@ these options are the same. Before, the endpoints with the same `merchantId` (or
 gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are
 also created again when the component is restarted, so changed keys are used after a restart.
 
+=== camel-whatsapp - a rejected webhook verification request no longer reaches the route
+
+In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and
+`hub.challenge`) that is rejected is now answered without calling the route: with `403` when `hub.mode` is not
+`subscribe` or `hub.verify_token` does not match `webhookVerifyToken`, and with `400` when a parameter is missing.
+Before, the route was called with no body. This is the same as an event without a valid `X-Hub-Signature-256`, which
+is already answered with `403` without reaching the route. Only a verification request that succeeds reaches the
+route, with the `hub.challenge` as the body.
+
+An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it
+matched an empty `hub.verify_token`.
+
 === camel-xmlsecurity - non-GCM data ciphers rejected when GCM is configured
 
 When `XMLSecurityDataFormat` is configured with an AES-GCM `xmlCipherAlgorithm` (including the default
@@ -839,6 +885,16 @@ Several SNMPv3 endpoints with different users can now be used in the same applic
 
 All SNMPv3 endpoints, the `TRAP` consumer included, now register the default security protocols of SNMP4J when they
 start, so the SHA-2 authentication protocols and the privacy protocols are available without registering them.
+
+=== camel-salesforce - Pub/Sub API event classes trusted by Avro automatically
+
+Since Apache Avro 1.12.2, the Pub/Sub API operations needed the `org.apache.avro.SERIALIZABLE_CLASSES` or
+`org.apache.avro.SERIALIZABLE_PACKAGES` JVM system property to publish or receive events with the generated
+`SpecificRecord` classes of the `com.sforce.eventbus` package or with a `pubSubPojoClass`. When a Pub/Sub endpoint
+starts, Camel now adds these classes, and the records, enums and fixed types their schemas refer to (except `java`,
+`javax`, `jdk` and `sun` classes), to the Avro `ClassSecurityValidator`. The trust applies to the whole JVM, so to
+every Avro reader and writer in it, and is added on top of a custom validator installed with
+`ClassSecurityValidator.setGlobal`. The system properties can be removed if they only listed these classes.
 
 === camel-spring-redis - SpringRedisIdempotentRepository.clear() deletes only the set of the repository
 
@@ -1259,3 +1315,22 @@ The consumer hands its requests to Atmosphere, so the endpoint options `disableS
 `bridgeEndpoint`, which it inherited from camel-servlet, never had an effect. They are no longer listed in the
 documentation and the catalog, and the Endpoint DSL no longer has methods for them, so a route that calls one of these
 methods must remove the call. An endpoint URI that still sets one of these options keeps working.
+
+=== camel-console - fixes to the output of several dev consoles
+
+Several dev consoles return different data, which matters to a tool that reads their JSON output:
+
+* `browse`: `tail` returns the last messages of the endpoint, and no more than `limit` of them. To find them, all the
+messages of the endpoint are browsed, as with `freshSize`, so `queueSize` is the real number of messages. Before, only
+the first `limit` messages were browsed and `tail` returned the last of those.
+* `health`: a check that is both a readiness and a liveness check, such as the `context` check, is listed once in
+`checks`, with its result that is not UP when the two differ, and `check.kind` in its `details` is `ALL`. Before, it
+was listed twice. `camel get health` shows one `RL` row for such a check.
+* `internal-tasks`: `error` is left out when the task has not failed, instead of being an empty string.
+* `source`: `code` is left out when the source of the route cannot be read, instead of being an empty list.
+* `jfr-memory-leak`: the sample groups are returned with the largest sampled size first, and `limit` applies to the
+`stop`, `query` and `compare` commands, also after a recording that stopped on its own. Before, `limit` only applied
+to the `stop` command and kept the first groups in the order the recording saw them.
+* `sql-query`: `truncated` is false when `maxRows` is 0 (no limit).
+* `reload`: with `wait=true`, a reload that fails or does not complete within 30 seconds reports the status `failed`.
+* `jvm`: `showClasspath=false` leaves out the classpath and the boot classpath.

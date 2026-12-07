@@ -36,7 +36,7 @@ Current Preview limitations:
 * Extended Agent Card / `GetExtendedAgentCard` is not implemented in this first release.
 * Consumers validate operation requests by default. Local-only examples in this page set `validateAuth=false`; network-exposed agents should use an agent card with `securitySchemes` and `securityRequirements` plus `apiKey`, `bearerToken`, or `oauthProfile` endpoint configuration.
 * The REST binding uses A2A custom-method paths containing colons, such as `/message:send`. These paths collide on Vert.x/platform-http. Use `protocolBinding=JSONRPC` with platform-http, or use `httpServerComponent=undertow` or `httpServerComponent=jetty` for REST custom-method routes.
-* Real-time SSE streaming is verified with Vert.x/platform-http, Undertow, and Jetty.
+* Use Vert.x/platform-http, Undertow, or Jetty when clients need SSE events as they occur. For Netty HTTP buffering and event delivery, see <<HTTP Server Component Discovery>>.
 * The default task store is in-memory and single-JVM. Register a custom `A2ATaskStore` for durable or cross-node task state.
 
 Maven users will need to add the following dependency to their `pom.xml`:
@@ -252,7 +252,7 @@ steps:
 
 | `CamelA2AReplyTaskState`
 | `String`
-| State of the task returned by `SendMessage`; defaults to `TASK_STATE_COMPLETED`. Producer results do not change it.
+| State stored when the route returns a task for `SendMessage` or `SendStreamingMessage`. The stream ends with that status. Defaults to `TASK_STATE_COMPLETED`. Producer results do not change it.
 
 | `CamelA2AReplyType`
 | `String`
@@ -487,9 +487,9 @@ All valid task states (wire values use the A2A v1.0 proto names shown below; the
 
 The consumer manages transitions automatically:
 
-* `SUBMITTED` — when `returnImmediately=true` and the task is accepted
-* `WORKING` — when the route starts processing (async tasks)
-* `COMPLETED` — when `setBody` produces a non-null response
+* `SUBMITTED` — when the consumer accepts a turn
+* `WORKING` — when the route starts processing the turn
+* `COMPLETED` — the default when the route returns. For a task reply, the route can choose another state with `CamelA2AReplyTaskState`.
 * `FAILED` — when the route throws an exception or `asyncTimeout` expires
 
 Routes can emit any state explicitly via `${a2a:emit(INPUT_REQUIRED, 'Please provide your address')}` or `A2AProgress.emit(exchange, TaskState.AUTH_REQUIRED, "Re-authentication needed")`.
@@ -581,6 +581,7 @@ Tested behavior in this Preview release:
 
 * `camel-platform-http` / Vert.x - suitable for JSON-RPC agents (including SSE streaming) and serving the public agent card. REST custom-method paths containing colons can collide.
 * `camel-undertow` and `camel-jetty` - suitable for REST custom-method paths and real-time SSE streaming.
+* `camel-netty-http` - buffers the response until the stream ends by default. With the REST endpoint property `disableStreamCache=true`, a JSON-RPC client can receive event data incrementally, but the terminating blank line can wait for the next event, heartbeat, or end of stream. Reading the open stream occupies a Netty I/O thread while it waits for data.
 
 == Data Format
 
@@ -659,6 +660,10 @@ The following settings are configurable programmatically on the `InMemoryTaskSto
 |===
 
 To customize, register a bean implementing `A2ATaskStore` in the Camel registry. The preview SPI is also split into narrower parent contracts (`A2ATaskRepository`, `A2ATaskSubscriptions`, `A2APushConfigStore`, and `A2ATaskCleanup`) so custom stores can keep storage, subscription, push-config, and cleanup responsibilities separate. Registry-provided stores are wrapped by a guard that enforces terminal-state protection, delegates subscriber registration and notification to the custom store, tracks endpoint subscribers for terminal-event cleanup, validates push webhook URLs, and normalizes push config IDs/task IDs on the endpoint path. Custom stores still need to preserve durable storage and any cross-node notification semantics inside their own implementation; the dispatcher revalidates webhook URLs before delivery.
+
+A custom store with writers outside Camel's store lock, including writers in another JVM, must override `putIfNotTerminal`. Check the current state and write the snapshot atomically in the backing store. Return `false` if a terminal task already exists.
+
+The pending queue is in memory even when the task store is durable. If the JVM stops after admission and before the route starts, the stored task can remain `SUBMITTED` with no status message. A continuation then receives `ServerBusyError`. On recovery, verify that no worker still owns the turn before resuming the work or marking the orphaned task `FAILED`.
 
 Custom subscribers can be registered on a task-store bean for audit logging, metrics, or custom delivery:
 
