@@ -156,6 +156,22 @@ final class SimpleChecks {
                     errors.add("Line " + lineNum + ": " + ternary);
                 }
             }
+            // and the functions of the location are evaluated, so they are checked as any other: in the local-model
+            // benchmark (qwen4, Dec 2026) 13 runs of transform-groovy step 3 wrote resource:file:${property.X == 1 ?
+            // ...}, which Camel rejects when the route runs ("did you mean ${exchangeProperty.X}?")
+            String location = text.substring("resource:".length());
+            if (location.contains("${")) {
+                try {
+                    LanguageValidationResult result = catalog.validateLanguageExpression(null, "simple", location);
+                    String error = result.isSuccess() ? null
+                            : result.getShortError() != null ? result.getShortError() : result.getError();
+                    if (error != null && !isMissingDependency(error) && !isOfTheApplication(error)) {
+                        errors.add("Line " + lineNum + ": Simple syntax error in the location of resource: " + error);
+                    }
+                } catch (Exception e) {
+                    // best effort
+                }
+            }
             return;
         }
         boolean syntaxError = false;
