@@ -19,7 +19,6 @@ package org.apache.camel.component.netty.http.handlers;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPromise;
-import io.netty.channel.DefaultChannelPromise;
 import io.netty.handler.stream.ChunkedWriteHandler;
 import org.apache.camel.component.netty.http.OutboundStreamHttpRequest;
 import org.apache.camel.component.netty.http.OutboundStreamHttpResponse;
@@ -27,21 +26,15 @@ import org.apache.camel.component.netty.http.OutboundStreamHttpResponse;
 public class HttpOutboundStreamHandler extends ChunkedWriteHandler {
     @Override
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
-        boolean needNewPromise = false;
-
         if (msg instanceof OutboundStreamHttpRequest outboundStreamHttpRequest) {
             super.write(ctx, outboundStreamHttpRequest.getRequest(), promise);
-            needNewPromise = true;
-        } else if (msg instanceof OutboundStreamHttpResponse outboundStreamHttpResponse) {
-            super.write(ctx, outboundStreamHttpResponse.getResponse(), promise);
-            needNewPromise = true;
-        }
-
-        if (needNewPromise) {
-            promise = new DefaultChannelPromise(ctx.channel());
             // the headers are sent before the body, so a body that fails to be read or written leaves the message
             // incomplete: close the connection, otherwise the peer waits for the rest of the body
-            promise.addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
+            promise = ctx.newPromise().addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
+        } else if (msg instanceof OutboundStreamHttpResponse outboundStreamHttpResponse) {
+            // The server may close the connection when the caller's write promise completes. Keep it for the body.
+            super.write(ctx, outboundStreamHttpResponse.getResponse(),
+                    ctx.newPromise().addListener(ChannelFutureListener.CLOSE_ON_FAILURE));
         }
 
         super.write(ctx, msg, promise);

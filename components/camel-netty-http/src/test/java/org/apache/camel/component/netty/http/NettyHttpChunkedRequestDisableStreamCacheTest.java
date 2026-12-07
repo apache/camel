@@ -19,6 +19,8 @@ package org.apache.camel.component.netty.http;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.io.SequenceInputStream;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
@@ -35,6 +37,7 @@ import static org.apache.camel.component.netty.http.RawHttpClient.chunkedPost;
 import static org.apache.camel.component.netty.http.RawHttpClient.get;
 import static org.apache.camel.component.netty.http.RawHttpClient.send;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -105,6 +108,30 @@ class NettyHttpChunkedRequestDisableStreamCacheTest extends BaseNettyTestSupport
                 assertEquals("HTTP/1.1 200 OK", response.status());
                 assertEquals("Hello World", response.body());
             }
+        }
+    }
+
+    @Test
+    void testStreamedReplyCompletesBeforeConnectionCloses() throws Exception {
+        try (RawHttpClient client = new RawHttpClient(getPort())) {
+            Response response = client.send("GET /stream HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
+            assertEquals("HTTP/1.1 200 OK", response.status());
+            assertEquals("chunked", response.headers().get("transfer-encoding"));
+            assertEquals("close", response.headers().get("connection"));
+            assertEquals("streamed", response.body());
+            assertTrue(client.awaitClose(RawHttpClient.TIMEOUT));
+        }
+    }
+
+    @Test
+    void testFailedStreamedReplyClosesKeepAliveConnection() throws Exception {
+        try (Socket socket = new Socket("localhost", getPort())) {
+            socket.setSoTimeout(10000);
+            socket.getOutputStream().write(get("/fail-stream").getBytes(StandardCharsets.US_ASCII));
+            String reply = new String(socket.getInputStream().readAllBytes(), StandardCharsets.US_ASCII);
+            assertTrue(reply.startsWith("HTTP/1.1 200 OK\r\n"));
+            assertTrue(reply.contains("partial response"));
+            assertFalse(reply.endsWith("\r\n0\r\n\r\n"));
         }
     }
 
@@ -206,6 +233,16 @@ class NettyHttpChunkedRequestDisableStreamCacheTest extends BaseNettyTestSupport
                 from("netty-http:http://localhost:" + getPort() + "/fail" + options)
                         .noStreamCaching()
                         .throwException(new IllegalStateException("Forced"));
+
+                from("netty-http:http://localhost:" + getPort() + "/fail-stream" + options)
+                        .streamCache("false")
+                        .process(e -> {
+                            // Send more than one HTTP chunk before the closed stream throws on read.
+                            byte[] prefix = "partial response".repeat(2048).getBytes(StandardCharsets.US_ASCII);
+                            InputStream closed = InputStream.nullInputStream();
+                            closed.close();
+                            e.getMessage().setBody(new SequenceInputStream(new ByteArrayInputStream(prefix), closed));
+                        });
 
                 from("netty-http:http://localhost:" + getPort() + "/hello" + options)
                         .transform().constant("hello");
