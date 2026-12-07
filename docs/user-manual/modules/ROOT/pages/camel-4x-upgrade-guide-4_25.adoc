@@ -1447,3 +1447,12 @@ component is no longer marked as required either, since an endpoint `authorizati
 When the endpoint stops, it now shuts down the `HttpClient` that it created, which aborts the requests still in
 flight, and creates a new one, with a new `WhatsAppService`, when it starts again. A client set in the `httpClient`
 option of the endpoint or the `client` option of the component is neither closed nor replaced.
+
+=== camel-cm-sms - GSM extension characters count as two, and a host with a scheme fails
+
+A character of the GSM 03.38 extension table, such as `€` or `[`, is now counted as two characters, as it is sent as
+an escape character and the character. A GSM message with such characters may now be sent in more parts, and a message
+of 160 characters or fewer that does not fit in one part is now sent with `MAXIMUMNUMBEROFMESSAGEPARTS`.
+
+An endpoint whose host contains a scheme, such as `cm-sms:https://sgw01.cm.nl/gateway.ashx`, now fails when it is
+created. The component prepends `https://` to the host, so such an endpoint could not send a message.
