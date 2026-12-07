@@ -23,13 +23,13 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class RecordingAddOnResultPayloadEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true)})
     private String pathAccountSid;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the Add-on result"), @ApiMethod(methodName = "deleter", description="The SID of the Add-on result"), @ApiMethod(methodName = "fetcher", description="The SID of the Add-on result"), @ApiMethod(methodName = "fetcher", description="The SID of the Add-on result"), @ApiMethod(methodName = "reader", description="The SID of the Add-on result"), @ApiMethod(methodName = "reader", description="The SID of the Add-on result")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the Add-on result"), @ApiMethod(methodName = "fetcher", description="The SID of the Add-on result"), @ApiMethod(methodName = "reader", description="The SID of the Add-on result")})
     private String pathAddOnResultSid;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the recording"), @ApiMethod(methodName = "deleter", description="The SID of the recording"), @ApiMethod(methodName = "fetcher", description="The SID of the recording"), @ApiMethod(methodName = "fetcher", description="The SID of the recording"), @ApiMethod(methodName = "reader", description="The SID of the recording"), @ApiMethod(methodName = "reader", description="The SID of the recording")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the recording"), @ApiMethod(methodName = "fetcher", description="The SID of the recording"), @ApiMethod(methodName = "reader", description="The SID of the recording")})
     private String pathReferenceSid;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the payload"), @ApiMethod(methodName = "fetcher", description="The SID of the payload")})
