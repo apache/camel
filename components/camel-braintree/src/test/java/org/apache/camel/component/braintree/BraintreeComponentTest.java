@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.braintree;
 
+import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -131,6 +132,67 @@ public class BraintreeComponentTest {
     }
 
     @Test
+    public void testEndpointsWithSameAccessTokenShareGateway() {
+        BraintreeComponent component = new BraintreeComponent();
+
+        BraintreeConfiguration first = createAccessTokenConfiguration("access_token$sandbox$merchant-a$first");
+        BraintreeConfiguration second = createAccessTokenConfiguration("access_token$sandbox$merchant-a$first");
+        // with an access token, the environment, merchant and keys come from the token
+        second.setMerchantId("other-merchant-id");
+        second.setPublicKey("other-public-key");
+
+        assertSame(component.getGateway(first), component.getGateway(second));
+    }
+
+    @Test
+    public void testEndpointsWithDifferentAccessTokensUseTheirOwnGateway() {
+        BraintreeComponent component = new BraintreeComponent();
+
+        BraintreeGateway first
+                = component.getGateway(createAccessTokenConfiguration("access_token$sandbox$merchant-a$first"));
+        BraintreeGateway second
+                = component.getGateway(createAccessTokenConfiguration("access_token$sandbox$merchant-a$second"));
+
+        assertNotSame(first, second);
+    }
+
+    @Test
+    public void testAccessTokenAndKeyEndpointsOfSameMerchantUseTheirOwnGateway() {
+        BraintreeComponent component = new BraintreeComponent();
+
+        BraintreeGateway keys = component.getGateway(createBraintreeConfiguration());
+        BraintreeGateway token
+                = component.getGateway(createAccessTokenConfiguration("access_token$sandbox$dummy-merchant-id$first"));
+
+        assertNotSame(keys, token);
+    }
+
+    @Test
+    public void testEndpointsWithDifferentHttpLoggingOptionsUseTheirOwnGateway() {
+        BraintreeComponent component = new BraintreeComponent();
+
+        BraintreeGateway plain = component.getGateway(createBraintreeConfiguration());
+
+        BraintreeConfiguration withLogName = createBraintreeConfiguration();
+        withLogName.setHttpLogName("camel.braintree.test." + UUID.randomUUID());
+        BraintreeGateway logNameGateway = component.getGateway(withLogName);
+
+        BraintreeConfiguration withLogLevel = createBraintreeConfiguration();
+        withLogLevel.setHttpLogLevel(Level.FINE.getName());
+        BraintreeGateway logLevelGateway = component.getGateway(withLogLevel);
+
+        BraintreeConfiguration withoutLogHandler = createBraintreeConfiguration();
+        withoutLogHandler.setLogHandlerEnabled(false);
+        BraintreeGateway noLogHandlerGateway = component.getGateway(withoutLogHandler);
+
+        assertNotSame(plain, logNameGateway);
+        assertNotSame(plain, logLevelGateway);
+        assertNotSame(plain, noLogHandlerGateway);
+        assertNotSame(logNameGateway, logLevelGateway);
+        assertNotSame(logLevelGateway, noLogHandlerGateway);
+    }
+
+    @Test
     public void testGatewaysAreRecreatedAfterComponentRestart() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             BraintreeComponent component = new BraintreeComponent(context);
@@ -144,6 +206,12 @@ public class BraintreeComponentTest {
 
             assertNotSame(before, after);
         }
+    }
+
+    private BraintreeConfiguration createAccessTokenConfiguration(String accessToken) {
+        BraintreeConfiguration configuration = new BraintreeConfiguration();
+        configuration.setAccessToken(accessToken);
+        return configuration;
     }
 
     private BraintreeConfiguration createBraintreeConfiguration() {
