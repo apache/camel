@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.tui;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -55,7 +56,6 @@ import org.apache.camel.util.json.JsonObject;
 /** Interactive, searchable recipe browser with a synchronized Markdown preview. */
 class RecipeBrowserPopup extends FilterListPopup<JsonObject> {
 
-    private static final int MAX_RECIPES = 20;
     private static final int HEADER_ROWS = 2;
 
     private final LaunchManager launchManager;
@@ -225,6 +225,9 @@ class RecipeBrowserPopup extends FilterListPopup<JsonObject> {
                     StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
             showActionResult("Recipe saved", "Saved the YAML route to `" + target
                                              + "`. Review its requirements and configure any beans or services before running.");
+        } catch (FileAlreadyExistsException e) {
+            showActionResult("Recipe already saved",
+                    "The file `" + target + "` already exists; it was not overwritten.");
         } catch (IOException e) {
             showActionResult("Cannot save recipe", e.getMessage());
         }
@@ -237,10 +240,9 @@ class RecipeBrowserPopup extends FilterListPopup<JsonObject> {
             return;
         }
         String title = recipe.getStringOrDefault("name", "Pattern recipe");
+        Path file = null;
         try {
-            Path file = Files.createTempFile("camel-recipe-", ".yaml");
-            // The child process needs the source file; remove it when the TUI exits.
-            file.toFile().deleteOnExit();
+            file = LaunchManager.createSecureTempFile("camel-recipe-", ".yaml");
             Files.writeString(file, source, StandardCharsets.UTF_8);
             launchRecipe(title, file);
             showActionResult("Starting " + title,
@@ -248,6 +250,13 @@ class RecipeBrowserPopup extends FilterListPopup<JsonObject> {
                                                   + "to send to its direct endpoint and trigger it. Check the integration logs for startup errors."
                                                   + " The recipe may require external services, beans, credentials or dependencies listed in its requirements.");
         } catch (IOException e) {
+            if (file != null) {
+                try {
+                    Files.deleteIfExists(file);
+                } catch (IOException cleanupError) {
+                    e.addSuppressed(cleanupError);
+                }
+            }
             showActionResult("Cannot run recipe", e.getMessage());
         }
     }
@@ -255,7 +264,7 @@ class RecipeBrowserPopup extends FilterListPopup<JsonObject> {
     /** Separate launch seam so the shortcut can be tested without starting a child process. */
     void launchRecipe(String title, Path routeFile) throws IOException {
         launchManager.launchDetached(title,
-                List.of("run", routeFile.toAbsolutePath().toString(), "--logging-color=true"));
+                List.of("run", routeFile.toAbsolutePath().toString(), "--logging-color=true"), routeFile);
     }
 
     private static String safeFilePart(String value) {
@@ -266,7 +275,7 @@ class RecipeBrowserPopup extends FilterListPopup<JsonObject> {
     @Override
     protected List<JsonObject> entries() {
         if (recipes == null) {
-            JsonObject result = PatternRecipes.find(catalog, null, null, MAX_RECIPES, "json");
+            JsonObject result = PatternRecipes.find(catalog, null, null, 1, "json");
             Object values = result.get("recipes");
             List<JsonObject> loaded = new ArrayList<>();
             if (values instanceof Collection<?> collection) {

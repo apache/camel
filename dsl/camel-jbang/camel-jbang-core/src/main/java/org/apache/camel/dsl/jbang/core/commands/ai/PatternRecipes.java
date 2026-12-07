@@ -35,6 +35,8 @@ import org.apache.camel.util.json.Jsoner;
  */
 public final class PatternRecipes {
 
+    public static final int MAX_LIMIT = 20;
+
     private PatternRecipes() {
     }
 
@@ -58,11 +60,11 @@ public final class PatternRecipes {
         if (selectedId != null && searchText != null) {
             throw new ToolExecutionException("Pass either id or query, not both");
         }
-        if (limit < 1) {
-            throw new ToolExecutionException("limit must be between 1 and 20");
+        if (limit < 1 || limit > MAX_LIMIT) {
+            throw new ToolExecutionException("limit must be between 1 and " + MAX_LIMIT);
         }
         int resultLimit = selectedId == null && searchText == null
-                ? Integer.MAX_VALUE : Math.min(limit, 20);
+                ? Integer.MAX_VALUE : Math.min(limit, MAX_LIMIT);
         String mode = format == null || format.isBlank() ? "markdown" : format.trim().toLowerCase(Locale.ROOT);
         if (!"markdown".equals(mode) && !"json".equals(mode)) {
             throw new ToolExecutionException("format must be markdown or json");

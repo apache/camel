@@ -491,7 +491,7 @@ public final class CatalogSamples {
         String lower = name != null ? name.trim().toLowerCase(Locale.ROOT) : "";
         if (CitrusTestDocs.isCitrusTest(name) || CitrusTestDocs.isCitrusTest(kind)
                 || CitrusTestDocs.NAME.equalsIgnoreCase(kind)) {
-            // A Citrus test, which is not a route.
+            // a Citrus test, which is not a route (q4f benchmark, Dec 2026: camel_catalog_sample name="citrus test")
             return CitrusTestDocs.sampleAnswer(name);
         }
         if (lower.isEmpty()) {

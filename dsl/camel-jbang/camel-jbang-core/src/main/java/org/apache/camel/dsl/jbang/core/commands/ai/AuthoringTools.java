@@ -84,6 +84,7 @@ public final class AuthoringTools {
               + " half done, e.g. a to: direct:x and the route from direct:x:"
               + " [{\"find\": \"...\", \"replace\": \"...\"}, {\"find\": \"...\", \"replace\": \"...\"}]";
     static final String DIRECTORY_DESC = "Project directory with the source files (default: the selected integration's)";
+    static final String DEFAULT_SOURCE_FILE = "routes.camel.yaml";
     // the arguments of camel_eval_expression for the message it is evaluated against, and how (CAMEL-26400)
     public static final String EVAL_HEADERS_DESC = "Message headers: a JSON object, or key=value lines";
     public static final String EVAL_VARIABLES_DESC = "Exchange variables: a JSON object, or key=value lines";
@@ -180,9 +181,9 @@ public final class AuthoringTools {
                 }));
 
         registry.accept(tool("camel_catalog_sample",
-                "For multi-step integration outcomes, omit name for the recipe index, then use name=recipe:<id> for the full recipe. "
-                                                     + "Use named EIP, component, data format or language samples only for explicit building-block requests. "
-                                                     + "With no kind, exact recipe IDs take precedence. Check options with camel_catalog_doc and validate with camel_validate_source.")
+                "Get a sample before writing a building block for the first time or after a 'not defined in the schema' error. "
+                                                     + "For multi-step outcomes, omit name for the recipe index, then use name=recipe:<id> for the complete recipe. "
+                                                     + "With no kind, exact recipe IDs take precedence.")
                 .param("name", "string",
                         "Omit for recipe index; use recipe:<id> for detail, or a name for an explicit building-block request.",
                         false)
@@ -199,7 +200,8 @@ public final class AuthoringTools {
                 .repeatHint("Write the file now with camel_write_file: when the earlier answer had no sample, asking again"
                             + " gives none either. The write checks the file, and its answer says what to change (for a"
                             + " Citrus test: which actions it takes).")
-                // "no sample for" is a miss, whose note gives this instead of the hint above
+                // "no sample for" is a miss, whose note gives this instead of the hint above (r34: told 8 times to ask
+                // with other arguments, the model asked for the same missing sample each time)
                 .missHint("Write the file now with camel_write_file: asking again gives no sample either. The write checks"
                           + " the file, and its answer says what to change (for a Citrus test: which actions it takes).")
                 .executor((ctx, args) -> {
@@ -222,7 +224,26 @@ public final class AuthoringTools {
                         return answer.toJson();
                     }
                     Object markdown = answer.get("markdown");
-                    return markdown instanceof String text ? text : answer.toJson();
+                    if (markdown instanceof String text) {
+                        // Keep the shared renderer independent of CLI, TUI and MCP tool names. Add the next-call
+                        // instructions here, where the AI authoring tool knows the available tool names.
+                        if (answer.get("format") instanceof String) {
+                            if (answer.get("id") instanceof String) {
+                                return text + "\\n\\nCheck options with camel_catalog_doc for the components and EIPs above, "
+                                       + "then validate the completed route with camel_validate_source before writing or running it.";
+                            }
+                            if (answer.get("hint") != null) {
+                                return text + "\\n\\nTo retrieve a complete recipe, call camel_catalog_sample with "
+                                       + "name=recipe:<id> for the recipe whose problem best matches.";
+                            }
+                            if (answer.get("count") instanceof Number count && count.intValue() == 1) {
+                                return text + "\\n\\nCheck options with camel_catalog_doc for the components and EIPs above, "
+                                       + "then validate the completed route with camel_validate_source before writing or running it.";
+                            }
+                        }
+                        return text;
+                    }
+                    return answer.toJson();
                 }));
 
         registry.accept(tool("camel_validate_source",
@@ -232,7 +253,7 @@ public final class AuthoringTools {
                                                       + "file (no content) to explain a reload error.")
                 .param("directory", "string", DIRECTORY_DESC, false)
                 .param("file", "string",
-                        "Optional for inline YAML (defaults to routes.camel.yaml); required without content. "
+                        "Optional for inline YAML (defaults to " + DEFAULT_SOURCE_FILE + "); required without content. "
                                          + "Supply .java, .xml, .xsl or .properties for other formats.",
                         false)
                 .param("content", "string", "The source to validate", false)
@@ -261,7 +282,7 @@ public final class AuthoringTools {
                     if (file == null || file.isBlank()) {
                         // YAML is the default route DSL for inline source. Callers validating another DSL pass its
                         // extension explicitly; the same rule is independent of the LLM provider.
-                        file = "routes.camel.yaml";
+                        file = DEFAULT_SOURCE_FILE;
                     }
                     checkFileName(file, FileAccess.VALIDATE);
                     // the content is checked on its own, and with the other files of the directory when one is given
@@ -2741,7 +2762,8 @@ public final class AuthoringTools {
         }
         if (file.indexOf('\n') >= 0) {
             throw new ToolExecutionException(
-                    "file has several lines, so it is not a file name: file names the file, e.g. routes.camel.yaml"
+                    "file has several lines, so it is not a file name: file names the file, e.g. "
+                                             + DEFAULT_SOURCE_FILE
                                              + (access.sourceArgument != null
                                                      ? ", and the source goes in " + access.sourceArgument : ""));
         }

@@ -145,12 +145,10 @@ public class AuthoringTools {
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
-          description = "For a multi-step Camel integration described by behaviour or outcome (avoid duplicates, retry then dead-letter, "
-                        + "rate-limit, or call several services and combine), use a pattern recipe first: omit name for the recipe index, "
-                        + "then pass name=recipe:<id> for the complete Markdown route, options and pitfalls. Use a named EIP, "
-                        + "component, data format or language sample only for an explicit request about that building block or its "
-                        + "schema error. When kind is omitted, exact recipe IDs take precedence over EIP names. Check options with camel_catalog_doc and "
-                        + "validate with camel_validate_source.")
+          description = "For multi-step Camel outcomes, omit name for the recipe index, then use name=recipe:<id> for the full route, options and pitfalls. "
+                        + "Use named EIP, component, data format or language samples only for building-block requests or after a "
+                        + "'not defined in the schema' error. Check options with camel_catalog_doc and validate with camel_validate_source; "
+                        + "with no kind, exact recipe IDs take precedence.")
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_sample(
             McpConnection connection,

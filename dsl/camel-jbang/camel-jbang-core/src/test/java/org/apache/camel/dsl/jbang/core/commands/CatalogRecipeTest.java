@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.core.commands;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogRecipe;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
@@ -29,24 +30,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Tests for the non-interactive {@code camel catalog recipe} command. */
-class RecipeCommandTest extends CamelCommandBaseTestSupport {
+class CatalogRecipeTest extends CamelCommandBaseTestSupport {
 
     @Test
-    void listsRecipesAsMarkdownByDefault() {
+    void listsRecipesAsMarkdownByDefault() throws Exception {
         assertThat(command().doCall()).isEqualTo(CliExitCode.OK);
         assertThat(printer.getStdout()).contains("# Pattern recipes", "idempotent-consumer", "Idempotent Consumer");
     }
 
     @Test
-    void searchesRecipesAndRendersSingleMatch() {
-        RecipeCommand command = command();
+    void searchesRecipesAndRendersSingleMatch() throws Exception {
+        CatalogRecipe command = command();
         command.query = java.util.List.of("Idempotent Consumer");
         assertThat(command.doCall()).isEqualTo(CliExitCode.OK);
         assertThat(printer.getStdout()).contains("# Idempotent Consumer", "Recommended options", "```yaml");
     }
 
     @Test
-    void displaysOneRecipeById() {
+    void displaysOneRecipeById() throws Exception {
         assertThat(command("--id=idempotent-consumer").doCall()).isEqualTo(CliExitCode.OK);
         assertThat(printer.getStdout()).contains("# Idempotent Consumer", "Transport variants", "Kafka");
     }
@@ -60,19 +61,25 @@ class RecipeCommandTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void returnsStructuredJsonOnRequest() {
+    void returnsStructuredJsonOnRequest() throws Exception {
         assertThat(command("--id=idempotent-consumer", "--format=json").doCall()).isEqualTo(CliExitCode.OK);
         assertThat(printer.getStdout()).contains("idempotent-consumer", "exampleRoute", "transportVariants");
     }
 
     @Test
-    void unknownRecipeIdReturnsNotFound() {
+    void inheritedCatalogJsonOptionProducesStructuredJson() throws Exception {
+        assertThat(command("--id=idempotent-consumer", "--json").doCall()).isEqualTo(CliExitCode.OK);
+        assertThat(printer.getStdout()).contains("idempotent-consumer", "exampleRoute", "transportVariants");
+    }
+
+    @Test
+    void unknownRecipeIdReturnsNotFound() throws Exception {
         assertThat(command("--id=does-not-exist").doCall()).isEqualTo(CliExitCode.NOT_FOUND);
         assertThat(printer.getStderr()).contains("No pattern recipe has ID 'does-not-exist'");
     }
 
     @Test
-    void invalidFormatIsAUsageError() {
+    void invalidFormatIsAUsageError() throws Exception {
         assertThatThrownBy(() -> command("--format=text").doCall())
                 .isInstanceOfSatisfying(CliException.class,
                         e -> assertThat(e.getExitCode()).isEqualTo(CliExitCode.USAGE))
@@ -80,15 +87,15 @@ class RecipeCommandTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void idAndQueryCannotBeCombined() {
+    void idAndQueryCannotBeCombined() throws Exception {
         assertThatThrownBy(() -> command("kafka", "--id=idempotent-consumer").doCall())
                 .isInstanceOfSatisfying(CliException.class,
                         e -> assertThat(e.getExitCode()).isEqualTo(CliExitCode.USAGE))
                 .hasMessage("Pass either --id or a search query, not both");
     }
 
-    private RecipeCommand command(String... args) {
-        RecipeCommand command = new CamelJBangMain().withPrinter(printer).command(new RecipeCommand());
+    private CatalogRecipe command(String... args) {
+        CatalogRecipe command = new CamelJBangMain().withPrinter(printer).command(new CatalogRecipe());
         CommandLineTestHelper.parse(command, args);
         return command;
     }

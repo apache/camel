@@ -116,6 +116,21 @@ class RecipeBrowserPopupTest {
     }
 
     @Test
+    void f6DoesNotOverwriteAnExistingRouteFile(@TempDir Path directory) throws IOException {
+        RecordingPopup popup = new RecordingPopup(new LaunchManager(List::of), directory);
+        popup.open();
+        String id = popup.selectedRecipeId();
+        Path saved = directory.resolve("camel-recipe-" + id.replaceAll("[^A-Za-z0-9._-]", "-") + ".yaml");
+        Files.writeString(saved, "keep this content");
+
+        popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.F6));
+
+        assertThat(Files.readString(saved)).isEqualTo("keep this content");
+        assertThat(popup.previewTitle()).isEqualTo("Recipe already saved");
+        assertThat(popup.previewMarkdown()).contains("was not overwritten");
+    }
+
+    @Test
     void f7LaunchesTheSelectedYamlThroughTheLaunchManagerSeam() throws IOException {
         RecordingPopup popup = new RecordingPopup(new LaunchManager(List::of), Path.of("."));
         popup.open();

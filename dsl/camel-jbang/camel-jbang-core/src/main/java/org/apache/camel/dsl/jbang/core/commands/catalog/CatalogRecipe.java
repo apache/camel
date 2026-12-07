@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands;
+package org.apache.camel.dsl.jbang.core.commands.catalog;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -26,8 +26,8 @@ import java.util.Locale;
 import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Arguments;
 import org.aesh.command.option.Option;
-import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.ai.PatternRecipes;
+import org.apache.camel.dsl.jbang.core.commands.ai.ToolExecutionException;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.util.json.JsonObject;
@@ -41,47 +41,67 @@ import org.apache.camel.util.json.JsonObject;
                            "  camel catalog recipe kafka",
                            "  camel catalog recipe --id=idempotent-consumer",
                            "  camel catalog recipe --id=idempotent-consumer --output=recipe.md",
-                           "  camel catalog recipe --id=idempotent-consumer --format=json" })
-public class RecipeCommand extends CamelCommand {
+                           "  camel catalog recipe --id=idempotent-consumer --json",
+                           "  camel catalog recipe --camel-version=4.17.0" })
+public class CatalogRecipe extends CatalogBaseCommand {
 
     @Arguments(paramLabel = "query", required = false,
                description = "Text to search in recipe names, components, EIPs and descriptions")
-    List<String> query;
+    public List<String> query;
 
     @Option(name = "id", description = "Display one recipe by its exact recipe ID")
     String id;
 
     @Option(name = "limit", description = "Maximum search results (1-20); an unfiltered index lists all recipes",
             defaultValue = "20")
-    int limit = 20;
+    int limit = PatternRecipes.MAX_LIMIT;
 
-    @Option(name = "format", description = "Output format: markdown or json", defaultValue = "markdown")
+    @Option(name = "format", description = "Output format: markdown or json; --json is also supported",
+            defaultValue = "markdown")
     String format = "markdown";
 
     @Option(name = "output", shortName = 'o', description = "Write Markdown output to a .md file")
     String output;
 
     @Override
-    public Integer doCall() {
+    List<Row> collectRows() {
+        return List.of();
+    }
+
+    @Override
+    public Integer doCall() throws Exception {
         if (id != null && query != null && !query.isEmpty()) {
             throw CliException.usage("Pass either --id or a search query, not both");
         }
-        if (limit < 1 || limit > 20) {
-            throw CliException.usage("--limit must be between 1 and 20, was: " + limit);
+        if (limit < 1 || limit > PatternRecipes.MAX_LIMIT) {
+            throw CliException.usage(
+                    "--limit must be between 1 and " + PatternRecipes.MAX_LIMIT + ", was: " + limit);
         }
-        String outputFormat = format == null ? "" : format.trim().toLowerCase(Locale.ROOT);
+
+        String outputFormat = jsonOutput ? "json" : format.trim().toLowerCase(Locale.ROOT);
         if (!"markdown".equals(outputFormat) && !"json".equals(outputFormat)) {
             throw CliException.usage("--format must be markdown or json, was: " + format);
         }
-
         if (output != null && !"markdown".equals(outputFormat)) {
-            throw CliException.usage("--output can only be used with --format=markdown");
+            throw CliException.usage("--output can only be used with Markdown output");
         }
         if (output != null && !output.toLowerCase(Locale.ROOT).endsWith(".md")) {
             throw CliException.usage("--output must name a Markdown .md file");
         }
+
         String search = query == null || query.isEmpty() ? null : String.join(" ", query).trim();
-        JsonObject result = PatternRecipes.find(new DefaultCamelCatalog(), id, search, limit, outputFormat);
+
+        // Use the shared catalog loader so --camel-version, --runtime and Maven repository options work
+        // in the same way as the other camel catalog commands.
+        catalog = loadCatalog();
+
+        final JsonObject result;
+        try {
+            result = PatternRecipes.find(catalog, id, search, limit, outputFormat);
+        } catch (ToolExecutionException e) {
+            throw new CliException(CliExitCode.FAILURE, e.getMessage(), e);
+        }
+
         if (result.get("error") instanceof String error) {
             printer().printErr(error);
             return CliExitCode.NOT_FOUND;
@@ -91,23 +111,20 @@ public class RecipeCommand extends CamelCommand {
             printer().printErr(message != null ? String.valueOf(message) : "No matching pattern recipes");
             return CliExitCode.NOT_FOUND;
         }
+
         if ("json".equals(outputFormat)) {
             printer().println(result.toJson());
-        } else {
-            Object markdown = result.get("markdown");
-            if (markdown != null) {
-                String content = String.valueOf(markdown);
-                if (output != null) {
-                    try {
-                        Path target = Path.of(output).toAbsolutePath().normalize();
-                        Files.writeString(target, content, StandardCharsets.UTF_8);
-                        printer().println("Wrote " + target);
-                    } catch (IOException e) {
-                        throw new CliException(CliExitCode.FAILURE, "Cannot write recipe Markdown to " + output, e);
-                    }
-                } else {
-                    printer().println(content);
+        } else if (result.get("markdown") instanceof String markdown) {
+            if (output != null) {
+                try {
+                    Path target = Path.of(output).toAbsolutePath().normalize();
+                    Files.writeString(target, markdown, StandardCharsets.UTF_8);
+                    printer().println("Wrote " + target);
+                } catch (IOException e) {
+                    throw new CliException(CliExitCode.FAILURE, "Cannot write recipe Markdown to " + output, e);
                 }
+            } else {
+                printer().println(markdown);
             }
         }
         return CliExitCode.OK;
