@@ -154,6 +154,7 @@ catalog commands:
     transformer  List data type transformers from the Camel Catalog
     language     List expression languages from the Camel Catalog
     other        List miscellaneous components from the Camel Catalog
+    recipe       Search and display curated Camel integration-pattern recipes
 
 == camel catalog component --help
 List components from the Camel Catalog
