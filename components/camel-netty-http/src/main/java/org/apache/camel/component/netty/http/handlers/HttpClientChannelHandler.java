@@ -22,13 +22,16 @@ import java.util.List;
 import java.util.Map;
 
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.handler.codec.DecoderResult;
 import io.netty.handler.codec.http.FullHttpResponse;
 import io.netty.handler.codec.http.HttpResponse;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpUtil;
+import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.component.netty.NettyConstants;
+import org.apache.camel.component.netty.NettyHelper;
 import org.apache.camel.component.netty.handlers.ClientChannelHandler;
 import org.apache.camel.component.netty.http.InboundStreamHttpResponse;
 import org.apache.camel.component.netty.http.NettyHttpConstants;
@@ -50,6 +53,17 @@ public class HttpClientChannelHandler extends ClientChannelHandler {
     protected Message getResponseMessage(Exchange exchange, ChannelHandlerContext ctx, Object message) throws Exception {
         HttpResponse response;
         Message answer;
+
+        HttpResponse decoded = message instanceof InboundStreamHttpResponse streamHttpResponse
+                ? streamHttpResponse.getHttpResponse() : (HttpResponse) message;
+        DecoderResult decoderResult = decoded.decoderResult();
+        if (decoderResult != null && decoderResult.isFailure()) {
+            // the decoder could not read the response, such as when its headers exceed maxHeaderSize, so it is not
+            // the response of the server; the decoder discards the rest of the connection, so it cannot be reused
+            NettyHelper.close(ctx.channel());
+            throw new CamelExchangeException(
+                    "Invalid HTTP response: " + decoderResult.cause().getMessage(), exchange, decoderResult.cause());
+        }
 
         if (message instanceof FullHttpResponse fullHttpResponse) {
             response = fullHttpResponse;

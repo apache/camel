@@ -102,6 +102,26 @@ For absolute-URI request lines (proxy-style: `GET http://example.com/foo HTTP/1.
 scheme, host and port come from the URI. When the absolute URI carries no port, the conventional default
 (80 for http, 443 for https) is used as before.
 
+=== camel-netty-http - producer response limits, proxy uri and option groups
+
+The `maxHeaderSize`, `maxInitialLineLength` and `maxChunkSize` options now also apply to the responses that the
+producer receives. Before, the producer used the Netty defaults, which are the same as the default values of these
+options, so only a route that sets one of them is affected. A response that exceeds `maxHeaderSize` or
+`maxInitialLineLength` now fails the exchange with a `CamelExchangeException` caused by the Netty
+`TooLongFrameException`. Before, the producer returned such a response as an empty `200 OK` without its headers.
+
+An endpoint uri written as `proxy:host:port`, without the double slash, is now a proxy endpoint, like
+`proxy://host:port`. Before, it became an `https` endpoint with ssl turned on.
+
+The `mapHeaders`, `chunkedMaxContentLength`, `maxHeaderSize`, `maxInitialLineLength` and `maxChunkSize` options
+apply to both the consumer and the producer, and are no longer in the consumer group. The `synchronous` option
+applies only to the producer, and is now in the producer group. In the Endpoint DSL, `synchronous` is therefore no
+longer available on the consumer builder.
+
+The `configuration` option of the component takes a `NettyHttpConfiguration`. In the Component DSL, the
+`configuration` method of the `netty-http` builder now takes a `NettyHttpConfiguration` instead of a
+`NettyConfiguration`.
+
 === Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and
