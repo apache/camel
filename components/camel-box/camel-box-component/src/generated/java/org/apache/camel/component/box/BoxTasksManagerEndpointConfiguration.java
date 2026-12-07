@@ -38,7 +38,7 @@ public final class BoxTasksManagerEndpointConfiguration extends BoxConfiguration
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "updateTaskInfo", description="The Info object with the new values of the fields to change: only the fields set on it are sent to Box")})
     private com.box.sdk.BoxTask.Info info;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "addFileTask", description="An optional message to include with the task", optional = true)})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "addFileTask", description="An optional message to include with the task")})
     private String message;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleteTaskAssignment", description="The id of task assignment to delete"), @ApiMethod(methodName = "getTaskAssignmentInfo", description="The id of task assignment")})

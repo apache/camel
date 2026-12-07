@@ -23,7 +23,7 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class BoxEventsManagerEndpointConfiguration extends BoxConfiguration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "listen", description="The stream position to start at; when null or -1, only the events from now on are received.", optional = true)})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "listen", description="The stream position to start at; when null or -1, only the events from now on are received.")})
     private Long startingPosition;
 
     public Long getStartingPosition() {

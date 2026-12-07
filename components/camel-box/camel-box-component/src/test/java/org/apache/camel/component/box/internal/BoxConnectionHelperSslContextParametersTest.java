@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
 
 import com.box.sdk.BoxAPIConnection;
 import com.box.sdk.BoxAPIException;
@@ -167,6 +168,21 @@ class BoxConnectionHelperSslContextParametersTest {
         RuntimeCamelException e = assertThrows(RuntimeCamelException.class,
                 () -> BoxConnectionHelper.createTls(camelContext, configuration));
         assertTrue(e.getMessage().contains("sslContextParameters"), e.getMessage());
+    }
+
+    @Test
+    void trustManagersWithoutX509TrustManagerFailTheConnection() {
+        TrustManagersParameters tmp = new TrustManagersParameters();
+        tmp.setTrustManager(new TrustManager() {
+        });
+        SSLContextParameters parameters = new SSLContextParameters();
+        parameters.setTrustManagers(tmp);
+        BoxConfiguration configuration = new BoxConfiguration();
+        configuration.setSslContextParameters(parameters);
+
+        RuntimeCamelException e = assertThrows(RuntimeCamelException.class,
+                () -> BoxConnectionHelper.createTls(camelContext, configuration));
+        assertTrue(e.getMessage().contains("no X509TrustManager"), e.getMessage());
     }
 
     private static BoxConfiguration configuration(String trustStoreResource) {

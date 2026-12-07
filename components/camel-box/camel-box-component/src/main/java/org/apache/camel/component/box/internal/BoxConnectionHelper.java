@@ -282,9 +282,14 @@ public final class BoxConnectionHelper {
                 }
             }
             if (parameters.getKeyManagers() != null) {
-                LOG.warn("The keyManagers of sslContextParameters are used only for the login page requests of {}:"
-                         + " the Box API connection uses only the trustManagers",
-                        BoxConfiguration.STANDARD_AUTHENTICATION);
+                if (BoxConfiguration.STANDARD_AUTHENTICATION.equals(configuration.getAuthenticationType())) {
+                    LOG.warn("The keyManagers of sslContextParameters are used only for the login page requests:"
+                             + " the Box API connection uses only the trustManagers");
+                } else {
+                    LOG.warn("The keyManagers of sslContextParameters are not used with {}:"
+                             + " the Box API connection uses only the trustManagers",
+                            configuration.getAuthenticationType());
+                }
             }
             return new Tls(sslContext, trustManager);
         } catch (IllegalArgumentException e) {
