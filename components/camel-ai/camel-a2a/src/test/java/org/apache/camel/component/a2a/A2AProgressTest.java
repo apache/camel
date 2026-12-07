@@ -120,9 +120,9 @@ class A2AProgressTest {
     }
 
     @Test
-    void findStoreReturnsNullWhenNoEndpoint() {
+    void findEndpointReturnsNullWhenNoEndpoint() {
         Exchange exchange = new DefaultExchange(context);
-        assertThat(A2AProgress.findStore(exchange, "t1")).isNull();
+        assertThat(A2AProgress.findEndpoint(exchange, "t1")).isNull();
     }
 
     @Test
@@ -183,6 +183,19 @@ class A2AProgressTest {
         exchange.getExchangeExtension().setFromEndpoint(endpoint);
         exchange.getMessage().setHeader(A2AConstants.TASK_ID, taskId);
         return exchange;
+    }
+
+    @Test
+    void disablingHistoryStillDeliversEmittedMessages() throws Exception {
+        A2AEndpoint endpoint = createEndpointWithTask("no-history");
+        endpoint.getConfiguration().setMaxTaskHistory(0);
+        A2ATaskStore store = endpoint.getTaskStore();
+        List<Message> received = new CopyOnWriteArrayList<>();
+        store.addSubscriber("no-history", (id, event) -> received.add(event.getMessage()));
+        Message message = Message.builder().parts(List.of(new TextPart("progress"))).build();
+        A2AProgress.emitMessage(createExchangeWithEndpoint(endpoint, "no-history"), message);
+        assertThat(store.get("no-history").history()).isEmpty();
+        assertThat(received).containsExactly(message);
     }
 
     @Test

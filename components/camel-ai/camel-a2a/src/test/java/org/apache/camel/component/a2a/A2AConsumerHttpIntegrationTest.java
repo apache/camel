@@ -402,7 +402,7 @@ class A2AConsumerHttpIntegrationTest {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("a2a:history?protocolBinding=JSONRPC&validateAuth=false")
+                from("a2a:history?protocolBinding=JSONRPC&validateAuth=false&maxTaskHistory=5")
                         .process(exchange -> {
                             String turn = exchange.getMessage().getBody(String.class);
                             A2AProgress.emitMessage(exchange, Message.builder().role(Message.Role.ROLE_AGENT)
@@ -421,13 +421,15 @@ class A2AConsumerHttpIntegrationTest {
                 {"message":{"messageId":"m1","role":"user","parts":[{"text":"first"}]}}
                 """).required("task"), Task.class);
         assertThat(first.status().state()).isEqualTo(TaskState.INPUT_REQUIRED);
+        assertThat(first.history()).extracting(Message::role)
+                .containsExactly(Message.Role.ROLE_USER, Message.Role.ROLE_AGENT, Message.Role.ROLE_AGENT);
         String followUp = """
                 {"message":{"taskId":"%s","messageId":"m2","role":"user","parts":[{"text":"second"}]},
                  "configuration":{"returnImmediately":%s,"historyLength":%d}}
                 """.formatted(first.id(), returnImmediately, historyLength);
         Task reply = MAPPER.treeToValue(jsonRpc("SendMessage", followUp).required("task"), Task.class);
         List<TextPart> expected = List.of(new TextPart("first progress"), new TextPart("first reply"),
-                new TextPart("second progress"), new TextPart("second reply"));
+                new TextPart("second"), new TextPart("second progress"), new TextPart("second reply"));
         if (!returnImmediately) {
             assertThat(reply.history()).flatExtracting(Message::parts)
                     .containsExactlyElementsOf(expected.subList(expected.size() - historyLength, expected.size()));
@@ -437,6 +439,8 @@ class A2AConsumerHttpIntegrationTest {
                 () -> MAPPER.treeToValue(jsonRpc("GetTask", id), Task.class),
                 task -> task.status().state() == TaskState.COMPLETED);
         assertThat(completed.history()).flatExtracting(Message::parts).containsExactlyElementsOf(expected);
+        String limited = MAPPER.writeValueAsString(Map.of("id", first.id(), "historyLength", 1));
+        assertThat(MAPPER.treeToValue(jsonRpc("GetTask", limited), Task.class).history()).containsExactly(completed.latest());
     }
 
     @ParameterizedTest

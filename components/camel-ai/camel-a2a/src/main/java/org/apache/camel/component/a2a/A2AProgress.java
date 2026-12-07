@@ -21,7 +21,6 @@ import java.util.List;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
-import org.apache.camel.component.a2a.internal.TaskUpdate;
 import org.apache.camel.component.a2a.model.Artifact;
 import org.apache.camel.component.a2a.model.Message;
 import org.apache.camel.component.a2a.model.StreamResponse;
@@ -31,6 +30,7 @@ import org.apache.camel.component.a2a.model.TaskState;
 import org.apache.camel.component.a2a.model.TaskStatus;
 import org.apache.camel.component.a2a.model.TextPart;
 import org.apache.camel.component.a2a.state.A2ATaskStore;
+import org.apache.camel.component.a2a.state.TaskUpdate;
 
 /**
  * Static utility for emitting A2A progress updates from any exchange. Resolves the task store via the exchange's
@@ -127,9 +127,8 @@ public final class A2AProgress {
             if (task == null) {
                 return;
             }
-            List<Message> history = task.history() != null ? new ArrayList<>(task.history()) : new ArrayList<>();
-            history.add(message);
-            if (!taskContext.store.putIfNotTerminal(taskContext.taskId, Task.builder(task).history(history).build())) {
+            Task updated = Task.builder(task).appendHistory(List.of(message), taskContext.maxTaskHistory).build();
+            if (!taskContext.store.putIfNotTerminal(taskContext.taskId, updated)) {
                 return;
             }
             taskContext.store.notifySubscribers(taskContext.taskId, StreamResponse.ofMessage(message));
@@ -145,25 +144,21 @@ public final class A2AProgress {
         if (taskId == null) {
             return null;
         }
-        A2ATaskStore store = findStore(exchange, taskId);
-        if (store == null) {
+        A2AEndpoint endpoint = findEndpoint(exchange, taskId);
+        if (endpoint == null) {
             return null;
         }
-        return new TaskContext(taskId, store);
+        return new TaskContext(taskId, endpoint.getTaskStore(), endpoint.getConfiguration().getMaxTaskHistory());
     }
 
     /**
-     * Resolve the task store from the exchange. Primary path: from endpoint. Fallback: scan component endpoints.
-     * Package-private for testability.
+     * Resolve the endpoint that supplies both the store and its history retention policy.
      */
-    static A2ATaskStore findStore(Exchange exchange, String taskId) {
+    static A2AEndpoint findEndpoint(Exchange exchange, String taskId) {
         // Primary: from endpoint — O(1)
         Endpoint from = exchange.getFromEndpoint();
-        if (from instanceof A2AEndpoint a2aEndpoint) {
-            A2ATaskStore store = a2aEndpoint.getTaskStore();
-            if (store != null) {
-                return store;
-            }
+        if (from instanceof A2AEndpoint a2aEndpoint && a2aEndpoint.getTaskStore() != null) {
+            return a2aEndpoint;
         }
         try {
             if (taskId != null) {
@@ -171,7 +166,7 @@ public final class A2AProgress {
                     if (ep instanceof A2AEndpoint a2aEp) {
                         A2ATaskStore store = a2aEp.getTaskStore();
                         if (store != null && store.get(taskId) != null) {
-                            return store;
+                            return a2aEp;
                         }
                     }
                 }
@@ -193,13 +188,6 @@ public final class A2AProgress {
         return new TaskStatus(state);
     }
 
-    private static final class TaskContext {
-        private final String taskId;
-        private final A2ATaskStore store;
-
-        private TaskContext(String taskId, A2ATaskStore store) {
-            this.taskId = taskId;
-            this.store = store;
-        }
+    private record TaskContext(String taskId, A2ATaskStore store, int maxTaskHistory) {
     }
 }

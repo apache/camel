@@ -521,10 +521,12 @@ Message msg = Message.builder()
 A2AProgress.emitMessage(exchange, msg);
 ----
 
-A `SendMessage` task retains emitted artifacts and messages across turns. The route's reply follows the emitted messages in the task history.
+A task retains artifacts and records each accepted client message, messages emitted by the route, and the route reply in turn order. The consumer keeps the most recent `maxTaskHistory` messages per task (default `100`). Set it to `0` to disable history. This setting also applies when using a registry task store.
 Blocking callers receive the resulting task. For asynchronous calls, use `GetTask` to retrieve it after completion.
 If the task is canceled while the route runs, a late route reply leaves the task canceled.
 Sending a new message with the ID of a completed, failed, canceled, or rejected task returns `UnsupportedOperationError` before the route runs. Use the same `contextId` and omit `taskId` to start another task in that conversation. When continuing a task, omit `message.contextId` to inherit it or supply the task's stored value. A different value returns `InvalidParamsError` before the route runs.
+
+An accepted turn publishes `SUBMITTED` and publishes `WORKING` when its route starts. Existing subscribers receive both transitions. A send to a queued task or one whose route is still executing returns `ServerBusyError` (HTTP 429). Retry once the turn has returned and the task is ready for more input.
 
 Active streams for a task receive its events in the same order. Custom task subscribers should return promptly because a blocked callback delays later events and stream closure for that task.
 
@@ -579,7 +581,7 @@ The consumer manages the task lifecycle automatically: `SUBMITTED` -> `WORKING` 
 3. Per-exchange: `CamelA2AReturnImmediately` header
 4. Endpoint config: `returnImmediately` URI parameter
 
-`SendMessageRequest.configuration` is modeled as `SendMessageConfiguration`. The consumer interprets `returnImmediately`, `blocking`, and `historyLength`; unknown fields are retained for protocol extensions and future A2A options. `configuration.historyLength` limits the history in the synchronous `SendMessage` reply. A later `GetTask` can retrieve all stored route-emitted messages and replies.
+`SendMessageRequest.configuration` is modeled as `SendMessageConfiguration`. The consumer interprets `returnImmediately`, `blocking`, and `historyLength`; unknown fields are retained for protocol extensions and future A2A options. `configuration.historyLength` limits history in a `SendMessage` reply or the initial `SendStreamingMessage` frame. A later `GetTask` can retrieve the retained history up to `maxTaskHistory`, or request fewer messages with its own `historyLength`.
 
 NOTE: The REST consumer rejects `returnImmediately` for streaming operations (`SendStreamingMessage`) with 400 Bad Request.
 
@@ -653,6 +655,8 @@ Push notification dispatch features:
 * *SSRF protection* — webhook URLs are validated at registration time (blocks private IPs, loopback, link-local, wildcard, and cloud metadata addresses). Non-loopback webhook URLs must use HTTPS. Set `allowLocalWebhookUrls=true` to permit loopback URLs (plain HTTP allowed) for local development only
 
 === Capacity Limiting
+
+The in-memory task store uses one write lock across tasks. At capacity, finding the oldest terminal task scans the stored tasks, and eviction scans the message ID mappings. Writes to other tasks can wait for those scans.
 
 Control concurrent task processing and queue overflow:
 

@@ -24,7 +24,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Stream;
 
-import org.apache.camel.component.a2a.internal.TaskUpdate;
 import org.apache.camel.component.a2a.model.StreamResponse;
 import org.apache.camel.component.a2a.model.Task;
 import org.apache.camel.component.a2a.model.TaskPushNotificationConfig;
@@ -66,9 +65,8 @@ public final class GuardedTaskStore implements A2ATaskStore {
         this.allowLocalWebhookUrls = allowLocalWebhookUrls;
     }
 
-    /** Starts a write against the underlying store so all wrappers share the task's delivery queue. */
-    public TaskUpdate beginUpdate(String taskId) {
-        return TaskUpdate.begin(delegate, taskId);
+    A2ATaskStore delegate() {
+        return delegate;
     }
 
     /**
@@ -103,7 +101,7 @@ public final class GuardedTaskStore implements A2ATaskStore {
 
     @Override
     public boolean putIfNotTerminal(String taskId, Task task) {
-        try (var update = beginUpdate(taskId)) {
+        try (var update = TaskUpdate.begin(delegate, taskId)) {
             return delegate.putIfNotTerminal(taskId, task);
         }
     }
@@ -173,7 +171,7 @@ public final class GuardedTaskStore implements A2ATaskStore {
 
     @Override
     public void notifySubscribers(String taskId, StreamResponse event) {
-        try (var update = beginUpdate(taskId)) {
+        try (var update = TaskUpdate.begin(delegate, taskId)) {
             if (delegate instanceof InMemoryTaskStore || delegate instanceof GuardedTaskStore) {
                 delegate.notifySubscribers(taskId, event);
             } else {
@@ -222,7 +220,7 @@ public final class GuardedTaskStore implements A2ATaskStore {
 
     @Override
     public void updateStatusAndNotify(String taskId, TaskStatus status) {
-        try (var update = beginUpdate(taskId)) {
+        try (var update = TaskUpdate.begin(delegate, taskId)) {
             Task task = delegate.get(taskId);
             if (task == null) {
                 return;
@@ -246,7 +244,7 @@ public final class GuardedTaskStore implements A2ATaskStore {
 
     @Override
     public Task cancelIfNotTerminal(String taskId) {
-        try (var update = beginUpdate(taskId)) {
+        try (var update = TaskUpdate.begin(delegate, taskId)) {
             Task task = delegate.get(taskId);
             if (task == null) {
                 return null;

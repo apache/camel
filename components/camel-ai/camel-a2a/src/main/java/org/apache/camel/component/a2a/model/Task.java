@@ -17,7 +17,6 @@
 package org.apache.camel.component.a2a.model;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -64,9 +63,9 @@ public record Task(
                 .id(task.id)
                 .contextId(task.contextId)
                 .status(task.status)
-                .artifacts(task.artifacts != null ? new ArrayList<>(task.artifacts) : null)
-                .history(task.history != null ? new ArrayList<>(task.history) : null)
-                .metadata(task.metadata != null ? new HashMap<>(task.metadata) : null);
+                .artifacts(task.artifacts)
+                .history(task.history)
+                .metadata(task.metadata);
     }
 
     public static class Builder {
@@ -100,6 +99,18 @@ public record Task(
         public Builder history(List<Message> history) {
             this.history = history;
             return this;
+        }
+
+        /** Append in turn order, copying only the messages that fit in the retained window. */
+        public Builder appendHistory(List<Message> messages, int limit) {
+            int added = Math.min(messages.size(), limit);
+            int kept = history == null ? 0 : Math.min(history.size(), limit - added);
+            List<Message> recent = new ArrayList<>(kept + added);
+            if (kept > 0) {
+                recent.addAll(history.subList(history.size() - kept, history.size()));
+            }
+            recent.addAll(messages.subList(messages.size() - added, messages.size()));
+            return history(recent);
         }
 
         public Builder metadata(Map<String, Object> metadata) {
