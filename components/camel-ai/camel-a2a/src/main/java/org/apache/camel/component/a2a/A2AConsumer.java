@@ -104,10 +104,6 @@ public class A2AConsumer extends DefaultConsumer {
             = A2AConstants.CONTENT_TYPE + "," + A2AConstants.SSE_CONTENT_TYPE;
     private static final String JSONRPC_AND_SSE_CONTENT_TYPES
             = A2AConstants.JSONRPC_CONTENT_TYPE + "," + A2AConstants.SSE_CONTENT_TYPE;
-    private static final String CACHE_CONTROL_HEADER = "Cache-Control";
-    private static final String CONNECTION_HEADER = "Connection";
-    private static final String NO_CACHE = "no-cache";
-    private static final String KEEP_ALIVE = "keep-alive";
     private static final String STREAMING_CAPABILITY = "streaming";
     private static final String PUSH_NOTIFICATIONS_CAPABILITY = "pushNotifications";
     private static final String STREAMING_DISABLED_MESSAGE = "Streaming is not enabled for this agent";
@@ -1234,8 +1230,6 @@ public class A2AConsumer extends DefaultConsumer {
         exchange.getExchangeExtension().setStreamCacheDisabled(true);
         exchange.getMessage().setBody(inputStream);
         exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, A2AConstants.SSE_CONTENT_TYPE);
-        exchange.getMessage().setHeader(CACHE_CONTROL_HEADER, NO_CACHE);
-        exchange.getMessage().setHeader(CONNECTION_HEADER, KEEP_ALIVE);
     }
 
     // ---- Shared processing logic (used by both REST and JSON-RPC paths) ----
