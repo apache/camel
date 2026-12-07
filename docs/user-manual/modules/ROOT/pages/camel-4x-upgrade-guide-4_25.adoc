@@ -93,7 +93,7 @@ For both `SendMessage` and `SendStreamingMessage`, omit `message.contextId` on a
 
 For custom task stores and subscribers, `notifySubscribers`, `updateStatusAndNotify`, and `A2AProgress.emit*` can now return before `onEvent` runs. Another thread already delivering events for that task can invoke the callback in task order.
 
-If a custom `A2ATaskStore` has independent writers, implement `putIfNotTerminal` as a conditional write in the backing store so the consumer can report which terminal state won.
+Custom `A2ATaskStore` implementations with writers outside Camel's store lock must override `putIfNotTerminal` to check the current state and write atomically in the backing store. A losing writer returns `false` and preserves the terminal task.
 
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 

@@ -22,6 +22,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.component.a2a.model.StreamResponse;
 import org.apache.camel.component.a2a.model.Task;
@@ -30,9 +33,12 @@ import org.apache.camel.component.a2a.model.TaskState;
 import org.apache.camel.component.a2a.model.TaskStatus;
 import org.apache.camel.component.a2a.model.TaskStatusUpdateEvent;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 class GuardedTaskStoreTest {
 
@@ -59,6 +65,34 @@ class GuardedTaskStoreTest {
 
         assertThat(first.putIfNotTerminal("shared", task("shared", TaskState.COMPLETED))).isFalse();
         assertThat(first.get("shared")).isEqualTo(canceled);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void onlyOneConcurrentTerminalWriteSucceeds(boolean registryStore) throws Exception {
+        A2ATaskStore delegate = registryStore ? new UnsafeTaskStore() : new InMemoryTaskStore();
+        A2ATaskStore first = registryStore ? new GuardedTaskStore(delegate, false) : delegate;
+        A2ATaskStore second = registryStore ? new GuardedTaskStore(delegate, false) : delegate;
+        first.put("shared", task("shared", TaskState.WORKING));
+        Task completed = task("shared", TaskState.COMPLETED);
+        Task failed = task("shared", TaskState.FAILED);
+        var lock = GuardedTaskStore.lockFor(first);
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            Future<Boolean> completion;
+            Future<Boolean> failure;
+            lock.lock();
+            try {
+                completion = executor.submit(() -> first.putIfNotTerminal("shared", completed));
+                failure = executor.submit(() -> second.putIfNotTerminal("shared", failed));
+                // Hold the store lock until both writers are contending for the same task.
+                await().atMost(10, TimeUnit.SECONDS).until(() -> lock.getQueueLength() == 2);
+            } finally {
+                lock.unlock();
+            }
+            boolean failureWon = failure.get(10, TimeUnit.SECONDS);
+            assertThat(completion.get(10, TimeUnit.SECONDS)).isNotEqualTo(failureWon);
+            assertThat(delegate.get("shared")).isEqualTo(failureWon ? failed : completed);
+        }
     }
 
     @Test
