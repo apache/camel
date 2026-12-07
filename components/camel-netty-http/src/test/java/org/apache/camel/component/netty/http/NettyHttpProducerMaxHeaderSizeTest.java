@@ -21,10 +21,13 @@ import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The maxHeaderSize option limits the headers of the responses that the producer receives, not only the headers of the
@@ -37,7 +40,7 @@ public class NettyHttpProducerMaxHeaderSizeTest extends BaseNettyTestSupport {
 
     @Test
     public void testProducerAcceptsLargeResponseHeaderWithinMaxHeaderSize() {
-        Exchange out = template.request("netty-http:http://localhost:{{port}}/large?maxHeaderSize=16384",
+        Exchange out = template.request("netty-http:http://localhost:{{port}}/large?maxHeaderSize=16384&requestTimeout=10000",
                 exchange -> {
                     exchange.getIn().setHeader("Large", "true");
                     exchange.getIn().setBody("Hello World");
@@ -49,11 +52,13 @@ public class NettyHttpProducerMaxHeaderSizeTest extends BaseNettyTestSupport {
     }
 
     /**
-     * A response the decoder rejects must fail the exchange: it must not look like an empty 200 OK response.
+     * A response the decoder rejects must fail the exchange: it must not look like an empty 200 OK response. The
+     * request timeout makes a regression fail instead of hang, as a connection that is not closed never gets a reply.
      */
-    @Test
-    public void testProducerFailsOnResponseHeaderAboveMaxHeaderSize() {
-        String uri = "netty-http:http://localhost:{{port}}/large";
+    @ParameterizedTest
+    @ValueSource(strings = { "", "&disableStreamCache=true" })
+    public void testProducerFailsOnResponseHeaderAboveMaxHeaderSize(String options) {
+        String uri = "netty-http:http://localhost:{{port}}/large?requestTimeout=10000" + options;
 
         Exchange out = template.request(uri, exchange -> {
             exchange.getIn().setHeader("Large", "true");
@@ -62,6 +67,9 @@ public class NettyHttpProducerMaxHeaderSizeTest extends BaseNettyTestSupport {
 
         CamelExchangeException e = assertInstanceOf(CamelExchangeException.class, out.getException());
         assertInstanceOf(TooLongFrameException.class, e.getCause());
+        assertTrue(e.getMessage().contains("maxHeaderSize"), e.getMessage());
+        // the response of the server is not mapped to the message
+        assertNull(out.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE));
 
         // the connection of the rejected response is closed, so the next request of the producer gets its reply
         String reply = template.requestBody(uri, "Hello World", String.class);

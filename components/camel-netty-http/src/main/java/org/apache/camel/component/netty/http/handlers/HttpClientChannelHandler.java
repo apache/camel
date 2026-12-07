@@ -27,6 +27,8 @@ import io.netty.handler.codec.http.FullHttpResponse;
 import io.netty.handler.codec.http.HttpResponse;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpUtil;
+import io.netty.handler.codec.http.TooLongHttpHeaderException;
+import io.netty.handler.codec.http.TooLongHttpLineException;
 import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
@@ -36,6 +38,7 @@ import org.apache.camel.component.netty.handlers.ClientChannelHandler;
 import org.apache.camel.component.netty.http.InboundStreamHttpResponse;
 import org.apache.camel.component.netty.http.NettyHttpConstants;
 import org.apache.camel.component.netty.http.NettyHttpProducer;
+import org.apache.camel.util.URISupport;
 
 /**
  * Netty HTTP {@link org.apache.camel.component.netty.handlers.ClientChannelHandler} that handles the response combing
@@ -57,12 +60,14 @@ public class HttpClientChannelHandler extends ClientChannelHandler {
         HttpResponse decoded = message instanceof InboundStreamHttpResponse streamHttpResponse
                 ? streamHttpResponse.getHttpResponse() : (HttpResponse) message;
         DecoderResult decoderResult = decoded.decoderResult();
-        if (decoderResult != null && decoderResult.isFailure()) {
-            // the decoder could not read the response, such as when its headers exceed maxHeaderSize, so it is not
-            // the response of the server; the decoder discards the rest of the connection, so it cannot be reused
+        if (decoderResult.isFailure()) {
+            // the decoder could not read the response, such as when its headers exceed maxHeaderSize, so the message
+            // does not hold the complete response of the server; the decoder then discards everything else received
+            // on the connection, so the connection cannot be reused
             NettyHelper.close(ctx.channel());
             throw new CamelExchangeException(
-                    "Invalid HTTP response: " + decoderResult.cause().getMessage(), exchange, decoderResult.cause());
+                    invalidResponseMessage(exchange, decoderResult.cause()), exchange,
+                    decoderResult.cause());
         }
 
         if (message instanceof FullHttpResponse fullHttpResponse) {
@@ -100,4 +105,18 @@ public class HttpClientChannelHandler extends ClientChannelHandler {
         return answer;
     }
 
+    private static String invalidResponseMessage(Exchange exchange, Throwable cause) {
+        String url = exchange.getIn().getHeader(NettyHttpConstants.HTTP_URL, String.class);
+        StringBuilder sb = new StringBuilder("Invalid HTTP response");
+        if (url != null) {
+            sb.append(" from ").append(URISupport.sanitizeUri(url));
+        }
+        sb.append(": ").append(cause.getMessage());
+        if (cause instanceof TooLongHttpHeaderException) {
+            sb.append(" (increase the maxHeaderSize option to accept it)");
+        } else if (cause instanceof TooLongHttpLineException) {
+            sb.append(" (increase the maxInitialLineLength option to accept it)");
+        }
+        return sb.toString();
+    }
 }

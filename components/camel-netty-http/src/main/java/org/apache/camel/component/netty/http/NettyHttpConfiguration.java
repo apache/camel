@@ -310,7 +310,8 @@ public class NettyHttpConfiguration extends NettyConfiguration {
     /**
      * The maximum length of the initial line (e.g. {@code "GET / HTTP/1.0"} or {@code "HTTP/1.0 200 OK"}) If the length
      * of the initial line exceeds this value, a {@link TooLongFrameException} will be raised. Applies to the requests
-     * that the consumer receives and to the responses that the producer receives.
+     * that the consumer receives and to the responses that the producer receives. A consumer that uses a shared server
+     * applies the limits of the shared server instead.
      *
      * See {@link io.netty.handler.codec.http.HttpObjectDecoder}
      */
@@ -326,7 +327,8 @@ public class NettyHttpConfiguration extends NettyConfiguration {
      * The maximum length of the content or each chunk. If the content length (or the length of each chunk) exceeds this
      * value, the content or chunk will be split into multiple {@link io.netty.handler.codec.http.HttpContent}s whose
      * length is {@code maxChunkSize} at maximum. Applies to the requests that the consumer receives and to the
-     * responses that the producer receives.
+     * responses that the producer receives. A consumer that uses a shared server applies the limits of the shared
+     * server instead.
      *
      * See {@link io.netty.handler.codec.http.HttpObjectDecoder}
      */
@@ -341,7 +343,8 @@ public class NettyHttpConfiguration extends NettyConfiguration {
     /**
      * The maximum length of all headers. If the sum of the length of each header exceeds this value, a
      * {@link io.netty.handler.codec.TooLongFrameException} will be raised. Applies to the requests that the consumer
-     * receives and to the responses that the producer receives.
+     * receives and to the responses that the producer receives. A consumer that uses a shared server applies the limits
+     * of the shared server instead.
      */
     public void setMaxHeaderSize(int maxHeaderSize) {
         this.maxHeaderSize = maxHeaderSize;

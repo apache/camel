@@ -106,9 +106,21 @@ scheme, host and port come from the URI. When the absolute URI carries no port, 
 
 The `maxHeaderSize`, `maxInitialLineLength` and `maxChunkSize` options now also apply to the responses that the
 producer receives. Before, the producer used the Netty defaults, which are the same as the default values of these
-options, so only a route that sets one of them is affected. A response that exceeds `maxHeaderSize` or
-`maxInitialLineLength` now fails the exchange with a `CamelExchangeException` caused by the Netty
-`TooLongFrameException`. Before, the producer returned such a response as an empty `200 OK` without its headers.
+options, so the limits only change for a route that sets one of them.
+
+The following applies to every producer, including one that uses the default limits. A response that the producer
+cannot read now fails the exchange with a `CamelExchangeException`, and the producer closes the connection. For
+example, the cause is a `TooLongFrameException` when the headers exceed `maxHeaderSize`, or when the status line or a
+chunk size line exceeds `maxInitialLineLength`. Before:
+
+* A response whose headers exceeded `maxHeaderSize` came back with the status of the server and an empty body, and
+  without the headers after the limit.
+* A response whose status line exceeded `maxInitialLineLength` failed with the status code `999`.
+* A chunked response with an invalid chunk came back with a truncated body.
+
+The producer also closes a pooled connection on which it receives data that it cannot read while no request waits for
+a reply, and, with `disableStreamCache=true`, a connection on which a chunk of the streamed body is invalid. Before,
+such a connection stayed in the pool, and the next request that used it never got its reply.
 
 An endpoint uri written as `proxy:host:port`, without the double slash, is now a proxy endpoint, like
 `proxy://host:port`. Before, it became an `https` endpoint with ssl turned on.

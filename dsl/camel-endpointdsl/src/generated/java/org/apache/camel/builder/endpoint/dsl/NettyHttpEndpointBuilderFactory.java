@@ -1765,7 +1765,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * or chunk will be split into multiple
          * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
          * at maximum. Applies to the requests that the consumer receives and to
-         * the responses that the producer receives. See
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
          * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option is a: <code>int</code> type.
@@ -1786,7 +1787,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * or chunk will be split into multiple
          * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
          * at maximum. Applies to the requests that the consumer receives and to
-         * the responses that the producer receives. See
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
          * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option will be converted to a <code>int</code> type.
@@ -1806,7 +1808,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * header exceeds this value, a
          * io.netty.handler.codec.TooLongFrameException will be raised. Applies
          * to the requests that the consumer receives and to the responses that
-         * the producer receives.
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1825,7 +1828,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * header exceeds this value, a
          * io.netty.handler.codec.TooLongFrameException will be raised. Applies
          * to the requests that the consumer receives and to the responses that
-         * the producer receives.
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1844,7 +1848,9 @@ public interface NettyHttpEndpointBuilderFactory {
          * HTTP/1.0 200 OK) If the length of the initial line exceeds this
          * value, a TooLongFrameException will be raised. Applies to the
          * requests that the consumer receives and to the responses that the
-         * producer receives. See io.netty.handler.codec.http.HttpObjectDecoder.
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1863,7 +1869,9 @@ public interface NettyHttpEndpointBuilderFactory {
          * HTTP/1.0 200 OK) If the length of the initial line exceeds this
          * value, a TooLongFrameException will be raised. Applies to the
          * requests that the consumer receives and to the responses that the
-         * producer receives. See io.netty.handler.codec.http.HttpObjectDecoder.
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3810,7 +3818,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * or chunk will be split into multiple
          * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
          * at maximum. Applies to the requests that the consumer receives and to
-         * the responses that the producer receives. See
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
          * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option is a: <code>int</code> type.
@@ -3831,7 +3840,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * or chunk will be split into multiple
          * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
          * at maximum. Applies to the requests that the consumer receives and to
-         * the responses that the producer receives. See
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
          * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option will be converted to a <code>int</code> type.
@@ -3851,7 +3861,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * header exceeds this value, a
          * io.netty.handler.codec.TooLongFrameException will be raised. Applies
          * to the requests that the consumer receives and to the responses that
-         * the producer receives.
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3870,7 +3881,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * header exceeds this value, a
          * io.netty.handler.codec.TooLongFrameException will be raised. Applies
          * to the requests that the consumer receives and to the responses that
-         * the producer receives.
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3889,7 +3901,9 @@ public interface NettyHttpEndpointBuilderFactory {
          * HTTP/1.0 200 OK) If the length of the initial line exceeds this
          * value, a TooLongFrameException will be raised. Applies to the
          * requests that the consumer receives and to the responses that the
-         * producer receives. See io.netty.handler.codec.http.HttpObjectDecoder.
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3908,7 +3922,9 @@ public interface NettyHttpEndpointBuilderFactory {
          * HTTP/1.0 200 OK) If the length of the initial line exceeds this
          * value, a TooLongFrameException will be raised. Applies to the
          * requests that the consumer receives and to the responses that the
-         * producer receives. See io.netty.handler.codec.http.HttpObjectDecoder.
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -5267,7 +5283,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * or chunk will be split into multiple
          * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
          * at maximum. Applies to the requests that the consumer receives and to
-         * the responses that the producer receives. See
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
          * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option is a: <code>int</code> type.
@@ -5288,7 +5305,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * or chunk will be split into multiple
          * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
          * at maximum. Applies to the requests that the consumer receives and to
-         * the responses that the producer receives. See
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
          * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option will be converted to a <code>int</code> type.
@@ -5308,7 +5326,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * header exceeds this value, a
          * io.netty.handler.codec.TooLongFrameException will be raised. Applies
          * to the requests that the consumer receives and to the responses that
-         * the producer receives.
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -5327,7 +5346,8 @@ public interface NettyHttpEndpointBuilderFactory {
          * header exceeds this value, a
          * io.netty.handler.codec.TooLongFrameException will be raised. Applies
          * to the requests that the consumer receives and to the responses that
-         * the producer receives.
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -5346,7 +5366,9 @@ public interface NettyHttpEndpointBuilderFactory {
          * HTTP/1.0 200 OK) If the length of the initial line exceeds this
          * value, a TooLongFrameException will be raised. Applies to the
          * requests that the consumer receives and to the responses that the
-         * producer receives. See io.netty.handler.codec.http.HttpObjectDecoder.
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -5365,7 +5387,9 @@ public interface NettyHttpEndpointBuilderFactory {
          * HTTP/1.0 200 OK) If the length of the initial line exceeds this
          * value, a TooLongFrameException will be raised. Applies to the
          * requests that the consumer receives and to the responses that the
-         * producer receives. See io.netty.handler.codec.http.HttpObjectDecoder.
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
