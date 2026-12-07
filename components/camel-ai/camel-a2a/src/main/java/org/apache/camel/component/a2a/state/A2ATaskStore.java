@@ -39,9 +39,13 @@ public interface A2ATaskStore
     void updateStatusAndNotify(String taskId, TaskStatus status);
 
     /**
-     * Store the snapshot unless the current task is terminal. Return true only if the write succeeded. The consumer
-     * serializes calls to registry stores. Stores with independent writers should override this method to check the
-     * state and write atomically.
+     * Store the snapshot unless the current task is terminal. The default reads the current task and then calls
+     * {@link #put(String, Task)}. Camel serializes these operations for callers sharing its store lock. Stores with
+     * writers outside that lock must override this method and perform the check and write atomically in the backing
+     * store.
+     *
+     * @return true if the snapshot was stored, false if a terminal task already exists
+     * @since  4.25
      */
     default boolean putIfNotTerminal(String taskId, Task task) {
         Task current = get(taskId);

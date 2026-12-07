@@ -2000,6 +2000,9 @@ class A2AConsumerTest {
                     {"message":{"taskId":"%s","messageId":"m","role":"user","parts":[{"text":"again"}]}}
                     """.formatted(secondResponse.getTask().id()));
             assertThat(overlap.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isEqualTo(429);
+            A2AError error = OBJECT_MAPPER.readValue(overlap.getMessage().getBody(byte[].class), A2AError.class);
+            assertThat(error.getCode()).isEqualTo("ServerBusyError");
+            assertThat(error.getMessage()).contains("already in progress", secondResponse.getTask().id());
 
             // Release the first task — queued task should drain
             blockLatch.countDown();
@@ -2502,6 +2505,15 @@ class A2AConsumerTest {
             request.getMessage().setHeader(Exchange.HTTP_QUERY, "historyLength=0");
             consumer.handleGetTask(request);
             assertThat(OBJECT_MAPPER.readValue(request.getMessage().getBody(byte[].class), Task.class).history()).isEmpty();
+
+            Exchange invalid = new DefaultExchange(context);
+            invalid.getMessage().setHeader(Exchange.HTTP_PATH, "/tasks/retained");
+            invalid.getMessage().setHeader(Exchange.HTTP_QUERY, "historyLength=-1");
+            consumer.handleGetTask(invalid);
+            assertThat(invalid.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isEqualTo(400);
+            A2AError error = OBJECT_MAPPER.readValue(invalid.getMessage().getBody(byte[].class), A2AError.class);
+            assertThat(error.getCode()).isEqualTo("InvalidParamsError");
+            assertThat(error.getMessage()).contains("historyLength");
             assertThat(endpoint.getTaskStore().get(task.id()).history()).containsExactly(prior);
         } finally {
             endpoint.doStop();
