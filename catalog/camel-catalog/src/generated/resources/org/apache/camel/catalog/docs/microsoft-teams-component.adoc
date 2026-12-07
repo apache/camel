@@ -80,6 +80,18 @@ With a `refreshToken`, Microsoft rotates the refresh token on use, and the compo
 memory. It is lost on a restart, and then the configured `refreshToken` is used again, so replace it before it
 expires (Microsoft sets a fixed lifetime for each refresh token).
 
+=== Credentials for all endpoints
+
+The options can also be set once on the component. Each endpoint starts from a copy of them, and the options of its URI
+replace their values.
+
+[source,properties]
+----
+camel.component.microsoft-teams.tenant-id = {{tenant}}
+camel.component.microsoft-teams.client-id = {{client}}
+camel.component.microsoft-teams.client-secret = {{secret}}
+----
+
 === Producer
 
 The producer posts the body of the message, converted to a String, to the channel. The header
@@ -121,7 +133,12 @@ co-owners to keep it working when that user leaves.
 The consumer polls the
 https://learn.microsoft.com/en-us/graph/api/chatmessage-delta[delta query] of the channel messages, every `delay`
 milliseconds (60 seconds by default), and sends one message per new Teams message to the route. The body is the message
-as the JSON of Microsoft Graph; the headers carry its ID, author, creation time and text.
+as the JSON of Microsoft Graph; the headers carry its ID, author (display name and ID), creation and last modification
+time, and text.
+
+The text in `CamelMicrosoftTeamsMessageText` and in the body is written by the members of the channel, and can be HTML.
+Treat it as untrusted input. To make decisions on the author, use `CamelMicrosoftTeamsFromId`: the display name in
+`CamelMicrosoftTeamsFrom` is not unique, and can be changed.
 
 [source,java]
 ----
@@ -140,14 +157,17 @@ five minutes of tolerance for the clocks).
 messages posted while it was stopped are not sent.
 * *Edited messages are sent again.* Microsoft Graph reports a change of a message (an edit, but also a reaction) as a
 change of the message, so the route can get the same message ID more than once. An idempotent consumer keyed on
-the message ID and `lastModifiedDateTime` removes the repeats.
+the headers `CamelMicrosoftTeamsMessageId` and `CamelMicrosoftTeamsLastModifiedDateTime` removes the repeats.
 * *Deleted messages are skipped.* Replies in a thread are not sent: the delta query of Microsoft Graph returns the
 messages of the channel without their replies.
-* *A rejected position starts again.* When Microsoft Graph no longer accepts the stored position (HTTP 410 or 400),
-the poll fails once, and the next poll starts again from the end of the channel. The messages posted in between
-are not sent.
+* *A failed message is not read again.* The position moves forward before the messages are routed, so a message whose
+exchange fails is not sent again by a later poll. Handle such failures in the route, for example with a dead letter
+channel.
+* *A rejected position starts again.* When Microsoft Graph no longer accepts the stored position (HTTP 410, or HTTP 400
+with an error about the delta token or the sync state), the poll fails once, and the next poll starts again from the
+end of the channel. The messages posted in between are not sent. After any other error the position is kept.
 * *The oldest message comes first* in a poll. At most `maxMessagesPerPoll` messages are sent per poll; the others
-wait for the next poll.
+wait for the next poll. With 0 or less there is no limit.
 * *Throttling is honored.* When Microsoft Graph answers `429 Too Many Requests`, the consumer waits for the time of
 the `Retry-After` header (30 seconds when there is none, 1 hour at most) before it polls again.
 * A suspended route sends no more messages of the batch in progress; they are sent after the resume.

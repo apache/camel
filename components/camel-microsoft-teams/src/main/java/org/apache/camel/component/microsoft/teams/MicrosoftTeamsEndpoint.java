@@ -28,7 +28,8 @@ import org.apache.camel.support.ScheduledPollEndpoint;
  * Receive the new messages of a Microsoft Teams channel and post messages to it.
  */
 @UriEndpoint(firstVersion = "4.25.0", scheme = "microsoft-teams", title = "Microsoft Teams",
-             syntax = "microsoft-teams:teamId/channelId", category = { Category.SOCIAL })
+             syntax = "microsoft-teams:teamId/channelId", category = { Category.CHAT },
+             headersClass = MicrosoftTeamsConstants.class)
 public class MicrosoftTeamsEndpoint extends ScheduledPollEndpoint {
 
     public static final long DEFAULT_CONSUMER_DELAY = 60_000L;

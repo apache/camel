@@ -24,8 +24,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.IdentityHashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Queue;
 import java.util.function.LongSupplier;
 
@@ -41,7 +44,6 @@ import org.apache.camel.component.microsoft.teams.client.GraphPaths;
 import org.apache.camel.support.ScheduledBatchPollingConsumer;
 import org.apache.camel.util.CastUtils;
 import org.apache.camel.util.ObjectHelper;
-import org.apache.camel.util.json.DeserializationException;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -63,12 +65,15 @@ public class MicrosoftTeamsConsumer extends ScheduledBatchPollingConsumer {
 
     private final MicrosoftTeamsEndpoint endpoint;
     private GraphClient client;
+    private HttpClient httpClient;
     private String deltaLink;
     private Instant startedAt;
     /** Whether the channel had no messages yet, so the first delta link could not be read. */
     private boolean emptyChannel;
     /** Messages that were read but not routed yet, oldest first. */
     private final Deque<JsonObject> pending = new ArrayDeque<>();
+    /** The message of each exchange of the batch in progress. */
+    private final Map<Exchange, JsonObject> batch = new IdentityHashMap<>();
     private boolean throttled;
     private long throttledUntilNanos;
     private LongSupplier nanoTime = System::nanoTime;
@@ -87,10 +92,23 @@ public class MicrosoftTeamsConsumer extends ScheduledBatchPollingConsumer {
                     "The consumer needs credentials for Microsoft Graph (accessToken, or clientId, tenantId and"
                                                + " clientSecret or refreshToken): a webhookUrl cannot read messages");
         }
-        HttpClient http = configuration.getHttpClient() != null ? configuration.getHttpClient() : HttpClient.newHttpClient();
-        client = new GraphClient(http, configuration.getGraphBaseUrl(), tokens);
+        httpClient = configuration.getHttpClient() != null ? configuration.getHttpClient() : HttpClient.newHttpClient();
+        client = new GraphClient(httpClient, configuration.getGraphBaseUrl(), tokens);
         startedAt = Instant.now();
         super.doStart();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+        if (httpClient != null && httpClient != endpoint.getConfiguration().getHttpClient()) {
+            httpClient.close();
+        }
+        httpClient = null;
+    }
+
+    HttpClient getHttpClient() {
+        return httpClient;
     }
 
     void setNanoTimeSupplier(LongSupplier nanoTime) {
@@ -118,8 +136,11 @@ public class MicrosoftTeamsConsumer extends ScheduledBatchPollingConsumer {
 
         Queue<Exchange> exchanges = new LinkedList<>();
         int max = endpoint.getConfiguration().getMaxMessagesPerPoll();
-        while (!pending.isEmpty() && exchanges.size() < max) {
-            exchanges.add(createExchange(pending.poll()));
+        while (!pending.isEmpty() && (max <= 0 || exchanges.size() < max)) {
+            JsonObject message = pending.poll();
+            Exchange exchange = createExchange(message);
+            batch.put(exchange, message);
+            exchanges.add(exchange);
         }
         if (exchanges.isEmpty()) {
             return 0;
@@ -135,16 +156,24 @@ public class MicrosoftTeamsConsumer extends ScheduledBatchPollingConsumer {
     }
 
     /**
-     * Graph answers 410 (or 400) when it no longer accepts the stored delta link. Retrying the same link would fail for
-     * ever, so the next poll starts again from the end of the channel.
+     * Graph answers 410, or a 400 about the delta state, when it no longer accepts the stored delta link. Retrying the
+     * same link would fail for ever, so the next poll starts again from the end of the channel. Any other error keeps
+     * the link, so that no message is skipped.
      */
     private void forgetRejectedDeltaLink(MicrosoftTeamsException e) {
-        if (deltaLink != null && (e.getStatus() == 410 || e.getStatus() == 400)) {
+        if (deltaLink != null && (e.getStatus() == 410 || e.getStatus() == 400 && isAboutDeltaState(e))) {
             LOG.warn("Microsoft Graph rejected the delta link of the channel {} (HTTP {}): starting again from the end of"
                      + " the channel, messages posted in the meantime are not sent",
                     endpoint.getConfiguration().getChannelId(), e.getStatus());
             deltaLink = null;
         }
+    }
+
+    private static boolean isAboutDeltaState(MicrosoftTeamsException e) {
+        String code = String.valueOf(e.getGraphCode()).toLowerCase(Locale.ROOT);
+        // the code is often only BadRequest, and then nothing but the text of the message names the delta token
+        return code.startsWith("syncstate") || code.startsWith("resync")
+                || String.valueOf(e.getMessage()).toLowerCase(Locale.ROOT).contains("deltatoken");
     }
 
     /**
@@ -210,7 +239,8 @@ public class MicrosoftTeamsConsumer extends ScheduledBatchPollingConsumer {
 
     /**
      * For a channel without messages, Graph answers with an empty first page and then rejects the next link of that
-     * page.
+     * page. Its error code is only BadRequest, so this has to match the text of the message. That is fragile: if
+     * Microsoft rewords it, the poll of an empty channel fails until this text is updated.
      */
     private static boolean isEmptyChannel(JsonObject firstPage, MicrosoftTeamsException e) {
         return e.getStatus() == 400 && String.valueOf(e.getMessage()).contains("'DeltaToken' not supported")
@@ -246,19 +276,22 @@ public class MicrosoftTeamsConsumer extends ScheduledBatchPollingConsumer {
         in.setHeader(MicrosoftTeamsConstants.TEAM_ID, configuration.getTeamId());
         in.setHeader(MicrosoftTeamsConstants.CHANNEL_ID, configuration.getChannelId());
         in.setHeader(MicrosoftTeamsConstants.CREATED_DATE_TIME, text(message, "createdDateTime"));
+        in.setHeader(MicrosoftTeamsConstants.LAST_MODIFIED_DATE_TIME, text(message, "lastModifiedDateTime"));
         in.setHeader(MicrosoftTeamsConstants.MESSAGE_TEXT, text(message, "body", "content"));
-        in.setHeader(MicrosoftTeamsConstants.FROM, author(message));
+        String author = authorKind(message);
+        in.setHeader(MicrosoftTeamsConstants.FROM, text(message, "from", author, "displayName"));
+        in.setHeader(MicrosoftTeamsConstants.FROM_ID, text(message, "from", author, "id"));
         return exchange;
     }
 
-    private static String author(JsonObject message) {
-        for (String kind : new String[] { "user", "application", "device" }) {
-            String name = text(message, "from", kind, "displayName");
-            if (name != null) {
-                return name;
+    /** The kind of identity that wrote the message: Graph fills only one of them. */
+    private static String authorKind(JsonObject message) {
+        for (String kind : new String[] { "user", "application" }) {
+            if (text(message, "from", kind, "id") != null || text(message, "from", kind, "displayName") != null) {
+                return kind;
             }
         }
-        return null;
+        return "device";
     }
 
     private static String text(JsonObject root, String... path) {
@@ -299,16 +332,17 @@ public class MicrosoftTeamsConsumer extends ScheduledBatchPollingConsumer {
         }
 
         keepNotRouted(exchanges);
+        batch.clear();
         pendingExchanges = 0;
         return answer;
     }
 
     /** Puts the messages of a batch that ended early back in front of the pending ones, in their order. */
-    private void keepNotRouted(Queue<Object> exchanges) throws DeserializationException {
+    private void keepNotRouted(Queue<Object> exchanges) {
         List<JsonObject> notRouted = new ArrayList<>();
         Exchange exchange;
         while ((exchange = (Exchange) exchanges.poll()) != null) {
-            notRouted.add((JsonObject) Jsoner.deserialize(exchange.getIn().getBody(String.class)));
+            notRouted.add(batch.get(exchange));
             releaseExchange(exchange, true);
         }
         for (int i = notRouted.size() - 1; i >= 0; i--) {
