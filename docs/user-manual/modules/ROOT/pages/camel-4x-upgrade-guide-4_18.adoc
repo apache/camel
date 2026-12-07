@@ -100,6 +100,20 @@ that begin with `/` are unaffected. In addition, the record `id` segment of the 
 `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations
 that already encode their path values.
 
+=== camel-xmlsecurity - the CamelXmlSignatureSchemaResourceUri header is used only when allowSchemaFromHeader is enabled
+
+The `xmlsecurity-sign` and `xmlsecurity-verify` endpoints now ignore the `CamelXmlSignatureSchemaResourceUri` header
+unless the new option `allowSchemaFromHeader` is set to `true` (on the endpoint or the component), as the templating
+components do with `allowTemplateFromHeader`. The schema of the `schemaResourceUri` option is then used. When the
+option is enabled, the header value is loaded from the classpath when it has no scheme, and may use only the
+`classpath:`, `file:`, `http:` and `https:` schemes; another scheme fails the exchange with an `XmlSignatureException`.
+
+An empty header value now counts as not set, so the schema of the `schemaResourceUri` option applies. Before, an empty
+value turned off the schema validation of the endpoint. `XmlSignatureChecker.Input.isXmlSchemaValidationExecuted()`
+now returns `true` only when a schema was used.
+
+A route that sets the header to choose the schema for each message must enable `allowSchemaFromHeader`.
+
 === camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 
 With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a
