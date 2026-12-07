@@ -28,6 +28,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class JavaSourceParserTest {
 
     @Test
+    public void testWildcardTypesAreNotQualifiedAsClasses() throws Exception {
+        final JavaSourceParser parser = new JavaSourceParser(this.getClass().getClassLoader());
+
+        parser.parse(JavaSourceParserTest.class.getResourceAsStream("/WildcardGateway.java"), null);
+        assertEquals(3, parser.getMethodSignatures().size());
+
+        // the ? of a wildcard is kept as-is, only its bound is resolved to a class name
+        assertEquals(
+                "public com.braintreegateway.Result<? extends com.braintreegateway.PaymentMethod> create(com.braintreegateway.PaymentMethodRequest request)",
+                parser.getMethodSignatures().get(0));
+        assertEquals("public java.util.List<?> all()", parser.getMethodSignatures().get(1));
+        assertEquals("public void collect(java.util.List<? super com.braintreegateway.PaymentMethod> sink)",
+                parser.getMethodSignatures().get(2));
+    }
+
+    @Test
     public void testGetMethodsAddress() throws Exception {
         final JavaSourceParser parser = new JavaSourceParser(this.getClass().getClassLoader());
 

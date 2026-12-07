@@ -352,6 +352,9 @@ public class JavaSourceParser {
         if (tv != null) {
             return type.getName();
         }
+        if (type.isWildcard()) {
+            return resolveWildcardType(rootClazz, clazz, name, classLoader);
+        }
 
         String answer = resolveType(rootClazz, clazz, name, classLoader);
         List<Type> types = type.getTypeArguments();
@@ -367,6 +370,21 @@ public class JavaSourceParser {
             }
         }
         return answer;
+    }
+
+    /**
+     * Resolves a wildcard type such as {@code ?}, {@code ? extends Foo} or {@code ? super Foo}, where only the bound is
+     * a type to resolve (the {@code ?} is not a class name).
+     */
+    private static String resolveWildcardType(
+            AbstractJavaSource rootClazz, AbstractJavaSource clazz, String type, ClassLoader classLoader) {
+        for (String keyword : new String[] { "? extends ", "? super " }) {
+            if (type.startsWith(keyword)) {
+                String bound = type.substring(keyword.length()).trim();
+                return keyword + resolveType(rootClazz, clazz, bound, classLoader);
+            }
+        }
+        return type;
     }
 
     private static String resolveType(

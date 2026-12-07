@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Set;
 
 import org.apache.camel.maven.packaging.endpoint.SomeApiWithBooleanOptions;
+import org.apache.camel.maven.packaging.endpoint.SomeApiWithOptionalPerMethod;
+import org.apache.camel.maven.packaging.endpoint.SomeApiWithoutParameters;
 import org.apache.camel.maven.packaging.endpoint.SomeComponentWithBooleanOptions;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpoint;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointExtendingBodyTypes;
@@ -42,6 +44,8 @@ import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithoutHeaders;
 import org.apache.camel.maven.packaging.endpoint.SomeExtendingEndpoint;
 import org.apache.camel.maven.packaging.endpoint.SomeInternalRemoteEndpoint;
 import org.apache.camel.spi.UriEndpoint;
+import org.apache.camel.tooling.model.ApiMethodModel;
+import org.apache.camel.tooling.model.ApiModel;
 import org.apache.camel.tooling.model.BaseOptionModel;
 import org.apache.camel.tooling.model.BodyTypeModel;
 import org.apache.camel.tooling.model.ComponentModel;
@@ -424,6 +428,38 @@ class EndpointSchemaGeneratorMojoTest {
                 .getOptions();
         assertFalse(optionJson(parameters, "wrapperParameter").containsKey("defaultValue"));
         assertEquals(Boolean.FALSE, optionJson(parameters, "primitiveParameter").get("defaultValue"));
+    }
+
+    @Test
+    void testApiWithoutParametersIsInTheModel() {
+        // CAMEL-28068: an API whose methods have no parameters must still be in the catalog, as it is a valid apiName
+        model.setApi(true);
+        mojo.findClassProperties(model, SomeApiWithoutParameters.class, Set.of(), "", null, null, false);
+        ApiModel api = model.getApiOptions().stream()
+                .filter(a -> "noParams".equals(a.getName())).findFirst().orElseThrow();
+        assertEquals("Lists the add-ons", api.getDescription());
+        assertTrue(api.getAliases().contains("np"));
+        ApiMethodModel method = api.getMethods().stream()
+                .filter(m -> "all".equals(m.getName())).findFirst().orElseThrow();
+        assertEquals("Lists all the add-ons", method.getDescription());
+        assertEquals(Set.of("java.util.List<com.braintreegateway.AddOn> all()"), method.getSignatures());
+        assertTrue(method.getOptions().isEmpty());
+    }
+
+    @Test
+    void testApiParameterOptionalIsPerMethod() {
+        // CAMEL-28068: a parameter can be optional for one method and required for another
+        model.setApi(true);
+        mojo.findClassProperties(model, SomeApiWithOptionalPerMethod.class, Set.of(), "", null, null, false);
+        ApiModel api = model.getApiOptions().stream()
+                .filter(a -> "files".equals(a.getName())).findFirst().orElseThrow();
+        assertEquals(Boolean.TRUE, optionJson(methodOptions(api, "download"), "mimeType").get("optional"));
+        assertEquals(Boolean.FALSE, optionJson(methodOptions(api, "export"), "mimeType").get("optional"));
+    }
+
+    private static List<ComponentModel.ApiOptionModel> methodOptions(ApiModel api, String methodName) {
+        return api.getMethods().stream().filter(m -> methodName.equals(m.getName())).findFirst().orElseThrow()
+                .getOptions();
     }
 
     private static JsonObject optionJson(Collection<? extends BaseOptionModel> options, String name) {

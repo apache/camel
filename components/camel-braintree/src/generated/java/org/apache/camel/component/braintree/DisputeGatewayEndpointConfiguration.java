@@ -23,19 +23,19 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class DisputeGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addTextEvidence", description="The content of the text evidence for the dispute")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "addTextEvidence", description="The content of the text evidence for the dispute", optional = true)})
     private String content;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addFileEvidence", description="The ID of the dispute to add the file evidence to"), @ApiMethod(methodName = "removeEvidence", description="The ID of the dispute to remove the evidence from")})
     private String disputeId;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addFileEvidence", description="The ID of the document uploaded with the documentUpload API")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "addFileEvidence", description="The ID of the document uploaded with the documentUpload API", optional = true)})
     private String documentId;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "removeEvidence", description="The ID of the evidence to remove")})
     private String evidenceId;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addFileEvidence", description="The request with the ID of the uploaded document and the category of the evidence")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "addFileEvidence", description="The request with the ID of the uploaded document and the category of the evidence", optional = true)})
     private com.braintreegateway.FileEvidenceRequest fileEvidenceRequest;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "accept", description="The ID of the dispute to accept"), @ApiMethod(methodName = "addTextEvidence", description="The ID of the dispute to add the text evidence to"), @ApiMethod(methodName = "finalize", description="The ID of the dispute to finalize"), @ApiMethod(methodName = "find", description="The ID of the dispute")})
@@ -44,7 +44,7 @@ public final class DisputeGatewayEndpointConfiguration extends BraintreeConfigur
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "search", description="The search query of the disputes")})
     private com.braintreegateway.DisputeSearchRequest query;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "addTextEvidence", description="The request with the content, the category and the sequence number of the text evidence")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "addTextEvidence", description="The request with the content, the category and the sequence number of the text evidence", optional = true)})
     private com.braintreegateway.TextEvidenceRequest textEvidenceRequest;
 
     public String getContent() {

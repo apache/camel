@@ -1450,27 +1450,16 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
 
             if (apiOption) {
                 // include extra methods that has no parameters and are only included in the class annotation
-                final String apiModelName = apiName;
-                Optional<ApiModel> op = componentModel.getApiOptions().stream()
-                        .filter(o -> o.getName().equals(apiModelName))
-                        .findFirst();
-                if (op.isPresent()) {
-                    ApiModel am = op.get();
-                    apiParams = classElement.getAnnotation(ApiParams.class);
-                    if (apiParams != null) {
-                        ApiMethod[] extra = apiParams.apiMethods();
-                        if (extra != null) {
-                            for (ApiMethod m : extra) {
-                                boolean exists = am.getMethods().stream()
-                                        .anyMatch(o -> m.methodName().equals(o.getName()));
-                                if (!exists) {
-                                    ApiMethodModel o = am.newMethod(m.methodName());
-                                    o.setDescription(m.description());
-                                    for (String sig : m.signatures()) {
-                                        o.addSignature(sig);
-                                    }
-                                }
-                            }
+                // (the api may have no parameters at all, then it is created here)
+                ApiModel am = getOrCreateApiModel(componentModel, apiName, apiParams);
+                for (ApiMethod m : apiParams.apiMethods()) {
+                    boolean exists = am.getMethods().stream()
+                            .anyMatch(o -> m.methodName().equals(o.getName()));
+                    if (!exists) {
+                        ApiMethodModel o = am.newMethod(m.methodName());
+                        o.setDescription(m.description());
+                        for (String sig : m.signatures()) {
+                            o.addSignature(sig);
                         }
                     }
                 }
@@ -1605,29 +1594,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
             componentModel.addComponentOption((ComponentOptionModel) option);
         } else if (apiOption && apiParam != null) {
             option.setKind("parameter");
-            final String targetApiName = apiName;
-            ApiModel api;
-            Optional<ApiModel> op = componentModel.getApiOptions().stream()
-                    .filter(o -> o.getName().equals(targetApiName))
-                    .findFirst();
-            if (op.isEmpty()) {
-                api = new ApiModel();
-                api.setName(apiName);
-                componentModel.getApiOptions().add(api);
-                if (apiParams != null) {
-                    for (String alias : apiParams.aliases()) {
-                        api.addAlias(alias);
-                    }
-                }
-                if (apiParams != null) {
-                    api.setDescription(apiParams.description());
-                    // component model takes precedence
-                    api.setConsumerOnly(componentModel.isConsumerOnly() || apiParams.consumerOnly());
-                    api.setProducerOnly(componentModel.isProducerOnly() || apiParams.producerOnly());
-                }
-            } else {
-                api = op.get();
-            }
+            ApiModel api = getOrCreateApiModel(componentModel, apiName, apiParams);
             for (ApiMethod method : apiParam.apiMethods()) {
                 ApiMethodModel apiMethod = null;
                 for (ApiMethodModel m : api.getMethods()) {
@@ -1660,7 +1627,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                 group = EndpointHelper.labelAsGroupName(copy.getLabel(), api.isConsumerOnly(),
                         api.isProducerOnly());
                 copy.setGroup(group);
-                copy.setOptional(apiParam.optional());
+                copy.setOptional(method.optional());
             }
         } else {
             option.setKind("parameter");
@@ -1668,6 +1635,28 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                 componentModel.addEndpointOption((EndpointOptionModel) option);
             }
         }
+    }
+
+    private static ApiModel getOrCreateApiModel(ComponentModel componentModel, String apiName, ApiParams apiParams) {
+        Optional<ApiModel> op = componentModel.getApiOptions().stream()
+                .filter(o -> o.getName().equals(apiName))
+                .findFirst();
+        if (op.isPresent()) {
+            return op.get();
+        }
+        ApiModel api = new ApiModel();
+        api.setName(apiName);
+        componentModel.getApiOptions().add(api);
+        if (apiParams != null) {
+            for (String alias : apiParams.aliases()) {
+                api.addAlias(alias);
+            }
+            api.setDescription(apiParams.description());
+            // component model takes precedence
+            api.setConsumerOnly(componentModel.isConsumerOnly() || apiParams.consumerOnly());
+            api.setProducerOnly(componentModel.isProducerOnly() || apiParams.producerOnly());
+        }
+        return api;
     }
 
     private boolean collectUriPathProperties(

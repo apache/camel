@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.CodeSource;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Collections;
@@ -32,6 +33,7 @@ import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.stream.Stream;
 
+import com.google.common.hash.Hashing;
 import org.apache.camel.util.StringHelper;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.logging.Log;
@@ -104,6 +106,14 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
     private String[] nullableOptions;
 
     /**
+     * Names of options that are required although they are set with a setter of the API (which Camel otherwise reports
+     * as optional), because the API itself requires them. This is used for documentation and tooling only: Camel does
+     * not validate that they are set.
+     */
+    @Parameter
+    private String[] requiredOptions;
+
+    /**
      * Method alias patterns for all APIs.
      */
     @Parameter
@@ -129,11 +139,13 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
 
         String newHash = new HashHelper()
                 .hash("ApiComponentGeneratorMojo")
+                .hash("plugin", getPluginFingerprint())
                 .hash("apiDescriptions", descriptions.toString())
                 .hash("apis", apis)
                 .hash("apiSrcDir", apiSrcDir)
                 .hash("fromJavasource", fromJavasource)
                 .hash("nullableOptions", nullableOptions)
+                .hash("requiredOptions", requiredOptions)
                 .hash("aliases", aliases)
                 .hash("substitutions", substitutions)
                 .hash("excludeConfigNames", excludeConfigNames)
@@ -210,6 +222,11 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
             // set common nullable options if needed
             if (api.getNullableOptions() == null) {
                 api.setNullableOptions(nullableOptions);
+            }
+
+            // set common required options if needed
+            if (api.getRequiredOptions() == null) {
+                api.setRequiredOptions(requiredOptions);
             }
         }
 
@@ -303,6 +320,7 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
                     ? apiFromJavasource.getIncludeSetters() : fromJavasource.getIncludeSetters();
             mojo.aliases = api.getAliases().isEmpty() ? aliases : api.getAliases();
             mojo.nullableOptions = api.getNullableOptions() != null ? api.getNullableOptions() : nullableOptions;
+            mojo.requiredOptions = api.getRequiredOptions() != null ? api.getRequiredOptions() : requiredOptions;
             mojo.apiSrcDir = apiSrcDir;
             apiMethodGenerator = mojo;
         }
@@ -410,6 +428,30 @@ public class ApiComponentGeneratorMojo extends AbstractApiMethodBaseMojo {
             }
         }
         return builder.toString();
+    }
+
+    /**
+     * Fingerprint of the jar of this plugin, so that a change of the plugin regenerates the sources even when the
+     * inputs of the project did not change.
+     *
+     * @return the hash of the content of the plugin jar, or null when the plugin is not loaded from a jar (such as from
+     *         a classes directory in tests)
+     */
+    static String getPluginFingerprint() {
+        CodeSource cs = ApiComponentGeneratorMojo.class.getProtectionDomain().getCodeSource();
+        if (cs == null || cs.getLocation() == null) {
+            return null;
+        }
+        try {
+            Path jar = Path.of(cs.getLocation().toURI());
+            if (!Files.isRegularFile(jar)) {
+                return null;
+            }
+            return Hashing.murmur3_128().hashBytes(Files.readAllBytes(jar)).toString();
+        } catch (Exception e) {
+            // the cache then only hashes the inputs of the project, as before
+            return null;
+        }
     }
 
     /**
