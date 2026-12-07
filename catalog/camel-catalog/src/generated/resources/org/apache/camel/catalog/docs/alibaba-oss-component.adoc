@@ -78,6 +78,8 @@ Stream caching, which is enabled by default, would still read the stream into me
 When the exchange is done, the consumer aborts the stream before it closes it.
 So it does not download the rest of an object that the route did not read to its end.
 The SDK drops the connection of such a stream, and does not use it again.
+With the default HTTP client of the SDK, this needs version 0.6.2 or later of `alibabacloud-oss-v2`.
+An older version still reads the rest of the object on the abort.
 A route that closes the stream itself before its end still downloads the rest of the object.
 The HTTP client of the SDK reads the rest to reuse the connection.
 

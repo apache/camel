@@ -307,7 +307,9 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
     /**
      * Aborts the stream of an object, and then closes it, also when the abort fails. The SDK drops the connection of a
      * stream that the consumer aborts before the end of the stream. So the SDK does not read the rest of the object.
-     * abort() does nothing to the stream of a small object, which the SDK reads into memory.
+     * With the default HTTP client of the SDK, this needs alibabacloud-oss-v2 0.6.2 or later. An older version reads
+     * the rest of the object on the abort. abort() does nothing to the stream of a small object, which the SDK reads
+     * into memory.
      */
     private static void abortAndClose(String key, GetObjectResult result, InputStream stream) {
         try {
