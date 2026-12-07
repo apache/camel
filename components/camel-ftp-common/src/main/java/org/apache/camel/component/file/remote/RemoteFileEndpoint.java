@@ -46,10 +46,12 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
     // false and off mean none: the process strategy factories give no read lock for them
     private static final Set<String> ACCEPTED_READ_LOCKS = Set.of("none", "rename", "changed", "false", "off");
 
-    @UriParam(label = "advanced",
-              description = "The maximum number of attempts to connect to the remote server each time a connection is"
-                            + " needed, reconnectDelay apart. Default is 3. 0 or less means a single attempt. A login that"
-                            + " the server rejects is not retried.")
+    @UriParam(label = "advanced", defaultValue = "3",
+              description = "The maximum number of attempts to connect again to the remote server, reconnectDelay apart,"
+                            + " after the first attempt failed, each time a connection is needed. So 3 means up to 4"
+                            + " attempts, and 0 or less means a single attempt. A login that the server rejects is not"
+                            + " retried. Used by the ftp, ftps, sftp and mina-sftp components; the azure-files component"
+                            + " ignores it.")
     private int maximumReconnectAttempts = 3;
     @UriParam(label = "advanced", defaultValue = "1000",
               description = "The delay in milliseconds between two attempts to connect to the remote server.",
@@ -93,6 +95,22 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
                             + " The other read locks of the file component (markerFile, fileLock and the idempotent read"
                             + " locks) are not supported, and fail when the consumer is created.")
     private String readLock = "none";
+    // re-declares the readLockCheckInterval and readLockTimeout options of GenericFileEndpoint, for their remote defaults
+    @UriParam(label = "consumer,lock", defaultValue = "5000",
+              description = "The interval in millis between the attempts to acquire the read lock, for the changed and"
+                            + " rename read locks. For example, set a higher interval with readLock=changed to cater for"
+                            + " slow writes. readLockTimeout must be higher than readLockCheckInterval; as a rule of thumb,"
+                            + " make the timeout at least 2 or 3 times the interval, so the read lock has enough time to be"
+                            + " acquired before the timeout. The azure-files component also uses it as the upper limit of"
+                            + " the timeout of its requests for the metadata of a file, when it is lower than timeout.")
+    private long readLockCheckInterval = 5000;
+    @UriParam(label = "consumer,lock", defaultValue = "20000",
+              description = "The timeout in millis to acquire the read lock, for the changed and rename read locks. When"
+                            + " the lock is not granted within the timeout, the file is skipped and tried again on the next"
+                            + " poll. 0 or lower waits forever. readLockTimeout must be higher than readLockCheckInterval;"
+                            + " as a rule of thumb, make the timeout at least 2 or 3 times the interval, so the read lock"
+                            + " has enough time to be acquired before the timeout.")
+    private long readLockTimeout = 20000;
     // the numbers in the ids of the health checks of the producers of this endpoint, which are not singletons
     private final Set<Integer> producerHealthCheckNumbers = ConcurrentHashMap.newKeySet();
 
@@ -343,6 +361,15 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         this.maximumReconnectAttempts = maximumReconnectAttempts;
     }
 
+    /**
+     * The maximum number of attempts to connect each time a connection is needed: the first attempt and
+     * maximumReconnectAttempts more, without overflowing.
+     */
+    public int maximumConnectAttempts() {
+        int reconnects = Math.max(0, maximumReconnectAttempts);
+        return reconnects == Integer.MAX_VALUE ? reconnects : reconnects + 1;
+    }
+
     public long getReconnectDelay() {
         return reconnectDelay;
     }
@@ -392,6 +419,20 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         super.setReadLock(readLock);
         // the field holds the metadata of the option, the value is read from GenericFileEndpoint
         this.readLock = readLock;
+    }
+
+    @Override
+    public void setReadLockCheckInterval(long readLockCheckInterval) {
+        super.setReadLockCheckInterval(readLockCheckInterval);
+        // the field holds the metadata of the option, the value is read from GenericFileEndpoint
+        this.readLockCheckInterval = readLockCheckInterval;
+    }
+
+    @Override
+    public void setReadLockTimeout(long readLockTimeout) {
+        super.setReadLockTimeout(readLockTimeout);
+        // the field holds the metadata of the option, the value is read from GenericFileEndpoint
+        this.readLockTimeout = readLockTimeout;
     }
 
 }

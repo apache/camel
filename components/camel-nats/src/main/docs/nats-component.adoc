@@ -117,8 +117,8 @@ camel.component.nats.servers=scott:tiger@someserver:4222,superman:123@someothers
 
 === Request/Reply support
 The producer supports request/reply: when the exchange pattern is InOut, it waits for the reply message, up to
-`requestTimeout`, and the payload of the reply becomes the message body, as a byte array. The NATS client also gives
-up on the reply after `requestCleanupInterval` (5 seconds by default) to twice that, so set both to wait longer.
+`requestTimeout`, and the payload of the reply becomes the message body, as a byte array. When no reply arrives within
+`requestTimeout`, the exchange fails with an `ExchangeTimedOutException`.
 
 The consumer sends back the message body as the reply message, when routing the message is complete, if the message has a
 reply subject and the consumer has `exchangePattern=InOut`. The body must convert to a byte array: text, bytes, a stream or a

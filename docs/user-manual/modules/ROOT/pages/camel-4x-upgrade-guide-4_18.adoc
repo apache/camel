@@ -122,6 +122,19 @@ now read with the `CAMEL_VAULT_AWS_` prefix, like all the other AWS vault enviro
 `CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION` and `CAMEL_AWS_VAULT_SQS_QUEUE_URL`. The old names still work when the new
 name is not set, but they are deprecated, so rename them in your environment.
 
+=== camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
+
+With `enableSniffer=true`, the nodes that the sniffer finds now get the scheme of the configured hosts. When the hosts
+use https (`enableSSL=true` on `elasticsearch` and `opensearch`, or `https://` hosts in the `hostAddressesList` of
+`elasticsearch-rest-client`), the client now sends its requests to these nodes over https. Before, the sniffer always
+gave them http, so after its first read of the nodes the client sent its requests over http.
+
+With `enableSniffer=true`, the `hostAddressesList` of `elasticsearch-rest-client` can no longer mix `http://` and
+`https://` hosts: the producer then fails to start with an `IllegalArgumentException`, as the sniffer gives the same
+scheme to every node.
+
+The `user` and `password` are now only offered to the nodes whose scheme is one of the schemes of the configured hosts.
+
 == Upgrading from 4.18.5 to 4.18.6
 
 === camel-aws2-sns - string array message attributes

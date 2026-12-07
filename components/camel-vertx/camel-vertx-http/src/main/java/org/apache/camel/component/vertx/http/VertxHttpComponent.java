@@ -61,7 +61,9 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
               description = "The bearer token to use for bearer token authentication. Used by the endpoints that do not"
                             + " set it.")
     private String bearerToken;
-    @Metadata(label = "security", description = "To configure security using SSLContextParameters.")
+    @Metadata(label = "security",
+              description = "To configure security using SSLContextParameters. Used for https:// addresses only: an"
+                            + " http:// address is called without TLS.")
     private SSLContextParameters sslContextParameters;
     @Metadata(label = "proxy",
               description = "The host name of the proxy server. Used by the endpoints that do not set it. The proxy"
@@ -94,7 +96,9 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
                             + " HTTP request, and the HTTP response into the Camel message. Used by the endpoints that"
                             + " do not set it.")
     private VertxHttpBinding vertxHttpBinding;
-    @Metadata(label = "security", defaultValue = "false", description = "Enable usage of global SSL context parameters.")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Enable usage of global SSL context parameters. Used for https:// addresses only: an"
+                            + " http:// address is called without TLS.")
     private boolean useGlobalSslContextParameters;
     @Metadata(label = "advanced", security = "insecure:serialization",
               description = "Whether to allow Java serialization with the content type application/x-java-serialized-object:"

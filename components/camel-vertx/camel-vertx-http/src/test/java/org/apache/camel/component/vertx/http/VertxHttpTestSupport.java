@@ -45,6 +45,13 @@ public class VertxHttpTestSupport extends CamelTestSupport {
         return String.format("vertx-http:http://localhost:%d", port.getPort());
     }
 
+    /**
+     * The producer URI for a test server with TLS: the https scheme turns on TLS for the call.
+     */
+    protected String getSslProducerUri() {
+        return String.format("vertx-http:https://localhost:%d", port.getPort());
+    }
+
     protected int getPort() {
         return port.getPort();
     }

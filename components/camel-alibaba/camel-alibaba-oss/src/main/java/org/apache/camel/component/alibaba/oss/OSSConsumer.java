@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 import com.aliyun.sdk.service.oss2.OSSClient;
 import com.aliyun.sdk.service.oss2.exceptions.ServiceException;
@@ -53,13 +52,16 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
 
     private final OSSEndpoint endpoint;
     // objects that a poll took and has not released yet, which a later poll must not consume again
-    private final Set<String> inProgress = ConcurrentHashMap.newKeySet();
+    private final Set<String> inProgress;
     private OSSClient ossClient;
     private String continuationToken;
+    // whether the endpoint counts this consumer, so that doStop releases the client only after doStart retained it
+    private volatile boolean clientRetained;
 
     public OSSConsumer(OSSEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
         this.endpoint = endpoint;
+        this.inProgress = endpoint.getInProgress();
     }
 
     @Override
@@ -68,10 +70,24 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             throw new IllegalArgumentException("Bucket name is mandatory to consume objects");
         }
 
+        endpoint.retainClient();
+        clientRetained = true;
         // the client must be set before super.doStart() starts the scheduler, which may poll right away
         this.ossClient = this.endpoint.initClient();
 
         super.doStart();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        try {
+            super.doStop();
+        } finally {
+            if (clientRetained) {
+                clientRetained = false;
+                endpoint.releaseClient();
+            }
+        }
     }
 
     @Override
@@ -265,8 +281,9 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
     }
 
     /**
-     * Creates the exchange of an object whose body is the stream of its content, which is not read into memory. The
-     * stream is closed when the exchange is done.
+     * Creates the exchange of an object whose body is the stream of its content. The consumer does not read the stream
+     * into memory. When the exchange is done, the consumer aborts the stream and then closes it. It does the same when
+     * the creation of the exchange fails with a RuntimeException.
      */
     private Exchange createStreamExchange(String bucketName, String key, GetObjectResult result) {
         InputStream stream = result.body();
@@ -277,13 +294,30 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             exchange.getExchangeExtension().addOnCompletion(new SynchronizationAdapter() {
                 @Override
                 public void onDone(Exchange exchange) {
-                    IOHelper.close(stream);
+                    abortAndClose(key, result, stream);
                 }
             });
             return exchange;
         } catch (RuntimeException e) {
-            IOHelper.close(stream);
+            abortAndClose(key, result, stream);
             throw e;
+        }
+    }
+
+    /**
+     * Aborts the stream of an object, and then closes it, also when the abort fails. The SDK drops the connection of a
+     * stream that the consumer aborts before the end of the stream. So the SDK does not read the rest of the object.
+     * With the default HTTP client of the SDK, this needs alibabacloud-oss-v2 0.6.2 or later. An older version reads
+     * the rest of the object on the abort. abort() does nothing to the stream of a small object, which the SDK reads
+     * into memory.
+     */
+    private static void abortAndClose(String key, GetObjectResult result, InputStream stream) {
+        try {
+            result.abort();
+        } catch (RuntimeException e) {
+            LOG.debug("Cannot abort the stream of object {}. Reason: {}", key, e.getMessage(), e);
+        } finally {
+            IOHelper.close(stream);
         }
     }
 

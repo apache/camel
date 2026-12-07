@@ -21,6 +21,7 @@ import java.util.Map;
 import com.google.api.client.googleapis.services.AbstractGoogleClientRequest;
 import org.apache.camel.Processor;
 import org.apache.camel.RuntimeCamelException;
+import org.apache.camel.component.google.common.GoogleApiRequestHelper;
 import org.apache.camel.component.google.sheets.internal.GoogleSheetsApiName;
 import org.apache.camel.support.component.AbstractApiConsumer;
 
@@ -37,7 +38,7 @@ public class GoogleSheetsConsumer extends AbstractApiConsumer<GoogleSheetsApiNam
     protected Object doInvokeMethod(Map<String, Object> properties) throws RuntimeCamelException {
         AbstractGoogleClientRequest<?> request = (AbstractGoogleClientRequest) super.doInvokeMethod(properties);
         try {
-            ((GoogleSheetsEndpoint) getEndpoint()).configureRequest(request, properties);
+            GoogleApiRequestHelper.configureRequest(getEndpoint().getCamelContext(), request, properties);
             return request.execute();
         } catch (Exception e) {
             throw new RuntimeCamelException(e);

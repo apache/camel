@@ -60,7 +60,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 === Consumer
 
-The consumer polls objects from a bucket using `listObjectsV2`, downloads each object body, and optionally deletes objects after they have been processed when `deleteAfterRead` is enabled.
+The consumer polls objects from a bucket using `listObjectsV2`, gets each object, and optionally deletes objects after they have been processed when `deleteAfterRead` is enabled.
 The consumer deletes the object it consumed, whatever the route does with the `CamelAlibabaOssBucketName` and `CamelAlibabaOssObjectKey` headers.
 A failed delete goes to the exception handler of the consumer.
 A route can set the bucket name header to write a copy of the object to another bucket.
@@ -75,9 +75,13 @@ A skipped object leaves a gap in `CamelBatchIndex`, and if it is last, no exchan
 By default (`includeBody=true`) the consumer reads the content of each object into a `byte[]`, which is the body, so an object needs as much memory as its size.
 With `includeBody=false` the body is the `InputStream` of the content of the object instead, which the consumer closes when the exchange is done.
 Stream caching, which is enabled by default, would still read the stream into memory at the start of the route: to keep large objects out of memory, disable stream caching for the route, as in the example below, or enable the spooling of stream caching to disk.
-Closing a stream that was not read to its end still reads the rest of the object, without keeping it.
-The HTTP client of the SDK does so to reuse the connection.
-So a route that does not read the body of an object still downloads it.
+When the exchange is done, the consumer aborts the stream before it closes it.
+So it does not download the rest of an object that the route did not read to its end.
+The SDK drops the connection of such a stream, and does not use it again.
+With the default HTTP client of the SDK, this needs version 0.6.2 or later of `alibabacloud-oss-v2`.
+An older version still reads the rest of the object on the abort.
+A route that closes the stream itself before its end still downloads the rest of the object.
+The HTTP client of the SDK reads the rest to reuse the connection.
 
 == Examples
 

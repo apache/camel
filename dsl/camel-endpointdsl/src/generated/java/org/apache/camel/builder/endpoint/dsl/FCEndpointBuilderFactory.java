@@ -471,9 +471,9 @@ public interface FCEndpointBuilderFactory {
             return "CamelAlibabaFcQualifier";
         }
         /**
-         * The request ID that Function Compute returns in the response to
-         * invokeFunction. The producer sets it for invokeFunction, unless the
-         * exchange fails.
+         * The request ID that Function Compute returns in the response to the
+         * operation. The producer removes it before a request, and sets it from
+         * the response.
          * 
          * The option is a: {@code String} type.
          * 
@@ -486,7 +486,7 @@ public interface FCEndpointBuilderFactory {
         }
         /**
          * The HTTP status code of the response to the operation. The producer
-         * sets it, unless the exchange fails.
+         * removes it before a request, and sets it from the response.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -499,10 +499,10 @@ public interface FCEndpointBuilderFactory {
         }
         /**
          * The error type that Function Compute returns with the status 200 for
-         * a function error, such as UnhandledInvocationError. The producer sets
-         * it for invokeFunction, or removes it if the response has none, unless
-         * the exchange fails. Such a function error does not fail the exchange,
-         * so a route detects it by this header.
+         * a function error, such as UnhandledInvocationError. The producer
+         * removes it before a request, and sets it from the response of
+         * invokeFunction. Such a function error does not fail the exchange, so
+         * a route detects it by this header.
          * 
          * The option is a: {@code String} type.
          * 

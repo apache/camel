@@ -40,6 +40,17 @@ unchanged.
 The `intercept` is now also kept when a route is created again from its definition, such as when `CamelContext` is
 stopped and started again, or when a route definition is removed and added again. Before, the intercept was lost.
 
+=== camel-opentelemetry-metrics - a summary value that does not give a number fails the exchange
+
+A `summary` with the `value` option (such as `+value=${body}+` or `+value=${header.amount}+`)
+recorded nothing when the expression did not give a number, for example a `Map`, a POJO or a `null` body, or a
+missing header. It now fails the exchange with an `IllegalArgumentException`, and the histogram is not updated.
+A summary without a `value` option still records nothing.
+
+When an expression of the metric name, description, or attributes of any metric type (`counter`, `summary`, `timer`)
+fails, the exchange now also fails and the `CamelMetrics*` headers are removed. Before, these expressions were
+evaluated outside the error handler, so a failing expression could leave the headers on the exchange.
+
 === camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
 
 Some components evaluate an endpoint option as an expression for each message, for example the meter name and the
@@ -90,6 +101,38 @@ direct HTTP/1.1 clients.
 For absolute-URI request lines (proxy-style: `GET http://example.com/foo HTTP/1.1`) the behaviour is unchanged:
 scheme, host and port come from the URI. When the absolute URI carries no port, the conventional default
 (80 for http, 443 for https) is used as before.
+
+=== camel-netty-http - producer response limits, proxy uri and option groups
+
+The `maxHeaderSize`, `maxInitialLineLength` and `maxChunkSize` options now also apply to the responses that the
+producer receives. Before, the producer used the Netty defaults, which are the same as the default values of these
+options, so the limits only change for a route that sets one of them.
+
+The following applies to every producer, including one that uses the default limits. A response that the producer
+cannot read now fails the exchange with a `CamelExchangeException`, and the producer closes the connection. For
+example, the cause is a `TooLongFrameException` when the headers exceed `maxHeaderSize`, or when the status line or a
+chunk size line exceeds `maxInitialLineLength`. Before:
+
+* A response whose headers exceeded `maxHeaderSize` came back with the status of the server and an empty body, and
+  without the headers after the limit.
+* A response whose status line exceeded `maxInitialLineLength` failed with the status code `999`.
+* A chunked response with an invalid chunk came back with a truncated body.
+
+The producer also closes a pooled connection on which it receives data that it cannot read while no request waits for
+a reply, and, with `disableStreamCache=true`, a connection on which a chunk of the streamed body is invalid. Before,
+such a connection stayed in the pool, and the next request that used it never got its reply.
+
+An endpoint uri written as `proxy:host:port`, without the double slash, is now a proxy endpoint, like
+`proxy://host:port`. Before, it became an `https` endpoint with ssl turned on.
+
+The `mapHeaders`, `chunkedMaxContentLength`, `maxHeaderSize`, `maxInitialLineLength` and `maxChunkSize` options
+apply to both the consumer and the producer, and are no longer in the consumer group. The `synchronous` option
+applies only to the producer, and is now in the producer group. In the Endpoint DSL, `synchronous` is therefore no
+longer available on the consumer builder.
+
+The `configuration` option of the component takes a `NettyHttpConfiguration`. In the Component DSL, the
+`configuration` method of the `netty-http` builder now takes a `NettyHttpConfiguration` instead of a
+`NettyConfiguration`.
 
 === Rest DSL - CORS credentials require a configured origin
 
@@ -277,6 +320,52 @@ Queue service of the `devstoreaccount1` account under `/devstoreaccount1-queue`.
 `http://localhost:4577/devstoreaccount1-queue` instead of `http://localhost:10001/devstoreaccount1`. The account name and
 key do not change. The Blob dev service still runs on Azurite.
 
+=== camel-alibaba-eventbridge - the producer checks the values that it reads, and names the host of a network error
+
+For a `putEvents` request, the SDK can throw a `TeaUnretryableException` without a message and without a cause. The
+`alibaba-eventbridge` producer now throws an `IOException` in its place, with the SDK exception as its cause. Its
+message names the operation and the host, and says that the request failed before a response arrived. The
+`IllegalArgumentException` of a `listEventBuses` or `listRules` request that fails in the same way now ends with such a
+message. Before, it ended with `null`.
+
+The producer reads the `CamelAlibabaEventBridgeEventSourceCacheTtl` header and exchange property only when
+`validateEventSource` or `validateEventType` is on. The value can now be a duration text, such as `5m`, as in the
+`eventSourceCacheTtl` option. Another text that is no number fails with an `IllegalArgumentException` that names the
+header or the exchange property. Before, a text such as `abc` or `5m` failed with a `TypeConversionException`, also
+without the validation. A route that handles this `TypeConversionException`, or its `NumberFormatException` cause, must
+handle the `IllegalArgumentException` now.
+
+Three headers and exchange properties now fail with an `IllegalArgumentException` for a text other than `true` or
+`false`. An empty text fails too. These are `CamelAlibabaEventBridgeValidateEventSource`,
+`CamelAlibabaEventBridgeValidateEventType` and `CamelAlibabaEventBridgeValidateEventSpec`. Before, the producer ignored
+such a text, and used the exchange property or the option. A route that sets another text must set `true` or `false`
+now, or remove the header or exchange property.
+
+Invalid JSON in the `allowedEventSources` option now fails the start of the endpoint. Before, it failed each exchange
+without the `CamelAlibabaEventBridgeAllowedEventSources` header or exchange property. A route that sets one of the two
+for each exchange now fails to start too. With a dynamic endpoint, such as `toD`, each exchange fails with a
+`ResolveEndpointFailedException` instead. A route with such JSON must fix it. A route that sets one of the two for each
+exchange can also remove the option.
+
+A `time` key of another type than `String`, `Date`, `Instant` or `Number` now fails with an `IllegalArgumentException`.
+Before, the producer ignored the key. A route that sets such a key, for example an `OffsetDateTime`, must convert it to
+one of the four types. A text without an offset, such as `2026-08-23T10:15:30`, now fails with the
+`IllegalArgumentException` on the format. Before, it failed with a `DateTimeException`. A route now sees the
+`IllegalArgumentException` that the producer throws, with the `DateTimeException` as its cause.
+
+A blank text in the key `eventSource`, `eventType`, `eventSubject` or `eventData` of a `Map` body now counts as not set.
+The producer then reads the CloudEvents key, such as `source` for `eventSource`. Before, the blank text hid that key. A
+route that needs the value of the header, exchange property or option must remove the CloudEvents key. For `eventData`,
+a route that wants no data must remove the `data` key.
+
+For the data of a `Map` body, the producer now encodes a text in the charset of the `datacontenttype` key. It encodes
+the JSON text of a `Map`, a POJO or a number in that charset too. Without a charset, it still uses UTF-8. Before, it
+always used UTF-8, so another charset could change the characters of the data. The producer now sends a `byte[]`
+unchanged. Before, it decoded the bytes as UTF-8 text, so bytes that are no valid UTF-8 changed. If the `Map` has data,
+a charset that Java does not know or cannot encode now fails with an `IllegalArgumentException`. Java replaces a
+character that the charset cannot encode, for example with `?` in ISO-8859-1. A route that names a charset must choose
+one that can encode all characters of the data, such as UTF-8.
+
 === camel-alibaba-eventbridge - a CloudEvent body cannot carry extensions that reuse reserved attribute names
 
 When the body sent to the `alibaba-eventbridge` producer is a `CloudEvent` instance, its `extensions` map must not
@@ -296,6 +385,57 @@ from one of the two hint keys, is therefore now serialized and sent rather than 
 Routes that copy arbitrary key/value pairs into a `CloudEvent` `extensions` map should drop these reserved names
 before sending. The `Map` and JSON-text body forms build a fresh event and are not affected.
 
+=== camel-alibaba-eventbridge - the producer matches the rules as the event patterns page says, and checks each message
+
+The `alibaba-eventbridge` producer now reads the rules for `validateEventSource` and `validateEventType` as the
+EventBridge page on event patterns describes. It evaluates each rule on its own, and skips a rule with the status
+`DISABLE`. Before, it also read the disabled rules. If a route uses these checks, compare its rules with this section
+and test the route.
+
+Some events now fail these checks with an `IllegalArgumentException`. Before, the producer dropped the operators
+`suffix`, `contains`, `anything-but`, `numeric`, `exists` and `cidr`. A rule whose `source` had only such elements then
+matched every source. The same held for `type`, unless another rule of the same source had an exact type or a prefix.
+For example, `{"source": [{"anything-but": {"prefix": "acs."}}]}` let the source `acs.oss` pass. Now an element with
+`suffix`, `contains`, `anything-but` or `cidr` matches only the values that its operator selects. A source and a type
+are texts that are not empty, so `null`, `""`, `numeric` and `{"exists": false}` never match. A number or a boolean as
+an exact value never matches either. Before, `[404]` matched the type `404`. An element that the page does not describe
+never matches, so the check fails closed. Examples are another operator, an object with several keys, a nested array, or
+another value in `anything-but`.
+
+A value outside an array matches nothing. The page wraps each value in an array, and says that a `prefix` object outside
+an array fails to match. Before, the producer read a text, a number or a boolean outside an array as an exact value. It
+read a `prefix` object there as a prefix, and dropped the other objects. An empty array matches nothing too, also in
+`anything-but`. Before, the producer dropped the empty arrays. The text `*` in a rule is a literal character, as the
+page says. Before, it matched every source or type. `validateEventType` no longer takes the exact source of a rule as a
+prefix. Before, an event from `app.orders-test` passed the type check of a rule for `app.orders`. The two checks now
+match the source and the type as the event carries them. Before, they trimmed both first. So a type that ends with a
+space passed a rule for the type without the space. A route whose events now fail must change the rules or the events,
+or turn these checks off.
+
+Other events now pass these checks. An element `{"exists": true}` matches every source and type. Next to an exact
+value or a prefix, the operators `suffix`, `contains`, `anything-but` and `cidr` now match too. Before, the producer
+read only the exact values and prefixes. A rule without the key `type` matches every type, also when another rule of the
+same source has one. The same holds for the rules without a source. Before, the producer merged the types of these
+rules.
+
+For each message, `validateEventSource` and `validateEventType` now check `allowedEventSources` against the rules. They
+check each source and type that it lists for the event bus. Before, they did so only on a cache miss, so a cache hit
+skipped this check. When a message carries its own `allowedEventSources`, the result no longer depends on the message
+that filled the cache. A failed check of `allowedEventSources` now leaves the bus and its rules in the cache for the
+TTL. The cache keeps the rules and no result of a check, so each message still runs every check. A new or changed rule
+takes effect when that entry expires. Before, the producer cached nothing after such a failure. The messages that list
+the known sources or types now show the values as the rules write them, in JSON. Before, they showed a prefix as
+`acs.*`.
+
+For a `Map` body and a JSON text body, the SDK percent-encodes each character of the source outside ASCII. So the source
+`app.café` goes out as `app.caf%C3%A9`, as before. `allowedEventSources`, `validateEventSource` and `validateEventType`
+now check that form. Before, they checked the source text without the encoding. So `allowedEventSources` and the rules
+must name `app.caf%C3%A9`. A `CloudEvent` body still goes out with its source as it is, and the checks use that text.
+
+With `eventSourceCacheTtl` of 0 or less, the producer now lists the buses and rules at most once per event. Before, it
+could list the buses four times and the rules three times. After the endpoint stops, a producer still in use now runs
+these checks for each event, and caches nothing. Before, it sent the events without them.
+
 === camel-alibaba-eventbridge - the client that the endpoint creates sends its requests over HTTPS
 
 The client that the `alibaba-eventbridge` endpoint creates now sends its requests to EventBridge over HTTPS. Before,
@@ -304,6 +444,33 @@ it sent them over HTTP, the protocol that `EventBridgeClient` of the SDK uses wh
 
 A route whose `endpoint` option names a host that accepts only HTTP needs `tls=false` now. A client that is set or
 autowired in the `eventBridgeClient` option keeps its own protocol.
+
+=== camel-alibaba - the producers remove the request ID and status code of an earlier call
+
+The producers of `alibaba-eventbridge`, `alibaba-fc`, `alibaba-kms`, `alibaba-ots`, `alibaba-sls` and `alibaba-sms` now
+remove their request ID header before a request. The `alibaba-fc` and `alibaba-sls` producers also remove their status
+code header. The `alibaba-mns` producer removes the `CamelAlibabaMnsRequestId` exchange property in the same way.
+Before, these values stayed when a producer failed, so they could come from an earlier request. Now a producer that
+fails leaves none of them.
+
+The `deleteMessage` operation of `alibaba-mns` sets no request ID. So the `CamelAlibabaMnsRequestId` property is now
+absent after it, also when it succeeds. The other operations set these values again from the response. The `getFunction`
+operation of `alibaba-fc` now also sets the `CamelAlibabaFcRequestId` header, when the response has the
+`x-fc-request-id` header. A route that needs these values later must save them before it calls the same component again.
+
+=== camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
+
+With `enableSniffer=true`, the nodes that the sniffer finds now get the scheme of the configured hosts. When the hosts
+use https (`enableSSL=true` on `elasticsearch` and `opensearch`, or `https://` hosts in the `hostAddressesList` of
+`elasticsearch-rest-client`), the client now sends its requests to these nodes over https. Before, the sniffer always
+gave them http, so after its first read of the nodes the client sent its requests over http.
+
+With `enableSniffer=true`, the `hostAddressesList` of `elasticsearch-rest-client` can no longer mix `http://` and
+`https://` hosts: the producer then fails to start with an `IllegalArgumentException`, as the sniffer gives the same
+scheme to every node.
+
+The `user` and `password`, and the `apiKey`, are now only offered to the nodes whose scheme is one of the schemes of the
+configured hosts.
 
 === camel-pinecone - the tls option now defaults to true
 
@@ -381,6 +548,16 @@ dead letter channel receives it. An error handler that reads the body as the con
 copies. For an exchange that the route ended with `stop()`, the copy reaches no error handler, and nothing logs the
 failure.
 
+=== camel-alibaba-oss and camel-alibaba-mns - a removed consumer route no longer closes the client of the producer
+
+In `alibaba-oss` and `alibaba-mns`, a removed consumer route no longer closes the client that other routes still use.
+
+With `deleteAfterRead=true`, the `alibaba-mns` consumer deletes a message once its exchange completes. If the endpoint
+has no client by then, the exception handler now gets an `IllegalStateException` that says so. Before, it got a
+`NullPointerException`. In both cases the message is not deleted, and it becomes visible again after the visibility
+timeout of the queue. An exception handler that tests for the `NullPointerException` must test for the
+`IllegalStateException` now.
+
 === camel-alibaba-oss - listBuckets returns every bucket, and listObjects uses ListObjectsV2
 
 The `listBuckets` operation of `alibaba-oss` now returns every bucket of the account. Before, it returned only the
@@ -409,6 +586,13 @@ of the header now fails only the operation that uses it. Its `IllegalArgumentExc
 property. A route that sets such a value for that operation must remove it or set a number of that type. A route that
 handles the `TypeConversionException` of these headers, or its `NumberFormatException` cause, must handle the
 `IllegalArgumentException` now.
+
+=== camel-alibaba-oss - the consumer does not download the rest of an object that the route did not read
+
+With `includeBody=false`, the `alibaba-oss` consumer now aborts the stream of an object when the exchange is done.
+So it no longer downloads the rest of an object that the route did not read to its end. Before, closing the stream
+read the rest of the object to use the connection again. The SDK now drops the connection of such a stream. A
+route needs no change.
 
 === camel-whatsapp - a rejected webhook verification request no longer reaches the route
 
@@ -607,6 +791,14 @@ The header value has changed: it is now `timetoken / 10_000`.
 
 The raw timetoken is still available on the `CamelPubNubTimeToken` header.
 
+=== camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - oauthToken, key, quotaUser, userIp and callback are not set on the request
+
+The producers no longer set the standard Google API parameters `oauthToken`, `key`, `quotaUser`, `userIp` and
+`callback` on the request from headers such as `CamelGoogleDrive.quotaUser` (the names are matched ignoring case).
+These headers are now ignored: the client always calls the API with the credential configured on the endpoint, and
+the quota is charged to that credential. Other standard parameters, such as `fields` and `alt`, are still set from
+headers.
+
 === camel-salesforce - REST and raw request URLs must stay on the configured instance
 
 The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they
@@ -617,6 +809,18 @@ the configured Salesforce instance URL. A value that does not meet these rules n
 that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`,
 `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations
 that already encode their path values.
+
+=== camel-salesforce - id segments of the Bulk, Bulk V2 and Analytics clients are URL-encoded
+
+Following the REST client change above, the Bulk, Bulk V2 and Analytics clients now also URL-encode the id values they
+place in the request path (job, batch and result ids, and report and report instance ids), as do the `blobFieldName`
+of the REST `getBlobField` operation and the `schemaId` and `payloadFormat` of `getEventSchemaBySchemaId`. The
+`payloadFormat` of `getEventSchemaByEventName` and the `queryLocator` and `locator` query values of the Bulk V2 client
+are now URL-encoded as well. In addition, in the `raw` and `queryMore` operations a request built before the
+Salesforce login has completed now fails with a `SalesforceException` instead of a `NullPointerException`, and for a
+null or empty record id passed to the REST `getSObject`, `updateSObject`, `deleteSObject` or `getBlobField`
+operations only the error message changes, as the exchange failed with a `SalesforceException` before as well. Normal
+alphanumeric Salesforce ids are unaffected.
 
 === camel-salesforce - pkChunking options now take effect
 
@@ -658,6 +862,16 @@ Setting `resetAutoCommit=false` as a workaround is no longer needed.
 
 `org.apache.camel.component.jdbc.ConnectionStrategy` has a new default method `releaseConnection(Connection,
 DataSource)`, which the producer calls instead of `Connection.close()`.
+
+=== camel-nats - request-reply (InOut) waits up to requestTimeout
+
+For a request-reply message (exchangePattern=InOut), the NATS client used to give up on the reply after
+`requestCleanupInterval` to twice that (5 to 10 seconds with the defaults), whatever the `requestTimeout`, and the
+exchange failed with a `java.util.concurrent.CancellationException`. Now the producer waits up to `requestTimeout`
+(20 seconds by default) and the exchange fails with an `org.apache.camel.ExchangeTimedOutException`. Routes that relied
+on the shorter wait should lower `requestTimeout`, and error handlers that caught `CancellationException` for a missing
+reply should catch `ExchangeTimedOutException`. With a connection that Camel creates, a request with no subscriber on
+the subject still fails with a `CancellationException`.
 
 === camel-mail - To default derived from username now only applied when no recipient is configured
 
@@ -712,6 +926,22 @@ When the `circuitBreaker` option is also set, that circuit breaker keeps its own
 ignore exceptions of the `config` option decide whether the fallback runs.
 
 A reference that is not in the registry now fails the route at startup, as the `circuitBreaker` option does.
+
+=== camel-resilience4j - rejections and timeouts always count as failures for fallback
+
+Resilience4j's own rejection and timeout exceptions (`CallNotPermittedException` when the circuit is open,
+`BulkheadFullException` when the bulkhead is full, and `TimeoutException` from the time limiter) now always count as
+failures for the fallback decision, regardless of `recordExceptions` or `ignoreExceptions` (on the EIP or on a
+referenced `config`).
+
+Previously, when `recordExceptions` was narrowed (for example to `IOException.class`), an open circuit, full bulkhead,
+or timeout was treated as a successful execution (`CamelCircuitBreakerSuccessfulExecution=true`), clearing the exception
+and skipping `onFallback`; and when `ignoreExceptions` matched them (for example `ignoreException(RuntimeException.class)`
+or `ignoreException(TimeoutException.class)`), they were swallowed with `CamelCircuitBreakerResponseIgnored=true`. Now
+they run `onFallback` when one is configured, or fail the exchange (for `CallNotPermittedException`, according to
+`throwExceptionWhenHalfOpenOrOpenState`). Note that the circuit breaker itself still follows `recordExceptions` and
+`ignoreExceptions` for its failure metrics, so add `java.util.concurrent.TimeoutException` to `recordExceptions` if
+timeouts should count toward opening the circuit.
 
 === camel-aws-secrets-manager and camel-aws-parameter-store
 
@@ -941,3 +1171,95 @@ returns the first global route configuration.
 * An endpoint that creates its own `PulsarClient` (from `serviceUrl`, without a `pulsarClient`) closes it when the
   endpoint stops, so its threads and broker connections do not stay. A client given to the endpoint or the component
   is not closed.
+
+=== camel-kubernetes - the reload on secret and config map updates tracks the ones in use
+
+With `camel.vault.kubernetes.refreshEnabled=true`, the `CamelContext` is now also reloaded when a secret is updated that
+a `secret:` or `secret-binary:` placeholder looked up through the Kubernetes API server, whether or not
+`camel.vault.kubernetes.secrets` is set. Before, only the secrets matching `camel.vault.kubernetes.secrets` were
+tracked, so without that option no update reloaded the context. The same applies to config maps with
+`camel.vault.kubernetescm.refreshEnabled=true`, the `configmap:` and `configmap-binary:` placeholders, and
+`camel.vault.kubernetescm.configmaps`. Secrets and config maps read from a mount path are not tracked.
+To tell an update, the informer now keeps the name and resource version of every secret or config map in the namespace,
+not only of the matching ones, so its memory use grows with the number of resources in the namespace.
+
+The `kubernetes-secrets` and `kubernetes-configmaps` dev consoles now list these secrets and config maps in use, in their
+text output and in the `secrets` and `configmaps` fields of their JSON output. Before, they listed the names or patterns
+of `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps`.
+
+=== camel-vertx-http - an http:// address is called without TLS
+
+The scheme of the address now decides whether a call uses TLS. Before, an `http://` address called without a proxy
+used TLS as soon as `sslContextParameters` was configured (on the endpoint, on the component, or with
+`useGlobalSslContextParameters`), or a custom `webClientOptions` had `ssl` enabled, so a call to a plain HTTP server
+failed. An `http://` address is now always called without TLS, and a `WARN` is logged when such an endpoint starts
+with `sslContextParameters`: use an `https://` address to call a server with TLS. A `webClientOptions` shared by
+several endpoints, or set on the component, is no longer changed by the `sslContextParameters` of an endpoint.
+
+=== Vault refresh - the configured secret names are trimmed
+
+The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secrets`, `camel.vault.gcp.secrets`,
+`camel.vault.ibm.secrets`, `camel.vault.hashicorp.secrets`, `camel.vault.kubernetes.secrets` and
+`camel.vault.kubernetescm.configmaps` are now trimmed, and an empty entry is skipped: before, `a, b` did not match `b`,
+and an empty entry, as in `a,,b`, matched every secret, so any secret update reloaded the `CamelContext`.
+
+=== camel-box - the sslContextParameters option is used
+
+The `sslContextParameters` option of the box component and endpoint was never read, so the connections to Box always
+used the default TLS settings of the JVM. It is now used: the Box API connections use its trust managers (for all
+authentication types, from the first token request), and the login page requests of `STANDARD_AUTHENTICATION` use the
+whole `SSLContext`. If you set this option, its trust store must trust the certificates that Box (or the proxy in
+between) presents. The Box SDK does not accept key managers, so a client certificate is only sent by the login page
+requests.
+
+=== camel-ftp, camel-mina-sftp, camel-azure-files, camel-smb - activePortRange, reconnect attempts, sftp compression and other option fixes
+
+* `maximumReconnectAttempts` of ftp, ftps, sftp and mina-sftp now counts the attempts after the first one, as its
+name says: with the default of 3, the endpoint makes up to 4 attempts to connect, where it made up to 3 before. 0 or
+less still means a single attempt. To keep the previous number of attempts, lower the option by one.
+* `activePortRange` now takes effect in active mode, for ftp and also for ftps, which ignored it. Before, connecting
+reset the range in the FTP client of Apache Commons Net, so the client listened on a port that the operating system
+picked. The same applies to the `ftpClient.activeExternalIPAddress` and `ftpClient.reportActiveExternalIPAddress`
+parameters, whatever the case of their names. A firewall that only allows the configured range now sees the data
+connections on that range. A range that is not `min-max`, with both ports from 1 to 65535 and min not higher than
+max, now fails when the consumer or producer is created; before, the client ignored it. Active mode settings made on a
+custom `ftpClient` bean are still reset when the client connects: use these options instead.
+* An `ftpClientConfig.*` parameter without an `ftpClientConfig` bean no longer turns off the detection of the system
+type of the server: Camel now creates the `FTPClientConfig` with an empty system type, so the client still sends the
+`SYST` command to pick the parser of the directory listings. Before, it was the UNIX system type. To keep the UNIX
+parser, configure an `ftpClientConfig` bean created with `new FTPClientConfig(FTPClientConfig.SYST_UNIX)`.
+* sftp: a `compression` level outside of 0 to 9 now fails when the endpoint is created. JSch only accepts the levels 1
+to 9, so a higher level failed the connection once the server agreed on compression, and a negative level silently
+turned compression off.
+* sftp: `jschLoggingLevel` now applies to the connections of its endpoint only. Before, it set the JVM-wide logger of
+JSch, so the endpoint that connected last set the level for all of them. Camel no longer sets that JVM-wide logger, so
+the few messages that JSch logs through it (from its OpenSSH configuration and certificate parsing, and its HMAC and
+compression code) now go to the default logger of JSch, which logs nothing, instead of the logger of Camel.
+* sftp: with `bindAddress`, the connection now uses `connectTimeout` as its connect timeout (0 or less means no limit).
+Before, it used the session timeout: `serverAliveInterval` when set, otherwise `soTimeout` (5 minutes by default), and
+no limit when that value was 0. A failure to connect from the `bindAddress` is now retried up to
+`maximumReconnectAttempts` and keeps its cause; before, the endpoint gave up after the first attempt, with an error
+that did not say why.
+* The catalog now shows the defaults that the endpoints of ftp, ftps, sftp, mina-sftp and azure-files actually use for
+`readLockCheckInterval` (5000) and `readLockTimeout` (20000), instead of the defaults of the file component. The
+`readLockMarkerFile` option is no longer listed for ftp, ftps, sftp, mina-sftp, azure-files and smb, as their read
+locks never create a marker file. A uri that sets it still works, and the option still has no effect, but the Endpoint
+DSL builders of these components no longer have a `readLockMarkerFile` method: remove the call.
+* sftp, mina-sftp: `knownHostsFile` and `knownHostsUri` are no longer marked as secret, as they are the location of a
+file, so tools no longer mask their values.
+* The ftps client no longer calls `setNeedClientAuth(true)` when `ftpClient.keyStore.*` is set: this setting of Apache
+Commons Net only applies when the client works in server mode (`ftpClient.useClientMode=false`), where it required a
+certificate from the FTP server.
+
+=== camel-atmosphere-websocket - httpMethodRestrict accepts several methods, and options without effect are removed
+
+The `httpMethodRestrict` option now accepts several methods separated by commas, such as `GET,POST`, as camel-servlet
+does. Before, a value with more than one method answered every request with the 405 status code. The methods are
+compared ignoring case.
+
+The consumer hands its requests to Atmosphere, so the endpoint options `disableStreamCache`, `transferException`,
+`httpBinding`, `async`, `chunked`, `logException`, `muteException`, `responseBufferSize`, `eagerCheckContentAvailable`,
+`mapHttpMessageBody`, `mapHttpMessageHeaders`, `mapHttpMessageFormUrlEncodedBody`, `optionsEnabled` and
+`bridgeEndpoint`, which it inherited from camel-servlet, never had an effect. They are no longer listed in the
+documentation and the catalog, and the Endpoint DSL no longer has methods for them, so a route that calls one of these
+methods must remove the call. An endpoint URI that still sets one of these options keeps working.

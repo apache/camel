@@ -17,6 +17,7 @@
 package org.apache.camel.component.google.sheets;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.google.api.client.json.Json;
@@ -32,6 +33,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The client sends the OAuth access token in the Authorization header; the request URL does not carry it.
@@ -65,6 +67,22 @@ class GoogleSheetsRequestCredentialTest {
                 assertFalse(url.contains("access_token"), header + " -> " + url);
                 assertFalse(url.contains("htoken"), header + " -> " + url);
             }
+        }
+    }
+
+    @Test
+    void shouldNotSetTheOAuthTokenKeyQuotaUserUserIpOrCallbackFromHeaders() throws Exception {
+        try (CamelContext context = createContext()) {
+            context.createProducerTemplate().requestBodyAndHeaders(
+                    "google-sheets://data/get?spreadsheetId=abc&range=A1:B1&" + OAUTH, null,
+                    Map.of("CamelGoogleSheets.oauthToken", "hvalue", "CamelGoogleSheets.Key", "hvalue",
+                            "CamelGoogleSheets.quotaUser", "hvalue", "CamelGoogleSheets.UserIp", "hvalue",
+                            "CamelGoogleSheets.callback", "hvalue", "CamelGoogleSheets.fields", "kind"));
+
+            MockLowLevelHttpRequest request = transport.requests.get(0);
+            assertFalse(request.getUrl().contains("hvalue"), request.getUrl());
+            assertTrue(request.getUrl().contains("fields=kind"), request.getUrl());
+            assertEquals("Bearer atoken", request.getFirstHeaderValue("Authorization"));
         }
     }
 

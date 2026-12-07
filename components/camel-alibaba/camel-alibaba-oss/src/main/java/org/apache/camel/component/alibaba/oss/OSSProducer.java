@@ -63,7 +63,8 @@ public class OSSProducer extends DefaultProducer {
     private static final long MAX_KEYS_PER_LIST_OBJECTS = 999L;
 
     private final OSSEndpoint endpoint;
-    private OSSClient ossClient;
+    // whether the endpoint counts this producer, so that doStop releases the client only after doStart retained it
+    private volatile boolean clientRetained;
 
     public OSSProducer(OSSEndpoint endpoint) {
         super(endpoint);
@@ -71,34 +72,51 @@ public class OSSProducer extends DefaultProducer {
     }
 
     @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        endpoint.retainClient();
+        clientRetained = true;
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        try {
+            if (clientRetained) {
+                clientRetained = false;
+                endpoint.releaseClient();
+            }
+        } finally {
+            super.doStop();
+        }
+    }
+
+    @Override
     public void process(Exchange exchange) throws Exception {
         ClientConfigurations clientConfigurations = OSSUtils.createClientConfigurations(endpoint, exchange);
 
-        if (ossClient == null) {
-            this.ossClient = endpoint.initClient();
-        }
+        OSSClient ossClient = endpoint.initClient();
 
         switch (clientConfigurations.operation()) {
             case OSSOperations.LIST_BUCKETS:
-                listBuckets(exchange);
+                listBuckets(ossClient, exchange);
                 break;
             case OSSOperations.LIST_OBJECTS:
-                listObjects(exchange, clientConfigurations);
+                listObjects(ossClient, exchange, clientConfigurations);
                 break;
             case OSSOperations.PUT_OBJECT:
-                putObject(exchange, clientConfigurations);
+                putObject(ossClient, exchange, clientConfigurations);
                 break;
             case OSSOperations.GET_OBJECT:
-                getObject(exchange, clientConfigurations);
+                getObject(ossClient, exchange, clientConfigurations);
                 break;
             case OSSOperations.DELETE_OBJECT:
-                deleteObject(exchange, clientConfigurations);
+                deleteObject(ossClient, exchange, clientConfigurations);
                 break;
             case OSSOperations.COPY_OBJECT:
-                copyObject(exchange, clientConfigurations);
+                copyObject(ossClient, exchange, clientConfigurations);
                 break;
             case OSSOperations.HEAD_OBJECT:
-                headObject(exchange, clientConfigurations);
+                headObject(ossClient, exchange, clientConfigurations);
                 break;
             default:
                 throw new UnsupportedOperationException(
@@ -106,7 +124,7 @@ public class OSSProducer extends DefaultProducer {
         }
     }
 
-    private void putObject(Exchange exchange, ClientConfigurations clientConfigurations) throws Exception {
+    private void putObject(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) throws Exception {
         Object body = exchange.getMessage().getBody();
 
         if (ObjectHelper.isEmpty(clientConfigurations.bucketName())) {
@@ -179,7 +197,7 @@ public class OSSProducer extends DefaultProducer {
         return map;
     }
 
-    private void getObject(Exchange exchange, ClientConfigurations clientConfigurations) throws Exception {
+    private void getObject(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) throws Exception {
         if (ObjectHelper.isEmpty(clientConfigurations.bucketName())
                 || ObjectHelper.isEmpty(clientConfigurations.objectName())) {
             throw new IllegalArgumentException("Bucket and object names are mandatory to get objects");
@@ -196,7 +214,7 @@ public class OSSProducer extends DefaultProducer {
         OSSUtils.mapOssObject(exchange, clientConfigurations.bucketName(), clientConfigurations.objectName(), result);
     }
 
-    private void listBuckets(Exchange exchange) {
+    private void listBuckets(OSSClient ossClient, Exchange exchange) {
         ListBucketsRequest request = ListBucketsRequest.newBuilder().maxKeys(MAX_KEYS_PER_LIST_BUCKETS).build();
         List<Map<String, Object>> buckets = new ArrayList<>();
         ListBucketsResult response;
@@ -220,7 +238,7 @@ public class OSSProducer extends DefaultProducer {
         exchange.getMessage().setBody(buckets);
     }
 
-    private void listObjects(Exchange exchange, ClientConfigurations clientConfigurations) {
+    private void listObjects(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) {
         // the header of an earlier listObjects must not stay, also when this one fails
         exchange.getMessage().removeHeader(OSSHeaders.NEXT_CONTINUATION_TOKEN);
         if (ObjectHelper.isEmpty(clientConfigurations.bucketName())) {
@@ -282,7 +300,7 @@ public class OSSProducer extends DefaultProducer {
         }
     }
 
-    private void deleteObject(Exchange exchange, ClientConfigurations clientConfigurations) {
+    private void deleteObject(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) {
         if (ObjectHelper.isEmpty(clientConfigurations.bucketName())
                 || ObjectHelper.isEmpty(clientConfigurations.objectName())) {
             throw new IllegalArgumentException("Bucket and object names are mandatory to delete objects");
@@ -301,7 +319,7 @@ public class OSSProducer extends DefaultProducer {
         exchange.getMessage().setBody(map);
     }
 
-    private void copyObject(Exchange exchange, ClientConfigurations clientConfigurations) {
+    private void copyObject(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) {
         if (ObjectHelper.isEmpty(clientConfigurations.sourceBucketName())
                 || ObjectHelper.isEmpty(clientConfigurations.sourceObjectName())
                 || ObjectHelper.isEmpty(clientConfigurations.bucketName())
@@ -325,7 +343,7 @@ public class OSSProducer extends DefaultProducer {
         exchange.getMessage().setBody(map);
     }
 
-    private void headObject(Exchange exchange, ClientConfigurations clientConfigurations) {
+    private void headObject(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) {
         if (ObjectHelper.isEmpty(clientConfigurations.bucketName())
                 || ObjectHelper.isEmpty(clientConfigurations.objectName())) {
             throw new IllegalArgumentException("Bucket and object names are mandatory to head objects");

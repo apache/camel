@@ -309,6 +309,29 @@ class CatalogDocsTest {
         assertNotNull(missing.get("sampleHint"));
     }
 
+    /**
+     * q4h night (qwen4, Dec 2026): a model asked for the Rest DSL with kind=bean 15 times, and each answer said only
+     * that there is no such bean. A name of another kind is answered as it is without kind, with a note.
+     */
+    @Test
+    void aNameOfAnotherKindIsAnsweredWithoutKind() throws Exception {
+        JsonObject restDsl = catalogDoc(Map.of("name", "rest-dsl", "kind", "bean",
+                "docPage", "Binding to POJOs using data formats"));
+        assertNull(restDsl.get("error"), restDsl.toJson());
+        assertTrue(restDsl.getString("source").startsWith("rest-dsl-binding.adoc"), restDsl.toJson());
+        assertEquals("rest-dsl is not of kind bean: this is the answer for it without kind.", restDsl.getString("kindNote"));
+
+        JsonObject file = catalogDoc(Map.of("name", "file", "kind", "eip"));
+        assertEquals("file", file.getString("name"), file.toJson());
+        assertEquals("file is not of kind eip: this is the answer for it without kind.", file.getString("kindNote"));
+
+        // the right kind, or a name that is nothing: no note
+        assertNull(catalogDoc(Map.of("name", "file", "kind", "component")).get("kindNote"));
+        JsonObject nothing = catalogDoc(Map.of("name", "nosuchthing", "kind", "bean"));
+        assertTrue(nothing.getString("error").startsWith("Bean not found: nosuchthing"), nothing.toJson());
+        assertNull(nothing.get("kindNote"));
+    }
+
     @Test
     void docPageOfAnEipWithoutSectionsSaysSo() throws Exception {
         JsonObject missing = catalogDoc(Map.of("name", "otherwise", "kind", "eip", "docPage", "Usage"));

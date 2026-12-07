@@ -82,8 +82,8 @@ public class CamelWebSocketServlet extends CamelHttpTransportServlet {
             return;
         }
 
-        if (consumer.getEndpoint().getHttpMethodRestrict() != null
-                && !consumer.getEndpoint().getHttpMethodRestrict().equals(request.getMethod())) {
+        String httpMethodRestrict = consumer.getEndpoint().getHttpMethodRestrict();
+        if (httpMethodRestrict != null && !isHttpMethodAllowed(httpMethodRestrict, request.getMethod())) {
             response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
             return;
         }
@@ -117,5 +117,15 @@ public class CamelWebSocketServlet extends CamelHttpTransportServlet {
             consumer.configureFramework(config);
             consumer.configureEventsResending(enableEventsResending);
         }
+    }
+
+    private static boolean isHttpMethodAllowed(String httpMethodRestrict, String method) {
+        // httpMethodRestrict can hold several methods separated by commas, such as GET,POST
+        for (String allowed : httpMethodRestrict.split(",")) {
+            if (allowed.trim().equalsIgnoreCase(method)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

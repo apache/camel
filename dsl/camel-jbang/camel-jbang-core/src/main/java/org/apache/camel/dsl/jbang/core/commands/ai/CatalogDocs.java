@@ -258,6 +258,20 @@ public final class CatalogDocs {
         String filter = filterTerms(optionsFilter);
         JsonObject answer = answer(catalog, name, endpoint, kind, filter, includeOptions, includeHeaders, includeDoc,
                 docPage, limit, kameletsVersion);
+        if (kind != null && !kind.isBlank() && (endpoint == null || endpoint.isBlank()) && notFound(answer)) {
+            // the name is of another kind: in the local-model benchmark (qwen4, Dec 2026) a model asked for the Rest
+            // DSL with kind=bean 15 times, and each answer said only that there is no such bean
+            JsonObject anyKind = answer(catalog, name, null, null, filter, includeOptions, includeHeaders, includeDoc,
+                    docPage, limit, kameletsVersion);
+            if (!anyKind.containsKey("error")) {
+                anyKind.put("kindNote", name.trim() + " is not of kind " + kind.trim() + ": this is the answer for it without"
+                                        + " kind.");
+                answer = anyKind;
+            }
+        }
+        if (endpoint == null || endpoint.isBlank()) {
+            putChoice(answer, name);
+        }
         if (name != null && "citrus".equalsIgnoreCase(name.trim()) && !CitrusTestDocs.NAME.equals(answer.getString("kind"))) {
             // the citrus component is for routes; a model that wants to write a Citrus test asks for it too
             answer.put("citrusTest", CitrusTestDocs.HINT);
@@ -844,6 +858,41 @@ public final class CatalogDocs {
         return text == null ? "" : text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
+    /**
+     * When the Dynamic Router is the EIP to use, and when it is not. In the local-model benchmark (qwen4, Dec 2026) a
+     * model was asked to send each order "with a recipient list" to two endpoints computed from the order, in a project
+     * named route-dynamic-routing: in 4 of 10 runs it asked for the sample of the Dynamic Router first, and wrote one.
+     * Its routes looped, or never ended, as the expression did not return null after the last endpoint.
+     */
+    static final String DYNAMIC_ROUTER_CHOICE = "The Dynamic Router calls its expression again after each endpoint it"
+                                                + " sent to, until the expression returns null: it is for routing that"
+                                                + " decides the next endpoint step by step. To send the message to an"
+                                                + " endpoint computed from it, use toD, the simplest, for one endpoint;"
+                                                + " or recipientList for several, with the endpoints separated by"
+                                                + " comma.";
+
+    /**
+     * The same for the dynamic-router component, which has the name of the EIP: it routes to the subscribers of a
+     * channel.
+     */
+    static final String DYNAMIC_ROUTER_COMPONENT_CHOICE = "This is the dynamic-router component, which routes to the"
+                                                          + " subscribers of a channel. The Dynamic Router EIP is"
+                                                          + " camel_catalog_doc name=dynamicRouter kind=eip. To send"
+                                                          + " the message to an endpoint computed from it, use toD, the"
+                                                          + " simplest, for one endpoint; or recipientList for several,"
+                                                          + " with the endpoints separated by comma.";
+
+    /**
+     * The {@link #DYNAMIC_ROUTER_CHOICE} of an answer for the Dynamic Router, by its name as the call wrote it, or the
+     * {@link #DYNAMIC_ROUTER_COMPONENT_CHOICE} when the answer is for the component.
+     */
+    static void putChoice(JsonObject answer, String name) {
+        if ("dynamicrouter".equals(normalizeName(name)) && answer != null && !answer.containsKey("error")) {
+            answer.put("choice", "component".equals(answer.getString("kind"))
+                    ? DYNAMIC_ROUTER_COMPONENT_CHOICE : DYNAMIC_ROUTER_CHOICE);
+        }
+    }
+
     private static JsonObject eipDoc(
             CamelCatalog catalog, EipModel model, String filter, OptionScope scope, boolean includeDoc,
             String matchedTerm) {
@@ -874,6 +923,7 @@ public final class CatalogDocs {
                                              .map(DocSection::title).toList()));
         }
         putElsewhere(catalog, result, filter);
+        putChoice(result, model.getName());
         if (matchedTerm != null) {
             result.put("matchedTerm", matchedTerm);
         }
@@ -2136,6 +2186,11 @@ public final class CatalogDocs {
      * Error for a catalog lookup that found nothing, with the names the catalog suggests for the term (a protocol or
      * product name such as mqtt or s3) so the next call can use one of them.
      */
+    /** Whether the answer is a {@link #notFound(String, String, List)} error: the name is not one of that kind. */
+    private static boolean notFound(JsonObject answer) {
+        return answer.get("error") instanceof String error && error.contains(" not found: ");
+    }
+
     private static JsonObject notFound(String kind, String name, List<String> suggestions) {
         JsonObject err = error(kind + " not found: " + name);
         if (!suggestions.isEmpty()) {

@@ -225,9 +225,8 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The logging level for the log messages of JSch. WARN by default, as
-         * JSch logs a lot at INFO level. JSch has one logger for all the SFTP
-         * endpoints, so the level of the endpoint that connected last applies.
+         * The logging level for the log messages of JSch for the connections of
+         * this endpoint. WARN by default, as JSch logs a lot at INFO level.
          * 
          * The option is a: <code>org.apache.camel.LoggingLevel</code> type.
          * 
@@ -242,9 +241,8 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The logging level for the log messages of JSch. WARN by default, as
-         * JSch logs a lot at INFO level. JSch has one logger for all the SFTP
-         * endpoints, so the level of the endpoint that connected last applies.
+         * The logging level for the log messages of JSch for the connections of
+         * this endpoint. WARN by default, as JSch logs a lot at INFO level.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.LoggingLevel</code> type.
@@ -1138,18 +1136,18 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * The interval in millis between the attempts to acquire the read lock,
-         * for the read locks that retry (changed, fileLock and rename, and also
-         * idempotent-changed and idempotent-rename of the file component). For
-         * example, set a higher interval with readLock=changed to cater for
-         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
-         * components use 5000 by default. readLockTimeout must be higher than
-         * readLockCheckInterval; as a rule of thumb, make the timeout at least
-         * 2 or 3 times the interval, so the read lock has enough time to be
-         * acquired before the timeout.
+         * for the changed and rename read locks. For example, set a higher
+         * interval with readLock=changed to cater for slow writes.
+         * readLockTimeout must be higher than readLockCheckInterval; as a rule
+         * of thumb, make the timeout at least 2 or 3 times the interval, so the
+         * read lock has enough time to be acquired before the timeout. The
+         * azure-files component also uses it as the upper limit of the timeout
+         * of its requests for the metadata of a file, when it is lower than
+         * timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 1000
+         * Default: 5000
          * Group: lock
          * 
          * @param readLockCheckInterval the value to set
@@ -1161,18 +1159,18 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * The interval in millis between the attempts to acquire the read lock,
-         * for the read locks that retry (changed, fileLock and rename, and also
-         * idempotent-changed and idempotent-rename of the file component). For
-         * example, set a higher interval with readLock=changed to cater for
-         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
-         * components use 5000 by default. readLockTimeout must be higher than
-         * readLockCheckInterval; as a rule of thumb, make the timeout at least
-         * 2 or 3 times the interval, so the read lock has enough time to be
-         * acquired before the timeout.
+         * for the changed and rename read locks. For example, set a higher
+         * interval with readLock=changed to cater for slow writes.
+         * readLockTimeout must be higher than readLockCheckInterval; as a rule
+         * of thumb, make the timeout at least 2 or 3 times the interval, so the
+         * read lock has enough time to be acquired before the timeout. The
+         * azure-files component also uses it as the upper limit of the timeout
+         * of its requests for the metadata of a file, when it is lower than
+         * timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 1000
+         * Default: 5000
          * Group: lock
          * 
          * @param readLockCheckInterval the value to set
@@ -1217,42 +1215,6 @@ public interface SftpEndpointBuilderFactory {
          */
         default SftpEndpointConsumerBuilder readLockLoggingLevel(String readLockLoggingLevel) {
             doSetProperty("readLockLoggingLevel", readLockLoggingLevel);
-            return this;
-        }
-        /**
-         * Whether the changed, fileLock and rename read locks also create a
-         * marker file, to keep other processes from picking up the same files.
-         * Set it to false, for example, to not write marker files to the file
-         * system. Only used by the file component.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: lock
-         * 
-         * @param readLockMarkerFile the value to set
-         * @return the dsl builder
-         */
-        default SftpEndpointConsumerBuilder readLockMarkerFile(boolean readLockMarkerFile) {
-            doSetProperty("readLockMarkerFile", readLockMarkerFile);
-            return this;
-        }
-        /**
-         * Whether the changed, fileLock and rename read locks also create a
-         * marker file, to keep other processes from picking up the same files.
-         * Set it to false, for example, to not write marker files to the file
-         * system. Only used by the file component.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: lock
-         * 
-         * @param readLockMarkerFile the value to set
-         * @return the dsl builder
-         */
-        default SftpEndpointConsumerBuilder readLockMarkerFile(String readLockMarkerFile) {
-            doSetProperty("readLockMarkerFile", readLockMarkerFile);
             return this;
         }
         /**
@@ -1330,19 +1292,17 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in millis to acquire the read lock. When the lock is not
-         * granted within the timeout, the file is skipped and tried again on
-         * the next poll. 0 or lower waits forever. Used by the changed,
-         * fileLock and rename read locks (and also idempotent-changed and
-         * idempotent-rename of the file component). The ftp, ftps, sftp,
-         * mina-sftp and azure-files components use 20000 by default.
-         * readLockTimeout must be higher than readLockCheckInterval; as a rule
-         * of thumb, make the timeout at least 2 or 3 times the interval, so the
-         * read lock has enough time to be acquired before the timeout.
+         * The timeout in millis to acquire the read lock, for the changed and
+         * rename read locks. When the lock is not granted within the timeout,
+         * the file is skipped and tried again on the next poll. 0 or lower
+         * waits forever. readLockTimeout must be higher than
+         * readLockCheckInterval; as a rule of thumb, make the timeout at least
+         * 2 or 3 times the interval, so the read lock has enough time to be
+         * acquired before the timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 10000
+         * Default: 20000
          * Group: lock
          * 
          * @param readLockTimeout the value to set
@@ -1353,19 +1313,17 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in millis to acquire the read lock. When the lock is not
-         * granted within the timeout, the file is skipped and tried again on
-         * the next poll. 0 or lower waits forever. Used by the changed,
-         * fileLock and rename read locks (and also idempotent-changed and
-         * idempotent-rename of the file component). The ftp, ftps, sftp,
-         * mina-sftp and azure-files components use 20000 by default.
-         * readLockTimeout must be higher than readLockCheckInterval; as a rule
-         * of thumb, make the timeout at least 2 or 3 times the interval, so the
-         * read lock has enough time to be acquired before the timeout.
+         * The timeout in millis to acquire the read lock, for the changed and
+         * rename read locks. When the lock is not granted within the timeout,
+         * the file is skipped and tried again on the next poll. 0 or lower
+         * waits forever. readLockTimeout must be higher than
+         * readLockCheckInterval; as a rule of thumb, make the timeout at least
+         * 2 or 3 times the interval, so the read lock has enough time to be
+         * acquired before the timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 10000
+         * Default: 20000
          * Group: lock
          * 
          * @param readLockTimeout the value to set
@@ -2056,7 +2014,8 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts from the byte array, so that the SFTP endpoint
-         * can do host key verification.
+         * can do host key verification. See knownHostsFile for when several
+         * known hosts options are set.
          * 
          * The option is a: <code>byte[]</code> type.
          * 
@@ -2071,7 +2030,8 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts from the byte array, so that the SFTP endpoint
-         * can do host key verification.
+         * can do host key verification. See knownHostsFile for when several
+         * known hosts options are set.
          * 
          * The option will be converted to a <code>byte[]</code> type.
          * 
@@ -2086,7 +2046,11 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts file, so that the SFTP endpoint can do host key
-         * verification.
+         * verification. When several of knownHostsFile, knownHostsUri and
+         * knownHosts are set, only one is used: the sftp component uses
+         * knownHostsFile, otherwise knownHosts, otherwise knownHostsUri; the
+         * mina-sftp component uses knownHosts, otherwise knownHostsUri,
+         * otherwise knownHostsFile.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2101,7 +2065,8 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts file (loaded from classpath by default), so that
-         * the SFTP endpoint can do host key verification.
+         * the SFTP endpoint can do host key verification. See knownHostsFile
+         * for when several known hosts options are set.
          * 
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
@@ -3059,9 +3024,10 @@ public interface SftpEndpointBuilderFactory {
         /**
          * Whether to compress the data with zlib, if the server supports it. 0
          * (the default) turns compression off. For sftp, the value is the
-         * compression level, from 1 (fastest) to 9 (best compression). The
-         * mina-sftp component ignores the level: any value greater than 0
-         * enables compression.
+         * compression level, from 1 (fastest) to 9 (best compression), and
+         * another value fails when the endpoint is created. The mina-sftp
+         * component ignores the level: any value greater than 0 enables
+         * compression.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -3077,9 +3043,10 @@ public interface SftpEndpointBuilderFactory {
         /**
          * Whether to compress the data with zlib, if the server supports it. 0
          * (the default) turns compression off. For sftp, the value is the
-         * compression level, from 1 (fastest) to 9 (best compression). The
-         * mina-sftp component ignores the level: any value greater than 0
-         * enables compression.
+         * compression level, from 1 (fastest) to 9 (best compression), and
+         * another value fails when the endpoint is created. The mina-sftp
+         * component ignores the level: any value greater than 0 enables
+         * compression.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -3180,13 +3147,16 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -3197,13 +3167,16 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -3702,9 +3675,8 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The logging level for the log messages of JSch. WARN by default, as
-         * JSch logs a lot at INFO level. JSch has one logger for all the SFTP
-         * endpoints, so the level of the endpoint that connected last applies.
+         * The logging level for the log messages of JSch for the connections of
+         * this endpoint. WARN by default, as JSch logs a lot at INFO level.
          * 
          * The option is a: <code>org.apache.camel.LoggingLevel</code> type.
          * 
@@ -3719,9 +3691,8 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The logging level for the log messages of JSch. WARN by default, as
-         * JSch logs a lot at INFO level. JSch has one logger for all the SFTP
-         * endpoints, so the level of the endpoint that connected last applies.
+         * The logging level for the log messages of JSch for the connections of
+         * this endpoint. WARN by default, as JSch logs a lot at INFO level.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.LoggingLevel</code> type.
@@ -4195,7 +4166,8 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts from the byte array, so that the SFTP endpoint
-         * can do host key verification.
+         * can do host key verification. See knownHostsFile for when several
+         * known hosts options are set.
          * 
          * The option is a: <code>byte[]</code> type.
          * 
@@ -4210,7 +4182,8 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts from the byte array, so that the SFTP endpoint
-         * can do host key verification.
+         * can do host key verification. See knownHostsFile for when several
+         * known hosts options are set.
          * 
          * The option will be converted to a <code>byte[]</code> type.
          * 
@@ -4225,7 +4198,11 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts file, so that the SFTP endpoint can do host key
-         * verification.
+         * verification. When several of knownHostsFile, knownHostsUri and
+         * knownHosts are set, only one is used: the sftp component uses
+         * knownHostsFile, otherwise knownHosts, otherwise knownHostsUri; the
+         * mina-sftp component uses knownHosts, otherwise knownHostsUri,
+         * otherwise knownHostsFile.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4240,7 +4217,8 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts file (loaded from classpath by default), so that
-         * the SFTP endpoint can do host key verification.
+         * the SFTP endpoint can do host key verification. See knownHostsFile
+         * for when several known hosts options are set.
          * 
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
@@ -4955,9 +4933,10 @@ public interface SftpEndpointBuilderFactory {
         /**
          * Whether to compress the data with zlib, if the server supports it. 0
          * (the default) turns compression off. For sftp, the value is the
-         * compression level, from 1 (fastest) to 9 (best compression). The
-         * mina-sftp component ignores the level: any value greater than 0
-         * enables compression.
+         * compression level, from 1 (fastest) to 9 (best compression), and
+         * another value fails when the endpoint is created. The mina-sftp
+         * component ignores the level: any value greater than 0 enables
+         * compression.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -4973,9 +4952,10 @@ public interface SftpEndpointBuilderFactory {
         /**
          * Whether to compress the data with zlib, if the server supports it. 0
          * (the default) turns compression off. For sftp, the value is the
-         * compression level, from 1 (fastest) to 9 (best compression). The
-         * mina-sftp component ignores the level: any value greater than 0
-         * enables compression.
+         * compression level, from 1 (fastest) to 9 (best compression), and
+         * another value fails when the endpoint is created. The mina-sftp
+         * component ignores the level: any value greater than 0 enables
+         * compression.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -5076,13 +5056,16 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -5093,13 +5076,16 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -5599,9 +5585,8 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The logging level for the log messages of JSch. WARN by default, as
-         * JSch logs a lot at INFO level. JSch has one logger for all the SFTP
-         * endpoints, so the level of the endpoint that connected last applies.
+         * The logging level for the log messages of JSch for the connections of
+         * this endpoint. WARN by default, as JSch logs a lot at INFO level.
          * 
          * The option is a: <code>org.apache.camel.LoggingLevel</code> type.
          * 
@@ -5616,9 +5601,8 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The logging level for the log messages of JSch. WARN by default, as
-         * JSch logs a lot at INFO level. JSch has one logger for all the SFTP
-         * endpoints, so the level of the endpoint that connected last applies.
+         * The logging level for the log messages of JSch for the connections of
+         * this endpoint. WARN by default, as JSch logs a lot at INFO level.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.LoggingLevel</code> type.
@@ -5887,7 +5871,8 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts from the byte array, so that the SFTP endpoint
-         * can do host key verification.
+         * can do host key verification. See knownHostsFile for when several
+         * known hosts options are set.
          * 
          * The option is a: <code>byte[]</code> type.
          * 
@@ -5902,7 +5887,8 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts from the byte array, so that the SFTP endpoint
-         * can do host key verification.
+         * can do host key verification. See knownHostsFile for when several
+         * known hosts options are set.
          * 
          * The option will be converted to a <code>byte[]</code> type.
          * 
@@ -5917,7 +5903,11 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts file, so that the SFTP endpoint can do host key
-         * verification.
+         * verification. When several of knownHostsFile, knownHostsUri and
+         * knownHosts are set, only one is used: the sftp component uses
+         * knownHostsFile, otherwise knownHosts, otherwise knownHostsUri; the
+         * mina-sftp component uses knownHosts, otherwise knownHostsUri,
+         * otherwise knownHostsFile.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5932,7 +5922,8 @@ public interface SftpEndpointBuilderFactory {
         }
         /**
          * Sets the known_hosts file (loaded from classpath by default), so that
-         * the SFTP endpoint can do host key verification.
+         * the SFTP endpoint can do host key verification. See knownHostsFile
+         * for when several known hosts options are set.
          * 
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
@@ -6384,9 +6375,10 @@ public interface SftpEndpointBuilderFactory {
         /**
          * Whether to compress the data with zlib, if the server supports it. 0
          * (the default) turns compression off. For sftp, the value is the
-         * compression level, from 1 (fastest) to 9 (best compression). The
-         * mina-sftp component ignores the level: any value greater than 0
-         * enables compression.
+         * compression level, from 1 (fastest) to 9 (best compression), and
+         * another value fails when the endpoint is created. The mina-sftp
+         * component ignores the level: any value greater than 0 enables
+         * compression.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -6402,9 +6394,10 @@ public interface SftpEndpointBuilderFactory {
         /**
          * Whether to compress the data with zlib, if the server supports it. 0
          * (the default) turns compression off. For sftp, the value is the
-         * compression level, from 1 (fastest) to 9 (best compression). The
-         * mina-sftp component ignores the level: any value greater than 0
-         * enables compression.
+         * compression level, from 1 (fastest) to 9 (best compression), and
+         * another value fails when the endpoint is created. The mina-sftp
+         * component ignores the level: any value greater than 0 enables
+         * compression.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -6505,13 +6498,16 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -6522,13 +6518,16 @@ public interface SftpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set

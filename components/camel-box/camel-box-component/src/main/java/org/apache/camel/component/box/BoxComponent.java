@@ -88,7 +88,7 @@ public class BoxComponent extends AbstractApiComponent<BoxApiName, BoxConfigurat
 
         if (boxConnection == null) {
             if (getConfiguration() != null) {
-                boxConnection = BoxConnectionHelper.createConnection(getConfiguration());
+                boxConnection = BoxConnectionHelper.createConnection(getCamelContext(), getConfiguration());
             } else {
                 throw new IllegalArgumentException("Unable to connect, Box component configuration is missing");
             }

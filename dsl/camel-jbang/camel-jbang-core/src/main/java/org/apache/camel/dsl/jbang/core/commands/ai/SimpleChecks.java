@@ -135,6 +135,50 @@ final class SimpleChecks {
         return HeaderPropertyMixups.withWhereKept(errors, content);
     }
 
+    /** A function and a number added or taken away outside the function: ${variable.lines} + 1. */
+    private static final Pattern SUM_OUTSIDE = Pattern.compile("^\\s*(\\$\\{[^{}]+})\\s*([+-])\\s*(\\d+)\\s*$");
+
+    /**
+     * The same inside the function, where it is part of the name: ${variable.lines + 1}; a single name and a space
+     * before the operator, as a name such as ${header.x-1} has none, and an expression inside ${...} (a ternary) is
+     * left alone.
+     */
+    private static final Pattern SUM_INSIDE = Pattern.compile("^\\s*\\$\\{([^{}\\s]+)\\s+([+-])\\s*(\\d+)\\s*}\\s*$");
+
+    /**
+     * A function and a number with + or - between them, as if simple added them: it has no such operator, so
+     * ${variable.lines} + 1 is the text "0 + 1", and ${variable.lines + 1} reads a variable of that name. In the
+     * local-model benchmark (qwen4, Dec 2026) 5 failed runs of route-batch-file step 3 counted the lines this way. The
+     * message, or null for any other text.
+     */
+    static String sumAsText(String text) {
+        Matcher outside = SUM_OUTSIDE.matcher(text);
+        Matcher inside = outside.matches() ? null : SUM_INSIDE.matcher(text);
+        String function;
+        Matcher m;
+        if (outside.matches()) {
+            m = outside;
+            function = outside.group(1);
+        } else if (inside.matches()) {
+            m = inside;
+            function = "${" + inside.group(1) + "}";
+        } else {
+            return null;
+        }
+        String op = m.group(2);
+        String number = m.group(3);
+        String fix = "1".equals(number)
+                ? function + ("+".equals(op) ? "++" : "--") + " (or ${sum(" + function + "," + op.replace("+", "") + number
+                  + ")})"
+                : "${sum(" + function + "," + op.replace("+", "") + number + ")}";
+        return "simple has no " + op + " operator: " + text.trim() + " is "
+               + (outside.matches()
+                       ? "text, such as \"0 " + op + " " + number + "\""
+                       : "a function of that name, not a sum")
+               + ". Write " + fix + ": ++ adds one, -- takes one away, and ${sum(...)} adds its values (a negative one"
+               + " subtracts)";
+    }
+
     /**
      * The checks of one simple text, whatever the DSL it is written in: its syntax, as a predicate or an expression, a
      * ternary operator written where it is literal text, and an elvis operator inside ${...} that is not read as one.
@@ -154,6 +198,22 @@ final class SimpleChecks {
                 String ternary = topLevelTernary(text);
                 if (ternary != null) {
                     errors.add("Line " + lineNum + ": " + ternary);
+                }
+            }
+            // and the functions of the location are evaluated, so they are checked as any other: in the local-model
+            // benchmark (qwen4, Dec 2026) 13 runs of transform-groovy step 3 wrote resource:file:${property.X == 1 ?
+            // ...}, which Camel rejects when the route runs ("did you mean ${exchangeProperty.X}?")
+            String location = text.substring("resource:".length());
+            if (location.contains("${")) {
+                try {
+                    LanguageValidationResult result = catalog.validateLanguageExpression(null, "simple", location);
+                    String error = result.isSuccess() ? null
+                            : result.getShortError() != null ? result.getShortError() : result.getError();
+                    if (error != null && !isMissingDependency(error) && !isOfTheApplication(error)) {
+                        errors.add("Line " + lineNum + ": Simple syntax error in the location of resource: " + error);
+                    }
+                } catch (Exception e) {
+                    // best effort
                 }
             }
             return;
@@ -182,6 +242,10 @@ final class SimpleChecks {
             String ternary = topLevelTernary(text);
             if (ternary != null) {
                 errors.add("Line " + lineNum + ": " + ternary);
+            }
+            String sum = sumAsText(text);
+            if (sum != null) {
+                errors.add("Line " + lineNum + ": " + sum);
             }
         }
         // the same for an elvis operator inside ${...} that is not read as one, in any kind of text: the catalog

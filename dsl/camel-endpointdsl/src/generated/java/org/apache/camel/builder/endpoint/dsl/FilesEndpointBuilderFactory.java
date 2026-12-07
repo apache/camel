@@ -1082,18 +1082,18 @@ public interface FilesEndpointBuilderFactory {
         }
         /**
          * The interval in millis between the attempts to acquire the read lock,
-         * for the read locks that retry (changed, fileLock and rename, and also
-         * idempotent-changed and idempotent-rename of the file component). For
-         * example, set a higher interval with readLock=changed to cater for
-         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
-         * components use 5000 by default. readLockTimeout must be higher than
-         * readLockCheckInterval; as a rule of thumb, make the timeout at least
-         * 2 or 3 times the interval, so the read lock has enough time to be
-         * acquired before the timeout.
+         * for the changed and rename read locks. For example, set a higher
+         * interval with readLock=changed to cater for slow writes.
+         * readLockTimeout must be higher than readLockCheckInterval; as a rule
+         * of thumb, make the timeout at least 2 or 3 times the interval, so the
+         * read lock has enough time to be acquired before the timeout. The
+         * azure-files component also uses it as the upper limit of the timeout
+         * of its requests for the metadata of a file, when it is lower than
+         * timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 1000
+         * Default: 5000
          * Group: lock
          * 
          * @param readLockCheckInterval the value to set
@@ -1105,18 +1105,18 @@ public interface FilesEndpointBuilderFactory {
         }
         /**
          * The interval in millis between the attempts to acquire the read lock,
-         * for the read locks that retry (changed, fileLock and rename, and also
-         * idempotent-changed and idempotent-rename of the file component). For
-         * example, set a higher interval with readLock=changed to cater for
-         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
-         * components use 5000 by default. readLockTimeout must be higher than
-         * readLockCheckInterval; as a rule of thumb, make the timeout at least
-         * 2 or 3 times the interval, so the read lock has enough time to be
-         * acquired before the timeout.
+         * for the changed and rename read locks. For example, set a higher
+         * interval with readLock=changed to cater for slow writes.
+         * readLockTimeout must be higher than readLockCheckInterval; as a rule
+         * of thumb, make the timeout at least 2 or 3 times the interval, so the
+         * read lock has enough time to be acquired before the timeout. The
+         * azure-files component also uses it as the upper limit of the timeout
+         * of its requests for the metadata of a file, when it is lower than
+         * timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 1000
+         * Default: 5000
          * Group: lock
          * 
          * @param readLockCheckInterval the value to set
@@ -1161,42 +1161,6 @@ public interface FilesEndpointBuilderFactory {
          */
         default FilesEndpointConsumerBuilder readLockLoggingLevel(String readLockLoggingLevel) {
             doSetProperty("readLockLoggingLevel", readLockLoggingLevel);
-            return this;
-        }
-        /**
-         * Whether the changed, fileLock and rename read locks also create a
-         * marker file, to keep other processes from picking up the same files.
-         * Set it to false, for example, to not write marker files to the file
-         * system. Only used by the file component.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: lock
-         * 
-         * @param readLockMarkerFile the value to set
-         * @return the dsl builder
-         */
-        default FilesEndpointConsumerBuilder readLockMarkerFile(boolean readLockMarkerFile) {
-            doSetProperty("readLockMarkerFile", readLockMarkerFile);
-            return this;
-        }
-        /**
-         * Whether the changed, fileLock and rename read locks also create a
-         * marker file, to keep other processes from picking up the same files.
-         * Set it to false, for example, to not write marker files to the file
-         * system. Only used by the file component.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: lock
-         * 
-         * @param readLockMarkerFile the value to set
-         * @return the dsl builder
-         */
-        default FilesEndpointConsumerBuilder readLockMarkerFile(String readLockMarkerFile) {
-            doSetProperty("readLockMarkerFile", readLockMarkerFile);
             return this;
         }
         /**
@@ -1274,19 +1238,17 @@ public interface FilesEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in millis to acquire the read lock. When the lock is not
-         * granted within the timeout, the file is skipped and tried again on
-         * the next poll. 0 or lower waits forever. Used by the changed,
-         * fileLock and rename read locks (and also idempotent-changed and
-         * idempotent-rename of the file component). The ftp, ftps, sftp,
-         * mina-sftp and azure-files components use 20000 by default.
-         * readLockTimeout must be higher than readLockCheckInterval; as a rule
-         * of thumb, make the timeout at least 2 or 3 times the interval, so the
-         * read lock has enough time to be acquired before the timeout.
+         * The timeout in millis to acquire the read lock, for the changed and
+         * rename read locks. When the lock is not granted within the timeout,
+         * the file is skipped and tried again on the next poll. 0 or lower
+         * waits forever. readLockTimeout must be higher than
+         * readLockCheckInterval; as a rule of thumb, make the timeout at least
+         * 2 or 3 times the interval, so the read lock has enough time to be
+         * acquired before the timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 10000
+         * Default: 20000
          * Group: lock
          * 
          * @param readLockTimeout the value to set
@@ -1297,19 +1259,17 @@ public interface FilesEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in millis to acquire the read lock. When the lock is not
-         * granted within the timeout, the file is skipped and tried again on
-         * the next poll. 0 or lower waits forever. Used by the changed,
-         * fileLock and rename read locks (and also idempotent-changed and
-         * idempotent-rename of the file component). The ftp, ftps, sftp,
-         * mina-sftp and azure-files components use 20000 by default.
-         * readLockTimeout must be higher than readLockCheckInterval; as a rule
-         * of thumb, make the timeout at least 2 or 3 times the interval, so the
-         * read lock has enough time to be acquired before the timeout.
+         * The timeout in millis to acquire the read lock, for the changed and
+         * rename read locks. When the lock is not granted within the timeout,
+         * the file is skipped and tried again on the next poll. 0 or lower
+         * waits forever. readLockTimeout must be higher than
+         * readLockCheckInterval; as a rule of thumb, make the timeout at least
+         * 2 or 3 times the interval, so the read lock has enough time to be
+         * acquired before the timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 10000
+         * Default: 20000
          * Group: lock
          * 
          * @param readLockTimeout the value to set
@@ -2561,13 +2521,16 @@ public interface FilesEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -2578,13 +2541,16 @@ public interface FilesEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -3598,13 +3564,16 @@ public interface FilesEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -3615,13 +3584,16 @@ public interface FilesEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -4219,13 +4191,16 @@ public interface FilesEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -4236,13 +4211,16 @@ public interface FilesEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
