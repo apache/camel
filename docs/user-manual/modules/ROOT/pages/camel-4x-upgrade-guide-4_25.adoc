@@ -573,6 +573,13 @@ property. A route that sets such a value for that operation must remove it or se
 handles the `TypeConversionException` of these headers, or its `NumberFormatException` cause, must handle the
 `IllegalArgumentException` now.
 
+=== camel-alibaba-oss - the consumer does not download the rest of an object that the route did not read
+
+With `includeBody=false`, the `alibaba-oss` consumer now aborts the stream of an object when the exchange is done.
+So it no longer downloads the rest of an object that the route did not read to its end. Before, closing the stream
+read the rest of the object to use the connection again. The SDK now drops the connection of such a stream. A
+route needs no change.
+
 === camel-xmlsecurity - non-GCM data ciphers rejected when GCM is configured
 
 When `XMLSecurityDataFormat` is configured with an AES-GCM `xmlCipherAlgorithm` (including the default
