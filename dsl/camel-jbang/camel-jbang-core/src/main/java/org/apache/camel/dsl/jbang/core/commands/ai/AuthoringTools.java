@@ -183,6 +183,7 @@ public final class AuthoringTools {
         registry.accept(tool("camel_catalog_sample",
                 "Get a sample before writing a building block for the first time or after a 'not defined in the schema' error. "
                                                      + "For multi-step outcomes, omit name for the recipe index, then use name=recipe:<id> for the complete recipe. "
+                                                     + "Use named EIP, component, data format or language samples only for explicit building-block requests. "
                                                      + "With no kind, exact recipe IDs take precedence.")
                 .param("name", "string",
                         "Omit for recipe index; use recipe:<id> for detail, or a name for an explicit building-block request.",
@@ -229,15 +230,15 @@ public final class AuthoringTools {
                         // instructions here, where the AI authoring tool knows the available tool names.
                         if (answer.get("format") instanceof String) {
                             if (answer.get("id") instanceof String) {
-                                return text + "\\n\\nCheck options with camel_catalog_doc for the components and EIPs above, "
+                                return text + "\n\nCheck options with camel_catalog_doc for the components and EIPs above, "
                                        + "then validate the completed route with camel_validate_source before writing or running it.";
                             }
                             if (answer.get("hint") != null) {
-                                return text + "\\n\\nTo retrieve a complete recipe, call camel_catalog_sample with "
+                                return text + "\n\nTo retrieve a complete recipe, call camel_catalog_sample with "
                                        + "name=recipe:<id> for the recipe whose problem best matches.";
                             }
                             if (answer.get("count") instanceof Number count && count.intValue() == 1) {
-                                return text + "\\n\\nCheck options with camel_catalog_doc for the components and EIPs above, "
+                                return text + "\n\nCheck options with camel_catalog_doc for the components and EIPs above, "
                                        + "then validate the completed route with camel_validate_source before writing or running it.";
                             }
                         }
