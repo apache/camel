@@ -489,6 +489,11 @@ public final class CatalogSamples {
      */
     public static JsonObject sample(CamelCatalog catalog, String kind, String name, int limit) {
         String lower = name != null ? name.trim().toLowerCase(Locale.ROOT) : "";
+        if (CitrusTestDocs.isCitrusTest(name) || CitrusTestDocs.isCitrusTest(kind)
+                || CitrusTestDocs.NAME.equalsIgnoreCase(kind)) {
+            // a Citrus test, which is not a route (q4f benchmark, Dec 2026: camel_catalog_sample name="citrus test")
+            return CitrusTestDocs.sampleAnswer(name);
+        }
         boolean kameletKind = "kamelet".equalsIgnoreCase(kind) || "kamelet file".equalsIgnoreCase(kind);
         if (kameletKind || lower.contains("kamelet") && !lower.equals("kamelet") && kind == null) {
             // kamelet-custom, custom-kamelet, kamelet-action: how to write a Kamelet file
@@ -504,6 +509,9 @@ public final class CatalogSamples {
             }
         }
         JsonObject answer = doSample(catalog, kind, name, limit);
+        if (lower.equals("citrus")) {
+            answer.put("citrusTest", CitrusTestDocs.HINT);
+        }
         if (lower.equals("kamelet") && !answer.containsKey("error")) {
             // the samples show a route that uses a Kamelet; a model asking for kamelet often wants to write one
             List<Map<String, String>> files = kameletFileSamples(catalog);

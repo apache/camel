@@ -29,6 +29,26 @@ So they were not used: `as2://client/send` connected over http, and `as2://serve
 `sslContextParameters` (or with `useGlobalSslContextParameters=true`) connects and listens with TLS, and its partners
 must use https. An `sslContext` set on the endpoint takes precedence.
 
+=== camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
+
+Some components evaluate an endpoint option as an expression for each message, for example the meter name and the
+`tags.` options of `camel-micrometer` and `camel-opentelemetry-metrics`, the `keyName` of `camel-aws2-s3`, the
+`parameters.` of `camel-jpa`, or the `fileName`, `move` and `filterFile` options of the file components. With a dynamic
+uri (`toD`, `enrich` and `pollEnrich` with an expression, and `wireTap` with a dynamic uri), these options now keep the
+text that is written in the uri, and the component evaluates that text once for each message, as with a static `to`.
+Before, the text that the dynamic uri computed from the message became the option value, and the component then
+evaluated that text as an expression of its own. A header value with `${...}` in it is now used as it is. Routes that
+put an expression into a header for such an option need to write the expression in the uri instead.
+
+* Such an option that is not written in the uri, and only comes up in the computed uri (for example because a header
+  value contains `&`), now fails with a `ResolveEndpointFailedException`.
+* With `pollEnrich` from a file component, the consumer evaluates `move`, `moveFailed`, `preMove` and `sortBy` against
+  the polled file, as with a static uri, so a `${header.name}` in them refers to the headers of the polled file and not
+  to the message being enriched. The `fileName`, `filterFile`, `filterDirectory` and `idempotentKey` options still see
+  the headers of the message being enriched.
+* On this release line, the options are a fixed list of the components above, kept in `camel-core`. Other
+  components, and `recipientList`, `routingSlip` and `dynamicRouter`, are not changed.
+
 === camel-openai, camel-spring-ai-chat - the path of the mcpServer url is the endpoint of the MCP server
 
 With `transportType=streamableHttp` (camel-openai) or `transportType=sse` (camel-openai and camel-spring-ai-chat), the
@@ -136,6 +156,15 @@ uses TLS, matching the default of the Pinecone client. Before, it defaulted to `
 A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false`
 explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
 unaffected: it still uses the scheme of the `host` option.
+
+=== camel-main - an explicit useGlobalSslContextParameters=false is honoured
+
+When global SSL is enabled (`camel.ssl.enabled=true`), the HTTP server and the HTTP management server use it
+automatically, unless `useGlobalSslContextParameters` is configured. An explicit
+`camel.server.useGlobalSslContextParameters=false` or `camel.management.useGlobalSslContextParameters=false` was
+ignored, so the server used HTTPS anyway. It is now honoured, and that server uses plain HTTP.
+
+If you set one of them to `false` and rely on that server serving HTTPS, remove the option or set it to `true`.
 
 == Upgrading from 4.22.2 to 4.22.3
 

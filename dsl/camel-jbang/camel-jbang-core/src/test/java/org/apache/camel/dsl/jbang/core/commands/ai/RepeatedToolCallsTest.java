@@ -59,8 +59,81 @@ class RepeatedToolCallsTest {
         // a page that was cut was not answered in full: the note says how to get the sections it left out
         assertThat(note.getString("note")).doesNotContain("in full").contains("docPage=<section title>");
 
+        // from the fourth, a catalog read is refused: the MCP server answers it as a tool error
         JsonObject fourth = calls.repeatOf(catalogDoc, sql);
         assertThat(fourth.getInteger("timesAsked")).isEqualTo(4);
+        assertThat(fourth.getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+        assertThat(fourth.getString("note"))
+                .startsWith("Not answered again: you asked camel_catalog_doc this 4 times with the same arguments")
+                .contains("Your next call should be camel_write_file or camel_edit_file");
+    }
+
+    @Test
+    void theFirstNoteOfADocAnswerGivesItsYamlExamplesAgain() {
+        // qwen4 (Dec 2026) asked one Rest DSL section 18 times in a row: the note gives what it can adapt and write
+        Map<String, String> section = Map.of("name", "rest-dsl", "docPage", "Binding to POJOs using data formats");
+        JsonObject answer = new JsonObject();
+        answer.put("doc", """
+                == Binding to POJOs using data formats
+
+                [tabs]
+                ====
+                Java::
+                +
+                [source,java]
+                ----
+                rest("/users/").post().type(UserPojo.class);
+                ----
+
+                YAML::
+                +
+                [source,yaml]
+                ----
+                - rest:
+                    post:
+                      - type: com.foo.UserPojo
+                ----
+                ====
+                """);
+        for (int i = 0; i < 2; i++) {
+            assertThat(calls.repeatOf(catalogDoc, section)).isNull();
+            calls.recordSuccessfulAnswer(catalogDoc, section, answer);
+        }
+
+        JsonObject note = calls.repeatOf(catalogDoc, section);
+        assertThat(note.getBoolean("repeated")).isTrue();
+        assertThat(note.get(RepeatedToolCalls.REFUSED)).isNull();
+        assertThat((List<Object>) note.get("yamlExamples"))
+                .containsExactly("- rest:\n    post:\n      - type: com.foo.UserPojo");
+        assertThat(note.getString("note")).startsWith("The answer is the same as before, so here are only its YAML"
+                                                      + " examples: adapt one of them and write the file");
+
+        JsonObject fourth = calls.repeatOf(catalogDoc, section);
+        assertThat(fourth.getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+        assertThat(fourth.get("yamlExamples")).isNull();
+    }
+
+    @Test
+    void onlyShortYamlExamplesAreKeptAndAtMostThree() {
+        String block = "[source,yaml]\n----\n- route: %s\n----\n";
+        String doc = "[source,java]\n----\nfrom(\"a\");\n----\n" + block.formatted("one")
+                     + block.formatted("x".repeat(RepeatedToolCalls.MAX_EXAMPLE_LENGTH)) + block.formatted("two")
+                     + block.formatted("three") + block.formatted("four");
+        assertThat(RepeatedToolCalls.yamlExamples(doc))
+                .containsExactly("- route: one", "- route: two", "- route: three");
+        assertThat(RepeatedToolCalls.yamlExamples("no examples here")).isEmpty();
+    }
+
+    @Test
+    void aToolThatIsNotACatalogReadIsNotRefused() {
+        ToolDescriptor eval = ToolRegistry.findTool("camel_eval_expression");
+        Map<String, String> expr = Map.of("expression", "${body}", "body", "hello");
+        assertThat(eval.isDeterministic(expr)).isTrue();
+        successfulCall(eval, expr);
+        successfulCall(eval, expr);
+        calls.repeatOf(eval, expr);
+        JsonObject fourth = calls.repeatOf(eval, expr);
+        assertThat(fourth.get(RepeatedToolCalls.REFUSED)).isNull();
         assertThat(fourth.getString("note")).contains("You asked this 4 times now");
     }
 

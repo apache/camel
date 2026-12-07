@@ -190,7 +190,11 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     protected boolean matchSecret(String name) {
         Set<String> set = new HashSet<>();
         if (secrets != null) {
-            Collections.addAll(set, secrets.split(","));
+            for (String entry : secrets.split(",")) {
+                if (!entry.isBlank()) {
+                    set.add(entry.trim());
+                }
+            }
         }
         if (propertiesFunction != null) {
             set.addAll(propertiesFunction.getSecrets());

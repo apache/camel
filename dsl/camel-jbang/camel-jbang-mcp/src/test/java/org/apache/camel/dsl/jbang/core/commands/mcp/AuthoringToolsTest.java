@@ -319,6 +319,27 @@ class AuthoringToolsTest {
     }
 
     @Test
+    void aFourthIdenticalCatalogCallOfAConnectionIsAToolError() {
+        // a note that is the same text each time did not stop a small model (qwen4, Dec 2026): from the fourth
+        // identical catalog read, the answer is a tool error, which looks different from every answer before it
+        AuthoringTools counted = new AuthoringTools();
+        counted.repeatedCalls = new RepeatedCallSessions();
+        McpConnection agent = connection("agent-1");
+        for (int i = 0; i < 3; i++) {
+            counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null);
+        }
+
+        assertThatThrownBy(
+                () -> counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageStartingWith("Not answered again: you asked camel_catalog_doc this 4 times")
+                .hasMessageContaining("Your next call should be camel_write_file or camel_edit_file");
+        // another question is answered in full
+        assertThat(counted.camel_catalog_doc(agent, "timer", null, null, null, null, null, null, null, null, null)
+                .get("repeated")).isNull();
+    }
+
+    @Test
     void aThirdIdenticalCatalogCallOfAConnectionGetsAShortNote() {
         AuthoringTools counted = new AuthoringTools();
         counted.repeatedCalls = new RepeatedCallSessions();

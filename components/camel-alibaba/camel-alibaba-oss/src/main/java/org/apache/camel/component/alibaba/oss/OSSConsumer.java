@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.alibaba.oss;
 
-import java.io.Closeable;
 import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -53,7 +52,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
     private static final Logger LOG = LoggerFactory.getLogger(OSSConsumer.class);
 
     private final OSSEndpoint endpoint;
-    // objects whose exchanges are being processed, which a later poll must not consume again
+    // objects that a poll took and has not released yet, which a later poll must not consume again
     private final Set<String> inProgress = ConcurrentHashMap.newKeySet();
     private OSSClient ossClient;
     private String continuationToken;
@@ -108,22 +107,51 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             continuationToken = null;
         }
 
-        Queue<Exchange> exchanges = createExchanges(bucketName, listing.contents());
-        return processBatch(CastUtils.cast(exchanges));
+        Queue<ObjectSummary> listed = takeListedObjects(listing.contents());
+        return processBatch(CastUtils.cast(listed));
     }
 
+    /**
+     * Gets each object that the poll took, right before it routes the exchange of the object. The batch properties
+     * count the objects that the poll took. So an object that the consumer skips leaves a gap in
+     * {@code CamelBatchIndex}. When the consumer skips the last object, no exchange of the poll has
+     * {@code CamelBatchComplete} set to true.
+     */
     @Override
     public int processBatch(Queue<Object> exchanges) throws Exception {
         int total = exchanges.size();
+        // the listed objects that this poll skipped
+        int skipped = 0;
+        // the listed objects that could not be got, other than those that no longer exist, by key
+        Map<String, Exception> failures = new LinkedHashMap<>();
+        // whether at least one listed object could be got
+        boolean anyGot = false;
 
         for (int index = 0; index < total && isBatchAllowed(); index++) {
-            final Exchange exchange = ObjectHelper.cast(Exchange.class, exchanges.poll());
+            final String key = ObjectHelper.cast(ObjectSummary.class, exchanges.poll()).key();
+
+            pendingExchanges = total - index - 1;
+
+            // a failure to get one listed object does not fail the poll as long as another listed object could be
+            // got: the object is skipped, the other listed objects are consumed, and a later poll tries it again
+            Exchange exchange;
+            try {
+                exchange = getListedObject(endpoint.getBucketName(), key);
+            } catch (Exception e) {
+                failures.put(key, e);
+                exchange = null;
+            }
+            if (exchange == null) {
+                // this poll does not consume the object: a later poll can take it
+                inProgress.remove(key);
+                skipped++;
+                continue;
+            }
+            anyGot = true;
 
             exchange.setProperty(ExchangePropertyKey.BATCH_SIZE, total);
             exchange.setProperty(ExchangePropertyKey.BATCH_INDEX, index);
             exchange.setProperty(ExchangePropertyKey.BATCH_COMPLETE, index == total - 1);
-
-            pendingExchanges = total - index - 1;
 
             // the object to delete once the exchange is done. It is taken now, as the route may change or remove the
             // bucket and key headers before it ends (the producer takes the bucket to write to from the bucket header)
@@ -133,7 +161,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
                 @Override
                 public void onComplete(Exchange exchange) {
                     try {
-                        processComplete(bucketName, objectKey);
+                        processComplete(exchange, bucketName, objectKey);
                     } finally {
                         inProgress.remove(objectKey);
                     }
@@ -152,41 +180,14 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             AsyncCallback callback = defaultConsumerCallback(exchange, true);
             getAsyncProcessor().process(exchange, callback);
         }
-        // the remaining exchanges are not processed as the consumer is stopping
+        // the consumer is stopping, so it gets none of the remaining listed objects
         releaseNotProcessed(exchanges);
 
-        return total;
-    }
-
-    private Queue<Exchange> createExchanges(String bucketName, List<ObjectSummary> summaries) throws Exception {
-        Queue<Exchange> answer = new LinkedList<>();
-        if (summaries == null) {
-            return answer;
-        }
-
-        // the listed objects that could not be got, other than those that no longer exist, by key
-        Map<String, Exception> failures = new LinkedHashMap<>();
-        // whether at least one listed object could be got
-        boolean anyGot = false;
-        for (ObjectSummary summary : summaries) {
-            String key = summary.key();
-            if (key == null || key.endsWith("/")) {
-                continue;
-            }
-            // a failure to get one listed object does not fail the poll as long as another listed object could be
-            // got: the object is skipped, the other listed objects are consumed, and a later poll tries it again
-            try {
-                anyGot |= addExchange(bucketName, key, answer);
-            } catch (Exception e) {
-                failures.put(key, e);
-            }
-        }
-
         if (!failures.isEmpty()) {
+            String bucketName = endpoint.getBucketName();
             if (!anyGot) {
                 // none of the listed objects could be got, so this is not about one object (expired credentials, no
                 // permission to get, no connection): the poll fails, and the backoff of the scheduled consumer applies
-                releaseNotProcessed(answer);
                 Map.Entry<String, Exception> first = failures.entrySet().iterator().next();
                 LOG.warn("None of the listed objects of bucket {} could be got ({} failed, the first is {}): the poll fails",
                         bucketName, failures.size(), first.getKey());
@@ -198,21 +199,42 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
                         failure.getValue());
             }
         }
+        // the poll counts only the objects that it did not skip
+        return total - skipped;
+    }
+
+    /**
+     * Takes the listed objects that are not folders and not in progress, and marks them as in progress.
+     * {@link #processBatch(Queue)} gets each of them right before it routes its exchange. So only the objects of the
+     * exchanges in flight are in memory, or open as streams with includeBody=false.
+     */
+    private Queue<ObjectSummary> takeListedObjects(List<ObjectSummary> summaries) {
+        Queue<ObjectSummary> answer = new LinkedList<>();
+        if (summaries == null) {
+            return answer;
+        }
+
+        for (ObjectSummary summary : summaries) {
+            String key = summary.key();
+            if (key == null || key.endsWith("/")) {
+                continue;
+            }
+            // skip the object if an exchange of a previous poll is still processing it
+            if (!inProgress.add(key)) {
+                LOG.trace("Skipping object {} as it is already in progress", key);
+                continue;
+            }
+            answer.add(summary);
+        }
         return answer;
     }
 
     /**
-     * Gets a listed object and adds its exchange.
+     * Gets a listed object and creates its exchange.
      *
-     * @return true if the object was got and its exchange added, false if it is skipped (an exchange of a previous poll
-     *         is still processing it, or it no longer exists)
+     * @return the exchange of the object, or null if the object no longer exists
      */
-    private boolean addExchange(String bucketName, String key, Queue<Exchange> answer) throws Exception {
-        // skip the object if an exchange of a previous poll is still processing it
-        if (!inProgress.add(key)) {
-            LOG.trace("Skipping object {} as it is already in progress", key);
-            return false;
-        }
+    private Exchange getListedObject(String bucketName, String key) throws Exception {
         try {
             GetObjectResult result = ossClient.getObject(GetObjectRequest.newBuilder()
                     .bucket(bucketName)
@@ -228,17 +250,15 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
                 Exchange exchange = createExchange(true);
                 exchange.setPattern(endpoint.getExchangePattern());
                 OSSUtils.mapOssObject(exchange, bucketName, key, result, body);
-                answer.add(exchange);
+                return exchange;
             } else {
-                answer.add(createStreamExchange(bucketName, key, result));
+                return createStreamExchange(bucketName, key, result);
             }
-            return true;
         } catch (Exception e) {
-            inProgress.remove(key);
             if (isNotFound(e)) {
                 // deleted (for example by another consumer) after it was listed
                 LOG.debug("Skipping object {} as it no longer exists", key);
-                return false;
+                return null;
             }
             throw e;
         }
@@ -246,8 +266,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
 
     /**
      * Creates the exchange of an object whose body is the stream of its content, which is not read into memory. The
-     * stream is closed when the exchange is done, or by {@link #releaseNotProcessed(Queue)} when the exchange is not
-     * processed.
+     * stream is closed when the exchange is done.
      */
     private Exchange createStreamExchange(String bucketName, String key, GetObjectResult result) {
         InputStream stream = result.body();
@@ -275,34 +294,33 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
 
     private void releaseNotProcessed(Queue<?> exchanges) {
         for (Object o : exchanges) {
-            Exchange exchange = (Exchange) o;
-            String key = exchange.getIn().getHeader(OSSHeaders.OBJECT_KEY, String.class);
-            if (key != null) {
-                inProgress.remove(key);
-            }
-            // with includeBody=false the body is the stream of the object, which nothing else closes as the exchange
-            // is not processed
-            if (exchange.getIn().getBody() instanceof Closeable body) {
-                IOHelper.close(body);
-            }
-            releaseExchange(exchange, true);
+            ObjectSummary summary = (ObjectSummary) o;
+            inProgress.remove(summary.key());
         }
         exchanges.clear();
     }
 
     /**
-     * Deletes the consumed object, with {@code deleteAfterRead}.
+     * Deletes the consumed object, with {@code deleteAfterRead}. A failed delete goes to the exception handler of the
+     * consumer.
      *
+     * @param exchange   the exchange of the consumed object
      * @param bucketName the bucket the object was consumed from
      * @param objectKey  the key of the consumed object
      */
-    private void processComplete(String bucketName, String objectKey) {
+    private void processComplete(Exchange exchange, String bucketName, String objectKey) {
         if (endpoint.isDeleteAfterRead()) {
             if (ObjectHelper.isNotEmpty(bucketName) && ObjectHelper.isNotEmpty(objectKey)) {
-                ossClient.deleteObject(DeleteObjectRequest.newBuilder()
-                        .bucket(bucketName)
-                        .key(objectKey)
-                        .build());
+                try {
+                    ossClient.deleteObject(DeleteObjectRequest.newBuilder()
+                            .bucket(bucketName)
+                            .key(objectKey)
+                            .build());
+                } catch (Exception e) {
+                    getExceptionHandler().handleException("Error deleting object " + objectKey + " from bucket "
+                                                          + bucketName + ". A later poll may consume the object again.",
+                            exchange, e);
+                }
             }
         }
     }

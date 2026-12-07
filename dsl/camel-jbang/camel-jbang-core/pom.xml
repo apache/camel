@@ -474,6 +474,18 @@
                                 <resource>
                                     <directory>src/generated/resources</directory>
                                 </resource>
+                                <resource>
+                                    <!-- the Rest DSL pages of the user manual, which the catalog does not have: the
+                                         sections camel_catalog_doc returns for the EIPs of the Rest DSL -->
+                                    <directory>${project.basedir}/../../../docs/user-manual/modules/ROOT/pages</directory>
+                                    <targetPath>org/apache/camel/dsl/jbang/core/commands/ai/user-manual</targetPath>
+                                    <includes>
+                                        <include>rest-dsl.adoc</include>
+                                        <include>rest-dsl-binding.adoc</include>
+                                        <include>rest-dsl-validation.adoc</include>
+                                        <include>rest-dsl-openapi.adoc</include>
+                                    </includes>
+                                </resource>
                             </resources>
                         </configuration>
                     </execution>

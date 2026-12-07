@@ -1512,6 +1512,10 @@
     },
     {
       "source": "split-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            expression:\n              tokenize:\n                token: \"\\n\"\n            streaming: true\n            steps:\n              - to:\n                  uri: direct:line\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${exchangeProperty.CamelSplitComplete}\"\n                  steps:\n                    - log:\n                        message: \"File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines\"\n"
+    },
+    {
+      "source": "split-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            aggregationStrategy: \"#class:com.foo.MyAggregationStrategy\"\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
     },
     {

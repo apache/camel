@@ -53,6 +53,7 @@ public final class SensitiveUtils {
                     "apitoken",
                     "apiuser",
                     "apiusername",
+                    "authenticationparams",
                     "authenticationtoken",
                     "authkey",
                     "authorization",
@@ -212,6 +213,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qapitoken\\E"
                                                     + "|\\Qapiuser\\E"
                                                     + "|\\Qapiusername\\E"
+                                                    + "|\\Qauthenticationparams\\E"
                                                     + "|\\Qauthenticationtoken\\E"
                                                     + "|\\Qauthkey\\E"
                                                     + "|\\Qauthorization\\E"

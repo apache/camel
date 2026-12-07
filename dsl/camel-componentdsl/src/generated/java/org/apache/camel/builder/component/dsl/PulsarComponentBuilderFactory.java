@@ -345,9 +345,9 @@ public interface PulsarComponentBuilderFactory {
         /**
          * The key shared policy of the consumers, for the KEY_SHARED
          * subscription type. AUTO_SPLIT has the broker split the hash range of
-         * the message keys over the consumers. STICKY needs hash ranges
-         * assigned to each consumer, which Camel does not set, so the Pulsar
-         * client rejects it and the consumer fails to start.
+         * the message keys over the consumers. The STICKY policy of the Pulsar
+         * client needs hash ranges assigned to each consumer, which Camel does
+         * not set, so it is not supported.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -693,9 +693,8 @@ public interface PulsarComponentBuilderFactory {
     
         
         /**
-         * The maximum number of messages in a batch. Currently not passed to
-         * the Pulsar client: the producer uses the maxPendingMessages value as
-         * the maximum number of messages in a batch.
+         * The maximum number of messages in a batch, when batchingEnabled is
+         * true.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -713,8 +712,8 @@ public interface PulsarComponentBuilderFactory {
         
         /**
          * The maximum time in microseconds that the producer holds the messages
-         * to send them in one batch, when batchingEnabled is true. Must be at
-         * least 1000 (1 millisecond).
+         * to send them in one batch. Only used when batchingEnabled is true,
+         * and then it must be at least 1000 (1 millisecond).
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -876,8 +875,10 @@ public interface PulsarComponentBuilderFactory {
          * The maximum number of pending messages across all the partitions of a
          * partitioned topic, each partition having its own queue of pending
          * messages. The maxPendingMessages value is reduced if (number of
-         * partitions * maxPendingMessages) exceeds this value. Must be at least
-         * maxPendingMessages.
+         * partitions * maxPendingMessages) exceeds this value. When it is lower
+         * than maxPendingMessages, maxPendingMessages is used. Deprecation
+         * note: The Pulsar client deprecates it, as it limits the memory used
+         * by the pending messages of all the producers of a client instead.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
