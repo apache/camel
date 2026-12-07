@@ -17,6 +17,7 @@
 package org.apache.camel.component.vertx.http;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.apache.logging.log4j.Level;
@@ -35,7 +36,8 @@ final class LogEventCaptor extends AbstractAppender {
     private final Logger logger;
 
     LogEventCaptor(Class<?> loggerClass) {
-        super("VertxHttpLogEventCaptor", null, null, false, Property.EMPTY_ARRAY);
+        // a unique name, as log4j adds and removes the appenders of a logger by name
+        super("VertxHttpLogEventCaptor-" + UUID.randomUUID(), null, null, false, Property.EMPTY_ARRAY);
         this.logger = (Logger) LogManager.getLogger(loggerClass);
         start();
     }

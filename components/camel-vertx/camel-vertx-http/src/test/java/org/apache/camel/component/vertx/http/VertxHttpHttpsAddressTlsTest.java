@@ -35,7 +35,6 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -67,14 +66,23 @@ public class VertxHttpHttpsAddressTlsTest extends CamelTestSupport {
 
     @Test
     public void testHttpAddressDoesNotSetTls() throws Exception {
-        assertNotEquals(Boolean.TRUE, prepareRequest("vertx-http:http://localhost:8080/api").ssl());
-        assertNotEquals(Boolean.TRUE, prepareRequest("vertx-http:http://localhost/api").ssl());
+        assertEquals(Boolean.FALSE, prepareRequest("vertx-http:http://localhost:8080/api").ssl());
+        assertEquals(Boolean.FALSE, prepareRequest("vertx-http:http://localhost/api").ssl());
+    }
+
+    @Test
+    public void testHttpAddressWithProxyAndSslContextParametersDoesNotSetTls() throws Exception {
+        // with a proxy, the request is created from the absolute URI, and Vert.x takes TLS from its scheme
+        assertEquals(Boolean.FALSE,
+                prepareRequest("vertx-http:http://localhost:8080/api?proxyHost=localhost&proxyPort=3128"
+                               + "&sslContextParameters=#clientSSLParameters")
+                        .ssl());
     }
 
     @Test
     public void testHttpsAddressStartsWithTlsHandshake() throws Exception {
-        int b = firstByteSent("https", "");
-        assertEquals(TLS_HANDSHAKE, b, "the client must start with a TLS handshake, not an HTTP request line");
+        assertEquals(TLS_HANDSHAKE, firstByteSent("https", ""),
+                "the client must start with a TLS handshake, not an HTTP request line");
     }
 
     @Test
@@ -88,8 +96,8 @@ public class VertxHttpHttpsAddressTlsTest extends CamelTestSupport {
     @Test
     public void testHttpAddressWithSslContextParametersStartsWithRequestLine() throws Exception {
         // sslContextParameters turns on TLS in the WebClientOptions, but an http:// address is called without it
-        int b = firstByteSent("http", "&sslContextParameters=#clientSSLParameters");
-        assertEquals('P', b, "the client must send the HTTP request line (POST), not a TLS handshake");
+        assertEquals('P', firstByteSent("http", "&sslContextParameters=#clientSSLParameters"),
+                "the client must send the HTTP request line (POST), not a TLS handshake");
     }
 
     /**

@@ -70,10 +70,55 @@ public class VertxHttpWebClientOptionsTest {
         context.getEndpoint(uri).start();
 
         List<String> warnings = captor.warnings("/ignored");
-        assertEquals(1, warnings.size(), "one warning that names the options that are not applied: " + warnings);
+        assertEquals(1, warnings.size(), "one warning that names the options that are not used: " + warnings);
         assertTrue(warnings.get(0).contains("proxy options"), warnings.get(0));
         assertTrue(warnings.get(0).contains("connectTimeout"), warnings.get(0));
         assertFalse(warnings.get(0).contains("useCompression"), warnings.get(0));
+    }
+
+    @Test
+    public void testIgnoredUseCompressionIsReported() throws Exception {
+        context.getEndpoint("vertx-http:http://localhost:8080/compression?useCompression=true").start();
+
+        List<String> warnings = captor.warnings("/compression");
+        assertEquals(1, warnings.size(), warnings.toString());
+        assertTrue(warnings.get(0).contains("useCompression"), warnings.get(0));
+    }
+
+    @Test
+    public void testIgnoredComponentOptionIsReported() throws Exception {
+        // the component copies its proxy options into each endpoint, where webClientOptions replaces them
+        component.setProxyHost("localhost");
+
+        context.getEndpoint("vertx-http:http://localhost:8080/component-proxy").start();
+
+        List<String> warnings = captor.warnings("/component-proxy");
+        assertEquals(1, warnings.size(), warnings.toString());
+        assertTrue(warnings.get(0).contains("of the endpoint or of the component"), warnings.get(0));
+    }
+
+    @Test
+    public void testHttpAddressWithSslContextParametersIsReported() throws Exception {
+        context.getRegistry().bind("clientSSLParameters", clientSslContextParameters());
+
+        context.getEndpoint("vertx-http:http://localhost:8080/plain-ssl?sslContextParameters=#clientSSLParameters").start();
+        context.getEndpoint("vertx-http:https://localhost:8443/tls-ssl?sslContextParameters=#clientSSLParameters").start();
+
+        // the http:// address is called without TLS, which is reported as it is likely a mistake
+        List<String> warnings = captor.warnings("/plain-ssl");
+        assertEquals(1, warnings.size(), warnings.toString());
+        assertTrue(warnings.get(0).contains("without TLS"), warnings.get(0));
+        assertEquals(List.of(), captor.warnings("/tls-ssl"));
+    }
+
+    @Test
+    public void testZeroConnectTimeoutStarts() {
+        component.setWebClientOptions(null);
+
+        // zero means no timeout, so it must not be rejected with the negative values
+        VertxHttpEndpoint endpoint
+                = context.getEndpoint("vertx-http:http://localhost:8080/zero?connectTimeout=0", VertxHttpEndpoint.class);
+        assertTrue(endpoint.isStarted());
     }
 
     @Test

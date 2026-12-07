@@ -41,6 +41,7 @@ import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.http.HttpUtil;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -93,16 +94,18 @@ public class DefaultVertxHttpBinding implements VertxHttpBinding {
                 pathAndQuery = pathAndQuery + "?" + uri.getRawQuery();
             }
 
+            boolean https = "https".equalsIgnoreCase(uri.getScheme());
             if (uri.getPort() != -1) {
                 request = webClient.request(method, uri.getPort(), uri.getHost(), pathAndQuery);
             } else {
                 // Default ports: 80 for http, 443 for https
-                int port = "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
+                int port = https ? 443 : 80;
                 request = webClient.request(method, port, uri.getHost(), pathAndQuery);
             }
-            // request() takes TLS from the WebClientOptions (turned on by sslContextParameters), not from the
-            // scheme as requestAbs() does, so set it from the scheme: TLS for https, and none for http
-            request.ssl("https".equalsIgnoreCase(uri.getScheme()));
+            // request() takes TLS from the WebClientOptions (turned on by sslContextParameters or a custom
+            // webClientOptions), not from the scheme as requestAbs() does, so set it from the scheme: TLS for
+            // https, and none for http
+            request.ssl(https);
         }
 
         // Configure basic authentication
@@ -251,10 +254,20 @@ public class DefaultVertxHttpBinding implements VertxHttpBinding {
                             IOHelper.close(inputStream);
                         }
                     }
+                } else if (exceptionOnly) {
+                    // the exchange fails with an HttpOperationFailedException that carries the response body
+                    LOG.debug("The error response body of content type {} is not deserialized: transferException is"
+                              + " disabled on the endpoint {}",
+                            CONTENT_TYPE_JAVA_SERIALIZED_OBJECT, URISupport.sanitizeUri(endpoint.getEndpointUri()));
+                } else if (endpoint.isFirstDeniedSerializedResponse()) {
+                    LOG.warn("The response body of content type {} is not deserialized, as allowJavaSerializedObject is"
+                             + " disabled on the vertx-http component, so the message body is null (endpoint {}). Further"
+                             + " responses of this endpoint are logged at DEBUG level",
+                            CONTENT_TYPE_JAVA_SERIALIZED_OBJECT, URISupport.sanitizeUri(endpoint.getEndpointUri()));
                 } else {
-                    LOG.warn("The response body of content type {} is not deserialized and the message body is null:"
-                             + " enable allowJavaSerializedObject on the vertx-http component to accept it",
-                            CONTENT_TYPE_JAVA_SERIALIZED_OBJECT);
+                    LOG.debug("The response body of content type {} is not deserialized, as allowJavaSerializedObject is"
+                              + " disabled on the vertx-http component, so the message body is null (endpoint {})",
+                            CONTENT_TYPE_JAVA_SERIALIZED_OBJECT, URISupport.sanitizeUri(endpoint.getEndpointUri()));
                 }
             } else {
                 if (endpoint.getConfiguration().isResponsePayloadAsByteArray()) {

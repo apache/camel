@@ -16,10 +16,13 @@
  */
 package org.apache.camel.component.vertx.http;
 
+import io.vertx.core.buffer.Buffer;
+import io.vertx.ext.web.client.HttpRequest;
 import org.apache.camel.CamelContext;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.spi.Registry;
+import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.jsse.KeyManagersParameters;
 import org.apache.camel.support.jsse.KeyStoreParameters;
 import org.apache.camel.support.jsse.SSLContextParameters;
@@ -27,6 +30,7 @@ import org.apache.camel.support.jsse.TrustManagersParameters;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class VertxHttpSSLGlobalConfigurationTest extends VertxHttpTestSupport {
 
@@ -34,6 +38,15 @@ public class VertxHttpSSLGlobalConfigurationTest extends VertxHttpTestSupport {
     public void testGlobalSSLContextParameters() {
         String result = template.requestBody(getSslProducerUri(), null, String.class);
         assertEquals("Hello World", result);
+    }
+
+    @Test
+    public void testGlobalSSLContextParametersHttpAddressDoesNotSetTls() throws Exception {
+        VertxHttpEndpoint endpoint = context.getEndpoint(getProducerUri() + "/plain", VertxHttpEndpoint.class);
+        // the global sslContextParameters are used by the endpoint, but its http:// address is called without TLS
+        assertNotNull(endpoint.getConfiguration().getSslContextParameters());
+        HttpRequest<Buffer> request = new DefaultVertxHttpBinding().prepareHttpRequest(endpoint, new DefaultExchange(context));
+        assertEquals(Boolean.FALSE, request.ssl());
     }
 
     @Override

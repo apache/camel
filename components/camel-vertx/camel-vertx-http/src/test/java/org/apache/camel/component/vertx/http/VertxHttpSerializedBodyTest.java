@@ -19,6 +19,7 @@ package org.apache.camel.component.vertx.http;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.Serializable;
+import java.util.List;
 import java.util.Objects;
 
 import org.apache.camel.CamelContext;
@@ -29,15 +30,17 @@ import org.apache.camel.Processor;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.http.base.HttpOperationFailedException;
 import org.apache.camel.util.IOHelper;
 import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.component.vertx.http.VertxHttpConstants.CONTENT_TYPE_JAVA_SERIALIZED_OBJECT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class VertxHttpSerializedBodyTest extends VertxHttpTestSupport {
 
@@ -92,10 +95,32 @@ public class VertxHttpSerializedBodyTest extends VertxHttpTestSupport {
         LogEventCaptor captor = new LogEventCaptor(DefaultVertxHttpBinding.class);
         captor.attach();
         try {
-            SerializedBean bean = template.requestBody(getProducerUri() + "/deserialized", null, SerializedBean.class);
-            assertNull(bean);
-            // the body is dropped, so say why instead of a silent null body
-            assertFalse(captor.warnings("allowJavaSerializedObject").isEmpty());
+            String uri = getProducerUri() + "/deserialized";
+            assertNull(template.requestBody(uri, null, SerializedBean.class));
+            assertNull(template.requestBody(uri, null, SerializedBean.class));
+            // the body is dropped, so say why instead of a silent null body, but only once, as the server decides
+            // the content type of every response
+            List<String> warnings = captor.warnings(uri.substring("vertx-http:".length()));
+            assertEquals(1, warnings.size(), warnings.toString());
+            assertTrue(warnings.get(0).contains("allowJavaSerializedObject"), warnings.get(0));
+        } finally {
+            captor.detach();
+        }
+    }
+
+    @Test
+    public void testDeserializeErrorResponseBodyDeniedIsNotReportedAsNullBody() {
+        VertxHttpComponent component = context.getComponent("vertx-http", VertxHttpComponent.class);
+        component.setAllowJavaSerializedObject(false);
+        LogEventCaptor captor = new LogEventCaptor(DefaultVertxHttpBinding.class);
+        captor.attach();
+        try {
+            String uri = getProducerUri() + "/deserializedError";
+            CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                    () -> template.requestBody(uri, null, SerializedBean.class));
+            // the exchange fails with the error response, so there is no null body to warn about
+            assertInstanceOf(HttpOperationFailedException.class, e.getCause());
+            assertEquals(List.of(), captor.warnings(uri.substring("vertx-http:".length())));
         } finally {
             captor.detach();
         }
@@ -140,6 +165,17 @@ public class VertxHttpSerializedBodyTest extends VertxHttpTestSupport {
                         .to("mock:result")
                         // the undertow consumer cannot write a Map or an object as the reply body
                         .setBody(constant(""));
+
+                from(getTestServerUri() + "/deserializedError")
+                        .process(exchange -> {
+                            Message message = exchange.getMessage();
+                            message.setHeader(Exchange.HTTP_RESPONSE_CODE, 500);
+                            message.setHeader(Exchange.CONTENT_TYPE, CONTENT_TYPE_JAVA_SERIALIZED_OBJECT);
+                            try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                                VertxHttpHelper.writeObjectToStream(bos, new IllegalStateException("Forced"));
+                                message.setBody(bos.toByteArray());
+                            }
+                        });
 
                 from(getTestServerUri() + "/deserialized")
                         .process(new Processor() {

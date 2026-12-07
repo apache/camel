@@ -16,8 +16,10 @@
  */
 package org.apache.camel.component.vertx.http;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.vertx.core.Vertx;
 import io.vertx.core.net.ClientOptionsBase;
@@ -66,6 +68,7 @@ public class VertxHttpEndpoint extends DefaultEndpoint implements EndpointServic
     @UriParam
     private final VertxHttpConfiguration configuration;
 
+    private final AtomicBoolean deniedSerializedResponseReported = new AtomicBoolean();
     private WebClient webClient;
     private int minOkRange;
     private int maxOkRange;
@@ -152,6 +155,7 @@ public class VertxHttpEndpoint extends DefaultEndpoint implements EndpointServic
             SSLContextParameters sslContextParameters = configuration.getSslContextParameters();
             if (sslContextParameters != null) {
                 VertxHelper.setupSSLOptions(getCamelContext(), sslContextParameters, options);
+                warnIfHttpAddressWithSsl();
             }
 
             webClient = WebClient.create(getVertx(), options);
@@ -212,10 +216,28 @@ public class VertxHttpEndpoint extends DefaultEndpoint implements EndpointServic
             ignored.add("proxy options");
         }
         if (!ignored.isEmpty()) {
-            LOG.warn("The options {} of the endpoint {} are not applied because webClientOptions is set:"
-                     + " set them on the WebClientOptions instead",
+            LOG.warn("The options {} (of the endpoint or of the component) are not used by the endpoint {} because"
+                     + " webClientOptions is set: set them on the WebClientOptions instead",
                     ignored, URISupport.sanitizeUri(getEndpointUri()));
         }
+    }
+
+    private void warnIfHttpAddressWithSsl() {
+        URI httpUri = configuration.getHttpUri();
+        if (httpUri != null && "http".equalsIgnoreCase(httpUri.getScheme())) {
+            LOG.warn("sslContextParameters is configured (on the endpoint, on the component or with"
+                     + " useGlobalSslContextParameters), but the endpoint {} has an http:// address, which is called"
+                     + " without TLS: use an https:// address to call the server with TLS",
+                    URISupport.sanitizeUri(getEndpointUri()));
+        }
+    }
+
+    /**
+     * Whether this is the first response of this endpoint that is not deserialized because Java serialization is not
+     * allowed, so that it is reported once at WARN level.
+     */
+    boolean isFirstDeniedSerializedResponse() {
+        return deniedSerializedResponseReported.compareAndSet(false, true);
     }
 
     private void configureProxyOptionsIfRequired(WebClientOptions options) {

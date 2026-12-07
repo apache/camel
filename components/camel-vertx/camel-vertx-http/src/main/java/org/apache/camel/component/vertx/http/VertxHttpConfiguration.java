@@ -112,7 +112,9 @@ public class VertxHttpConfiguration {
     @UriParam(label = "security", security = "secret",
               description = "The bearer token to use for bearer token authentication.")
     private String bearerToken;
-    @UriParam(label = "security", description = "To configure security using SSLContextParameters.")
+    @UriParam(label = "security",
+              description = "To configure security using SSLContextParameters. Used for https:// addresses only: an"
+                            + " http:// address is called without TLS.")
     private SSLContextParameters sslContextParameters;
     @UriParam(label = "proxy",
               description = "The host name of the proxy server. The proxy options are not applied when"
