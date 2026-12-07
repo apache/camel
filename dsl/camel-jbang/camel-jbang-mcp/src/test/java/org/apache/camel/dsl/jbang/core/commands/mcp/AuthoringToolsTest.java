@@ -423,11 +423,11 @@ class AuthoringToolsTest {
     }
 
     @Test
-    void inlineYamlValidationDoesNotRequireAFileName() {
+    void inlineYamlValidationPassesItsFileName() {
         String content = "- from:\n    uri: timer:inline\n    steps:\n      - to: log:inline\n";
 
         JsonObject result = tools.camel_validate_source(
-                connection("inline-yaml-without-file"), null, null, null, content, null);
+                connection("inline-yaml-with-file"), null, null, "routes.camel.yaml", content, null);
 
         assertThat(result.getBoolean("valid")).isTrue();
     }

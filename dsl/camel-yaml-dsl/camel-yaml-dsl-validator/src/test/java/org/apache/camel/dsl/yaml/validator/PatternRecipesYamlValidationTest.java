@@ -172,8 +172,7 @@ public class PatternRecipesYamlValidationTest {
 
             Collection<?> examples = recipe.getCollection("examples");
             if (examples == null) {
-                // Recipes may explain example availability without listing example links.
-                continue;
+                examples = List.of();
             }
 
             if (EXPECTED_NO_EXAMPLE_RECIPE_IDS.contains(id)) {

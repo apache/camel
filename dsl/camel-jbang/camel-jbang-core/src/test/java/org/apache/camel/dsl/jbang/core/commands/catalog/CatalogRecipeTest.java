@@ -14,12 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands;
+package org.apache.camel.dsl.jbang.core.commands.catalog;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
-import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogRecipe;
+import org.apache.camel.dsl.jbang.core.commands.CamelCommandBaseTestSupport;
+import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
@@ -41,7 +43,7 @@ class CatalogRecipeTest extends CamelCommandBaseTestSupport {
     @Test
     void searchesRecipesAndRendersSingleMatch() throws Exception {
         CatalogRecipe command = command();
-        command.query = java.util.List.of("Idempotent Consumer");
+        command.query = List.of("Idempotent Consumer");
         assertThat(command.doCall()).isEqualTo(CliExitCode.OK);
         assertThat(printer.getStdout()).contains("# Idempotent Consumer", "Recommended options", "```yaml");
     }
@@ -62,12 +64,6 @@ class CatalogRecipeTest extends CamelCommandBaseTestSupport {
 
     @Test
     void returnsStructuredJsonOnRequest() throws Exception {
-        assertThat(command("--id=idempotent-consumer", "--format=json").doCall()).isEqualTo(CliExitCode.OK);
-        assertThat(printer.getStdout()).contains("idempotent-consumer", "exampleRoute", "transportVariants");
-    }
-
-    @Test
-    void inheritedCatalogJsonOptionProducesStructuredJson() throws Exception {
         assertThat(command("--id=idempotent-consumer", "--json").doCall()).isEqualTo(CliExitCode.OK);
         assertThat(printer.getStdout()).contains("idempotent-consumer", "exampleRoute", "transportVariants");
     }
@@ -76,14 +72,6 @@ class CatalogRecipeTest extends CamelCommandBaseTestSupport {
     void unknownRecipeIdReturnsNotFound() throws Exception {
         assertThat(command("--id=does-not-exist").doCall()).isEqualTo(CliExitCode.NOT_FOUND);
         assertThat(printer.getStderr()).contains("No pattern recipe has ID 'does-not-exist'");
-    }
-
-    @Test
-    void invalidFormatIsAUsageError() throws Exception {
-        assertThatThrownBy(() -> command("--format=text").doCall())
-                .isInstanceOfSatisfying(CliException.class,
-                        e -> assertThat(e.getExitCode()).isEqualTo(CliExitCode.USAGE))
-                .hasMessage("--format must be markdown or json, was: text");
     }
 
     @Test

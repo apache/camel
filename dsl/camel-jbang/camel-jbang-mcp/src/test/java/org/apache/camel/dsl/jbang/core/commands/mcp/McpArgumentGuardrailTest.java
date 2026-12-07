@@ -87,7 +87,7 @@ class McpArgumentGuardrailTest {
         // the schemas the clients get still say which argument a call needs
         assertThat(required("camel_catalog_find")).containsExactly("term");
         assertThat(required("camel_catalog_example_file")).containsExactly("example", "file");
-        assertThat(required("camel_validate_source")).isEmpty();
+        assertThat(required("camel_validate_source")).containsExactly("file");
     }
 
     private static List<String> required(String tool) throws Exception {

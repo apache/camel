@@ -174,10 +174,8 @@ public class AuthoringTools {
     public JsonObject camel_validate_source(
             McpConnection connection, Roots roots,
             @ToolArg(description = DIRECTORY_DESC + "; needed when no content is given", required = false) String directory,
-            @ToolArg(description = "Optional file name; selects validation by extension. Required when content is omitted; "
-                                   + "inline YAML defaults to routes.camel.yaml. Supply .java, .xml, .xsl or .properties "
-                                   + "for those formats",
-                     required = false) String file,
+            @ToolArg(description = "File name; picks the checks by extension, read when no content",
+                     required = true) String file,
             @ToolArg(description = "The source to validate", required = false) String content,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
         // the same content without a directory gets the same answer: the third identical call gets a short note

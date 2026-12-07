@@ -677,9 +677,9 @@ class LaunchManager {
         }
 
         void cleanupSourceWhenSafe() {
-            // Camel has announced that the route is loaded, or the child has exited. Otherwise the
-            // process onExit callback above keeps the file until the child can no longer read it.
-            if (cleanupSource != null && (started || !process.isAlive())) {
+            // The route may still be read by the TUI source console after Camel starts; keep the file
+            // until the child exits. The onExit callback above also covers TUI shutdown.
+            if (cleanupSource != null && !process.isAlive()) {
                 deleteCleanupSource();
             }
         }

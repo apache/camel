@@ -230,17 +230,13 @@ public final class AuthoringTools {
                             if (answer.get("id") instanceof String) {
                                 return text + versionNote
                                        + "\n\nCheck options with camel_catalog_doc for the components and EIPs above, "
-                                       + "then validate the completed route with camel_validate_source before writing or running it.";
+                                       + "then validate the completed route with camel_validate_source using file=routes.camel.yaml "
+                                       + "before writing or running it.";
                             }
                             if (answer.get("hint") != null) {
                                 return text + versionNote
                                        + "\n\nTo retrieve a complete recipe, call camel_catalog_sample with "
                                        + "name=recipe:<id> for the recipe whose problem best matches.";
-                            }
-                            if (answer.get("count") instanceof Number count && count.intValue() == 1) {
-                                return text + versionNote
-                                       + "\n\nCheck options with camel_catalog_doc for the components and EIPs above, "
-                                       + "then validate the completed route with camel_validate_source before writing or running it.";
                             }
                         }
                         return text + versionNote;
@@ -254,10 +250,7 @@ public final class AuthoringTools {
                                                       + "camel.* options. Use on content before writing it, or on an existing "
                                                       + "file (no content) to explain a reload error.")
                 .param("directory", "string", DIRECTORY_DESC, false)
-                .param("file", "string",
-                        "Optional for inline YAML (defaults to " + DEFAULT_SOURCE_FILE + "); required without content. "
-                                         + "Supply .java, .xml, .xsl or .properties for other formats.",
-                        false)
+                .param("file", "string", "File name; picks the checks by extension, read when no content", true)
                 .param("content", "string", "The source to validate", false)
                 .param("camelVersion", "string", VERSION_DESC, false)
                 .core(true)
@@ -268,11 +261,10 @@ public final class AuthoringTools {
                             + " camel_write_file.")
                 .executor((ctx, args) -> {
                     applyVersion(ctx, args);
+                    String file = required(args, "file");
                     String content = args.get("content");
-                    String file = args.get("file");
                     String directory = args.get("directory");
                     if (content == null) {
-                        file = required(args, "file");
                         FileTarget target = fileTarget(ctx, directory, file, FileAccess.VALIDATE);
                         if (!Files.isRegularFile(target.path())) {
                             throw new ToolExecutionException(
@@ -280,11 +272,6 @@ public final class AuthoringTools {
                                                              + elsewhere(target, "; "));
                         }
                         return validate(ctx, target.directory(), target.file(), read(target.path())).toJson();
-                    }
-                    if (file == null || file.isBlank()) {
-                        // YAML is the default route DSL for inline source. Callers validating another DSL pass its
-                        // extension explicitly; the same rule is independent of the LLM provider.
-                        file = DEFAULT_SOURCE_FILE;
                     }
                     checkFileName(file, FileAccess.VALIDATE);
                     // the content is checked on its own, and with the other files of the directory when one is given

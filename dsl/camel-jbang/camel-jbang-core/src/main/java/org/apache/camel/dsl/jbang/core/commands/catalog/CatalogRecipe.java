@@ -25,7 +25,11 @@ import java.util.Locale;
 
 import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Arguments;
+import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
+import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.core.commands.CamelCommand;
+import org.apache.camel.dsl.jbang.core.commands.MavenResolverMixin;
 import org.apache.camel.dsl.jbang.core.commands.ai.PatternRecipes;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolExecutionException;
 import org.apache.camel.dsl.jbang.core.common.CliException;
@@ -41,13 +45,21 @@ import org.apache.camel.util.json.JsonObject;
                            "  camel catalog recipe kafka",
                            "  camel catalog recipe --id=idempotent-consumer",
                            "  camel catalog recipe --id=idempotent-consumer --output=recipe.md",
-                           "  camel catalog recipe --id=idempotent-consumer --json",
-                           "  camel catalog recipe --camel-version=4.17.0" })
-public class CatalogRecipe extends CatalogBaseCommand {
+                           "  camel catalog recipe --id=idempotent-consumer --json" })
+public class CatalogRecipe extends CamelCommand {
+
+    @Option(name = "camel-version", description = "To use a different Camel version than the default version")
+    String camelVersion;
+
+    @Mixin
+    MavenResolverMixin mavenResolver;
+
+    @Option(name = "json", hasValue = false, description = "Output in JSON Format")
+    boolean jsonOutput;
 
     @Arguments(paramLabel = "query", required = false,
                description = "Text to search in recipe names, components, EIPs and descriptions")
-    public List<String> query;
+    List<String> query;
 
     @Option(name = "id", description = "Display one recipe by its exact recipe ID")
     String id;
@@ -56,17 +68,8 @@ public class CatalogRecipe extends CatalogBaseCommand {
             defaultValue = "20")
     int limit = PatternRecipes.MAX_LIMIT;
 
-    @Option(name = "format", description = "Output format: markdown or json; --json is also supported",
-            defaultValue = "markdown")
-    String format = "markdown";
-
     @Option(name = "output", shortName = 'o', description = "Write Markdown output to a .md file")
     String output;
-
-    @Override
-    List<Row> collectRows() {
-        return List.of();
-    }
 
     @Override
     public Integer doCall() throws Exception {
@@ -78,10 +81,7 @@ public class CatalogRecipe extends CatalogBaseCommand {
                     "--limit must be between 1 and " + PatternRecipes.MAX_LIMIT + ", was: " + limit);
         }
 
-        String outputFormat = jsonOutput ? "json" : format.trim().toLowerCase(Locale.ROOT);
-        if (!"markdown".equals(outputFormat) && !"json".equals(outputFormat)) {
-            throw CliException.usage("--format must be markdown or json, was: " + format);
-        }
+        String outputFormat = jsonOutput ? "json" : "markdown";
         if (output != null && !"markdown".equals(outputFormat)) {
             throw CliException.usage("--output can only be used with Markdown output");
         }
@@ -91,9 +91,9 @@ public class CatalogRecipe extends CatalogBaseCommand {
 
         String search = query == null || query.isEmpty() ? null : String.join(" ", query).trim();
 
-        // Use the shared catalog loader so --camel-version, --runtime and Maven repository options work
-        // in the same way as the other camel catalog commands.
-        catalog = loadCatalog();
+        // Recipes are part of the Camel Catalog, not a runtime-specific catalog.
+        // Keep Maven resolver options for custom repositories and version downloads.
+        CamelCatalog catalog = CatalogBaseCommand.loadCatalog(null, camelVersion, null, mavenResolver);
 
         final JsonObject result;
         try {

@@ -113,6 +113,7 @@ class AuthoringToolsTest {
         Object index = ToolRegistry.execute("camel_catalog_sample", ctx, Map.of());
         assertTrue(String.valueOf(index).contains("# Pattern recipes"));
         assertTrue(String.valueOf(index).contains("Choose the recipe whose problem best matches"));
+        assertTrue(String.valueOf(index).contains("call camel_catalog_sample with name=recipe:<id>"));
         String description = ToolRegistry.findTool("camel_catalog_sample").description();
         assertTrue(description.contains("omit name for the recipe index"), description);
         assertTrue(description.contains("Use named EIP"), description);
@@ -120,6 +121,8 @@ class AuthoringToolsTest {
         Object detail = ToolRegistry.execute("camel_catalog_sample", ctx, Map.of("name", "recipe:idempotent-consumer"));
         assertTrue(String.valueOf(detail).contains("# Idempotent Consumer"));
         assertTrue(String.valueOf(detail).contains("## Next steps"));
+        assertTrue(String.valueOf(detail).contains("Check options with camel_catalog_doc"));
+        assertTrue(String.valueOf(detail).contains("file=routes.camel.yaml"));
 
         JsonObject named = call("camel_catalog_sample", ctx, Map.of("name", "idempotentConsumer"));
         assertTrue(named.getString("recipeHint").contains("idempotent-consumer"));
@@ -593,15 +596,20 @@ class AuthoringToolsTest {
     }
 
     @Test
-    void inlineYamlValidationDoesNotRequireAFileArgument() {
-        JsonObject result = call("camel_validate_source", new ToolContext(), Map.of("content", VALID_ROUTE));
+    void inlineYamlValidationRequiresAFileArgument() {
+        JsonObject result = call("camel_validate_source", new ToolContext(),
+                Map.of("file", "routes.camel.yaml", "content", VALID_ROUTE));
         assertTrue(result.getBoolean("valid"), result.toJson());
         assertEquals("routes.camel.yaml", result.getString("file"));
 
         ToolDescriptor descriptor = ToolRegistry.findTool("camel_validate_source");
         ToolDescriptor.Param file = descriptor.params().stream()
                 .filter(p -> p.name().equals("file")).findFirst().orElseThrow();
-        assertFalse(file.required());
+        assertTrue(file.required());
+
+        ToolExecutionException missingFileWithContent = assertThrows(ToolExecutionException.class,
+                () -> ToolRegistry.execute("camel_validate_source", new ToolContext(), Map.of("content", VALID_ROUTE)));
+        assertTrue(missingFileWithContent.getMessage().contains("file"), missingFileWithContent.getMessage());
 
         ToolExecutionException missingFile = assertThrows(ToolExecutionException.class,
                 () -> ToolRegistry.execute("camel_validate_source", new ToolContext(), Map.of()));

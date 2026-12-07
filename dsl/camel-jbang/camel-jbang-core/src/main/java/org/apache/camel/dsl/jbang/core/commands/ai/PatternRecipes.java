@@ -73,7 +73,7 @@ public final class PatternRecipes {
         String json = catalog.patternRecipesJSon();
         if (json == null || json.isBlank()) {
             throw new ToolExecutionException(
-                    "Pattern recipes are not available in the selected Camel Catalog; use a catalog containing patterns/recipes.json");
+                    "Pattern recipes are available from Camel 4.25 onward; the selected Camel Catalog does not contain patterns/recipes.json");
         }
 
         final JsonObject document;
