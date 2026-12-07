@@ -165,8 +165,7 @@ public class A2AAuthHandler {
             if (!satisfied) {
                 throw new RuntimeCamelException(
                         "No producer credentials configured for A2A security scheme " + schemeName + " of type "
-                                                + scheme.getType()
-                                                + " (configure apiKey, bearerToken or oauthProfile on the endpoint)");
+                                                + scheme.getType() + " (" + credentialHint(scheme) + ")");
             }
         }
         return auth;
@@ -314,6 +313,18 @@ public class A2AAuthHandler {
         return headers;
     }
 
+    /**
+     * The endpoint option that provides the credential of a scheme, for the error when none is configured.
+     */
+    private static String credentialHint(SecurityScheme scheme) {
+        return switch (scheme.getType()) {
+            case "apiKey" -> "configure apiKey on the endpoint";
+            case "http" -> "configure bearerToken on the endpoint";
+            case "oauth2", "openIdConnect" -> "configure oauthProfile on the endpoint";
+            default -> "a scheme of this type sends no credential header that the producer can add to the request";
+        };
+    }
+
     private boolean isQueryApiKey(SecurityScheme scheme) {
         return "apiKey".equals(scheme.getType()) && "query".equals(resolveApiKeyLocation(scheme));
     }
@@ -366,7 +377,12 @@ public class A2AAuthHandler {
         }
 
         private void addHeader(String name, String value) {
-            headers.put(name, value);
+            if (A2AConstants.HEADER_COOKIE.equalsIgnoreCase(name)) {
+                // each cookie scheme of a requirement contributes its own cookie pairs: send them all in one header
+                headers.merge(A2AConstants.HEADER_COOKIE, value, (first, second) -> first + "; " + second);
+            } else {
+                headers.put(name, value);
+            }
         }
 
         private void addQueryParameter(String name, String value) {

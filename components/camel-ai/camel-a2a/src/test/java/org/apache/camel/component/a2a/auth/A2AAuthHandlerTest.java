@@ -243,6 +243,69 @@ class A2AAuthHandlerTest extends CamelTestSupport {
     }
 
     @Test
+    void producerSendsEveryCookieOfARequirementWithSeveralCookieSchemes() {
+        A2AConfiguration config = new A2AConfiguration();
+        config.setApiKey("agent-key");
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        Map<String, SecurityScheme> schemes = new LinkedHashMap<>();
+        schemes.put("first", SecurityScheme.apiKey("cookie", "first"));
+        schemes.put("second", SecurityScheme.apiKey("cookie", "second"));
+        AgentCard card = new AgentCard.Builder()
+                .setName("test")
+                .setSecuritySchemes(schemes)
+                .setSecurityRequirements(List.of(SecurityRequirement.fromScopeMap(
+                        Map.of("first", List.of(), "second", List.of()))))
+                .build();
+
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader("Cookie", "theme=dark");
+
+        A2AAuthHandler.ProducerAuth auth = handler.resolveProducerAuth(exchange, context, card);
+
+        assertThat(auth.getHeaders().get("Cookie").split("; "))
+                .containsExactlyInAnyOrder("first=agent-key", "second=agent-key");
+        assertThat(exchange.getMessage().getHeader("Cookie")).isEqualTo("theme=dark");
+    }
+
+    @Test
+    void producerFailsWithAHintForTheSchemeTypeWithoutACredentialHeader() {
+        SecurityScheme mtls = new SecurityScheme();
+        mtls.setMtlsSecurityScheme(new SecurityScheme.MutualTlsSecurityScheme());
+        AgentCard card = new AgentCard.Builder()
+                .setName("test")
+                .setSecuritySchemes(Map.of("tls", mtls))
+                .build();
+        Map<String, A2ASecuritySchemeHandler> handlers = defaultHandlers();
+        handlers.put("mtls", new A2ASecuritySchemeHandler() {
+            @Override
+            public String schemeType() {
+                return "mtls";
+            }
+
+            @Override
+            public void applyCredentials(
+                    Exchange exchange, SecurityScheme scheme, A2AConfiguration config, CamelContext context) {
+                // mTLS is configured on the HTTP client, not in a header
+            }
+
+            @Override
+            public A2AUserProfile validateCredentials(Exchange exchange, SecurityScheme scheme, A2AConfiguration config) {
+                return null;
+            }
+        });
+        A2AConfiguration config = new A2AConfiguration();
+        config.setBearerToken("agent-token");
+        A2AAuthHandler handler = new A2AAuthHandler(config, handlers);
+
+        assertThatThrownBy(() -> handler.resolveProducerAuth(new DefaultExchange(context), context, card))
+                .isInstanceOf(RuntimeCamelException.class)
+                .hasMessageContaining("tls")
+                .hasMessageContaining("sends no credential header")
+                .hasMessageNotContaining("bearerToken");
+    }
+
+    @Test
     void producerFailsWhenNoCredentialIsConfiguredForTheRequiredScheme() {
         A2AAuthHandler handler = new A2AAuthHandler(new A2AConfiguration(), defaultHandlers());
 
