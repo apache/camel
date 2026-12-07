@@ -215,7 +215,7 @@ public class Athena2Producer extends DefaultProducer {
         Athena2QueryHelper athena2QueryHelper = new Athena2QueryHelper(exchange, getConfiguration());
         String queryExecutionId = null;
         while (athena2QueryHelper.shouldAttempt()) {
-            queryExecutionId = doStartQueryExecution(athenaClient, exchange).queryExecutionId();
+            queryExecutionId = doStartQueryExecution(athenaClient, exchange, athena2QueryHelper.getAttempts()).queryExecutionId();
             athena2QueryHelper.markAttempt();
 
             while (athena2QueryHelper.shouldWait()) {
@@ -239,10 +239,10 @@ public class Athena2Producer extends DefaultProducer {
         message.setBody(getQueryExecutionResponse);
     }
 
-    private StartQueryExecutionResponse doStartQueryExecution(AthenaClient athenaClient, Exchange exchange) {
+    private StartQueryExecutionResponse doStartQueryExecution(AthenaClient athenaClient, Exchange exchange, int attemptNumber) {
         StartQueryExecutionRequest.Builder request = StartQueryExecutionRequest.builder();
 
-        String clientRequestToken = determineClientRequestToken(exchange);
+        String clientRequestToken = determineClientRequestToken(exchange, attemptNumber);
         if (ObjectHelper.isNotEmpty(clientRequestToken)) {
             request.clientRequestToken(clientRequestToken);
         }
@@ -274,9 +274,14 @@ public class Athena2Producer extends DefaultProducer {
         }
 
         String outputLocation = determineOutputLocation(exchange);
-        resultConfiguration.outputLocation(outputLocation);
+        if (ObjectHelper.isNotEmpty(outputLocation)) {
+            resultConfiguration.outputLocation(outputLocation);
+        }
 
-        request.resultConfiguration(resultConfiguration.build());
+        // Only set result configuration if there's something to configure
+        if (ObjectHelper.isNotEmpty(encryptionOption) || ObjectHelper.isNotEmpty(kmsKey) || ObjectHelper.isNotEmpty(outputLocation)) {
+            request.resultConfiguration(resultConfiguration.build());
+        }
 
         String workGroup = determineWorkGroup(exchange);
         if (ObjectHelper.isNotEmpty(workGroup)) {
@@ -346,13 +351,20 @@ public class Athena2Producer extends DefaultProducer {
         exchange.setProperty(NEXT_TOKEN_RESULT, new NextTokenResult(nextToken, readBy));
     }
 
-    private String determineClientRequestToken(final Exchange exchange) {
-        return getOptionalHeader(
+    private String determineClientRequestToken(final Exchange exchange, int attemptNumber) {
+        String baseToken = getOptionalHeader(
                 exchange,
                 Athena2Constants.CLIENT_REQUEST_TOKEN,
                 String.class,
                 () -> getConfiguration().getClientRequestToken(),
                 "client request token");
+
+        // Make the token unique per retry attempt to ensure Athena treats each retry as a new query
+        if (ObjectHelper.isNotEmpty(baseToken) && attemptNumber > 0) {
+            return baseToken + "-attempt-" + attemptNumber;
+        }
+
+        return baseToken;
     }
 
     private String determineDatabase(final Exchange exchange) {
@@ -431,9 +443,7 @@ public class Athena2Producer extends DefaultProducer {
         if (ObjectHelper.isEmpty(outputLocation)) {
             outputLocation = getConfiguration().getOutputLocation();
         }
-        if (ObjectHelper.isEmpty(outputLocation)) {
-            throw new IllegalArgumentException("AWS Athena output location is required.");
-        }
+        // Output location is optional - Athena can use workgroup default or managed query results
         return outputLocation;
     }
 
