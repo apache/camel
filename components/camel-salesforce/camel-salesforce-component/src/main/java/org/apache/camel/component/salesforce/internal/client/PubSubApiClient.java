@@ -59,6 +59,7 @@ import org.apache.avro.io.DecoderFactory;
 import org.apache.avro.io.EncoderFactory;
 import org.apache.avro.reflect.ReflectDatumReader;
 import org.apache.avro.reflect.ReflectDatumWriter;
+import org.apache.avro.specific.SpecificData;
 import org.apache.avro.specific.SpecificDatumReader;
 import org.apache.avro.specific.SpecificDatumWriter;
 import org.apache.avro.specific.SpecificRecord;
@@ -280,7 +281,8 @@ public class PubSubApiClient extends ServiceSupport {
         byte[] bytes;
         if (body instanceof IndexedRecord indexedRecord) {
             if (body instanceof SpecificRecord specificRecord) {
-                bytes = getBytes(body, new SpecificDatumWriter<>(specificRecord.getSchema()));
+                bytes = getBytes(body, new SpecificDatumWriter<>(
+                        specificRecord.getSchema(), SpecificData.getForClass(specificRecord.getClass())));
             } else if (body instanceof GenericRecord genericRecord) {
                 bytes = getBytes(body, new GenericDatumWriter<>(genericRecord.getSchema()));
             } else {

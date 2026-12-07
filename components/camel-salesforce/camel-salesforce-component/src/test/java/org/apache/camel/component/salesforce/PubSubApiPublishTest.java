@@ -54,17 +54,23 @@ public class PubSubApiPublishTest {
 
     private static final String SCHEMA_ID = "schema-1";
 
-    private static final Schema SCHEMA = SchemaBuilder.record("PublishEvent")
-            .namespace(PubSubApiPublishTest.class.getName())
-            .fields()
-            .requiredString("Message__c")
-            .name("Color__c").type().enumeration("Color").namespace(PubSubApiPublishTest.class.getName())
-            .symbols("RED", "GREEN").noDefault()
-            .endRecord();
+    // named after the classes, like the schema of a generated class, so Avro can resolve them by name
+    private static final Schema PLAIN_SCHEMA = schema("PlainSpecificEvent");
+    private static final Schema GENERATED_SCHEMA = schema("GeneratedEvent");
 
     private final PublishServer server = new PublishServer();
     private Server grpcServer;
     private PubSubApiClient client;
+
+    private static Schema schema(String name) {
+        return SchemaBuilder.record(name)
+                .namespace(PubSubApiPublishTest.class.getName())
+                .fields()
+                .requiredString("Message__c")
+                .name("Color__c").type().enumeration("Color").namespace(PubSubApiPublishTest.class.getName())
+                .symbols("RED", "GREEN").noDefault()
+                .endRecord();
+    }
 
     @BeforeEach
     public void startServer() throws IOException {
@@ -97,9 +103,7 @@ public class PubSubApiPublishTest {
         event.put(0, "hello");
         event.put(1, Color.GREEN);
 
-        client.publishMessage("/event/PublishEvent__e", List.of(event));
-
-        assertPublished("hello", "GREEN");
+        publishAndAssert(event, "hello", "GREEN");
     }
 
     @Test
@@ -108,16 +112,17 @@ public class PubSubApiPublishTest {
         event.put(0, "hello");
         event.put(1, Color.RED);
 
-        client.publishMessage("/event/PublishEvent__e", List.of(event));
-
-        assertPublished("hello", "RED");
+        publishAndAssert(event, "hello", "RED");
     }
 
-    private void assertPublished(String message, String color) throws IOException {
+    private void publishAndAssert(SpecificRecord event, String message, String color) throws IOException {
+        server.schema = event.getSchema();
+        client.publishMessage("/event/PublishEvent__e", List.of(event));
+
         assertEquals(1, server.events.size());
         ProducerEvent published = server.events.get(0);
         assertEquals(SCHEMA_ID, published.getSchemaId());
-        GenericRecord record = new GenericDatumReader<GenericRecord>(SCHEMA)
+        GenericRecord record = new GenericDatumReader<GenericRecord>(server.schema)
                 .read(null, DecoderFactory.get().binaryDecoder(published.getPayload().toByteArray(), null));
         assertEquals(message, record.get("Message__c").toString());
         assertEquals(color, record.get("Color__c").toString());
@@ -155,7 +160,7 @@ public class PubSubApiPublishTest {
 
         @Override
         public Schema getSchema() {
-            return SCHEMA;
+            return PLAIN_SCHEMA;
         }
     }
 
@@ -186,12 +191,13 @@ public class PubSubApiPublishTest {
 
         @Override
         public Schema getSchema() {
-            return SCHEMA;
+            return GENERATED_SCHEMA;
         }
     }
 
     private static class PublishServer extends PubSubGrpc.PubSubImplBase {
         private final List<ProducerEvent> events = new CopyOnWriteArrayList<>();
+        private volatile Schema schema;
 
         @Override
         public void getTopic(TopicRequest request, StreamObserver<TopicInfo> observer) {
@@ -207,7 +213,7 @@ public class PubSubApiPublishTest {
         public void getSchema(SchemaRequest request, StreamObserver<SchemaInfo> observer) {
             observer.onNext(SchemaInfo.newBuilder()
                     .setSchemaId(request.getSchemaId())
-                    .setSchemaJson(SCHEMA.toString())
+                    .setSchemaJson(schema.toString())
                     .build());
             observer.onCompleted();
         }
