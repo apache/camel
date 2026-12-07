@@ -678,6 +678,38 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
+         * Maximum number of recent client and agent messages the consumer
+         * retains per task. Set to zero to disable task history.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 100
+         * Group: consumer (advanced)
+         * 
+         * @param maxTaskHistory the value to set
+         * @return the dsl builder
+         */
+        default AdvancedA2AEndpointConsumerBuilder maxTaskHistory(int maxTaskHistory) {
+            doSetProperty("maxTaskHistory", maxTaskHistory);
+            return this;
+        }
+        /**
+         * Maximum number of recent client and agent messages the consumer
+         * retains per task. Set to zero to disable task history.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 100
+         * Group: consumer (advanced)
+         * 
+         * @param maxTaskHistory the value to set
+         * @return the dsl builder
+         */
+        default AdvancedA2AEndpointConsumerBuilder maxTaskHistory(String maxTaskHistory) {
+            doSetProperty("maxTaskHistory", maxTaskHistory);
+            return this;
+        }
+        /**
          * The interval in milliseconds at which the consumer writes a heartbeat
          * comment line (:) to a server-sent event stream that has no event to
          * send, so that proxies do not close the idle connection. Used for

@@ -14,15 +14,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.a2a.internal;
+package org.apache.camel.component.a2a.state;
 
 import java.util.ArrayDeque;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
-import org.apache.camel.component.a2a.state.A2ATaskStore;
-import org.apache.camel.component.a2a.state.GuardedTaskStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,6 +49,7 @@ public final class TaskUpdate implements AutoCloseable {
     private final ArrayDeque<Runnable> pending = new ArrayDeque<>();
     private int writers;
     private boolean delivering;
+    private boolean routing;
     private Runnable storeCleanup;
 
     private TaskUpdate(Key key, ReentrantLock lock) {
@@ -59,8 +58,8 @@ public final class TaskUpdate implements AutoCloseable {
     }
 
     public static TaskUpdate begin(A2ATaskStore store, String id) {
-        if (store instanceof GuardedTaskStore guarded) {
-            return guarded.beginUpdate(id);
+        while (store instanceof GuardedTaskStore guarded) {
+            store = guarded.delegate();
         }
         ReentrantLock lock = GuardedTaskStore.lockFor(store);
         Key key = new Key(Objects.requireNonNull(store, "store"), Objects.requireNonNull(id, "taskId"));
@@ -68,6 +67,21 @@ public final class TaskUpdate implements AutoCloseable {
         TaskUpdate update = ACTIVE.computeIfAbsent(key, k -> new TaskUpdate(k, lock));
         update.writers++;
         return update;
+    }
+
+    /** A route may emit INPUT_REQUIRED before it has returned its reply. */
+    public boolean isRouting() {
+        return routing;
+    }
+
+    public void setRouting(boolean routing) {
+        this.routing = routing;
+    }
+
+    private void removeIfIdle() {
+        if (!routing) {
+            ACTIVE.remove(key);
+        }
     }
 
     /** Enqueue the action while this write scope holds the store lock. */
@@ -92,7 +106,7 @@ public final class TaskUpdate implements AutoCloseable {
             storeCleanup = null;
             if (!delivering) {
                 if (pending.isEmpty()) {
-                    ACTIVE.remove(key);
+                    removeIfIdle();
                 } else {
                     delivering = true;
                     startDelivery = true;
@@ -120,7 +134,8 @@ public final class TaskUpdate implements AutoCloseable {
             try {
                 next = pending.poll();
                 if (next == null) {
-                    ACTIVE.remove(key);
+                    delivering = false;
+                    removeIfIdle();
                     break;
                 }
             } finally {

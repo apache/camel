@@ -81,11 +81,12 @@ header for such an option need to write the expression in the uri instead.
 
 === camel-a2a - SendMessage task history
 
-Previously, the history in a blocking `SendMessage` reply contained only the final route reply. It now includes stored route-emitted messages and replies from earlier turns, followed by the current turn's messages and reply.
-Set `configuration.historyLength` to limit the number of messages returned. This limit leaves the stored history available to `GetTask`.
+Previously, the history in a blocking `SendMessage` reply contained only the final route reply. It now includes accepted client messages, route-emitted messages, and route replies in turn order. The consumer retains the last 100 messages per task by default. Configure `maxTaskHistory` to change this limit or set it to zero to disable history.
+Set `configuration.historyLength` to limit the number of messages returned. This response limit leaves the retained history available to `GetTask`.
 A new message addressed to a completed, failed, canceled, or rejected task returns `UnsupportedOperationError` before the route runs. To start another task in the same conversation, send its `contextId` and omit the terminal `taskId`.
 
 `SendStreamingMessage` previously created a new task even when `message.taskId` was supplied. It now continues the identified task and returns `TaskNotFoundError` for an unknown ID. Omit `taskId` when creating a task.
+Blocking, asynchronous, and streaming turns now publish `SUBMITTED` and `WORKING` to existing subscribers. An overlapping send to a queued or executing task returns `ServerBusyError`. Retry after the turn returns if the task still accepts input.
 For both `SendMessage` and `SendStreamingMessage`, omit `message.contextId` on a continuation or send the stored context ID. A conflicting value now returns `InvalidParamsError`.
 
 For custom task stores and subscribers, `notifySubscribers`, `updateStatusAndNotify`, and `A2AProgress.emit*` can now return before `onEvent` runs. Another thread already delivering events for that task can invoke the callback in task order.

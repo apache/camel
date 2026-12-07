@@ -22,9 +22,11 @@ import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -1599,89 +1601,74 @@ class A2AConsumerTest {
     // ---- REST SSE streaming tests ----
 
     @ParameterizedTest
-    @ValueSource(booleans = { false, true })
-    void handleMessageStreamReturnsSseResponse(boolean followUp) throws Exception {
+    @CsvSource({ "HTTP+JSON, false", "HTTP+JSON, true", "JSONRPC, false", "JSONRPC, true" })
+    void handleMessageStreamReturnsSseResponse(String binding, boolean followUp) throws Exception {
         A2AConfiguration config = new A2AConfiguration();
-        config.setName("Stream Agent");
-        config.setVersion("1.0.0");
+        config.setProtocolBinding(binding);
         enableStreaming(config);
-
-        A2AComponent component = new A2AComponent();
-        component.setCamelContext(context);
-
-        A2AEndpoint endpoint = new A2AEndpoint("a2a:stream-agent", component, config);
-        endpoint.setAgentCardSource("stream-agent");
-        endpoint.setCamelContext(context);
-        endpoint.doStart();
-
-        A2ATaskStore store = endpoint.getTaskStore();
-        Processor streamingProcessor = exchange -> {
-            String taskId = exchange.getMessage().getHeader(A2AConstants.REQUEST_TASK_ID, String.class);
-            store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(
-                    TaskStatusUpdateEvent.builder().taskId(taskId)
-                            .status(new TaskStatus(TaskState.WORKING)).build()));
-            store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(
-                    TaskStatusUpdateEvent.builder().taskId(taskId)
-                            .status(new TaskStatus(TaskState.COMPLETED)).build()));
-        };
-
-        A2AConsumer consumer = new A2AConsumer(endpoint, streamingProcessor);
+        A2AEndpoint endpoint = createEndpoint("a2a:stream-agent", "stream-agent", config);
+        TaskState finalState = followUp ? TaskState.COMPLETED : TaskState.INPUT_REQUIRED;
+        A2AConsumer consumer = new A2AConsumer(endpoint, exchange -> {
+            exchange.getMessage().setHeader(A2AConstants.REPLY_TASK_STATE, finalState.getProtoName());
+            exchange.getMessage().setBody("reply");
+        });
         consumer.doStart();
-
-        Message prior = Message.builder().role(Message.Role.ROLE_AGENT).parts(List.of(new TextPart("question"))).build();
-        if (followUp) {
-            store.put("continued", Task.builder().id("continued").contextId("ctx").history(List.of(prior))
-                    .status(new TaskStatus(TaskState.INPUT_REQUIRED)).build());
+        try (var reader = Executors.newSingleThreadExecutor()) {
+            A2ATaskStore store = endpoint.getTaskStore();
+            Message prior = Message.builder().role(Message.Role.ROLE_AGENT).parts(List.of(new TextPart("question"))).build();
+            if (followUp) {
+                store.put("continued", Task.builder().id("continued").contextId("ctx").history(List.of(prior))
+                        .status(new TaskStatus(TaskState.INPUT_REQUIRED)).build());
+            }
+            Message input = Message.builder().messageId("input").role(Message.Role.ROLE_USER)
+                    .taskId(followUp ? "continued" : null).parts(List.of(new TextPart("answer"))).build();
+            SendMessageRequest request = new SendMessageRequest();
+            request.setMessage(input);
+            Exchange exchange = new DefaultExchange(context);
+            boolean jsonRpc = "JSONRPC".equals(binding);
+            if (jsonRpc) {
+                exchange.getMessage().setBody(OBJECT_MAPPER.writeValueAsBytes(Map.of("jsonrpc", "2.0",
+                        "method", "SendStreamingMessage", "id", "req-stream", "params", request)));
+                consumer.handleJsonRpcDispatch(exchange);
+            } else {
+                exchange.getMessage().setBody(OBJECT_MAPPER.writeValueAsBytes(request));
+                consumer.handleMessageStream(exchange);
+            }
+            assertThat(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE)).isEqualTo("text/event-stream");
+            List<StreamResponse> events = new ArrayList<>();
+            try (InputStream stream = exchange.getMessage().getBody(InputStream.class)) {
+                byte[] frames = reader.submit(stream::readAllBytes).get(10, TimeUnit.SECONDS);
+                for (String frame : new String(frames, StandardCharsets.UTF_8).split("\n\n")) {
+                    assertThat(frame).startsWith("data: ");
+                    JsonNode event = OBJECT_MAPPER.readTree(frame.substring("data: ".length()));
+                    if (jsonRpc) {
+                        assertThat(event.required("jsonrpc").asString()).isEqualTo("2.0");
+                        assertThat(event.required("id").asString()).isEqualTo("req-stream");
+                        event = event.required("result");
+                    }
+                    events.add(OBJECT_MAPPER.treeToValue(event, StreamResponse.class));
+                }
+            }
+            assertThat(events).hasSize(4);
+            Task submitted = events.getFirst().getTask();
+            assertThat(submitted.status().state()).isEqualTo(TaskState.SUBMITTED);
+            if (followUp) {
+                assertThat(submitted.id()).isEqualTo("continued");
+                assertThat(submitted.contextId()).isEqualTo("ctx");
+                assertThat(submitted.history()).containsExactly(prior, input);
+            } else {
+                assertThat(submitted.history()).containsExactly(input);
+            }
+            assertThat(store.keys()).containsExactly(submitted.id());
+            assertThat(events.get(1).getStatusUpdate().status().state()).isEqualTo(TaskState.WORKING);
+            Message reply = events.get(2).getMessage();
+            assertThat(reply.parts()).containsExactly(new TextPart("reply"));
+            assertThat(store.get(submitted.id()).latest()).isEqualTo(reply);
+            assertThat(events.getLast().getStatusUpdate().status().state()).isEqualTo(finalState);
+        } finally {
+            consumer.doStop();
+            endpoint.doStop();
         }
-        Message message = Message.builder()
-                .messageId("msg-rest-stream").taskId(followUp ? "continued" : null)
-                .role(Message.Role.ROLE_USER)
-                .parts(List.of(new TextPart("Stream via REST")))
-                .build();
-
-        SendMessageRequest request = new SendMessageRequest();
-        request.setMessage(message);
-
-        Exchange exchange = new DefaultExchange(context);
-        exchange.getMessage().setBody(OBJECT_MAPPER.writeValueAsString(request));
-
-        consumer.handleMessageStream(exchange);
-
-        String contentType = exchange.getMessage().getHeader(Exchange.CONTENT_TYPE, String.class);
-        assertEquals("text/event-stream", contentType);
-
-        InputStream inputStream = exchange.getMessage().getBody(InputStream.class);
-        String responseBody = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
-        assertNotNull(responseBody);
-
-        consumer.doStop();
-
-        String[] sseFrames = responseBody.split("\n\n");
-        assertEquals(3, sseFrames.length);
-
-        for (String frame : sseFrames) {
-            assertTrue(frame.startsWith("data: "), "SSE frame must start with 'data: '");
-            String json = frame.substring("data: ".length());
-            StreamResponse event = OBJECT_MAPPER.readValue(json, StreamResponse.class);
-            assertTrue(event.getTask() != null || event.getStatusUpdate() != null);
-        }
-
-        StreamResponse first = OBJECT_MAPPER.readValue(
-                sseFrames[0].substring("data: ".length()), StreamResponse.class);
-        assertNotNull(first.getTask());
-        assertEquals(TaskState.SUBMITTED, first.getTask().status().state());
-        if (followUp) {
-            assertThat(first.getTask().id()).isEqualTo("continued");
-            assertThat(first.getTask().history()).containsExactly(prior);
-        }
-
-        StreamResponse second = OBJECT_MAPPER.readValue(
-                sseFrames[1].substring("data: ".length()), StreamResponse.class);
-        assertEquals(TaskState.WORKING, second.getStatusUpdate().status().state());
-
-        StreamResponse third = OBJECT_MAPPER.readValue(
-                sseFrames[2].substring("data: ".length()), StreamResponse.class);
-        assertEquals(TaskState.COMPLETED, third.getStatusUpdate().status().state());
     }
 
     @Test
@@ -1702,7 +1689,8 @@ class A2AConsumerTest {
             try (InputStream stream = request.getMessage().getBody(InputStream.class)) {
                 byte[] frames = reader.submit(stream::readAllBytes).get(10, TimeUnit.SECONDS);
                 List<StreamResponse> events = SseCodec.decodeAll(new String(frames, StandardCharsets.UTF_8));
-                assertThat(events).hasSize(2);
+                assertThat(events).hasSize(3);
+                assertThat(events.get(1).getStatusUpdate().status().state()).isEqualTo(TaskState.WORKING);
                 assertThat(events.getFirst().getTask().status().state()).isEqualTo(TaskState.SUBMITTED);
                 assertThat(events.getLast().getStatusUpdate().status().state()).isEqualTo(TaskState.CANCELED);
             }
@@ -1817,125 +1805,6 @@ class A2AConsumerTest {
     }
 
     // ---- JSON-RPC streaming tests ----
-
-    @ParameterizedTest
-    @ValueSource(booleans = { false, true })
-    @SuppressWarnings("unchecked")
-    void handleJsonRpcDispatchStreaming(boolean followUp) throws Exception {
-        A2AConfiguration config = new A2AConfiguration();
-        config.setName("Stream Agent");
-        config.setVersion("1.0.0");
-        config.setProtocolBinding("jsonrpc");
-        enableStreaming(config);
-
-        A2AComponent component = new A2AComponent();
-        component.setCamelContext(context);
-
-        A2AEndpoint endpoint = new A2AEndpoint("a2a:stream-agent", component, config);
-        endpoint.setAgentCardSource("stream-agent");
-        endpoint.setCamelContext(context);
-        endpoint.doStart();
-
-        // Processor that emits two status events via the task store subscriber mechanism.
-        // executeStreamProcessing() registers a StreamSubscriber before invoking the processor,
-        // so notifySubscribers dispatches to the DefaultStreamEmitter that collects the events.
-        A2ATaskStore store = endpoint.getTaskStore();
-        Processor streamingProcessor = exchange -> {
-            String taskId = exchange.getMessage().getHeader(A2AConstants.REQUEST_TASK_ID, String.class);
-            store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(
-                    TaskStatusUpdateEvent.builder().taskId(taskId)
-                            .status(new TaskStatus(TaskState.WORKING)).build()));
-            store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(
-                    TaskStatusUpdateEvent.builder().taskId(taskId)
-                            .status(new TaskStatus(TaskState.COMPLETED)).build()));
-        };
-
-        A2AConsumer consumer = new A2AConsumer(endpoint, streamingProcessor);
-        consumer.doStart();
-
-        Message prior = Message.builder().role(Message.Role.ROLE_AGENT).parts(List.of(new TextPart("question"))).build();
-        if (followUp) {
-            store.put("continued", Task.builder().id("continued").contextId("ctx").history(List.of(prior))
-                    .status(new TaskStatus(TaskState.INPUT_REQUIRED)).build());
-        }
-        // Build JSON-RPC request for SendStreamingMessage
-        Message message = Message.builder()
-                .messageId("msg-stream-jrpc").taskId(followUp ? "continued" : null)
-                .role(Message.Role.ROLE_USER)
-                .parts(List.of(new TextPart("Stream via JSON-RPC")))
-                .build();
-
-        SendMessageRequest sendReq = new SendMessageRequest();
-        sendReq.setMessage(message);
-
-        Map<String, Object> params = OBJECT_MAPPER.convertValue(sendReq, Map.class);
-        Map<String, Object> jsonRpcRequest = Map.of(
-                "jsonrpc", "2.0",
-                "method", "SendStreamingMessage",
-                "params", params,
-                "id", "req-stream-1");
-
-        Exchange exchange = new DefaultExchange(context);
-        exchange.getMessage().setBody(OBJECT_MAPPER.writeValueAsBytes(jsonRpcRequest));
-
-        consumer.handleJsonRpcDispatch(exchange);
-
-        // Verify content-type is text/event-stream, not application/a2a+json
-        String contentType = exchange.getMessage().getHeader(Exchange.CONTENT_TYPE, String.class);
-        assertEquals("text/event-stream", contentType);
-
-        // Verify response body contains SSE events with JSON-RPC envelopes
-        InputStream inputStream = exchange.getMessage().getBody(InputStream.class);
-        String responseBody = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
-        assertNotNull(responseBody);
-
-        consumer.doStop();
-
-        // Split into SSE events (separated by double newline)
-        String[] sseFrames = responseBody.split("\n\n");
-        assertEquals(3, sseFrames.length);
-
-        // Each frame should start with "data: " and contain a JSON-RPC envelope
-        for (String frame : sseFrames) {
-            assertTrue(frame.startsWith("data: "), "SSE frame must start with 'data: '");
-            String jsonEnvelope = frame.substring("data: ".length());
-            Map<String, Object> envelope = OBJECT_MAPPER.readValue(jsonEnvelope, Map.class);
-            assertEquals("2.0", envelope.get("jsonrpc"));
-            assertEquals("req-stream-1", envelope.get("id"));
-            assertNotNull(envelope.get("result"));
-
-            // The result should be a valid StreamResponse
-            Map<String, Object> result = (Map<String, Object>) envelope.get("result");
-            assertTrue(result.containsKey("task") || result.containsKey("statusUpdate"));
-        }
-
-        // Verify first event is the submitted Task, then route-generated WORKING and COMPLETED events
-        String firstJson = sseFrames[0].substring("data: ".length());
-        Map<String, Object> first = OBJECT_MAPPER.readValue(firstJson, Map.class);
-        Map<String, Object> firstResult = (Map<String, Object>) first.get("result");
-        StreamResponse firstEvent = OBJECT_MAPPER.convertValue(firstResult, StreamResponse.class);
-        assertNotNull(firstEvent.getTask());
-        assertEquals(TaskState.SUBMITTED, firstEvent.getTask().status().state());
-
-        if (followUp) {
-            assertThat(firstEvent.getTask().id()).isEqualTo("continued");
-            assertThat(firstEvent.getTask().contextId()).isEqualTo("ctx");
-            assertThat(firstEvent.getTask().history()).containsExactly(prior);
-            assertThat(store.keys()).containsExactly("continued");
-        }
-
-        String secondJson = sseFrames[1].substring("data: ".length());
-        Map<String, Object> second = OBJECT_MAPPER.readValue(secondJson, Map.class);
-        Map<String, Object> secondResult = (Map<String, Object>) second.get("result");
-        StreamResponse secondEvent = OBJECT_MAPPER.convertValue(secondResult, StreamResponse.class);
-        assertEquals(TaskState.WORKING, secondEvent.getStatusUpdate().status().state());
-
-        String thirdJson = sseFrames[2].substring("data: ".length());
-        Map<String, Object> third = OBJECT_MAPPER.readValue(thirdJson, Map.class);
-        Map<String, Object> thirdResult = (Map<String, Object>) third.get("result");
-        StreamResponse thirdEvent = OBJECT_MAPPER.convertValue(thirdResult, StreamResponse.class);
-        assertEquals(TaskState.COMPLETED, thirdEvent.getStatusUpdate().status().state());
-    }
 
     // ---- Capacity limiting tests ----
 
@@ -2467,6 +2336,91 @@ class A2AConsumerTest {
             assertThat(endpoint.getTaskStore().get(done.id())).isEqualTo(done);
         } finally {
             consumer.doStop();
+            endpoint.doStop();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "blocking", "async", "stream" })
+    void concurrentContinuationIsRefusedEvenIfTheRouteHasEmittedInputRequired(String mode) throws Exception {
+        A2AConfiguration config = new A2AConfiguration();
+        enableStreaming(config);
+        A2AEndpoint endpoint = createEndpoint("a2a:turns", "turns", config);
+        A2ATaskStore store = endpoint.getTaskStore();
+        store.put("task",
+                Task.builder().id("task").contextId("other").status(new TaskStatus(TaskState.INPUT_REQUIRED)).build());
+        List<TaskState> states = new CopyOnWriteArrayList<>();
+        store.addSubscriber("task", (id, event) -> {
+            if (event.getStatusUpdate() != null) {
+                states.add(event.getStatusUpdate().status().state());
+            }
+        });
+        CountDownLatch waiting = new CountDownLatch(1);
+        CountDownLatch finish = new CountDownLatch(1);
+        AtomicInteger calls = new AtomicInteger();
+        A2AConsumer consumer = new A2AConsumer(endpoint, exchange -> {
+            calls.incrementAndGet();
+            A2AProgress.emit(exchange, TaskState.INPUT_REQUIRED, "still processing");
+            waiting.countDown();
+            if (!finish.await(10, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("test did not release route");
+            }
+            exchange.getMessage().setBody("reply");
+        });
+        consumer.doStart();
+        try (var executor = Executors.newSingleThreadExecutor()) {
+            var send = executor.submit(() -> {
+                Exchange exchange = new DefaultExchange(context);
+                exchange.getMessage().setBody("""
+                        {"message":{"taskId":"task","messageId":"accepted","role":"user","parts":[{"text":"answer"}]},
+                         "configuration":{"returnImmediately":%s}}
+                        """.formatted("async".equals(mode)));
+                if ("stream".equals(mode)) {
+                    consumer.handleMessageStream(exchange);
+                    try (InputStream stream = exchange.getMessage().getBody(InputStream.class)) {
+                        stream.readAllBytes();
+                    }
+                } else {
+                    consumer.handleSendMessage(exchange);
+                }
+                return null;
+            });
+            try {
+                assertThat(waiting.await(10, TimeUnit.SECONDS)).isTrue();
+                assertThat(states).containsExactly(TaskState.SUBMITTED, TaskState.WORKING, TaskState.INPUT_REQUIRED);
+                assertRejectedSend(consumer, "HTTP+JSON", false, false, "task", 429, "ServerBusyError", -32000);
+                assertRejectedSend(consumer, "HTTP+JSON", false, true, "task", 429, "ServerBusyError", -32000);
+                assertThat(store.get("task").history()).extracting(Message::messageId).containsExactly("accepted");
+                assertThat(calls).hasValue(1);
+            } finally {
+                finish.countDown();
+            }
+            send.get(10, TimeUnit.SECONDS);
+            await().atMost(10, TimeUnit.SECONDS).until(() -> store.get("task").status().state() == TaskState.COMPLETED);
+            assertThat(store.get("task").history()).extracting(Message::role)
+                    .containsExactly(Message.Role.ROLE_USER, Message.Role.ROLE_AGENT);
+        } finally {
+            consumer.doStop();
+            endpoint.doStop();
+        }
+    }
+
+    @Test
+    void restGetTaskLimitsHistoryWithoutChangingTheStore() throws Exception {
+        A2AEndpoint endpoint = createEndpoint("a2a:retained", "retained", new A2AConfiguration());
+        A2AConsumer consumer = new A2AConsumer(endpoint, exchange -> {
+        });
+        try {
+            Message prior = Message.builder().messageId("first").build();
+            Task task = Task.builder().id("retained").history(List.of(prior)).build();
+            endpoint.getTaskStore().put(task.id(), task);
+            Exchange request = new DefaultExchange(context);
+            request.getMessage().setHeader(Exchange.HTTP_PATH, "/tasks/retained");
+            request.getMessage().setHeader(Exchange.HTTP_QUERY, "historyLength=0");
+            consumer.handleGetTask(request);
+            assertThat(OBJECT_MAPPER.readValue(request.getMessage().getBody(byte[].class), Task.class).history()).isEmpty();
+            assertThat(endpoint.getTaskStore().get(task.id()).history()).containsExactly(prior);
+        } finally {
             endpoint.doStop();
         }
     }
