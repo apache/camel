@@ -1323,9 +1323,9 @@ to the `stop` command and kept the first groups in the order the recording saw t
 === camel-whatsapp - requestTimeout, apiVersion default and deprecated component phoneNumberId
 
 The new `requestTimeout` option of the `whatsapp` endpoint, `30000` milliseconds by default, is the time to wait for
-the response headers of the WhatsApp Cloud API. Before, a request had no timeout, so an exchange stayed pending forever when the
-server accepted the request and never answered. Now such an exchange fails with a `java.net.http.HttpTimeoutException`
-as the cause. Set `requestTimeout=0` to wait without a timeout as before.
+the response headers of the WhatsApp Cloud API. Before, a request had no timeout, so an exchange stayed pending
+forever when the server accepted the request and never answered. Now such an exchange fails with a
+`java.net.http.HttpTimeoutException` as the cause. Set `requestTimeout=0` to wait without a timeout as before.
 
 The default `apiVersion` is now `v27.0`. Before, it was `v13.0`, a Graph API version that Meta has retired. Set the
 `apiVersion` option on the component or the endpoint to pin a specific version.
@@ -1335,5 +1335,5 @@ number ID is always taken from the endpoint URI (`whatsapp:phoneNumberId`). The 
 component is no longer marked as required either, since an endpoint `authorizationToken` is enough.
 
 When the endpoint stops, it now shuts down the `HttpClient` that it created, which aborts the requests still in
-flight, and creates a new one, with a new `WhatsAppService`, when it starts again. A client set in the `httpClient` option of the endpoint or the `client` option
-of the component is neither closed nor replaced.
+flight, and creates a new one, with a new `WhatsAppService`, when it starts again. A client set in the `httpClient`
+option of the endpoint or the `client` option of the component is neither closed nor replaced.
