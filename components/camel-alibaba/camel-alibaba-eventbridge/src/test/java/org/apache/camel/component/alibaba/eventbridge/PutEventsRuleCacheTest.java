@@ -35,6 +35,8 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.alibaba.eventbridge.constants.AlibabaEventBridgeHeaders;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -55,6 +57,7 @@ class PutEventsRuleCacheTest extends CamelTestSupport {
     private static final String JSON = "{\"orderId\":\"123\"}";
     private static final String BUS = "test-bus";
     private static final String SOURCE = "app.caf\u00e9";
+    private static final String ENCODED_SOURCE = "app.caf%C3%A9";
 
     private final String putUri = "alibaba-eventbridge:putEvents?eventBusName=" + BUS
                                   + "&eventType=order:created&eventBridgeClient=#eventBridgeClient";
@@ -153,33 +156,68 @@ class PutEventsRuleCacheTest extends CamelTestSupport {
         }
     }
 
-    @Test
-    void theEventOfAMapBodyCarriesTheSourceTextThatTheProducerChecked() {
-        rules(rule("{\"source\":[\"" + SOURCE + "\"]}"));
+    @ParameterizedTest
+    @EnumSource(Body.class)
+    void theEventCarriesTheEncodedSourceThatAllowedEventSourcesAndTheRulesName(Body body) {
+        rules(rule("{\"source\":[\"" + ENCODED_SOURCE + "\"]}"));
 
-        Exchange exchange = template.send("direct:put", e -> {
-            e.getIn().setBody(Map.of("source", SOURCE, "data", JSON));
-            e.getIn().setHeader(AlibabaEventBridgeHeaders.ALLOWED_EVENT_SOURCES, SOURCE);
-            e.getIn().setHeader(AlibabaEventBridgeHeaders.VALIDATE_EVENT_SOURCE, true);
-        });
+        Exchange exchange = sendWithSource(body, ENCODED_SOURCE, true);
 
         assertThat(exchange.getException()).isNull();
-        assertThat(sentEvent().getSource()).isEqualTo(SOURCE);
+        assertThat(sentEvent().getSource()).isEqualTo(ENCODED_SOURCE);
     }
 
-    @Test
-    void theEventOfAJsonTextBodyCarriesTheSourceTextThatTheProducerChecked() {
+    @ParameterizedTest
+    @EnumSource(Body.class)
+    void withTheChecksOffAllowedEventSourcesChecksTheEncodedSource(Body body) {
+        rules();
+
+        Exchange exchange = sendWithSource(body, SOURCE, false);
+
+        assertThat(exchange.getException())
+                .as("the exception for the source %s", SOURCE)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Event source '" + ENCODED_SOURCE + "' is not in the allowed sources list for bus '" + BUS
+                            + "'. Allowed: [" + SOURCE + "]");
+    }
+
+    @ParameterizedTest
+    @EnumSource(Body.class)
+    void validateEventSourceChecksTheEncodedSource(Body body) {
         rules(rule("{\"source\":[\"" + SOURCE + "\"]}"));
 
-        Exchange exchange = template.send("direct:put", e -> {
-            e.getIn().setBody(JSON);
-            e.getIn().setHeader(AlibabaEventBridgeHeaders.EVENT_SOURCE, SOURCE);
-            e.getIn().setHeader(AlibabaEventBridgeHeaders.ALLOWED_EVENT_SOURCES, SOURCE);
-            e.getIn().setHeader(AlibabaEventBridgeHeaders.VALIDATE_EVENT_SOURCE, true);
-        });
+        Exchange exchange = sendWithSource(body, null, true);
 
-        assertThat(exchange.getException()).isNull();
-        assertThat(sentEvent().getSource()).isEqualTo(SOURCE);
+        assertThat(exchange.getException())
+                .as("the exception for the source %s", SOURCE)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Event source '" + ENCODED_SOURCE + "' is not registered on event bus '" + BUS
+                            + "' in Alibaba Cloud EventBridge");
+    }
+
+    /**
+     * The kinds of body for which the producer builds the event itself.
+     */
+    enum Body {
+        MAP,
+        JSON_TEXT
+    }
+
+    private Exchange sendWithSource(Body body, String allowedEventSources, boolean validateEventSource) {
+        return template.send("direct:put", e -> {
+            if (body == Body.MAP) {
+                e.getIn().setBody(Map.of("source", SOURCE, "data", JSON));
+            } else {
+                e.getIn().setBody(JSON);
+                e.getIn().setHeader(AlibabaEventBridgeHeaders.EVENT_SOURCE, SOURCE);
+            }
+            if (allowedEventSources != null) {
+                e.getIn().setHeader(AlibabaEventBridgeHeaders.ALLOWED_EVENT_SOURCES, allowedEventSources);
+            }
+            if (validateEventSource) {
+                e.getIn().setHeader(AlibabaEventBridgeHeaders.VALIDATE_EVENT_SOURCE, true);
+            }
+        });
     }
 
     private Exchange sendWithAllowedEventSources(String source, String allowedEventSources, String validateHeader) {

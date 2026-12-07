@@ -72,6 +72,12 @@ final class MapCloudEventValidator {
             "id", "source", "specversion", "type", "datacontenttype", "dataschema", "subject", "time", "data",
             "data_base64");
 
+    /**
+     * The cache for a producer whose endpoint has no cache, as after its stop. It stores nothing, as the validator
+     * passes a TTL of 0 with it.
+     */
+    private static final EventSourceCache NO_CACHE = new EventSourceCache(0);
+
     private final EventSourceCache eventSourceCache;
 
     public MapCloudEventValidator(EventSourceCache eventSourceCache) {
@@ -112,7 +118,8 @@ final class MapCloudEventValidator {
             validateSpecConstraints(map);
         }
 
-        validateBusSourceAndType(eventBusName, source, type, configuration, client);
+        // the SDK builder writes the ASCII form of the source, so check the text that the event carries
+        validateBusSourceAndType(eventBusName, sourceUri.toASCIIString(), type, configuration, client);
 
         EventBuilder builder = EventBuilder.builder()
                 .withSource(sourceUri)
@@ -138,8 +145,6 @@ final class MapCloudEventValidator {
         String data = dataValue instanceof byte[] ? null : serializeData(dataValue);
 
         CloudEvent event = builder.build();
-        // the builder writes the ASCII form of the source URI, so send the source text that the producer checked
-        event.setSource(source);
 
         String dataContentType = resolveString(getMapValue(map, "datacontenttype", null), null);
         if (ObjectHelper.isNotEmpty(dataContentType)) {
@@ -275,7 +280,7 @@ final class MapCloudEventValidator {
 
         if (client != null && (configuration.validateEventSource() || configuration.validateEventType())) {
             // without the cache of the endpoint, as after its stop, list the rules for this event and cache nothing
-            EventSourceCache cache = eventSourceCache != null ? eventSourceCache : new EventSourceCache(0);
+            EventSourceCache cache = eventSourceCache != null ? eventSourceCache : NO_CACHE;
             EventSourceCache.BusMetadata metadata = cache.validateAndUpdateCache(
                     eventBusName, allowedBus,
                     configuration.validateEventSource(),

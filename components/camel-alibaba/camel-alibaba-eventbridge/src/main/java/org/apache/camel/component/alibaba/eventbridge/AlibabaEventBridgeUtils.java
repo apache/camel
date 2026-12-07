@@ -225,14 +225,16 @@ public final class AlibabaEventBridgeUtils {
                         "Event source, type and event bus name are required when the body is JSON text");
             }
 
+            // the SDK builder writes the ASCII form of the source, so check the text that the event carries
+            URI sourceUri = URI.create(configuration.eventSource());
             mapValidator.validateBusSourceAndType(
-                    configuration.eventBusName(), configuration.eventSource(), configuration.eventType(),
+                    configuration.eventBusName(), sourceUri.toASCIIString(), configuration.eventType(),
                     configuration, client);
 
             // the SDK client requires an id and generates none
             EventBuilder builder = EventBuilder.builder()
                     .withId(UUID.randomUUID().toString())
-                    .withSource(URI.create(configuration.eventSource()))
+                    .withSource(sourceUri)
                     .withType(configuration.eventType())
                     .withAliyunEventBus(configuration.eventBusName())
                     .withJsonStringData(json);
@@ -240,10 +242,7 @@ public final class AlibabaEventBridgeUtils {
             if (ObjectHelper.isNotEmpty(configuration.eventSubject())) {
                 builder.withSubject(configuration.eventSubject());
             }
-            CloudEvent event = builder.build();
-            // the builder writes the ASCII form of the source URI, so send the source text that the producer checked
-            event.setSource(configuration.eventSource());
-            return event;
+            return builder.build();
         }
 
         if (body == null) {

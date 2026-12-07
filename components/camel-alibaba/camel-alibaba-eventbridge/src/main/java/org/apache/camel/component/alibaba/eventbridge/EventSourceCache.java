@@ -90,17 +90,14 @@ final class EventSourceCache {
             if (source == null || !exists) {
                 return false;
             }
-            String trimmed = source.trim();
-            return rules.stream().anyMatch(rule -> rule.matchesSource(trimmed));
+            return rules.stream().anyMatch(rule -> rule.matchesSource(source));
         }
 
         public boolean isKnownType(String source, String eventType) {
             if (eventType == null || !exists) {
                 return false;
             }
-            String trimmedSource = source != null ? source.trim() : null;
-            String trimmedType = eventType.trim();
-            return rules.stream().anyMatch(rule -> rule.matchesSource(trimmedSource) && rule.matchesType(trimmedType));
+            return rules.stream().anyMatch(rule -> rule.matchesSource(source) && rule.matchesType(eventType));
         }
 
         public String knownSourcesDescription() {
@@ -112,10 +109,9 @@ final class EventSourceCache {
         }
 
         public String knownTypesDescription(String source) {
-            String trimmed = source != null ? source.trim() : null;
             Set<String> values = new LinkedHashSet<>();
             for (Rule rule : rules) {
-                if (rule.matchesSource(trimmed)) {
+                if (rule.matchesSource(source)) {
                     addValues(rule.type(), values);
                 }
             }
@@ -226,56 +222,6 @@ final class EventSourceCache {
     }
 
     /**
-     * Checks if the event bus is known to exist.
-     */
-    boolean isKnownEventBus(String eventBusName, long effectiveTtlMillis, EventBridgeClient client) {
-        if (client == null || ObjectHelper.isEmpty(eventBusName)) {
-            return true;
-        }
-        long now = System.currentTimeMillis();
-        CacheEntry<BusMetadata> entry = cache.get(eventBusName);
-        if (entry != null && !entry.isExpired(now)) {
-            return entry.value().exists();
-        }
-        return fetchEventBusExists(eventBusName, client);
-    }
-
-    boolean isKnownEventBus(String eventBusName, EventBridgeClient client) {
-        return isKnownEventBus(eventBusName, this.ttlMillis, client);
-    }
-
-    /**
-     * Checks if the event source is registered for the given bus.
-     */
-    boolean isKnownEventSource(String eventBusName, String eventSource, long effectiveTtlMillis, EventBridgeClient client) {
-        if (client == null || ObjectHelper.isEmpty(eventBusName) || ObjectHelper.isEmpty(eventSource)) {
-            return true;
-        }
-        BusMetadata metadata = validateAndUpdateCache(eventBusName, null, false, false, effectiveTtlMillis, client);
-        return metadata.isKnownSource(eventSource);
-    }
-
-    boolean isKnownEventSource(String eventBusName, String eventSource, EventBridgeClient client) {
-        return isKnownEventSource(eventBusName, eventSource, this.ttlMillis, client);
-    }
-
-    /**
-     * Checks if the event type is valid for the given event source on the bus.
-     */
-    boolean isKnownEventType(
-            String eventBusName, String eventSource, String eventType, long effectiveTtlMillis, EventBridgeClient client) {
-        if (client == null || ObjectHelper.isEmpty(eventBusName) || ObjectHelper.isEmpty(eventType)) {
-            return true;
-        }
-        BusMetadata metadata = validateAndUpdateCache(eventBusName, null, false, false, effectiveTtlMillis, client);
-        return metadata.isKnownType(eventSource, eventType);
-    }
-
-    boolean isKnownEventType(String eventBusName, String eventSource, String eventType, EventBridgeClient client) {
-        return isKnownEventType(eventBusName, eventSource, eventType, this.ttlMillis, client);
-    }
-
-    /**
      * Fetches whether the event bus exists via {@code listEventBuses}.
      */
     boolean fetchEventBusExists(String eventBusName, EventBridgeClient client) {
@@ -373,7 +319,7 @@ final class EventSourceCache {
 
     /**
      * Whether the value of a key in a filter pattern matches a source or a type. The value is an array of alternatives,
-     * and one match is enough. A text, a number or a boolean outside an array is an exact value.
+     * and one match is enough. A value outside an array never matches.
      */
     private static boolean matchesValue(JsonElement value, String text) {
         if (text == null) {
@@ -385,10 +331,8 @@ final class EventSourceCache {
                     return true;
                 }
             }
-            return false;
         }
-        // null and an object outside an array never match
-        return value.isJsonPrimitive() && value.getAsString().equals(text);
+        return false;
     }
 
     /**
@@ -397,7 +341,8 @@ final class EventSourceCache {
      */
     private static boolean matchesElement(JsonElement element, String text) {
         if (element.isJsonPrimitive()) {
-            return element.getAsString().equals(text);
+            // only a text is an exact value, so a number or a boolean never matches
+            return isText(element) && element.getAsString().equals(text);
         }
         if (!element.isJsonObject() || element.getAsJsonObject().size() != 1) {
             // null, a nested array, an empty object and an object with more than one key
@@ -460,12 +405,13 @@ final class EventSourceCache {
         if (address < 0 || network < 0 || bits < 0 || bits > 32) {
             return false;
         }
+        // a long shift uses six bits of the distance, so /0 shifts by 32 and gives the mask 0
         long mask = (0xFFFFFFFFL << (32 - bits)) & 0xFFFFFFFFL;
         return (address & mask) == (network & mask);
     }
 
     /**
-     * The IPv4 address of four decimal numbers from 0 to 255, or -1 for any other text.
+     * The IPv4 address of four decimal numbers from 0 to 255 without leading zeros, or -1 for any other text.
      */
     private static long parseIpv4(String text) {
         String[] parts = text.split("\\.", -1);
@@ -484,10 +430,11 @@ final class EventSourceCache {
     }
 
     /**
-     * The value of one to {@code maxDigits} ASCII digits, or -1 for any other text.
+     * The value of one to {@code maxDigits} ASCII digits, or -1 for any other text. A number of more than one digit
+     * that starts with 0, such as 010, gives -1.
      */
     private static int parseNumber(String text, int maxDigits) {
-        if (text.isEmpty() || text.length() > maxDigits) {
+        if (text.isEmpty() || text.length() > maxDigits || (text.length() > 1 && text.charAt(0) == '0')) {
             return -1;
         }
         int value = 0;

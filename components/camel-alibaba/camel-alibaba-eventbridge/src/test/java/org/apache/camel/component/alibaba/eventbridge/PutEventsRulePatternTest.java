@@ -19,6 +19,7 @@ package org.apache.camel.component.alibaba.eventbridge;
 import java.util.List;
 
 import com.aliyun.eventbridge.EventBridgeClient;
+import com.aliyun.eventbridge.models.CloudEvent;
 import com.aliyun.eventbridge.models.EventBusEntry;
 import com.aliyun.eventbridge.models.EventRuleDTO;
 import com.aliyun.eventbridge.models.ListEventBusesRequest;
@@ -33,6 +34,7 @@ import org.apache.camel.component.alibaba.eventbridge.constants.AlibabaEventBrid
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -124,6 +126,58 @@ class PutEventsRulePatternTest extends CamelTestSupport {
     }
 
     @Test
+    void aCidrBlockOfLengthZeroMatchesEveryAddress() {
+        rules(rule("{\"source\":[{\"cidr\":\"0.0.0.0/0\"}]}"));
+
+        assertAccepted(sendWithSourceCheck("0.0.0.0"));
+        assertAccepted(sendWithSourceCheck("10.1.2.3"));
+        assertAccepted(sendWithSourceCheck("255.255.255.255"));
+    }
+
+    @Test
+    void aCidrBlockOfLength32MatchesOnlyItsAddress() {
+        rules(rule("{\"source\":[{\"cidr\":\"10.0.0.5/32\"}]}"));
+
+        assertAccepted(sendWithSourceCheck("10.0.0.5"));
+        assertSourceRejected(sendWithSourceCheck("10.0.0.4"), "10.0.0.4");
+        assertSourceRejected(sendWithSourceCheck("10.0.0.6"), "10.0.0.6");
+    }
+
+    @Test
+    void aCidrBlockMatchesItsFirstAndItsLastAddress() {
+        rules(rule("{\"source\":[{\"cidr\":\"10.0.0.0/24\"}]}"));
+
+        assertAccepted(sendWithSourceCheck("10.0.0.0"));
+        assertAccepted(sendWithSourceCheck("10.0.0.255"));
+        assertSourceRejected(sendWithSourceCheck("9.255.255.255"), "9.255.255.255");
+        assertSourceRejected(sendWithSourceCheck("10.0.1.0"), "10.0.1.0");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "256.0.0.0/24", "10.0.0/24", "10.0.0.0/33", "10.0.0.a/24" })
+    void aCidrBlockThatIsNotValidMatchesNoSource(String block) {
+        rules(rule("{\"source\":[{\"cidr\":\"" + block + "\"}]}"));
+
+        assertSourceRejected(sendWithSourceCheck("0.0.0.0"), "0.0.0.0");
+        assertSourceRejected(sendWithSourceCheck("10.0.0.0"), "10.0.0.0");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = { "010.0.0.0/24 | 10.0.0.5", "10.0.0.0/08 | 10.1.2.3" })
+    void aCidrBlockWithALeadingZeroMatchesNoSource(String block, String source) {
+        rules(rule("{\"source\":[{\"cidr\":\"" + block + "\"}]}"));
+
+        assertSourceRejected(sendWithSourceCheck(source), source);
+    }
+
+    @Test
+    void aSourceWithALeadingZeroMatchesNoCidrBlock() {
+        rules(rule("{\"source\":[{\"cidr\":\"10.0.0.0/24\"}]}"));
+
+        assertSourceRejected(sendWithSourceCheck("010.0.0.5"), "010.0.0.5");
+    }
+
+    @Test
     void aRuleWithExistsTrueMatchesEverySource() {
         rules(rule("{\"source\":[\"app.orders\",{\"exists\":true}]}"));
 
@@ -159,6 +213,28 @@ class PutEventsRulePatternTest extends CamelTestSupport {
         rules(rule("{\"source\":{\"prefix\":\"acs.\"}}"));
 
         assertSourceRejected(sendWithSourceCheck("acs.oss"), "acs.oss");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = { "\"app.orders\" | app.orders", "404 | 404", "true | true" })
+    void aValueOutsideAnArrayMatchesNoSource(String value, String source) {
+        rules(rule("{\"source\":" + value + "}"));
+
+        assertSourceRejected(sendWithSourceCheck(source), source);
+    }
+
+    @Test
+    void aNumberInAnArrayDoesNotMatchTheTypeWithItsText() {
+        rules(rule("{\"source\":[\"app.orders\"],\"type\":[404]}"));
+
+        assertTypeRejected(sendWithTypeCheck("app.orders", "404"), "app.orders", "404");
+    }
+
+    @Test
+    void aBooleanInAnArrayDoesNotMatchTheSourceWithItsText() {
+        rules(rule("{\"source\":[true]}"));
+
+        assertSourceRejected(sendWithSourceCheck("true"), "true");
     }
 
     @Test
@@ -203,6 +279,24 @@ class PutEventsRulePatternTest extends CamelTestSupport {
         assertAccepted(sendWithTypeCheck("app.orders", "t2"));
     }
 
+    @Test
+    void aTypeThatEndsWithASpaceDoesNotPassARuleForTheTypeWithoutTheSpace() {
+        rules(rule("{\"source\":[\"app.orders\"],\"type\":[\"order:created\"]}"));
+
+        Exchange exchange = sendCloudEvent("app.orders", "order:created ", AlibabaEventBridgeHeaders.VALIDATE_EVENT_TYPE);
+
+        assertTypeRejected(exchange, "app.orders", "order:created ");
+    }
+
+    @Test
+    void aSourceThatStartsWithASpaceDoesNotPassARuleForTheSourceWithoutTheSpace() {
+        rules(rule("{\"source\":[\"app.orders\"]}"));
+
+        Exchange exchange = sendCloudEvent(" app.orders", "order:created", AlibabaEventBridgeHeaders.VALIDATE_EVENT_SOURCE);
+
+        assertSourceRejected(exchange, " app.orders");
+    }
+
     private void rules(EventRuleDTO... rules) {
         EventBusEntry bus = new EventBusEntry();
         bus.setEventBusName(BUS);
@@ -239,6 +333,16 @@ class PutEventsRulePatternTest extends CamelTestSupport {
             e.getIn().setHeader(AlibabaEventBridgeHeaders.EVENT_SOURCE, source);
             e.getIn().setHeader(AlibabaEventBridgeHeaders.EVENT_TYPE, type);
             e.getIn().setHeader(AlibabaEventBridgeHeaders.VALIDATE_EVENT_TYPE, true);
+        });
+    }
+
+    /**
+     * Sends a CloudEvent body, which carries its source and its type to the checks as they are.
+     */
+    private Exchange sendCloudEvent(String source, String type, String validateHeader) {
+        return template.send("direct:put", e -> {
+            e.getIn().setBody(new CloudEvent().setId("event-1").setSource(source).setType(type));
+            e.getIn().setHeader(validateHeader, true);
         });
     }
 
