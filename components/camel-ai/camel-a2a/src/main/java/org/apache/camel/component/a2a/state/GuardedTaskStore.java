@@ -17,6 +17,7 @@
 package org.apache.camel.component.a2a.state;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,6 +25,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Stream;
 
+import org.apache.camel.component.a2a.internal.TaskUpdate;
 import org.apache.camel.component.a2a.model.StreamResponse;
 import org.apache.camel.component.a2a.model.Task;
 import org.apache.camel.component.a2a.model.TaskPushNotificationConfig;
@@ -65,8 +67,24 @@ public final class GuardedTaskStore implements A2ATaskStore {
         this.allowLocalWebhookUrls = allowLocalWebhookUrls;
     }
 
-    A2ATaskStore delegate() {
-        return delegate;
+    /** Returns an opaque map key shared by all wrappers for the same task and backing store. */
+    public static Object taskKey(A2ATaskStore store, String taskId) {
+        while (store instanceof GuardedTaskStore guarded) {
+            store = guarded.delegate;
+        }
+        return new TaskKey(Objects.requireNonNull(store, "store"), Objects.requireNonNull(taskId, "taskId"));
+    }
+
+    private record TaskKey(A2ATaskStore store, String id) {
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof TaskKey key && store == key.store && id.equals(key.id);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * System.identityHashCode(store) + id.hashCode();
+        }
     }
 
     /**

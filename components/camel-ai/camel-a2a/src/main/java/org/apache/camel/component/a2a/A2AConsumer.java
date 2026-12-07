@@ -48,6 +48,7 @@ import org.apache.camel.Processor;
 import org.apache.camel.component.a2a.auth.A2AUserProfile;
 import org.apache.camel.component.a2a.card.AgentCardResolver;
 import org.apache.camel.component.a2a.extension.A2AExtensionHandler;
+import org.apache.camel.component.a2a.internal.TaskUpdate;
 import org.apache.camel.component.a2a.model.AgentCard;
 import org.apache.camel.component.a2a.model.AgentExtension;
 import org.apache.camel.component.a2a.model.ListPushNotificationConfigsResponse;
@@ -70,7 +71,6 @@ import org.apache.camel.component.a2a.operation.MessageSendOperation;
 import org.apache.camel.component.a2a.protocol.JsonRpcProtocol;
 import org.apache.camel.component.a2a.state.A2ATaskStore;
 import org.apache.camel.component.a2a.state.A2ATaskSubscriber;
-import org.apache.camel.component.a2a.state.TaskUpdate;
 import org.apache.camel.component.a2a.streaming.QueueStreamEmitter;
 import org.apache.camel.component.a2a.streaming.SseQueueInputStream;
 import org.apache.camel.component.a2a.streaming.StreamSubscriber;
@@ -1271,15 +1271,16 @@ public class A2AConsumer extends DefaultConsumer {
             throw serverBusy();
         }
         try {
-            Submission submission = storeSubmission(store, taskId, contextId, request.getMessage(), createdTask);
-            SendMessageResponse response = runTaskRoute(processorExchange, taskId, submission, false);
+            storeSubmission(store, taskId, contextId, request.getMessage(), createdTask);
+            SendMessageResponse response = runTaskRoute(processorExchange, taskId, createdTask, false);
             return applySendResponseConfiguration(response, request.getConfiguration());
         } finally {
             releasePermit();
         }
     }
 
-    private SendMessageResponse runTaskRoute(Exchange exchange, String taskId, Submission blockingSubmission, boolean stream)
+    private SendMessageResponse runTaskRoute(
+            Exchange exchange, String taskId, boolean discardTaskOnMessageReply, boolean stream)
             throws Exception {
         A2ATaskStore store = getEndpoint().getTaskStore();
         SendMessageResponse response;
@@ -1312,7 +1313,7 @@ public class A2AConsumer extends DefaultConsumer {
             update.setRouting(false);
             Task current = getStoredTask(store, taskId);
             if (!Task.isTerminal(current)) {
-                if (blockingSubmission != null && blockingSubmission.previous() == null && response.isMessageResponse()) {
+                if (discardTaskOnMessageReply && response.isMessageResponse()) {
                     store.delete(taskId);
                     forgetTaskOwner(taskId);
                     return response;
@@ -1320,10 +1321,6 @@ public class A2AConsumer extends DefaultConsumer {
                 Message reply = response.isTaskResponse() ? response.getTask().latest() : response.getMessage();
                 TaskStatus status
                         = response.isTaskResponse() ? response.getTask().status() : new TaskStatus(TaskState.COMPLETED, reply);
-                if (blockingSubmission != null && response.isMessageResponse()
-                        && blockingSubmission.previous().status() != null) {
-                    status = blockingSubmission.previous().status();
-                }
                 Task saved = Task.builder(current).status(status)
                         .appendHistory(List.of(reply), getEndpoint().getConfiguration().getMaxTaskHistory()).build();
                 if (store.putIfNotTerminal(taskId, saved)) {
@@ -1490,7 +1487,7 @@ public class A2AConsumer extends DefaultConsumer {
         TaskRun run = new TaskRun(taskPermits);
         FutureTask<Void> future = new TaskFuture(() -> {
             try {
-                runTaskRoute(processorExchange, taskId, null, false);
+                runTaskRoute(processorExchange, taskId, false, false);
             } catch (Exception e) {
                 LOG.error("Async task processing failed for taskId={}", taskId, e);
             } finally {
@@ -1681,7 +1678,7 @@ public class A2AConsumer extends DefaultConsumer {
         TaskRun run = new TaskRun(taskPermits);
         FutureTask<Void> future = new TaskFuture(() -> {
             try {
-                runTaskRoute(processorExchange, taskId, null, true);
+                runTaskRoute(processorExchange, taskId, false, true);
             } catch (Exception e) {
                 LOG.error("Stream processing failed for task {}: {}", taskId, e.getMessage(), e);
             } finally {

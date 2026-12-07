@@ -87,6 +87,7 @@ A new message addressed to a completed, failed, canceled, or rejected task retur
 
 `SendStreamingMessage` previously created a new task even when `message.taskId` was supplied. It now continues the identified task and returns `TaskNotFoundError` for an unknown ID. Omit `taskId` when creating a task.
 Blocking, asynchronous, and streaming turns now publish `SUBMITTED` and `WORKING` to existing subscribers. An overlapping send to a queued or executing task returns `ServerBusyError`. Retry after the turn returns if the task still accepts input.
+A blocking continuation with `CamelA2AReplyType=message` now completes the existing task, matching asynchronous and streaming continuations. Previously the task could retain its earlier state, such as `INPUT_REQUIRED`. To keep a conversation open for more input, return a task with `CamelA2AReplyTaskState=TASK_STATE_INPUT_REQUIRED`.
 For both `SendMessage` and `SendStreamingMessage`, omit `message.contextId` on a continuation or send the stored context ID. A conflicting value now returns `InvalidParamsError`.
 
 For custom task stores and subscribers, `notifySubscribers`, `updateStatusAndNotify`, and `A2AProgress.emit*` can now return before `onEvent` runs. Another thread already delivering events for that task can invoke the callback in task order.

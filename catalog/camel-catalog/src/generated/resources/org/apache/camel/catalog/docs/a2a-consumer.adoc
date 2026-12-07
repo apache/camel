@@ -603,6 +603,9 @@ Set `CamelA2AReplyTaskState` to choose the state returned by `SendMessage`, or `
 to `message` for a message-only reply. The default is a completed task. The consumer assigns
 its own context and task identity to reply messages, including a `Message` body returned by a producer.
 
+A message-only reply to an existing task completes that task and records the answer in its history in blocking, asynchronous, and streaming modes.
+A new blocking request can return a standalone `Message` without retaining a task. To ask for another turn, return a task with `CamelA2AReplyTaskState` set to `TASK_STATE_INPUT_REQUIRED`.
+
 With `dataFormat=POJO`, forwarding the same incoming `Message` instance to a producer copies its
 content without the incoming task and context IDs. The original immutable message remains available
 in the `CamelA2ARequestMessage` exchange property; this is not a message header.
@@ -840,7 +843,7 @@ REST binding responses use the A2A v1.0 error wrapper with an `error` object. Th
 | `400`
 | `InvalidParamsError`
 
-| Agent capacity reached
+| Agent capacity reached, or a turn is already queued or executing for the same task
 | `429`
 | `ServerBusyError`
 

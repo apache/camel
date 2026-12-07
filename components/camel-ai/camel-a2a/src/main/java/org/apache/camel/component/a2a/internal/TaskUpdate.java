@@ -14,37 +14,28 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.a2a.state;
+package org.apache.camel.component.a2a.internal;
 
 import java.util.ArrayDeque;
-import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
+import org.apache.camel.component.a2a.state.A2ATaskStore;
+import org.apache.camel.component.a2a.state.GuardedTaskStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Internal write scope for one task. Queue events with their writes, then deliver them after the scope releases its
- * lock. A2A 1.0 section 3.5.2 requires every active stream for the task to receive the same sequence of events.
+ * Consumer implementation detail, outside the {@link A2ATaskStore} SPI. Queue events with their writes, then deliver
+ * them after the scope releases its lock. A2A 1.0 section 3.5.2 requires every active stream for the task to receive
+ * the same sequence of events.
  */
 public final class TaskUpdate implements AutoCloseable {
     private static final Logger LOG = LoggerFactory.getLogger(TaskUpdate.class);
-    private static final ConcurrentHashMap<Key, TaskUpdate> ACTIVE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Object, TaskUpdate> ACTIVE = new ConcurrentHashMap<>();
 
-    private record Key(A2ATaskStore store, String id) {
-        @Override
-        public boolean equals(Object other) {
-            return other instanceof Key key && store == key.store && id.equals(key.id);
-        }
-
-        @Override
-        public int hashCode() {
-            return 31 * System.identityHashCode(store) + id.hashCode();
-        }
-    }
-
-    private final Key key;
+    private final Object key;
+    private final String taskId;
     private final ReentrantLock lock;
     private final ArrayDeque<Runnable> pending = new ArrayDeque<>();
     private int writers;
@@ -52,19 +43,17 @@ public final class TaskUpdate implements AutoCloseable {
     private boolean routing;
     private Runnable storeCleanup;
 
-    private TaskUpdate(Key key, ReentrantLock lock) {
+    private TaskUpdate(Object key, String taskId, ReentrantLock lock) {
         this.key = key;
+        this.taskId = taskId;
         this.lock = lock;
     }
 
     public static TaskUpdate begin(A2ATaskStore store, String id) {
-        while (store instanceof GuardedTaskStore guarded) {
-            store = guarded.delegate();
-        }
+        Object key = GuardedTaskStore.taskKey(store, id);
         ReentrantLock lock = GuardedTaskStore.lockFor(store);
-        Key key = new Key(Objects.requireNonNull(store, "store"), Objects.requireNonNull(id, "taskId"));
         lock.lock();
-        TaskUpdate update = ACTIVE.computeIfAbsent(key, k -> new TaskUpdate(k, lock));
+        TaskUpdate update = ACTIVE.computeIfAbsent(key, k -> new TaskUpdate(k, id, lock));
         update.writers++;
         return update;
     }
@@ -144,7 +133,7 @@ public final class TaskUpdate implements AutoCloseable {
             try {
                 next.run();
             } catch (RuntimeException e) {
-                LOG.warn("Failed to deliver task event for {}", key.id(), e);
+                LOG.warn("Failed to deliver task event for {}", taskId, e);
             } catch (Error e) {
                 // Propagate the first error after releasing the queue and delivering any pending terminal event.
                 if (failure == null) {

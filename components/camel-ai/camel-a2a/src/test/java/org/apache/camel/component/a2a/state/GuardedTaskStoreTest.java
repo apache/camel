@@ -62,6 +62,18 @@ class GuardedTaskStoreTest {
     }
 
     @Test
+    void taskKeyIdentifiesTheTaskAcrossNestedWrappers() {
+        UnsafeTaskStore delegate = new UnsafeTaskStore();
+        GuardedTaskStore nested = new GuardedTaskStore(new GuardedTaskStore(delegate, false), false);
+        Object key = GuardedTaskStore.taskKey(nested, "task");
+
+        assertThat(key).isEqualTo(GuardedTaskStore.taskKey(delegate, "task"))
+                .hasSameHashCodeAs(GuardedTaskStore.taskKey(delegate, "task"))
+                .isNotEqualTo(GuardedTaskStore.taskKey(delegate, "other"))
+                .isNotEqualTo(GuardedTaskStore.taskKey(new UnsafeTaskStore(), "task"));
+    }
+
+    @Test
     void updateStatusAndNotifyDoesNotOverwriteTerminalTaskInCustomStore() {
         UnsafeTaskStore delegate = new UnsafeTaskStore();
         GuardedTaskStore store = new GuardedTaskStore(delegate, false);
