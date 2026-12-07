@@ -38,7 +38,7 @@ import org.apache.camel.component.netty.http.OutboundStreamHttpResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -57,8 +57,8 @@ class HttpOutboundStreamHandlerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = { false, true })
-    void responseReportsHeaderFailure(boolean delayHeaderFailure) {
+    @CsvSource({ "false,false", "true,false", "true,true" })
+    void responseReportsHeaderFailure(boolean delayHeaderFailure, boolean failBody) throws IOException {
         IOException failure = new IOException("Cannot write headers");
         AtomicReference<ChannelPromise> headers = new AtomicReference<>();
         channel.pipeline().addFirst(new ChannelOutboundHandlerAdapter() {
@@ -77,6 +77,9 @@ class HttpOutboundStreamHandlerTest {
         });
 
         InputStream body = InputStream.nullInputStream();
+        if (failBody) {
+            body.close();
+        }
         ChannelFuture response = channel.writeAndFlush(new OutboundStreamHttpResponse(
                 body,
                 new DefaultHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.OK)));

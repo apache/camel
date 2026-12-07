@@ -17,9 +17,11 @@
 package org.apache.camel.component.netty.http;
 
 import java.io.BufferedInputStream;
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.SequenceInputStream;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
@@ -39,6 +41,8 @@ import org.apache.camel.test.AvailablePortFinder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.apache.camel.component.netty.http.RawHttpClient.chunkedPost;
 import static org.apache.camel.component.netty.http.RawHttpClient.get;
@@ -47,6 +51,7 @@ import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -62,7 +67,7 @@ class NettyHttpChunkedRequestDisableStreamCacheTest extends BaseNettyTestSupport
     // 200 chunks of 1000 bytes: more than the server keeps waiting to be read
     private static final int CHUNKS = 200;
 
-    private final IOException readFailure = new IOException("Cannot read the response body");
+    private volatile InputStream responseBody;
     private final AtomicReference<Throwable> reportedFailure = new AtomicReference<>();
 
     @BindToRegistry("streamErrors")
@@ -146,19 +151,65 @@ class NettyHttpChunkedRequestDisableStreamCacheTest extends BaseNettyTestSupport
         }
     }
 
-    @Test
-    void testFailedStreamedReplyClosesKeepAliveConnection() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void testFailedStreamedReplyClosesKeepAliveConnection(boolean sendPrefix) throws Exception {
+        IOException readFailure = new IOException("Cannot read the response body");
+        InputStream failing = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw readFailure;
+            }
+        };
+        byte[] prefix = "partial response".repeat(sendPrefix ? 2048 : 0).getBytes(StandardCharsets.US_ASCII);
+        responseBody = new SequenceInputStream(new ByteArrayInputStream(prefix), failing);
+
         try (Socket socket = new Socket("localhost", getPort())) {
             socket.setSoTimeout(10000);
             socket.getOutputStream().write(get("/fail-stream").getBytes(StandardCharsets.US_ASCII));
             String reply = new String(socket.getInputStream().readAllBytes(), StandardCharsets.US_ASCII);
             assertTrue(reply.startsWith("HTTP/1.1 200 OK\r\n"));
-            assertTrue(reply.contains("partial response"));
-            assertFalse(reply.endsWith("\r\n0\r\n\r\n"));
+            String[] parts = reply.split("\r\n\r\n", 2);
+            assertEquals(2, parts.length);
+            if (sendPrefix) {
+                assertTrue(parts[1].contains("partial response"));
+                assertFalse(parts[1].endsWith("\r\n0\r\n\r\n"));
+            } else {
+                assertEquals("", parts[1]);
+            }
         }
         await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
             CamelExchangeException reported = assertInstanceOf(CamelExchangeException.class, reportedFailure.get());
             assertSame(readFailure, reported.getCause());
+        });
+    }
+
+    @Test
+    void testClientResetDuringStreamedReplyReachesExceptionHandler() throws Exception {
+        responseBody = new InputStream() {
+            @Override
+            public int read() {
+                return 'x';
+            }
+        };
+        try (Socket socket = new Socket("localhost", getPort())) {
+            socket.setSoTimeout(10000);
+            socket.getOutputStream().write(get("/fail-stream").getBytes(StandardCharsets.US_ASCII));
+            BufferedReader reply
+                    = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII));
+            assertEquals("HTTP/1.1 200 OK", reply.readLine());
+            String header;
+            do {
+                header = reply.readLine();
+                assertNotNull(header);
+            } while (!header.isEmpty());
+            assertTrue(Integer.parseInt(reply.readLine(), 16) > 0);
+            assertEquals('x', reply.read());
+            socket.setSoLinger(true, 0);
+        }
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
+            CamelExchangeException reported = assertInstanceOf(CamelExchangeException.class, reportedFailure.get());
+            assertInstanceOf(IOException.class, reported.getCause());
         });
     }
 
@@ -263,17 +314,7 @@ class NettyHttpChunkedRequestDisableStreamCacheTest extends BaseNettyTestSupport
 
                 from("netty-http:http://localhost:" + getPort() + "/fail-stream" + options + "&exceptionHandler=#streamErrors")
                         .streamCache(false)
-                        .process(e -> {
-                            // Send more than one HTTP chunk before the source fails.
-                            byte[] prefix = "partial response".repeat(2048).getBytes(StandardCharsets.US_ASCII);
-                            InputStream failing = new InputStream() {
-                                @Override
-                                public int read() throws IOException {
-                                    throw readFailure;
-                                }
-                            };
-                            e.getMessage().setBody(new SequenceInputStream(new ByteArrayInputStream(prefix), failing));
-                        });
+                        .process(e -> e.getMessage().setBody(responseBody));
 
                 from("netty-http:http://localhost:" + getPort() + "/hello" + options)
                         .transform().constant("hello");
