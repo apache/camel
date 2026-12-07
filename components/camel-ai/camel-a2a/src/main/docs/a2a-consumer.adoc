@@ -539,7 +539,13 @@ The consumer supports two SSE streaming patterns:
 ====
 *HTTP Server Component for Streaming*
 
-Real-time SSE streaming works with all tested HTTP server components: Vert.x/platform-http, Undertow, and Jetty.
+Use Vert.x/platform-http, Undertow, or Jetty when clients need complete SSE events as they occur.
+The default `netty-http` binding buffers the response until the stream ends. With
+`restConfiguration().endpointProperty("disableStreamCache", "true")`, Netty HTTP sends JSON-RPC event
+data incrementally, in chunks that can be as small as one byte. An SSE client dispatches an event only
+after its terminating blank line. That line can wait for the next event, heartbeat, or end of stream,
+so an isolated event can be delayed by a heartbeat interval (15 seconds by default).
+The outbound stream also occupies a Netty I/O thread while it waits for data.
 ====
 
 SSE streaming parameters:

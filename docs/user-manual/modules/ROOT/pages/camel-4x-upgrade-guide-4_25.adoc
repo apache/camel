@@ -25,6 +25,13 @@ If a proxy rewrites the host or mount path, or terminates TLS, check the URL in 
 from the address clients must use, configure `supportedInterfaces` in the consumer's card with the public URL,
 binding, and protocol version before upgrading. The same applies if the transport advertises a bind address.
 
+=== camel-a2a - HTTP headers on server-sent events
+
+The A2A consumer now leaves connection persistence to the HTTP transport. When a client requests
+`Connection: close` on a streaming call to an A2A consumer running on `netty-http`, the response now
+includes `Connection: close`. If a custom HTTP binding relied on A2A setting `Cache-Control: no-cache`
+for streams, configure that directive at the HTTP server or proxy.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an

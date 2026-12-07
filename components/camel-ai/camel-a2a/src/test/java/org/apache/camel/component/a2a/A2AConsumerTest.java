@@ -184,6 +184,7 @@ class A2AConsumerTest {
 
         consumer.createDispatchProcessor(consumer::handleAgentCardRequest, true).process(exchange);
 
+        assertThat(exchange.getMessage().getHeader("Vary")).isEqualTo("*");
         AgentCard card = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), AgentCard.class);
         assertThat(card.getSupportedInterfaces()).extracting(SupportedInterface::getUrl)
                 .containsExactly("http://my_agent:8080/stock/");
@@ -204,6 +205,7 @@ class A2AConsumerTest {
         consumer.createDispatchProcessor(consumer::handleAgentCardRequest, true).process(exchange);
 
         assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE)).isEqualTo(400);
+        assertThat(exchange.getMessage().getHeader("Vary")).isEqualTo("*");
         JsonNode response = OBJECT_MAPPER.readTree(exchange.getMessage().getBody(byte[].class));
         assertThat(response.get("error").get("message").asString()).contains("supportedInterfaces");
     }
@@ -218,6 +220,7 @@ class A2AConsumerTest {
 
         consumer.handleAgentCardRequest(exchange);
 
+        assertThat(exchange.getMessage().getHeader("Vary")).isNull();
         AgentCard card = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), AgentCard.class);
         assertThat(card.getSupportedInterfaces()).extracting(SupportedInterface::getUrl)
                 .containsExactly("https://weather.example.com");
