@@ -2341,9 +2341,12 @@ class A2AConsumerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "blocking", "async", "stream" })
-    void concurrentContinuationIsRefusedEvenIfTheRouteHasEmittedInputRequired(String mode) throws Exception {
+    @CsvSource({
+            "HTTP+JSON, blocking", "HTTP+JSON, async", "HTTP+JSON, stream",
+            "JSONRPC, blocking", "JSONRPC, async", "JSONRPC, stream" })
+    void concurrentContinuationIsRefusedEvenIfTheRouteHasEmittedInputRequired(String binding, String mode) throws Exception {
         A2AConfiguration config = new A2AConfiguration();
+        config.setProtocolBinding(binding);
         enableStreaming(config);
         A2AEndpoint endpoint = createEndpoint("a2a:turns", "turns", config);
         A2ATaskStore store = endpoint.getTaskStore();
@@ -2370,26 +2373,23 @@ class A2AConsumerTest {
         consumer.doStart();
         try (var executor = Executors.newSingleThreadExecutor()) {
             var send = executor.submit(() -> {
-                Exchange exchange = new DefaultExchange(context);
-                exchange.getMessage().setBody("""
+                Exchange exchange = send(consumer, binding, "stream".equals(mode), """
                         {"message":{"taskId":"task","messageId":"accepted","role":"user","parts":[{"text":"answer"}]},
                          "configuration":{"returnImmediately":%s}}
                         """.formatted("async".equals(mode)));
                 if ("stream".equals(mode)) {
-                    consumer.handleMessageStream(exchange);
                     try (InputStream stream = exchange.getMessage().getBody(InputStream.class)) {
                         stream.readAllBytes();
                     }
-                } else {
-                    consumer.handleSendMessage(exchange);
                 }
                 return null;
             });
             try {
                 assertThat(waiting.await(10, TimeUnit.SECONDS)).isTrue();
                 assertThat(states).containsExactly(TaskState.SUBMITTED, TaskState.WORKING, TaskState.INPUT_REQUIRED);
-                assertRejectedSend(consumer, "HTTP+JSON", false, false, "task", 429, "ServerBusyError", -32000);
-                assertRejectedSend(consumer, "HTTP+JSON", false, true, "task", 429, "ServerBusyError", -32000);
+                assertRejectedSend(consumer, binding, false, false, "task", 429, "ServerBusyError", -32000);
+                assertRejectedSend(consumer, binding, true, false, "task", 429, "ServerBusyError", -32000);
+                assertRejectedSend(consumer, binding, false, true, "task", 429, "ServerBusyError", -32000);
                 assertThat(store.get("task").history()).extracting(Message::messageId).containsExactly("accepted");
                 assertThat(calls).hasValue(1);
             } finally {
@@ -2399,6 +2399,60 @@ class A2AConsumerTest {
             await().atMost(10, TimeUnit.SECONDS).until(() -> store.get("task").status().state() == TaskState.COMPLETED);
             assertThat(store.get("task").history()).extracting(Message::role)
                     .containsExactly(Message.Role.ROLE_USER, Message.Role.ROLE_AGENT);
+        } finally {
+            consumer.doStop();
+            endpoint.doStop();
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "blocking, false", "blocking, true", "async, true", "stream, true" })
+    void messageReplyCompletesAnExistingTask(String mode, boolean continuation) throws Exception {
+        A2AConfiguration config = new A2AConfiguration();
+        enableStreaming(config);
+        A2AEndpoint endpoint = createEndpoint("a2a:direct-reply", "direct-reply", config);
+        A2ATaskStore store = endpoint.getTaskStore();
+        if (continuation) {
+            store.put("task", Task.builder().id("task").contextId("ctx").status(new TaskStatus(TaskState.INPUT_REQUIRED))
+                    .build());
+        }
+        A2AConsumer consumer = new A2AConsumer(endpoint, exchange -> {
+            exchange.getMessage().setHeader(A2AConstants.REPLY_TYPE, "message");
+            exchange.getMessage().setBody("answer");
+        });
+        consumer.doStart();
+        try (var reader = Executors.newSingleThreadExecutor()) {
+            Exchange exchange = send(consumer, "HTTP+JSON", "stream".equals(mode), """
+                    {"message":{%s"messageId":"input","role":"user","parts":[{"text":"question"}]},
+                     "configuration":{"returnImmediately":%s}}
+                    """.formatted(continuation ? "\"taskId\":\"task\"," : "", "async".equals(mode)));
+            if ("stream".equals(mode)) {
+                try (InputStream stream = exchange.getMessage().getBody(InputStream.class)) {
+                    byte[] bytes = reader.submit(stream::readAllBytes).get(10, TimeUnit.SECONDS);
+                    List<StreamResponse> events = SseCodec.decodeAll(new String(bytes, StandardCharsets.UTF_8));
+                    assertThat(events.getLast().getStatusUpdate().status().state()).isEqualTo(TaskState.COMPLETED);
+                }
+            } else {
+                SendMessageResponse reply = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class),
+                        SendMessageResponse.class);
+                if ("blocking".equals(mode)) {
+                    assertThat(reply.getMessage().parts()).containsExactly(new TextPart("answer"));
+                } else {
+                    assertThat(reply.getTask().status().state()).isEqualTo(TaskState.SUBMITTED);
+                }
+            }
+            if (continuation) {
+                if ("async".equals(mode)) {
+                    await().atMost(10, TimeUnit.SECONDS).until(() -> Task.isTerminal(store.get("task")));
+                }
+                Task saved = store.get("task");
+                assertThat(saved.status().state()).isEqualTo(TaskState.COMPLETED);
+                assertThat(saved.history()).flatExtracting(Message::parts)
+                        .containsExactly(new TextPart("question"), new TextPart("answer"));
+                assertThat(saved.status().message()).isEqualTo(saved.latest());
+            } else {
+                assertThat(store.keys()).isEmpty();
+            }
         } finally {
             consumer.doStop();
             endpoint.doStop();
@@ -2433,15 +2487,29 @@ class A2AConsumerTest {
                 {"message":{"taskId":"%s","contextId":"other","messageId":"m","role":"user","parts":[{"text":"again"}]},
                  "configuration":{"returnImmediately":%s}}
                 """.formatted(taskId, async);
+        Exchange exchange = send(consumer, binding, stream, request);
+        if ("JSONRPC".equals(binding)) {
+            JsonNode envelope = OBJECT_MAPPER.readTree(exchange.getMessage().getBody(byte[].class));
+            assertThat(envelope.required("id").asString()).isEqualTo("r");
+            JsonNode error = envelope.required("error");
+            assertThat(error.required("code").asInt()).isEqualTo(rpcCode);
+            if ("ServerBusyError".equals(code)) {
+                assertThat(error.required("data").required(0).required("reason").asString()).isEqualTo("SERVER_BUSY");
+            }
+        } else {
+            assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isEqualTo(httpCode);
+            A2AError error = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), A2AError.class);
+            assertThat(error.getCode()).isEqualTo(code);
+        }
+    }
+
+    private Exchange send(A2AConsumer consumer, String binding, boolean stream, String request) throws Exception {
         Exchange exchange = new DefaultExchange(context);
         if ("JSONRPC".equals(binding)) {
             exchange.getMessage().setBody("""
                     {"jsonrpc":"2.0","id":"r","method":"%s","params":%s}
                     """.formatted(stream ? "SendStreamingMessage" : "SendMessage", request));
             consumer.handleJsonRpcDispatch(exchange);
-            JsonNode envelope = OBJECT_MAPPER.readTree(exchange.getMessage().getBody(byte[].class));
-            assertThat(envelope.required("id").asString()).isEqualTo("r");
-            assertThat(envelope.required("error").required("code").asInt()).isEqualTo(rpcCode);
         } else {
             exchange.getMessage().setBody(request);
             if (stream) {
@@ -2449,10 +2517,8 @@ class A2AConsumerTest {
             } else {
                 consumer.handleSendMessage(exchange);
             }
-            assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isEqualTo(httpCode);
-            A2AError error = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), A2AError.class);
-            assertThat(error.getCode()).isEqualTo(code);
         }
+        return exchange;
     }
 
     @Test
