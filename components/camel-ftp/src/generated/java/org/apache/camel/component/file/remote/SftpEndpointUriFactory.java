@@ -25,7 +25,7 @@ public class SftpEndpointUriFactory extends org.apache.camel.support.component.E
     private static final Set<String> EXPRESSION_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(133);
+        Set<String> props = new HashSet<>(132);
         props.add("allowNullBody");
         props.add("antExclude");
         props.add("antFilterCaseSensitive");
@@ -124,7 +124,6 @@ public class SftpEndpointUriFactory extends org.apache.camel.support.component.E
         props.add("readLock");
         props.add("readLockCheckInterval");
         props.add("readLockLoggingLevel");
-        props.add("readLockMarkerFile");
         props.add("readLockMinAge");
         props.add("readLockMinLength");
         props.add("readLockTimeout");
@@ -160,14 +159,12 @@ public class SftpEndpointUriFactory extends org.apache.camel.support.component.E
         props.add("useUserKnownHostsFile");
         props.add("username");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
-        Set<String> secretProps = new HashSet<>(13);
+        Set<String> secretProps = new HashSet<>(11);
         secretProps.add("certBytes");
         secretProps.add("certFile");
         secretProps.add("certUri");
         secretProps.add("keyPair");
         secretProps.add("knownHosts");
-        secretProps.add("knownHostsFile");
-        secretProps.add("knownHostsUri");
         secretProps.add("password");
         secretProps.add("privateKey");
         secretProps.add("privateKeyFile");

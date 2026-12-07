@@ -1031,3 +1031,42 @@ The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secre
 `camel.vault.ibm.secrets`, `camel.vault.hashicorp.secrets`, `camel.vault.kubernetes.secrets` and
 `camel.vault.kubernetescm.configmaps` are now trimmed, and an empty entry is skipped: before, `a, b` did not match `b`,
 and an empty entry, as in `a,,b`, matched every secret, so any secret update reloaded the `CamelContext`.
+
+=== camel-ftp, camel-mina-sftp, camel-azure-files, camel-smb - activePortRange, reconnect attempts, sftp compression and other option fixes
+
+* `maximumReconnectAttempts` of ftp, ftps, sftp and mina-sftp now counts the attempts after the first one, as its
+name says: with the default of 3, the endpoint makes up to 4 attempts to connect, where it made up to 3 before. 0 or
+less still means a single attempt. To keep the previous number of attempts, lower the option by one.
+* `activePortRange` now takes effect in active mode, for ftp and also for ftps, which ignored it. Before, connecting
+reset the range in the FTP client of Apache Commons Net, so the client listened on a port that the operating system
+picked. The same applies to the `ftpClient.activeExternalIPAddress` and `ftpClient.reportActiveExternalIPAddress`
+parameters, whatever the case of their names. A firewall that only allows the configured range now sees the data
+connections on that range. A range that is not `min-max`, with both ports from 1 to 65535 and min not higher than
+max, now fails when the consumer or producer is created; before, the client ignored it. Active mode settings made on a
+custom `ftpClient` bean are still reset when the client connects: use these options instead.
+* An `ftpClientConfig.*` parameter without an `ftpClientConfig` bean no longer turns off the detection of the system
+type of the server: Camel now creates the `FTPClientConfig` with an empty system type, so the client still sends the
+`SYST` command to pick the parser of the directory listings. Before, it was the UNIX system type. To keep the UNIX
+parser, configure an `ftpClientConfig` bean created with `new FTPClientConfig(FTPClientConfig.SYST_UNIX)`.
+* sftp: a `compression` level outside of 0 to 9 now fails when the endpoint is created. JSch only accepts the levels 1
+to 9, so a higher level failed the connection once the server agreed on compression, and a negative level silently
+turned compression off.
+* sftp: `jschLoggingLevel` now applies to the connections of its endpoint only. Before, it set the JVM-wide logger of
+JSch, so the endpoint that connected last set the level for all of them. Camel no longer sets that JVM-wide logger, so
+the few messages that JSch logs through it (from its OpenSSH configuration and certificate parsing, and its HMAC and
+compression code) now go to the default logger of JSch, which logs nothing, instead of the logger of Camel.
+* sftp: with `bindAddress`, the connection now uses `connectTimeout` as its connect timeout (0 or less means no limit).
+Before, it used the session timeout: `serverAliveInterval` when set, otherwise `soTimeout` (5 minutes by default), and
+no limit when that value was 0. A failure to connect from the `bindAddress` is now retried up to
+`maximumReconnectAttempts` and keeps its cause; before, the endpoint gave up after the first attempt, with an error
+that did not say why.
+* The catalog now shows the defaults that the endpoints of ftp, ftps, sftp, mina-sftp and azure-files actually use for
+`readLockCheckInterval` (5000) and `readLockTimeout` (20000), instead of the defaults of the file component. The
+`readLockMarkerFile` option is no longer listed for ftp, ftps, sftp, mina-sftp, azure-files and smb, as their read
+locks never create a marker file. A uri that sets it still works, and the option still has no effect, but the Endpoint
+DSL builders of these components no longer have a `readLockMarkerFile` method: remove the call.
+* sftp, mina-sftp: `knownHostsFile` and `knownHostsUri` are no longer marked as secret, as they are the location of a
+file, so tools no longer mask their values.
+* The ftps client no longer calls `setNeedClientAuth(true)` when `ftpClient.keyStore.*` is set: this setting of Apache
+Commons Net only applies when the client works in server mode (`ftpClient.useClientMode=false`), where it required a
+certificate from the FTP server.

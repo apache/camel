@@ -25,7 +25,7 @@ public class FtpEndpointUriFactory extends org.apache.camel.support.component.En
     private static final Set<String> EXPRESSION_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(115);
+        Set<String> props = new HashSet<>(114);
         props.add("account");
         props.add("activePortRange");
         props.add("allowNullBody");
@@ -107,7 +107,6 @@ public class FtpEndpointUriFactory extends org.apache.camel.support.component.En
         props.add("readLock");
         props.add("readLockCheckInterval");
         props.add("readLockLoggingLevel");
-        props.add("readLockMarkerFile");
         props.add("readLockMinAge");
         props.add("readLockMinLength");
         props.add("readLockTimeout");
