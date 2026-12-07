@@ -1200,3 +1200,16 @@ file, so tools no longer mask their values.
 * The ftps client no longer calls `setNeedClientAuth(true)` when `ftpClient.keyStore.*` is set: this setting of Apache
 Commons Net only applies when the client works in server mode (`ftpClient.useClientMode=false`), where it required a
 certificate from the FTP server.
+
+=== camel-atmosphere-websocket - httpMethodRestrict accepts several methods, and options without effect are removed
+
+The `httpMethodRestrict` option now accepts several methods separated by commas, such as `GET,POST`, as camel-servlet
+does. Before, a value with more than one method answered every request with the 405 status code. The methods are
+compared ignoring case.
+
+The consumer hands its requests to Atmosphere, so the endpoint options `disableStreamCache`, `transferException`,
+`httpBinding`, `async`, `chunked`, `logException`, `muteException`, `responseBufferSize`, `eagerCheckContentAvailable`,
+`mapHttpMessageBody`, `mapHttpMessageHeaders`, `mapHttpMessageFormUrlEncodedBody`, `optionsEnabled` and
+`bridgeEndpoint`, which it inherited from camel-servlet, never had an effect. They are no longer listed in the
+documentation and the catalog, and the Endpoint DSL no longer has methods for them, so a route that calls one of these
+methods must remove the call. An endpoint URI that still sets one of these options keeps working.
