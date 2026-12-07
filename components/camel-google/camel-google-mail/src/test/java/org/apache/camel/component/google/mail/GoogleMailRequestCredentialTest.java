@@ -18,6 +18,7 @@ package org.apache.camel.component.google.mail;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.google.api.client.auth.oauth2.BearerToken;
@@ -38,6 +39,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The client sends the OAuth access token in the Authorization header; the request URL does not carry it.
@@ -57,6 +59,21 @@ class GoogleMailRequestCredentialTest {
 
             assertNotNull(body);
             assertSentWithTheTokenInTheHeaderOnly(transport.requests.get(0));
+        }
+    }
+
+    @Test
+    void shouldNotSetTheOAuthTokenKeyQuotaUserUserIpOrCallbackFromHeaders() throws Exception {
+        try (CamelContext context = createContext()) {
+            context.createProducerTemplate().requestBodyAndHeaders("google-mail://users/getProfile?userId=me&" + OAUTH, null,
+                    Map.of("CamelGoogleMail.oauthToken", "hvalue", "CamelGoogleMail.Key", "hvalue",
+                            "CamelGoogleMail.quotaUser", "hvalue", "CamelGoogleMail.UserIp", "hvalue",
+                            "CamelGoogleMail.callback", "hvalue", "CamelGoogleMail.fields", "kind"));
+
+            MockLowLevelHttpRequest request = transport.requests.get(0);
+            assertFalse(request.getUrl().contains("hvalue"), request.getUrl());
+            assertTrue(request.getUrl().contains("fields=kind"), request.getUrl());
+            assertEquals("Bearer atoken", request.getFirstHeaderValue("Authorization"));
         }
     }
 

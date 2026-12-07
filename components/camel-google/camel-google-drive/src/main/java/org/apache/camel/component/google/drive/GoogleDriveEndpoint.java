@@ -50,16 +50,25 @@ public class GoogleDriveEndpoint extends AbstractApiEndpoint<GoogleDriveApiName,
         implements EndpointServiceLocation {
 
     /**
-     * The options that make up the credential of the client. The client sends the credential in the Authorization
-     * header, so they are not set on the request, where accessToken would become the access_token query parameter. The
-     * names are matched ignoring case, as a header such as CamelGoogleDrive.AccessToken sets the same property as
+     * The options and standard parameters that are not set on the request.
+     * <p>
+     * The options that make up the credential of the client: the client sends the credential in the Authorization
+     * header, so they are not set on the request, where accessToken would become the access_token query parameter.
+     * <p>
+     * The standard parameters of the Google API that identify the caller or change how the response is wrapped:
+     * oauthToken (oauth_token) and key are an OAuth token and an API key other than the credential of the client,
+     * quotaUser and userIp name the user the quota is charged to, and callback wraps the response for JSONP, which the
+     * client cannot read. The client always calls the API with the credential of the endpoint.
+     * <p>
+     * The names are matched ignoring case, as a header such as CamelGoogleDrive.AccessToken sets the same property as
      * accessToken.
      */
     private static final Set<String> CREDENTIAL_OPTIONS;
 
     static {
         Set<String> options = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        options.addAll(List.of("clientId", "clientSecret", "accessToken", "refreshToken", "serviceAccountKey", "delegate"));
+        options.addAll(List.of("clientId", "clientSecret", "accessToken", "refreshToken", "serviceAccountKey", "delegate",
+                "oauthToken", "key", "quotaUser", "userIp", "callback"));
         CREDENTIAL_OPTIONS = Collections.unmodifiableSet(options);
     }
     private Object apiProxy;
