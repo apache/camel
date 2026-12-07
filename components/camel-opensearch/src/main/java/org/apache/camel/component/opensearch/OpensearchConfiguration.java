@@ -110,7 +110,8 @@ public class OpensearchConfiguration {
     private int scrollKeepAliveMs = OpensearchConstants.DEFAULT_SCROLL_KEEP_ALIVE_MS;
     @UriParam(label = "advanced",
               description = "Whether to start the Sniffer of the OpenSearch REST client, which reads the nodes of the"
-                            + " cluster from its Nodes Info API at an interval and updates the nodes that the client uses. Not"
+                            + " cluster from its Nodes Info API at an interval and updates the nodes that the client uses. The"
+                            + " nodes it finds get the scheme of the configured hosts: https when enableSSL is set. Not"
                             + " used when the client option of the component or the openSearchClient option is set.")
     private boolean enableSniffer;
     @UriParam(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_SNIFFER_INTERVAL,

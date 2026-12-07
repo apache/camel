@@ -458,6 +458,20 @@ absent after it, also when it succeeds. The other operations set these values ag
 operation of `alibaba-fc` now also sets the `CamelAlibabaFcRequestId` header, when the response has the
 `x-fc-request-id` header. A route that needs these values later must save them before it calls the same component again.
 
+=== camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
+
+With `enableSniffer=true`, the nodes that the sniffer finds now get the scheme of the configured hosts. When the hosts
+use https (`enableSSL=true` on `elasticsearch` and `opensearch`, or `https://` hosts in the `hostAddressesList` of
+`elasticsearch-rest-client`), the client now sends its requests to these nodes over https. Before, the sniffer always
+gave them http, so after its first read of the nodes the client sent its requests over http.
+
+With `enableSniffer=true`, the `hostAddressesList` of `elasticsearch-rest-client` can no longer mix `http://` and
+`https://` hosts: the producer then fails to start with an `IllegalArgumentException`, as the sniffer gives the same
+scheme to every node.
+
+The `user` and `password`, and the `apiKey`, are now only offered to the nodes whose scheme is one of the schemes of the
+configured hosts.
+
 === camel-pinecone - the tls option now defaults to true
 
 The `tls` endpoint option of `camel-pinecone` now defaults to `true`, so the data plane (gRPC) connection to the index
