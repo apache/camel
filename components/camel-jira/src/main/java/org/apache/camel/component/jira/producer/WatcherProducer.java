@@ -24,7 +24,6 @@ import org.apache.camel.component.jira.JiraEndpoint;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.util.ObjectHelper;
 
-import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_WATCHERS_ADD;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_WATCHERS_REMOVE;
 
@@ -36,13 +35,10 @@ public class WatcherProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) {
-        String issueKey = exchange.getIn().getHeader(ISSUE_KEY, String.class);
+        String issueKey = JiraIssueKeys.requireIssueKey(exchange,
+                "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to add/remove watchers to.");
         String watchersAdd = exchange.getIn().getHeader(ISSUE_WATCHERS_ADD, String.class);
         String watchersRemove = exchange.getIn().getHeader(ISSUE_WATCHERS_REMOVE, String.class);
-        if (issueKey == null) {
-            throw new IllegalArgumentException(
-                    "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to add/remove watchers to.");
-        }
         JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
         boolean hasWatchersToAdd = ObjectHelper.isNotEmpty(watchersAdd);
         boolean hasWatchersToRemove = ObjectHelper.isNotEmpty(watchersRemove);
