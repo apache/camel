@@ -154,8 +154,8 @@ from a stream is stored as bytes: use `convertBodyTo(String.class)` inside the b
   fails the exchange, as it would without the cache.
 * A body of another type, such as a `Map` or a POJO after `unmarshal`, is not cached: the cache logs a
   WARN such as `The cache value must be a String or byte[], but was HashMap. Convert the body inside the
-  cache block (convertBodyTo String).` (the first time, then at DEBUG), and the steps run again for the next message. Cache the text
-  (unmarshal after the cache block) or convert the body inside the block, for example with
+  cache block (convertBodyTo String).` (the first time, then at DEBUG), and the steps run again for the next message.
+  Cache the text (unmarshal after the cache block) or convert the body inside the block, for example with
   `convertBodyTo(String.class)`.
 * A `null` body is cached only with `cacheNull` enabled.
 
