@@ -107,11 +107,14 @@ public class DefaultCamelReactiveStreamsService extends ServiceSupport implement
     @Override
     protected void doInit() {
         if (this.workerPool == null) {
+            int max = configuration.getThreadPoolMaxSize();
+            int core = Math.min(configuration.getThreadPoolMinSize(), max);
+
             this.workerPool = context.getExecutorServiceManager().newThreadPool(
                     this,
                     configuration.getThreadPoolName(),
-                    configuration.getThreadPoolMinSize(),
-                    configuration.getThreadPoolMaxSize());
+                    core,
+                    max);
         }
     }
 

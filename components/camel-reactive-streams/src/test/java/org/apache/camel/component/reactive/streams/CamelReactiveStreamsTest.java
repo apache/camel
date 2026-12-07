@@ -103,4 +103,39 @@ public class CamelReactiveStreamsTest {
             context.stop();
         }
     }
+
+    @Test
+    public void testStartsWhenMaxPoolSizeIsBelowDefaultMin() {
+        ReactiveStreamsComponent component = new ReactiveStreamsComponent();
+        component.setThreadPoolMaxSize(5);
+
+        DefaultCamelContext context = new DefaultCamelContext();
+        context.addComponent(ReactiveStreamsConstants.SCHEME, component);
+
+        try {
+            context.start();
+
+            CamelReactiveStreamsService service = CamelReactiveStreams.get(context);
+            assertTrue(service instanceof DefaultCamelReactiveStreamsService);
+        } finally {
+            context.stop();
+        }
+    }
+
+    @Test
+    public void testStartsWithDefaultWorkerPoolConfiguration() {
+        ReactiveStreamsComponent component = new ReactiveStreamsComponent();
+
+        DefaultCamelContext context = new DefaultCamelContext();
+        context.addComponent(ReactiveStreamsConstants.SCHEME, component);
+
+        try {
+            context.start();
+
+            CamelReactiveStreamsService service = CamelReactiveStreams.get(context);
+            assertTrue(service instanceof DefaultCamelReactiveStreamsService);
+        } finally {
+            context.stop();
+        }
+    }
 }

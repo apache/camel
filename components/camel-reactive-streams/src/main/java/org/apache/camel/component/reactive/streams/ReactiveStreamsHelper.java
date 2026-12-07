@@ -85,10 +85,6 @@ public final class ReactiveStreamsHelper {
                 : CamelContextHelper.lookup(context, name, type);
     }
 
-    /**
-     * Helper to lookup/create an instance of {@link CamelReactiveStreamsService}
-     */
-
     public static CamelReactiveStreamsService resolveReactiveStreamsService(
             CamelContext context,
             String serviceType,
@@ -98,6 +94,9 @@ public final class ReactiveStreamsHelper {
                 context, serviceType, configuration, ReactiveStreamsBackpressureStrategy.BUFFER);
     }
 
+    /**
+     * Helper to lookup/create an instance of {@link CamelReactiveStreamsService}
+     */
     public static CamelReactiveStreamsService resolveReactiveStreamsService(
             CamelContext context,
             String serviceType,

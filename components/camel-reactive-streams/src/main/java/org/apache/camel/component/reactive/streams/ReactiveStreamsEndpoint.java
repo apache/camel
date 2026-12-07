@@ -141,7 +141,6 @@ public class ReactiveStreamsEndpoint extends DefaultEndpoint {
         return concurrentConsumers;
     }
 
-    @ManagedAttribute(description = "Number of threads used to process exchanges in the Camel route")
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }

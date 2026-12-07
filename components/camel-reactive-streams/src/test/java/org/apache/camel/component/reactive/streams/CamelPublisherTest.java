@@ -14,17 +14,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.apache.camel.component.reactive.streams;
 
-import java.lang.reflect.Field;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
-import org.apache.camel.component.reactive.streams.engine.CamelPublisher;
+import org.apache.camel.Exchange;
+import org.apache.camel.component.reactive.streams.api.CamelReactiveStreamsService;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Test;
+import org.reactivestreams.Subscriber;
+import org.reactivestreams.Subscription;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.*;
 
 class CamelPublisherTest {
 
@@ -35,33 +39,63 @@ class CamelPublisherTest {
         ReactiveStreamsComponent component = new ReactiveStreamsComponent();
         component.setBackpressureStrategy(ReactiveStreamsBackpressureStrategy.LATEST);
 
-        // Register the component under a custom name.
         context.addComponent("my-streams", component);
 
         try {
             context.start();
 
-            // Obtain the service from the custom component.
-            var service = component.getReactiveStreamsService();
+            CamelReactiveStreamsService service = component.getReactiveStreamsService();
 
-            // Create a publisher without attaching a route producer.
-            var publisher = service.fromStream("test-stream");
+            CountDownLatch received = new CountDownLatch(1);
+            AtomicReference<Exchange> receivedExchange = new AtomicReference<>();
+            AtomicReference<Subscription> subscriptionRef = new AtomicReference<>();
+            AtomicReference<Throwable> errorRef = new AtomicReference<>();
 
-            // UnwrappingPublisher wraps the actual CamelPublisher.
-            Field delegateField = publisher.getClass().getDeclaredField("delegate");
-            delegateField.setAccessible(true);
+            Subscriber<Exchange> subscriber = new Subscriber<>() {
+                @Override
+                public void onSubscribe(Subscription subscription) {
+                    subscriptionRef.set(subscription);
+                }
 
-            Object delegate = delegateField.get(publisher);
+                @Override
+                public void onNext(Exchange exchange) {
+                    receivedExchange.set(exchange);
+                    received.countDown();
+                }
 
-            assertInstanceOf(CamelPublisher.class, delegate);
+                @Override
+                public void onError(Throwable throwable) {
+                    errorRef.set(throwable);
+                    received.countDown();
+                }
 
-            // Read the strategy from the underlying CamelPublisher.
-            Field strategyField = CamelPublisher.class.getDeclaredField("backpressureStrategy");
-            strategyField.setAccessible(true);
+                @Override
+                public void onComplete() {
+                }
+            };
 
-            assertEquals(
-                    ReactiveStreamsBackpressureStrategy.LATEST,
-                    strategyField.get(delegate));
+            service.fromStream("test-stream").subscribe(subscriber);
+
+            Exchange first = new DefaultExchange(context);
+            first.getIn().setBody("first");
+
+            Exchange second = new DefaultExchange(context);
+            second.getIn().setBody("second");
+
+            Exchange third = new DefaultExchange(context);
+            third.getIn().setBody("third");
+
+            service.sendCamelExchange("test-stream", first);
+            service.sendCamelExchange("test-stream", second);
+            service.sendCamelExchange("test-stream", third);
+
+            // Request only one exchange after publishing all three.
+            subscriptionRef.get().request(1);
+
+            assertTrue(received.await(5, TimeUnit.SECONDS));
+            assertNull(errorRef.get());
+            assertEquals("third", receivedExchange.get().getIn().getBody());
+
         } finally {
             context.stop();
         }
