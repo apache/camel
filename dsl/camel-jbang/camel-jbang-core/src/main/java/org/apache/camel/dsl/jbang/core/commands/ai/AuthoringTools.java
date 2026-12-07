@@ -144,7 +144,7 @@ public final class AuthoringTools {
                     String versionNote = applyVersionWithNote(ctx, args);
                     CamelCatalog catalog = ctx.catalog();
                     String docPage = args.get("docPage");
-                    boolean readsDocs = docPage != null && !docPage.isBlank() || bool(args, "includeDoc", false);
+                    boolean readsDocs = (docPage != null && !docPage.isBlank()) || bool(args, "includeDoc", false);
                     if (readsDocs && !hasDocPages(ctx, catalog)) {
                         versionNote = noDocPagesNote(ctx);
                         catalog = new DefaultCamelCatalog();
