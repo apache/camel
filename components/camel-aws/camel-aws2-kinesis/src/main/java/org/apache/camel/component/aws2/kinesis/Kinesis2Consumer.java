@@ -592,7 +592,7 @@ public class Kinesis2Consumer extends ScheduledBatchPollingConsumer implements R
         exchange.getIn().setHeader(Kinesis2Constants.SHARD_ID, shard.shardId());
         exchange.getIn().setHeader(Kinesis2Constants.STREAM_NAME, getEndpoint().getConfiguration().getStreamName());
         if (ObjectHelper.isNotEmpty(dataRecord.approximateArrivalTimestamp())) {
-            long ts = dataRecord.approximateArrivalTimestamp().getEpochSecond() * 1000;
+            long ts = dataRecord.approximateArrivalTimestamp().toEpochMilli();
             exchange.getIn().setHeader(Kinesis2Constants.MESSAGE_TIMESTAMP, ts);
         }
         return exchange;
