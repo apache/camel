@@ -20,10 +20,13 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -2516,6 +2519,120 @@ public class CamelCatalogTest {
         Assertions.assertNotNull(chaos);
         Assertions.assertFalse(chaos.getCollection("faults").isEmpty());
         Assertions.assertFalse(chaos.getCollection("recipes").isEmpty());
+    }
+
+    @Test
+    public void patternRecipesResource() throws Exception {
+        String json = catalog.patternRecipesJSon();
+        assertNotNull(json, "Pattern recipes must be available through CamelCatalog");
+
+        JsonObject patternRecipes = JsonMapper.deserialize(json);
+        assertNotNull(patternRecipes);
+        assertEquals("1", String.valueOf(patternRecipes.get("schemaVersion")));
+        assertNotNull(patternRecipes.getString("description"));
+
+        Collection<?> recipes = patternRecipes.getCollection("recipes");
+        assertNotNull(recipes);
+        assertFalse(recipes.isEmpty(), "The recipes catalog must not be empty");
+
+        Set<String> ids = new HashSet<>();
+        for (Object value : recipes) {
+            assertTrue(value instanceof JsonObject, "Each recipe must be a JSON object");
+
+            JsonObject recipe = (JsonObject) value;
+            String id = recipe.getString("id");
+
+            assertNotNull(id, "Each recipe must have an id");
+            assertTrue(ids.add(id), "Duplicate recipe id: " + id);
+            assertNotNull(recipe.getString("name"), id + " needs a name");
+            assertNotNull(recipe.getString("problem"), id + " needs a problem statement");
+
+            assertNotNull(recipe.getCollection("components"), id + " needs components");
+            assertNotNull(recipe.getCollection("eips"), id + " needs EIPs");
+            assertNotNull(recipe.getCollection("recommendedOptions"), id + " needs recommendedOptions");
+            assertNotNull(recipe.getCollection("pitfalls"), id + " needs pitfalls");
+            Object rawExamples = recipe.get("examples");
+            assertTrue(rawExamples == null || rawExamples instanceof Collection<?>,
+                    id + " examples must be an array when present");
+            if (rawExamples instanceof Collection<?> examples && !examples.isEmpty()) {
+                for (Object exampleValue : examples) {
+                    assertTrue(exampleValue instanceof JsonObject, id + " example entries must be objects");
+                    JsonObject example = (JsonObject) exampleValue;
+                    assertNotNull(example.getString("repository"), id + " example needs repository");
+                    assertNotNull(example.getString("path"), id + " example needs path");
+                    assertNotNull(example.getString("url"), id + " example needs url");
+                    assertNotNull(example.getString("coverage"), id + " example needs coverage");
+                    if (example.get("note") != null) {
+                        assertTrue(example.get("note") instanceof String, id + " example note must be a string");
+                    }
+                }
+            } else {
+                assertNotNull(recipe.getString("exampleAvailability"),
+                        id + " needs examples or an exampleAvailability explanation");
+            }
+            if (recipe.get("exampleAvailability") != null) {
+                assertTrue(recipe.get("exampleAvailability") instanceof String,
+                        id + " exampleAvailability must be a string");
+            }
+
+            Object primaryEip = recipe.get("primaryEip");
+            if (primaryEip != null) {
+                assertTrue(primaryEip instanceof String, id + " primaryEip must be a string");
+                assertNotNull(catalog.eipModel((String) primaryEip),
+                        id + " primaryEip must resolve through the Camel Catalog");
+            }
+
+            Object adaptationGuidance = recipe.get("adaptationGuidance");
+            if (adaptationGuidance != null) {
+                assertTrue(adaptationGuidance instanceof Collection<?>,
+                        id + " adaptationGuidance must be an array");
+                for (Object guidance : (Collection<?>) adaptationGuidance) {
+                    assertTrue(guidance instanceof String, id + " adaptationGuidance entries must be strings");
+                }
+            }
+
+            Object transportVariants = recipe.get("transportVariants");
+            if (transportVariants != null) {
+                assertTrue(transportVariants instanceof Collection<?>,
+                        id + " transportVariants must be an array");
+                for (Object variantValue : (Collection<?>) transportVariants) {
+                    assertTrue(variantValue instanceof JsonObject, id + " transport variants must be objects");
+                    JsonObject variant = (JsonObject) variantValue;
+                    assertNotNull(variant.getString("id"), id + " transport variant needs id");
+                    assertNotNull(variant.getString("component"), id + " transport variant needs component");
+                    assertNotNull(variant.getString("description"), id + " transport variant needs description");
+                    Object variantRoute = variant.get("exampleRoute");
+                    if (variantRoute != null) {
+                        assertTrue(variantRoute instanceof JsonObject,
+                                id + " transport variant exampleRoute must be an object");
+                        JsonObject route = (JsonObject) variantRoute;
+                        assertNotNull(route.getString("dsl"), id + " transport variant route needs dsl");
+                        String routeSource = route.getString("source");
+                        assertNotNull(routeSource, id + " transport variant route needs source");
+                        assertFalse(routeSource.isBlank(), id + " transport variant route source must not be empty");
+                    }
+                }
+            }
+
+            JsonObject route = recipe.getJsonObject("exampleRoute");
+            assertNotNull(route, id + " needs exampleRoute");
+            assertEquals("yaml", route.getString("dsl"), id + " must use YAML DSL");
+
+            String source = route.getString("source");
+            assertNotNull(source, id + " needs YAML source");
+            assertFalse(source.isBlank(), id + " YAML source must not be empty");
+            Collection<?> referenceDocs = recipe.getCollection("referenceDocs");
+            if (referenceDocs != null) {
+                for (Object reference : referenceDocs) {
+                    assertTrue(reference instanceof String, id + " reference docs must be catalog names");
+                    String name = (String) reference;
+                    assertFalse(name.startsWith("http"),
+                            id + " reference docs must be version-neutral catalog names");
+                    assertTrue(catalog.eipModel(name) != null || catalog.componentModel(name) != null,
+                            id + " reference doc must resolve through camel_catalog_doc: " + name);
+                }
+            }
+        }
     }
 
     @Test

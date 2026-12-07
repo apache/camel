@@ -250,7 +250,6 @@ public final class SecurityUtils {
                 "component:activemq",
                 "component:activemq6",
                 "component:amqp",
-                "component:atmospherewebsocket",
                 "component:jetty",
                 "component:jms",
                 "component:nettyhttp",

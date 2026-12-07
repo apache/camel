@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -59,7 +60,6 @@ import com.jcraft.jsch.UserInfo;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.LoggingLevel;
-import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.StreamCache;
 import org.apache.camel.component.file.FileComponent;
 import org.apache.camel.component.file.GenericFile;
@@ -216,7 +216,7 @@ public class SftpOperations
             try {
                 BlockingTask task = Tasks.backgroundTask()
                         .withBudget(Budgets.iterationTimeBudget()
-                                .withMaxIterations(Budgets.atLeastOnce(endpoint.getMaximumReconnectAttempts()))
+                                .withMaxIterations(endpoint.maximumConnectAttempts())
                                 .withUnlimitedDuration()
                                 .withInterval(Duration.ofMillis(endpoint.getReconnectDelay()))
                                 .build())
@@ -352,7 +352,8 @@ public class SftpOperations
 
     protected Session createSession(final RemoteFileConfiguration configuration) throws JSchException {
         final JSch jsch = new JSch();
-        JSch.setLogger(new JSchLogger(endpoint.getConfiguration().getJschLoggingLevel()));
+        // the logger of this JSch instance only, so the endpoints do not change the logging of each other
+        jsch.setInstanceLogger(new JSchLogger(endpoint.getConfiguration().getJschLoggingLevel()));
 
         SftpConfiguration sftpConfig = (SftpConfiguration) configuration;
 
@@ -624,7 +625,7 @@ public class SftpOperations
 
                 @Override
                 public Socket createSocket(String host, int port) throws IOException {
-                    return createSocketUtil(host, port, sftpConfig.getBindAddress(), session.getTimeout());
+                    return createBindAddressSocket(host, port, sftpConfig.getBindAddress(), sftpConfig.getConnectTimeout());
                 }
             });
         }
@@ -1983,56 +1984,33 @@ public class SftpOperations
         return true;
     }
 
-    /*
-     * adapted from com.jcraft.jsch.Util.createSocket(String, int, int) added
-     * possibility to specify the address of the local network interface,
-     * against the connection should bind
+    /**
+     * Creates the socket of a session bound to the bindAddress. JSch does not apply its connect timeout to a socket
+     * that a SocketFactory creates, so the factory passes connectTimeout here. The IOException that it throws makes
+     * JSch fail the session with a JSchException, so the connection is retried, and the cause is kept.
      */
-    static Socket createSocketUtil(final String host, final int port, final String bindAddress, final int timeout) {
-        Socket socket;
-        if (timeout == 0) {
-            try {
-                socket = new Socket(InetAddress.getByName(host), port, InetAddress.getByName(bindAddress), 0);
-                return socket;
-            } catch (Exception e) {
-                String message = e.toString();
-                throw new RuntimeCamelException(message, e);
-            }
-        }
-        final Socket[] sockp = new Socket[1];
-        final Exception[] ee = new Exception[1];
-        String message = "";
-        Thread tmp = new Thread(() -> {
-            sockp[0] = null;
-            try {
-                sockp[0] = new Socket(InetAddress.getByName(host), port, InetAddress.getByName(bindAddress), 0);
-            } catch (Exception e) {
-                ee[0] = e;
-                if (sockp[0] != null && sockp[0].isConnected()) {
-                    IOHelper.close(sockp[0]);
-                }
-                sockp[0] = null;
-            }
-        });
-        tmp.setName("Opening Socket " + host);
-        tmp.start();
+    Socket createBindAddressSocket(String host, int port, String bindAddress, int connectTimeout) throws IOException {
+        return createSocketUtil(host, port, bindAddress, connectTimeout);
+    }
+
+    /**
+     * Creates a socket bound to the local address bindAddress and connected to host:port, within timeout millis (0 or
+     * less means no limit).
+     */
+    static Socket createSocketUtil(final String host, final int port, final String bindAddress, final int timeout)
+            throws IOException {
+        Socket socket = new Socket();
         try {
-            tmp.join(timeout);
-            message = "timeout: ";
-        } catch (java.lang.InterruptedException eee) {
-            Thread.currentThread().interrupt();
+            socket.bind(new InetSocketAddress(InetAddress.getByName(bindAddress), 0));
+            socket.connect(new InetSocketAddress(InetAddress.getByName(host), port), Math.max(timeout, 0));
+            return socket;
+        } catch (IOException e) {
+            IOHelper.close(socket);
+            throw new IOException(
+                    "Cannot connect to " + host + ":" + port + " from bindAddress " + bindAddress + " within connectTimeout "
+                                  + timeout + " millis: " + e.getMessage(),
+                    e);
         }
-        if (sockp[0] != null && sockp[0].isConnected()) {
-            socket = sockp[0];
-        } else {
-            message += "socket is not established";
-            if (ee[0] != null) {
-                message = ee[0].toString();
-            }
-            tmp.interrupt();
-            throw new RuntimeCamelException(message, ee[0]);
-        }
-        return socket;
     }
 
     /**

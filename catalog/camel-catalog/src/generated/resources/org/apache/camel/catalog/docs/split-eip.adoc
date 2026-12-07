@@ -381,6 +381,74 @@ The Splitter will by default return the original input message.
 
 You can control this by using a custom `AggregationStrategy`.
 
+=== Doing something after the last split message
+
+The split messages are copies of the input message, and the Splitter returns the original input message when it is
+complete. So a header, property or variable that you set while processing a split message is gone after the split.
+
+To do something once all the messages are split, such as logging how many lines a file had, use a
+xref:filter-eip.adoc[Filter] inside the split that matches only the last split message.
+The exchange property `CamelSplitComplete` is `true` for the last split message, and `CamelSplitSize` holds the total number of split messages.
+This also works in streaming mode, where `CamelSplitSize` is only set on the last split message.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .split(body().tokenize("\n")).streaming()
+        .to("direct:line")
+        .filter(exchangeProperty(Exchange.SPLIT_COMPLETE))
+            .log("File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines")
+        .end()
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="file:inbox"/>
+    <split streaming="true">
+        <tokenize token="\n"/>
+        <to uri="direct:line"/>
+        <filter>
+            <simple>${exchangeProperty.CamelSplitComplete}</simple>
+            <log message="File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"/>
+        </filter>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - split:
+            expression:
+              tokenize:
+                token: "\n"
+            streaming: true
+            steps:
+              - to:
+                  uri: direct:line
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${exchangeProperty.CamelSplitComplete}"
+                  steps:
+                    - log:
+                        message: "File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"
+----
+====
+
 === Aggregating
 
 The `AggregationStrategy` is used for aggregating all the split exchanges together

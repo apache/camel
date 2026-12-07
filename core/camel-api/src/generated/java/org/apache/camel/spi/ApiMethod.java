@@ -50,4 +50,15 @@ public @interface ApiMethod {
      */
     String description() default "";
 
+    /**
+     * Whether the api parameter is optional for this api method. Only used when this annotation is used as an api
+     * method of an {@link ApiParam}, where a parameter can be required for one method and optional for another. The
+     * parameter is optional for this method when either this or {@link ApiParam#optional()} is true.
+     *
+     * This is used for documentation and tooling only.
+     *
+     * @since 4.25
+     */
+    boolean optional() default false;
+
 }

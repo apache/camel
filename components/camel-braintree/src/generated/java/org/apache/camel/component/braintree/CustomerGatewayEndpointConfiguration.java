@@ -23,7 +23,7 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class CustomerGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "find", description="The association filter ID that leaves associated data out of the customer: f8124ed8 excludes the subscriptions, 353f78cc the addresses, custom fields, payment methods and subscriptions")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "find", description="The association filter ID that leaves associated data out of the customer: f8124ed8 excludes the subscriptions, 353f78cc the addresses, custom fields, payment methods and subscriptions", optional = true)})
     private String associationFilterId;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The id of the Customer"), @ApiMethod(methodName = "find", description="The id of the Customer"), @ApiMethod(methodName = "update", description="The id of the Customer")})

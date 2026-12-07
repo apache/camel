@@ -31,6 +31,16 @@ class A2AConfigurationTest {
     }
 
     @Test
+    void historyRetentionCanBeDisabledButCannotBeNegative() {
+        A2AConfiguration configuration = new A2AConfiguration();
+        configuration.setMaxTaskHistory(0);
+        assertThatCode(configuration::validate).doesNotThrowAnyException();
+        configuration.setMaxTaskHistory(-1);
+        assertThatThrownBy(configuration::validate).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("maxTaskHistory");
+    }
+
+    @Test
     void validateRejectsZeroBackoffWhenPushRetriesAreEnabled() {
         A2AConfiguration configuration = new A2AConfiguration();
         configuration.setPushRetryAttempts(1);

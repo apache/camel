@@ -39,6 +39,7 @@ import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.ToolGuardrails;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.ai.CatalogDocs;
+import org.apache.camel.dsl.jbang.core.commands.ai.RepeatedToolCalls;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolContext;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolExecutionException;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolRegistry;
@@ -144,16 +145,16 @@ public class AuthoringTools {
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
-          description = "A validated YAML DSL sample of an EIP or file entry (onException, aggregate, split, rest, beans), "
-                        + "a component (kafka, file), a data format (csv) or a language (jq) from the docs, with where "
-                        + "it goes (a top-level entry, a step, an endpoint uri, a marshal step, an expression). Use "
-                        + "before writing one the first time or after a 'not defined in the schema' error.")
+          description = "For multi-step Camel outcomes, omit name for the recipe index, then use name=recipe:<id> for the full route, options and pitfalls. "
+                        + "Use named EIP, component, data format or language samples only for building-block requests or after a "
+                        + "'not defined in the schema' error. Check options with camel_catalog_doc and validate with camel_validate_source; "
+                        + "with no kind, exact recipe IDs take precedence.")
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_sample(
             McpConnection connection,
-            @ToolArg(description = "EIP, component, data format or language name, or what to do (read file, call "
-                                   + "service, retry, batch)",
-                     required = true) String name,
+            @ToolArg(description = "Omit for a problem-level recipe index; pass recipe:<id> for the full recipe. Pass a "
+                                   + "building-block name only for an explicit named request or a schema correction.",
+                     required = false) String name,
             @ToolArg(description = "eip, component, dataformat or language; needed only when a name is in several "
                                    + "(avro, file)",
                      required = false) String kind,
@@ -559,6 +560,11 @@ public class AuthoringTools {
         String readNote = repeatedCalls != null ? repeatedCalls.readNote(connection, tool) : null;
         JsonObject repeat = repeatedCalls != null ? repeatedCalls.repeatOf(connection, tool, args) : null;
         if (repeat != null) {
+            // a catalog read asked again after its note: a tool error, which looks different from every answer before
+            // it (a note that is the same text each time did not stop a small model)
+            if (Boolean.TRUE.equals(repeat.get(RepeatedToolCalls.REFUSED))) {
+                throw new ToolCallException(repeat.getString("note"));
+            }
             return repeat;
         }
         JsonObject result = call(tool, args, catalogService, configure);

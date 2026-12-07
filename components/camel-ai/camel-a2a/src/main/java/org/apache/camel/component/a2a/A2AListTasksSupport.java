@@ -46,7 +46,7 @@ final class A2AListTasksSupport {
         request.setPageSize(parseQueryParam(exchange, "pageSize", Integer.class));
         request.setPageToken(parseQueryParam(exchange, "pageToken", String.class));
         request.setIncludeArtifacts(parseQueryParam(exchange, "includeArtifacts", Boolean.class));
-        request.setHistoryLength(parseQueryParam(exchange, "historyLength", Integer.class));
+        request.setHistoryLength(historyLengthFromQuery(exchange));
         request.setStatusTimestampAfter(parseQueryParam(exchange, "statusTimestampAfter", String.class));
 
         String status = parseQueryParam(exchange, "status", String.class);
@@ -210,16 +210,21 @@ final class A2AListTasksSupport {
     }
 
     private static Task applyListResponseShape(Task task, TaskListRequest request) {
-        Task.Builder builder = Task.builder(task);
-        if (Boolean.FALSE.equals(request.getIncludeArtifacts())) {
-            builder.artifacts(null);
+        Task result = limitHistory(task, request.getHistoryLength());
+        return Boolean.FALSE.equals(request.getIncludeArtifacts()) ? Task.builder(result).artifacts(null).build() : result;
+    }
+
+    static Integer historyLengthFromQuery(Exchange exchange) {
+        return parseQueryParam(exchange, "historyLength", Integer.class);
+    }
+
+    static Task limitHistory(Task task, Integer historyLength) {
+        validateHistoryLength(historyLength);
+        if (historyLength == null || task.history() == null || task.history().size() <= historyLength) {
+            return task;
         }
-        Integer historyLength = request.getHistoryLength();
-        if (historyLength != null && task.history() != null) {
-            int fromIndex = Math.max(0, task.history().size() - historyLength);
-            builder.history(task.history().subList(fromIndex, task.history().size()));
-        }
-        return builder.build();
+        int size = task.history().size();
+        return Task.builder(task).history(task.history().subList(size - historyLength, size)).build();
     }
 
     private static List<String> splitStatusValues(String status) {

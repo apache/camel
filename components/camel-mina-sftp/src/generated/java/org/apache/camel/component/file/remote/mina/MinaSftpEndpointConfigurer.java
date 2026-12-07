@@ -194,8 +194,6 @@ public class MinaSftpEndpointConfigurer extends PropertyConfigurerSupport implem
         case "readLockCheckInterval": target.setReadLockCheckInterval(property(camelContext, long.class, value)); return true;
         case "readlocklogginglevel":
         case "readLockLoggingLevel": target.setReadLockLoggingLevel(property(camelContext, org.apache.camel.LoggingLevel.class, value)); return true;
-        case "readlockmarkerfile":
-        case "readLockMarkerFile": target.setReadLockMarkerFile(property(camelContext, boolean.class, value)); return true;
         case "readlockminage":
         case "readLockMinAge": target.setReadLockMinAge(property(camelContext, long.class, value)); return true;
         case "readlockminlength":
@@ -437,8 +435,6 @@ public class MinaSftpEndpointConfigurer extends PropertyConfigurerSupport implem
         case "readLockCheckInterval": return long.class;
         case "readlocklogginglevel":
         case "readLockLoggingLevel": return org.apache.camel.LoggingLevel.class;
-        case "readlockmarkerfile":
-        case "readLockMarkerFile": return boolean.class;
         case "readlockminage":
         case "readLockMinAge": return long.class;
         case "readlockminlength":
@@ -681,8 +677,6 @@ public class MinaSftpEndpointConfigurer extends PropertyConfigurerSupport implem
         case "readLockCheckInterval": return target.getReadLockCheckInterval();
         case "readlocklogginglevel":
         case "readLockLoggingLevel": return target.getReadLockLoggingLevel();
-        case "readlockmarkerfile":
-        case "readLockMarkerFile": return target.isReadLockMarkerFile();
         case "readlockminage":
         case "readLockMinAge": return target.getReadLockMinAge();
         case "readlockminlength":

@@ -230,6 +230,8 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        // parse once, so that invalid JSON fails the start of the endpoint
+        AlibabaEventBridgeUtils.parseAllowedBusesFromString(allowedEventSources, eventBusName);
         if (eventSourceCache == null) {
             eventSourceCache = new EventSourceCache(eventSourceCacheTtl);
         }

@@ -217,6 +217,10 @@
                                     <fromJavasource>
                                         <includeSetters>true</includeSetters>
                                     </fromJavasource>
+                                    <!-- the Gmail API requires it, although it is set with a setter -->
+                                    <requiredOptions>
+                                        <requiredOption>startHistoryId</requiredOption>
+                                    </requiredOptions>
                                 </api>
                                 <api>
                                     <apiName>drafts</apiName>

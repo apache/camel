@@ -64,10 +64,10 @@
         <aesh-version>3.19.3</aesh-version>
         <agroal-version>3.3</agroal-version>
         <allegro-converter-version>0.3.0</allegro-converter-version>
-        <alibabacloud-oss-version>0.6.1</alibabacloud-oss-version>
+        <alibabacloud-oss-version>0.6.2</alibabacloud-oss-version>
         <aliyun-sdk-mns-version>2.0.0</aliyun-sdk-mns-version>
         <aliyun-fc-open-version>2.1.0</aliyun-fc-open-version>
-        <aliyun-dysmsapi-version>4.6.0</aliyun-dysmsapi-version>
+        <aliyun-dysmsapi-version>5.0.1</aliyun-dysmsapi-version>
         <aliyun-kms-version>2.3.2</aliyun-kms-version>
         <aliyun-sls-version>5.18.1</aliyun-sls-version>
         <aliyun-eventbridge-version>7.7.2</aliyun-eventbridge-version>
@@ -89,7 +89,7 @@
         <asn1bean-version>1.16.0</asn1bean-version>
         <assertj-version>3.27.7</assertj-version>
         <asterisk-java-version>3.42.2</asterisk-java-version>
-        <atlassian-fugue-version>6.1.8</atlassian-fugue-version>
+        <atlassian-fugue-version>6.1.9</atlassian-fugue-version>
         <atmosphere-version>4.0.76</atmosphere-version>
         <avro-version>1.12.2</avro-version>
         <avro-ipc-jetty-version>1.12.2</avro-ipc-jetty-version>
@@ -153,8 +153,8 @@
         <cxf-xjc-plugin-version>4.2.0</cxf-xjc-plugin-version>
         <cxf-xjc-utils-version>4.2.0</cxf-xjc-utils-version>
         <daffodil-version>3.10.0</daffodil-version>
-        <dapr-version>1.19.0</dapr-version>
-        <dapr-workflow-version>1.19.0</dapr-workflow-version>
+        <dapr-version>1.19.1</dapr-version>
+        <dapr-workflow-version>1.19.1</dapr-workflow-version>
         <datasonnet-mapper-version>3.0.1.3</datasonnet-mapper-version>
         <debezium-version>3.7.1.Final</debezium-version>
         <debezium-db2-jcc-version>12.1.5.0</debezium-db2-jcc-version>
@@ -192,7 +192,7 @@
         <fory-version>1.7.7</fory-version>
         <ph-ubl-version>10.2.0</ph-ubl-version>
         <j8583-version>3.0.1</j8583-version>
-        <jtoon-version>3.0.0</jtoon-version>
+        <jtoon-version>3.0.2</jtoon-version>
         <jakarta-jms-api-version>3.1.0</jakarta-jms-api-version>
         <jakarta-persistence-api-version>3.2.0</jakarta-persistence-api-version>
         <jakarta-json-api-version>2.1.3</jakarta-json-api-version>
@@ -204,7 +204,7 @@
         <jaxb-xjc-version>4.0.9</jaxb-xjc-version>
         <jaxb-jxc-version>4.0.9</jaxb-jxc-version>
         <gmavenplus-plugin-version>5.1.0</gmavenplus-plugin-version>
-        <google-auth-library-oauth2-http-version>1.57.0</google-auth-library-oauth2-http-version>
+        <google-auth-library-oauth2-http-version>1.58.0</google-auth-library-oauth2-http-version>
         <google-api-client-version>2.9.2</google-api-client-version>
         <google-api-services-drive-version>v3-rev20251210-2.0.0</google-api-services-drive-version>
         <google-api-services-calendar-version>v3-rev20251207-2.0.0</google-api-services-calendar-version>
@@ -226,7 +226,7 @@
         <google-cloud-texttospeech-version>2.104.0</google-cloud-texttospeech-version>
         <google-genai-version>2.0.0</google-genai-version>
         <graalvm-version>25.5.5.0.3</graalvm-version>
-        <graphql-java-version>26.1</graphql-java-version>
+        <graphql-java-version>26.2</graphql-java-version>
         <greenmail-version>2.1.15</greenmail-version>
         <groovy-version>5.1.3</groovy-version>
         <grpc-version>1.86.0</grpc-version>
@@ -368,7 +368,7 @@
         <langchain4j-version>1.24.1</langchain4j-version>
         <!-- remove this one when all langchain4j artifacts are made final -->
         <langchain4j-beta-version>1.24.1-beta34</langchain4j-beta-version> <!-- dependencies in beta version are still in tech preview mode in the Langchain4j project -->
-        <langchain4j-community-version>1.24.0-beta34</langchain4j-community-version> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community--> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community-->
+        <langchain4j-community-version>1.24.1-beta34</langchain4j-community-version> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community--> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community-->
         <leveldbjni-version>1.8</leveldbjni-version>
         <leveldb-api-version>0.12</leveldb-api-version>
         <leveldb-version>0.12</leveldb-version>
@@ -449,7 +449,7 @@
         <opentelemetry-version>1.68.0</opentelemetry-version>
         <opentelemetry-alpha-version>1.68.0-alpha</opentelemetry-alpha-version>
         <opentelemetry-proto-version>1.11.0-alpha</opentelemetry-proto-version>
-        <opentelemetry-log4j2-version>2.33.1-alpha</opentelemetry-log4j2-version>
+        <opentelemetry-log4j2-version>2.34.0-alpha</opentelemetry-log4j2-version>
         <opentelemetry-incubator-version>1.43.0-alpha</opentelemetry-incubator-version>
         <opentelemetry-semconv-version>1.30.1-alpha</opentelemetry-semconv-version>
         <optaplanner-version>10.2.0</optaplanner-version>
@@ -543,7 +543,7 @@
         <stompjms-version>1.19</stompjms-version>
         <stripe-java-version>34.1.0</stripe-java-version>
         <swagger-java-version>1.6.10</swagger-java-version>
-        <swagger-openapi3-version>2.2.36</swagger-openapi3-version>
+        <swagger-openapi3-version>2.2.53</swagger-openapi3-version>
         <swagger-java-parser-version>1.0.65</swagger-java-parser-version>
         <swagger-openapi3-java-parser-version>2.1.48</swagger-openapi3-java-parser-version>
         <swagger-request-validator-version>2.46.1</swagger-request-validator-version>

@@ -23,10 +23,10 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class MessageMediaEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true)})
     private String pathAccountSid;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the message"), @ApiMethod(methodName = "deleter", description="The SID of the message"), @ApiMethod(methodName = "fetcher", description="The SID of the message"), @ApiMethod(methodName = "fetcher", description="The SID of the message"), @ApiMethod(methodName = "reader", description="The SID of the message"), @ApiMethod(methodName = "reader", description="The SID of the message")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the message"), @ApiMethod(methodName = "fetcher", description="The SID of the message"), @ApiMethod(methodName = "reader", description="The SID of the message")})
     private String pathMessageSid;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the media file"), @ApiMethod(methodName = "fetcher", description="The SID of the media file")})
