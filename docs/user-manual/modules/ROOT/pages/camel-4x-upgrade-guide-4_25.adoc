@@ -102,6 +102,38 @@ For absolute-URI request lines (proxy-style: `GET http://example.com/foo HTTP/1.
 scheme, host and port come from the URI. When the absolute URI carries no port, the conventional default
 (80 for http, 443 for https) is used as before.
 
+=== camel-netty-http - producer response limits, proxy uri and option groups
+
+The `maxHeaderSize`, `maxInitialLineLength` and `maxChunkSize` options now also apply to the responses that the
+producer receives. Before, the producer used the Netty defaults, which are the same as the default values of these
+options, so the limits only change for a route that sets one of them.
+
+The following applies to every producer, including one that uses the default limits. A response that the producer
+cannot read now fails the exchange with a `CamelExchangeException`, and the producer closes the connection. For
+example, the cause is a `TooLongFrameException` when the headers exceed `maxHeaderSize`, or when the status line or a
+chunk size line exceeds `maxInitialLineLength`. Before:
+
+* A response whose headers exceeded `maxHeaderSize` came back with the status of the server and an empty body, and
+  without the headers after the limit.
+* A response whose status line exceeded `maxInitialLineLength` failed with the status code `999`.
+* A chunked response with an invalid chunk came back with a truncated body.
+
+The producer also closes a pooled connection on which it receives data that it cannot read while no request waits for
+a reply, and, with `disableStreamCache=true`, a connection on which a chunk of the streamed body is invalid. Before,
+such a connection stayed in the pool, and the next request that used it never got its reply.
+
+An endpoint uri written as `proxy:host:port`, without the double slash, is now a proxy endpoint, like
+`proxy://host:port`. Before, it became an `https` endpoint with ssl turned on.
+
+The `mapHeaders`, `chunkedMaxContentLength`, `maxHeaderSize`, `maxInitialLineLength` and `maxChunkSize` options
+apply to both the consumer and the producer, and are no longer in the consumer group. The `synchronous` option
+applies only to the producer, and is now in the producer group. In the Endpoint DSL, `synchronous` is therefore no
+longer available on the consumer builder.
+
+The `configuration` option of the component takes a `NettyHttpConfiguration`. In the Component DSL, the
+`configuration` method of the `netty-http` builder now takes a `NettyHttpConfiguration` instead of a
+`NettyConfiguration`.
+
 === Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and

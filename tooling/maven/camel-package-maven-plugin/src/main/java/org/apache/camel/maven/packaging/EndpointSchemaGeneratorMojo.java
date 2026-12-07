@@ -865,9 +865,12 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
 
         List<ComponentOptionModel> options;
         if (parentData != null) {
-            Set<String> parentOptionsNames = parentData.getComponentOptions().stream()
-                    .map(ComponentOptionModel::getName).collect(Collectors.toSet());
-            options = componentModel.getComponentOptions().stream().filter(o -> !parentOptionsNames.contains(o.getName()))
+            // the parent configurer handles the options of the parent, unless the child declares the option with
+            // another type (such as a subclass of the parent configuration), as it must then be bound with that type
+            Set<String> parentOptions = parentData.getComponentOptions().stream()
+                    .map(o -> o.getName() + ":" + o.getJavaType()).collect(Collectors.toSet());
+            options = componentModel.getComponentOptions().stream()
+                    .filter(o -> !parentOptions.contains(o.getName() + ":" + o.getJavaType()))
                     .toList();
         } else {
             options = componentModel.getComponentOptions();

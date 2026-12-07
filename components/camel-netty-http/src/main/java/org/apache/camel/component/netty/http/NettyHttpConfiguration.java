@@ -53,7 +53,7 @@ public class NettyHttpConfiguration extends NettyConfiguration {
                             + " the fields of a form POST. The Content-Type header is not decoded. A custom"
                             + " nettyHttpBinding must apply this option itself.")
     private boolean urlDecodeHeaders;
-    @UriParam(label = "consumer,advanced", defaultValue = "true",
+    @UriParam(label = "advanced", defaultValue = "true",
               description = "Whether to map the HTTP headers to message headers: those of the request on the consumer,"
                             + " with its query parameters and form fields, and those of the response on the producer."
                             + " When disabled, the Camel headers such as CamelHttpMethod and CamelHttpResponseCode are"
@@ -103,16 +103,16 @@ public class NettyHttpConfiguration extends NettyConfiguration {
                             + " suspended. If false, the consumer is removed from the server while it is suspended, and"
                             + " the server stops listening on the port when no other consumer uses it.")
     private boolean send503whenSuspended = true;
-    @UriParam(label = "consumer,advanced", defaultValue = "" + 1024 * 1024,
+    @UriParam(label = "advanced", defaultValue = "" + 1024 * 1024,
               description = "The maximum length in bytes of the content of a received HTTP message, whether it is sent"
                             + " in one piece or in chunks, which the Netty HttpObjectAggregator collects into one message."
                             + " Applies to the requests of the consumer and the responses of the producer.")
     private int chunkedMaxContentLength = 1024 * 1024;
-    @UriParam(label = "consumer,advanced", defaultValue = "8192")
+    @UriParam(label = "advanced", defaultValue = "8192")
     private int maxHeaderSize = 8192;
-    @UriParam(label = "consumer,advanced", defaultValue = "4096")
+    @UriParam(label = "advanced", defaultValue = "4096")
     private int maxInitialLineLength = 4096;
-    @UriParam(label = "consumer,advanced", defaultValue = "8192")
+    @UriParam(label = "advanced", defaultValue = "8192")
     private int maxChunkSize = 8192;
     @UriParam(label = "producer,advanced", defaultValue = "200-299")
     private String okStatusCodeRange = "200-299";
@@ -120,7 +120,7 @@ public class NettyHttpConfiguration extends NettyConfiguration {
               description = "Whether the producer sends the request target as the path and query only, such as"
                             + " /foo?a=b, instead of the absolute URL.")
     private boolean useRelativePath = true;
-    @UriParam(defaultValue = "false", label = "advanced",
+    @UriParam(defaultValue = "false", label = "producer,advanced",
               description = "Whether the producer processes the exchange synchronously: the calling thread waits for the"
                             + " response, instead of the routing continuing asynchronously when the response arrives.")
     private boolean synchronous;
@@ -309,7 +309,9 @@ public class NettyHttpConfiguration extends NettyConfiguration {
 
     /**
      * The maximum length of the initial line (e.g. {@code "GET / HTTP/1.0"} or {@code "HTTP/1.0 200 OK"}) If the length
-     * of the initial line exceeds this value, a {@link TooLongFrameException} will be raised.
+     * of the initial line exceeds this value, a {@link TooLongFrameException} will be raised. Applies to the requests
+     * that the consumer receives and to the responses that the producer receives. A consumer that uses a shared server
+     * applies the limits of the shared server instead.
      *
      * See {@link io.netty.handler.codec.http.HttpObjectDecoder}
      */
@@ -324,7 +326,9 @@ public class NettyHttpConfiguration extends NettyConfiguration {
     /**
      * The maximum length of the content or each chunk. If the content length (or the length of each chunk) exceeds this
      * value, the content or chunk will be split into multiple {@link io.netty.handler.codec.http.HttpContent}s whose
-     * length is {@code maxChunkSize} at maximum.
+     * length is {@code maxChunkSize} at maximum. Applies to the requests that the consumer receives and to the
+     * responses that the producer receives. A consumer that uses a shared server applies the limits of the shared
+     * server instead.
      *
      * See {@link io.netty.handler.codec.http.HttpObjectDecoder}
      */
@@ -338,7 +342,9 @@ public class NettyHttpConfiguration extends NettyConfiguration {
 
     /**
      * The maximum length of all headers. If the sum of the length of each header exceeds this value, a
-     * {@link io.netty.handler.codec.TooLongFrameException} will be raised.
+     * {@link io.netty.handler.codec.TooLongFrameException} will be raised. Applies to the requests that the consumer
+     * receives and to the responses that the producer receives. A consumer that uses a shared server applies the limits
+     * of the shared server instead.
      */
     public void setMaxHeaderSize(int maxHeaderSize) {
         this.maxHeaderSize = maxHeaderSize;
