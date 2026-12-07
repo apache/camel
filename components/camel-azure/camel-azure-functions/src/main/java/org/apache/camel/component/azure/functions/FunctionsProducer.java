@@ -311,6 +311,7 @@ public class FunctionsProducer extends DefaultProducer {
         String resourceGroup = configProxy.getResourceGroup(exchange);
         String location = configProxy.getLocation(exchange);
         String runtime = configProxy.getRuntime(exchange);
+        String runtimeVersion = configProxy.getRuntimeVersion(exchange);
         String storageConnectionString = configProxy.getStorageConnectionString(exchange);
 
         if (ObjectHelper.isEmpty(location)) {
@@ -320,45 +321,29 @@ public class FunctionsProducer extends DefaultProducer {
             throw new IllegalArgumentException("Storage connection string is required for createFunctionApp operation");
         }
 
-        // Build the function app - create base then update with settings
-        FunctionApp app = appServiceManager.functionApps()
+        // Build the function app - create with app settings to avoid creating an unused storage account
+        String functionsRuntimeVersion = ObjectHelper.isNotEmpty(runtimeVersion) ? runtimeVersion : "~4";
+
+        FunctionApp.DefinitionStages.WithCreate definition = appServiceManager.functionApps()
                 .define(functionAppName)
                 .withRegion(location)
                 .withExistingResourceGroup(resourceGroup)
                 .withNewConsumptionPlan()
-                .withRuntimeVersion("~4")
-                .create();
+                .withRuntimeVersion(functionsRuntimeVersion)
+                .withAppSetting("AzureWebJobsStorage", storageConnectionString);
 
-        // Update with app settings after creation
+        // Set FUNCTIONS_WORKER_RUNTIME before creation to avoid an unused storage account
         if ("java".equalsIgnoreCase(runtime)) {
-            app.update()
-                    .withAppSetting("AzureWebJobsStorage", storageConnectionString)
-                    .withAppSetting("FUNCTIONS_WORKER_RUNTIME", "java")
-                    .apply();
+            definition = definition.withAppSetting("FUNCTIONS_WORKER_RUNTIME", "java");
         } else if ("node".equalsIgnoreCase(runtime)) {
-            app.update()
-                    .withAppSetting("AzureWebJobsStorage", storageConnectionString)
-                    .withAppSetting("FUNCTIONS_WORKER_RUNTIME", "node")
-                    .apply();
+            definition = definition.withAppSetting("FUNCTIONS_WORKER_RUNTIME", "node");
         } else if ("python".equalsIgnoreCase(runtime)) {
-            app.update()
-                    .withAppSetting("AzureWebJobsStorage", storageConnectionString)
-                    .withAppSetting("FUNCTIONS_WORKER_RUNTIME", "python")
-                    .apply();
+            definition = definition.withAppSetting("FUNCTIONS_WORKER_RUNTIME", "python");
         } else if ("dotnet".equalsIgnoreCase(runtime)) {
-            app.update()
-                    .withAppSetting("AzureWebJobsStorage", storageConnectionString)
-                    .withAppSetting("FUNCTIONS_WORKER_RUNTIME", "dotnet")
-                    .apply();
-        } else {
-            // Default
-            app.update()
-                    .withAppSetting("AzureWebJobsStorage", storageConnectionString)
-                    .apply();
+            definition = definition.withAppSetting("FUNCTIONS_WORKER_RUNTIME", "dotnet");
         }
 
-        // Refresh the app to get updated state
-        app = appServiceManager.functionApps().getByResourceGroup(resourceGroup, functionAppName);
+        FunctionApp app = definition.create();
 
         Message message = exchange.getMessage();
         message.setBody(functionAppToMap(app));

@@ -133,9 +133,8 @@ public class FunctionsConfiguration implements Cloneable {
                             + " no FUNCTIONS_WORKER_RUNTIME.")
     private String runtime;
 
-    @UriParam(label = "producer",
-              description = "The runtime version of the function app that createFunctionApp creates. Not used yet: createFunctionApp"
-                            + " always sets the Functions runtime version ~4.")
+    @UriParam(label = "producer", defaultValue = "~4",
+              description = "The runtime version of the function app that createFunctionApp creates, such as ~4 or ~3. Defaults to ~4.")
     private String runtimeVersion;
 
     @UriParam(label = "producer", security = "secret",

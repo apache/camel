@@ -78,7 +78,8 @@ public class FunctionsComponent extends DefaultComponent {
             }
         } else {
             // For management operations, subscription ID and resource group are required
-            if (ObjectHelper.isEmpty(config.getSubscriptionId())) {
+            // Skip subscription ID check when appServiceManager is set
+            if (config.getAppServiceManager() == null && ObjectHelper.isEmpty(config.getSubscriptionId())) {
                 throw new IllegalArgumentException(
                         "Subscription ID is required for management operations. "
                                                    + "Set the subscriptionId parameter.");
