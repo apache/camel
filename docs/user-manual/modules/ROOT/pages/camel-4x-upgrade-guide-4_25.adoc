@@ -803,6 +803,16 @@ Several SNMPv3 endpoints with different users can now be used in the same applic
 All SNMPv3 endpoints, the `TRAP` consumer included, now register the default security protocols of SNMP4J when they
 start, so the SHA-2 authentication protocols and the privacy protocols are available without registering them.
 
+=== camel-salesforce - Pub/Sub API event classes trusted by Avro automatically
+
+Since Apache Avro 1.12.2, the Pub/Sub API operations needed the `org.apache.avro.SERIALIZABLE_CLASSES` or
+`org.apache.avro.SERIALIZABLE_PACKAGES` JVM system property to publish or receive events with the generated
+`SpecificRecord` classes of the `com.sforce.eventbus` package or with a `pubSubPojoClass`. When a Pub/Sub endpoint
+starts, Camel now adds these classes, and the records, enums and fixed types their schemas refer to (except `java`,
+`javax`, `jdk` and `sun` classes), to the Avro `ClassSecurityValidator`. The trust applies to the whole JVM, so to every Avro reader and writer in it, and is added on
+top of a custom validator installed with `ClassSecurityValidator.setGlobal`. The system properties can be removed if
+they only listed these classes.
+
 === camel-spring-redis - SpringRedisIdempotentRepository.clear() deletes only the set of the repository
 
 `SpringRedisIdempotentRepository.clear()` (also the `clear` JMX operation) now deletes only the Redis set named by
