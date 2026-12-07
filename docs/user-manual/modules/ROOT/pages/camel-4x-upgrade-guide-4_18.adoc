@@ -49,6 +49,24 @@ put an expression into a header for such an option need to write the expression 
 * On this release line, the options are a fixed list of the components above, kept in `camel-core`. Other
   components, and `recipientList`, `routingSlip` and `dynamicRouter`, are not changed.
 
+=== camel-sql - a dynamic uri keeps the expression parameters of the query
+
+With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters
+of a `sql` query (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) now keep the text that is written in the uri, and
+the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and
+their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")`
+looked up a parameter named after the value of the header.
+
+* An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for
+  example with `toD("sql:${header.myQuery}")` where the header holds `:#${...}`), now fails with a
+  `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`)
+  in the computed uri work as before.
+* A computed query that loads the SQL from a resource (`file:`, `classpath:`, `http:`, `ref:` or `bean:`) is rejected
+  as well, unless the uri as written in the route starts with that resource, such as
+  `toD("sql:classpath:sql/${header.name}.sql")`.
+* With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
+* This change comes with `camel-sql` itself, in addition to the components listed in the `camel-core` note above.
+
 === camel-ftp, camel-mina-sftp, camel-jsch, camel-azure-files - the starting directory check resolves a name as a server does
 
 The check that a file is in the starting directory (`jailStartingDirectory=true`, the default, for a producer, and the
