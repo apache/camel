@@ -292,28 +292,32 @@ The option is used by agents defined in YAML or XML. Outside this component, att
 by routes.
 
 A tag may have `input` routes, `output` routes or both: once the context has started all routes, the agent checks the
-prompt with the tags that have an `input` route, and the answer with the tags that have an `output` route. A tag with
-no route at all fails the start of the agent route when it starts with the context, or at each start with the
-supervising route controller, so the agent is never silently unguarded; the calls of an agent route added later fail
-closed until the tag has a route. The startup logs one `INFO` line per tag:
+prompt with the tags that have an `input` route, and the answer with the tags that have an `output` route. The rules:
 
+* *Startup check*: a tag with no route at all fails the start of the agent route when it starts with the context, or
+at each start with the supervising route controller, so the agent is never silently unguarded. The startup logs one
+`INFO` line per tag and producer (two routes that send to the same endpoint URI each log it):
++
 ----
 ai-guardrail: agent support: tag 'support': input=1 route(s), output=0 route(s)
 ----
-
-The split by type is made once all routes are started (or at the first call of an agent route added or restarted
-later), and made again at the next call once a tag has a route of a type it had none of. So the guardrail routes may
-be defined after the agent route, or added later; one with `autoStartup=false` counts, and fails the calls closed
-until it starts. A call before all routes
-are started checks both types for every tag, so a type with no route yet fails it closed. A type is not dropped while the
-agent endpoint exists: once all guardrail routes of a type of a tag are removed, the calls fail closed until one is
-added again, also after the agent route restarts. Removing the agent route removes its endpoint: when it is added again,
-only the types the tags have routes of at that time are checked. An empty `guardrailTags` (for example a property
-placeholder that resolves to empty) fails the startup. The option requires `camel-ai-guardrail` on the
-classpath, and only works when Camel creates the agent (from `agentConfiguration` or `provider`): set on an endpoint
-with `agent` or `agentFactory` (or neither), it fails the startup, while the `guardrailTags` of the component are
-ignored by such an endpoint, with a `WARN`. With `lazyStartProducer=true` these startup errors surface at the first
-call instead, which fails.
+* *Late routes*: the split by type is made once all routes are started (or at the first call of an agent route added
+or restarted later), and made again at the next call once a tag has a route of a type it had none of. So the
+guardrail routes may be defined after the agent route, or added later; one with `autoStartup=false` counts, and fails
+the calls closed until it starts. A call before all routes are started checks both types for every tag, so a type
+with no route yet fails it closed. The calls of an agent route added later fail closed until the tag has a route.
+* *Removed guardrail routes*: a type is not dropped while the agent endpoint exists: once all guardrail routes of a
+type of a tag are removed, the calls fail closed until one is added again, also after the agent route restarts.
+* *Removed agent route*: removing the agent route removes its endpoint: when it is added again, only the types the
+tags have routes of at that time are checked.
+* *Empty value*: an empty `guardrailTags` (for example a property placeholder that resolves to empty) fails the
+startup.
+* *Inline agents only*: the option requires `camel-ai-guardrail` on the classpath, and only works when Camel creates
+the agent (from `agentConfiguration` or `provider`). An endpoint with `agent`, `agentFactory` or an `Agent` bean from
+the registry (autowired, or looked up by the agent id) fails the startup, also when `guardrailTags` is set on the
+component: remove that agent, or put the guardrails into it.
+* *lazyStartProducer*: with `lazyStartProducer=true` these startup errors surface at the first call instead, which
+fails.
 
 ._Java DSL: reject a prompt with a US social security number_
 [source,java]

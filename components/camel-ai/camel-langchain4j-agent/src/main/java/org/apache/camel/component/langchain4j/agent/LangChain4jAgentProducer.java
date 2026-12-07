@@ -163,9 +163,13 @@ public class LangChain4jAgentProducer extends DefaultProducer {
             if (endpoint.getConfiguration().getAgentConfiguration() == null
                     || endpoint.getConfiguration().getAgent() != null
                     || endpoint.getConfiguration().getAgentFactory() != null) {
+                // also set on the component: fail closed rather than run an agent without the guardrails
                 throw new IllegalArgumentException(
-                        "guardrailTags only works in inline agent creation mode (agentConfiguration or provider, without"
-                                                   + " agent or agentFactory)");
+                        "guardrailTags of langchain4j-agent:" + endpoint.getAgentId()
+                                                   + " needs an agent that Camel creates inline (agentConfiguration or"
+                                                   + " provider), but the endpoint uses an agent, an agentFactory or an"
+                                                   + " Agent bean from the registry: remove that agent option or bean, or"
+                                                   + " put the guardrails into that agent");
             }
             if (getEndpoint().getCamelContext().getClassResolver()
                     .resolveClass(RouteGuardrailsSupport.REGISTRY_CLASS)
@@ -779,7 +783,7 @@ public class LangChain4jAgentProducer extends DefaultProducer {
                 answer = guardrailAttachment;
                 if (answer == null || RouteGuardrailsSupport.isStale(endpoint.getCamelContext(), answer)) {
                     answer = RouteGuardrailsSupport.resolve(
-                            endpoint.getCamelContext(), guardrailTags, endpoint.getAgentId(), endpoint.guardrailTypes);
+                            endpoint.getCamelContext(), guardrailTags, endpoint.getAgentId(), endpoint.getGuardrailTypes());
                     guardrailAttachment = answer;
                 }
             }
@@ -790,7 +794,7 @@ public class LangChain4jAgentProducer extends DefaultProducer {
     private void onContextFullyStarted() {
         if (isStarted()) {
             guardrailAttachment = RouteGuardrailsSupport.resolve(endpoint.getCamelContext(), guardrailTags,
-                    endpoint.getAgentId(), endpoint.guardrailTypes);
+                    endpoint.getAgentId(), endpoint.getGuardrailTypes());
             beforeFullStart = false;
         }
     }

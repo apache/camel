@@ -91,8 +91,9 @@ public class LangChain4jAgentConfiguration implements Cloneable {
                             + " with the context; for an agent route added later, its calls fail until the tag has a"
                             + " route. Requires"
                             + " camel-ai-guardrail on the classpath."
-                            + " Only works when Camel creates the agent, from agentConfiguration or provider: set on the"
-                            + " component, an endpoint with agent or agentFactory ignores it.")
+                            + " Only works when Camel creates the agent, from agentConfiguration or provider: an endpoint"
+                            + " with agent or agentFactory, or with an Agent bean from the registry (autowired or looked up"
+                            + " by the agent id), fails to start, also when the option is set on the component.")
     private String guardrailTags;
 
     @UriParam(description = "The MCP (Model Context Protocol) clients, of type dev.langchain4j.mcp.client.McpClient, whose"

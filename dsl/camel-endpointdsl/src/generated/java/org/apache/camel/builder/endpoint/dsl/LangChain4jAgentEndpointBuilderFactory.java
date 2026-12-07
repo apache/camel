@@ -240,8 +240,10 @@ public interface LangChain4jAgentEndpointBuilderFactory {
          * agent starts with the context; for an agent route added later, its
          * calls fail until the tag has a route. Requires camel-ai-guardrail on
          * the classpath. Only works when Camel creates the agent, from
-         * agentConfiguration or provider: set on the component, an endpoint
-         * with agent or agentFactory ignores it.
+         * agentConfiguration or provider: an endpoint with agent or
+         * agentFactory, or with an Agent bean from the registry (autowired or
+         * looked up by the agent id), fails to start, also when the option is
+         * set on the component.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

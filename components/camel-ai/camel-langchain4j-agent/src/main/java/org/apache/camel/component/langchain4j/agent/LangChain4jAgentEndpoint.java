@@ -70,7 +70,7 @@ public class LangChain4jAgentEndpoint extends DefaultEndpoint {
     // the guardrail types (by name: camel-ai-guardrail is optional) each tag of guardrailTags had routes of. Kept across
     // restarts of the agent, so a type whose routes are removed stays checked (the call fails closed). Reset when the
     // endpoint is removed with the agent route
-    final Map<String, Set<String>> guardrailTypes = new ConcurrentHashMap<>();
+    private final Map<String, Set<String>> guardrailTypes = new ConcurrentHashMap<>();
 
     public LangChain4jAgentEndpoint(String endpointUri, Component component, String agentId,
                                     LangChain4jAgentConfiguration configuration) {
@@ -96,6 +96,10 @@ public class LangChain4jAgentEndpoint extends DefaultEndpoint {
      */
     public String getAgentId() {
         return agentId;
+    }
+
+    Map<String, Set<String>> getGuardrailTypes() {
+        return guardrailTypes;
     }
 
     public LangChain4jAgentConfiguration getConfiguration() {

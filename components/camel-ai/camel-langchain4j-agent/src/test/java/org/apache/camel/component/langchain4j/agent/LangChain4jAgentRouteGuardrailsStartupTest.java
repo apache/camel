@@ -52,6 +52,8 @@ import static org.awaitility.Awaitility.await;
 class LangChain4jAgentRouteGuardrailsStartupTest {
 
     private static final String AGENT = "langchain4j-agent:startup?agentConfiguration=#agentConfig&guardrailTags=support";
+    private static final String REJECTED
+            = "guardrailTags of langchain4j-agent:startup needs an agent that Camel creates inline";
 
     @Test
     void tagWithoutRouteFailsStartup() throws Exception {
@@ -92,28 +94,60 @@ class LangChain4jAgentRouteGuardrailsStartupTest {
     }
 
     @Test
-    void componentGuardrailTagsAreIgnoredByAnAgentBean() throws Exception {
+    void componentGuardrailTagsWithAnAutowiredAgentFailStartup() throws Exception {
         try (CamelContext context = new DefaultCamelContext()) {
             LangChain4jAgentComponent component = new LangChain4jAgentComponent();
             component.getConfiguration().setGuardrailTags("support");
-            // not autowired with the beans below: each endpoint sets its own agent
-            component.setAutowiredEnabled(false);
             context.addComponent("langchain4j-agent", component);
+            // the single Agent bean is autowired on the component, and takes precedence over agentConfiguration
             context.getRegistry().bind("myAgent", new AgentWithoutMemory(new AgentConfiguration().withChatModel(model())));
             context.getRegistry().bind("agentConfig", new AgentConfiguration().withChatModel(model()));
             context.addRoutes(new RouteBuilder() {
                 @Override
                 public void configure() {
-                    from("direct:bean").to("langchain4j-agent:bean?agent=#myAgent");
+                    from("direct:agent").to("langchain4j-agent:startup?agentConfiguration=#agentConfig");
+                }
+            });
+            context.addRoutes(guardrailRoute("output"));
+            assertThatThrownBy(context::start).hasStackTraceContaining(REJECTED);
+        }
+    }
+
+    @Test
+    void componentGuardrailTagsWithAnAgentFactoryFailStartup() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            LangChain4jAgentComponent component = new LangChain4jAgentComponent();
+            component.getConfiguration().setGuardrailTags("support");
+            component.setAutowiredEnabled(false);
+            context.addComponent("langchain4j-agent", component);
+            context.getRegistry().bind("myFactory", agentFactory());
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:agent").to("langchain4j-agent:startup?agentFactory=#myFactory");
+                }
+            });
+            context.addRoutes(guardrailRoute("output"));
+            assertThatThrownBy(context::start).hasStackTraceContaining(REJECTED);
+        }
+    }
+
+    @Test
+    void componentGuardrailTagsApplyToAnInlineAgent() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            LangChain4jAgentComponent component = new LangChain4jAgentComponent();
+            component.getConfiguration().setGuardrailTags("support");
+            context.addComponent("langchain4j-agent", component);
+            context.getRegistry().bind("agentConfig", new AgentConfiguration().withChatModel(model()));
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
                     from("direct:agent").to("langchain4j-agent:startup?agentConfiguration=#agentConfig");
                 }
             });
             context.addRoutes(guardrailRoute("output"));
             context.start();
 
-            // the agent bean runs as configured, without the guardrails of the component
-            assertThat(context.createProducerTemplate().requestBody("direct:bean", "hi", String.class)).isEqualTo("answer");
-            // an agent that Camel creates gets them
             assertThat(context.createProducerTemplate().requestBody("direct:agent", "hi", String.class))
                     .isEqualTo("guarded:answer");
         }
@@ -186,7 +220,7 @@ class LangChain4jAgentRouteGuardrailsStartupTest {
                 }
             });
             assertThatThrownBy(context::start)
-                    .hasStackTraceContaining("guardrailTags only works in inline agent creation mode");
+                    .hasStackTraceContaining(REJECTED);
         }
     }
 
@@ -203,31 +237,14 @@ class LangChain4jAgentRouteGuardrailsStartupTest {
                 }
             });
             assertThatThrownBy(context::start)
-                    .hasStackTraceContaining("guardrailTags only works in inline agent creation mode");
+                    .hasStackTraceContaining(REJECTED);
         }
     }
 
     @Test
     void agentFactoryIsRejected() throws Exception {
         try (CamelContext context = new DefaultCamelContext()) {
-            context.getRegistry().bind("myFactory", new AgentFactory() {
-                private CamelContext camelContext;
-
-                @Override
-                public Agent createAgent(Exchange exchange) {
-                    return new AgentWithoutMemory(new AgentConfiguration().withChatModel(model()));
-                }
-
-                @Override
-                public void setCamelContext(CamelContext camelContext) {
-                    this.camelContext = camelContext;
-                }
-
-                @Override
-                public CamelContext getCamelContext() {
-                    return camelContext;
-                }
-            });
+            context.getRegistry().bind("myFactory", agentFactory());
             context.addRoutes(new RouteBuilder() {
                 @Override
                 public void configure() {
@@ -235,7 +252,7 @@ class LangChain4jAgentRouteGuardrailsStartupTest {
                 }
             });
             assertThatThrownBy(context::start)
-                    .hasStackTraceContaining("guardrailTags only works in inline agent creation mode");
+                    .hasStackTraceContaining(REJECTED);
         }
     }
 
@@ -320,6 +337,27 @@ class LangChain4jAgentRouteGuardrailsStartupTest {
                             .log("checked")
                             .setHeader(AiGuardrailConstants.OUTCOME, constant("success"));
                 }
+            }
+        };
+    }
+
+    private static AgentFactory agentFactory() {
+        return new AgentFactory() {
+            private CamelContext camelContext;
+
+            @Override
+            public Agent createAgent(Exchange exchange) {
+                return new AgentWithoutMemory(new AgentConfiguration().withChatModel(model()));
+            }
+
+            @Override
+            public void setCamelContext(CamelContext camelContext) {
+                this.camelContext = camelContext;
+            }
+
+            @Override
+            public CamelContext getCamelContext() {
+                return camelContext;
             }
         };
     }
