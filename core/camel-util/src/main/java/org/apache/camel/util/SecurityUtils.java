@@ -64,6 +64,7 @@ public final class SecurityUtils {
         map.put("allowcontrolheaders", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowdatabaseandtablefromheaders", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowdatabasepathfromheader", new SecurityOption(INSECURE_DEV, "true"));
+        map.put("allowdocumentclassfromheader", new SecurityOption(INSECURE_SERIALIZATION, "true"));
         map.put("allowexternalentities", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowfilepathsource", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowjavaserializedobject", new SecurityOption(INSECURE_SERIALIZATION, "true"));
@@ -136,6 +137,9 @@ public final class SecurityUtils {
                 "component:clickhouse"));
         owners.put("allowdatabasepathfromheader", Set.of(
                 "component:duckdb"));
+        owners.put("allowdocumentclassfromheader", Set.of(
+                "component:elasticsearch",
+                "component:opensearch"));
         owners.put("allowexternalentities", Set.of(
                 "component:smooks"));
         owners.put("allowfilepathsource", Set.of(
