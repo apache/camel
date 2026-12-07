@@ -26,6 +26,7 @@ import org.apache.camel.Message;
 import org.apache.camel.Processor;
 import org.apache.camel.component.salesforce.api.SalesforceException;
 import org.apache.camel.component.salesforce.internal.client.PubSubApiClient;
+import org.apache.camel.component.salesforce.internal.client.PubSubAvroClassTrust;
 import org.apache.camel.support.DefaultConsumer;
 import org.apache.camel.support.service.ServiceHelper;
 
@@ -111,6 +112,7 @@ public class PubSubApiConsumer extends DefaultConsumer {
         }
 
         this.eventClassMap = endpoint.getComponent().getEventClassMap();
+        PubSubAvroClassTrust.trustEventClasses(eventClassMap.values());
         this.pubSubClient = new PubSubApiClient(
                 endpoint.getComponent().getSession(), endpoint.getComponent().getLoginConfig(),
                 endpoint.getComponent().getPubSubHost(), endpoint.getComponent().getPubSubPort(),
