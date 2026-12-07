@@ -59,6 +59,12 @@ The producer supports:
 * `copy` — bulk load one local file, from a `File` or a path `String`, using DuckDB `read_csv` / `read_parquet` / `read_json`
 * `ping` — `SELECT 1` connectivity check; sets `CamelDuckDbPingOk`
 
+The keys of the `Map` rows are the column names of the `insert`. Camel puts each table and column name in double
+quotes, and doubles a double quote inside the name, so a reserved word or any other text is used as one name. A name
+that is already in double quotes, such as `"MixedCase"` or `main."Events"`, is used as it is. It must be one complete
+quoted identifier (with every inner double quote doubled), otherwise the operation fails with a `DuckDbException` and
+no statement is run. A dot inside a quoted segment of a table name, as in `"my.schema"."events"`, is part of the name.
+
 The endpoint reuses one JDBC connection for its configured `databasePath` / `jdbcUrl` and serializes access for
 thread safety. Prefer a shared `DataSource` when you need concurrent producers. Set the
 `CamelDuckDbDatabasePath` header to open a short-lived connection to a different database file for a single

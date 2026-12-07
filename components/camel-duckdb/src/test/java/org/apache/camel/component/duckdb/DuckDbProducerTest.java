@@ -27,6 +27,7 @@ import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.camel.CamelExecutionException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
@@ -81,6 +82,56 @@ class DuckDbProducerTest extends CamelTestSupport {
         List<Map<String, Object>> rows
                 = template.requestBody(uri + "&operation=query", "SELECT \"group\" FROM \"order\"", List.class);
         assertThat(rows).extracting(row -> row.get("group")).containsExactly("cli");
+    }
+
+    @Test
+    void insertKeepsQuotedMixedCaseColumnName(@TempDir Path tempDir) throws Exception {
+        String uri = jdbcEndpoint(tempDir.resolve("test.db"));
+        template.sendBody(uri + "&operation=execute", "CREATE TABLE events (id INTEGER, \"Name\" VARCHAR)");
+        template.sendBody(uri + "&operation=insert&table=events", List.of(Map.of("id", 1, "\"Name\"", "ada")));
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> rows
+                = template.requestBody(uri + "&operation=query", "SELECT \"Name\" FROM events", List.class);
+        assertThat(rows).extracting(row -> row.get("Name")).containsExactly("ada");
+    }
+
+    @Test
+    void insertFailsWhenColumnNameIsNotOneQuotedIdentifier(@TempDir Path tempDir) throws Exception {
+        String uri = jdbcEndpoint(tempDir.resolve("test.db"));
+        template.sendBody(uri + "&operation=execute", "CREATE TABLE events (id INTEGER, name VARCHAR)");
+
+        assertThatThrownBy(() -> template.sendBody(uri + "&operation=insert&table=events",
+                List.of(Map.of("id", 1, "\"name\"x", "ada"))))
+                .isInstanceOf(CamelExecutionException.class)
+                .hasRootCauseInstanceOf(DuckDbException.class)
+                .rootCause().hasMessageContaining("\"name\"x")
+                .hasMessageContaining("one quoted identifier");
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> rows
+                = template.requestBody(uri + "&operation=query", "SELECT count(*) AS total FROM events", List.class);
+        assertThat(rows).extracting(row -> row.get("total")).containsExactly(0L);
+    }
+
+    @Test
+    void copyFailsWhenTableHeaderIsNotOneQuotedIdentifier(@TempDir Path tempDir) throws Exception {
+        String uri = jdbcEndpoint(tempDir.resolve("test.db"));
+        template.sendBody(uri + "&operation=execute", "CREATE TABLE events (id INTEGER, name VARCHAR)");
+
+        Path csv = tempDir.resolve("data.csv");
+        Files.writeString(csv, "id,name\n2,bob\n");
+
+        assertThatThrownBy(() -> template.sendBodyAndHeader(uri + "&operation=copy&table=events&format=csv", csv.toFile(),
+                DuckDbConstants.TABLE, "\"events\"x"))
+                .isInstanceOf(CamelExecutionException.class)
+                .hasRootCauseInstanceOf(DuckDbException.class)
+                .rootCause().hasMessageContaining("one quoted identifier");
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> rows
+                = template.requestBody(uri + "&operation=query", "SELECT count(*) AS total FROM events", List.class);
+        assertThat(rows).extracting(row -> row.get("total")).containsExactly(0L);
     }
 
     @Test
