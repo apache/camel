@@ -1073,42 +1073,36 @@ class A2AConsumerTest {
         assertThat(response.getTask().history()).isEmpty();
     }
 
-    @Test
-    void sendMessageRejectsNegativeHistoryLength() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void restSendRejectsNegativeHistoryLengthBeforeAdmission(boolean stream) throws Exception {
         A2AConfiguration config = new A2AConfiguration();
-        config.setName("History Agent");
-        config.setVersion("1.0.0");
-
-        A2AComponent component = new A2AComponent();
-        component.setCamelContext(context);
-
-        A2AEndpoint endpoint = new A2AEndpoint("a2a:history-agent-invalid", component, config);
-        endpoint.setAgentCardSource("history-agent-invalid");
-        endpoint.setCamelContext(context);
-        endpoint.doStart();
-
-        A2AConsumer consumer = new A2AConsumer(endpoint, exchange -> exchange.getMessage().setBody("Done"));
-
-        Message message = Message.builder()
-                .messageId("msg-history-negative")
-                .role(Message.Role.ROLE_USER)
-                .parts(List.of(new TextPart("Invalid history")))
-                .build();
-        SendMessageConfiguration configuration = new SendMessageConfiguration();
-        configuration.setHistoryLength(-1);
-        SendMessageRequest request = new SendMessageRequest();
-        request.setMessage(message);
-        request.setConfiguration(configuration);
-
-        Exchange exchange = new DefaultExchange(context);
-        exchange.getMessage().setBody(OBJECT_MAPPER.writeValueAsString(request));
-
-        consumer.handleSendMessage(exchange);
-
-        assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isEqualTo(400);
-        A2AError error = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), A2AError.class);
-        assertThat(error.getCode()).isEqualTo("InvalidParamsError");
-        assertThat(error.getMessage()).contains("configuration.historyLength");
+        enableStreaming(config);
+        A2AEndpoint endpoint = createEndpoint("a2a:invalid-history", "invalid-history", config);
+        A2ATaskStore store = endpoint.getTaskStore();
+        Task previous = Task.builder().id("task").status(new TaskStatus(TaskState.INPUT_REQUIRED)).build();
+        store.put(previous.id(), previous);
+        List<StreamResponse> events = new CopyOnWriteArrayList<>();
+        store.addSubscriber(previous.id(), (id, event) -> events.add(event));
+        AtomicInteger calls = new AtomicInteger();
+        A2AConsumer consumer = new A2AConsumer(endpoint, exchange -> calls.incrementAndGet());
+        consumer.doStart();
+        try {
+            Exchange exchange = send(consumer, "HTTP+JSON", stream, """
+                    {"message":{"taskId":"task","messageId":"m","role":"user","parts":[{"text":"answer"}]},
+                     "configuration":{"historyLength":-1}}
+                    """);
+            assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isEqualTo(400);
+            A2AError error = OBJECT_MAPPER.readValue(exchange.getMessage().getBody(byte[].class), A2AError.class);
+            assertThat(error.getCode()).isEqualTo("InvalidParamsError");
+            assertThat(events).isEmpty();
+            assertThat(store.get(previous.id())).isEqualTo(previous);
+            assertThat(calls).hasValue(0);
+            assertThat(error.getMessage()).contains("configuration.historyLength");
+        } finally {
+            consumer.doStop();
+            endpoint.doStop();
+        }
     }
 
     @Test
@@ -1982,7 +1976,7 @@ class A2AConsumerTest {
     void asyncPathQueuesWhenAtCapacity() throws Exception {
         CountDownLatch blockLatch = new CountDownLatch(1);
 
-        A2AConsumer consumer = createCapacityLimitedConsumer(1, 1, true, exchange -> {
+        A2AConsumer consumer = createCapacityLimitedConsumer(1, 2, true, exchange -> {
             blockLatch.await(10, TimeUnit.SECONDS);
         });
 
@@ -1992,15 +1986,20 @@ class A2AConsumerTest {
             consumer.handleSendMessage(first);
             SendMessageResponse firstResponse
                     = OBJECT_MAPPER.readValue(first.getMessage().getBody(byte[].class), SendMessageResponse.class);
-            assertEquals(TaskState.SUBMITTED, firstResponse.getTask().status().state());
+            assertThat(firstResponse.getTask().status().state()).isEqualTo(TaskState.SUBMITTED);
 
             // Second async request should be queued (not rejected)
             Exchange second = createSendMessageExchange();
             consumer.handleSendMessage(second);
             SendMessageResponse secondResponse
                     = OBJECT_MAPPER.readValue(second.getMessage().getBody(byte[].class), SendMessageResponse.class);
-            assertEquals(TaskState.SUBMITTED, secondResponse.getTask().status().state());
+            assertThat(secondResponse.getTask().status().state()).isEqualTo(TaskState.SUBMITTED);
             assertThat(second.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isNull();
+
+            Exchange overlap = send(consumer, "HTTP+JSON", false, """
+                    {"message":{"taskId":"%s","messageId":"m","role":"user","parts":[{"text":"again"}]}}
+                    """.formatted(secondResponse.getTask().id()));
+            assertThat(overlap.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isEqualTo(429);
 
             // Release the first task — queued task should drain
             blockLatch.countDown();
@@ -2013,12 +2012,13 @@ class A2AConsumerTest {
                     .untilAsserted(() -> {
                         Task t1 = consumer.getEndpoint().getTaskStore().get(taskId1);
                         Task t2 = consumer.getEndpoint().getTaskStore().get(taskId2);
-                        assertNotNull(t1);
-                        assertNotNull(t2);
-                        assertTrue(t1.status().state().isTerminal());
-                        assertTrue(t2.status().state().isTerminal());
+                        assertThat(t1).isNotNull();
+                        assertThat(t2).isNotNull();
+                        assertThat(t1.status().state().isTerminal()).isTrue();
+                        assertThat(t2.status().state().isTerminal()).isTrue();
                     });
         } finally {
+            blockLatch.countDown();
             consumer.doStop();
             consumer.doShutdown();
         }
@@ -2399,6 +2399,35 @@ class A2AConsumerTest {
             await().atMost(10, TimeUnit.SECONDS).until(() -> store.get("task").status().state() == TaskState.COMPLETED);
             assertThat(store.get("task").history()).extracting(Message::role)
                     .containsExactly(Message.Role.ROLE_USER, Message.Role.ROLE_AGENT);
+        } finally {
+            consumer.doStop();
+            endpoint.doStop();
+        }
+    }
+
+    @Test
+    void submittedReplyAcceptsAnotherTurnWithHistoryDisabled() throws Exception {
+        A2AConfiguration config = new A2AConfiguration();
+        config.setMaxTaskHistory(0);
+        A2AEndpoint endpoint = createEndpoint("a2a:submitted-reply", "submitted-reply", config);
+        A2AConsumer consumer = new A2AConsumer(
+                endpoint,
+                exchange -> exchange.getMessage().setHeader(A2AConstants.REPLY_TASK_STATE, TaskState.SUBMITTED.getProtoName()));
+        consumer.doStart();
+        try {
+            Exchange first = createSendMessageExchange();
+            consumer.handleSendMessage(first);
+            Task task = OBJECT_MAPPER.readValue(first.getMessage().getBody(byte[].class), SendMessageResponse.class).getTask();
+            assertThat(task.status().state()).isEqualTo(TaskState.SUBMITTED);
+            assertThat(task.history()).isNullOrEmpty();
+
+            Exchange next = send(consumer, "HTTP+JSON", false, """
+                    {"message":{"taskId":"%s","messageId":"next","role":"user","parts":[{"text":"continue"}]}}
+                    """.formatted(task.id()));
+            assertThat(next.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isNull();
+            Task reply = OBJECT_MAPPER.readValue(next.getMessage().getBody(byte[].class), SendMessageResponse.class).getTask();
+            assertThat(reply.id()).isEqualTo(task.id());
+            assertThat(reply.status().message().parts()).containsExactly(new TextPart("continue"));
         } finally {
             consumer.doStop();
             endpoint.doStop();

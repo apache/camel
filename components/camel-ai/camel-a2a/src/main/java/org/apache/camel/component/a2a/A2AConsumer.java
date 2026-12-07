@@ -853,7 +853,6 @@ public class A2AConsumer extends DefaultConsumer {
 
         SendMessageRequest request = A2AJsonMapper.convertValue(params, SendMessageRequest.class);
         validateSendMessageRequest(request);
-        validateSendConfiguration(request.getConfiguration());
         Task existing = existingTaskForSend(request, exchange);
         if (!tryAcquirePermit()) {
             throw serverBusy();
@@ -1242,9 +1241,6 @@ public class A2AConsumer extends DefaultConsumer {
     // ---- Shared processing logic (used by both REST and JSON-RPC paths) ----
 
     private SendMessageResponse processSendMessage(SendMessageRequest request, Exchange exchange) throws Exception {
-        validateSendMessageRequest(request);
-        validateSendConfiguration(request.getConfiguration());
-
         Exchange processorExchange = getEndpoint().createExchange();
         processorExchange.setProperty(A2AConstants.USER_PROFILE, exchange.getProperty(A2AConstants.USER_PROFILE));
         processorExchange.setProperty(A2AConstants.OAUTH_TOKEN_VALIDATION_RESULT,
@@ -1428,8 +1424,10 @@ public class A2AConsumer extends DefaultConsumer {
             if (Task.isTerminal(previous)) {
                 throw new TerminalTaskException(taskId);
             }
-            if (update.isRouting() || previous != null && previous.status() != null
-                    && previous.status().state() == TaskState.SUBMITTED) {
+            // Admission stores SUBMITTED without a message. A route returning SUBMITTED stores its reply in the status.
+            TaskStatus status = previous != null ? previous.status() : null;
+            boolean queued = status != null && status.state() == TaskState.SUBMITTED && status.message() == null;
+            if (queued || update.isRouting()) {
                 throw new ServerBusyException("A turn is already in progress for task " + taskId);
             }
             Task.Builder builder = createdTask ? Task.builder().id(taskId).contextId(contextId) : Task.builder(previous);
@@ -1563,14 +1561,6 @@ public class A2AConsumer extends DefaultConsumer {
         return contextId == null || contextId.isEmpty() ? UUID.randomUUID().toString() : contextId;
     }
 
-    private static void validateSendConfiguration(SendMessageConfiguration configuration) {
-        if (configuration != null
-                && configuration.getHistoryLength() != null
-                && configuration.getHistoryLength() < 0) {
-            throw new IllegalArgumentException("configuration.historyLength must be greater than or equal to zero");
-        }
-    }
-
     private static void validateSendMessageRequest(SendMessageRequest request) {
         if (request == null || request.getMessage() == null) {
             throw new IllegalArgumentException("message is required");
@@ -1580,6 +1570,12 @@ public class A2AConsumer extends DefaultConsumer {
         }
         if (request.getMessage().parts() == null || request.getMessage().parts().isEmpty()) {
             throw new IllegalArgumentException("message.parts must contain at least one part");
+        }
+        SendMessageConfiguration configuration = request.getConfiguration();
+        if (configuration != null
+                && configuration.getHistoryLength() != null
+                && configuration.getHistoryLength() < 0) {
+            throw new IllegalArgumentException("configuration.historyLength must be greater than or equal to zero");
         }
     }
 

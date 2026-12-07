@@ -252,7 +252,7 @@ steps:
 
 | `CamelA2AReplyTaskState`
 | `String`
-| State of the task returned by `SendMessage`; defaults to `TASK_STATE_COMPLETED`. Producer results do not change it.
+| State stored when the route returns a task for `SendMessage` or `SendStreamingMessage`. The stream ends with that status. Defaults to `TASK_STATE_COMPLETED`. Producer results do not change it.
 
 | `CamelA2AReplyType`
 | `String`
@@ -487,9 +487,9 @@ All valid task states (wire values use the A2A v1.0 proto names shown below; the
 
 The consumer manages transitions automatically:
 
-* `SUBMITTED` — when `returnImmediately=true` and the task is accepted
-* `WORKING` — when the route starts processing (async tasks)
-* `COMPLETED` — when `setBody` produces a non-null response
+* `SUBMITTED` — when the consumer accepts a turn
+* `WORKING` — when the route starts processing the turn
+* `COMPLETED` — the default when the route returns. For a task reply, the route can choose another state with `CamelA2AReplyTaskState`.
 * `FAILED` — when the route throws an exception or `asyncTimeout` expires
 
 Routes can emit any state explicitly via `${a2a:emit(INPUT_REQUIRED, 'Please provide your address')}` or `A2AProgress.emit(exchange, TaskState.AUTH_REQUIRED, "Re-authentication needed")`.
