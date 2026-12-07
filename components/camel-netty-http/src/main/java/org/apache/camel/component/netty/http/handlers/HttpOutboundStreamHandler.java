@@ -16,10 +16,12 @@
  */
 package org.apache.camel.component.netty.http.handlers;
 
+import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPromise;
 import io.netty.handler.stream.ChunkedWriteHandler;
+import io.netty.util.concurrent.PromiseCombiner;
 import org.apache.camel.component.netty.http.OutboundStreamHttpRequest;
 import org.apache.camel.component.netty.http.OutboundStreamHttpResponse;
 
@@ -32,9 +34,21 @@ public class HttpOutboundStreamHandler extends ChunkedWriteHandler {
             // incomplete: close the connection, otherwise the peer waits for the rest of the body
             promise = ctx.newPromise().addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
         } else if (msg instanceof OutboundStreamHttpResponse outboundStreamHttpResponse) {
-            // The server may close the connection when the caller's write promise completes. Keep it for the body.
+            // Connection: close must wait for the last chunk, and a failed header write must reach the caller.
+            ChannelPromise headers = ctx.newPromise();
+            ChannelPromise body = ctx.newPromise();
+            PromiseCombiner response = new PromiseCombiner(ctx.executor());
+            response.addAll((ChannelFuture) headers, body);
+            ChannelPromise caller = promise.unvoid();
+            response.finish(caller);
+            caller.addListener(f -> {
+                if (f.isCancelled()) {
+                    body.cancel(false);
+                }
+            });
             super.write(ctx, outboundStreamHttpResponse.getResponse(),
-                    ctx.newPromise().addListener(ChannelFutureListener.CLOSE_ON_FAILURE));
+                    headers.addListener(ChannelFutureListener.CLOSE_ON_FAILURE));
+            promise = body;
         }
 
         super.write(ctx, msg, promise);
