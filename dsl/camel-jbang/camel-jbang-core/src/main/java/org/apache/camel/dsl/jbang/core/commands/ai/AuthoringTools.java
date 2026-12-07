@@ -220,29 +220,30 @@ public final class AuthoringTools {
                         return answer.toJson();
                     }
                     Object markdown = answer.get("markdown");
-                    return markdown instanceof String text ? text : answer.toJson();
-                    if (answer.get("error") != null) {
-                        return answer.toJson();
-                    }
-                    Object markdown = answer.get("markdown");
                     if (markdown instanceof String text) {
+                        Object noteValue = answer.get("camelVersionNote");
+                        String versionNote = noteValue instanceof String && !((String) noteValue).isBlank()
+                                ? "\n\n" + noteValue : "";
                         // Keep the shared renderer independent of CLI, TUI and MCP tool names. Add the next-call
                         // instructions here, where the AI authoring tool knows the available tool names.
                         if (answer.get("format") instanceof String) {
                             if (answer.get("id") instanceof String) {
-                                return text + "\n\nCheck options with camel_catalog_doc for the components and EIPs above, "
+                                return text + versionNote
+                                       + "\n\nCheck options with camel_catalog_doc for the components and EIPs above, "
                                        + "then validate the completed route with camel_validate_source before writing or running it.";
                             }
                             if (answer.get("hint") != null) {
-                                return text + "\n\nTo retrieve a complete recipe, call camel_catalog_sample with "
+                                return text + versionNote
+                                       + "\n\nTo retrieve a complete recipe, call camel_catalog_sample with "
                                        + "name=recipe:<id> for the recipe whose problem best matches.";
                             }
                             if (answer.get("count") instanceof Number count && count.intValue() == 1) {
-                                return text + "\n\nCheck options with camel_catalog_doc for the components and EIPs above, "
+                                return text + versionNote
+                                       + "\n\nCheck options with camel_catalog_doc for the components and EIPs above, "
                                        + "then validate the completed route with camel_validate_source before writing or running it.";
                             }
                         }
-                        return text;
+                        return text + versionNote;
                     }
                     return answer.toJson();
                 }));
