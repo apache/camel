@@ -453,6 +453,60 @@ public class TextBodyFlowTest {
                 """)).isEmpty();
     }
 
+    /**
+     * The q4h night of the local-model benchmark (qwen4, Dec 2026), route-batch-file step 3: the lines are counted in a
+     * variable in the steps of the split and logged after it, where the variable is as it was before the split.
+     */
+    @Test
+    public void testAVariableOfTheSplitPartsReadAfterTheSplit() throws Exception {
+        String yaml = """
+                - route:
+                    id: settlement
+                    from:
+                      uri: file:inbox
+                      steps:
+                        - setVariable:
+                            name: lineCount
+                            constant: "0"
+                        - split:
+                            tokenize:
+                              token: "\\n"
+                            streaming: true
+                            steps:
+                              - setVariable:
+                                  name: lineCount
+                                  simple: ${variable.lineCount}++
+                              - log:
+                                  message: "Line ${variable.lineCount}"
+                        - log:
+                            message: "Settlement ${file:name} done: ${variable.lineCount} lines"
+                """;
+        assertThat(validator.validateRoutes(yaml)).singleElement().satisfies(e -> {
+            assertThat(e.getInstanceLocation().toString()).endsWith("/route/from/steps/2/log");
+            assertThat(e.getMessage()).startsWith("route settlement: ${variable.lineCount} is read after the split, but"
+                                                  + " the variable lineCount is set in the steps of the split")
+                    .contains("${exchangeProperty.CamelSplitComplete}", "aggregationStrategy");
+        });
+        // with an aggregationStrategy the split hands its result on; a variable set again after the split; and the
+        // log in the split on the last part, as the split page shows
+        assertThat(validator.validateRoutes(yaml.replace("    streaming: true\n",
+                "    streaming: true\n                    aggregationStrategy: \"#myStrategy\"\n"))).isEmpty();
+        assertThat(validator.validateRoutes(yaml.replace("""
+                        - log:
+                            message: "Settlement ${file:name} done: ${variable.lineCount} lines"
+                """, """
+                        - setVariable:
+                            name: lineCount
+                            simple: ${header.total}
+                        - log:
+                            message: "Settlement ${file:name} done: ${variable.lineCount} lines"
+                """))).isEmpty();
+        assertThat(validator.validateRoutes(yaml.replace("""
+                        - log:
+                            message: "Settlement ${file:name} done: ${variable.lineCount} lines"
+                """, ""))).isEmpty();
+    }
+
     @Test
     public void testJavaTextOfParsedData() throws Exception {
         // a conversion to String of a Map is Java's text of it, not JSON

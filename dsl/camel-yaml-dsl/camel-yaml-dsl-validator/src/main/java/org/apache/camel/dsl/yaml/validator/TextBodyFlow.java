@@ -452,6 +452,114 @@ final class TextBodyFlow {
         }
         onExceptions(target, path, handled, errors, byFrom, bodyTypes, observed, kamelets, jsonArrays, jsonFields);
         skippedLines(target, path, errors);
+        for (int i = 0; i < target.size(); i++) {
+            JsonNode entry = target.get(i);
+            String id = entry.has("route") && entry.get("route").has("id") ? entry.get("route").get("id").asString("") : null;
+            variablesOfSplitParts(entry, path.append(i), id, errors);
+        }
+    }
+
+    /**
+     * A variable that the steps of a split set, read after the split. Each part of a split runs on a copy of the
+     * message, and without an aggregationStrategy the message after the split is the one before it: the variable has
+     * the value it had before the split. In the local-model benchmark (qwen4, Dec 2026) 7 of 26 failed runs of
+     * route-batch-file step 3 counted the lines this way and logged "done: 0 lines" after the split.
+     */
+    static void variablesOfSplitParts(JsonNode node, NodePath at, String routeId, List<Error> errors) {
+        if (node == null) {
+            return;
+        }
+        if (node.isArray()) {
+            for (int j = 0; j < node.size(); j++) {
+                JsonNode step = node.get(j);
+                JsonNode split = step != null && step.isObject() ? step.get("split") : null;
+                if (split != null && split.isObject() && !split.has("aggregationStrategy")) {
+                    Set<String> set = new TreeSet<>();
+                    setVariables(split, set);
+                    for (String variable : set) {
+                        NodePath read = readAfter(node, j + 1, variable, at);
+                        if (read != null) {
+                            errors.add(Error.builder()
+                                    .keyword("type")
+                                    .instanceLocation(read)
+                                    .messageKey("type")
+                                    .format(new MessageFormat("{0}"))
+                                    .arguments((routeId != null ? "route " + routeId + ": " : "") + "${variable."
+                                               + variable + "} is read after the split, but the variable " + variable
+                                               + " is set in the steps of the split, which run on a copy of the message"
+                                               + " for each part: after the split the message has " + variable
+                                               + " as it was before the split. To act once the whole input is split, do"
+                                               + " it in the split on the last part, with a filter on"
+                                               + " ${exchangeProperty.CamelSplitComplete}, where"
+                                               + " ${exchangeProperty.CamelSplitSize} is the number of parts; or give"
+                                               + " the split an aggregationStrategy")
+                                    .build());
+                        }
+                    }
+                }
+                variablesOfSplitParts(step, at.append(j), routeId, errors);
+            }
+            return;
+        }
+        if (node.isObject()) {
+            for (var it = node.propertyNames().iterator(); it.hasNext();) {
+                String key = it.next();
+                variablesOfSplitParts(node.get(key), at.append(key), routeId, errors);
+            }
+        }
+    }
+
+    /** The names of the variables that a setVariable sets in the node, at any depth; not the global: or route: ones. */
+    private static void setVariables(JsonNode node, Set<String> names) {
+        if (node == null) {
+            return;
+        }
+        if (node.isArray()) {
+            node.forEach(n -> setVariables(n, names));
+            return;
+        }
+        if (!node.isObject()) {
+            return;
+        }
+        for (var it = node.propertyNames().iterator(); it.hasNext();) {
+            String key = it.next();
+            JsonNode child = node.get(key);
+            if ("setVariable".equals(key) && child.isObject()) {
+                String name = fixedName(child.get("name"));
+                if (name != null && !name.contains(":")) {
+                    names.add(name);
+                }
+            }
+            setVariables(child, names);
+        }
+    }
+
+    /**
+     * The first step from index start of the steps that reads the variable with simple, before a step sets it again;
+     * null when none does.
+     */
+    private static NodePath readAfter(JsonNode steps, int start, String variable, NodePath at) {
+        Pattern read = Pattern.compile("\\$\\{variables?[.:]" + Pattern.quote(variable) + "(?![\\w])");
+        for (int k = start; k < steps.size(); k++) {
+            JsonNode step = steps.get(k);
+            if (step == null || !step.isObject() || !step.propertyNames().iterator().hasNext()) {
+                continue;
+            }
+            String name = step.propertyNames().iterator().next();
+            JsonNode value = step.get(name);
+            List<String> texts = new ArrayList<>();
+            simpleExpressions(value, texts);
+            templates(name, value).forEach(t -> texts.add(t.text()));
+            if (texts.stream().anyMatch(t -> read.matcher(t).find())) {
+                return at.append(k).append(name);
+            }
+            Set<String> again = new TreeSet<>();
+            setVariables(step, again);
+            if (again.contains(variable)) {
+                return null;
+            }
+        }
+        return null;
     }
 
     /**
