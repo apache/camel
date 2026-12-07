@@ -532,7 +532,7 @@ Active streams for a task receive its events in the same order. Custom task subs
 
 The consumer supports two SSE streaming patterns:
 
-* *`SendStreamingMessage`* — The stream starts with the submitted `Task`, followed by progress events from `A2AProgress` or `${a2a:emit()}`. When the route completes, the body is emitted as the final message. Supply `message.taskId` to continue an existing non-terminal task. The first frame carries that task's ID, context, and stored history. An unknown ID returns `TaskNotFoundError` (HTTP 404 or JSON-RPC `-32001`). Omit `taskId` to start a new task.
+* *`SendStreamingMessage`* — The stream starts with the submitted `Task`, followed by progress events from `A2AProgress` or `${a2a:emit()}`. When the route returns, the stream sends the reply message and the stored task status before closing. A non-terminal status such as `TASK_STATE_INPUT_REQUIRED` leaves the task open for another turn. Supply `message.taskId` to continue an existing non-terminal task. The first frame carries that task's ID, context, and stored history. An unknown ID returns `TaskNotFoundError` (HTTP 404 or JSON-RPC `-32001`). Omit `taskId` to start a new task.
 * *`SubscribeToTask`* — Clients subscribe via `POST /tasks/\{id}:subscribe` to receive real-time SSE updates for an existing non-terminal task. The component uses an Event-to-Stream Bridge (`QueueStreamEmitter` + `SseQueueInputStream`) with heartbeat comments to keep the connection alive. The stream sends the current `Task` first and ends when the task later reaches a terminal state. Subscribing to an already-terminal task returns `UnsupportedOperationError`.
 
 [NOTE]
@@ -572,7 +572,7 @@ For long-running operations, enable `returnImmediately` to return a `SUBMITTED` 
 
 The `asyncTimeout` parameter (default: 300,000 ms / 5 minutes) controls how long the background processing can run before the task is marked `FAILED`.
 
-The consumer manages the task lifecycle automatically: `SUBMITTED` -> `WORKING` -> `COMPLETED` (or `FAILED` on error / timeout).
+The consumer publishes `SUBMITTED` on acceptance and `WORKING` when processing starts. The task defaults to `COMPLETED` on a successful reply and becomes `FAILED` on a route error or timeout.
 
 `returnImmediately` resolution priority (highest wins):
 
@@ -599,8 +599,9 @@ For example, `${exchangeProperty.CamelA2ARequestTaskId}` always addresses the ou
 
 The existing `CamelA2ATaskId`, `CamelA2AContextId`, `CamelA2ATaskState` and `CamelA2AResponseType`
 headers describe the downstream operation and its result. They do not change the outer task.
-Set `CamelA2AReplyTaskState` to choose the state returned by `SendMessage`, or `CamelA2AReplyType`
-to `message` for a message-only reply. The default is a completed task. The consumer assigns
+Set `CamelA2AReplyTaskState` to choose the stored state of a task reply for `SendMessage` or `SendStreamingMessage`.
+The stream's last status update carries that state. The default is `TASK_STATE_COMPLETED`.
+Set `CamelA2AReplyType` to `message` for a message-only reply. The consumer assigns
 its own context and task identity to reply messages, including a `Message` body returned by a producer.
 
 A message-only reply to an existing task completes that task and records the answer in its history in blocking, asynchronous, and streaming modes.

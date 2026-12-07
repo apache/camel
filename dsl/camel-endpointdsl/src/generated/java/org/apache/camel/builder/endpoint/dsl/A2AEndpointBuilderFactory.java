@@ -2668,11 +2668,10 @@ public interface A2AEndpointBuilderFactory {
             return "CamelA2ARequestContextId";
         }
         /**
-         * The state of the task in the reply of the consumer to SendMessage,
-         * set by the route, for example TASK_STATE_INPUT_REQUIRED. If not set,
-         * the task is TASK_STATE_COMPLETED, and an unknown value gives
-         * TASK_STATE_UNSPECIFIED. Not used for SendStreamingMessage, whose task
-         * ends as TASK_STATE_COMPLETED.
+         * The state to store when the route returns a task for SendMessage or
+         * SendStreamingMessage. The stream ends with this status, even for
+         * TASK_STATE_INPUT_REQUIRED. Defaults to TASK_STATE_COMPLETED. An
+         * unknown value gives TASK_STATE_UNSPECIFIED.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2684,10 +2683,9 @@ public interface A2AEndpointBuilderFactory {
             return "CamelA2AReplyTaskState";
         }
         /**
-         * The kind of reply of the consumer to SendMessage, set by the route:
-         * task, the default, for a task that holds the reply message, or
-         * message for the reply message alone. The consumer does not keep a
-         * task that it created for a request answered with a message.
+         * The kind of route reply: task (default) or message. A message reply
+         * completes the tracked task. A blocking SendMessage returns the
+         * message directly and keeps no task for a new request.
          * 
          * The option is a: {@code String} type.
          * 
