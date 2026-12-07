@@ -18,6 +18,7 @@ package org.apache.camel.component.google.pubsub;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Map;
@@ -322,19 +323,25 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
     }
 
     private static Set<StatusCode.Code> parseSynchronousPullRetryableCodes(String codes) {
-        if (codes == null) {
+        if (codes == null || codes.isBlank()) {
             return Set.of();
         }
         Set<StatusCode.Code> parsed = EnumSet.noneOf(StatusCode.Code.class);
-        for (String entry : codes.split(",", -1)) {
+        for (String entry : codes.split(",")) {
             String trimmed = entry.trim();
+            if (trimmed.isEmpty()) {
+                continue;
+            }
             try {
                 parsed.add(StatusCode.Code.valueOf(trimmed));
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException(
-                        "Invalid status code '" + trimmed + "' in synchronousPullRetryableCodes: '" + codes + "'", e);
+                        "Invalid status code '" + trimmed + "' in synchronousPullRetryableCodes: '" + codes
+                                                   + "'. Accepted values (case-sensitive, upper case): "
+                                                   + Arrays.toString(StatusCode.Code.values()),
+                        e);
             }
         }
-        return Collections.unmodifiableSet(parsed);
+        return parsed.isEmpty() ? Set.of() : Collections.unmodifiableSet(parsed);
     }
 }

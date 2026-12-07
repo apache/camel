@@ -51,18 +51,57 @@ class GooglePubsubComponentRetryableCodesTest {
     @ValueSource(strings = {
             "DEADLINE_EXCEDED",
             "deadline_exceeded",
-            "",
-            "   ",
-            "DEADLINE_EXCEEDED,",
-            "DEADLINE_EXCEEDED,,ABORTED",
-            ",ABORTED"
+            "ABORTED, INVALID"
     })
     void invalidRetryableCodesFailAtConfiguration(String codes) {
         GooglePubsubComponent component = new GooglePubsubComponent();
 
         assertThatThrownBy(() -> component.setSynchronousPullRetryableCodes(codes))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("DEADLINE_EXCEEDED")
+                .hasMessageContaining("UNAVAILABLE");
         assertThat(component.getSynchronousPullRetryableCodes()).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "   ", "," })
+    void blankRetryableCodesAreTreatedAsUnset(String codes) throws Exception {
+        GooglePubsubComponent component = new GooglePubsubComponent();
+        component.setEndpoint("localhost:1");
+        component.setAuthenticate(false);
+        component.setSynchronousPullRetryableCodes(codes);
+        context.addComponent("google-pubsub", component);
+        context.start();
+
+        GooglePubsubEndpoint endpoint = context.getEndpoint(
+                "google-pubsub:project:sub?synchronousPull=true", GooglePubsubEndpoint.class);
+        SubscriberStubSettings settings = component.createSubscriberStubSettingsBuilder(endpoint).build();
+
+        assertThat(settings.pullSettings().getRetryableCodes())
+                .doesNotContain(StatusCode.Code.DEADLINE_EXCEEDED)
+                .contains(StatusCode.Code.UNAVAILABLE);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "DEADLINE_EXCEEDED,",
+            ",DEADLINE_EXCEEDED",
+            "DEADLINE_EXCEEDED,,RESOURCE_EXHAUSTED"
+    })
+    void blankEntriesInRetryableCodesAreSkipped(String codes) throws Exception {
+        GooglePubsubComponent component = new GooglePubsubComponent();
+        component.setEndpoint("localhost:1");
+        component.setAuthenticate(false);
+        component.setSynchronousPullRetryableCodes(codes);
+        context.addComponent("google-pubsub", component);
+        context.start();
+
+        GooglePubsubEndpoint endpoint = context.getEndpoint(
+                "google-pubsub:project:sub?synchronousPull=true", GooglePubsubEndpoint.class);
+        SubscriberStubSettings settings = component.createSubscriberStubSettingsBuilder(endpoint).build();
+
+        assertThat(settings.pullSettings().getRetryableCodes())
+                .contains(StatusCode.Code.DEADLINE_EXCEEDED, StatusCode.Code.UNAVAILABLE);
     }
 
     @Test
