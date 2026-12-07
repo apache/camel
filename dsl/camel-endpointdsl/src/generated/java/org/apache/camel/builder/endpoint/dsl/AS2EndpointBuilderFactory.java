@@ -613,8 +613,8 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The port of the AS2 partner that the client sends to. The default 80
-         * also applies when an sslContext makes the connection https.
+         * The port of the AS2 partner that the client sends to. When set to -1,
+         * defaults to 80 for http or 443 for https (when sslContext is set).
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -629,8 +629,8 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The port of the AS2 partner that the client sends to. The default 80
-         * also applies when an sslContext makes the connection https.
+         * The port of the AS2 partner that the client sends to. When set to -1,
+         * defaults to 80 for http or 443 for https (when sslContext is set).
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -2132,8 +2132,8 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The port of the AS2 partner that the client sends to. The default 80
-         * also applies when an sslContext makes the connection https.
+         * The port of the AS2 partner that the client sends to. When set to -1,
+         * defaults to 80 for http or 443 for https (when sslContext is set).
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -2148,8 +2148,8 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The port of the AS2 partner that the client sends to. The default 80
-         * also applies when an sslContext makes the connection https.
+         * The port of the AS2 partner that the client sends to. When set to -1,
+         * defaults to 80 for http or 443 for https (when sslContext is set).
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -3707,8 +3707,8 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The port of the AS2 partner that the client sends to. The default 80
-         * also applies when an sslContext makes the connection https.
+         * The port of the AS2 partner that the client sends to. When set to -1,
+         * defaults to 80 for http or 443 for https (when sslContext is set).
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -3723,8 +3723,8 @@ public interface AS2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The port of the AS2 partner that the client sends to. The default 80
-         * also applies when an sslContext makes the connection https.
+         * The port of the AS2 partner that the client sends to. When set to -1,
+         * defaults to 80 for http or 443 for https (when sslContext is set).
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.

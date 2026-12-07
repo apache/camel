@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * Tests for CAMEL-27943: targetPortNumber=-1 defaults, httpConnectionPoolSize >5 effectiveness,
- * and sub-second httpSocketTimeout precision.
+ * Tests for CAMEL-27943: targetPortNumber=-1 defaults, httpConnectionPoolSize >5 effectiveness, and sub-second
+ * httpSocketTimeout precision.
  */
 public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
 
