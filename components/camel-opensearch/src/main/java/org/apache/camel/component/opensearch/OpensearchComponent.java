@@ -51,7 +51,11 @@ public class OpensearchComponent extends DefaultComponent {
     private String password;
     @Metadata(label = "security")
     private boolean enableSSL;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Whether to start the Sniffer of the OpenSearch REST client, which reads the nodes of the"
+                            + " cluster from its Nodes Info API at an interval and updates the nodes that the client uses. The"
+                            + " nodes it finds get the scheme of the configured hosts: https when enableSSL is set. Not"
+                            + " used when the client option is set.")
     private boolean enableSniffer;
     @Metadata(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_SNIFFER_INTERVAL)
     private int snifferInterval = OpensearchConstants.DEFAULT_SNIFFER_INTERVAL;

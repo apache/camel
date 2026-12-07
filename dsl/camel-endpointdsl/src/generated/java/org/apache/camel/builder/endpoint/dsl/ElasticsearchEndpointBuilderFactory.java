@@ -551,10 +551,12 @@ public interface ElasticsearchEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enable automatically discover nodes from a running Elasticsearch
-         * cluster. If this option is used in conjunction with Spring Boot, then
-         * it's managed by the Spring Boot configuration (see: Disable Sniffer
-         * in Spring Boot).
+         * Whether to start the Sniffer of the Elasticsearch REST client, which
+         * reads the nodes of the cluster from its Nodes Info API at an interval
+         * and updates the nodes that the client uses. The nodes it finds get
+         * the scheme of the configured hosts: https when enableSSL is set. Not
+         * used when the client option of the component is set or autowired, as
+         * Spring Boot does.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -569,10 +571,12 @@ public interface ElasticsearchEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enable automatically discover nodes from a running Elasticsearch
-         * cluster. If this option is used in conjunction with Spring Boot, then
-         * it's managed by the Spring Boot configuration (see: Disable Sniffer
-         * in Spring Boot).
+         * Whether to start the Sniffer of the Elasticsearch REST client, which
+         * reads the nodes of the cluster from its Nodes Info API at an interval
+         * and updates the nodes that the client uses. The nodes it finds get
+         * the scheme of the configured hosts: https when enableSSL is set. Not
+         * used when the client option of the component is set or autowired, as
+         * Spring Boot does.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
