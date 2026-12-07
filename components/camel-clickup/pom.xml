@@ -34,7 +34,7 @@
     <description>Receive events from ClickUp</description>
 
     <properties>
-        <firstVersion>4.25.0-SNAPSHOT</firstVersion>
+        <firstVersion>4.9.0</firstVersion>
         <supportLevel>Preview</supportLevel>
     </properties>
 
