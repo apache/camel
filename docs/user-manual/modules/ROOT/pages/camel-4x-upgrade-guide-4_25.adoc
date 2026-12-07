@@ -25,6 +25,27 @@ If a proxy rewrites the host or mount path, or terminates TLS, check the URL in 
 from the address clients must use, configure `supportedInterfaces` in the consumer's card with the public URL,
 binding, and protocol version before upgrading. The same applies if the transport advertises a bind address.
 
+=== camel-a2a - HTTP headers on server-sent events
+
+The A2A consumer now leaves connection persistence to the HTTP transport. When a client requests
+`Connection: close` on a streaming call to an A2A consumer running on `netty-http`, the response now
+includes `Connection: close`. If a custom HTTP binding relied on A2A setting `Cache-Control: no-cache`
+for streams, configure that directive at the HTTP server or proxy.
+
+=== camel-a2a - the producer sends only the credentials configured on the endpoint
+
+When the agent card of the remote agent requires a security scheme, the producer now sends only the credential
+configured on the endpoint (`bearerToken`, `apiKey` or `oauthProfile`). Before, when no credential was configured for
+the scheme, the producer took the `Authorization` header, the `Cookie` header, or the header named by an `apiKey`
+scheme of the card, from the message and sent it to the remote agent. A header on the message no longer satisfies a
+security requirement of the card. When no alternative requirement of the card can be satisfied, the call
+fails with an exception that names the scheme.
+
+If a route relied on such a header on the message to authenticate to the remote agent, configure `bearerToken`,
+`apiKey` or `oauthProfile` on the endpoint instead. A custom `A2ASecuritySchemeHandler` now contributes only the
+credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are
+not added to the request.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an
@@ -79,12 +100,39 @@ header for such an option need to write the expression in the uri instead.
   the new `EndpointUriFactory.expressionPropertyNames()` method, which the build generates for each component.
   `recipientList`, `routingSlip` and `dynamicRouter` are not changed.
 
+=== camel-a2a - SendMessage task history
+
+Previously, the history in a blocking `SendMessage` reply contained only the final route reply. It now includes accepted client messages, route-emitted messages, and route replies in turn order. The consumer retains the last 100 messages per task by default. Configure `maxTaskHistory` to change this limit or set it to zero to disable history.
+Set `configuration.historyLength` to limit the number of messages returned. This response limit leaves the retained history available to `GetTask`.
+A new message addressed to a completed, failed, canceled, or rejected task returns `UnsupportedOperationError` before the route runs. To start another task in the same conversation, send its `contextId` and omit the terminal `taskId`.
+
+`SendStreamingMessage` previously created a new task even when `message.taskId` was supplied. It now continues the identified task and returns `TaskNotFoundError` for an unknown ID. Omit `taskId` when creating a task.
+Previously, a successful streaming turn always ended in `TASK_STATE_COMPLETED`. For task replies, `SendStreamingMessage` now stores the state selected by `CamelA2AReplyTaskState` and sends it in the last status update before closing the stream. Clients can continue a task left in `TASK_STATE_INPUT_REQUIRED`.
+Blocking, asynchronous, and streaming turns now publish `SUBMITTED` and `WORKING` to existing subscribers. An overlapping send to a queued or executing task returns `ServerBusyError`. Retry after the turn returns if the task still accepts input.
+A blocking continuation with `CamelA2AReplyType=message` now completes the existing task, matching asynchronous and streaming continuations. Previously the task could retain its earlier state, such as `INPUT_REQUIRED`. To keep a conversation open for more input, return a task with `CamelA2AReplyTaskState=TASK_STATE_INPUT_REQUIRED`.
+For both `SendMessage` and `SendStreamingMessage`, omit `message.contextId` on a continuation or send the stored context ID. A conflicting value now returns `InvalidParamsError`.
+
+For custom task stores and subscribers, `notifySubscribers`, `updateStatusAndNotify`, and `A2AProgress.emit*` can now return before `onEvent` runs. Another thread already delivering events for that task can invoke the callback in task order.
+
+Custom `A2ATaskStore` implementations with writers outside Camel's store lock must override `putIfNotTerminal` to check the current state and write atomically in the backing store. A losing writer returns `false` and preserves the terminal task.
+
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage.
 Set an Exchange property named `CamelBaggage_<name>` instead, for example
 `.setProperty("CamelBaggage_tenant.id", constant("1234"))`, as described in the
 xref:components:others:opentelemetry2.adoc[OpenTelemetry2] component documentation.
+
+=== camel-netty-http - connection closure on streamed responses
+
+With `disableStreamCache=true`, a consumer now finishes writing a streamed response before honoring
+`Connection: close`. If writing the headers, reading the source stream, or writing the body fails, the
+consumer's exception handler receives a `CamelExchangeException` wrapping the original failure. If both the
+headers and body fail, the header failure is its cause. A client can receive a success status followed by
+an incomplete body, even if the source fails on its first read.
+The default handler uses `serverClosedChannelExceptionCaughtLogLevel` (default `DEBUG`) for a
+`ClosedChannelException` in the cause chain and `serverExceptionCaughtLogLevel` (default `WARN`) for
+other failures, including a peer reset or broken pipe reported as an ordinary `IOException`.
 
 === camel-netty-http - CamelHttpScheme, CamelHttpHost and CamelHttpPort populated for relative request lines
 
@@ -604,6 +652,18 @@ So it no longer downloads the rest of an object that the route did not read to i
 read the rest of the object to use the connection again. The SDK now drops the connection of such a stream. A
 route needs no change.
 
+=== camel-whatsapp - a rejected webhook verification request no longer reaches the route
+
+In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and
+`hub.challenge`) that is rejected is now answered without calling the route: with `403` when `hub.mode` is not
+`subscribe` or `hub.verify_token` does not match `webhookVerifyToken`, and with `400` when a parameter is missing.
+Before, the route was called with no body. This is the same as an event without a valid `X-Hub-Signature-256`, which
+is already answered with `403` without reaching the route. Only a verification request that succeeds reaches the
+route, with the `hub.challenge` as the body.
+
+An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it
+matched an empty `hub.verify_token`.
+
 === camel-xmlsecurity - non-GCM data ciphers rejected when GCM is configured
 
 When `XMLSecurityDataFormat` is configured with an AES-GCM `xmlCipherAlgorithm` (including the default
@@ -913,6 +973,16 @@ a later row had was dropped silently, and a later element that was not a `Map` f
 every element must be a `Map`, and a row whose keys differ from the keys of the first row fails with a
 `DuckDbException` that names the row. A route that inserts rows with different keys must give every row the same keys
 (with `null` for a missing value).
+
+=== camel-duckdb - a quoted table or column name must be one quoted identifier
+
+The `insert` and `copy` operations of the `duckdb` producer put table and column names in double quotes. A name that
+already started with a double quote was used as it was. Now such a name must be one complete quoted identifier: it
+ends with the closing double quote, and every double quote inside it is doubled (`"we""ird"`). A name with text after
+the closing quote, or without a closing quote, fails with a `DuckDbException` before a statement is run. A qualified
+table name is split at the dots outside of quotes, so `main."Events"` and `"my.schema"."events"` work, and a
+qualified name with an empty segment (such as `main.`) fails. Names that do not start with a double quote are quoted
+as before.
 
 === camel-resilience4j - the config option is used
 
