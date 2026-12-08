@@ -58,6 +58,9 @@ final class RouteGuardrailsSupport {
     private static final Logger LOG = LoggerFactory.getLogger(RouteGuardrailsSupport.class);
 
     private static final ReentrantLock FULL_START_LOCK = new ReentrantLock();
+    // the splits read and update the known types of an endpoint, which its producers share. Splits are rare: at start,
+    // and when a tag gains a route of a new type
+    private static final ReentrantLock RESOLVE_LOCK = new ReentrantLock();
 
     private RouteGuardrailsSupport() {
     }
@@ -198,9 +201,21 @@ final class RouteGuardrailsSupport {
     /**
      * Splits the tags by the types they have routes of, or had: a type is never dropped. Logs one line per tag.
      *
-     * @param knownTypes the types (by name) each tag had routes of, updated with the types found now
+     * @param knownTypes the types (by name) each tag had routes of, updated with the types found now. Shared by the
+     *                   producers of the endpoint: the split runs under a lock, so a type that another producer saw
+     *                   before its route was removed is never missed
      */
     static Attachment resolve(
+            CamelContext camelContext, List<String> tags, String agentId, Map<String, Set<String>> knownTypes) {
+        RESOLVE_LOCK.lock();
+        try {
+            return doResolve(camelContext, tags, agentId, knownTypes);
+        } finally {
+            RESOLVE_LOCK.unlock();
+        }
+    }
+
+    private static Attachment doResolve(
             CamelContext camelContext, List<String> tags, String agentId, Map<String, Set<String>> knownTypes) {
         AiGuardrailRegistry registry = AiGuardrailRegistry.getOrCreate(camelContext);
         List<String> inputTags = new ArrayList<>();

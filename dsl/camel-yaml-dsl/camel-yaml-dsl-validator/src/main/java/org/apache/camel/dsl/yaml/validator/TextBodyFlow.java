@@ -460,40 +460,84 @@ final class TextBodyFlow {
     }
 
     /**
-     * A variable that the steps of a split set, read after the split. Each part of a split runs on a copy of the
-     * message, and without an aggregationStrategy the message after the split is the one before it: the variable has
-     * the value it had before the split. In the local-model benchmark (qwen4, Dec 2026) 7 of 26 failed runs of
-     * route-batch-file step 3 counted the lines this way and logged "done: 0 lines" after the split.
+     * Where a route keeps a value of the message: the step that sets it, the words for it, and how simple reads it.
+     */
+    private record Kept(String step, String word, String reader, String readPattern) {
+
+        Pattern reads(String name) {
+            return Pattern.compile("\\$\\{" + readPattern + "[.:\\[]" + Pattern.quote(name) + "(?![\\w])");
+        }
+    }
+
+    private static final List<Kept> KEPT = List.of(
+            new Kept("setVariable", "the variable", "variable", "variables?"),
+            new Kept("setProperty", "the exchange property", "exchangeProperty", "exchangePropert(?:y|ies)"),
+            new Kept("setHeader", "the header", "header", "(?:in\\.)?headers?"));
+
+    /** The exchange properties a split sets on each of its parts, and only there. */
+    private static final List<String> SPLIT_PROPERTIES = List.of("CamelSplitIndex", "CamelSplitSize", "CamelSplitComplete");
+
+    /**
+     * How simple reads a property of the split: as an exchange property, or as a header, which falls back to the
+     * exchange property of that name.
+     */
+    private static final Kept SPLIT_PROPERTY = new Kept(
+            "setProperty", "the exchange property", "exchangeProperty",
+            "(?:exchangePropert(?:y|ies)|(?:in\\.)?headers?)");
+
+    /** What to do instead of reading a value of the parts after the split, or of counting in the parts. */
+    private static final String ONCE_SPLIT = "To act once the whole input is split, do it in the split on the last part,"
+                                             + " with a filter on ${exchangeProperty.CamelSplitComplete}, where"
+                                             + " ${exchangeProperty.CamelSplitSize} is the number of parts; or give the"
+                                             + " split an aggregationStrategy";
+
+    /**
+     * The values of the parts of a split, read where they are not there. Each part of a split runs on a copy of the
+     * message, and without an aggregationStrategy the message after the split is the one before it:
+     * <ul>
+     * <li>a variable, exchange property or header that the steps of the split set has, after the split, the value it
+     * had before the split. In the local-model benchmark (qwen4, Dec 2026) 7 of 26 failed runs of route-batch-file step
+     * 3 counted the lines in a variable this way and logged "done: 0 lines" after the split; after the check of the
+     * variable, the q4i night counted in an exchange property instead;</li>
+     * <li>a value that a step of the split sets from its own value, a counter, starts again from the value before the
+     * split on each part: "done: 1 lines" (q4i);</li>
+     * <li>the properties of the split, such as CamelSplitSize, are on the parts only: after the split they are empty
+     * ("done: lines", q4i), also when read as a header, which falls back to the exchange property.</li>
+     * </ul>
      */
     static void variablesOfSplitParts(JsonNode node, NodePath at, String routeId, List<Error> errors) {
         if (node == null) {
             return;
         }
+        String route = routeId != null ? "route " + routeId + ": " : "";
         if (node.isArray()) {
             for (int j = 0; j < node.size(); j++) {
                 JsonNode step = node.get(j);
                 JsonNode split = step != null && step.isObject() ? step.get("split") : null;
                 if (split != null && split.isObject() && !split.has("aggregationStrategy")) {
-                    Set<String> set = new TreeSet<>();
-                    setVariables(split, set);
-                    for (String variable : set) {
-                        NodePath read = readAfter(node, j + 1, variable, at);
+                    for (Kept kept : KEPT) {
+                        Set<String> counters = new TreeSet<>();
+                        counters(split.get("steps"), at.append(j).append("split").append("steps"), kept, route,
+                                counters, new HashSet<>(), errors);
+                        Set<String> set = new TreeSet<>();
+                        setValues(split, kept.step(), set);
+                        for (String name : set) {
+                            NodePath read = counters.contains(name) ? null : readAfter(node, j + 1, kept, name, at);
+                            if (read != null) {
+                                errors.add(error(read, route + "${" + kept.reader() + "." + name + "} is read after the"
+                                                       + " split, but " + kept.word() + " " + name + " is set in the"
+                                                       + " steps of the split, which run on a copy of the message for"
+                                                       + " each part: after the split the message has " + name
+                                                       + " as it was before the split. " + ONCE_SPLIT));
+                            }
+                        }
+                    }
+                    for (String property : SPLIT_PROPERTIES) {
+                        NodePath read = readAfter(node, j + 1, SPLIT_PROPERTY, property, at);
                         if (read != null) {
-                            errors.add(Error.builder()
-                                    .keyword("type")
-                                    .instanceLocation(read)
-                                    .messageKey("type")
-                                    .format(new MessageFormat("{0}"))
-                                    .arguments((routeId != null ? "route " + routeId + ": " : "") + "${variable."
-                                               + variable + "} is read after the split, but the variable " + variable
-                                               + " is set in the steps of the split, which run on a copy of the message"
-                                               + " for each part: after the split the message has " + variable
-                                               + " as it was before the split. To act once the whole input is split, do"
-                                               + " it in the split on the last part, with a filter on"
-                                               + " ${exchangeProperty.CamelSplitComplete}, where"
-                                               + " ${exchangeProperty.CamelSplitSize} is the number of parts; or give"
-                                               + " the split an aggregationStrategy")
-                                    .build());
+                            errors.add(error(read, route + property + " is read after the split, but the split sets"
+                                                   + " the exchange property " + property + " on its parts only, in its"
+                                                   + " steps: after the split it is empty. " + ONCE_SPLIT));
                         }
                     }
                 }
@@ -509,13 +553,93 @@ final class TextBodyFlow {
         }
     }
 
-    /** The names of the variables that a setVariable sets in the node, at any depth; not the global: or route: ones. */
-    private static void setVariables(JsonNode node, Set<String> names) {
+    private static Error error(NodePath at, String message) {
+        return Error.builder()
+                .keyword("type")
+                .instanceLocation(at)
+                .messageKey("type")
+                .format(new MessageFormat("{0}"))
+                .arguments(message)
+                .build();
+    }
+
+    /**
+     * Reports the steps of a split that set a value from its own value, such as a setProperty lines with
+     * ${exchangeProperty.lines}++, and adds their names. Not in a loop or a nested split, whose steps run more than
+     * once on the same copy, and not after a step of the part that set the value from something else (the part counts
+     * on its own).
+     */
+    private static void counters(
+            JsonNode steps, NodePath at, Kept kept, String route, Set<String> names, Set<String> setInPart,
+            List<Error> errors) {
+        if (steps == null || !steps.isArray()) {
+            return;
+        }
+        for (int i = 0; i < steps.size(); i++) {
+            JsonNode step = steps.get(i);
+            if (step == null || !step.isObject() || !step.propertyNames().iterator().hasNext()) {
+                continue;
+            }
+            String name = step.propertyNames().iterator().next();
+            JsonNode value = step.get(name);
+            if (kept.step().equals(name) && value != null && value.isObject()) {
+                String counter = fixedName(value.get("name"));
+                List<String> texts = new ArrayList<>();
+                simpleExpressions(value, texts);
+                // from its own value and something more, such as ++ or a sum: not a copy of the value to itself
+                boolean fromItself = counter != null && texts.stream().anyMatch(t -> kept.reads(counter).matcher(t).find()
+                        && !Pattern.compile(kept.reads(counter).pattern() + "[^}]*}").matcher(t).replaceAll("").isBlank());
+                if (counter != null && !fromItself) {
+                    setInPart.add(counter);
+                }
+                if (fromItself && !counter.contains(":") && !names.contains(counter) && !setInPart.contains(counter)) {
+                    names.add(counter);
+                    errors.add(error(at.append(i).append(name), route + kept.word() + " " + counter + " is set from"
+                                                                + " its own value in the steps of the split, but each"
+                                                                + " part runs on a copy of the message made before the"
+                                                                + " split: every part starts from the value " + counter
+                                                                + " had before the split, so the count does not add"
+                                                                + " up, also not after the split. The number of the"
+                                                                + " part is ${exchangeProperty.CamelSplitIndex} (from"
+                                                                + " 0). " + ONCE_SPLIT));
+                }
+            }
+            if ("loop".equals(name) || "split".equals(name) || value == null || !value.isContainer()) {
+                continue;
+            }
+            for (var it = value.propertyNames().iterator(); it.hasNext();) {
+                String key = it.next();
+                JsonNode child = value.get(key);
+                if ("steps".equals(key)) {
+                    counters(child, at.append(i).append(name).append(key), kept, route, names, setInPart, errors);
+                } else if (child != null && child.isArray()) {
+                    // the when blocks of a choice, the doCatch blocks of a doTry
+                    for (int w = 0; w < child.size(); w++) {
+                        JsonNode block = child.get(w);
+                        if (block != null && block.isObject() && block.has("steps")) {
+                            counters(block.get("steps"), at.append(i).append(name).append(key).append(w).append("steps"),
+                                    kept, route, names, setInPart, errors);
+                        }
+                    }
+                } else if (child != null && child.isObject() && child.has("steps")) {
+                    // the otherwise of a choice, the doFinally of a doTry
+                    counters(child.get("steps"), at.append(i).append(name).append(key).append("steps"), kept, route,
+                            names, setInPart, errors);
+                }
+            }
+        }
+    }
+
+    /**
+     * The names of the values that a step (setVariable, setProperty or setHeader) sets in the node, at any depth; not
+     * the global: or route: ones.
+     */
+    private static void setValues(JsonNode node, String setStep, Set<String> names) {
         if (node == null) {
             return;
         }
         if (node.isArray()) {
-            node.forEach(n -> setVariables(n, names));
+            node.forEach(n -> setValues(n, setStep, names));
             return;
         }
         if (!node.isObject()) {
@@ -524,42 +648,68 @@ final class TextBodyFlow {
         for (var it = node.propertyNames().iterator(); it.hasNext();) {
             String key = it.next();
             JsonNode child = node.get(key);
-            if ("setVariable".equals(key) && child.isObject()) {
+            if (setStep.equals(key) && child.isObject()) {
                 String name = fixedName(child.get("name"));
                 if (name != null && !name.contains(":")) {
                     names.add(name);
                 }
             }
-            setVariables(child, names);
+            setValues(child, setStep, names);
         }
     }
 
     /**
-     * The first step from index start of the steps that reads the variable with simple, before a step sets it again;
-     * null when none does.
+     * The first step from index start of the steps that reads the value with simple, in its own expressions or in the
+     * steps in it, before a step sets it again; null when none does.
      */
-    private static NodePath readAfter(JsonNode steps, int start, String variable, NodePath at) {
-        Pattern read = Pattern.compile("\\$\\{variables?[.:]" + Pattern.quote(variable) + "(?![\\w])");
+    private static NodePath readAfter(JsonNode steps, int start, Kept kept, String value, NodePath at) {
+        Pattern read = kept.reads(value);
         for (int k = start; k < steps.size(); k++) {
             JsonNode step = steps.get(k);
             if (step == null || !step.isObject() || !step.propertyNames().iterator().hasNext()) {
                 continue;
             }
             String name = step.propertyNames().iterator().next();
-            JsonNode value = step.get(name);
+            if ("split".equals(name) && SPLIT_PROPERTIES.contains(value)) {
+                // a later split sets its properties on its own parts
+                return null;
+            }
             List<String> texts = new ArrayList<>();
-            simpleExpressions(value, texts);
-            templates(name, value).forEach(t -> texts.add(t.text()));
+            allTexts(step, texts);
             if (texts.stream().anyMatch(t -> read.matcher(t).find())) {
                 return at.append(k).append(name);
             }
             Set<String> again = new TreeSet<>();
-            setVariables(step, again);
-            if (again.contains(variable)) {
+            setValues(step, kept.step(), again);
+            if (again.contains(value)) {
                 return null;
             }
         }
         return null;
+    }
+
+    /** The simple expressions and templates of a node and of the steps in it. */
+    private static void allTexts(JsonNode node, List<String> answer) {
+        if (node == null || !node.isContainer()) {
+            return;
+        }
+        if (node.isArray()) {
+            node.forEach(child -> allTexts(child, answer));
+            return;
+        }
+        for (var it = node.propertyNames().iterator(); it.hasNext();) {
+            String key = it.next();
+            JsonNode child = node.get(key);
+            if ("simple".equals(key)) {
+                String text = expressionText(child);
+                if (text != null) {
+                    answer.add(text);
+                }
+            } else {
+                templates(key, child).forEach(t -> answer.add(t.text()));
+                allTexts(child, answer);
+            }
+        }
     }
 
     /**

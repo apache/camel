@@ -75,6 +75,24 @@ public class RepeatedCallSessions {
         return calls.readNote(tool);
     }
 
+    /**
+     * The note to answer with instead of an answer that is the same as that of an earlier call of the connection with
+     * other arguments, or null (see
+     * {@link RepeatedToolCalls#sameAnswerOf(org.apache.camel.dsl.jbang.core.commands.ai.ToolDescriptor, Map, String)}).
+     * When null is returned, {@link #recordSuccessfulAnswer(McpConnection, String, Map, JsonObject)} must be called as
+     * for any answer.
+     */
+    JsonObject sameAnswerOf(McpConnection connection, String tool, Map<String, String> args, JsonObject answer) {
+        if (connection == null || connection.id() == null || answer == null) {
+            return null;
+        }
+        RepeatedToolCalls calls;
+        synchronized (sessions) {
+            calls = sessions.get(connection.id());
+        }
+        return calls != null ? calls.sameAnswerOf(ToolRegistry.findTool(tool), args, answer.toJson()) : null;
+    }
+
     /** The connection wrote or changed a file: its catalog reads are counted from zero again. */
     void recordWrite(McpConnection connection) {
         if (connection == null || connection.id() == null) {

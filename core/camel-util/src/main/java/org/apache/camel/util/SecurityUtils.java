@@ -68,6 +68,7 @@ public final class SecurityUtils {
         map.put("allowexternalentities", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowfilepathsource", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowjavaserializedobject", new SecurityOption(INSECURE_SERIALIZATION, "true"));
+        map.put("allowlocalpathfromheader", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowlocalwebhookurls", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowoperationheader", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowpredicatefrommessage", new SecurityOption(INSECURE_DEV, "true"));
@@ -109,6 +110,8 @@ public final class SecurityUtils {
         map.put("trustcerts", new SecurityOption(INSECURE_SSL, "true"));
         map.put("uploadenabled", new SecurityOption(INSECURE_DEV, "true"));
         map.put("usejavamailsessionpropertiesfromheaders", new SecurityOption(INSECURE_SSL, "true"));
+        map.put("usemessagebodyforsql", new SecurityOption(INSECURE_DEV, "true"));
+        map.put("usemessagebodyfortemplate", new SecurityOption(INSECURE_DEV, "true"));
         map.put("validateauth", new SecurityOption(INSECURE_DEV, VALUE_FALSE));
         map.put("verifyssl", new SecurityOption(INSECURE_SSL, VALUE_FALSE));
         map.put("webhooksecrettokenenabled", new SecurityOption(INSECURE_DEV, VALUE_FALSE));
@@ -152,6 +155,8 @@ public final class SecurityUtils {
                 "component:pulsar",
                 "component:servlet",
                 "component:vertxhttp"));
+        owners.put("allowlocalpathfromheader", Set.of(
+                "component:dropbox"));
         owners.put("allowlocalwebhookurls", Set.of(
                 "component:a2a"));
         owners.put("allowoperationheader", Set.of(
@@ -343,6 +348,10 @@ public final class SecurityUtils {
                 "component:pop3s",
                 "component:smtp",
                 "component:smtps"));
+        owners.put("usemessagebodyforsql", Set.of(
+                "component:sql"));
+        owners.put("usemessagebodyfortemplate", Set.of(
+                "component:sqlstored"));
         owners.put("validateauth", Set.of(
                 "component:a2a"));
         owners.put("verifyssl", Set.of(
