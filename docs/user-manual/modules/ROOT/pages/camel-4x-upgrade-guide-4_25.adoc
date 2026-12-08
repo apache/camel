@@ -1782,6 +1782,15 @@ file, so tools no longer mask their values.
 Commons Net only applies when the client works in server mode (`ftpClient.useClientMode=false`), where it required a
 certificate from the FTP server.
 
+=== camel-smb - the connection fails when encryption is requested but the session is not encrypted
+
+With `encryptData=true` (or a `smbConfig` bean built with `withEncryptData(true)`) the SMB client offers SMB 3
+encryption during the negotiation, but it does not guarantee it: against a server that negotiates SMB 2, an SMB 3
+server that does not support encryption, or a guest login, no encryption key is derived and the messages, including the
+file content, were sent unencrypted. The connection now fails with a `GenericFileOperationFailedException` in that case,
+instead of continuing over an unencrypted session. Use a server and a login that support SMB 3 encryption, or do not
+request encryption.
+
 === camel-atmosphere-websocket - httpMethodRestrict accepts several methods, and options without effect are removed
 
 The `httpMethodRestrict` option now accepts several methods separated by commas, such as `GET,POST`, as camel-servlet
