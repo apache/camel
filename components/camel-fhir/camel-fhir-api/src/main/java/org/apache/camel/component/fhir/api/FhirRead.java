@@ -320,7 +320,7 @@ public class FhirRead {
                 return tiReadIfNoneMatch.returnNull().execute();
             } else if (returnResource != null) {
                 return tiReadIfNoneMatch.returnResource(returnResource).execute();
-            } else if (throwError != null) {
+            } else if (Boolean.TRUE.equals(throwError)) {
                 return tiReadIfNoneMatch.throwNotModifiedException().execute();
             }
             LOG.warn("No operation was specified with the If-None-Match header, ignoring");

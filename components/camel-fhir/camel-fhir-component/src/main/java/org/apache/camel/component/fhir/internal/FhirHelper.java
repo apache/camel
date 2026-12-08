@@ -52,15 +52,21 @@ public final class FhirHelper {
             return config.getClient();
         }
         FhirContext fhirContext = getFhirContext(config);
-        if (config.isDeferModelScanning()) {
+        boolean userProvidedContext = config.getFhirContext() != null;
+
+        // Only modify the FhirContext if it was created by this component, not user-provided
+        if (!userProvidedContext && config.isDeferModelScanning()) {
             fhirContext.setPerformanceOptions(PerformanceOptionsEnum.DEFERRED_MODEL_SCANNING);
         }
-        if (config.getClientFactory() != null) {
+        if (!userProvidedContext && config.getClientFactory() != null) {
             fhirContext.setRestfulClientFactory(config.getClientFactory());
         }
 
         IRestfulClientFactory restfulClientFactory = fhirContext.getRestfulClientFactory();
-        configureClientFactory(config, restfulClientFactory, camelContext);
+        // Only configure the client factory if it's not user-provided or if this is not a shared context
+        if (!userProvidedContext || config.getClientFactory() != null) {
+            configureClientFactory(config, restfulClientFactory, camelContext);
+        }
         IGenericClient genericClient = fhirContext.newRestfulGenericClient(config.getServerUrl());
         genericClient.setPrettyPrint(config.isPrettyPrint());
         EncodingEnum encoding = config.getEncoding();
@@ -129,11 +135,11 @@ public final class FhirHelper {
         String password = config.getPassword();
         String accessToken = config.getAccessToken();
         String sessionCookie = config.getSessionCookie();
-        if (ObjectHelper.isNotEmpty(username)) {
-            genericClient.registerInterceptor(new BasicAuthInterceptor(username, password));
-        }
+        // Prefer accessToken over username/password to avoid duplicate Authorization headers
         if (ObjectHelper.isNotEmpty(accessToken)) {
             genericClient.registerInterceptor(new BearerTokenAuthInterceptor(accessToken));
+        } else if (ObjectHelper.isNotEmpty(username)) {
+            genericClient.registerInterceptor(new BasicAuthInterceptor(username, password));
         }
         if (config.isLog()) {
             genericClient.registerInterceptor(new LoggingInterceptor(true));
