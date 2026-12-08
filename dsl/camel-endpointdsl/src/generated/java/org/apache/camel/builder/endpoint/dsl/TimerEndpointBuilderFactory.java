@@ -158,7 +158,7 @@ public interface TimerEndpointBuilderFactory {
         }
         /**
          * The time in milliseconds between two fires. A value of 0 or less
-         * fires only once, except with fixedRate, which needs a positive value.
+         * fires only once.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -174,7 +174,7 @@ public interface TimerEndpointBuilderFactory {
         }
         /**
          * The time in milliseconds between two fires. A value of 0 or less
-         * fires only once, except with fixedRate, which needs a positive value.
+         * fires only once.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
