@@ -23,8 +23,9 @@ public class DropboxEndpointUriFactory extends org.apache.camel.support.componen
     private static final Set<String> SECRET_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(17);
+        Set<String> props = new HashSet<>(18);
         props.add("accessToken");
+        props.add("allowLocalPathFromHeader");
         props.add("apiKey");
         props.add("apiSecret");
         props.add("bridgeErrorHandler");

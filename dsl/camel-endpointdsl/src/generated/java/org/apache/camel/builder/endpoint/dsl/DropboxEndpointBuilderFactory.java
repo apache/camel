@@ -474,6 +474,44 @@ public interface DropboxEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether the put operation may take the local file or folder to upload
+         * from the CamelDropboxLocalPath header, instead of the localPath
+         * option. Disabled by default, and then a put with this header fails.
+         * Enable it only when the source of the header is trusted, since it
+         * lets a message choose the local file or folder that is uploaded.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowLocalPathFromHeader the value to set
+         * @return the dsl builder
+         */
+        default DropboxEndpointProducerBuilder allowLocalPathFromHeader(boolean allowLocalPathFromHeader) {
+            doSetProperty("allowLocalPathFromHeader", allowLocalPathFromHeader);
+            return this;
+        }
+        /**
+         * Whether the put operation may take the local file or folder to upload
+         * from the CamelDropboxLocalPath header, instead of the localPath
+         * option. Disabled by default, and then a put with this header fails.
+         * Enable it only when the source of the header is trusted, since it
+         * lets a message choose the local file or folder that is uploaded.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowLocalPathFromHeader the value to set
+         * @return the dsl builder
+         */
+        default DropboxEndpointProducerBuilder allowLocalPathFromHeader(String allowLocalPathFromHeader) {
+            doSetProperty("allowLocalPathFromHeader", allowLocalPathFromHeader);
+            return this;
+        }
+        /**
          * The apiKey to make API requests for a specific Dropbox user.
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -926,7 +964,10 @@ public interface DropboxEndpointBuilderFactory {
             return "CamelDropboxNewRemotePath";
         }
         /**
-         * The local path.
+         * The file or folder on the local file system to upload, used instead
+         * of the localPath option. It is used only when the
+         * allowLocalPathFromHeader option is true; otherwise a put with this
+         * header fails.
          * 
          * The option is a: {@code String} type.
          * 
