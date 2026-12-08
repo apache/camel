@@ -39,6 +39,8 @@ public class LangChain4jAgentEndpointConfigurer extends PropertyConfigurerSuppor
         case "customProvider": target.getConfiguration().setCustomProvider(property(camelContext, java.lang.String.class, value)); return true;
         case "executetoolsconcurrently":
         case "executeToolsConcurrently": target.getConfiguration().setExecuteToolsConcurrently(property(camelContext, java.lang.Boolean.class, value)); return true;
+        case "guardrailtags":
+        case "guardrailTags": target.getConfiguration().setGuardrailTags(property(camelContext, java.lang.String.class, value)); return true;
         case "jsonschema":
         case "jsonSchema": target.getConfiguration().setJsonSchema(property(camelContext, java.lang.String.class, value)); return true;
         case "lazystartproducer":
@@ -94,6 +96,8 @@ public class LangChain4jAgentEndpointConfigurer extends PropertyConfigurerSuppor
         case "customProvider": return java.lang.String.class;
         case "executetoolsconcurrently":
         case "executeToolsConcurrently": return java.lang.Boolean.class;
+        case "guardrailtags":
+        case "guardrailTags": return java.lang.String.class;
         case "jsonschema":
         case "jsonSchema": return java.lang.String.class;
         case "lazystartproducer":
@@ -145,6 +149,8 @@ public class LangChain4jAgentEndpointConfigurer extends PropertyConfigurerSuppor
         case "customProvider": return target.getConfiguration().getCustomProvider();
         case "executetoolsconcurrently":
         case "executeToolsConcurrently": return target.getConfiguration().getExecuteToolsConcurrently();
+        case "guardrailtags":
+        case "guardrailTags": return target.getConfiguration().getGuardrailTags();
         case "jsonschema":
         case "jsonSchema": return target.getConfiguration().getJsonSchema();
         case "lazystartproducer":

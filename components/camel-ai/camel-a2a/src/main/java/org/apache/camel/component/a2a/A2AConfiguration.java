@@ -134,6 +134,12 @@ public class A2AConfiguration {
               defaultValue = "3600000")
     private long completedTaskTtl = 3600000L;
 
+    @UriParam(label = "consumer,advanced", defaultValue = "100")
+    @Metadata(description = "Maximum number of recent client and agent messages the consumer retains per task."
+                            + " Set to zero to disable task history.",
+              defaultValue = "100")
+    private int maxTaskHistory = 100;
+
     @UriParam(defaultValue = "false")
     @Metadata(description = "Whether the consumer answers SendMessage at once with a task in state"
                             + " TASK_STATE_SUBMITTED and runs the route in the background, so that the client polls the"
@@ -400,6 +406,14 @@ public class A2AConfiguration {
         this.validateAuth = validateAuth;
     }
 
+    public int getMaxTaskHistory() {
+        return maxTaskHistory;
+    }
+
+    public void setMaxTaskHistory(int maxTaskHistory) {
+        this.maxTaskHistory = maxTaskHistory;
+    }
+
     public long getCompletedTaskTtl() {
         return completedTaskTtl;
     }
@@ -539,6 +553,9 @@ public class A2AConfiguration {
     void validate() {
         if (port != null && (port < 1 || port > 65535)) {
             throw new IllegalArgumentException("port must be between 1 and 65535");
+        }
+        if (maxTaskHistory < 0) {
+            throw new IllegalArgumentException("maxTaskHistory must be greater than or equal to zero");
         }
         if (historyLength != null && historyLength < 0) {
             throw new IllegalArgumentException("historyLength must be greater than or equal to zero");

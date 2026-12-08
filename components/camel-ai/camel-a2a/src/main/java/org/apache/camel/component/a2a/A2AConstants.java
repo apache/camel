@@ -48,16 +48,14 @@ public final class A2AConstants {
               javaType = "String")
     public static final String REQUEST_CONTEXT_ID = "CamelA2ARequestContextId";
     @Metadata(label = "consumer",
-              description = "The state of the task in the reply of the consumer to SendMessage, set by the route, for"
-                            + " example TASK_STATE_INPUT_REQUIRED. If not set, the task is TASK_STATE_COMPLETED, and"
-                            + " an unknown value gives TASK_STATE_UNSPECIFIED. Not used for SendStreamingMessage,"
-                            + " whose task ends as TASK_STATE_COMPLETED.",
+              description = "The state to store when the route returns a task for SendMessage or SendStreamingMessage."
+                            + " The stream ends with this status, even for TASK_STATE_INPUT_REQUIRED."
+                            + " Defaults to TASK_STATE_COMPLETED. An unknown value gives TASK_STATE_UNSPECIFIED.",
               javaType = "String")
     public static final String REPLY_TASK_STATE = "CamelA2AReplyTaskState";
     @Metadata(label = "consumer",
-              description = "The kind of reply of the consumer to SendMessage, set by the route: task, the default,"
-                            + " for a task that holds the reply message, or message for the reply message alone. The"
-                            + " consumer does not keep a task that it created for a request answered with a message.",
+              description = "The kind of route reply: task (default) or message. A message reply completes the tracked"
+                            + " task. A blocking SendMessage returns the message directly and keeps no task for a new request.",
               javaType = "String")
     public static final String REPLY_TYPE = "CamelA2AReplyType";
     // Exchange property only; @Metadata would incorrectly advertise it as a message header.
@@ -174,14 +172,14 @@ public final class A2AConstants {
     @Metadata(label = "producer",
               description = "The HTTP Authorization header that the producer sends to the remote agent when its agent"
                             + " card asks for a security scheme of type http, oauth2 or openIdConnect, or for an apiKey"
-                            + " in this header. The producer takes the value from oauthProfile, bearerToken or apiKey for"
-                            + " the call only, and else sends the value of this header of the message.",
+                            + " in this header. The producer sets the value from oauthProfile, bearerToken or apiKey for"
+                            + " the call only. A value of this header on the message is not sent.",
               javaType = "String")
     public static final String HEADER_AUTHORIZATION = "Authorization";
     @Metadata(label = "producer",
               description = "The HTTP Cookie header that the producer sends to the remote agent when its agent card asks"
-                            + " for an apiKey in a cookie. The producer sets it from the apiKey option for the call only,"
-                            + " and else sends the value of this header of the message.",
+                            + " for an apiKey in a cookie. The producer sets it from the apiKey option for the call only."
+                            + " A value of this header on the message is not sent.",
               javaType = "String")
     public static final String HEADER_COOKIE = "Cookie";
 

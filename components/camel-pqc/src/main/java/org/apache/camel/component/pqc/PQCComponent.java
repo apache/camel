@@ -21,6 +21,7 @@ import java.security.KeyPairGenerator;
 import java.security.Signature;
 import java.security.spec.AlgorithmParameterSpec;
 import java.time.Duration;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -38,6 +39,8 @@ import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.HealthCheckComponent;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.SecureRandomHelper;
+import org.apache.camel.util.StringHelper;
+import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,17 +56,18 @@ public class PQCComponent extends HealthCheckComponent {
     private PQCConfiguration configuration = new PQCConfiguration();
     @Metadata(label = "advanced", defaultValue = "false",
               description = "Whether to start a background scheduler that rotates the keys of the keyLifecycleManager"
-                            + " set on the component, which is then required. On each check it rotates the ACTIVE and"
-                            + " PENDING_ROTATION keys that reach keyRotationMaxAge or keyRotationMaxUsage, or whose"
-                            + " metadata marks them for rotation.")
+                            + " set on the component. When the component has none, each keyLifecycleManager set on the endpoints"
+                            + " gets a scheduler (created with the first endpoint that uses that manager)."
+                            + " On each check it rotates the ACTIVE and PENDING_ROTATION keys that reach"
+                            + " keyRotationMaxAge or keyRotationMaxUsage, or whose metadata marks them for rotation.")
     private boolean keyRotationSchedulerEnabled;
     @Metadata(label = "advanced", defaultValue = "3600000", javaType = "java.time.Duration",
               description = "How often the key rotation scheduler checks the keys, when keyRotationSchedulerEnabled is"
                             + " true. Must be positive. The first check runs one interval after the component starts.")
     private long keyRotationCheckInterval = 3600000L;
     @Metadata(label = "advanced", javaType = "java.time.Duration",
-              description = "When the scheduler is enabled, rotate keys older than this age. The age is compared in"
-                            + " whole days. If not set, age is not used as a rotation signal.")
+              description = "When the scheduler is enabled, rotate keys older than this age: a key older than this"
+                            + " age is rotated at the next check. If not set, age is not used as a rotation signal.")
     private long keyRotationMaxAge;
     @Metadata(label = "advanced", defaultValue = "0",
               description = "When the scheduler is enabled, rotate keys whose recorded usage count reaches this value. The"
@@ -72,6 +76,11 @@ public class PQCComponent extends HealthCheckComponent {
     private long keyRotationMaxUsage;
 
     private KeyRotationScheduler keyRotationScheduler;
+    // Schedulers of the managers that only endpoints set (keyLifecycleManager=#bean on the URI), one per manager
+    private final Map<KeyLifecycleManager, KeyRotationScheduler> endpointKeyRotationSchedulers = new IdentityHashMap<>();
+    // Whether the endpoint schedulers run; guarded by endpointKeyRotationSchedulers, as isStarted() is still false
+    // while doStart runs
+    private boolean endpointKeyRotationSchedulersRunning;
 
     // Key pairs generated for a specific parameterSpec, cached per algorithm and parameter set so that endpoints
     // sharing the same configuration (for example a sign and a verify endpoint) use the same key
@@ -90,7 +99,13 @@ public class PQCComponent extends HealthCheckComponent {
         PQCConfiguration configuration
                 = this.configuration != null ? this.configuration.copy() : new PQCConfiguration();
         PQCEndpoint endpoint = new PQCEndpoint(uri, this, configuration);
+        // keyStore is autowired, and the component-level options apply to every endpoint, so only a keyStore or
+        // keyStorePassword on the URI shows that the route author meant this endpoint to read a KeyStore
+        boolean keyStoreRequested = parameters.keySet().stream()
+                .map(StringHelper::dashToCamelCase)
+                .anyMatch(k -> "keyStore".equalsIgnoreCase(k) || "keyStorePassword".equalsIgnoreCase(k));
         setProperties(endpoint, parameters);
+        checkKeyStoreHasAlias(uri, configuration, keyStoreRequested);
 
         if ("CMCE".equals(configuration.getKeyEncapsulationAlgorithm())) {
             LOG.warn("The CMCE (Classic McEliece) key encapsulation algorithm is deprecated: it is believed to be unsafe"
@@ -113,7 +128,7 @@ public class PQCComponent extends HealthCheckComponent {
         }
 
         if (ObjectHelper.isEmpty(configuration.getSigner()) && ObjectHelper.isEmpty(configuration.getKeyPair())
-                && ObjectHelper.isEmpty(configuration.getKeyStore()) && ObjectHelper.isEmpty(configuration.getKeyPairAlias())) {
+                && !isKeyStoreMaterialConfigured(configuration)) {
             if (ObjectHelper.isNotEmpty(configuration.getSignatureAlgorithm())) {
                 switch (configuration.getSignatureAlgorithm()) {
                     case "MLDSA":
@@ -167,7 +182,7 @@ public class PQCComponent extends HealthCheckComponent {
         }
 
         if (ObjectHelper.isEmpty(configuration.getKeyGenerator()) && ObjectHelper.isEmpty(configuration.getKeyPair())
-                && ObjectHelper.isEmpty(configuration.getKeyStore()) && ObjectHelper.isEmpty(configuration.getKeyPairAlias())) {
+                && !isKeyStoreMaterialConfigured(configuration)) {
             if (ObjectHelper.isNotEmpty(configuration.getKeyEncapsulationAlgorithm())) {
                 switch (configuration.getKeyEncapsulationAlgorithm()) {
                     case "MLKEM":
@@ -222,7 +237,37 @@ public class PQCComponent extends HealthCheckComponent {
         // Auto-configure hybrid KEM materials
         configureHybridKEMMaterial(configuration, pqcKemMaterialSupplied);
 
+        addEndpointKeyRotationScheduler(configuration.getKeyLifecycleManager(), uri);
         return endpoint;
+    }
+
+    /**
+     * Fails when the route author asked for a KeyStore without saying which entry holds the key pair: the endpoint
+     * would otherwise sign with the default key pair, which no one outside this JVM can verify.
+     */
+    private static void checkKeyStoreHasAlias(String uri, PQCConfiguration configuration, boolean keyStoreRequested) {
+        if (ObjectHelper.isNotEmpty(configuration.getKeyPairAlias())) {
+            return;
+        }
+        if (keyStoreRequested) {
+            throw new IllegalArgumentException(
+                    "keyStore or keyStorePassword is set on " + URISupport.sanitizeUri(uri)
+                                               + " but keyPairAlias is not: set keyPairAlias to read the key pair"
+                                               + " from the keyStore");
+        }
+        if (configuration.getKeyStore() != null) {
+            LOG.debug("Ignoring the autowired keyStore on {}: keyPairAlias is not set", URISupport.sanitizeUri(uri));
+        }
+    }
+
+    /**
+     * Whether the endpoint reads its key pair from a KeyStore. The keyStore option alone does not count: it is
+     * autowired, so any KeyStore bean in the registry sets it, and without keyPairAlias the producer cannot read a key
+     * pair from it.
+     */
+    private static boolean isKeyStoreMaterialConfigured(PQCConfiguration configuration) {
+        return ObjectHelper.isNotEmpty(configuration.getKeyStore())
+                && ObjectHelper.isNotEmpty(configuration.getKeyPairAlias());
     }
 
     /**
@@ -240,8 +285,7 @@ public class PQCComponent extends HealthCheckComponent {
                                                + " explicitly (keyPair and classicalKeyPair) instead.");
         }
 
-        if (ObjectHelper.isNotEmpty(configuration.getKeyPair()) || ObjectHelper.isNotEmpty(configuration.getKeyStore())
-                || ObjectHelper.isNotEmpty(configuration.getKeyPairAlias())) {
+        if (ObjectHelper.isNotEmpty(configuration.getKeyPair()) || isKeyStoreMaterialConfigured(configuration)) {
             // The route author supplied the key material explicitly
             return;
         }
@@ -421,15 +465,27 @@ public class PQCComponent extends HealthCheckComponent {
     protected void doStart() throws Exception {
         super.doStart();
         if (keyRotationSchedulerEnabled) {
+            // checked here too, as without a component-level manager no scheduler would check it before an endpoint
+            // creates one
+            if (keyRotationCheckInterval <= 0) {
+                throw new IllegalArgumentException(
+                        "keyRotationCheckInterval must be positive, was " + keyRotationCheckInterval);
+            }
             KeyLifecycleManager manager = configuration != null ? configuration.getKeyLifecycleManager() : null;
-            ObjectHelper.notNull(manager,
-                    "keyLifecycleManager (required when keyRotationSchedulerEnabled=true)");
-            keyRotationScheduler = new KeyRotationScheduler(manager)
-                    .setCheckInterval(Duration.ofMillis(keyRotationCheckInterval))
-                    .setMaxKeyAge(keyRotationMaxAge > 0 ? Duration.ofMillis(keyRotationMaxAge) : null)
-                    .setMaxKeyUsage(keyRotationMaxUsage);
-            keyRotationScheduler.setCamelContext(getCamelContext());
-            keyRotationScheduler.start();
+            if (manager != null) {
+                keyRotationScheduler = newKeyRotationScheduler(manager);
+                keyRotationScheduler.start();
+            }
+            synchronized (endpointKeyRotationSchedulers) {
+                for (KeyRotationScheduler scheduler : endpointKeyRotationSchedulers.values()) {
+                    scheduler.start();
+                }
+                endpointKeyRotationSchedulersRunning = true;
+                if (manager == null && endpointKeyRotationSchedulers.isEmpty()) {
+                    LOG.warn("keyRotationSchedulerEnabled is true but no keyLifecycleManager is set on the component:"
+                             + " no key is rotated until an endpoint sets a keyLifecycleManager");
+                }
+            }
         }
     }
 
@@ -439,7 +495,56 @@ public class PQCComponent extends HealthCheckComponent {
             keyRotationScheduler.stop();
             keyRotationScheduler = null;
         }
+        // The endpoints stay cached across a stop and start of the component alone, so keep their schedulers and start
+        // them again in doStart
+        synchronized (endpointKeyRotationSchedulers) {
+            endpointKeyRotationSchedulersRunning = false;
+            for (KeyRotationScheduler scheduler : endpointKeyRotationSchedulers.values()) {
+                scheduler.stop();
+            }
+        }
         super.doStop();
+    }
+
+    @Override
+    protected void doShutdown() throws Exception {
+        synchronized (endpointKeyRotationSchedulers) {
+            endpointKeyRotationSchedulers.clear();
+        }
+        super.doShutdown();
+    }
+
+    /**
+     * Gives a manager that an endpoint sets a scheduler of its own, when the component has no manager. Endpoints that
+     * share a manager share its scheduler.
+     */
+    private void addEndpointKeyRotationScheduler(KeyLifecycleManager manager, String uri) {
+        if (!keyRotationSchedulerEnabled || manager == null
+                || (configuration != null && configuration.getKeyLifecycleManager() != null)) {
+            return;
+        }
+        synchronized (endpointKeyRotationSchedulers) {
+            if (endpointKeyRotationSchedulers.containsKey(manager)) {
+                return;
+            }
+            KeyRotationScheduler scheduler = newKeyRotationScheduler(manager);
+            // start before registering it, so a scheduler that failed to start is not taken for a running one
+            if (endpointKeyRotationSchedulersRunning) {
+                scheduler.start();
+            }
+            endpointKeyRotationSchedulers.put(manager, scheduler);
+            LOG.info("Key rotation scheduler created for the keyLifecycleManager {} of endpoint {}", manager,
+                    URISupport.sanitizeUri(uri));
+        }
+    }
+
+    private KeyRotationScheduler newKeyRotationScheduler(KeyLifecycleManager manager) {
+        KeyRotationScheduler scheduler = new KeyRotationScheduler(manager)
+                .setCheckInterval(Duration.ofMillis(keyRotationCheckInterval))
+                .setMaxKeyAge(keyRotationMaxAge > 0 ? Duration.ofMillis(keyRotationMaxAge) : null)
+                .setMaxKeyUsage(keyRotationMaxUsage);
+        scheduler.setCamelContext(getCamelContext());
+        return scheduler;
     }
 
     public PQCConfiguration getConfiguration() {
@@ -486,9 +591,19 @@ public class PQCComponent extends HealthCheckComponent {
     }
 
     /**
-     * The automated key rotation scheduler created when keyRotationSchedulerEnabled is true, or null.
+     * The automated key rotation scheduler of the component-level keyLifecycleManager, created when
+     * keyRotationSchedulerEnabled is true, or null.
      */
     public KeyRotationScheduler getKeyRotationScheduler() {
         return keyRotationScheduler;
+    }
+
+    /**
+     * The scheduler of a keyLifecycleManager that only endpoints set, or null.
+     */
+    public KeyRotationScheduler getKeyRotationScheduler(KeyLifecycleManager manager) {
+        synchronized (endpointKeyRotationSchedulers) {
+            return endpointKeyRotationSchedulers.get(manager);
+        }
     }
 }

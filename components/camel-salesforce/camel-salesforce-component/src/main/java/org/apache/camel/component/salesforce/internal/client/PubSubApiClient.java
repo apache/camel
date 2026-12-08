@@ -331,6 +331,9 @@ public class PubSubApiClient extends ServiceSupport {
             this.consumer = consumer;
             this.eventClassMap = consumer.getEventClassMap();
             this.pojoClass = consumer.getPojoClass();
+            if (pojoClass != null) {
+                PubSubAvroClassTrust.trustReflectClass(pojoClass);
+            }
             this.initialReplayPreset = initialReplayPreset;
             this.initialReplayId = initialReplayId;
             this.fallbackToLatestReplayId = fallbackToLatestReplayId;

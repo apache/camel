@@ -24,7 +24,6 @@ import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import org.apache.camel.Message;
-import org.apache.camel.ai.CamelLangchain4jAttributes;
 import org.apache.camel.component.pgvector.PgVectorHeaders;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
@@ -32,6 +31,7 @@ import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.DataType;
 import org.apache.camel.spi.DataTypeTransformer;
 import org.apache.camel.spi.Transformer;
+import org.apache.camel.support.EmbeddingHelper;
 
 /**
  * Maps a LangChain4j Embeddings to a PgVector upsert message to write an embeddings vector on a PostgreSQL pgvector
@@ -54,13 +54,7 @@ public class PgVectorEmbeddingsDataTypeTransformer extends Transformer {
 
     @Override
     public void transform(Message message, DataType fromType, DataType toType) {
-        Embedding embedding
-                = message.getHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR, Embedding.class);
-        if (embedding == null) {
-            throw new IllegalArgumentException(
-                    "Missing embedding vector header '" + CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR
-                                               + "'. Ensure the langchain4j-embeddings component is called before this transformer.");
-        }
+        Embedding embedding = EmbeddingHelper.getMandatoryEmbeddingVector(message, Embedding.class);
         TextSegment text = message.getBody(TextSegment.class);
 
         String id = message.getHeader(PgVectorHeaders.RECORD_ID, () -> UUID.randomUUID().toString(), String.class);

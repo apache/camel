@@ -26,19 +26,20 @@ public class AiGuardrailEndpointConfigurer extends PropertyConfigurerSupport imp
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
-        case "concurrency": target.setConcurrency(property(camelContext, int.class, value)); return true;
+        case "concurrency": target.getConfiguration().setConcurrency(property(camelContext, int.class, value)); return true;
+        case "configuration": target.setConfiguration(property(camelContext, org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration.class, value)); return true;
         case "exceptionhandler":
         case "exceptionHandler": target.setExceptionHandler(property(camelContext, org.apache.camel.spi.ExceptionHandler.class, value)); return true;
         case "exchangepattern":
         case "exchangePattern": target.setExchangePattern(property(camelContext, org.apache.camel.ExchangePattern.class, value)); return true;
         case "implicitsuccess":
-        case "implicitSuccess": target.setImplicitSuccess(property(camelContext, boolean.class, value)); return true;
-        case "order": target.setOrder(property(camelContext, int.class, value)); return true;
+        case "implicitSuccess": target.getConfiguration().setImplicitSuccess(property(camelContext, boolean.class, value)); return true;
+        case "order": target.getConfiguration().setOrder(property(camelContext, int.class, value)); return true;
         case "queuecapacity":
-        case "queueCapacity": target.setQueueCapacity(property(camelContext, int.class, value)); return true;
-        case "tags": target.setTags(property(camelContext, java.lang.String.class, value)); return true;
-        case "timeout": target.setTimeout(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
-        case "type": target.setType(property(camelContext, org.apache.camel.component.ai.guardrail.AiGuardrailType.class, value)); return true;
+        case "queueCapacity": target.getConfiguration().setQueueCapacity(property(camelContext, int.class, value)); return true;
+        case "tags": target.getConfiguration().setTags(property(camelContext, java.lang.String.class, value)); return true;
+        case "timeout": target.getConfiguration().setTimeout(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "type": target.getConfiguration().setType(property(camelContext, org.apache.camel.component.ai.guardrail.AiGuardrailType.class, value)); return true;
         default: return false;
         }
     }
@@ -49,6 +50,7 @@ public class AiGuardrailEndpointConfigurer extends PropertyConfigurerSupport imp
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return boolean.class;
         case "concurrency": return int.class;
+        case "configuration": return org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration.class;
         case "exceptionhandler":
         case "exceptionHandler": return org.apache.camel.spi.ExceptionHandler.class;
         case "exchangepattern":
@@ -71,19 +73,20 @@ public class AiGuardrailEndpointConfigurer extends PropertyConfigurerSupport imp
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
-        case "concurrency": return target.getConcurrency();
+        case "concurrency": return target.getConfiguration().getConcurrency();
+        case "configuration": return target.getConfiguration();
         case "exceptionhandler":
         case "exceptionHandler": return target.getExceptionHandler();
         case "exchangepattern":
         case "exchangePattern": return target.getExchangePattern();
         case "implicitsuccess":
-        case "implicitSuccess": return target.isImplicitSuccess();
-        case "order": return target.getOrder();
+        case "implicitSuccess": return target.getConfiguration().isImplicitSuccess();
+        case "order": return target.getConfiguration().getOrder();
         case "queuecapacity":
-        case "queueCapacity": return target.getQueueCapacity();
-        case "tags": return target.getTags();
-        case "timeout": return target.getTimeout();
-        case "type": return target.getType();
+        case "queueCapacity": return target.getConfiguration().getQueueCapacity();
+        case "tags": return target.getConfiguration().getTags();
+        case "timeout": return target.getConfiguration().getTimeout();
+        case "type": return target.getConfiguration().getType();
         default: return null;
         }
     }

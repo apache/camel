@@ -569,6 +569,14 @@ public class AuthoringTools {
         }
         JsonObject result = call(tool, args, catalogService, configure);
         if (repeatedCalls != null) {
+            // the same answer as an earlier call with other arguments counts as that call
+            JsonObject same = repeatedCalls.sameAnswerOf(connection, tool, args, result);
+            if (same != null) {
+                if (Boolean.TRUE.equals(same.get(RepeatedToolCalls.REFUSED))) {
+                    throw new ToolCallException(same.getString("note"));
+                }
+                return same;
+            }
             repeatedCalls.recordSuccessfulAnswer(connection, tool, args, result);
         }
         if (readNote != null) {

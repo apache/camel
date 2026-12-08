@@ -269,6 +269,10 @@ public final class CatalogDocs {
                 answer = anyKind;
             }
         }
+        if ((kind == null || kind.isBlank() || "bean".equalsIgnoreCase(kind.trim()))
+                && (endpoint == null || endpoint.isBlank()) && notFound(answer)) {
+            libraryClass(catalog, name, answer);
+        }
         if (endpoint == null || endpoint.isBlank()) {
             putChoice(answer, name);
         }
@@ -866,10 +870,31 @@ public final class CatalogDocs {
      */
     static final String DYNAMIC_ROUTER_CHOICE = "The Dynamic Router calls its expression again after each endpoint it"
                                                 + " sent to, until the expression returns null: it is for routing that"
-                                                + " decides the next endpoint step by step. To send the message to an"
-                                                + " endpoint computed from it, use toD, the simplest, for one endpoint;"
-                                                + " or recipientList for several, with the endpoints separated by"
-                                                + " comma.";
+                                                + " decides the next endpoint step by step. "
+                                                + "To send the message to endpoints computed from it: ";
+
+    /**
+     * toD or recipientList, for endpoints computed from the message: toD is the simplest, and the one to use for one
+     * endpoint; recipientList is for several endpoints, or for its options (parallel processing, an
+     * aggregationStrategy, ignoreInvalidEndpoints).
+     */
+    static final String COMPUTED_ENDPOINTS = "use toD for one endpoint, as it is the simplest; use recipientList when"
+                                             + " there are several endpoints (one expression gives all of them,"
+                                             + " separated by comma), or for its options such as parallelProcessing,"
+                                             + " an aggregationStrategy or ignoreInvalidEndpoints.";
+
+    /**
+     * When Multicast is the EIP to use. In the local-model benchmark (qwen4, q4i night, Dec 2026) a model was asked to
+     * send each order "with a recipient list" to two endpoints computed from the order: in all 5 failed runs it asked
+     * only for the Multicast sample, and wrote a multicast of two toD steps. The 4 runs that passed read the recipient
+     * list sample, or the Dynamic Router one with its {@link #DYNAMIC_ROUTER_CHOICE}.
+     */
+    static final String MULTICAST_CHOICE = "Multicast sends a copy of the message to each endpoint of a list fixed in"
+                                           + " the route. To send the message to endpoints computed from it: ";
+
+    /** The same for the Recipient List: one endpoint is simpler with toD. */
+    static final String RECIPIENT_LIST_CHOICE = "The Recipient List sends the message to the endpoints its expression"
+                                                + " computes from the message. ";
 
     /**
      * The same for the dynamic-router component, which has the name of the EIP: it routes to the subscribers of a
@@ -878,18 +903,26 @@ public final class CatalogDocs {
     static final String DYNAMIC_ROUTER_COMPONENT_CHOICE = "This is the dynamic-router component, which routes to the"
                                                           + " subscribers of a channel. The Dynamic Router EIP is"
                                                           + " camel_catalog_doc name=dynamicRouter kind=eip. To send"
-                                                          + " the message to an endpoint computed from it, use toD, the"
-                                                          + " simplest, for one endpoint; or recipientList for several,"
-                                                          + " with the endpoints separated by comma.";
+                                                          + " the message to endpoints computed from it: ";
 
     /**
-     * The {@link #DYNAMIC_ROUTER_CHOICE} of an answer for the Dynamic Router, by its name as the call wrote it, or the
-     * {@link #DYNAMIC_ROUTER_COMPONENT_CHOICE} when the answer is for the component.
+     * The choice between the EIPs that send to other endpoints, in an answer for the Dynamic Router, Multicast or the
+     * Recipient List, by its name as the call wrote it ({@link #DYNAMIC_ROUTER_COMPONENT_CHOICE} when the answer is for
+     * the dynamic-router component), ending with {@link #COMPUTED_ENDPOINTS}.
      */
     static void putChoice(JsonObject answer, String name) {
-        if ("dynamicrouter".equals(normalizeName(name)) && answer != null && !answer.containsKey("error")) {
-            answer.put("choice", "component".equals(answer.getString("kind"))
-                    ? DYNAMIC_ROUTER_COMPONENT_CHOICE : DYNAMIC_ROUTER_CHOICE);
+        if (answer == null || answer.containsKey("error")) {
+            return;
+        }
+        boolean component = "component".equals(answer.getString("kind"));
+        String choice = switch (normalizeName(name)) {
+            case "dynamicrouter" -> component ? DYNAMIC_ROUTER_COMPONENT_CHOICE : DYNAMIC_ROUTER_CHOICE;
+            case "multicast" -> component ? null : MULTICAST_CHOICE;
+            case "recipientlist" -> component ? null : RECIPIENT_LIST_CHOICE;
+            default -> null;
+        };
+        if (choice != null) {
+            answer.put("choice", choice + COMPUTED_ENDPOINTS);
         }
     }
 
@@ -2182,15 +2215,81 @@ public final class CatalogDocs {
         return closest != null ? List.of(closest) : suggestions;
     }
 
+    /** A Java class name, simple or with its package: OllamaChatModel, dev.langchain4j.model.ollama.OllamaChatModel. */
+    private static final Pattern CLASS_NAME = Pattern.compile("(?:[a-z][a-z0-9_]*\\.)*([A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*)");
+    /** A model class of LangChain4j: the components take its provider and options instead of a bean of it. */
+    private static final Pattern LANGCHAIN4J_MODEL = Pattern.compile("[A-Za-z0-9]*?(Chat|Embedding)Model");
+    static final String PROVIDER_SECTION = "Configuring the model by provider";
+    /** The most components named by {@link #libraryClass}. */
+    private static final int MAX_MENTIONS = 3;
+
     /**
-     * Error for a catalog lookup that found nothing, with the names the catalog suggests for the term (a protocol or
-     * product name such as mqtt or s3) so the next call can use one of them.
+     * A name the catalog has not got, that is a Java class of a library: the error says so, and where the docs of the
+     * components name it. The text is in the error, so the note for a repeated call and its refusal say it too. In the
+     * local-model benchmark (qwen4, Dec 2026) the model asked for a bean OllamaChatModel up to 15 times in a step,
+     * although the doc section it had read said that langchain4j-chat needs no bean of the model class.
      */
+    static void libraryClass(CamelCatalog catalog, String name, JsonObject answer) {
+        Matcher m = name != null ? CLASS_NAME.matcher(name.trim()) : null;
+        if (m == null || !m.matches()) {
+            return;
+        }
+        String simple = m.group(1);
+        // a catalog of an old Camel version has no doc pages: those of the Camel CLI name the class too
+        CamelCatalog docs = catalog.asciiDoc("log-component") != null ? catalog : new DefaultCamelCatalog();
+        String note = null;
+        Matcher model = LANGCHAIN4J_MODEL.matcher(simple);
+        if (model.matches()) {
+            String component = "Chat".equals(model.group(1)) ? "langchain4j-chat" : "langchain4j-embeddings";
+            if (docSections(docs.asciiDoc(component + "-component")).stream()
+                    .anyMatch(s -> PROVIDER_SECTION.equals(s.title()))) {
+                note = simple + " is a model class of LangChain4j, not a bean of the Camel catalog. " + component
+                       + " needs no bean of it: it takes the provider and the model options, in application.properties"
+                       + " or on the endpoint. Read camel_catalog_doc name=" + component + " docPage=\"" + PROVIDER_SECTION
+                       + "\"";
+            }
+        }
+        if (note == null) {
+            List<String> where = mentionedIn(docs, simple);
+            if (!where.isEmpty()) {
+                note = simple + " is not a bean of the Camel catalog: it is a class of a library. The docs that name it: "
+                       + String.join("; ", where);
+            }
+        }
+        if (note != null) {
+            answer.put("error", answer.getString("error") + ". " + note);
+        }
+    }
+
+    /** The components whose doc names the class, each with the sections that do: name=x docPage="Section". */
+    private static List<String> mentionedIn(CamelCatalog catalog, String simple) {
+        Pattern word = Pattern.compile("\\b" + Pattern.quote(simple) + "\\b");
+        List<String> answer = new ArrayList<>();
+        for (String component : catalog.findComponentNames()) {
+            String adoc = catalog.asciiDoc(component + "-component");
+            if (adoc == null || !adoc.contains(simple) || !word.matcher(adoc).find()) {
+                continue;
+            }
+            List<String> titles = docSections(adoc).stream().filter(s -> word.matcher(s.own()).find())
+                    .map(s -> "\"" + s.title() + "\"").limit(MAX_MENTIONS).toList();
+            answer.add("camel_catalog_doc name=" + component
+                       + (titles.isEmpty() ? "" : " docPage=" + String.join(" or ", titles)));
+            if (answer.size() == MAX_MENTIONS) {
+                break;
+            }
+        }
+        return answer;
+    }
+
     /** Whether the answer is a {@link #notFound(String, String, List)} error: the name is not one of that kind. */
     private static boolean notFound(JsonObject answer) {
         return answer.get("error") instanceof String error && error.contains(" not found: ");
     }
 
+    /**
+     * Error for a catalog lookup that found nothing, with the names the catalog suggests for the term (a protocol or
+     * product name such as mqtt or s3) so the next call can use one of them.
+     */
     private static JsonObject notFound(String kind, String name, List<String> suggestions) {
         JsonObject err = error(kind + " not found: " + name);
         if (!suggestions.isEmpty()) {

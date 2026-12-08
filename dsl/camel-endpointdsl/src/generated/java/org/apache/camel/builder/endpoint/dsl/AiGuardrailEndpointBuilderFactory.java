@@ -115,8 +115,9 @@ public interface AiGuardrailEndpointBuilderFactory {
         }
         /**
          * Comma-separated tags. CamelRouteInputGuardrail and
-         * CamelRouteOutputGuardrail of camel-langchain4j-core run the
-         * guardrails of their tags.
+         * CamelRouteOutputGuardrail of camel-langchain4j-core, and the
+         * guardrailTags option of langchain4j-agent, run the guardrails of
+         * their tags.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -357,6 +358,40 @@ public interface AiGuardrailEndpointBuilderFactory {
          */
         default AdvancedAiGuardrailEndpointBuilder concurrency(String concurrency) {
             doSetProperty("concurrency", concurrency);
+            return this;
+        }
+        /**
+         * A configuration bean (#bean) for this endpoint: its values replace
+         * the ones of the component, and the options of the endpoint URI
+         * replace its values.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param configuration the value to set
+         * @return the dsl builder
+         */
+        default AdvancedAiGuardrailEndpointBuilder configuration(org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration configuration) {
+            doSetProperty("configuration", configuration);
+            return this;
+        }
+        /**
+         * A configuration bean (#bean) for this endpoint: its values replace
+         * the ones of the component, and the options of the endpoint URI
+         * replace its values.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param configuration the value to set
+         * @return the dsl builder
+         */
+        default AdvancedAiGuardrailEndpointBuilder configuration(String configuration) {
+            doSetProperty("configuration", configuration);
             return this;
         }
         /**

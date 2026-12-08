@@ -106,7 +106,7 @@
   "cache": [
     {
       "source": "cache-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - cache:\n            expression:\n              simple:\n                expression: \"${header.productId}\"\n            steps:\n              - to:\n                  uri: http:\/\/product-service\/api\/product\n              - unmarshal:\n                  json: {}\n        - to:\n            uri: direct:continue\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - cache:\n            expression:\n              simple:\n                expression: \"${header.productId}\"\n            steps:\n              - to:\n                  uri: http:\/\/product-service\/api\/product\n        - unmarshal:\n            json: {}\n        - to:\n            uri: direct:continue\n"
     },
     {
       "source": "cache-eip.adoc",

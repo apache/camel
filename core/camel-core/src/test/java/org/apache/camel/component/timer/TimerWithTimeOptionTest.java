@@ -102,6 +102,28 @@ public class TimerWithTimeOptionTest extends ContextTestSupport {
     }
 
     @Test
+    public void testFiredInFutureWithTPatternFixedRateNoPeriod() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                Date future = new Date(new Date().getTime() + 10);
+
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS");
+                String time = sdf.format(future);
+
+                fromF("timer://foo?period=0&fixedRate=true&time=%s", time).to("mock:result");
+            }
+        });
+
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        context.start();
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
     public void testFiredInFutureWithoutTPattern() throws Exception {
         context.addRoutes(new RouteBuilder() {
             @Override

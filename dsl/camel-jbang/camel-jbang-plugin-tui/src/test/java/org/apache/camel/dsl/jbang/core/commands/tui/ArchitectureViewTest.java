@@ -295,6 +295,16 @@ class ArchitectureViewTest {
     }
 
     @Test
+    void isLoadingReflectsFullInitialization() {
+        ArchitectureView view = new ArchitectureView(null, opened::add);
+        view.open(project);
+        await().atMost(10, TimeUnit.SECONDS).until(() -> !view.isLoadingForTesting());
+        // Verify that once loading is complete, the view is fully initialized and selected group is non-null
+        assertFalse(view.isLoadingForTesting());
+        assertEquals("group:billing", view.selectedForTesting());
+    }
+
+    @Test
     void noDirectory() {
         ArchitectureView view = new ArchitectureView(null, g -> {
         });
