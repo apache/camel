@@ -543,14 +543,16 @@ Optional properties:
 * `createTableIfNotExists` — auto-create the table at startup if absent (default: `true`).
 
 The auto-created table schema is shown below; with `tableName` set, the table has that name and the
-same columns. `ITEM_VALUE` holds the serialized value, and `EXPIRES_AT` the expiry time in epoch
-milliseconds (`0` for an entry without a TTL):
+same columns. `ITEM_VALUE` holds the value as it is (a `String` as its UTF-8 text, a `byte[]` as it
+is, never Java serialization), `VALUE_TYPE` its type (`TEXT`, `BINARY` or `NULL`), and `EXPIRES_AT`
+the expiry time in epoch milliseconds (`0` for an entry without a TTL):
 
 [source,sql]
 ----
 CREATE TABLE CAMEL_KEYVALUE (
     ITEM_KEY   VARCHAR(512) NOT NULL,
-    ITEM_VALUE BLOB NOT NULL,
+    ITEM_VALUE BLOB,
+    VALUE_TYPE VARCHAR(16) NOT NULL,
     EXPIRES_AT BIGINT NOT NULL DEFAULT 0,
     PRIMARY KEY (ITEM_KEY)
 );
@@ -697,7 +699,14 @@ Required property:
 
 Optional properties:
 
-* `table` — Cassandra table name (default: `"camel_keyvalue"`). The repository does not create the table.
+* `table` — Cassandra table name (default: `"camel_keyvalue"`). The repository does not create the table:
+create it with a `value_type` column, which holds the type of the value (`TEXT`, `BINARY` or `NULL`) stored as it
+is in the `value` column:
++
+[source,sql]
+----
+CREATE TABLE camel_keyvalue (key text PRIMARY KEY, value blob, value_type text);
+----
 * `readConsistencyLevel` — `ConsistencyLevel` for reads (default: `LOCAL_ONE`).
 * `writeConsistencyLevel` — `ConsistencyLevel` for writes (default: `LOCAL_ONE`).
 
@@ -910,7 +919,7 @@ backend with a distributed lock (e.g. via `camel-hazelcast` `ILock`).
 
 | `RedisKeyValueRepository`
 | ✓
-| `EXPIRE` set atomically alongside each `PUT`; Cache EIP `ttl` forwarded as `EX` seconds
+| `PEXPIRE` set in the same Lua script as each write; Cache EIP `ttl` forwarded in milliseconds
 
 | `InfinispanRemoteKeyValueRepository`
 | ✓
@@ -934,8 +943,8 @@ backend with a distributed lock (e.g. via `camel-hazelcast` `ILock`).
 
 |===
 
-NOTE: For backends *without native TTL*, the Cache EIP stores an expiry timestamp inside
-the serialized value and skips (evicts on read) entries whose timestamp has passed. This
+NOTE: For backends *without native TTL*, the repository stores an expiry timestamp next to
+the value and skips (evicts on read) entries whose timestamp has passed. This
 means the storage layer may accumulate stale entries that are never explicitly deleted —
 size them accordingly or run periodic cleanup jobs.
 
@@ -982,7 +991,7 @@ backend determines whether state is shared and whether CAS operations are safe a
 | ✓
 | ✓
 | ✅
-| Shared Redis server. `setIfAbsent` and `compareAndSet` are atomic. `replace` with TTL has a brief non-atomic window (see Javadoc).
+| Shared Redis server. Every write to an entry is a Lua script, so `putIfAbsent`, `replace` (with its TTL) and `delete(key, expected)` are atomic.
 
 | `InfinispanRemoteKeyValueRepository`
 | ✓
@@ -1169,8 +1178,10 @@ YAML DSL::
 ----
 ====
 
-NOTE: `KeyValueAggregationRepository` serializes the entire `Exchange` to the backing
-store. For backends without native TTL (JDBC, JPA, Kafka), aggregation-in-progress entries
+NOTE: `KeyValueAggregationRepository` stores the entire `Exchange` as a `byte[]` in the backing
+store, encoded with Java serialization, and reads it back through its `deserializationFilter`
+(see xref:manual::key-value-repository.adoc#_value_types[Value types]).
+For backends without native TTL (JDBC, JPA, Kafka), aggregation-in-progress entries
 persist until completion. Use a backend with durable storage (JDBC, JPA, Infinispan) when
 crash recovery of in-flight aggregations is required.
 

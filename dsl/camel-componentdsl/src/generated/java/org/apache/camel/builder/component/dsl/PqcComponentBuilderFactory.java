@@ -246,11 +246,11 @@ public interface PqcComponentBuilderFactory {
     
         /**
          * The PQC key encapsulation mechanism (KEM). When keyGenerator is not
-         * set, the KeyGenerator is created for this algorithm, and when neither
-         * keyPair, keyStore nor keyPairAlias is set, a default key pair of this
-         * algorithm is generated in memory and shared by the endpoints of the
-         * JVM that use the same algorithm. KYBER creates ML-KEM keys, as MLKEM
-         * does. CMCE is deprecated.
+         * set, the KeyGenerator is created for this algorithm, and when none of
+         * keyGenerator, keyPair, or keyStore together with keyPairAlias is set,
+         * a default key pair of this algorithm is generated in memory and
+         * shared by the endpoints of the JVM that use the same algorithm. KYBER
+         * creates ML-KEM keys, as MLKEM does. CMCE is deprecated.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -309,9 +309,9 @@ public interface PqcComponentBuilderFactory {
          * PQC key pair of the hybrid ones): the private key signs and
          * decapsulates, the public key verifies and encapsulates. The
          * exportKey, getRemainingSignatures and getKeyState operations use it
-         * too. When neither this option, keyStore nor keyPairAlias is set, a
-         * default key pair is generated in memory for signatureAlgorithm or
-         * keyEncapsulationAlgorithm.
+         * too. When none of this option, keyStore together with keyPairAlias,
+         * or signer (keyGenerator for key encapsulation) is set, the default
+         * key pair of signatureAlgorithm or keyEncapsulationAlgorithm is used.
          * 
          * The option is a: &lt;code&gt;java.security.KeyPair&lt;/code&gt; type.
          * 
@@ -326,7 +326,10 @@ public interface PqcComponentBuilderFactory {
         }
     
         /**
-         * The alias of the entry in keyStore that holds the key pair.
+         * The alias of the entry in keyStore that holds the key pair. When set,
+         * keyPair is not used, and keyStore and keyStorePassword are required:
+         * the producer fails to start without them, or when keyStore has no
+         * private key entry with a certificate under this alias.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -360,9 +363,9 @@ public interface PqcComponentBuilderFactory {
         }
     
         /**
-         * When the scheduler is enabled, rotate keys older than this age. The
-         * age is compared in whole days. If not set, age is not used as a
-         * rotation signal.
+         * When the scheduler is enabled, rotate keys older than this age: a key
+         * older than this age is rotated at the next check. If not set, age is
+         * not used as a rotation signal.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -397,8 +400,10 @@ public interface PqcComponentBuilderFactory {
         
         /**
          * Whether to start a background scheduler that rotates the keys of the
-         * keyLifecycleManager set on the component, which is then required. On
-         * each check it rotates the ACTIVE and PENDING_ROTATION keys that reach
+         * keyLifecycleManager set on the component. When the component has
+         * none, each keyLifecycleManager set on the endpoints gets a scheduler
+         * (created with the first endpoint that uses that manager). On each
+         * check it rotates the ACTIVE and PENDING_ROTATION keys that reach
          * keyRotationMaxAge or keyRotationMaxUsage, or whose metadata marks
          * them for rotation.
          * 
@@ -418,8 +423,10 @@ public interface PqcComponentBuilderFactory {
         /**
          * A loaded java.security.KeyStore to read the key pair from: the
          * private key and the certificate (for the public key) of the
-         * keyPairAlias entry. Used only when keyPairAlias and keyStorePassword
-         * are set too, and then it takes precedence over keyPair.
+         * keyPairAlias entry. Used only when keyPairAlias is set too, and then
+         * it takes precedence over keyPair. An autowired keyStore without
+         * keyPairAlias is ignored; set on the endpoint without keyPairAlias, it
+         * fails the endpoint.
          * 
          * The option is a: &lt;code&gt;java.security.KeyStore&lt;/code&gt;
          * type.
@@ -476,11 +483,11 @@ public interface PqcComponentBuilderFactory {
     
         /**
          * The PQC signature algorithm. When signer is not set, the Signature is
-         * created for this algorithm, and when neither keyPair, keyStore nor
-         * keyPairAlias is set, a default key pair of this algorithm is
-         * generated in memory and shared by the endpoints of the JVM that use
-         * the same algorithm. DILITHIUM and SPHINCSPLUS create ML-DSA and
-         * SLH-DSA keys, as MLDSA and SLHDSA do.
+         * created for this algorithm, and when none of signer, keyPair, or
+         * keyStore together with keyPairAlias is set, a default key pair of
+         * this algorithm is generated in memory and shared by the endpoints of
+         * the JVM that use the same algorithm. DILITHIUM and SPHINCSPLUS create
+         * ML-DSA and SLH-DSA keys, as MLDSA and SLHDSA do.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

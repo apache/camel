@@ -29,6 +29,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 public class BarcodeDataFormatCamelTest extends BarcodeTestBase {
 
+    // write to a hidden temp file, renamed when complete, as the consumer skips hidden files and otherwise may
+    // read a half written image: the unmarshal then fails and the file is consumed again, so mock:image gets more
+    // than one message
+    private static final String WRITE_OPTIONS = "?tempPrefix=.inprogress-";
+
     @TempDir
     Path testDirectory;
 
@@ -118,35 +123,35 @@ public class BarcodeDataFormatCamelTest extends BarcodeTestBase {
 
                 from("direct:code1")
                         .marshal(code1)
-                        .to(TestSupport.fileUri(testDirectory));
+                        .to(TestSupport.fileUri(testDirectory, WRITE_OPTIONS));
 
                 // QR-Code with modified size
                 DataFormat code2 = new BarcodeDataFormat(200, 200);
 
                 from("direct:code2")
                         .marshal(code2)
-                        .to(TestSupport.fileUri(testDirectory));
+                        .to(TestSupport.fileUri(testDirectory, WRITE_OPTIONS));
 
                 // QR-Code with JPEG type
                 DataFormat code3 = new BarcodeDataFormat(BarcodeImageType.JPG);
 
                 from("direct:code3")
                         .marshal(code3)
-                        .to(TestSupport.fileUri(testDirectory));
+                        .to(TestSupport.fileUri(testDirectory, WRITE_OPTIONS));
 
                 // PDF-417 code with modified size and image type
                 DataFormat code4 = new BarcodeDataFormat(200, 200, BarcodeImageType.JPG, BarcodeFormat.PDF_417);
 
                 from("direct:code4")
                         .marshal(code4)
-                        .to(TestSupport.fileUri(testDirectory));
+                        .to(TestSupport.fileUri(testDirectory, WRITE_OPTIONS));
 
                 // AZTEC with modified size and PNG type
                 DataFormat code5 = new BarcodeDataFormat(200, 200, BarcodeImageType.PNG, BarcodeFormat.AZTEC);
 
                 from("direct:code5")
                         .marshal(code5)
-                        .to(TestSupport.fileUri(testDirectory));
+                        .to(TestSupport.fileUri(testDirectory, WRITE_OPTIONS));
 
                 // generic file read --->
                 //
