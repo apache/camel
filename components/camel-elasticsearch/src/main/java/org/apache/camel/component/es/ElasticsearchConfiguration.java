@@ -81,6 +81,12 @@ public class ElasticsearchConfiguration {
     private int sniffAfterFailureDelay = ElasticsearchConstants.DEFAULT_AFTER_FAILURE_DELAY;
     @UriParam(label = "advanced", defaultValue = "ObjectNode")
     private Class<?> documentClass = ObjectNode.class;
+    @UriParam(label = "advanced", defaultValue = "false", security = "insecure:serialization",
+              description = "Whether the CamelElasticsearchDocumentClass header, when set, is used instead of the"
+                            + " documentClass option as the class to which the documents in the responses are deserialized."
+                            + " The header is ignored by default. Enable it only when the routes control the value of the"
+                            + " header.")
+    private boolean allowDocumentClassFromHeader;
 
     /**
      * Starting index of the response.
@@ -327,7 +333,8 @@ public class ElasticsearchConfiguration {
     }
 
     /**
-     * The class to use when deserializing the documents.
+     * The class to use when deserializing the documents. The CamelElasticsearchDocumentClass header replaces this
+     * option when allowDocumentClassFromHeader is enabled.
      */
     public Class<?> getDocumentClass() {
         return documentClass;
@@ -335,6 +342,14 @@ public class ElasticsearchConfiguration {
 
     public void setDocumentClass(Class<?> documentClass) {
         this.documentClass = documentClass;
+    }
+
+    public boolean isAllowDocumentClassFromHeader() {
+        return allowDocumentClassFromHeader;
+    }
+
+    public void setAllowDocumentClassFromHeader(boolean allowDocumentClassFromHeader) {
+        this.allowDocumentClassFromHeader = allowDocumentClassFromHeader;
     }
 
     /**
