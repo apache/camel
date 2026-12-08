@@ -41,6 +41,13 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+== Braintree gateways
+
+Each endpoint calls Braintree through a gateway of the Braintree Java SDK, created from the endpoint options:
+`accessToken`, or `environment`, `merchantId`, `publicKey` and `privateKey`, together with the proxy, read timeout and
+logging options. Endpoints share a gateway only when all these options are the same. The gateways are created again
+when the component is restarted.
+
 == Examples
 
 [source,java]
