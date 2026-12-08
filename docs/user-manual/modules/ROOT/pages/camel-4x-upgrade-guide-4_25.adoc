@@ -1456,6 +1456,13 @@ failed. An `http://` address is now always called without TLS, and a `WARN` is l
 with `sslContextParameters`: use an `https://` address to call a server with TLS. A `webClientOptions` shared by
 several endpoints, or set on the component, is no longer changed by the `sslContextParameters` of an endpoint.
 
+=== camel-vertx-http - the component headerFilterStrategy is used
+
+The `headerFilterStrategy` option of the vertx-http component was ignored: the endpoints always used the default
+`VertxHttpHeaderFilterStrategy`. It is now used by the endpoints that do not set their own `headerFilterStrategy`. An
+endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as
+before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
+
 === Vault refresh - the configured secret names are trimmed
 
 The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secrets`, `camel.vault.gcp.secrets`,
