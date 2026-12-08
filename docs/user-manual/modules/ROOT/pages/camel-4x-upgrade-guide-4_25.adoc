@@ -918,6 +918,14 @@ producer. A deployment with such a policy that has the producer health check ena
 Either grant `ses:GetSendStatistics` as well, or disable the check with the component option
 `camel.component.aws2-ses.healthCheckProducerEnabled=false`.
 
+=== camel-aws2-lambda - the CamelAwsLambdaZipFile header needs allowZipFileFromHeader
+
+The `createFunction` and `updateFunction` operations now use the local file named by the `CamelAwsLambdaZipFile` header
+only when the new endpoint option `allowZipFileFromHeader` is `true`. It defaults to `false`, and a message with this
+header then fails the exchange with an `IllegalArgumentException` that names the option. A route that sets this header
+must either set `allowZipFileFromHeader=true` on the endpoint, or set the zip file as the message body instead, for
+example as a `File` or an `InputStream`. The S3 headers and the message body work as before.
+
 === camel-robotframework - obsolete options suppressed, variables passthrough fixed
 
 Five endpoint options that were forwarded to Robot Framework but no longer exist in
