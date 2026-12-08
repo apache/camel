@@ -126,8 +126,14 @@ public class ElasticsearchConfiguration {
     @UriParam(label = "advanced", defaultValue = "ObjectNode",
               description = "The class to which the documents in the responses of GetById, MultiGet, Search and MultiSearch"
                             + " are deserialized. The default is the Jackson ObjectNode. The CamelElasticsearchDocumentClass"
-                            + " header replaces this option.")
+                            + " header replaces this option when allowDocumentClassFromHeader is enabled.")
     private Class<?> documentClass = ObjectNode.class;
+    @UriParam(label = "advanced", defaultValue = "false", security = "insecure:serialization",
+              description = "Whether the CamelElasticsearchDocumentClass header, when set, is used instead of the"
+                            + " documentClass option as the class to which the documents in the responses are deserialized."
+                            + " The header is ignored by default. Enable it only when the routes control the value of the"
+                            + " header.")
+    private boolean allowDocumentClassFromHeader;
 
     public Integer getFrom() {
         return from;
@@ -324,6 +330,14 @@ public class ElasticsearchConfiguration {
 
     public void setDocumentClass(Class<?> documentClass) {
         this.documentClass = documentClass;
+    }
+
+    public boolean isAllowDocumentClassFromHeader() {
+        return allowDocumentClassFromHeader;
+    }
+
+    public void setAllowDocumentClassFromHeader(boolean allowDocumentClassFromHeader) {
+        this.allowDocumentClassFromHeader = allowDocumentClassFromHeader;
     }
 
     public boolean isEnableDocumentOnlyMode() {

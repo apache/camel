@@ -19,7 +19,10 @@ version: 2
 
 updates:
   - package-ecosystem: "github-actions"
-    directory: "/"
+    # "/" only covers .github/workflows; the composite actions pin third-party actions too
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "daily"
   - package-ecosystem: "maven"

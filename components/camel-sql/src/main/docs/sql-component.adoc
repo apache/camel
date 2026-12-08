@@ -587,6 +587,53 @@ YAML::
 ----
 ====
 
+==== Using expression parameters with toD
+
+The expression parameters (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) also work in a dynamic uri, such as
+`toD`, `enrich` and `wireTap` with a dynamic uri. They keep the text that is written in the route, and the producer
+binds their values for each message, as with `to`. The rest of the uri is computed from the message as usual,
+such as the table name in the example below:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:projects")
+    .toD("sql:select * from ${header.table} where license = :#${header.lic} order by id");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:projects"/>
+    <toD uri="sql:select * from ${header.table} where license = :#${header.lic} order by id"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:projects
+      steps:
+        - toD:
+            uri: "sql:select * from ${header.table} where license = :#${header.lic} order by id"
+----
+====
+
+Text that `toD` puts into the query from the message is part of the SQL, and is not bound as a parameter. It
+can have named parameters (`:#name`), but not expression parameters: a computed query with an expression parameter
+that is not in the uri as written in the route fails with a `ResolveEndpointFailedException`. In the same way, the
+query is only loaded from a resource (`file:`, `classpath:`, `http:`, `ref:`, `bean:` ...) when the uri as written in
+the route starts with that resource, such as `toD("sql:classpath:sql/${header.name}.sql")`. Prefer `to` with
+parameters for the values of a query, and use `toD` only for the parts of the SQL that the route chooses.
+
 ==== Using expression parameters in consumers
 
 When using the SQL component as consumer, you can now also use expression parameters (simple language)

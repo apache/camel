@@ -32,6 +32,8 @@ import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePattern;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Message;
+import org.apache.camel.component.ai.guardrail.AiGuardrailEvent.Reason;
+import org.apache.camel.support.EventHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,6 +49,9 @@ import org.slf4j.LoggerFactory;
  * ({@code onException} continued, {@code doCatch}), a failure that a redelivery recovered, or a failed circuit breaker
  * is still fatal. Otherwise an explicit outcome wins. The body of the route is the new text only when the route sets
  * {@link AiGuardrailConstants#OUTCOME} to {@code rewrite}. Bodies are never logged.
+ * <p>
+ * Each call is counted on its consumer, and a {@code failure} or {@code fatal} result fires an
+ * {@link AiGuardrailEvent}, which never carries the text.
  *
  * @since 4.25
  */
@@ -72,6 +77,8 @@ public final class AiGuardrailExecutor {
         try {
             specs = AiGuardrailRegistry.getOrCreate(context).getGuardrails(tags, type);
         } catch (IllegalStateException e) {
+            fireEvent(context, null, tags == null ? List.of() : List.copyOf(tags), type, AiGuardrailConstants.OUTCOME_FATAL,
+                    Reason.NO_ROUTE);
             return new AiGuardrailResult.Fatal(null, e.getMessage(), e);
         }
         AiGuardrailRequest current = request;
@@ -98,14 +105,39 @@ public final class AiGuardrailExecutor {
      * Runs one guardrail route.
      */
     public static AiGuardrailResult execute(AiGuardrailSpec spec, AiGuardrailRequest request) {
+        AiGuardrailConsumer consumer = spec.getConsumer();
+        Call call;
+        try {
+            call = run(spec, request);
+        } catch (RuntimeException e) {
+            // never skip the counters and the event, whatever fails
+            call = fatal(spec.getName(), Reason.ROUTE_ERROR, "failed", e);
+        }
+        consumer.count(call.result(), call.reason());
+        if (call.reason() != null) {
+            String outcome = call.reason() == Reason.FAILURE
+                    ? AiGuardrailConstants.OUTCOME_FAILURE : AiGuardrailConstants.OUTCOME_FATAL;
+            fireEvent(consumer.getEndpoint().getCamelContext(), spec.getName(), spec.getTags(), spec.getType(), outcome,
+                    call.reason());
+        }
+        return call.result();
+    }
+
+    // the event never carries the text, the message of the route or an exception
+    private static void fireEvent(
+            CamelContext context, String name, List<String> tags, AiGuardrailType type, String outcome, Reason reason) {
+        EventHelper.notifyAiEvent(context, () -> new AiGuardrailEvent(name, tags, type, outcome, reason));
+    }
+
+    private static Call run(AiGuardrailSpec spec, AiGuardrailRequest request) {
         String name = spec.getName();
         AiGuardrailConsumer consumer = spec.getConsumer();
         AiGuardrailConsumer.Pool pool = consumer.getPool();
         if (pool == null || !consumer.isRunAllowed() || consumer.isSuspendingOrSuspended() || consumer.isShuttingDown()) {
-            return fatal(name, "is not running", null);
+            return fatal(name, Reason.NOT_RUNNING, "is not running", null);
         }
         // the timeout counts from here: the wait for a free thread is part of it
-        long timeout = consumer.getEndpoint().getTimeout();
+        long timeout = consumer.getEndpoint().getConfiguration().getTimeout();
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeout);
         Exchange exchange = consumer.getEndpoint().createExchange(ExchangePattern.InOut);
         exchange.getMessage().setBody(request.text());
@@ -123,58 +155,58 @@ public final class AiGuardrailExecutor {
             }, deadline);
         } catch (RejectedExecutionException e) {
             return pool.isShutdown()
-                    ? fatal(name, "was stopped", e)
-                    : fatal(name, "was rejected (too many calls)", e);
+                    ? fatal(name, Reason.STOPPED, "was stopped", e)
+                    : fatal(name, Reason.REJECTED, "was rejected (too many calls)", e);
         }
         try {
             future.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
         } catch (TimeoutException e) {
             future.cancel(true);
-            return fatal(name, "timed out after " + timeout + " ms", e);
+            return fatal(name, Reason.TIMEOUT, "timed out after " + timeout + " ms", e);
         } catch (InterruptedException e) {
             future.cancel(true);
             Thread.currentThread().interrupt();
-            return fatal(name, "was interrupted", e);
+            return fatal(name, Reason.INTERRUPTED, "was interrupted", e);
         } catch (CancellationException e) {
             // the route stopped while the call was queued
-            return fatal(name, "was stopped", e);
+            return fatal(name, Reason.STOPPED, "was stopped", e);
         } catch (ExecutionException e) {
             // with virtual threads a call waiting for its turn is interrupted when the route stops, or times out
             if (e.getCause() instanceof AiGuardrailConsumer.AdmissionTimeoutException) {
-                return fatal(name, "timed out after " + timeout + " ms", e.getCause());
+                return fatal(name, Reason.TIMEOUT, "timed out after " + timeout + " ms", e.getCause());
             }
             return e.getCause() instanceof RejectedExecutionException
-                    ? fatal(name, "was stopped", e.getCause())
-                    : fatal(name, "failed", e.getCause());
+                    ? fatal(name, Reason.STOPPED, "was stopped", e.getCause())
+                    : fatal(name, Reason.ROUTE_ERROR, "failed", e.getCause());
         }
         if (exchange.getException() != null) {
-            return fatal(name, "failed", exchange.getException());
+            return fatal(name, Reason.ROUTE_ERROR, "failed", exchange.getException());
         }
-        AiGuardrailResult result = toResult(spec, exchange);
-        LOG.debug("Guardrail '{}' returned {}", name, result.getClass().getSimpleName());
-        return result;
+        Call call = toResult(spec, exchange);
+        LOG.debug("Guardrail '{}' returned {}", name, call.result().getClass().getSimpleName());
+        return call;
     }
 
-    private static AiGuardrailResult toResult(AiGuardrailSpec spec, Exchange exchange) {
+    private static Call toResult(AiGuardrailSpec spec, Exchange exchange) {
         String name = spec.getName();
         // rollback-only is fatal whatever the outcome, also one set before markRollbackOnly()
         if (exchange.isRollbackOnly() || exchange.isRollbackOnlyLast()) {
-            return fatal(name, "was marked rollback only", null);
+            return fatal(name, Reason.ROLLBACK_ONLY, "was marked rollback only", null);
         }
         // an exception handled by the error handler (onException handled, dead letter channel) is fatal whatever the
         // outcome, also one set before the failing step
         if (exchange.getExchangeExtension().isFailureHandled()) {
-            return fatal(name, "failed", exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Throwable.class));
+            return fatal(name, Reason.ROUTE_ERROR, "failed", exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Throwable.class));
         }
         Message message = exchange.getMessage();
         String outcome = message.getHeader(AiGuardrailConstants.OUTCOME, String.class);
         if (outcome == null ? message.getHeaders().containsKey(AiGuardrailConstants.OUTCOME) : outcome.isBlank()) {
             // set to null or blank, such as by an unset variable in setHeader(OUTCOME, simple(...)): never a silent pass
-            return fatal(name, "returned a blank outcome", null);
+            return fatal(name, Reason.BLANK_OUTCOME, "returned a blank outcome", null);
         }
-        if (outcome == null && !spec.getConsumer().getEndpoint().isImplicitSuccess()) {
+        if (outcome == null && !spec.getConsumer().getEndpoint().getConfiguration().isImplicitSuccess()) {
             // an explicit outcome is required: a misspelled header or a forgotten branch must never pass the text
-            return fatal(name, "returned no outcome", null);
+            return fatal(name, Reason.NO_OUTCOME, "returned no outcome", null);
         }
         if (outcome == null) {
             // implicitSuccess: the route continued an exception (onException continued, doCatch) or recovered it by a
@@ -182,34 +214,38 @@ public final class AiGuardrailExecutor {
             // as a doCatch followed by a successful redelivery, so it cannot be told apart and is fatal too
             Throwable caught = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Throwable.class);
             if (caught != null) {
-                return fatal(name, "failed", caught);
+                return fatal(name, Reason.ROUTE_ERROR, "failed", caught);
             }
             // a circuit breaker (Resilience4j, MicroProfile Fault Tolerance) that is open, ignored an exception or ran
             // its fallback reports an unsuccessful execution, often with no exception on the exchange
             if (Boolean.FALSE.equals(exchange.getProperty(
                     ExchangePropertyKey.CIRCUIT_BREAKER_RESPONSE_SUCCESSFUL_EXECUTION, Boolean.class))) {
-                return fatal(name, "had an unsuccessful circuit breaker call", null);
+                return fatal(name, Reason.CIRCUIT_BREAKER, "had an unsuccessful circuit breaker call", null);
             }
-            return SUCCESS;
+            return new Call(SUCCESS, null);
         }
         String text = message.getHeader(AiGuardrailConstants.MESSAGE, String.class);
         switch (outcome.trim().toLowerCase(Locale.ROOT)) {
             case AiGuardrailConstants.OUTCOME_SUCCESS:
-                return SUCCESS;
+                return new Call(SUCCESS, null);
             case AiGuardrailConstants.OUTCOME_REWRITE:
                 String body = message.getBody(String.class);
                 return body != null
-                        ? new AiGuardrailResult.Rewrite(body)
-                        : fatal(name, "returned rewrite without a body", null);
+                        ? new Call(new AiGuardrailResult.Rewrite(body), null)
+                        : fatal(name, Reason.REWRITE_WITHOUT_BODY, "returned rewrite without a body", null);
             case AiGuardrailConstants.OUTCOME_FAILURE:
-                return new AiGuardrailResult.Failure(
-                        name, text != null ? text : "Guardrail '" + name + "' rejected the text");
+                return new Call(
+                        new AiGuardrailResult.Failure(
+                                name, text != null ? text : "Guardrail '" + name + "' rejected the text"),
+                        Reason.FAILURE);
             case AiGuardrailConstants.OUTCOME_FATAL:
-                return new AiGuardrailResult.Fatal(
-                        name, text != null ? text : "Guardrail '" + name + "' rejected the text", null);
+                return new Call(
+                        new AiGuardrailResult.Fatal(
+                                name, text != null ? text : "Guardrail '" + name + "' rejected the text", null),
+                        Reason.FATAL);
             default:
                 // retry and reprompt are not supported yet: fail closed like any unknown outcome
-                return fatal(name, "returned the unsupported outcome '" + outcome + "'",
+                return fatal(name, Reason.UNSUPPORTED_OUTCOME, "returned the unsupported outcome '" + outcome + "'",
                         null);
         }
     }
@@ -221,7 +257,11 @@ public final class AiGuardrailExecutor {
     }
 
     // the message never contains the exception text, which may quote the checked text
-    private static AiGuardrailResult fatal(String name, String what, Throwable cause) {
-        return new AiGuardrailResult.Fatal(name, "Guardrail '" + name + "' " + what, cause);
+    private static Call fatal(String name, Reason reason, String what, Throwable cause) {
+        return new Call(new AiGuardrailResult.Fatal(name, "Guardrail '" + name + "' " + what, cause), reason);
+    }
+
+    // reason is null for success and rewrite
+    private record Call(AiGuardrailResult result, Reason reason) {
     }
 }

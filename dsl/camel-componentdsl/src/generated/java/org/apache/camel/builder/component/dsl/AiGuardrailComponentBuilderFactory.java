@@ -80,6 +80,113 @@ public interface AiGuardrailComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The configuration that every endpoint starts from. The endpoint
+         * copies it, and the options of the endpoint URI replace its values.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration&lt;/code&gt; type.
+         * 
+         * Group: consumer
+         * 
+         * @param configuration the value to set
+         * @return the dsl builder
+         */
+        default AiGuardrailComponentBuilder configuration(org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration configuration) {
+            doSetProperty("configuration", configuration);
+            return this;
+        }
+    
+        
+        /**
+         * When true, a route that ends without the CamelAiGuardrailOutcome
+         * header passes the text, unless the route failed (an exception it
+         * handled, a recovered redelivery, an unsuccessful circuit breaker). By
+         * default the outcome is required and a route without one rejects the
+         * text (fatal).
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param implicitSuccess the value to set
+         * @return the dsl builder
+         */
+        default AiGuardrailComponentBuilder implicitSuccess(boolean implicitSuccess) {
+            doSetProperty("implicitSuccess", implicitSuccess);
+            return this;
+        }
+    
+        /**
+         * The guardrails of a tag run by ascending order, then by name.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Group: consumer
+         * 
+         * @param order the value to set
+         * @return the dsl builder
+         */
+        default AiGuardrailComponentBuilder order(int order) {
+            doSetProperty("order", order);
+            return this;
+        }
+    
+        /**
+         * Comma-separated tags. CamelRouteInputGuardrail and
+         * CamelRouteOutputGuardrail of camel-langchain4j-core, and the
+         * guardrailTags option of langchain4j-agent, run the guardrails of
+         * their tags.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: consumer
+         * 
+         * @param tags the value to set
+         * @return the dsl builder
+         */
+        default AiGuardrailComponentBuilder tags(java.lang.String tags) {
+            doSetProperty("tags", tags);
+            return this;
+        }
+    
+        
+        /**
+         * How long a call waits for the route, time in the queue included, in
+         * milliseconds or as a duration such as 30s. A timeout rejects the text
+         * (fatal).
+         * 
+         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
+         * 
+         * Default: 30000
+         * Group: consumer
+         * 
+         * @param timeout the value to set
+         * @return the dsl builder
+         */
+        default AiGuardrailComponentBuilder timeout(long timeout) {
+            doSetProperty("timeout", timeout);
+            return this;
+        }
+    
+        /**
+         * What the guardrail checks: input (the user text, before the model) or
+         * output (the answer of the model).
+         * 
+         * The option is a:
+         * &lt;code&gt;org.apache.camel.component.ai.guardrail.AiGuardrailType&lt;/code&gt; type.
+         * 
+         * Group: consumer
+         * 
+         * @param type the value to set
+         * @return the dsl builder
+         */
+        default AiGuardrailComponentBuilder type(org.apache.camel.component.ai.guardrail.AiGuardrailType type) {
+            doSetProperty("type", type);
+            return this;
+        }
+    
         
         /**
          * Whether autowiring is enabled. This is used for automatic autowiring
@@ -101,6 +208,41 @@ public interface AiGuardrailComponentBuilderFactory {
             doSetProperty("autowiredEnabled", autowiredEnabled);
             return this;
         }
+    
+        
+        /**
+         * Number of calls the route runs in parallel.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Default: 4
+         * Group: advanced
+         * 
+         * @param concurrency the value to set
+         * @return the dsl builder
+         */
+        default AiGuardrailComponentBuilder concurrency(int concurrency) {
+            doSetProperty("concurrency", concurrency);
+            return this;
+        }
+    
+        
+        /**
+         * Number of calls that may wait for a free thread. Beyond it a call is
+         * rejected (fatal).
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Default: 64
+         * Group: advanced
+         * 
+         * @param queueCapacity the value to set
+         * @return the dsl builder
+         */
+        default AiGuardrailComponentBuilder queueCapacity(int queueCapacity) {
+            doSetProperty("queueCapacity", queueCapacity);
+            return this;
+        }
     }
 
     class AiGuardrailComponentBuilderImpl
@@ -110,6 +252,12 @@ public interface AiGuardrailComponentBuilderFactory {
         protected AiGuardrailComponent buildConcreteComponent() {
             return new AiGuardrailComponent();
         }
+        private org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration getOrCreateConfiguration(AiGuardrailComponent component) {
+            if (component.getConfiguration() == null) {
+                component.setConfiguration(new org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration());
+            }
+            return component.getConfiguration();
+        }
         @Override
         protected boolean setPropertyOnComponent(
                 Component component,
@@ -117,7 +265,15 @@ public interface AiGuardrailComponentBuilderFactory {
                 Object value) {
             switch (name) {
             case "bridgeErrorHandler": ((AiGuardrailComponent) component).setBridgeErrorHandler((boolean) value); return true;
+            case "configuration": ((AiGuardrailComponent) component).setConfiguration((org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration) value); return true;
+            case "implicitSuccess": getOrCreateConfiguration((AiGuardrailComponent) component).setImplicitSuccess((boolean) value); return true;
+            case "order": getOrCreateConfiguration((AiGuardrailComponent) component).setOrder((int) value); return true;
+            case "tags": getOrCreateConfiguration((AiGuardrailComponent) component).setTags((java.lang.String) value); return true;
+            case "timeout": getOrCreateConfiguration((AiGuardrailComponent) component).setTimeout((long) value); return true;
+            case "type": getOrCreateConfiguration((AiGuardrailComponent) component).setType((org.apache.camel.component.ai.guardrail.AiGuardrailType) value); return true;
             case "autowiredEnabled": ((AiGuardrailComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "concurrency": getOrCreateConfiguration((AiGuardrailComponent) component).setConcurrency((int) value); return true;
+            case "queueCapacity": getOrCreateConfiguration((AiGuardrailComponent) component).setQueueCapacity((int) value); return true;
             default: return false;
             }
         }

@@ -37,6 +37,14 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Implementations must be thread-safe. Entries may optionally have a time-to-live (TTL); a {@code null}, zero, or
  * negative TTL means the entry does not expire.
+ * <p>
+ * A value is a {@link String}, a {@code byte[]} or {@code null}: implementations must reject a value of any other type
+ * with an {@link IllegalArgumentException}, and return a value with the type it was stored with. The implementations of
+ * Camel that keep their data outside the JVM store a {@code String} as its UTF-8 text and a {@code byte[]} as it is,
+ * never with Java serialization. Compare-and-swap operations compare a {@code byte[]} by its content, and an expected
+ * {@code null} matches a stored {@code null}. The methods {@link #get}, {@link #put}, {@link #delete(String)} and
+ * {@link #putIfAbsent} return {@code null} both for a missing key and for a stored {@code null}: use {@link #contains}
+ * to tell them apart.
  *
  * @since 4.23
  */
@@ -61,7 +69,7 @@ public interface KeyValueRepository extends Service {
      * @return       the previous value associated with the key, or {@code null} if there was no mapping
      */
     @Nullable
-    default Object put(String key, Object value) {
+    default Object put(String key, @Nullable Object value) {
         return put(key, value, null);
     }
 
@@ -74,7 +82,7 @@ public interface KeyValueRepository extends Service {
      * @return       the previous value associated with the key, or {@code null} if there was no mapping
      */
     @Nullable
-    Object put(String key, Object value, @Nullable Duration ttl);
+    Object put(String key, @Nullable Object value, @Nullable Duration ttl);
 
     /**
      * Removes the entry for the given key.
@@ -115,7 +123,7 @@ public interface KeyValueRepository extends Service {
      * @return       the existing value if the key was already present, or {@code null} if the put succeeded
      */
     @Nullable
-    default Object putIfAbsent(String key, Object value) {
+    default Object putIfAbsent(String key, @Nullable Object value) {
         return putIfAbsent(key, value, null);
     }
 
@@ -131,9 +139,9 @@ public interface KeyValueRepository extends Service {
      * @return       the existing value if the key was already present, or {@code null} if the put succeeded
      */
     @Nullable
-    default Object putIfAbsent(String key, Object value, @Nullable Duration ttl) {
+    default Object putIfAbsent(String key, @Nullable Object value, @Nullable Duration ttl) {
         Object existing = get(key);
-        if (existing != null) {
+        if (existing != null || contains(key)) {
             return existing;
         }
         put(key, value, ttl);
@@ -142,11 +150,12 @@ public interface KeyValueRepository extends Service {
 
     /**
      * Atomically replaces the value for the given key only if the current value equals the expected old value
-     * (compare-and-swap).
+     * (compare-and-swap). A {@code byte[]} is compared by its content.
      * <p>
      * The default implementation is not atomic. Implementations backed by stores that support atomic compare-and-swap
      * operations (e.g., {@code ConcurrentMap.replace}, Hazelcast {@code IMap.replace}) should override this method for
-     * better concurrency guarantees.
+     * better concurrency guarantees, and must still compare a {@code byte[]} by its content, which
+     * {@code ConcurrentMap.replace} does not do.
      *
      * @param  key              the key
      * @param  expectedOldValue the value that must currently be associated with the key
@@ -154,9 +163,11 @@ public interface KeyValueRepository extends Service {
      * @param  ttl              the time-to-live for the new entry; {@code null}, zero, or negative means no expiration
      * @return                  {@code true} if the value was replaced, {@code false} if the current value did not match
      */
-    default boolean replace(String key, Object expectedOldValue, Object newValue, @Nullable Duration ttl) {
+    default boolean replace(
+            String key, @Nullable Object expectedOldValue, @Nullable Object newValue, @Nullable Duration ttl) {
         Object current = get(key);
-        if (current != null && Objects.equals(current, expectedOldValue)) {
+        // a stored null matches an expected null, but a missing key does not
+        if (Objects.deepEquals(current, expectedOldValue) && (current != null || contains(key))) {
             put(key, newValue, ttl);
             return true;
         }
@@ -164,7 +175,8 @@ public interface KeyValueRepository extends Service {
     }
 
     /**
-     * Removes the entry for the given key only if the current value equals the expected value (compare-and-swap).
+     * Removes the entry for the given key only if the current value equals the expected value (compare-and-swap). A
+     * {@code byte[]} is compared by its content.
      * <p>
      * The default implementation is not atomic. Implementations backed by stores that support atomic compare-and-remove
      * operations (e.g., {@code ConcurrentMap.remove(key, value)}, Hazelcast {@code IMap.remove(key, value)}) should
@@ -175,9 +187,10 @@ public interface KeyValueRepository extends Service {
      * @return               {@code true} if the entry was removed, {@code false} if the current value did not match or
      *                       the key was not present
      */
-    default boolean delete(String key, Object expectedValue) {
+    default boolean delete(String key, @Nullable Object expectedValue) {
         Object current = get(key);
-        if (current != null && Objects.equals(current, expectedValue)) {
+        // a stored null matches an expected null, but a missing key does not
+        if (Objects.deepEquals(current, expectedValue) && (current != null || contains(key))) {
             delete(key);
             return true;
         }

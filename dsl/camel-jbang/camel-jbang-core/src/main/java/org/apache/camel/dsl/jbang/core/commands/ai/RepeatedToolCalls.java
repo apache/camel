@@ -113,6 +113,15 @@ public final class RepeatedToolCalls {
     /** The YAML examples of the doc answers given in full, by call. */
     private final Map<String, List<String>> examples = new HashMap<>();
 
+    /** The first call of each catalog answer given in full, by a digest of the answer. */
+    private final Map<String, String> answers = new HashMap<>();
+
+    /**
+     * The calls whose answer was the same as that of an earlier call with other arguments, with that call: they count
+     * as that call.
+     */
+    private final Map<String, String> sameAs = new HashMap<>();
+
     /**
      * Returns the short note to answer with instead of running the tool, or null when the tool should run and answer in
      * full: a tool that is not deterministic, or one of the first {@value #FULL_ANSWERS} identical calls. When this
@@ -124,13 +133,44 @@ public final class RepeatedToolCalls {
             return null;
         }
         if (counts.size() >= MAX_TRACKED) {
-            counts.clear();
-            misses.clear();
-            examples.clear();
+            clear();
         }
+        return repeatOf(tool, callKey(tool, args), false);
+    }
+
+    /**
+     * The note to answer with instead of an answer that is the same as that of an earlier catalog read with other
+     * arguments, or null to give the answer. A model can ask for the same doc section again and again, each time with
+     * another argument that does not change the answer: in the local-model benchmark (qwen4, q4i night, Dec 2026) it
+     * read the section "Rest producer binding" 14 times, adding includeDoc, includeHeaders, includeOptions, a
+     * camelVersion and a larger limit one after another, and no call was identical to an earlier one. Such a call
+     * counts as the earlier call, and gets its note from the third. When this method returns null the caller must
+     * invoke {@link #recordSuccessfulAnswer(ToolDescriptor, Map, JsonObject)} as for any answer.
+     *
+     * @param answer the text of the answer the tool gave
+     */
+    public synchronized JsonObject sameAnswerOf(ToolDescriptor tool, Map<String, ?> args, String answer) {
+        if (tool == null || answer == null || !tool.isDeterministic(args) || !CATALOG_READS.contains(tool.name())) {
+            return null;
+        }
+        String key = callKey(tool, args);
+        String first = answers.putIfAbsent(digest(tool.name() + answer), key);
+        if (first == null || first.equals(key)) {
+            return null;
+        }
+        sameAs.put(key, first);
+        return repeatOf(tool, first, true);
+    }
+
+    /** The key of a call, or of the earlier call it counts as. */
+    private String callKey(ToolDescriptor tool, Map<String, ?> args) {
+        String key = key(tool.name(), args, tool.deterministicWhen());
+        return sameAs.getOrDefault(key, key);
+    }
+
+    private JsonObject repeatOf(ToolDescriptor tool, String key, boolean otherArguments) {
         // Peek at the current count without incrementing. The increment happens only after a successful answer
         // (recordSuccessfulAnswer), so a call that throws an exception does not consume the retry budget.
-        String key = key(tool.name(), args, tool.deterministicWhen());
         int current = counts.getOrDefault(key, 0);
         if (current < FULL_ANSWERS) {
             // Will be incremented by recordSuccessfulAnswer; answer in full.
@@ -139,6 +179,8 @@ public final class RepeatedToolCalls {
         // Already answered FULL_ANSWERS times; the next identical call gets the note.
         // Increment so timesAsked keeps growing (allows the model to see the repetition count rising).
         int times = counts.merge(key, 1, Integer::sum);
+        String same = otherArguments
+                ? ", with other arguments that give the same answer" : " with the same arguments";
         JsonObject note = new JsonObject();
         note.put("repeated", true);
         note.put("tool", tool.name());
@@ -149,8 +191,8 @@ public final class RepeatedToolCalls {
             // note of a miss, the same text each time, came 21 times in a row for a doc section that does not exist
             Object suggestions = miss.get("suggestions");
             note.put(REFUSED, true);
-            note.put("note", "Not answered again: you asked " + tool.name() + " this " + times + " times with the same"
-                             + " arguments, and the answer is the same each time: " + miss.getString("error") + ". "
+            note.put("note", "Not answered again: you asked " + tool.name() + " this " + times + " times" + same
+                             + ", and the answer is the same each time: " + miss.getString("error") + ". "
                              + (suggestions instanceof Collection<?> c && !c.isEmpty()
                                      ? "Ask for one of these instead: " + String.join(", ", c.stream()
                                              .map(String::valueOf).toList())
@@ -172,7 +214,7 @@ public final class RepeatedToolCalls {
                                              .map(String::valueOf).toList())
                                        + "."
                                      : tool.missHint() != null ? tool.missHint() : "Ask with other arguments instead.")
-                             + " You asked this " + times + " times now with the same arguments, and the answer is the"
+                             + " You asked this " + times + " times now" + same + ", and the answer is the"
                              + " same each time.");
             if (suggestions != null) {
                 note.put("suggestions", suggestions);
@@ -184,20 +226,20 @@ public final class RepeatedToolCalls {
             note.put("yamlExamples", new JsonArray(yaml));
             note.put("note", "The answer is the same as before, so here are only its YAML examples: adapt one of them and"
                              + " write the file with camel_write_file, which checks the options against the catalog."
-                             + " You asked this " + times + " times now with the same arguments.");
+                             + " You asked this " + times + " times now" + same + ".");
             return note;
         }
         if (times > FULL_ANSWERS + 1 && CATALOG_READS.contains(tool.name())) {
             note.put(REFUSED, true);
-            note.put("note", "Not answered again: you asked " + tool.name() + " this " + times + " times with the same"
-                             + " arguments, and the answer does not change. Your next call should be camel_write_file"
+            note.put("note", "Not answered again: you asked " + tool.name() + " this " + times + " times" + same
+                             + ", and the answer does not change. Your next call should be camel_write_file"
                              + " or camel_edit_file with the file of your task: the write checks the options against"
                              + " the catalog, and its answer says what to change.");
             return note;
         }
         // the next step first, then the fact; the count is timesAsked, this call included (CAMEL-26875)
         note.put("note", (tool.repeatHint() != null ? tool.repeatHint() : NEXT_STEP) + " You asked this " + times
-                         + " times now with the same arguments, and the answer is the same each time: it is in your"
+                         + " times now" + same + ", and the answer is the same each time: it is in your"
                          + " earlier tool result.");
         return note;
     }
@@ -223,11 +265,9 @@ public final class RepeatedToolCalls {
             return;
         }
         if (counts.size() >= MAX_TRACKED) {
-            counts.clear();
-            misses.clear();
-            examples.clear();
+            clear();
         }
-        String key = key(tool.name(), args, tool.deterministicWhen());
+        String key = callKey(tool, args);
         counts.merge(key, 1, Integer::sum);
         if (answer != null && answer.get("error") instanceof String) {
             misses.put(key, answer);
@@ -270,10 +310,16 @@ public final class RepeatedToolCalls {
 
     /** Forgets the calls so far: a new session starts. */
     public synchronized void reset() {
+        clear();
+        readsSinceWrite = 0;
+    }
+
+    private void clear() {
         counts.clear();
         misses.clear();
         examples.clear();
-        readsSinceWrite = 0;
+        answers.clear();
+        sameAs.clear();
     }
 
     /**

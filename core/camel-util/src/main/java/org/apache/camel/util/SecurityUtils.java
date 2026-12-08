@@ -64,6 +64,7 @@ public final class SecurityUtils {
         map.put("allowcontrolheaders", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowdatabaseandtablefromheaders", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowdatabasepathfromheader", new SecurityOption(INSECURE_DEV, "true"));
+        map.put("allowdocumentclassfromheader", new SecurityOption(INSECURE_SERIALIZATION, "true"));
         map.put("allowexternalentities", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowfilepathsource", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowjavaserializedobject", new SecurityOption(INSECURE_SERIALIZATION, "true"));
@@ -108,6 +109,8 @@ public final class SecurityUtils {
         map.put("trustcerts", new SecurityOption(INSECURE_SSL, "true"));
         map.put("uploadenabled", new SecurityOption(INSECURE_DEV, "true"));
         map.put("usejavamailsessionpropertiesfromheaders", new SecurityOption(INSECURE_SSL, "true"));
+        map.put("usemessagebodyforsql", new SecurityOption(INSECURE_DEV, "true"));
+        map.put("usemessagebodyfortemplate", new SecurityOption(INSECURE_DEV, "true"));
         map.put("validateauth", new SecurityOption(INSECURE_DEV, VALUE_FALSE));
         map.put("verifyssl", new SecurityOption(INSECURE_SSL, VALUE_FALSE));
         map.put("webhooksecrettokenenabled", new SecurityOption(INSECURE_DEV, VALUE_FALSE));
@@ -136,6 +139,9 @@ public final class SecurityUtils {
                 "component:clickhouse"));
         owners.put("allowdatabasepathfromheader", Set.of(
                 "component:duckdb"));
+        owners.put("allowdocumentclassfromheader", Set.of(
+                "component:elasticsearch",
+                "component:opensearch"));
         owners.put("allowexternalentities", Set.of(
                 "component:smooks"));
         owners.put("allowfilepathsource", Set.of(
@@ -339,6 +345,10 @@ public final class SecurityUtils {
                 "component:pop3s",
                 "component:smtp",
                 "component:smtps"));
+        owners.put("usemessagebodyforsql", Set.of(
+                "component:sql"));
+        owners.put("usemessagebodyfortemplate", Set.of(
+                "component:sqlstored"));
         owners.put("validateauth", Set.of(
                 "component:a2a"));
         owners.put("verifyssl", Set.of(

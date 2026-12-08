@@ -16,16 +16,20 @@
  */
 package org.apache.camel.support;
 
+import java.io.Serializable;
 import java.util.Set;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
+import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.KeyValueRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class KeyValueAggregationRepositoryTest {
 
@@ -249,6 +253,56 @@ class KeyValueAggregationRepositoryTest {
         orders.confirm(camelContext, order.getExchangeId());
         assertThat(orders.scan(camelContext)).isEmpty();
         assertThat(invoices.scan(camelContext)).containsExactly(invoice.getExchangeId());
+    }
+
+    @Test
+    void testExchangesAreStoredAsBytesInAStoreThatIsNotInMemory() throws Exception {
+        // any store other than MemoryKeyValueRepository, which keeps only text and bytes
+        KeyValueAggregationRepository adapter = newAdapter(new NamespacedKeyValueRepository(kvRepository, "persistent"));
+        Exchange exchange = createExchange("Hello World");
+
+        adapter.add(camelContext, "key1", exchange);
+        adapter.remove(camelContext, "key1", exchange);
+
+        // a KeyValueRepository stores only text and bytes, so the adapter encodes the exchange itself
+        assertThat(kvRepository.get("persistent:completed:" + exchange.getExchangeId())).isInstanceOf(byte[].class);
+        assertThat(adapter.recover(camelContext, exchange.getExchangeId()).getIn().getBody(String.class))
+                .isEqualTo("Hello World");
+    }
+
+    @Test
+    void testDeserializationFilterAppliesToStoredExchanges() throws Exception {
+        KeyValueAggregationRepository adapter = newAdapter(new NamespacedKeyValueRepository(kvRepository, "persistent"));
+        adapter.add(camelContext, "key1", createExchange("Hello World"));
+        // the holder of the exchange is an org.apache.camel class, which this filter rejects
+        adapter.setDeserializationFilter("java.**;!*");
+
+        assertThatThrownBy(() -> adapter.get(camelContext, "key1"))
+                .isInstanceOf(RuntimeCamelException.class)
+                .hasMessage("Failed to deserialize value");
+    }
+
+    @Test
+    void testMemoryStoreKeepsExchangesWithoutSerialization() {
+        Exchange exchange = new DefaultExchange(camelContext);
+        // a class of the application, which the default deserialization filter would reject
+        exchange.getIn().setBody(new Order("A-1"));
+
+        aggregationRepository.add(camelContext, "key1", exchange);
+
+        // nothing leaves the JVM, so the exchange is kept as it was before Camel 4.25
+        assertThat(kvRepository.get("aggregate:key1")).isInstanceOf(DefaultExchangeHolder.class);
+        assertThat(aggregationRepository.get(camelContext, "key1").getIn().getBody()).isEqualTo(new Order("A-1"));
+    }
+
+    private KeyValueAggregationRepository newAdapter(KeyValueRepository repository) throws Exception {
+        KeyValueAggregationRepository adapter = new KeyValueAggregationRepository(repository);
+        adapter.setCamelContext(camelContext);
+        adapter.start();
+        return adapter;
+    }
+
+    record Order(String id) implements Serializable {
     }
 
     @Test
