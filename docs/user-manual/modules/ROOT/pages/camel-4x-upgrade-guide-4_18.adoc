@@ -156,6 +156,16 @@ and camel-azure-eventhubs on 4.18.x, the components still choose the `credential
 is set, also over an explicit `credentialType`: `AZURE_IDENTITY` for a `DefaultAzureCredential` and
 `TOKEN_CREDENTIAL` for any other credential. Both use the `tokenCredential` instance.
 
+=== camel-pinecone - the tls option now defaults to true, as documented
+
+The `tls` endpoint option of `camel-pinecone` now defaults to `true`, as its documentation says, so the data plane
+(gRPC) connection to the index uses TLS, matching the default of the Pinecone client. Before, the option was `false`
+when it was not set, although it was documented with the default `true`.
+
+A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false`
+explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
+unaffected: it still uses the scheme of the `host` option.
+
 === camel-aws-secrets-manager, camel-aws-parameter-store - the environment variables use the CAMEL_VAULT_AWS_ prefix
 
 The environment variables for the profile name, the endpoint override and the SQS notification of the AWS vault are
