@@ -1093,6 +1093,18 @@ Setting `resetAutoCommit=false` as a workaround is no longer needed.
 `org.apache.camel.component.jdbc.ConnectionStrategy` has a new default method `releaseConnection(Connection,
 DataSource)`, which the producer calls instead of `Connection.close()`.
 
+=== camel-jdbc, camel-spring-jdbc - with allowNamedParameters=false, :?name text in the query is not a named parameter
+
+With `useHeadersAsParameters=true` and `allowNamedParameters=false`, a query that contains the text `:?name` (for
+example inside a string literal) was still read as a query with named parameters: its `?` placeholders took the
+values of those names from the `CamelJdbcParameters` header when it is a `Map`, or else from the message headers, or
+the exchange failed with `Cannot find key [name]`. Its `?` placeholders now take their values, in order, only from
+the `CamelJdbcParameters` header, as in any query with plain `?` placeholders.
+
+`DefaultJdbcPrepareStatementStrategy.createPopulateIterator` now takes the named values only when the prepared query
+no longer has the `:?name` parameters, so a subclass whose `prepareQuery` keeps them in the query gets the values of
+plain `?` placeholders, unless it also overrides `createPopulateIterator`.
+
 === camel-nats - request-reply (InOut) waits up to requestTimeout
 
 For a request-reply message (exchangePattern=InOut), the NATS client used to give up on the reply after
