@@ -305,7 +305,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qwebhookurl\\E"
                                                     + "|\\Qwebhookverifytoken\\E"
                                                     + "|\\Qzookeeperpassword\\E"
-                                                    // SENSITIVE-PATTERN: END
+    // SENSITIVE-PATTERN: END
     ;
 
     // credential HTTP headers that neither match a sensitive key nor end in a word that marks a credential,
