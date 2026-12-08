@@ -78,6 +78,15 @@ public class MemoryKeyValueRepository extends ServiceSupport implements KeyValue
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public Object put(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
+        return putObject(key, value, ttl);
+    }
+
+    /**
+     * Stores a value of any type, without the check of {@link #put(String, Object, Duration)}: for
+     * {@link KeyValueAggregationRepository}, which keeps the exchanges as objects in memory instead of encoding them.
+     */
+    Object putObject(String key, Object value, Duration ttl) {
         long expiresAt = toExpiresAt(ttl);
         Entry previous = store.put(key, new Entry(value, expiresAt));
         if (previous == null) {
@@ -135,6 +144,7 @@ public class MemoryKeyValueRepository extends ServiceSupport implements KeyValue
 
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
         long expiresAt = toExpiresAt(ttl);
         Entry newEntry = new Entry(value, expiresAt);
         Entry existing = store.putIfAbsent(key, newEntry);
@@ -155,10 +165,11 @@ public class MemoryKeyValueRepository extends ServiceSupport implements KeyValue
 
     @Override
     public boolean replace(String key, Object expectedOldValue, Object newValue, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(newValue);
         long expiresAt = toExpiresAt(ttl);
         boolean[] replaced = { false };
         store.computeIfPresent(key, (k, current) -> {
-            if (!current.isExpired() && Objects.equals(current.value(), expectedOldValue)) {
+            if (!current.isExpired() && Objects.deepEquals(current.value(), expectedOldValue)) {
                 replaced[0] = true;
                 return new Entry(newValue, expiresAt);
             }
@@ -171,7 +182,7 @@ public class MemoryKeyValueRepository extends ServiceSupport implements KeyValue
     public boolean delete(String key, Object expectedValue) {
         boolean[] removed = { false };
         store.computeIfPresent(key, (k, current) -> {
-            if (!current.isExpired() && Objects.equals(current.value(), expectedValue)) {
+            if (!current.isExpired() && Objects.deepEquals(current.value(), expectedValue)) {
                 removed[0] = true;
                 return null; // returning null removes the entry from the map
             }

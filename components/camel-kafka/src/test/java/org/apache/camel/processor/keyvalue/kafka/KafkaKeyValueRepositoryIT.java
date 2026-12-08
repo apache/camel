@@ -33,9 +33,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -237,14 +239,32 @@ public class KafkaKeyValueRepositoryIT {
     }
 
     @Test
-    public void testDifferentValueTypes() {
-        repository.put("string", "hello", null);
-        repository.put("integer", 42, null);
-        repository.put("boolean", Boolean.TRUE, null);
+    public void testValuesKeepTheirTypeWhenReadFromTheTopic() throws Exception {
+        repository.put("text", "{\"name\":\"Zo\u00eb\"}", null);
+        repository.put("binary", new byte[] { 0, (byte) 0xAC, (byte) 0xED }, null);
+        repository.put("null", null, null);
 
-        assertEquals("hello", repository.get("string"));
-        assertEquals(42, repository.get("integer"));
-        assertEquals(Boolean.TRUE, repository.get("boolean"));
+        // another instance rebuilds its cache from the records of the topic
+        KafkaKeyValueRepository other = new KafkaKeyValueRepository(TOPIC, service.getBootstrapServers());
+        other.setCamelContext(camelContext);
+        other.setStartupOnly(true);
+        other.start();
+        try {
+            assertEquals("{\"name\":\"Zo\u00eb\"}", other.get("text"));
+            assertArrayEquals(new byte[] { 0, (byte) 0xAC, (byte) 0xED }, (byte[]) other.get("binary"));
+            assertNull(other.get("null"));
+            assertTrue(other.contains("null"));
+        } finally {
+            other.stop();
+        }
+    }
+
+    @Test
+    public void testOtherValueTypesAreRejected() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> repository.put("integer", 42, null));
+
+        assertEquals("The value must be a String or byte[], but was Integer", e.getMessage());
+        assertFalse(repository.contains("integer"));
     }
 
     @Test
