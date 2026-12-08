@@ -383,10 +383,10 @@ class HazelcastRoutePolicyLeadershipTest {
         context.start();
     }
 
-    // The policy's thread sets the latch it runs with when it starts, and only then does setLeader(true) take the
-    // leadership. Waits for that, so the first call of setLeader(true) of a test is not ignored on a slow machine.
+    // markLeader() ignores setLeader(true) until acquireLeadership() has set runningRelease on the policy's thread.
+    // Waits for that, so the first call of setLeader(true) of a test is not ignored on a slow machine.
     private static void awaitLeadershipThread(TestPolicy policy) {
-        await().atMost(20, TimeUnit.SECONDS).until(() -> {
+        await().alias("the leadership thread of the policy did not start").atMost(20, TimeUnit.SECONDS).until(() -> {
             policy.setLeader(true);
             return policy.isLeader();
         });
