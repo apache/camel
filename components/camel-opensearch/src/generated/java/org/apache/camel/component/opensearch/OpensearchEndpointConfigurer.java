@@ -23,6 +23,8 @@ public class OpensearchEndpointConfigurer extends PropertyConfigurerSupport impl
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         OpensearchEndpoint target = (OpensearchEndpoint) obj;
         switch (ignoreCase ? name.toLowerCase() : name) {
+        case "allowdocumentclassfromheader":
+        case "allowDocumentClassFromHeader": target.getConfiguration().setAllowDocumentClassFromHeader(property(camelContext, boolean.class, value)); return true;
         case "certificatepath":
         case "certificatePath": target.getConfiguration().setCertificatePath(property(camelContext, java.lang.String.class, value)); return true;
         case "connectiontimeout":
@@ -66,6 +68,8 @@ public class OpensearchEndpointConfigurer extends PropertyConfigurerSupport impl
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase() : name) {
+        case "allowdocumentclassfromheader":
+        case "allowDocumentClassFromHeader": return boolean.class;
         case "certificatepath":
         case "certificatePath": return java.lang.String.class;
         case "connectiontimeout":
@@ -110,6 +114,8 @@ public class OpensearchEndpointConfigurer extends PropertyConfigurerSupport impl
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
         OpensearchEndpoint target = (OpensearchEndpoint) obj;
         switch (ignoreCase ? name.toLowerCase() : name) {
+        case "allowdocumentclassfromheader":
+        case "allowDocumentClassFromHeader": return target.getConfiguration().isAllowDocumentClassFromHeader();
         case "certificatepath":
         case "certificatePath": return target.getConfiguration().getCertificatePath();
         case "connectiontimeout":

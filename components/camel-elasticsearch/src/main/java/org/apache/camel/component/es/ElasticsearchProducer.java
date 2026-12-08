@@ -193,10 +193,7 @@ class ElasticsearchProducer extends DefaultAsyncProducer {
                 configWaitForActiveShards = true;
             }
 
-            Class<?> documentClass = message.getHeader(ElasticsearchConstants.PARAM_DOCUMENT_CLASS, Class.class);
-            if (documentClass == null) {
-                documentClass = configuration.getDocumentClass();
-            }
+            Class<?> documentClass = resolveDocumentClass(message);
 
             ActionContext ctx = new ActionContext(exchange, callback, transport, configIndexName, configWaitForActiveShards);
 
@@ -290,6 +287,23 @@ class ElasticsearchProducer extends DefaultAsyncProducer {
                 ctx.getClient().ping()
                         .thenApply(BooleanResponse::value),
                 ctx);
+    }
+
+    /**
+     * The class to which the documents in the responses are deserialized: the document class header when
+     * allowDocumentClassFromHeader is enabled and the header is set, otherwise the documentClass option.
+     */
+    private Class<?> resolveDocumentClass(Message message) {
+        if (configuration.isAllowDocumentClassFromHeader()) {
+            Class<?> documentClass = message.getHeader(ElasticsearchConstants.PARAM_DOCUMENT_CLASS, Class.class);
+            if (documentClass != null) {
+                return documentClass;
+            }
+        } else if (message.getHeader(ElasticsearchConstants.PARAM_DOCUMENT_CLASS) != null) {
+            LOG.debug("Ignoring the {} header because allowDocumentClassFromHeader is not enabled",
+                    ElasticsearchConstants.PARAM_DOCUMENT_CLASS);
+        }
+        return configuration.getDocumentClass();
     }
 
     /**
