@@ -281,6 +281,9 @@ public class DebeziumConsumer extends DefaultConsumer {
         final Throwable cause;
         synchronized (startLock) {
             engineStopped = true;
+            // the engine skips pollingStopped when it is closed while it submits the polling tasks, but always calls
+            // the completion callback, so a completed engine is never ready
+            engineReady = false;
             if (success) {
                 cause = null;
                 reportToExceptionHandler = false;
