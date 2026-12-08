@@ -73,7 +73,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     continue-on-error: ${{ matrix.experimental }}
     strategy:
       matrix:
@@ -247,7 +247,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     continue-on-error: true
 
     steps:
