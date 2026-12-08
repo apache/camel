@@ -918,6 +918,14 @@ producer. A deployment with such a policy that has the producer health check ena
 Either grant `ses:GetSendStatistics` as well, or disable the check with the component option
 `camel.component.aws2-ses.healthCheckProducerEnabled=false`.
 
+=== camel-dropbox - the CamelDropboxLocalPath header needs allowLocalPathFromHeader
+
+The `put` operation now uses the local file or folder named by the `CamelDropboxLocalPath` header only when the new
+endpoint option `allowLocalPathFromHeader` is `true`. It defaults to `false`, and a message with this header then fails
+the exchange with an `IllegalArgumentException` that names the option. A route that sets this header must either set
+`allowLocalPathFromHeader=true` on the endpoint, or use the `localPath` option instead. Without the header, `localPath`
+and the message body work as before.
+
 === camel-aws2-lambda - the CamelAwsLambdaZipFile header needs allowZipFileFromHeader
 
 The `createFunction` and `updateFunction` operations now use the local file named by the `CamelAwsLambdaZipFile` header
