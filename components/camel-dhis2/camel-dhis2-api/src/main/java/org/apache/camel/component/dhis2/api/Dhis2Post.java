@@ -49,11 +49,11 @@ public class Dhis2Post {
         if (queryParams != null) {
             for (Map.Entry<String, Object> queryParam : queryParams.entrySet()) {
                 if (queryParam.getValue() instanceof List) {
-                    for (String queryValue : (List<String>) queryParam.getValue()) {
-                        postOperation.withParameter(queryParam.getKey(), queryValue);
+                    for (Object queryValue : (List<?>) queryParam.getValue()) {
+                        postOperation.withParameter(queryParam.getKey(), String.valueOf(queryValue));
                     }
                 } else {
-                    postOperation.withParameter(queryParam.getKey(), (String) queryParam.getValue());
+                    postOperation.withParameter(queryParam.getKey(), String.valueOf(queryParam.getValue()));
                 }
             }
         }

@@ -50,11 +50,11 @@ public class Dhis2Delete {
         if (queryParams != null) {
             for (Map.Entry<String, Object> queryParam : queryParams.entrySet()) {
                 if (queryParam.getValue() instanceof List) {
-                    for (String queryValue : (List<String>) queryParam.getValue()) {
-                        deleteOperation.withParameter(queryParam.getKey(), queryValue);
+                    for (Object queryValue : (List<?>) queryParam.getValue()) {
+                        deleteOperation.withParameter(queryParam.getKey(), String.valueOf(queryValue));
                     }
                 } else {
-                    deleteOperation.withParameter(queryParam.getKey(), (String) queryParam.getValue());
+                    deleteOperation.withParameter(queryParam.getKey(), String.valueOf(queryParam.getValue()));
                 }
             }
         }

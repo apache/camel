@@ -73,4 +73,29 @@ public class Dhis2ComponentTestCase {
             dhis2Component.getClient(dhis2Configuration);
         });
     }
+
+    @Test
+    public void testGetClientThrowsExceptionGivenMissingBaseApiUrl() {
+        Dhis2Configuration dhis2Configuration = new Dhis2Configuration();
+        dhis2Configuration.setUsername("admin");
+        dhis2Configuration.setPassword("district");
+
+        Dhis2Component dhis2Component = new Dhis2Component();
+        IllegalArgumentException exception
+                = assertThrows(IllegalArgumentException.class, () -> dhis2Component.getClient(dhis2Configuration));
+        assertEquals("baseApiUrl must be set when client is not provided", exception.getMessage());
+    }
+
+    @Test
+    public void testGetClientThrowsExceptionGivenEmptyBaseApiUrl() {
+        Dhis2Configuration dhis2Configuration = new Dhis2Configuration();
+        dhis2Configuration.setBaseApiUrl("   ");
+        dhis2Configuration.setUsername("admin");
+        dhis2Configuration.setPassword("district");
+
+        Dhis2Component dhis2Component = new Dhis2Component();
+        IllegalArgumentException exception
+                = assertThrows(IllegalArgumentException.class, () -> dhis2Component.getClient(dhis2Configuration));
+        assertEquals("baseApiUrl must be set when client is not provided", exception.getMessage());
+    }
 }

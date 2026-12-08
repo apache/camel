@@ -31,10 +31,6 @@ import static org.apache.camel.util.ObjectHelper.isNotEmpty;
 
 @Component("dhis2")
 public class Dhis2Component extends AbstractApiComponent<Dhis2ApiName, Dhis2Configuration, Dhis2ApiCollection> {
-    @Metadata(label = "advanced",
-              description = "The shared configuration, whose options are the defaults of every endpoint of this component.")
-    Dhis2Configuration configuration;
-
     private Dhis2Client dhis2Client;
 
     public Dhis2Component() {
@@ -58,11 +54,6 @@ public class Dhis2Component extends AbstractApiComponent<Dhis2ApiName, Dhis2Conf
         endpointConfiguration.setApiName(apiName);
         endpointConfiguration.setMethodName(methodName);
         return new Dhis2Endpoint(uri, this, apiName, methodName, endpointConfiguration);
-    }
-
-    @Override
-    public void setConfiguration(Dhis2Configuration configuration) {
-        super.setConfiguration(configuration);
     }
 
     public Dhis2Client getClient(Dhis2Configuration endpointConfiguration) {
@@ -93,6 +84,11 @@ public class Dhis2Component extends AbstractApiComponent<Dhis2ApiName, Dhis2Conf
                                 || isNotEmpty(endpointConfiguration.getPassword()))) {
                     throw new RuntimeCamelException(
                             "Bad DHIS2 authentication configuration: Personal access token authentication and basic authentication are mutually exclusive. Either set `personalAccessToken` or both `username` and `password`");
+                }
+
+                if (endpointConfiguration.getBaseApiUrl() == null || endpointConfiguration.getBaseApiUrl().trim().isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "baseApiUrl must be set when client is not provided");
                 }
 
                 if (isNotEmpty(endpointConfiguration.getPersonalAccessToken())) {
