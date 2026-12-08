@@ -326,7 +326,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-azure-storage-blob",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "3.37.0",
+  "serviceVersion" : "3.38.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.docling.services.DoclingInfraService",
