@@ -67,7 +67,7 @@
         <alibabacloud-oss-version>0.6.2</alibabacloud-oss-version>
         <aliyun-sdk-mns-version>2.0.0</aliyun-sdk-mns-version>
         <aliyun-fc-open-version>2.1.0</aliyun-fc-open-version>
-        <aliyun-dysmsapi-version>5.0.1</aliyun-dysmsapi-version>
+        <aliyun-dysmsapi-version>5.1.0</aliyun-dysmsapi-version>
         <aliyun-kms-version>2.3.2</aliyun-kms-version>
         <aliyun-sls-version>5.18.1</aliyun-sls-version>
         <aliyun-eventbridge-version>7.7.2</aliyun-eventbridge-version>
