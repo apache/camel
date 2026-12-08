@@ -109,6 +109,8 @@ public final class SecurityUtils {
         map.put("trustcerts", new SecurityOption(INSECURE_SSL, "true"));
         map.put("uploadenabled", new SecurityOption(INSECURE_DEV, "true"));
         map.put("usejavamailsessionpropertiesfromheaders", new SecurityOption(INSECURE_SSL, "true"));
+        map.put("usemessagebodyforsql", new SecurityOption(INSECURE_DEV, "true"));
+        map.put("usemessagebodyfortemplate", new SecurityOption(INSECURE_DEV, "true"));
         map.put("validateauth", new SecurityOption(INSECURE_DEV, VALUE_FALSE));
         map.put("verifyssl", new SecurityOption(INSECURE_SSL, VALUE_FALSE));
         map.put("webhooksecrettokenenabled", new SecurityOption(INSECURE_DEV, VALUE_FALSE));
@@ -343,6 +345,10 @@ public final class SecurityUtils {
                 "component:pop3s",
                 "component:smtp",
                 "component:smtps"));
+        owners.put("usemessagebodyforsql", Set.of(
+                "component:sql"));
+        owners.put("usemessagebodyfortemplate", Set.of(
+                "component:sqlstored"));
         owners.put("validateauth", Set.of(
                 "component:a2a"));
         owners.put("verifyssl", Set.of(
