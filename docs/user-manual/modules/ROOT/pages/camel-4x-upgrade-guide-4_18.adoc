@@ -136,6 +136,14 @@ closed that client for every other endpoint.
 Camel now closes only the clients it created. A client set with `amazonKinesisClient` or `amazonKinesisAsyncClient`, on
 the component or on an endpoint, is no longer closed when Camel stops: close it yourself when you no longer need it.
 
+=== camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
+
+The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the
+documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new
+`allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass`
+option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set
+`allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
+
 === camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 
 With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a
