@@ -92,6 +92,21 @@ public class SqlProducerNamedParameterTest extends CamelTestSupport {
         assertEquals("AMQ", row.get("PROJECT"));
     }
 
+    @Test
+    public void testNamedParameterNotAllowed() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        template.sendBodyAndHeader("direct:noNamedParameters", "XXX", "lic", "ASF");
+
+        mock.assertIsSatisfied();
+
+        List<?> received = assertIsInstanceOf(List.class, mock.getReceivedExchanges().get(0).getIn().getBody());
+        assertEquals(1, received.size());
+        Map<?, ?> row = assertIsInstanceOf(Map.class, received.get(0));
+        assertEquals("Linux", row.get("PROJECT"));
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -100,6 +115,11 @@ public class SqlProducerNamedParameterTest extends CamelTestSupport {
 
                 from("direct:start")
                         .to("sql:select * from projects where license = :#lic order by id")
+                        .to("mock:result");
+
+                from("direct:noNamedParameters")
+                        .to("sql:select * from projects where license = # and project <> ':#lic' order by id"
+                            + "?allowNamedParameters=false")
                         .to("mock:result");
             }
         };
