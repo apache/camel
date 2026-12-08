@@ -181,12 +181,14 @@ public interface GooglePubsubComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The maximum number of producers to cache. This could be increased if
          * you have producers for lots of different topics.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
+         * Default: 100
          * Group: producer
          * 
          * @param publisherCacheSize the value to set
@@ -197,11 +199,13 @@ public interface GooglePubsubComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * How many milliseconds each producer stays alive in the cache.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
+         * Default: 180000
          * Group: producer
          * 
          * @param publisherCacheTimeout the value to set
@@ -209,6 +213,23 @@ public interface GooglePubsubComponentBuilderFactory {
          */
         default GooglePubsubComponentBuilder publisherCacheTimeout(int publisherCacheTimeout) {
             doSetProperty("publisherCacheTimeout", publisherCacheTimeout);
+            return this;
+        }
+    
+        
+        /**
+         * How many milliseconds a producer is allowed to take to terminate.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Default: 60000
+         * Group: producer (advanced)
+         * 
+         * @param publisherTerminationTimeout the value to set
+         * @return the dsl builder
+         */
+        default GooglePubsubComponentBuilder publisherTerminationTimeout(int publisherTerminationTimeout) {
+            doSetProperty("publisherTerminationTimeout", publisherTerminationTimeout);
             return this;
         }
     
@@ -231,21 +252,6 @@ public interface GooglePubsubComponentBuilderFactory {
          */
         default GooglePubsubComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
-            return this;
-        }
-    
-        /**
-         * How many milliseconds a producer is allowed to take to terminate.
-         * 
-         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
-         * 
-         * Group: advanced
-         * 
-         * @param publisherTerminationTimeout the value to set
-         * @return the dsl builder
-         */
-        default GooglePubsubComponentBuilder publisherTerminationTimeout(int publisherTerminationTimeout) {
-            doSetProperty("publisherTerminationTimeout", publisherTerminationTimeout);
             return this;
         }
     
@@ -289,8 +295,8 @@ public interface GooglePubsubComponentBuilderFactory {
             case "lazyStartProducer": ((GooglePubsubComponent) component).setLazyStartProducer((boolean) value); return true;
             case "publisherCacheSize": ((GooglePubsubComponent) component).setPublisherCacheSize((int) value); return true;
             case "publisherCacheTimeout": ((GooglePubsubComponent) component).setPublisherCacheTimeout((int) value); return true;
-            case "autowiredEnabled": ((GooglePubsubComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "publisherTerminationTimeout": ((GooglePubsubComponent) component).setPublisherTerminationTimeout((int) value); return true;
+            case "autowiredEnabled": ((GooglePubsubComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "headerFilterStrategy": ((GooglePubsubComponent) component).setHeaderFilterStrategy((org.apache.camel.spi.HeaderFilterStrategy) value); return true;
             default: return false;
             }

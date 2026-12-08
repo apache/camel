@@ -1548,3 +1548,11 @@ component is no longer marked as required either, since an endpoint `authorizati
 When the endpoint stops, it now shuts down the `HttpClient` that it created, which aborts the requests still in
 flight, and creates a new one, with a new `WhatsAppService`, when it starts again. A client set in the `httpClient`
 option of the endpoint or the `client` option of the component is neither closed nor replaced.
+
+=== camel-google-pubsub - invalid synchronousPullRetryableCodes fails at configuration
+
+Setting an invalid status code name (such as a typo or a lowercase name) in the
+`synchronousPullRetryableCodes` component option now fails immediately with an `IllegalArgumentException` when the
+option is configured or when the component initializes. Blank entries are ignored, and a blank value is treated as
+unset. Previously, the route started with an invalid value, and the synchronous pull consumer retried every 5 seconds
+and could not acknowledge messages.
