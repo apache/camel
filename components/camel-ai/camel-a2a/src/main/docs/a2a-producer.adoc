@@ -227,7 +227,7 @@ steps:
             message: "Task update: ${body.statusUpdate.status.state}"
 ----
 
-Streaming requests use `asyncTimeout` (default 5 minutes) instead of the standard 60-second request timeout. SSE heartbeat comments from the remote agent are automatically filtered during parsing.
+Streaming requests use `asyncTimeout` (default 5 minutes, `0` for no timeout) instead of the standard 60-second request timeout. SSE heartbeat comments from the remote agent are automatically filtered during parsing.
 
 === Async Task Lifecycle (returnImmediately + GetTask Polling)
 
@@ -266,6 +266,49 @@ Streaming requests use `asyncTimeout` (default 5 minutes) instead of the standar
     parameters:
       oauthProfile: assistant
 ----
+
+=== Listing Tasks Page by Page
+
+`TASK_LIST` sets the `CamelA2AListNextPageToken` header to the `nextPageToken` of the response, and removes it on the
+last page. Send it as `CamelA2AListPageToken` to read the next page:
+
+[source,yaml]
+----
+- setHeader:
+    name: CamelA2AOperation
+    expression:
+      constant:
+        expression: TASK_LIST
+- setHeader:
+    name: CamelA2AListPageSize
+    expression:
+      constant:
+        expression: 50
+- to:
+    uri: a2a:https://agent.example.com
+- log:
+    message: "Tasks: ${body}"
+- loop:
+    doWhile: true
+    expression:
+      simple:
+        expression: "${header.CamelA2AListNextPageToken} != null"
+    steps:
+      - setHeader:
+          name: CamelA2AListPageToken
+          expression:
+            simple:
+              expression: "${header.CamelA2AListNextPageToken}"
+      - to:
+          uri: a2a:https://agent.example.com
+      - log:
+          message: "Tasks: ${body}"
+- removeHeader:
+    name: CamelA2AListPageToken
+----
+
+Remove the `CamelA2AListPageToken` header after the loop, before another `TASK_LIST`, and keep the same filter headers
+while paging.
 
 === Push Notification Registration
 
@@ -313,7 +356,8 @@ camel.beans.pushConfig = #class:org.apache.camel.component.a2a.model.TaskPushNot
 camel.beans.pushConfig.url = https://my-server:8090/webhook
 ----
 
-The full push notification config CRUD is also available. `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE` require both `CamelA2ATaskId` and `CamelA2APushConfigId`. Use JSON-RPC binding for these two producer operations when addressing another `camel-a2a` agent with separate task and config IDs.
+The full push notification config CRUD is also available. `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE` require both `CamelA2ATaskId` and `CamelA2APushConfigId`, with both bindings. With `HTTP+JSON`, a `CamelA2ATaskId` written as `taskId:configId` is also accepted.
+With `HTTP+JSON`, a task id that contains `:` is read as `taskId:configId` by `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE`.
 
 [source,yaml]
 ----
@@ -348,7 +392,7 @@ The full push notification config CRUD is also available. `PUSH_CONFIG_GET` and 
       simple:
         expression: "${variable.configId}"
 - to:
-    uri: "a2a:https://agent.example.com?protocolBinding=JSONRPC"
+    uri: a2a:https://agent.example.com
 
 # Delete a push config
 - setHeader:
@@ -367,7 +411,7 @@ The full push notification config CRUD is also available. `PUSH_CONFIG_GET` and 
       simple:
         expression: "${variable.configId}"
 - to:
-    uri: "a2a:https://agent.example.com?protocolBinding=JSONRPC"
+    uri: a2a:https://agent.example.com
 ----
 
 When called from an A2A consumer route, producer controls and results are separate from the
@@ -452,7 +496,7 @@ Producer operation responses must be 2xx. Redirect and other non-2xx responses f
 The producer uses different timeouts depending on the operation:
 
 * *Non-streaming requests*: hard-coded at 60 seconds. There is currently no configuration parameter to override this.
-* *Streaming requests* (`SendStreamingMessage`, `SubscribeToTask`): uses `asyncTimeout` (default 300,000 ms / 5 minutes).
+* *Streaming requests* (`SendStreamingMessage`, `SubscribeToTask`): uses `asyncTimeout` (default 300,000 ms / 5 minutes). Use `0` for no timeout.
 * *Streaming read timeout*: `streamingReadTimeout` (default 300,000 ms / 5 minutes) — if no SSE event arrives from the remote agent within this period, the stream is closed with an error. Prevents indefinite blocking when a remote agent stops sending events.
 * *Streaming event size*: each decoded SSE event is limited by `maxPayloadSize` (default 6 MiB). Oversized events fail the producer stream instead of accumulating unbounded memory.
 * *TCP connection*: `connectTimeout` (default 30,000 ms / 30 seconds).
