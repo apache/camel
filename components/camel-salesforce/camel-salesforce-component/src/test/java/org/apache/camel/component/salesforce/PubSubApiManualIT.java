@@ -22,6 +22,7 @@ import java.nio.ByteBuffer;
 import java.util.Base64;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import com.google.protobuf.ByteString;
@@ -41,6 +42,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static org.awaitility.Awaitility.await;
 
 @Tag("standalone")
 public class PubSubApiManualIT extends AbstractSalesforceTestBase {
@@ -120,15 +123,16 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() throws Exception {
-                from("timer:timer1?period=1000&repeatCount=3")
+                // no repeatCount: events published before the subscription is live are lost
+                from("timer:timer1?period=1000")
                         .setBody(exchange -> List.of(record()))
                         .to("salesforce:pubSubPublish:/event/CamelEventMessage__e");
             }
         });
 
         MockEndpoint mock = getMockEndpoint("mock:CamelTestTopic");
-        mock.expectedMessageCount(3);
-        mock.assertIsSatisfied(10000);
+        mock.expectedMinimumMessageCount(3);
+        mock.assertIsSatisfied(30000);
     }
 
     @Test
@@ -144,9 +148,10 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
         expectedRecord.setCreatedById(record.getCreatedById());
 
         MockEndpoint mock = getMockEndpoint("mock:CamelTestTopic");
-        mock.expectedBodiesReceived(expectedRecord);
+        mock.expectedMinimumMessageCount(1);
+        mock.message(0).body().isEqualTo(expectedRecord);
 
-        template.requestBody("direct:publishCamelEventMessage", List.of(record));
+        publishUntilReceived("direct:publishCamelEventMessage", List.of(record), mock, 1);
 
         mock.assertIsSatisfied();
     }
@@ -159,9 +164,9 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
         record.setCreatedById("123");
 
         MockEndpoint mock = getMockEndpoint("mock:CamelTestTopicJson");
-        mock.expectedMessageCount(1);
+        mock.expectedMinimumMessageCount(1);
 
-        template.requestBody("direct:publishCamelEventMessage", List.of(record));
+        publishUntilReceived("direct:publishCamelEventMessage", List.of(record), mock, 1);
 
         mock.assertIsSatisfied();
     }
@@ -174,9 +179,10 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
         record.setCreatedById("123");
 
         MockEndpoint mock = getMockEndpoint("mock:CamelTestTopicPojo");
-        mock.expectedBodiesReceived(record);
+        mock.expectedMinimumMessageCount(1);
+        mock.message(0).body().isEqualTo(record);
 
-        template.requestBody("direct:publishCamelEventMessage", List.of(record));
+        publishUntilReceived("direct:publishCamelEventMessage", List.of(record), mock, 1);
 
         mock.assertIsSatisfied();
     }
@@ -197,9 +203,10 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
         expectedRecord.setCreatedById("123");
 
         MockEndpoint mock = getMockEndpoint("mock:CamelTestTopic");
-        mock.expectedBodiesReceived(expectedRecord);
+        mock.expectedMinimumMessageCount(1);
+        mock.message(0).body().isEqualTo(expectedRecord);
 
-        template.requestBody("direct:publishCamelEventMessage", List.of(record));
+        publishUntilReceived("direct:publishCamelEventMessage", List.of(record), mock, 1);
 
         mock.assertIsSatisfied();
     }
@@ -229,9 +236,10 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
                     .build();
 
             MockEndpoint mock = getMockEndpoint("mock:CamelTestTopic");
-            mock.expectedBodiesReceived(record);
+            mock.expectedMinimumMessageCount(1);
+            mock.message(0).body().isEqualTo(record);
 
-            template.requestBody("direct:publishCamelEventMessage", List.of(record));
+            publishUntilReceived("direct:publishCamelEventMessage", List.of(record), mock, 1);
 
             mock.assertIsSatisfied();
         }
@@ -239,14 +247,15 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
 
     @Test
     public void canPublishAndReceiveGenericEvents() throws InterruptedException {
+        final long createdDate = System.currentTimeMillis() / 1000;
         CamelEventMessage__e expectedRecord = new CamelEventMessage__e();
         expectedRecord.setMessageC("hello world");
-        expectedRecord.setCreatedDate(System.currentTimeMillis() / 1000);
+        expectedRecord.setCreatedDate(createdDate);
         expectedRecord.setCreatedById("123");
 
         final GenericRecord record = new GenericRecordBuilder(camelEventSchema)
                 .set("Message__c", "hello world")
-                .set("CreatedDate", System.currentTimeMillis() / 1000)
+                .set("CreatedDate", createdDate)
                 .set("CreatedById", "123")
                 .build();
 
@@ -257,13 +266,15 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
                 .build();
 
         MockEndpoint mock = getMockEndpoint("mock:CamelTestTopic");
-        mock.expectedBodiesReceived(expectedRecord);
+        mock.expectedMinimumMessageCount(1);
+        mock.message(0).body().isEqualTo(expectedRecord);
 
         MockEndpoint mock2 = getMockEndpoint("mock:CamelTestTopicEventNote");
-        mock2.expectedBodiesReceived(record2);
+        mock2.expectedMinimumMessageCount(1);
+        mock2.message(0).body().isEqualTo(record2);
 
-        template.requestBody("direct:publishCamelEventMessage", List.of(record));
-        template.requestBody("direct:publishCamelEventNote", List.of(record2));
+        publishUntilReceived("direct:publishCamelEventMessage", List.of(record), mock, 1);
+        publishUntilReceived("direct:publishCamelEventNote", List.of(record2), mock2, 1);
 
         mock.assertIsSatisfied();
         mock2.assertIsSatisfied();
@@ -277,13 +288,13 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
         record.setCreatedById("123");
 
         MockEndpoint mock = getMockEndpoint("mock:CamelTestTopic");
-        mock.expectedMessageCount(1);
+        mock.expectedMinimumMessageCount(1);
         mock.whenAnyExchangeReceived(exchange -> {
             LOG.debug(exchange.getIn().getBody().toString());
             LOG.debug(exchange.getIn().getBody().getClass().getName());
         });
 
-        template.requestBody("direct:publishCamelEventMessage", List.of(record));
+        publishUntilReceived("direct:publishCamelEventMessage", List.of(record), mock, 1);
 
         mock.assertIsSatisfied();
     }
@@ -297,9 +308,9 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
                 .build();
 
         MockEndpoint mock = getMockEndpoint("mock:CamelTestTopic");
-        mock.expectedMessageCount(3);
+        mock.expectedMinimumMessageCount(3);
 
-        template.requestBody("direct:publishCamelEventMessage", List.of(record, record, record));
+        publishUntilReceived("direct:publishCamelEventMessage", List.of(record, record, record), mock, 3);
         mock.assertIsSatisfied();
     }
 
@@ -312,7 +323,7 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
                 .build();
 
         MockEndpoint mock = getMockEndpoint("mock:CamelTestTopic");
-        mock.expectedMessageCount(1);
+        mock.expectedMinimumMessageCount(1);
         AtomicReference<String> replayId = new AtomicReference<>("");
         mock.whenAnyExchangeReceived(exchange -> {
             final String rId = exchange.getIn().getHeader("CamelSalesforcePubSubReplayId", String.class);
@@ -320,7 +331,7 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
         });
 
         // publish an initial event
-        template.requestBody("direct:publishCamelEventMessage", List.of(record));
+        publishUntilReceived("direct:publishCamelEventMessage", List.of(record), mock, 1);
         mock.assertIsSatisfied();
 
         // store the replayId in properties
@@ -341,9 +352,9 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
         });
 
         mock.reset();
-        mock.expectedMessageCount(1);
+        mock.expectedMinimumMessageCount(1);
 
-        template.requestBody("direct:publishCamelEventMessage", List.of(record));
+        publishUntilReceived("direct:publishCamelEventMessage", List.of(record), mock, 1);
         mock.assertIsSatisfied();
     }
 
@@ -403,18 +414,35 @@ public class PubSubApiManualIT extends AbstractSalesforceTestBase {
         });
 
         MockEndpoint mock = getMockEndpoint("mock:SubscriberWithFallbackToLatestReplayId");
-        mock.expectedMessageCount(1);
+        mock.expectedMinimumMessageCount(1);
 
-        // Need to wait to ensure that the event is published _after_ the client has subscribed
-        Thread.sleep(3000);
+        // events published before the subscriber has fallen back to LATEST are not delivered to it
         final GenericRecord record = new GenericRecordBuilder(camelEventSchema)
                 .set("Message__c", "hello world")
                 .set("CreatedDate", System.currentTimeMillis() / 1000)
                 .set("CreatedById", "123")
                 .build();
-        template.requestBody("direct:publishCamelEventMessage", List.of(record));
+        publishUntilReceived("direct:publishCamelEventMessage", List.of(record), mock, 1);
 
         mock.assertIsSatisfied();
+    }
+
+    /**
+     * Publishes the events again until the mock has received the given count. A subscription with the LATEST replay
+     * preset only gets the events published once the server has set it up, and the server does not confirm that, so an
+     * event published right after the route started can be lost.
+     */
+    private void publishUntilReceived(String uri, List<?> events, MockEndpoint mock, int count) {
+        await().atMost(30, TimeUnit.SECONDS)
+                .pollDelay(0, TimeUnit.SECONDS)
+                .pollInterval(2, TimeUnit.SECONDS)
+                .until(() -> {
+                    if (mock.getReceivedCounter() >= count) {
+                        return true;
+                    }
+                    template.requestBody(uri, events);
+                    return false;
+                });
     }
 
     private String getInvalidReplayId() {
