@@ -332,6 +332,36 @@ class CatalogDocsTest {
         assertNull(nothing.get("kindNote"));
     }
 
+    /**
+     * q4i night (qwen4, Dec 2026): a model asked for a bean OllamaChatModel up to 15 times in a step, and each answer
+     * said only that there is no such bean. The error says it is a class of a library, and where the docs name it.
+     */
+    @Test
+    void aLibraryClassSaysWhereTheDocsNameIt() throws Exception {
+        JsonObject model = catalogDoc(Map.of("name", "OllamaChatModel", "kind", "bean"));
+        String error = model.getString("error");
+        assertTrue(error.startsWith("Bean not found: OllamaChatModel. OllamaChatModel is a model class of LangChain4j"),
+                model.toJson());
+        assertTrue(error.contains("camel_catalog_doc name=langchain4j-chat docPage=\"Configuring the model by provider\""),
+                error);
+        // with its package, and an embedding model
+        assertTrue(catalogDoc(Map.of("name", "dev.langchain4j.model.ollama.OllamaChatModel", "kind", "bean"))
+                .getString("error").contains("name=langchain4j-chat docPage="));
+        assertTrue(catalogDoc(Map.of("name", "OllamaEmbeddingModel", "kind", "bean"))
+                .getString("error").contains("name=langchain4j-embeddings docPage="));
+
+        // another class: the components whose docs name it, with the sections
+        String template = catalogDoc(Map.of("name", "JdbcTemplate", "kind", "bean")).getString("error");
+        assertTrue(template.contains("JdbcTemplate is not a bean of the Camel catalog: it is a class of a library."), template);
+        assertTrue(template.contains("camel_catalog_doc name=sql docPage=\""), template);
+
+        // a class no doc names, and a name that is not a class: the error as it was
+        assertEquals("Bean not found: NoSuchLibraryClass",
+                catalogDoc(Map.of("name", "NoSuchLibraryClass", "kind", "bean")).getString("error"));
+        assertTrue(catalogDoc(Map.of("name", "nosuchthing", "kind", "bean")).getString("error")
+                .endsWith("nosuchthing"));
+    }
+
     @Test
     void docPageOfAnEipWithoutSectionsSaysSo() throws Exception {
         JsonObject missing = catalogDoc(Map.of("name", "otherwise", "kind", "eip", "docPage", "Usage"));
