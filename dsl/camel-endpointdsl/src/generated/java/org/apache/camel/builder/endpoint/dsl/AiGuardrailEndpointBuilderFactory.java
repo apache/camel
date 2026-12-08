@@ -361,6 +361,40 @@ public interface AiGuardrailEndpointBuilderFactory {
             return this;
         }
         /**
+         * A configuration bean (#bean) for this endpoint: its values replace
+         * the ones of the component, and the options of the endpoint URI
+         * replace its values.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param configuration the value to set
+         * @return the dsl builder
+         */
+        default AdvancedAiGuardrailEndpointBuilder configuration(org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration configuration) {
+            doSetProperty("configuration", configuration);
+            return this;
+        }
+        /**
+         * A configuration bean (#bean) for this endpoint: its values replace
+         * the ones of the component, and the options of the endpoint URI
+         * replace its values.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param configuration the value to set
+         * @return the dsl builder
+         */
+        default AdvancedAiGuardrailEndpointBuilder configuration(String configuration) {
+            doSetProperty("configuration", configuration);
+            return this;
+        }
+        /**
          * Number of calls that may wait for a free thread. Beyond it a call is
          * rejected (fatal).
          * 

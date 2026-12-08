@@ -52,43 +52,21 @@ public class AiGuardrailEndpoint extends DefaultEndpoint {
     @UriPath(description = "The name of the guardrail, unique per tag.")
     private final String name;
 
-    @Metadata(required = true)
-    @UriParam(description = "What the guardrail checks: input (the user text, before the model) or output (the answer"
-                            + " of the model).")
-    private AiGuardrailType type;
+    @UriParam(description = "The configuration of the guardrail: type, tags, order and the bounds of its calls.")
+    private AiGuardrailConfiguration configuration;
+    // documents the configuration bean option: AiGuardrailComponent takes it out of the parameters before the options
+    // are bound, so the options of the URI win over its values
+    @UriParam(label = "advanced", name = "configuration",
+              javaType = "org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration",
+              description = "A configuration bean (#bean) for this endpoint: its values replace the ones of the component,"
+                            + " and the options of the endpoint URI replace its values.")
+    private Object configurationBean;
 
-    @Metadata(required = true)
-    @UriParam(description = "Comma-separated tags. CamelRouteInputGuardrail and CamelRouteOutputGuardrail of"
-                            + " camel-langchain4j-core, and the guardrailTags option of langchain4j-agent,"
-                            + " run the guardrails of their tags.")
-    private String tags;
-
-    @UriParam(description = "The guardrails of a tag run by ascending order, then by name.", defaultValue = "0")
-    private int order;
-
-    @UriParam(description = "When true, a route that ends without the CamelAiGuardrailOutcome header passes the text,"
-                            + " unless the route failed (an exception it handled, a recovered redelivery, an"
-                            + " unsuccessful circuit breaker). By default the outcome is required and a route without one"
-                            + " rejects the text (fatal).",
-              defaultValue = "false")
-    private boolean implicitSuccess;
-
-    @UriParam(description = "How long a call waits for the route, time in the queue included, in milliseconds or as a"
-                            + " duration such as 30s. A timeout rejects the text (fatal).",
-              defaultValue = "30000", javaType = "java.time.Duration")
-    private long timeout = 30000;
-
-    @UriParam(label = "advanced", description = "Number of calls the route runs in parallel.", defaultValue = "4")
-    private int concurrency = 4;
-
-    @UriParam(label = "advanced", description = "Number of calls that may wait for a free thread. Beyond it a call is"
-                                                + " rejected (fatal).",
-              defaultValue = "64")
-    private int queueCapacity = 64;
-
-    public AiGuardrailEndpoint(String uri, AiGuardrailComponent component, String name) {
+    public AiGuardrailEndpoint(String uri, AiGuardrailComponent component, String name,
+                               AiGuardrailConfiguration configuration) {
         super(uri, component);
         this.name = name;
+        this.configuration = configuration;
     }
 
     @Override
@@ -108,6 +86,7 @@ public class AiGuardrailEndpoint extends DefaultEndpoint {
     }
 
     List<String> parseTags() {
+        String tags = configuration.getTags();
         return tags == null
                 ? List.of()
                 : Arrays.stream(tags.split(",")).map(String::trim).filter(t -> !t.isEmpty()).distinct().toList();
@@ -117,59 +96,11 @@ public class AiGuardrailEndpoint extends DefaultEndpoint {
         return name;
     }
 
-    public AiGuardrailType getType() {
-        return type;
+    public AiGuardrailConfiguration getConfiguration() {
+        return configuration;
     }
 
-    public void setType(AiGuardrailType type) {
-        this.type = type;
-    }
-
-    public String getTags() {
-        return tags;
-    }
-
-    public void setTags(String tags) {
-        this.tags = tags;
-    }
-
-    public int getOrder() {
-        return order;
-    }
-
-    public void setOrder(int order) {
-        this.order = order;
-    }
-
-    public boolean isImplicitSuccess() {
-        return implicitSuccess;
-    }
-
-    public void setImplicitSuccess(boolean implicitSuccess) {
-        this.implicitSuccess = implicitSuccess;
-    }
-
-    public long getTimeout() {
-        return timeout;
-    }
-
-    public void setTimeout(long timeout) {
-        this.timeout = timeout;
-    }
-
-    public int getConcurrency() {
-        return concurrency;
-    }
-
-    public void setConcurrency(int concurrency) {
-        this.concurrency = concurrency;
-    }
-
-    public int getQueueCapacity() {
-        return queueCapacity;
-    }
-
-    public void setQueueCapacity(int queueCapacity) {
-        this.queueCapacity = queueCapacity;
+    public void setConfiguration(AiGuardrailConfiguration configuration) {
+        this.configuration = configuration;
     }
 }
