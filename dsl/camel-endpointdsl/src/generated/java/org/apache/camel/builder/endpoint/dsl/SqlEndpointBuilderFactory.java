@@ -1814,46 +1814,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer runs the SQL in the message body instead of the
-         * query of the endpoint. The placeholder is not replaced in it, so use
-         * ? for a parameter and :?name for a named one; the parameter values
-         * are taken from the CamelSqlParameters header instead of the body.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useMessageBodyForSql the value to set
-         * @return the dsl builder
-         */
-        default SqlEndpointProducerBuilder useMessageBodyForSql(boolean useMessageBodyForSql) {
-            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
-            return this;
-        }
-        /**
-         * Whether the producer runs the SQL in the message body instead of the
-         * query of the endpoint. The placeholder is not replaced in it, so use
-         * ? for a parameter and :?name for a named one; the parameter values
-         * are taken from the CamelSqlParameters header instead of the body.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useMessageBodyForSql the value to set
-         * @return the dsl builder
-         */
-        default SqlEndpointProducerBuilder useMessageBodyForSql(String useMessageBodyForSql) {
-            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
-            return this;
-        }
-        /**
          * Whether to allow overriding the endpoint-configured SQL query with
          * the CamelSqlQuery header. Disabled by default; enable it only when
          * the header source is trusted, since it lets a message choose the
-         * executed SQL.
+         * executed SQL, and the expression parameters in it (:#${...}) are
+         * evaluated as Simple expressions.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1871,7 +1836,8 @@ public interface SqlEndpointBuilderFactory {
          * Whether to allow overriding the endpoint-configured SQL query with
          * the CamelSqlQuery header. Disabled by default; enable it only when
          * the header source is trusted, since it lets a message choose the
-         * executed SQL.
+         * executed SQL, and the expression parameters in it (:#${...}) are
+         * evaluated as Simple expressions.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1883,6 +1849,48 @@ public interface SqlEndpointBuilderFactory {
          */
         default SqlEndpointProducerBuilder allowQueryFromHeader(String allowQueryFromHeader) {
             doSetProperty("allowQueryFromHeader", allowQueryFromHeader);
+            return this;
+        }
+        /**
+         * Whether the producer runs the SQL in the message body instead of the
+         * query of the endpoint. The placeholder is not replaced in it, so use
+         * ? for a parameter and :?name for a named one; the parameter values
+         * are taken from the CamelSqlParameters header instead of the body. The
+         * expression parameters in it (:?${...} and :?in:${...}) are evaluated
+         * as Simple expressions, so enable it only when the message body is
+         * trusted, since it lets a message choose the executed SQL.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useMessageBodyForSql the value to set
+         * @return the dsl builder
+         */
+        default SqlEndpointProducerBuilder useMessageBodyForSql(boolean useMessageBodyForSql) {
+            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
+            return this;
+        }
+        /**
+         * Whether the producer runs the SQL in the message body instead of the
+         * query of the endpoint. The placeholder is not replaced in it, so use
+         * ? for a parameter and :?name for a named one; the parameter values
+         * are taken from the CamelSqlParameters header instead of the body. The
+         * expression parameters in it (:?${...} and :?in:${...}) are evaluated
+         * as Simple expressions, so enable it only when the message body is
+         * trusted, since it lets a message choose the executed SQL.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useMessageBodyForSql the value to set
+         * @return the dsl builder
+         */
+        default SqlEndpointProducerBuilder useMessageBodyForSql(String useMessageBodyForSql) {
+            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
             return this;
         }
     }

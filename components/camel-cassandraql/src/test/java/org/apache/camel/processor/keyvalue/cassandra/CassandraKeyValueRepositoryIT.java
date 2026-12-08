@@ -16,6 +16,7 @@
  */
 package org.apache.camel.processor.keyvalue.cassandra;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +31,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import com.datastax.oss.driver.api.core.cql.Row;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.cassandra.integration.BaseCassandra;
 import org.junit.jupiter.api.AfterEach;
@@ -37,9 +39,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -85,7 +89,7 @@ public class CassandraKeyValueRepositoryIT extends BaseCassandra {
      */
     private CassandraKeyValueRepository createIsolatedRepository() {
         String table = "camel_kv_" + UUID.randomUUID().toString().replace("-", "");
-        executeCql("CREATE TABLE " + table + " (key varchar, value blob, PRIMARY KEY (key))");
+        executeCql("CREATE TABLE " + table + " (key varchar, value blob, value_type text, PRIMARY KEY (key))");
         CassandraKeyValueRepository repo = startRepository(table);
         isolatedRepositories.add(repo);
         return repo;
@@ -270,14 +274,86 @@ public class CassandraKeyValueRepositoryIT extends BaseCassandra {
     }
 
     @Test
-    public void testDifferentValueTypes() {
-        repository.put(key("string"), "hello", null);
-        repository.put(key("integer"), 42, null);
-        repository.put(key("boolean"), Boolean.TRUE, null);
+    void testStoredNullIsAValue() {
+        repository.put(key("null"), null, null);
 
-        assertEquals("hello", repository.get(key("string")));
-        assertEquals(42, repository.get(key("integer")));
-        assertEquals(Boolean.TRUE, repository.get(key("boolean")));
+        // a stored null is kept by putIfAbsent, and matches an expected null, which a missing key does not
+        assertNull(repository.putIfAbsent(key("null"), "x", null));
+        assertNull(repository.get(key("null")));
+        assertTrue(repository.contains(key("null")));
+        assertFalse(repository.replace(key("missing"), null, "x", null));
+        assertFalse(repository.contains(key("missing")));
+        assertTrue(repository.replace(key("null"), null, new byte[] { 1 }, Duration.ofMinutes(1)));
+        assertArrayEquals(new byte[] { 1 }, (byte[]) repository.get(key("null")));
+        repository.put(key("null2"), null, null);
+        assertTrue(repository.delete(key("null2"), null));
+        assertFalse(repository.contains(key("null2")));
+    }
+
+    @Test
+    void testOverwriteChangesTheType() {
+        repository.put(key("key"), "text", null);
+
+        assertEquals("text", repository.put(key("key"), new byte[] { 1 }, null));
+        assertArrayEquals(new byte[] { 1 }, (byte[]) repository.get(key("key")));
+        assertArrayEquals(new byte[] { 1 }, (byte[]) repository.put(key("key"), null, null));
+        assertTrue(repository.contains(key("key")));
+        assertNull(repository.put(key("key"), "text", null));
+        assertEquals("text", repository.get(key("key")));
+    }
+
+    @Test
+    void testReplaceRejectsANewValueOfAnotherType() {
+        repository.put(key("key"), "value", null);
+
+        assertThrows(IllegalArgumentException.class, () -> repository.replace(key("key"), "value", 42, null));
+        assertEquals("value", repository.get(key("key")));
+    }
+
+    @Test
+    void testCompareAndSwapWithTtlComparesBytesByContent() {
+        repository.put(key("binary"), new byte[] { 1, 2 }, null);
+
+        assertTrue(repository.replace(key("binary"), new byte[] { 1, 2 }, new byte[] { 3 }, Duration.ofMinutes(1)));
+        assertArrayEquals(new byte[] { 3 }, (byte[]) repository.get(key("binary")));
+    }
+
+    @Test
+    public void testValuesKeepTheirType() {
+        repository.put(key("text"), "{\"name\":\"Zo\u00eb\"}", null);
+        repository.put(key("binary"), new byte[] { 0, (byte) 0xAC, (byte) 0xED }, null);
+        repository.put(key("null"), null, null);
+
+        assertEquals("{\"name\":\"Zo\u00eb\"}", repository.get(key("text")));
+        assertArrayEquals(new byte[] { 0, (byte) 0xAC, (byte) 0xED }, (byte[]) repository.get(key("binary")));
+        assertNull(repository.get(key("null")));
+        assertTrue(repository.contains(key("null")));
+        // the text is stored as it is, readable with cqlsh
+        Row row = getSession().execute("SELECT value, value_type FROM camel_keyvalue WHERE key = ?", key("text")).one();
+        assertEquals("TEXT", row.getString("value_type"));
+        assertEquals("{\"name\":\"Zo\u00eb\"}", StandardCharsets.UTF_8.decode(row.getByteBuffer("value")).toString());
+    }
+
+    @Test
+    public void testOtherValueTypesAreRejected() {
+        IllegalArgumentException e
+                = assertThrows(IllegalArgumentException.class, () -> repository.put(key("integer"), 42, null));
+        assertEquals("The value must be a String or byte[], but was Integer", e.getMessage());
+        assertFalse(repository.contains(key("integer")));
+    }
+
+    @Test
+    public void testCompareAndSwapComparesTheBytesAndTheType() {
+        repository.put(key("binary"), new byte[] { 1, 2 }, null);
+        repository.put(key("text"), "a", null);
+
+        assertTrue(repository.replace(key("binary"), new byte[] { 1, 2 }, new byte[] { 3 }, null));
+        assertTrue(repository.delete(key("binary"), new byte[] { 3 }));
+        assertFalse(repository.contains(key("binary")));
+        // the same bytes, but not the same type
+        assertFalse(repository.replace(key("text"), new byte[] { 'a' }, "b", null));
+        assertFalse(repository.delete(key("text"), new byte[] { 'a' }));
+        assertEquals("a", repository.get(key("text")));
     }
 
     @Test

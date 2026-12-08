@@ -153,6 +153,16 @@ these options are the same. Before, the endpoints with the same `merchantId` (or
 gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are
 also created again when the component is restarted, so changed keys are used after a restart.
 
+=== camel-aws2-kinesis - each endpoint uses its own client
+
+Each `aws2-kinesis` endpoint now uses the Kinesis client of its own configuration (`region`, credentials,
+`uriEndpointOverride`, or `amazonKinesisClient` / `amazonKinesisAsyncClient`). Before, all endpoints of the component
+used the client of the endpoint that started first, and stopping one endpoint (for example by removing its route)
+closed that client for every other endpoint.
+
+Camel now closes only the clients it created. A client set with `amazonKinesisClient` or `amazonKinesisAsyncClient`, on
+the component or on an endpoint, is no longer closed when Camel stops: close it yourself when you no longer need it.
+
 === camel-whatsapp - a rejected webhook verification request no longer reaches the route
 
 In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and
@@ -218,6 +228,14 @@ the closing quote, or without a closing quote, fails with a `DuckDbException` be
 table name is split at the dots outside of quotes, so `main."Events"` and `"my.schema"."events"` work, and a
 qualified name with an empty segment (such as `main.`) fails. Names that do not start with a double quote are quoted
 as before.
+
+=== camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
+
+The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the
+documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new
+`allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass`
+option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set
+`allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
 
 === camel-main - an explicit useGlobalSslContextParameters=false is honoured
 
