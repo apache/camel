@@ -118,6 +118,14 @@ that begin with `/` are unaffected. In addition, the record `id` segment of the 
 `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations
 that already encode their path values.
 
+=== camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
+
+Each `braintree` endpoint now uses a Braintree gateway created from its own `environment`, `merchantId`, `publicKey`,
+`privateKey` (or `accessToken`), proxy, read timeout and logging options. Endpoints share a gateway only when all
+these options are the same. Before, the endpoints with the same `merchantId` (or the same `accessToken`) reused the
+gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are
+also created again when the component is restarted, so changed keys are used after a restart.
+
 === camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 
 With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a

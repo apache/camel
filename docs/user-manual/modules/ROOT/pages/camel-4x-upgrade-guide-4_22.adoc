@@ -145,6 +145,14 @@ that begin with `/` are unaffected. In addition, the record `id` segment of the 
 `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations
 that already encode their path values.
 
+=== camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
+
+Each `braintree` endpoint now uses a Braintree gateway created from its own `environment`, `merchantId`, `publicKey`,
+`privateKey` (or `accessToken`), proxy, read timeout and logging options. Endpoints share a gateway only when all
+these options are the same. Before, the endpoints with the same `merchantId` (or the same `accessToken`) reused the
+gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are
+also created again when the component is restarted, so changed keys are used after a restart.
+
 === camel-ibm-watsonx-data - the OAuth token of oauthProfile is sent as a Bearer token
 
 With `oauthProfile`, the endpoint used to obtain an access token once at startup and use it as `apiKey`, so the token
