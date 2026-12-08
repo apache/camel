@@ -62,6 +62,19 @@ public class IggySslContextParametersNotSupportedTest extends CamelTestSupport {
     }
 
     @Test
+    public void componentSslContextParametersFailsToStart() {
+        context.getComponent("iggy", IggyComponent.class).getConfiguration()
+                .setSslContextParameters(new SSLContextParameters());
+
+        assertRouteFailsToStart(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:" + UUID.randomUUID()).to("iggy:topic?" + OPTIONS);
+            }
+        });
+    }
+
+    @Test
     public void globalSslContextParametersFailsToStart() {
         context.setSSLContextParameters(new SSLContextParameters());
         context.getComponent("iggy", IggyComponent.class).setUseGlobalSslContextParameters(true);
