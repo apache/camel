@@ -27,7 +27,11 @@ public interface DropboxConstants {
     String HEADER_REMOTE_PATH = "CamelDropboxRemotePath";
     @Metadata(label = "move", description = "The new remote path", javaType = "String")
     String HEADER_NEW_REMOTE_PATH = "CamelDropboxNewRemotePath";
-    @Metadata(label = "put", description = "The local path", javaType = "String")
+    @Metadata(label = "put",
+              description = "The file or folder on the local file system to upload, used instead of the localPath option."
+                            + " It is used only when the allowLocalPathFromHeader option is true; otherwise a put with"
+                            + " this header fails.",
+              javaType = "String")
     String HEADER_LOCAL_PATH = "CamelDropboxLocalPath";
     @Metadata(label = "put", description = "The upload mode", javaType = "String")
     String HEADER_UPLOAD_MODE = "CamelDropboxUploadMode";

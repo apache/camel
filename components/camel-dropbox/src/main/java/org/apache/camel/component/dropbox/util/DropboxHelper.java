@@ -39,11 +39,23 @@ public final class DropboxHelper {
                         : configuration.getNewRemotePath();
     }
 
+    /**
+     * The local file or folder to upload: the CamelDropboxLocalPath header when the endpoint allows it, else the
+     * localPath option.
+     *
+     * @throws IllegalArgumentException if the header is set and allowLocalPathFromHeader is not enabled
+     */
     public static String getLocalPath(DropboxConfiguration configuration, Exchange exchange) {
-        return ObjectHelper.isNotEmpty(
-                exchange.getIn().getHeader(DropboxConstants.HEADER_LOCAL_PATH))
-                        ? exchange.getIn().getHeader(DropboxConstants.HEADER_LOCAL_PATH, String.class)
-                        : configuration.getLocalPath();
+        if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(DropboxConstants.HEADER_LOCAL_PATH))) {
+            if (!configuration.isAllowLocalPathFromHeader()) {
+                throw new IllegalArgumentException(
+                        "The " + DropboxConstants.HEADER_LOCAL_PATH + " header is set, but the endpoint does not allow it:"
+                                                   + " set the allowLocalPathFromHeader option to true, or use the"
+                                                   + " localPath option");
+            }
+            return exchange.getIn().getHeader(DropboxConstants.HEADER_LOCAL_PATH, String.class);
+        }
+        return configuration.getLocalPath();
     }
 
     public static String getQuery(DropboxConfiguration configuration, Exchange exchange) {
