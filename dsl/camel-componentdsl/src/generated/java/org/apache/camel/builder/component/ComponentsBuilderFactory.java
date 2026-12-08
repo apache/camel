@@ -5008,7 +5008,7 @@ public interface ComponentsBuilderFactory {
      * Solr (camel-solr)
      * Index, search and delete documents in Apache Solr.
      * 
-     * Category: search,monitoring
+     * Category: search
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-solr
      * 
