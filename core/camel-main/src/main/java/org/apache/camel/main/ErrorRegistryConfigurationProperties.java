@@ -115,8 +115,8 @@ public class ErrorRegistryConfigurationProperties implements BootstrapCloseable 
     }
 
     /**
-     * To limit the message body to a maximum size in the captured error data. Use 0 or negative value to use unlimited
-     * size.
+     * The maximum number of characters of the message body to keep in the captured error data; a longer body is
+     * clipped. Use 0 for no limit, and a negative value to not capture the body.
      */
     public void setBodyMaxChars(int bodyMaxChars) {
         this.bodyMaxChars = bodyMaxChars;
@@ -218,8 +218,8 @@ public class ErrorRegistryConfigurationProperties implements BootstrapCloseable 
     }
 
     /**
-     * To limit the message body to a maximum size in the captured error data. Use 0 or negative value to use unlimited
-     * size.
+     * The maximum number of characters of the message body to keep in the captured error data; a longer body is
+     * clipped. Use 0 for no limit, and a negative value to not capture the body.
      */
     public ErrorRegistryConfigurationProperties withBodyMaxChars(int bodyMaxChars) {
         this.bodyMaxChars = bodyMaxChars;

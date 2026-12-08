@@ -24,13 +24,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-yaml-dsl-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-yaml-dsl</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: YAML DSL</name>
-    <description>Camel YAML DSL</description>
+    <description>Load routes, route templates, REST DSL and beans from YAML files (.yaml, .camel.yaml), and Kamelets from .kamelet.yaml files</description>
 
     <properties>
         <firstVersion>3.9.0</firstVersion>

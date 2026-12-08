@@ -24,13 +24,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>components</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-micrometer-prometheus</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Micrometer :: Prometheus</name>
-    <description>Camel Micrometer Prometheus for Camel Main</description>
+    <description>Serve the Micrometer metrics of Camel and the JVM in Prometheus format on the management HTTP server of Camel Main (default path /observe/metrics)</description>
 
     <properties>
         <firstVersion>4.3.0</firstVersion>
@@ -60,6 +60,23 @@
             <groupId>io.smallrye</groupId>
             <artifactId>jandex</artifactId>
             <version>${jandex-version}</version>
+        </dependency>
+
+        <!-- test -->
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-test-junit6</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

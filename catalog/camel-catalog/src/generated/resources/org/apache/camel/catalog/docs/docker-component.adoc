@@ -2,7 +2,7 @@
 :doctitle: Docker
 :shortname: docker
 :artifactid: camel-docker
-:description: Manage Docker containers.
+:description: Manage Docker containers, images and networks, and receive Docker events and container statistics.
 :since: 2.15
 :supportlevel: Stable
 :tabs-sync-option:

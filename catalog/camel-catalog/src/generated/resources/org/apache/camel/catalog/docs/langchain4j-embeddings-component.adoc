@@ -245,6 +245,7 @@ The body is kept. A single text sets the `CamelLangChain4jEmbeddingsEmbedding`, 
 and `CamelLangChain4jEmbeddingsTextSegment` headers, and a `List` the `CamelLangChain4jEmbeddingsEmbeddings` and
 `CamelLangChain4jEmbeddingsTextSegments` headers. Each call removes the headers of an earlier call on the same
 exchange, so a single text after a batch is not stored as the old batch by a later embedding store `ADD`.
+The exchange fails if the model returns a different number of embeddings than the number of input segments.
 
 === Integration with Vector Stores
 
@@ -287,7 +288,7 @@ YAML::
             name: CamelQdrantPointId
             expression:
               constant:
-                expression: 1
+                expression: "1"
         - transformDataType:
             toType: "qdrant:embeddings"
         - to:
@@ -335,7 +336,7 @@ YAML::
             name: CamelQdrantWithPayload
             expression:
               constant:
-                expression: true
+                expression: "true"
         - to:
             uri: qdrant:myCollection
         - transformDataType:

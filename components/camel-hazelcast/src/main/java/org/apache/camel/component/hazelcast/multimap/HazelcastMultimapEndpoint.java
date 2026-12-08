@@ -33,7 +33,8 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.hazelcast.HazelcastConstants.SCHEME_MULTIMAP;
 
 /**
- * Perform operations on <a href="http://www.hazelcast.com/">Hazelcast</a> distributed multimap.
+ * Put, get and remove the values of the keys of a Hazelcast distributed multimap, and receive an event when an entry
+ * changes.
  */
 @UriEndpoint(firstVersion = "2.7.0", scheme = SCHEME_MULTIMAP, title = "Hazelcast Multimap",
              syntax = "hazelcast-multimap:cacheName", category = { Category.CACHE, Category.CLUSTERING },

@@ -44,7 +44,8 @@ import org.apache.camel.support.service.ServiceSupport;
  */
 @Deprecated(since = "4.23.0")
 @Metadata(label = "bean",
-          description = "A memory based IdempotentRepository.",
+          description = "Idempotent repository that keeps the message ids in an LRU cache in the memory of the JVM (lost when"
+                        + " the application stops).",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Memory based idempotent repository")
@@ -55,7 +56,9 @@ public class MemoryIdempotentRepository extends ServiceSupport implements Idempo
     private Map<String, Object> cache;
     private final Lock cacheAndStoreLock = new ReentrantLock();
 
-    @Metadata(description = "Maximum elements that can be stored in-memory", defaultValue = "" + MAX_CACHE_SIZE)
+    @Metadata(description = "Maximum number of message ids kept; when it is reached, the least recently used ids are evicted and"
+                            + " no longer detected as duplicates. 0 or a negative number uses 1000.",
+              defaultValue = "" + MAX_CACHE_SIZE)
     private int cacheSize;
 
     public MemoryIdempotentRepository() {

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.ibm.watsonx.ai;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 /**
@@ -202,6 +203,28 @@ public interface WatsonxAiConstants {
               javaType = "String")
     String FILE_NAME = HEADER_PREFIX + "FileName";
 
+    @Metadata(label = "producer",
+              description = "The key of the object that camel-aws2-s3 read. The upload operations of text extraction and text"
+                            + " classification take the name of the document from its last path segment when the body is not"
+                            + " a file and CamelIBMWatsonxAiFileName is not set.",
+              javaType = "String")
+    String AWS_S3_KEY = "CamelAwsS3Key";
+
+    @Metadata(label = "producer",
+              description = "The name of the blob that camel-azure-storage-blob read. The upload operations of text extraction"
+                            + " and text classification take the name of the document from its last path segment when the"
+                            + " body is not a file and neither CamelIBMWatsonxAiFileName nor CamelAwsS3Key is set.",
+              javaType = "String")
+    String AZURE_STORAGE_BLOB_NAME = "CamelAzureStorageBlobBlobName";
+
+    @Metadata(label = "producer",
+              description = "The name of the file, such as the one camel-file sets. The upload operations of text extraction"
+                            + " and text classification take the name of the document from its last path segment when the body"
+                            + " is not a file and none of CamelIBMWatsonxAiFileName, CamelAwsS3Key and"
+                            + " CamelAzureStorageBlobBlobName is set.",
+              javaType = "String")
+    String CAMEL_FILE_NAME = Exchange.FILE_NAME;
+
     // Text Extraction
     @Metadata(description = "The path of the document in the documentBucket that textExtraction, textExtractionAndFetch,"
                             + " textClassification and textClassificationAndFetch process, in the place of the body.",
@@ -310,6 +333,12 @@ public interface WatsonxAiConstants {
                             + " is required for these operations.",
               javaType = "java.util.function.Consumer")
     String STREAM_CONSUMER = HEADER_PREFIX + "StreamConsumer";
+
+    @Metadata(label = "producer",
+              description = "The exchange ID of the exchange of textGenerationStreaming or chatStreaming. Set on each message"
+                            + " that carries a chunk to the streamEndpoint, not on the exchange of the producer.",
+              javaType = "String")
+    String CORRELATION_ID = Exchange.CORRELATION_ID;
 
     // Usage/Metadata
     @Metadata(description = "The number of tokens of the input, set by text generation, chat, embedding and rerank.",

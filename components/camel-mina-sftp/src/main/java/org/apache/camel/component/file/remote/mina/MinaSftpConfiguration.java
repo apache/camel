@@ -43,17 +43,35 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
     private ServerKeyVerifier serverKeyVerifier;
 
     // MINA-specific: ciphers, key exchange, server host keys as List<String>
-    @UriParam(label = "security", javaType = "java.lang.String")
+    @UriParam(label = "security", javaType = "java.lang.String",
+              description = "Comma-separated list of the ciphers to offer to the server, in order of preference, for example"
+                            + " aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes256-ctr. The names are those of Apache"
+                            + " MINA SSHD; an unknown or unsupported name fails the connection. If not set, the default list of"
+                            + " Apache MINA SSHD is used.")
     private List<String> ciphers;
-    @UriParam(label = "security", javaType = "java.lang.String")
+    @UriParam(label = "security", javaType = "java.lang.String",
+              description = "Comma-separated list of the key exchange algorithms to offer to the server, in order of"
+                            + " preference, for example curve25519-sha256,ecdh-sha2-nistp256. The names are those of Apache"
+                            + " MINA SSHD; an unknown or unsupported name fails the connection. If not set, the default list of"
+                            + " Apache MINA SSHD is used.")
     private List<String> keyExchangeProtocols;
-    @UriParam(label = "security", javaType = "java.lang.String")
+    @UriParam(label = "security", javaType = "java.lang.String",
+              description = "Comma-separated list of the server host key algorithms to offer to the server, in order of"
+                            + " preference, for example ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256. The names are those of"
+                            + " Apache MINA SSHD; an unknown or unsupported name fails the connection. If not set, the default"
+                            + " list of Apache MINA SSHD is used.")
     private List<String> serverHostKeys;
 
     // MINA-specific: buffer sizes
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Size in bytes of each SFTP read request sent to the server."
+                            + " Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped."
+                            + " When not set, Apache MINA SSHD uses its own default.")
     private Integer readBufferSize;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Size in bytes of each SFTP write request sent to the server."
+                            + " Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped."
+                            + " When not set, Apache MINA SSHD uses its own default.")
     private Integer writeBufferSize;
 
     public MinaSftpConfiguration() {
@@ -82,21 +100,10 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
         return ciphers;
     }
 
-    /**
-     * Set the list of ciphers that will be used in order of preference. Possible cipher names are defined by Apache
-     * MINA SSHD. Some examples include: aes128-ctr,aes128-cbc,3des-ctr,3des-cbc,blowfish-cbc,aes192-cbc,aes256-cbc. If
-     * not specified the default list from MINA SSHD will be used.
-     */
     public void setCiphers(List<String> ciphers) {
         this.ciphers = ciphers;
     }
 
-    /**
-     * Set a comma separated list of ciphers that will be used in order of preference. Possible cipher names are defined
-     * by Apache MINA SSHD. Some examples include:
-     * aes128-ctr,aes128-cbc,3des-ctr,3des-cbc,blowfish-cbc,aes192-cbc,aes256-cbc. If not specified the default list
-     * from MINA SSHD will be used.
-     */
     public void setCiphers(String ciphers) {
         this.ciphers = csvToList(ciphers);
     }
@@ -105,18 +112,10 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
         return keyExchangeProtocols;
     }
 
-    /**
-     * Set the list of key exchange protocols that will be used in order of preference. If not specified the default
-     * list from MINA SSHD will be used.
-     */
     public void setKeyExchangeProtocols(List<String> keyExchangeProtocols) {
         this.keyExchangeProtocols = keyExchangeProtocols;
     }
 
-    /**
-     * Set a comma separated list of key exchange protocols that will be used in order of preference. If not specified
-     * the default list from MINA SSHD will be used.
-     */
     public void setKeyExchangeProtocols(String keyExchangeProtocols) {
         this.keyExchangeProtocols = csvToList(keyExchangeProtocols);
     }
@@ -125,20 +124,10 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
         return serverHostKeys;
     }
 
-    /**
-     * Set the list of algorithms supported for the server host key. Some examples include:
-     * ssh-dss,ssh-rsa,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521. If not specified the default list
-     * from MINA SSHD will be used.
-     */
     public void setServerHostKeys(List<String> serverHostKeys) {
         this.serverHostKeys = serverHostKeys;
     }
 
-    /**
-     * Set a comma separated list of algorithms supported for the server host key. Some examples include:
-     * ssh-dss,ssh-rsa,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521. If not specified the default list
-     * from MINA SSHD will be used.
-     */
     public void setServerHostKeys(String serverHostKeys) {
         this.serverHostKeys = csvToList(serverHostKeys);
     }
@@ -147,12 +136,6 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
         return readBufferSize;
     }
 
-    /**
-     * Sets the buffer size in bytes used for reading data from SFTP connections. If not specified, the MINA SSHD
-     * default buffer size is used. Larger values may improve transfer speed for large files but will increase memory
-     * usage. Maximum recommended value is 126976 bytes (124KB) to avoid data corruption issues. This parameter maps
-     * directly to Apache MINA SSHD's READ_BUFFER_SIZE property.
-     */
     public void setReadBufferSize(Integer readBufferSize) {
         this.readBufferSize = readBufferSize;
     }
@@ -161,12 +144,6 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
         return writeBufferSize;
     }
 
-    /**
-     * Sets the buffer size in bytes used for writing data to SFTP connections. If not specified, the MINA SSHD default
-     * buffer size is used. Larger values may improve transfer speed for large files but will increase memory usage.
-     * Maximum recommended value is 126976 bytes (124KB) to avoid data corruption issues. This parameter maps directly
-     * to Apache MINA SSHD's WRITE_BUFFER_SIZE property.
-     */
     public void setWriteBufferSize(Integer writeBufferSize) {
         this.writeBufferSize = writeBufferSize;
     }
@@ -176,7 +153,7 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
      *
      * @deprecated Use {@link #setReadBufferSize(Integer)} and {@link #setWriteBufferSize(Integer)} instead. Each bulk
      *             request corresponds to approximately 32KB of buffer. For example, bulkRequests=4 is equivalent to
-     *             readBufferSize=131072 and writeBufferSize=131072.
+     *             readBufferSize=129536 and writeBufferSize=129536 (capped at the internal MAX_BUFFER_SIZE).
      */
     @Override
     @Deprecated(since = "4.18")
@@ -225,7 +202,7 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
     @Deprecated(since = "4.18")
     @UriParam(label = "advanced",
               description = "Deprecated: JSch-specific parameter, ignored by mina-sftp. "
-                            + "MINA SSHD uses stat() for directory existence checks.")
+                            + "mina-sftp checks whether a directory exists with an SFTP stat request.")
     private Boolean existDirCheckUsingLs;
 
     /**

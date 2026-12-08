@@ -55,15 +55,22 @@ public class PlatformHttpComponent extends HeaderFilterStrategyComponent
 
     private static final Logger LOG = LoggerFactory.getLogger(PlatformHttpComponent.class);
 
-    @Metadata(label = "advanced", description = "An HTTP Server engine implementation to serve the requests")
+    @Metadata(label = "advanced",
+              description = "The PlatformHttpEngine (the HTTP server implementation) that serves the requests of the"
+                            + " endpoints. When not set, the bean named platform-http-engine in the registry is used, or"
+                            + " else the engine found on the classpath, such as camel-platform-http-vertx.")
     private volatile PlatformHttpEngine engine;
     @Metadata(label = "advanced,consumer", defaultValue = "false",
-              description = "When Camel is complete processing the message, and the HTTP server is writing response. This option controls whether Camel"
-                            + " should catch any failure during writing response and store this on the Exchange, which allows onCompletion/UnitOfWork to"
-                            + " regard the Exchange as failed and have access to the caused exception from the HTTP server.")
+              description = "Whether a failure of the HTTP server while it writes the response (such as the client closing"
+                            + " the connection) is set as the exception of the exchange, so that onCompletion and the unit of"
+                            + " work see the exchange as failed and can access the exception, as the default for the"
+                            + " endpoints of this component. When false, the exchange completes without the exception.")
     private boolean handleWriteResponseError;
     @Metadata(label = "advanced,consumer",
-              description = "The period in milliseconds after which the request should be timed out.")
+              description = "The time in milliseconds after which a request that has no response yet is answered with HTTP"
+                            + " status 503 (Service Unavailable), as the default for the endpoints of this component. The"
+                            + " route is not stopped, and its reply is discarded. 0 (the default) means no timeout."
+                            + " (currently only supported by camel-platform-http-vertx)")
     private long requestTimeout;
     @Metadata(label = "advanced,consumer", defaultValue = "false",
               description = "Whether the consumers route each request synchronously, as the default for the endpoints of this"
@@ -85,6 +92,8 @@ public class PlatformHttpComponent extends HeaderFilterStrategyComponent
     private final Set<HttpEndpointModel> httpManagementEndpoints = new LinkedHashSet<>();
     private final List<PlatformHttpListener> listeners = new ArrayList<>();
     private volatile boolean localEngine;
+    private volatile String serverUrl;
+    private volatile String managementServerUrl;
 
     public PlatformHttpComponent() {
         this(null);
@@ -261,6 +270,31 @@ public class PlatformHttpComponent extends HeaderFilterStrategyComponent
      */
     public Set<HttpEndpointModel> getHttpManagementEndpoints() {
         return Collections.unmodifiableSet(httpManagementEndpoints);
+    }
+
+    /**
+     * The base URL (scheme, host and port) of the HTTP server that serves the http endpoints, or null when the HTTP
+     * server does not tell. Set by the embedded HTTP server (camel-platform-http-main), and shown by the dev console.
+     */
+    public String getServerUrl() {
+        return serverUrl;
+    }
+
+    public void setServerUrl(String serverUrl) {
+        this.serverUrl = serverUrl;
+    }
+
+    /**
+     * The base URL (scheme, host and port) of the HTTP server that serves the http management endpoints, or null when
+     * the HTTP server does not tell. Set by the embedded HTTP management server (camel-platform-http-main), and shown
+     * by the dev console.
+     */
+    public String getManagementServerUrl() {
+        return managementServerUrl;
+    }
+
+    public void setManagementServerUrl(String managementServerUrl) {
+        this.managementServerUrl = managementServerUrl;
     }
 
     @Override

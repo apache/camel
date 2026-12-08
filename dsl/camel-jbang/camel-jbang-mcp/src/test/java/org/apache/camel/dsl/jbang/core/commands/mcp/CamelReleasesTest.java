@@ -46,7 +46,7 @@ class CamelReleasesTest {
     void noReleaseForAVersionNewerThanTheCatalog() {
         // the catalog only learns a release once it is out, and a new minor version may drop a JDK version
         assertThat(CamelReleases.forVersion(CATALOG, "4.24.0")).isNull();
-        assertThat(CamelReleases.forVersion(CATALOG, "4.24.0-SNAPSHOT")).isNull();
+        assertThat(CamelReleases.forVersion(CATALOG, "4.25.0-SNAPSHOT")).isNull();
         assertThat(CamelReleases.forVersion(CATALOG, "5.0.0")).isNull();
         assertThat(CamelReleases.forVersion(CATALOG, "4.21.0")).isNull();
     }

@@ -131,14 +131,17 @@ public interface CitrusEndpointBuilderFactory {
         }
         /**
          * The Citrus message type of the body, which selects the Citrus message
-         * validators: json, xml, yaml, plaintext, binary, binary_base64, gzip
-         * or gzip_base64 (case-insensitive). The binary and gzip types read the
-         * body as bytes, the others as text. When not set, the type is detected
-         * from the expected body of the spec (JSON, XML or YAML, else
-         * plaintext, also for a body set with a MessagePayloadBuilder). The
-         * Citrus validation module of the type, such as citrus-validation-json,
-         * must be on the classpath, otherwise Citrus logs a warning and
-         * compares the bodies as plain text.
+         * validators: json, xml, yaml, plaintext, binary, binary_base64 or
+         * gzip_base64 (case-insensitive). The binary and binary_base64 types
+         * read the body as bytes; gzip_base64 reads it as bytes and expects
+         * gzip-compressed, base64-encoded content; the others read it as text.
+         * When not set, the type is detected from the expected body of the spec
+         * (JSON, XML or YAML, else plaintext, also for a body set with a
+         * MessagePayloadBuilder). The binary and binary_base64 types require
+         * citrus-validation-binary; gzip_base64 requires
+         * citrus-validation-text. Text types (json, xml, yaml) fall back to
+         * plain-text comparison when citrus-validation-text is present but
+         * their type-specific module is absent.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

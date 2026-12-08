@@ -41,10 +41,10 @@ import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonRecordSupport;
 
 @DevConsole(name = "source-dir", group = "camel-jbang", displayName = "Source Directory",
-            description = "Information about Camel CLI source files")
+            description = "Lists the files of the source directory of camel run --source-dir, with their size and last modified time, and optionally their content")
 public class SourceDirDevConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Whether to show the source in the output",
+    @Metadata(label = "query", description = "Whether to include the content of each file, line by line",
               javaType = "java.lang.Boolean")
     public static final String SOURCE = "source";
 
@@ -56,12 +56,13 @@ public class SourceDirDevConsole extends AbstractDevConsole {
     }
 
     public record Response(
-            @Metadata(description = "The source directory (only present when a reload strategy is active)") String dir,
+            @Metadata(description = "The source directory (only present when camel run uses --source-dir)") String dir,
             @Metadata(description = "The files in the source directory (only present when the directory is not empty)") List<FileEntry> files) {
     }
 
     public SourceDirDevConsole() {
-        super("camel-jbang", "source-dir", "Source Directory", "Information about Camel CLI source files");
+        super("camel-jbang", "source-dir", "Source Directory",
+              "Lists the files of the source directory of camel run --source-dir, with their size and last modified time, and optionally their content");
     }
 
     @Override

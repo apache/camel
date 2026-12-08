@@ -30,6 +30,7 @@ import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.alibaba.common.models.ServiceKeys;
 import org.apache.camel.component.alibaba.oss.constants.OSSConstants;
 import org.apache.camel.component.alibaba.oss.constants.OSSHeaders;
+import org.apache.camel.component.alibaba.oss.constants.OSSOperations;
 import org.apache.camel.component.alibaba.oss.constants.OSSProperties;
 import org.apache.camel.component.alibaba.oss.models.ClientConfigurations;
 import org.apache.camel.util.ObjectHelper;
@@ -54,7 +55,9 @@ public final class OSSUtils {
         String sourceBucketName = resolveString(exchange, OSSProperties.SOURCE_BUCKET_NAME, null);
         String sourceObjectName = resolveString(exchange, OSSProperties.SOURCE_OBJECT_NAME, null);
         String prefix = resolveString(exchange, OSSProperties.PREFIX, endpoint.getPrefix());
-        Integer maxKeys = resolveInteger(exchange, OSSProperties.MAX_KEYS, endpoint.getMaxKeys());
+        // only listObjects uses maxKeys, so another operation does not fail on its value
+        Integer maxKeys = OSSOperations.LIST_OBJECTS.equals(operation)
+                ? resolveNumber(exchange, OSSProperties.MAX_KEYS, endpoint.getMaxKeys()) : null;
 
         return new ClientConfigurations(
                 operation,
@@ -77,15 +80,29 @@ public final class OSSUtils {
         return value;
     }
 
-    private static Integer resolveInteger(Exchange exchange, String name, Integer endpointValue) {
-        Integer value = exchange.getIn().getHeader(name, Integer.class);
+    /**
+     * The number of the header, of the exchange property of the same name, or of the option, in that order. An empty or
+     * blank text counts as not set. A value that does not convert fails with a message that names the header or the
+     * exchange property. KMSUtils does the same for the numberOfBytes header.
+     */
+    private static Integer resolveNumber(Exchange exchange, String name, Integer endpointValue) {
+        Integer value = toNumber(exchange, exchange.getIn().getHeader(name), name, "header");
         if (value == null) {
-            value = exchange.getProperty(name, Integer.class);
+            value = toNumber(exchange, exchange.getProperty(name), name, "exchange property");
         }
-        if (value == null) {
-            value = endpointValue;
+        return value != null ? value : endpointValue;
+    }
+
+    private static Integer toNumber(Exchange exchange, Object value, String name, String where) {
+        if (ObjectHelper.isEmpty(value)) {
+            return null;
         }
-        return value;
+        Integer number = exchange.getContext().getTypeConverter().tryConvertTo(Integer.class, exchange, value);
+        if (number == null) {
+            throw new IllegalArgumentException(
+                    "The " + name + " " + where + " must be a number of type Integer, but it is " + value);
+        }
+        return number;
     }
 
     /**

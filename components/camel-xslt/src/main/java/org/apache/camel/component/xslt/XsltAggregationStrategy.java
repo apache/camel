@@ -63,7 +63,8 @@ import org.slf4j.LoggerFactory;
  * Some code bits have been copied from the {@link org.apache.camel.component.xslt.XsltEndpoint}.
  */
 @Metadata(label = "bean",
-          description = "The XSLT Aggregation Strategy enables you to use XSL stylesheets to aggregate messages.",
+          description = "Aggregates messages with an XSLT stylesheet: the stylesheet transforms the aggregated message"
+                        + " and reads the body of each new message from an xsl:param.",
           annotations = { "interfaceName=org.apache.camel.AggregationStrategy" })
 @Configurer(metadataOnly = true)
 public class XsltAggregationStrategy extends ServiceSupport implements AggregationStrategy, CamelContextAware {
@@ -75,19 +76,26 @@ public class XsltAggregationStrategy extends ServiceSupport implements Aggregati
     private volatile URIResolver uriResolver;
     private CamelContext camelContext;
 
-    @Metadata(description = "The name of the XSL transformation file to use", required = true)
+    @Metadata(description = "The stylesheet to aggregate with. Camel's default URI resolver loads it from the classpath"
+                            + " when it has no scheme, and also supports file:, http:, https:, ref: and bean:.",
+              required = true)
     private String xslFile;
-    @Metadata(description = "The exchange property name that contains the XML payloads as an input",
+    @Metadata(description = "The name of the exchange property that holds the body of the new message, as an"
+                            + " org.w3c.dom.Document, while the stylesheet runs. The stylesheet reads it with an"
+                            + " xsl:param of the same name.",
               defaultValue = "" + DEFAULT_PROPERTY_NAME)
     private String propertyName;
     private TransformerFactory transformerFactory;
-    @Metadata(label = "advanced", description = "To use a custom XSLT transformer factory, specified as a FQN class name")
+    @Metadata(label = "advanced",
+              description = "The fully qualified class name of the javax.xml.transform.TransformerFactory implementation"
+                            + " to compile the stylesheet with.")
     private String transformerFactoryClass;
     @Metadata(defaultValue = "string", enums = "string,bytes,DOM,file",
-              description = "Option to specify which output type to use. Possible values are: string, bytes, DOM, file. The first three"
-                            + " options are all in memory based, where as file is streamed directly to a java.io.File. For file you must specify"
-                            + " the filename in the IN header with the key XsltConstants.XSLT_FILE_NAME which is also CamelXsltFileName. Also any"
-                            + " paths leading to the filename must be created beforehand, otherwise an exception is thrown at runtime.")
+              description = "The type of the message body that holds the aggregated result: string (java.lang.String),"
+                            + " bytes (byte[]), DOM (org.w3c.dom.Document) or file. With file, the transformer writes the"
+                            + " result to the file named in the CamelXsltFileName header and the body becomes that"
+                            + " java.io.File. The JDK XSLT processor fails when the parent directory of the file does not"
+                            + " exist; Saxon creates it.")
     private XsltOutput output = XsltOutput.string;
 
     /**

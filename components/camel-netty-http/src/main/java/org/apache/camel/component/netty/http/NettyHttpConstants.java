@@ -28,8 +28,6 @@ public final class NettyHttpConstants {
 
     public static final String CONTENT_TYPE_JAVA_SERIALIZED_OBJECT = "application/x-java-serialized-object";
     public static final String CONTENT_TYPE_WWW_FORM_URLENCODED = "application/x-www-form-urlencoded";
-    @Deprecated
-    public static final String HTTP_RESPONSE_TEXT = Exchange.HTTP_RESPONSE_TEXT;
     @Metadata(description = """
             If the user was authenticated using HTTP Basic then this header is added
             with the value `Basic`.""",
@@ -41,26 +39,36 @@ public final class NettyHttpConstants {
             `text/plain; charset="UTF-8"`.""",
               javaType = "String", important = true)
     public static final String CONTENT_TYPE = Exchange.CONTENT_TYPE;
-    @Metadata(description = "The value of the HTTP header connection to use.", javaType = "String")
+    @Metadata(description = """
+            The Connection header of the reply of the consumer: keep-alive, or close to close the channel
+            after the reply is sent. If not set, the keepAlive option decides, unless the request asked to close.""",
+              javaType = "String")
     public static final String CONNECTION = HttpHeaderNames.CONNECTION.toString();
-    @Metadata(description = "Indicates whether the channel should be closed after complete.", javaType = "Boolean")
+    @Metadata(description = "Whether to close the Netty channel when the exchange is complete.", javaType = "Boolean")
     public static final String NETTY_CLOSE_CHANNEL_WHEN_COMPLETE = NettyConstants.NETTY_CLOSE_CHANNEL_WHEN_COMPLETE;
     @Metadata(description = """
-            Allows to set the HTTP Status code to use. By default 200 is used for
-            success, and 500 for failure.""",
+            The HTTP status code. On the consumer, the status code of the reply: by default
+            200, 204 when the reply has no body, and 500 when the exchange failed. On the
+            producer, the status code of the response.""",
               javaType = "Integer", important = true)
     public static final String HTTP_RESPONSE_CODE = Exchange.HTTP_RESPONSE_CODE;
-    @Metadata(description = "The version of the HTTP protocol.", javaType = "String", defaultValue = "HTTP/1.1")
+    @Metadata(label = "producer", description = "The reason phrase of the HTTP response, such as OK.", javaType = "String")
+    public static final String HTTP_RESPONSE_TEXT = Exchange.HTTP_RESPONSE_TEXT;
+    @Metadata(description = "The HTTP version of the request that the producer sends, such as HTTP/1.0.", javaType = "String",
+              defaultValue = "HTTP/1.1")
     public static final String HTTP_PROTOCOL_VERSION = Exchange.HTTP_PROTOCOL_VERSION;
-    @Metadata(description = "The HTTP method used, such as GET, POST, TRACE etc.", javaType = "String", defaultValue = "GET")
+    @Metadata(description = """
+            The HTTP method, such as GET or POST: the method of the received request on the consumer,
+            and the method of the request to send on the producer. If not set, the producer sends
+            POST when the message has a body, and GET otherwise.""",
+              javaType = "String")
     public static final String HTTP_METHOD = Exchange.HTTP_METHOD;
     @Metadata(description = "Any query parameters, such as `foo=bar&beer=yes`", javaType = "String")
     public static final String HTTP_QUERY = Exchange.HTTP_QUERY;
     @Metadata(description = """
-            Allows to provide URI context-path and query parameters as a `String`
-            value that overrides the endpoint configuration. This allows to reuse
-            the same producer for calling same remote http server, but using a
-            dynamic context-path and query parameters.""",
+            The path of the request relative to the path of the endpoint (consumer). On
+            the producer, a path to append to the path of the endpoint, so the same
+            endpoint can call several paths of the same HTTP server.""",
               javaType = "String")
     public static final String HTTP_PATH = Exchange.HTTP_PATH;
     @Metadata(description = """
@@ -80,6 +88,37 @@ public final class NettyHttpConstants {
             `/myapp`.""",
               javaType = "String")
     public static final String HTTP_URI = Exchange.HTTP_URI;
+    @Metadata(label = "consumer", description = """
+            The scheme of the request URI (http or https). For relative request lines (e.g. /foo?x=1,
+            as sent by standard HTTP/1.1 clients to a server) the scheme is derived from the consumer's
+            ssl configuration. For absolute-URI request lines (e.g. proxy-style: http://example.com/foo)
+            the scheme comes from the URI itself.""",
+              javaType = "String")
+    public static final String HTTP_SCHEME = Exchange.HTTP_SCHEME;
+    @Metadata(label = "consumer", description = """
+            The host of the request. For relative request lines (e.g. /foo?x=1) the host is taken from
+            the HTTP Host header first; if that is absent, it falls back to the consumer's configured host.
+            For absolute-URI request lines (e.g. proxy-style: http://example.com/foo) the host comes from
+            the URI itself.""",
+              javaType = "String")
+    public static final String HTTP_HOST = Exchange.HTTP_HOST;
+    @Metadata(label = "consumer", description = """
+            The port of the request. For relative request lines (e.g. /foo?x=1) the port is taken from
+            the consumer's configured port. For absolute-URI request lines with an explicit port (e.g.
+            http://example.com:9090/foo) the port comes from the URI. For absolute-URI request lines
+            without a port the conventional default is used: 443 for https, 80 for http.""",
+              javaType = "Integer")
+    public static final String HTTP_PORT = Exchange.HTTP_PORT;
+    @Metadata(label = "producer", description = """
+            The URI to call, set by the REST producer. It takes precedence over the endpoint URI, and the producer
+            removes the header when it uses it.""",
+              javaType = "String")
+    public static final String REST_HTTP_URI = Exchange.REST_HTTP_URI;
+    @Metadata(label = "producer", description = """
+            The query string, set by the REST producer. It takes precedence over CamelHttpRawQuery, CamelHttpQuery and
+            the query of the endpoint URI, and the producer removes the header when it uses it.""",
+              javaType = "String")
+    public static final String REST_HTTP_QUERY = Exchange.REST_HTTP_QUERY;
 
     private NettyHttpConstants() {
     }

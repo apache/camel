@@ -17,31 +17,31 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "subscription", 
            description = "Provides methods to interact with Subscriptions",
-           apiMethods = {@ApiMethod(methodName = "cancel", description="Cancels the Subscription with the given id", signatures={"com.braintreegateway.Result<com.braintreegateway.Subscription> cancel(String id)"}), @ApiMethod(methodName = "create", description="Creates a Subscription", signatures={"com.braintreegateway.Result<com.braintreegateway.Subscription> create(com.braintreegateway.SubscriptionRequest request)"}), @ApiMethod(methodName = "delete", signatures={"com.braintreegateway.Result<com.braintreegateway.Subscription> delete(String customerId, String id)"}), @ApiMethod(methodName = "find", description="Finds a Subscription by id", signatures={"com.braintreegateway.Subscription find(String id)"}), @ApiMethod(methodName = "retryCharge", signatures={"com.braintreegateway.Result<com.braintreegateway.Transaction> retryCharge(String subscriptionId)", "com.braintreegateway.Result<com.braintreegateway.Transaction> retryCharge(String subscriptionId, java.math.BigDecimal amount)", "com.braintreegateway.Result<com.braintreegateway.Transaction> retryCharge(String subscriptionId, Boolean submitForSettlement)", "com.braintreegateway.Result<com.braintreegateway.Transaction> retryCharge(String subscriptionId, java.math.BigDecimal amount, Boolean submitForSettlement)"}), @ApiMethod(methodName = "search", description="Search for a Subscription", signatures={"com.braintreegateway.ResourceCollection<com.braintreegateway.Subscription> search(com.braintreegateway.SubscriptionSearchRequest searchRequest)"}), @ApiMethod(methodName = "update", description="Updates a Subscription", signatures={"com.braintreegateway.Result<com.braintreegateway.Subscription> update(String id, com.braintreegateway.SubscriptionRequest request)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "cancel", description="Cancels a subscription; a canceled subscription cannot be reactivated", signatures={"com.braintreegateway.Result<com.braintreegateway.Subscription> cancel(String id)"}), @ApiMethod(methodName = "create", description="Creates a Subscription", signatures={"com.braintreegateway.Result<com.braintreegateway.Subscription> create(com.braintreegateway.SubscriptionRequest request)"}), @ApiMethod(methodName = "delete", description="Deletes a subscription by ID; not in the Braintree API reference, use cancel to stop a subscription", signatures={"com.braintreegateway.Result<com.braintreegateway.Subscription> delete(String customerId, String id)"}), @ApiMethod(methodName = "find", description="Finds a Subscription by id", signatures={"com.braintreegateway.Subscription find(String id)"}), @ApiMethod(methodName = "retryCharge", description="Retries the charge of a past due subscription and returns the transaction", signatures={"com.braintreegateway.Result<com.braintreegateway.Transaction> retryCharge(String subscriptionId)", "com.braintreegateway.Result<com.braintreegateway.Transaction> retryCharge(String subscriptionId, java.math.BigDecimal amount)", "com.braintreegateway.Result<com.braintreegateway.Transaction> retryCharge(String subscriptionId, Boolean submitForSettlement)", "com.braintreegateway.Result<com.braintreegateway.Transaction> retryCharge(String subscriptionId, java.math.BigDecimal amount, Boolean submitForSettlement)"}), @ApiMethod(methodName = "search", description="Finds the subscriptions that match the query; the returned ResourceCollection fetches them in pages while it is iterated", signatures={"com.braintreegateway.ResourceCollection<com.braintreegateway.Subscription> search(com.braintreegateway.SubscriptionSearchRequest searchRequest)"}), @ApiMethod(methodName = "update", description="Updates a Subscription", signatures={"com.braintreegateway.Result<com.braintreegateway.Subscription> update(String id, com.braintreegateway.SubscriptionRequest request)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class SubscriptionGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "retryCharge")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "retryCharge", description="The amount to charge; when not set, the balance of the subscription is charged", optional = true)})
     private java.math.BigDecimal amount;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="Not used: the SDK sends only the ID of the subscription")})
     private String customerId;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "cancel", description="Of the Subscription to cancel"), @ApiMethod(methodName = "delete"), @ApiMethod(methodName = "find", description="The id of the Subscription"), @ApiMethod(methodName = "update", description="The id of the Subscription")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "cancel", description="The ID of the subscription to cancel"), @ApiMethod(methodName = "delete", description="The ID of the subscription to delete"), @ApiMethod(methodName = "find", description="The id of the Subscription"), @ApiMethod(methodName = "update", description="The id of the Subscription")})
     private String id;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The request"), @ApiMethod(methodName = "update", description="The request")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The request with the plan ID, the payment method token and the other attributes of the subscription"), @ApiMethod(methodName = "update", description="The request with the attributes of the subscription to update")})
     private com.braintreegateway.SubscriptionRequest request;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "search", description="The SubscriptionSearchRequest")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "search", description="The search query of the subscriptions")})
     private com.braintreegateway.SubscriptionSearchRequest searchRequest;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "retryCharge")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "retryCharge", description="Whether to submit the transaction for settlement when the retry succeeds", optional = true)})
     private Boolean submitForSettlement;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "retryCharge")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "retryCharge", description="The ID of the past due subscription")})
     private String subscriptionId;
 
     public java.math.BigDecimal getAmount() {

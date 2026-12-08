@@ -150,6 +150,26 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
+         * How Robot Framework writes to the console (the robot --console
+         * option): verbose, dotted, quiet, or none. The default is none: the
+         * component only uses the return code and the output files, and Robot
+         * Framework runs in the JVM of the application, where its console
+         * stream is shared and stays unusable for the later runs once a run is
+         * interrupted, for example when a route is stopped during a run.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: none
+         * Group: common
+         * 
+         * @param console the value to set
+         * @return the dsl builder
+         */
+        default RobotFrameworkEndpointConsumerBuilder console(String console) {
+            doSetProperty("console", console);
+            return this;
+        }
+        /**
          * Deprecated since Robot Framework 4.0 (the robot --critical option): a
          * test case that has none of these tags is marked as skipped instead of
          * failed when it fails. Separate several tags with comma.
@@ -398,9 +418,11 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --monitorcolors option, which the Robot Framework
-         * version of this component (4.1.2) does not have (it is now
-         * --consolecolors): setting it makes the run fail with return code 252.
+         * ANSI color use in the console output (the robot --consolecolors
+         * option): auto (the default, colors on Unix and when output is
+         * redirected to a terminal, but not on Windows), on (always on Unix),
+         * ansi (like on but with ANSI codes on Windows too), or off (never). It
+         * has an effect only when console is not none.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -414,19 +436,17 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --monitorwidth option, which the Robot Framework
-         * version of this component (4.1.2) does not have (it is now
-         * --consolewidth): setting it makes the run fail with return code 252.
-         * Not passed unless set.
+         * Deprecated: the robot --monitorwidth option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: 78
          * Group: common
          * 
          * @param monitorWidth the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder monitorWidth(String monitorWidth) {
             doSetProperty("monitorWidth", monitorWidth);
             return this;
@@ -645,10 +665,9 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --runmode option, which the Robot Framework
-         * version of this component (4.1.2) no longer has: setting it makes the
-         * run fail with return code 252. Use dryrun, exitOnFailure,
-         * skipTeardownOnExit and randomize instead.
+         * Deprecated: the robot --runmode option was removed in Robot Framework
+         * 2.8. Use dryrun, exitOnFailure, skipTeardownOnExit and randomize
+         * instead. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -657,6 +676,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param runMode the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder runMode(String runMode) {
             doSetProperty("runMode", runMode);
             return this;
@@ -696,9 +716,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --splitoutputs option, which the Robot Framework
-         * version of this component (4.1.2) does not have: setting it makes the
-         * run fail with return code 252.
+         * Deprecated: the robot --splitoutputs option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -707,6 +726,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param splitOutputs the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder splitOutputs(String splitOutputs) {
             doSetProperty("splitOutputs", splitOutputs);
             return this;
@@ -744,9 +764,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --summarytitle option, which the Robot Framework
-         * version of this component (4.1.2) does not have: setting it makes the
-         * run fail with return code 252.
+         * Deprecated: the robot --summarytitle option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -755,6 +774,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param summaryTitle the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder summaryTitle(String summaryTitle) {
             doSetProperty("summaryTitle", summaryTitle);
             return this;
@@ -907,10 +927,11 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Variables in the format name:value, which Robot Framework would get
-         * with the robot --variable option. Separate several variables with
-         * comma. Note that the component does not pass this option to Robot
-         * Framework: only the variables created from the message are passed.
+         * Variables in the format name:value to pass to Robot Framework (the
+         * robot --variable option). Separate several variables with comma. When
+         * a variable is also set by the exchange message (body, headers or
+         * exchange variables), the message value takes precedence over the
+         * endpoint variable on the same name.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -924,9 +945,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --warnonskippedfiles option, which the Robot
-         * Framework version of this component (4.1.2) does not have: enabling
-         * it makes the run fail with return code 252.
+         * Deprecated: the robot --warnonskippedfiles option was removed in
+         * Robot Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -936,14 +956,14 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder warnOnSkippedFiles(boolean warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
         }
         /**
-         * Passed as the robot --warnonskippedfiles option, which the Robot
-         * Framework version of this component (4.1.2) does not have: enabling
-         * it makes the run fail with return code 252.
+         * Deprecated: the robot --warnonskippedfiles option was removed in
+         * Robot Framework 3.0. This option is ignored.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -953,6 +973,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointConsumerBuilder warnOnSkippedFiles(String warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
@@ -1788,6 +1809,26 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
+         * How Robot Framework writes to the console (the robot --console
+         * option): verbose, dotted, quiet, or none. The default is none: the
+         * component only uses the return code and the output files, and Robot
+         * Framework runs in the JVM of the application, where its console
+         * stream is shared and stays unusable for the later runs once a run is
+         * interrupted, for example when a route is stopped during a run.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: none
+         * Group: common
+         * 
+         * @param console the value to set
+         * @return the dsl builder
+         */
+        default RobotFrameworkEndpointProducerBuilder console(String console) {
+            doSetProperty("console", console);
+            return this;
+        }
+        /**
          * Deprecated since Robot Framework 4.0 (the robot --critical option): a
          * test case that has none of these tags is marked as skipped instead of
          * failed when it fails. Separate several tags with comma.
@@ -2036,9 +2077,11 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --monitorcolors option, which the Robot Framework
-         * version of this component (4.1.2) does not have (it is now
-         * --consolecolors): setting it makes the run fail with return code 252.
+         * ANSI color use in the console output (the robot --consolecolors
+         * option): auto (the default, colors on Unix and when output is
+         * redirected to a terminal, but not on Windows), on (always on Unix),
+         * ansi (like on but with ANSI codes on Windows too), or off (never). It
+         * has an effect only when console is not none.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2052,19 +2095,17 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --monitorwidth option, which the Robot Framework
-         * version of this component (4.1.2) does not have (it is now
-         * --consolewidth): setting it makes the run fail with return code 252.
-         * Not passed unless set.
+         * Deprecated: the robot --monitorwidth option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: 78
          * Group: common
          * 
          * @param monitorWidth the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder monitorWidth(String monitorWidth) {
             doSetProperty("monitorWidth", monitorWidth);
             return this;
@@ -2283,10 +2324,9 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --runmode option, which the Robot Framework
-         * version of this component (4.1.2) no longer has: setting it makes the
-         * run fail with return code 252. Use dryrun, exitOnFailure,
-         * skipTeardownOnExit and randomize instead.
+         * Deprecated: the robot --runmode option was removed in Robot Framework
+         * 2.8. Use dryrun, exitOnFailure, skipTeardownOnExit and randomize
+         * instead. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2295,6 +2335,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param runMode the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder runMode(String runMode) {
             doSetProperty("runMode", runMode);
             return this;
@@ -2334,9 +2375,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --splitoutputs option, which the Robot Framework
-         * version of this component (4.1.2) does not have: setting it makes the
-         * run fail with return code 252.
+         * Deprecated: the robot --splitoutputs option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2345,6 +2385,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param splitOutputs the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder splitOutputs(String splitOutputs) {
             doSetProperty("splitOutputs", splitOutputs);
             return this;
@@ -2382,9 +2423,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --summarytitle option, which the Robot Framework
-         * version of this component (4.1.2) does not have: setting it makes the
-         * run fail with return code 252.
+         * Deprecated: the robot --summarytitle option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2393,6 +2433,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param summaryTitle the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder summaryTitle(String summaryTitle) {
             doSetProperty("summaryTitle", summaryTitle);
             return this;
@@ -2545,10 +2586,11 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Variables in the format name:value, which Robot Framework would get
-         * with the robot --variable option. Separate several variables with
-         * comma. Note that the component does not pass this option to Robot
-         * Framework: only the variables created from the message are passed.
+         * Variables in the format name:value to pass to Robot Framework (the
+         * robot --variable option). Separate several variables with comma. When
+         * a variable is also set by the exchange message (body, headers or
+         * exchange variables), the message value takes precedence over the
+         * endpoint variable on the same name.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2562,9 +2604,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --warnonskippedfiles option, which the Robot
-         * Framework version of this component (4.1.2) does not have: enabling
-         * it makes the run fail with return code 252.
+         * Deprecated: the robot --warnonskippedfiles option was removed in
+         * Robot Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2574,14 +2615,14 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder warnOnSkippedFiles(boolean warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
         }
         /**
-         * Passed as the robot --warnonskippedfiles option, which the Robot
-         * Framework version of this component (4.1.2) does not have: enabling
-         * it makes the run fail with return code 252.
+         * Deprecated: the robot --warnonskippedfiles option was removed in
+         * Robot Framework 3.0. This option is ignored.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2591,6 +2632,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointProducerBuilder warnOnSkippedFiles(String warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
@@ -2785,6 +2827,26 @@ public interface RobotFrameworkEndpointBuilderFactory {
          */
         default RobotFrameworkEndpointBuilder combinedTagStats(String combinedTagStats) {
             doSetProperty("combinedTagStats", combinedTagStats);
+            return this;
+        }
+        /**
+         * How Robot Framework writes to the console (the robot --console
+         * option): verbose, dotted, quiet, or none. The default is none: the
+         * component only uses the return code and the output files, and Robot
+         * Framework runs in the JVM of the application, where its console
+         * stream is shared and stays unusable for the later runs once a run is
+         * interrupted, for example when a route is stopped during a run.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: none
+         * Group: common
+         * 
+         * @param console the value to set
+         * @return the dsl builder
+         */
+        default RobotFrameworkEndpointBuilder console(String console) {
+            doSetProperty("console", console);
             return this;
         }
         /**
@@ -3036,9 +3098,11 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --monitorcolors option, which the Robot Framework
-         * version of this component (4.1.2) does not have (it is now
-         * --consolecolors): setting it makes the run fail with return code 252.
+         * ANSI color use in the console output (the robot --consolecolors
+         * option): auto (the default, colors on Unix and when output is
+         * redirected to a terminal, but not on Windows), on (always on Unix),
+         * ansi (like on but with ANSI codes on Windows too), or off (never). It
+         * has an effect only when console is not none.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3052,19 +3116,17 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --monitorwidth option, which the Robot Framework
-         * version of this component (4.1.2) does not have (it is now
-         * --consolewidth): setting it makes the run fail with return code 252.
-         * Not passed unless set.
+         * Deprecated: the robot --monitorwidth option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: 78
          * Group: common
          * 
          * @param monitorWidth the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder monitorWidth(String monitorWidth) {
             doSetProperty("monitorWidth", monitorWidth);
             return this;
@@ -3283,10 +3345,9 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --runmode option, which the Robot Framework
-         * version of this component (4.1.2) no longer has: setting it makes the
-         * run fail with return code 252. Use dryrun, exitOnFailure,
-         * skipTeardownOnExit and randomize instead.
+         * Deprecated: the robot --runmode option was removed in Robot Framework
+         * 2.8. Use dryrun, exitOnFailure, skipTeardownOnExit and randomize
+         * instead. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3295,6 +3356,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param runMode the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder runMode(String runMode) {
             doSetProperty("runMode", runMode);
             return this;
@@ -3334,9 +3396,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --splitoutputs option, which the Robot Framework
-         * version of this component (4.1.2) does not have: setting it makes the
-         * run fail with return code 252.
+         * Deprecated: the robot --splitoutputs option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3345,6 +3406,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param splitOutputs the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder splitOutputs(String splitOutputs) {
             doSetProperty("splitOutputs", splitOutputs);
             return this;
@@ -3382,9 +3444,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --summarytitle option, which the Robot Framework
-         * version of this component (4.1.2) does not have: setting it makes the
-         * run fail with return code 252.
+         * Deprecated: the robot --summarytitle option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3393,6 +3454,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param summaryTitle the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder summaryTitle(String summaryTitle) {
             doSetProperty("summaryTitle", summaryTitle);
             return this;
@@ -3545,10 +3607,11 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Variables in the format name:value, which Robot Framework would get
-         * with the robot --variable option. Separate several variables with
-         * comma. Note that the component does not pass this option to Robot
-         * Framework: only the variables created from the message are passed.
+         * Variables in the format name:value to pass to Robot Framework (the
+         * robot --variable option). Separate several variables with comma. When
+         * a variable is also set by the exchange message (body, headers or
+         * exchange variables), the message value takes precedence over the
+         * endpoint variable on the same name.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3562,9 +3625,8 @@ public interface RobotFrameworkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Passed as the robot --warnonskippedfiles option, which the Robot
-         * Framework version of this component (4.1.2) does not have: enabling
-         * it makes the run fail with return code 252.
+         * Deprecated: the robot --warnonskippedfiles option was removed in
+         * Robot Framework 3.0. This option is ignored.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3574,14 +3636,14 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder warnOnSkippedFiles(boolean warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
         }
         /**
-         * Passed as the robot --warnonskippedfiles option, which the Robot
-         * Framework version of this component (4.1.2) does not have: enabling
-         * it makes the run fail with return code 252.
+         * Deprecated: the robot --warnonskippedfiles option was removed in
+         * Robot Framework 3.0. This option is ignored.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3591,6 +3653,7 @@ public interface RobotFrameworkEndpointBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotFrameworkEndpointBuilder warnOnSkippedFiles(String warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;

@@ -54,6 +54,7 @@ public class TypeSafeAiConfiguration implements Cloneable {
     private String questionsResource;
     @UriParam(label = "common",
               description = "A Simple expression that selects the state to evaluate (the message body by default). Used by the producer when questions or questionsResource is set, and by the typesafe-ai language unless it sets its own state. The result must be text, or a Map or a List of JSON values; for bytes or a stream use ${bodyAs(String)}. Must not be null.")
+    @Metadata(supportSimpleExpression = true)
     private String state = "${body}";
     @UriParam(label = "producer",
               description = "The name of the exchange property to store the response JsonObject in, leaving the message body unchanged. When not set, the response replaces the message body.")

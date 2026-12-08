@@ -38,7 +38,7 @@ import org.apache.ignite.configuration.CollectionConfiguration;
 import static org.apache.camel.component.ignite.IgniteConstants.SCHEME_SET;
 
 /**
- * Interact with <a href="https://apacheignite.readme.io/docs/queue-and-set">Ignite Set data structures</a>.
+ * Add, remove and inspect the elements of a distributed Ignite set.
  *
  * This endpoint only supports producers.
  */
@@ -75,13 +75,20 @@ import static org.apache.camel.component.ignite.IgniteConstants.SCHEME_SET;
 public class IgniteSetEndpoint extends AbstractIgniteEndpoint {
 
     @UriPath
-    @Metadata(required = true)
+    @Metadata(required = true,
+              description = "The name of the IgniteSet. It is created with configuration when it does not exist.")
     private String name;
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The CollectionConfiguration of the set when this endpoint creates it, such as the cache"
+                            + " mode, backups and collocation. Its properties can also be set with"
+                            + " configuration.xyz=123 options, such as configuration.backups=1. Ignored when the set"
+                            + " exists.")
     private CollectionConfiguration configuration = new CollectionConfiguration();
 
-    @UriParam(label = "producer")
+    @UriParam(label = "producer",
+              description = "The set operation to invoke. The CamelIgniteSetsOperation header overrides it; with"
+                            + " neither, the producer fails.")
     private IgniteSetOperation operation;
 
     public IgniteSetEndpoint(String endpointUri, String remaining, Map<String, Object> parameters,
@@ -106,48 +113,26 @@ public class IgniteSetEndpoint extends AbstractIgniteEndpoint {
         throw new UnsupportedOperationException("The Ignite Sets endpoint doesn't support consumers.");
     }
 
-    /**
-     * Gets the set name.
-     */
     public String getName() {
         return name;
     }
 
-    /**
-     * The set name.
-     */
     public void setName(String name) {
         this.name = name;
     }
 
-    /**
-     * Gets the collection configuration. Default: empty configuration.
-     */
     public CollectionConfiguration getConfiguration() {
         return configuration;
     }
 
-    /**
-     * The collection configuration. Default: empty configuration.
-     * <p>
-     * You can also conveniently set inner properties by using <tt>configuration.xyz=123</tt> options.
-     */
     public void setConfiguration(CollectionConfiguration configuration) {
         this.configuration = configuration;
     }
 
-    /**
-     * Gets the set operation to perform.
-     */
     public IgniteSetOperation getOperation() {
         return operation;
     }
 
-    /**
-     * The operation to invoke on the Ignite Set. Superseded by the IgniteConstants.IGNITE_SETS_OPERATION header in the
-     * IN message. Possible values: CONTAINS, ADD, SIZE, REMOVE, ITERATOR, CLEAR, RETAIN_ALL, ARRAY.The set operation to
-     * perform.
-     */
     public void setOperation(IgniteSetOperation operation) {
         this.operation = operation;
     }

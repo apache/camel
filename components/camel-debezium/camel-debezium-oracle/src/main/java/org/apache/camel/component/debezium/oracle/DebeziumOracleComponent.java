@@ -27,7 +27,8 @@ import org.apache.camel.spi.annotations.Component;
 @Component("debezium-oracle")
 public final class DebeziumOracleComponent extends DebeziumComponent<OracleConnectorEmbeddedDebeziumConfiguration> {
 
-    @Metadata
+    @Metadata(description = "A shared configuration with the default connector options of all the endpoints of this"
+                            + " component. Each endpoint uses a copy, which its own options override.")
     private OracleConnectorEmbeddedDebeziumConfiguration configuration = new OracleConnectorEmbeddedDebeziumConfiguration();
 
     public DebeziumOracleComponent() {
@@ -37,9 +38,6 @@ public final class DebeziumOracleComponent extends DebeziumComponent<OracleConne
         super(context);
     }
 
-    /**
-     * Allow pre-configured Configurations to be set.
-     */
     @Override
     public OracleConnectorEmbeddedDebeziumConfiguration getConfiguration() {
         return configuration;

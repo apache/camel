@@ -39,53 +39,101 @@ import static org.apache.camel.component.pulsar.utils.consumers.SubscriptionType
 @UriParams
 public class PulsarConfiguration implements Cloneable {
 
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The Pulsar service URL to connect to, such as pulsar://localhost:6650, or "
+                            + "pulsar+ssl://host:6651 for TLS. Not used when a pulsarClient is given.")
     private String serviceUrl;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The fully qualified class name of the Pulsar authentication plugin, such as "
+                            + "org.apache.pulsar.client.impl.auth.AuthenticationToken. Only used together with "
+                            + "authenticationParams, and not when a pulsarClient is given.")
     private String authenticationClass;
-    @UriParam(label = "common")
+    @UriParam(label = "common",
+              description = "The parameters of the authentication plugin set in authenticationClass, as one string in the "
+                            + "format that the plugin reads. Only used together with authenticationClass, and not when a "
+                            + "pulsarClient is given.",
+              security = "secret")
     private String authenticationParams;
     @UriParam(label = "security")
     private String tlsTrustCertsFilePath;
     @UriParam(label = "security", defaultValue = "true", security = "insecure:ssl", insecureValue = "false")
     private boolean hostnameVerification = true;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether the topic of the endpoint URI is a regular expression. The consumer then subscribes to "
+                            + "all the topics of the namespace whose name matches it, also to the topics created later.")
     private boolean topicsPattern;
-    @UriParam(label = "consumer", defaultValue = "PersistentOnly", enums = "PersistentOnly,NonPersistentOnly,AllTopics")
+    @UriParam(label = "consumer", defaultValue = "PersistentOnly", enums = "PersistentOnly,NonPersistentOnly,AllTopics",
+              description = "Which topics a topicsPattern subscription covers: the persistent topics, the non-persistent "
+                            + "topics, or all topics. Only used when topicsPattern is enabled.")
     private RegexSubscriptionMode subscriptionTopicsMode;
-    @UriParam(label = "consumer", defaultValue = "subs")
+    @UriParam(label = "consumer", defaultValue = "subs",
+              description = "The name of the subscription. The broker creates the subscription when it does not exist yet.")
     private String subscriptionName = "subs";
-    @UriParam(label = "consumer", defaultValue = "EXCLUSIVE", enums = "EXCLUSIVE,SHARED,FAILOVER,KEY_SHARED")
+    @UriParam(label = "consumer", defaultValue = "EXCLUSIVE", enums = "EXCLUSIVE,SHARED,FAILOVER,KEY_SHARED",
+              description = "The subscription type. EXCLUSIVE allows a single consumer on the subscription. SHARED spreads "
+                            + "the messages over the consumers. FAILOVER delivers the messages to one active consumer, and the "
+                            + "others take over when it disconnects. KEY_SHARED spreads the messages over the consumers by "
+                            + "key, the messages of a key going to the same consumer.")
     private SubscriptionType subscriptionType = EXCLUSIVE;
     @UriParam(label = "consumer", defaultValue = "DURABLE", enums = "DURABLE,NON_DURABLE",
               description = "Determines the subscription mode for the consumer. Durable subscriptions persist the cursor position "
                             + "if the consumer disconnects while non-durable subscriptions do not.")
     private SubscriptionMode subscriptionMode = DURABLE;
-    @UriParam(label = "consumer", defaultValue = "1")
+    @UriParam(label = "consumer", defaultValue = "1",
+              description = "The number of Pulsar consumers to subscribe with the SHARED, FAILOVER and KEY_SHARED "
+                            + "subscription types. The EXCLUSIVE subscription type always uses one consumer.")
     private int numberOfConsumers = 1;
-    @UriParam(label = "consumer", defaultValue = "10")
+    @UriParam(label = "consumer", defaultValue = "10",
+              description = "The size of the receiver queue of each consumer: how many messages the consumer fetches from "
+                            + "the broker ahead of processing them. 0 turns prefetching off.")
     private int consumerQueueSize = 10;
-    @UriParam(label = "consumer", defaultValue = "sole-consumer")
+    @UriParam(label = "consumer", defaultValue = "sole-consumer",
+              description = "The name of the consumer with the EXCLUSIVE subscription type. The name identifies the consumer, "
+                            + "for example in the topic stats.")
     private String consumerName = "sole-consumer";
     @UriParam(label = "producer")
     private String producerName;
-    @UriParam(label = "consumer", defaultValue = "cons")
+    @UriParam(label = "consumer", defaultValue = "cons",
+              description = "The prefix of the consumer names with the SHARED, FAILOVER and KEY_SHARED subscription types. "
+                            + "Each consumer is named the prefix followed by its index, starting at 0.")
     private String consumerNamePrefix = "cons";
-    @UriParam(label = "consumer", defaultValue = "false")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Whether the route acknowledges the messages itself. When enabled, the consumer neither "
+                            + "acknowledges nor negatively acknowledges a message after the route, and sets a "
+                            + "PulsarMessageReceipt in the message_receipt header instead, to acknowledge the message with "
+                            + "before ackTimeoutMillis expires.")
     private boolean allowManualAcknowledgement;
-    @UriParam(label = "consumer", defaultValue = "10000")
+    @UriParam(label = "consumer", defaultValue = "10000",
+              description = "The time in milliseconds after which a message that is not acknowledged is redelivered. 0 turns "
+                            + "the timeout off; any other value must be at least 1000.")
     private long ackTimeoutMillis = 10000;
-    @UriParam(label = "consumer", defaultValue = "60000000")
+    @UriParam(label = "consumer", defaultValue = "60000000",
+              description = "The delay in microseconds before a message that failed in the route (negatively acknowledged) "
+                            + "is redelivered. The default is 1 minute. Not used when negativeAckRedeliveryBackoff is set.")
     private long negativeAckRedeliveryDelayMicros = 60000000;
-    @UriParam(label = "consumer", description = "RedeliveryBackoff to use for ack timeout redelivery backoff.")
+    @UriParam(label = "consumer",
+              description = "A RedeliveryBackoff, such as a MultiplierRedeliveryBackoff, that gives the delay before a "
+                            + "message whose ackTimeoutMillis expired is redelivered, from the number of times it was "
+                            + "redelivered. Only used when ackTimeoutMillis is not 0.")
     private RedeliveryBackoff ackTimeoutRedeliveryBackoff;
-    @UriParam(label = "consumer", description = "RedeliveryBackoff to use for negative ack redelivery backoff.")
+    @UriParam(label = "consumer",
+              description = "A RedeliveryBackoff, such as a MultiplierRedeliveryBackoff, that gives the delay before a "
+                            + "negatively acknowledged message is redelivered, from the number of times it was redelivered. "
+                            + "When set, negativeAckRedeliveryDelayMicros is not used.")
     private RedeliveryBackoff negativeAckRedeliveryBackoff;
-    @UriParam(label = "consumer", defaultValue = "100")
+    @UriParam(label = "consumer", defaultValue = "100",
+              description = "The time in milliseconds during which the consumer groups the acknowledgements before it sends "
+                            + "them to the broker. 0 sends each acknowledgement at once.")
     private long ackGroupTimeMillis = 100;
-    @UriParam(label = "consumer", defaultValue = "LATEST", enums = "EARLIEST,LATEST")
+    @UriParam(label = "consumer", defaultValue = "LATEST", enums = "EARLIEST,LATEST",
+              description = "Where a new subscription starts: LATEST at the next message published, EARLIEST at the oldest "
+                            + "message kept in the topic. Not used when the subscription already exists.")
     private SubscriptionInitialPosition subscriptionInitialPosition = LATEST;
-    @UriParam(label = "consumer", defaultValue = "false")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Whether to read the compacted topic instead of its full backlog, so that up to the point of the "
+                            + "last compaction only the latest message of each key is received. Only for persistent topics "
+                            + "with the EXCLUSIVE or FAILOVER subscription type: with SHARED or KEY_SHARED the subscribe "
+                            + "fails.")
     private boolean readCompacted;
     @UriParam(label = "consumer", defaultValue = "false",
               description = "When enabled, allows each individual message in a batch to be acknowledged independently."
@@ -94,50 +142,77 @@ public class PulsarConfiguration implements Cloneable {
                             + " acknowledgmentAtBatchIndexLevelEnabled=true.")
     private boolean enableBatchIndexAcknowledgment;
     @UriParam(label = "consumer",
-              description = "Maximum number of times that a message will be redelivered before being sent to the dead letter queue. If this value is not set, no Dead Letter Policy will be created")
+              description = "The number of redeliveries after which a message is sent to the dead letter topic instead. Must "
+                            + "be greater than 0. If not set, Camel creates no dead letter policy, and deadLetterTopic and "
+                            + "retryLetterTopic are not used.")
     private Integer maxRedeliverCount;
     @UriParam(label = "consumer",
-              description = "Name of the topic where the messages which fail maxRedeliverCount times will be sent. Note: if not set, default topic name will be topicName-subscriptionName-DLQ")
+              description = "The name of the dead letter topic. Only used when maxRedeliverCount is set. If not set, the "
+                            + "Pulsar client uses topicName-subscriptionName-DLQ.")
     private String deadLetterTopic;
     @UriParam(label = "consumer",
-              description = "To enable retry letter topic mode. The default retry letter topic uses this format: topicname-subscriptionname-RETRY")
+              description = "Whether to enable the retry letter topic mode of the Pulsar consumer: the consumer also "
+                            + "subscribes to the retry letter topic, which receives the messages passed to "
+                            + "Consumer.reconsumeLater. Camel itself negatively acknowledges a failed message and does not "
+                            + "call reconsumeLater. If maxRedeliverCount is not set, the Pulsar client uses its default dead "
+                            + "letter policy of 16 redeliveries.")
     private boolean enableRetry;
     @UriParam(label = "consumer",
-              description = "Name of the topic to use in retry mode. Note: if not set, default topic name will be topicName-subscriptionName-RETRY")
+              description = "The name of the retry letter topic. Only used when enableRetry is enabled and maxRedeliverCount "
+                            + "is set. If not set, the Pulsar client uses topicName-subscriptionName-RETRY.")
     private String retryLetterTopic;
     @UriParam(label = "consumer", defaultValue = "true",
-              description = "Whether to use the `messageListener` interface, or to receive messages using a separate thread pool")
+              description = "Whether the Pulsar client delivers the messages to a message listener, on the listener threads "
+                            + "of the client, or Camel receives them with a thread pool of its own of numberOfConsumerThreads "
+                            + "threads for each consumer.")
     private boolean messageListener = true;
     @UriParam(label = "consumer", defaultValue = "1",
-              description = "Number of threads to receive and handle messages when using a separate thread pool")
+              description = "The number of threads that receive and process the messages of each consumer, when "
+                            + "messageListener is disabled.")
     private int numberOfConsumerThreads = 1;
-    @UriParam(label = "consumer", enums = "AUTO_SPLIT,STICKY",
-              description = "Policy to use by consumer when using key-shared subscription type.")
+    @UriParam(label = "consumer", enums = "AUTO_SPLIT",
+              description = "The key shared policy of the consumers, for the KEY_SHARED subscription type. AUTO_SPLIT has "
+                            + "the broker split the hash range of the message keys over the consumers. The STICKY policy of "
+                            + "the Pulsar client needs hash ranges assigned to each consumer, which Camel does not set, so it "
+                            + "is not supported.")
     private String keySharedPolicy;
-    @UriParam(label = "producer", description = "Send timeout in milliseconds", defaultValue = "30000")
+    @UriParam(label = "producer", defaultValue = "30000",
+              description = "The time in milliseconds within which the broker must acknowledge a sent message, otherwise the "
+                            + "send fails. 0 means no timeout.")
     private int sendTimeoutMs = 30000;
     @UriParam(label = "producer",
-              description = "Whether to block the producing thread if pending messages queue is full or to throw a ProducerQueueIsFullError",
-              defaultValue = "false")
+              defaultValue = "false",
+              description = "Whether a send waits when the queue of pending messages (maxPendingMessages) is full, instead "
+                            + "of failing with a ProducerQueueIsFullError.")
     private boolean blockIfQueueFull;
     @UriParam(label = "producer",
-              description = "Size of the pending massages queue. When the queue is full, by default, any further sends will fail unless blockIfQueueFull=true",
-              defaultValue = "1000")
+              defaultValue = "1000",
+              description = "The maximum number of sent messages that wait for the acknowledgement of the broker. When the "
+                            + "queue is full, a send fails, unless blockIfQueueFull is enabled. 0 means no limit. Must not be "
+                            + "greater than maxPendingMessagesAcrossPartitions.")
     private int maxPendingMessages = 1000;
     @UriParam(label = "producer",
-              description = "The maximum number of pending messages for partitioned topics. The maxPendingMessages value will be reduced if "
-                            + "(number of partitions * maxPendingMessages) exceeds this value. Partitioned topics have a pending message queue for each partition.",
-              defaultValue = "50000")
+              defaultValue = "50000",
+              description = "The maximum number of pending messages across all the partitions of a partitioned topic, each "
+                            + "partition having its own queue of pending messages. The maxPendingMessages value is reduced if "
+                            + "(number of partitions * maxPendingMessages) exceeds this value. When it is lower than "
+                            + "maxPendingMessages, maxPendingMessages is used.")
+    @Metadata(deprecationNote = "The Pulsar client deprecates it, as it limits the memory used by the pending messages of"
+                                + " all the producers of a client instead")
     @Deprecated
     private int maxPendingMessagesAcrossPartitions = 50000;
     @UriParam(label = "producer",
-              description = "The maximum time period within which the messages sent will be batched if batchingEnabled is true.",
-              defaultValue = "1000")
+              defaultValue = "1000",
+              description = "The maximum time in microseconds that the producer holds the messages to send them in one "
+                            + "batch. Only used when batchingEnabled is true, and then it must be at least 1000 "
+                            + "(1 millisecond).")
     private long batchingMaxPublishDelayMicros = TimeUnit.MILLISECONDS.toMicros(1);
-    @UriParam(label = "producer", description = "The maximum size to batch messages.", defaultValue = "1000")
+    @UriParam(label = "producer", defaultValue = "1000",
+              description = "The maximum number of messages in a batch, when batchingEnabled is true.")
     private int batchingMaxMessages = 1000;
-    @UriParam(label = "producer", description = "Control whether automatic batching of messages is enabled for the producer.",
-              defaultValue = "true")
+    @UriParam(label = "producer",
+              defaultValue = "true",
+              description = "Whether the producer groups the messages into batches. Must be disabled to use chunkingEnabled.")
     private boolean batchingEnabled = true;
     @UriParam(label = "producer",
               description = "Control batching method used by the producer. DEFAULT batches the messages together"
@@ -152,20 +227,32 @@ public class PulsarConfiguration implements Cloneable {
                             + " broker has for the producer name.",
               defaultValue = "-1")
     private long initialSequenceId = -1;
-    @UriParam(label = "producer", description = "Compression type to use", defaultValue = "NONE",
-              enums = "NONE,LZ4,ZLIB,ZSTD,SNAPPY")
+    @UriParam(label = "producer", defaultValue = "NONE",
+              enums = "NONE,LZ4,ZLIB,ZSTD,SNAPPY",
+              description = "The compression type of the message payloads.")
     private CompressionType compressionType = CompressionType.NONE;
-    @UriParam(label = "producer", description = "Control whether chunking of messages is enabled for the producer.",
-              defaultValue = "false")
+    @UriParam(label = "producer",
+              defaultValue = "false",
+              description = "Whether the producer splits a message that is larger than the maximum message size of the "
+                            + "broker into chunks, which the consumer joins again. Requires batchingEnabled to be false, "
+                            + "otherwise the producer fails to start.")
     private boolean chunkingEnabled;
-    @UriParam(label = "producer", description = "Message Routing Mode to use", defaultValue = "RoundRobinPartition",
-              enums = "SinglePartition,RoundRobinPartition,CustomPartition")
+    @UriParam(label = "producer", defaultValue = "RoundRobinPartition",
+              enums = "SinglePartition,RoundRobinPartition,CustomPartition",
+              description = "How the producer chooses the partition of a partitioned topic for a message without a key: "
+                            + "RoundRobinPartition spreads the messages over all the partitions, SinglePartition sends them "
+                            + "all to one partition picked at random, and CustomPartition uses the messageRouter, which it "
+                            + "requires. A message with a key goes to the partition given by the hash of its key "
+                            + "(hashingScheme). Not used when messageRouter is set.")
     private MessageRoutingMode messageRoutingMode = MessageRoutingMode.RoundRobinPartition;
-    @UriParam(label = "producer", description = "Custom Message Router to use")
+    @UriParam(label = "producer",
+              description = "A custom MessageRouter that chooses the partition of a partitioned topic for each message. When "
+                            + "set, messageRoutingMode is not used.")
     private MessageRouter messageRouter;
     @UriParam(label = "producer",
-              description = "Hashing function to use when choosing the partition to use for a particular message",
-              enums = "JavaStringHash,Murmur3_32Hash", defaultValue = "JavaStringHash")
+              enums = "JavaStringHash,Murmur3_32Hash", defaultValue = "JavaStringHash",
+              description = "The hash function of the message key that chooses the partition of a message with a key, with "
+                            + "the RoundRobinPartition and SinglePartition routing modes.")
     private String hashingScheme = "JavaStringHash";
     @UriParam(label = "producer,advanced", security = "insecure:serialization",
               description = "Whether the producer sends a body that does not convert to a byte array (such as a Map, a List,"
@@ -202,10 +289,6 @@ public class PulsarConfiguration implements Cloneable {
         return topicsPattern;
     }
 
-    /**
-     * Whether the topic is a pattern (regular expression) that allows the consumer to subscribe to all matching topics
-     * in the namespace
-     */
     public void setTopicsPattern(boolean topicsPattern) {
         this.topicsPattern = topicsPattern;
     }
@@ -214,10 +297,6 @@ public class PulsarConfiguration implements Cloneable {
         return subscriptionTopicsMode;
     }
 
-    /**
-     * Determines to which topics this consumer should be subscribed to - Persistent, Non-Persistent, or both. Only used
-     * with pattern subscriptions.
-     */
     public void setSubscriptionTopicsMode(RegexSubscriptionMode subscriptionTopicsMode) {
         this.subscriptionTopicsMode = subscriptionTopicsMode;
     }
@@ -226,9 +305,6 @@ public class PulsarConfiguration implements Cloneable {
         return subscriptionName;
     }
 
-    /**
-     * Name of the subscription to use
-     */
     public void setSubscriptionName(String subscriptionName) {
         this.subscriptionName = subscriptionName;
     }
@@ -237,9 +313,6 @@ public class PulsarConfiguration implements Cloneable {
         return subscriptionType;
     }
 
-    /**
-     * Type of the subscription [EXCLUSIVE|SHARED|FAILOVER|KEY_SHARED], defaults to EXCLUSIVE
-     */
     public void setSubscriptionType(SubscriptionType subscriptionType) {
         this.subscriptionType = subscriptionType;
     }
@@ -248,9 +321,6 @@ public class PulsarConfiguration implements Cloneable {
         return subscriptionMode;
     }
 
-    /**
-     * Determines the subscription mode for the consumer [DURABLE|NON_DURABLE], defaults to DURABLE
-     */
     public void setSubscriptionMode(SubscriptionMode subscriptionMode) {
         this.subscriptionMode = subscriptionMode;
     }
@@ -259,9 +329,6 @@ public class PulsarConfiguration implements Cloneable {
         return numberOfConsumers;
     }
 
-    /**
-     * Number of consumers - defaults to 1
-     */
     public void setNumberOfConsumers(int numberOfConsumers) {
         this.numberOfConsumers = numberOfConsumers;
     }
@@ -270,9 +337,6 @@ public class PulsarConfiguration implements Cloneable {
         return consumerQueueSize;
     }
 
-    /**
-     * Size of the consumer queue - defaults to 10
-     */
     public void setConsumerQueueSize(int consumerQueueSize) {
         this.consumerQueueSize = consumerQueueSize;
     }
@@ -281,9 +345,6 @@ public class PulsarConfiguration implements Cloneable {
         return consumerName;
     }
 
-    /**
-     * Name of the consumer when subscription is EXCLUSIVE
-     */
     public void setConsumerName(String consumerName) {
         this.consumerName = consumerName;
     }
@@ -303,9 +364,6 @@ public class PulsarConfiguration implements Cloneable {
         return consumerNamePrefix;
     }
 
-    /**
-     * Prefix to add to consumer names when a SHARED or FAILOVER subscription is used
-     */
     public void setConsumerNamePrefix(String consumerNamePrefix) {
         this.consumerNamePrefix = consumerNamePrefix;
     }
@@ -314,14 +372,6 @@ public class PulsarConfiguration implements Cloneable {
         return allowManualAcknowledgement;
     }
 
-    /**
-     * Whether to allow manual message acknowledgements.
-     * <p/>
-     * If this option is enabled, then messages are not acknowledged automatically after successful route completion.
-     * Instead, an instance of {@link PulsarMessageReceipt} is stored as a header on the
-     * {@link org.apache.camel.Exchange}. Messages can then be acknowledged using {@link PulsarMessageReceipt} at any
-     * time before the ackTimeout occurs.
-     */
     public void setAllowManualAcknowledgement(boolean allowManualAcknowledgement) {
         this.allowManualAcknowledgement = allowManualAcknowledgement;
     }
@@ -330,9 +380,6 @@ public class PulsarConfiguration implements Cloneable {
         return ackTimeoutMillis;
     }
 
-    /**
-     * Timeout for unacknowledged messages in milliseconds - defaults to 10000
-     */
     public void setAckTimeoutMillis(long ackTimeoutMillis) {
         this.ackTimeoutMillis = ackTimeoutMillis;
     }
@@ -341,16 +388,10 @@ public class PulsarConfiguration implements Cloneable {
         return ackGroupTimeMillis;
     }
 
-    /**
-     * Group the consumer acknowledgments for the specified time in milliseconds - defaults to 100
-     */
     public void setAckGroupTimeMillis(long ackGroupTimeMillis) {
         this.ackGroupTimeMillis = ackGroupTimeMillis;
     }
 
-    /**
-     * Send timeout in milliseconds. Defaults to 30,000ms (30 seconds)
-     */
     public void setSendTimeoutMs(int sendTimeoutMs) {
         this.sendTimeoutMs = sendTimeoutMs;
     }
@@ -359,11 +400,6 @@ public class PulsarConfiguration implements Cloneable {
         return sendTimeoutMs;
     }
 
-    /**
-     * Set whether the send and asyncSend operations should block when the outgoing message queue is full. If set to
-     * false, send operations will immediately fail with ProducerQueueIsFullError when there is no space left in the
-     * pending queue. Default is false.
-     */
     public void setBlockIfQueueFull(boolean blockIfQueueFull) {
         this.blockIfQueueFull = blockIfQueueFull;
     }
@@ -372,10 +408,6 @@ public class PulsarConfiguration implements Cloneable {
         return blockIfQueueFull;
     }
 
-    /**
-     * Set the max size of the queue holding the messages pending to receive an acknowledgment from the broker. Default
-     * is 1000.
-     */
     public void setMaxPendingMessages(int maxPendingMessages) {
         this.maxPendingMessages = maxPendingMessages;
     }
@@ -384,10 +416,6 @@ public class PulsarConfiguration implements Cloneable {
         return maxPendingMessages;
     }
 
-    /**
-     * Set the number of max pending messages across all the partitions. Default is 50000. This option is deprecated and
-     * will be removed in a future version.
-     */
     @Deprecated
     public void setMaxPendingMessagesAcrossPartitions(int maxPendingMessagesAcrossPartitions) {
         this.maxPendingMessagesAcrossPartitions = maxPendingMessagesAcrossPartitions;
@@ -398,15 +426,6 @@ public class PulsarConfiguration implements Cloneable {
         return maxPendingMessagesAcrossPartitions;
     }
 
-    /**
-     * Set the time period within which the messages sent will be batched if batch messages are enabled. If set to a non
-     * zero value, messages will be queued until either:
-     * <ul>
-     * <li>this time interval expires</li>
-     * <li>the max number of messages in a batch is reached
-     * </ul>
-     * Default is 1ms.
-     */
     public void setBatchingMaxPublishDelayMicros(long batchingMaxPublishDelayMicros) {
         this.batchingMaxPublishDelayMicros = batchingMaxPublishDelayMicros;
     }
@@ -415,9 +434,6 @@ public class PulsarConfiguration implements Cloneable {
         return batchingMaxPublishDelayMicros;
     }
 
-    /**
-     * Set the maximum number of messages permitted in a batch. Default 1,000.
-     */
     public void setBatchingMaxMessages(int batchingMaxMessages) {
         this.batchingMaxMessages = batchingMaxMessages;
     }
@@ -426,9 +442,6 @@ public class PulsarConfiguration implements Cloneable {
         return batchingMaxMessages;
     }
 
-    /**
-     * Control whether automatic batching of messages is enabled for the producer. Default is true.
-     */
     public void setBatchingEnabled(boolean batchingEnabled) {
         this.batchingEnabled = batchingEnabled;
     }
@@ -437,11 +450,6 @@ public class PulsarConfiguration implements Cloneable {
         return batchingEnabled;
     }
 
-    /**
-     * Control batching method of the Pulsar producer. KEY_BASED batches based on the Pulsar message key. DEFAULT
-     * batches all messages together regardless of key; this may cause only a single consumer to work when consuming
-     * using a KEY_SHARED subscription. Default is DEFAULT.
-     */
     public void setBatcherBuilder(BatcherBuilder batcherBuilder) {
         this.batcherBuilder = batcherBuilder;
     }
@@ -450,9 +458,6 @@ public class PulsarConfiguration implements Cloneable {
         return batcherBuilder;
     }
 
-    /**
-     * Control the initial position in the topic of a newly created subscription. Default is latest message.
-     */
     public void setSubscriptionInitialPosition(SubscriptionInitialPosition subscriptionInitialPosition) {
         this.subscriptionInitialPosition = subscriptionInitialPosition;
     }
@@ -461,9 +466,6 @@ public class PulsarConfiguration implements Cloneable {
         return subscriptionInitialPosition;
     }
 
-    /**
-     * Enable compacted topic reading.
-     */
     public boolean isReadCompacted() {
         return readCompacted;
     }
@@ -472,9 +474,6 @@ public class PulsarConfiguration implements Cloneable {
         this.readCompacted = readCompacted;
     }
 
-    /**
-     * Whether each message in a batch can be acknowledged independently.
-     */
     public boolean isEnableBatchIndexAcknowledgment() {
         return enableBatchIndexAcknowledgment;
     }
@@ -483,12 +482,6 @@ public class PulsarConfiguration implements Cloneable {
         this.enableBatchIndexAcknowledgment = enableBatchIndexAcknowledgment;
     }
 
-    /**
-     * Set the baseline for the sequence ids for messages published by the producer. First message will be using
-     * (initialSequenceId + 1) as its sequence id and subsequent messages will be assigned incremental sequence ids, if
-     * not otherwise specified. The default -1 leaves it to the Pulsar client, which continues after the last sequence
-     * id the broker has for the producer name (needed for broker deduplication across restarts).
-     */
     public void setInitialSequenceId(long initialSequenceId) {
         this.initialSequenceId = initialSequenceId;
     }
@@ -497,16 +490,10 @@ public class PulsarConfiguration implements Cloneable {
         return initialSequenceId;
     }
 
-    /**
-     * Set the compression type for the producer.
-     */
     public void setCompressionType(String compressionType) {
         this.compressionType = CompressionType.valueOf(compressionType.toUpperCase());
     }
 
-    /**
-     * Set the compression type for the producer.
-     */
     public void setCompressionType(CompressionType compressionType) {
         this.compressionType = compressionType;
     }
@@ -515,9 +502,6 @@ public class PulsarConfiguration implements Cloneable {
         return compressionType;
     }
 
-    /**
-     * Control whether chunking of messages is enabled for the producer. Default is false.
-     */
     public void setChunkingEnabled(boolean chunkingEnabled) {
         this.chunkingEnabled = chunkingEnabled;
     }
@@ -526,9 +510,6 @@ public class PulsarConfiguration implements Cloneable {
         return chunkingEnabled;
     }
 
-    /**
-     * Set the message routing mode for the producer.
-     */
     public MessageRoutingMode getMessageRoutingMode() {
         return messageRoutingMode;
     }
@@ -537,9 +518,6 @@ public class PulsarConfiguration implements Cloneable {
         this.messageRoutingMode = messageRoutingMode;
     }
 
-    /**
-     * Set a custom Message Router.
-     */
     public MessageRouter getMessageRouter() {
         return messageRouter;
     }
@@ -552,9 +530,6 @@ public class PulsarConfiguration implements Cloneable {
         return negativeAckRedeliveryDelayMicros;
     }
 
-    /**
-     * Set the negative acknowledgement delay
-     */
     public void setNegativeAckRedeliveryDelayMicros(long negativeAckRedeliveryDelayMicros) {
         this.negativeAckRedeliveryDelayMicros = negativeAckRedeliveryDelayMicros;
     }
@@ -563,9 +538,6 @@ public class PulsarConfiguration implements Cloneable {
         return ackTimeoutRedeliveryBackoff;
     }
 
-    /**
-     * Set a RedeliveryBackoff to use for ack timeout redelivery backoff.
-     */
     public void setAckTimeoutRedeliveryBackoff(RedeliveryBackoff redeliveryBackoff) {
         this.ackTimeoutRedeliveryBackoff = redeliveryBackoff;
     }
@@ -574,9 +546,6 @@ public class PulsarConfiguration implements Cloneable {
         return negativeAckRedeliveryBackoff;
     }
 
-    /**
-     * Set a RedeliveryBackoff to use for negative ack redelivery backoff.
-     */
     public void setNegativeAckRedeliveryBackoff(RedeliveryBackoff redeliveryBackoff) {
         this.negativeAckRedeliveryBackoff = redeliveryBackoff;
     }
@@ -625,9 +594,6 @@ public class PulsarConfiguration implements Cloneable {
         return numberOfConsumerThreads;
     }
 
-    /**
-     * Number of consumers threads - defaults to 1
-     */
     public void setNumberOfConsumerThreads(int numberOfConsumerThreads) {
         this.numberOfConsumerThreads = numberOfConsumerThreads;
     }
@@ -644,9 +610,6 @@ public class PulsarConfiguration implements Cloneable {
         return serviceUrl;
     }
 
-    /**
-     * The Pulsar Service URL to point while creating the client from URI
-     */
     public void setServiceUrl(String serviceUrl) {
         this.serviceUrl = serviceUrl;
     }
@@ -655,9 +618,6 @@ public class PulsarConfiguration implements Cloneable {
         return authenticationClass;
     }
 
-    /**
-     * The Authentication FQCN to be used while creating the client from URI
-     */
     public void setAuthenticationClass(String authenticationClass) {
         this.authenticationClass = authenticationClass;
     }
@@ -666,9 +626,6 @@ public class PulsarConfiguration implements Cloneable {
         return authenticationParams;
     }
 
-    /**
-     * The Authentication Parameters to be used while creating the client from URI
-     */
     public void setAuthenticationParams(String authenticationParams) {
         this.authenticationParams = authenticationParams;
     }
@@ -703,9 +660,6 @@ public class PulsarConfiguration implements Cloneable {
         return hashingScheme;
     }
 
-    /**
-     * Hashing function to use when choosing the partition to use for a particular message
-     */
     public void setHashingScheme(String hashingScheme) {
         this.hashingScheme = hashingScheme;
     }

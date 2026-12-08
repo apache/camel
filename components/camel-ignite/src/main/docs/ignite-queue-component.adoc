@@ -2,7 +2,7 @@
 :doctitle: Ignite Queues
 :shortname: ignite-queue
 :artifactid: camel-ignite
-:description: Interact with Ignite Queue data structures.
+:description: Add, take and inspect the elements of a distributed Ignite queue.
 :since: 2.17
 :supportlevel: Stable
 :tabs-sync-option:

@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "platform-http-jolokia",
     "title": "Platform HTTP Jolokia",
-    "description": "Jolokia plugin for standalone Camel HTTP Platform",
+    "description": "Serve Jolokia (JMX over HTTP) on the management HTTP server of Camel Main (default path \/observe\/jolokia)",
     "deprecated": false,
     "firstVersion": "4.5.0",
     "label": "http,monitoring",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-platform-http-jolokia",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

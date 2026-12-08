@@ -27,6 +27,13 @@ import org.apache.camel.spi.Resource;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.StringQuoteHelper;
 
+/**
+ * Parses the JBang style //DEPS lines of a route file.
+ *
+ * @deprecated //DEPS lines in route files are deprecated, and will be removed in a future release. Declare the
+ *             dependencies in application.properties (camel.jbang.dependencies) or with camel run --dep instead.
+ */
+@Deprecated(since = "4.25.0")
 public class JBangModelineParser implements ModelineParser {
 
     public static final String JBANG_DEPS_START = "//DEPS";

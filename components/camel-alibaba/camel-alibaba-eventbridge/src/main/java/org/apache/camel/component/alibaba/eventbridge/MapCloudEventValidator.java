@@ -17,12 +17,18 @@
 package org.apache.camel.component.alibaba.eventbridge;
 
 import java.net.URI;
+import java.nio.charset.Charset;
+import java.nio.charset.IllegalCharsetNameException;
 import java.nio.charset.StandardCharsets;
+import java.nio.charset.UnsupportedCharsetException;
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.aliyun.eventbridge.EventBridgeClient;
@@ -33,27 +39,44 @@ import org.apache.camel.component.alibaba.eventbridge.constants.AlibabaEventBrid
 import org.apache.camel.component.alibaba.eventbridge.models.AllowedEventBus;
 import org.apache.camel.component.alibaba.eventbridge.models.AllowedEventSource;
 import org.apache.camel.component.alibaba.eventbridge.models.ClientConfigurations;
+import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 
 /**
  * Validates and constructs Alibaba Cloud {@link CloudEvent} instances from user-supplied payloads (Map, String, or
  * CloudEvent).
  * <p>
- * Supports multi-bus, source-scoped event validation with a two-phase validated cache workflow:
+ * Supports multi-bus, source-scoped event validation:
  * <ul>
  * <li><b>Cloud Validation with Cache</b> ({@code validateEventSource=true} / {@code validateEventType=true}): verifies
- * bus existence, source registration, and source-scoped event type matching against Alibaba Cloud rules, and caches the
- * verified metadata in {@link EventSourceCache}.</li>
+ * bus existence, source registration, and source-scoped event type matching against Alibaba Cloud rules. It caches the
+ * bus and its enabled rules in the {@link EventSourceCache} of the endpoint, for a TTL above 0.</li>
  * <li><b>Whitelist Validation</b> ({@code allowedEventBuses}): verifies that the event bus, source, and event type
  * strictly conform to the configured whitelist.</li>
- * <li><b>CloudEvents 1.0 spec validation</b> ({@code validateEventSpec=true}): enforces RFC 3339 / ISO-8601 timestamps,
- * non-blank IDs, and 1.0 spec compliance.</li>
+ * <li><b>CloudEvents 1.0 spec validation</b> ({@code validateEventSpec=true}): checks that the {@code specversion} key
+ * is 1.0 and that the {@code id} key is not blank.</li>
  * </ul>
  */
 final class MapCloudEventValidator {
 
     private static final Gson GSON = new Gson();
     private static final String DEFAULT_SPECVERSION = "1.0";
+
+    /**
+     * The reserved CloudEvents core attribute names that the Alibaba SDK serializes from the dedicated
+     * {@link CloudEvent} fields. An {@code extensions} entry using one of these names would be flattened over the
+     * matching top-level attribute when the request is serialized. {@code data_base64} is included because the SDK
+     * serializes the data as {@code data_base64} when the content type is not JSON.
+     */
+    private static final Set<String> RESERVED_ATTRIBUTE_NAMES = Set.of(
+            "id", "source", "specversion", "type", "datacontenttype", "dataschema", "subject", "time", "data",
+            "data_base64");
+
+    /**
+     * The cache for a producer whose endpoint has no cache, as after its stop. It stores nothing, as the validator
+     * passes a TTL of 0 with it.
+     */
+    private static final EventSourceCache NO_CACHE = new EventSourceCache(0);
 
     private final EventSourceCache eventSourceCache;
 
@@ -95,7 +118,8 @@ final class MapCloudEventValidator {
             validateSpecConstraints(map);
         }
 
-        validateBusSourceAndType(eventBusName, source, type, configuration, client);
+        // the SDK builder writes the ASCII form of the source, so check the text that the event carries
+        validateBusSourceAndType(eventBusName, sourceUri.toASCIIString(), type, configuration, client);
 
         EventBuilder builder = EventBuilder.builder()
                 .withSource(sourceUri)
@@ -117,16 +141,24 @@ final class MapCloudEventValidator {
             builder.withTime(time);
         }
 
-        String data = serializeData(getMapValue(map, AlibabaEventBridgeConstants.EVENT_DATA, "data"));
-        if (data != null) {
-            builder.withJsonStringData(data);
-        }
+        Object dataValue = getMapValue(map, AlibabaEventBridgeConstants.EVENT_DATA, "data");
+        String data = dataValue instanceof byte[] ? null : serializeData(dataValue);
 
         CloudEvent event = builder.build();
 
         String dataContentType = resolveString(getMapValue(map, "datacontenttype", null), null);
         if (ObjectHelper.isNotEmpty(dataContentType)) {
             event.setDatacontenttype(dataContentType);
+        }
+        if (dataValue != null) {
+            // check the charset for every data value, also for a byte[] that goes out as it is
+            Charset charset = toCharset(dataContentType);
+            if (dataValue instanceof byte[] bytes) {
+                event.setData(bytes);
+            } else {
+                // the SDK decodes JSON data in the charset of the content type, so encode the text in that charset
+                event.setData(data.getBytes(charset));
+            }
         }
 
         String dataSchema = resolveString(getMapValue(map, "dataschema", null), null);
@@ -148,6 +180,8 @@ final class MapCloudEventValidator {
             throw new IllegalArgumentException("CloudEvent cannot be null");
         }
 
+        rejectReservedAttributeExtensions(cloudEvent);
+
         String eventBusName = extractEventBusName(cloudEvent);
         if (ObjectHelper.isEmpty(eventBusName)) {
             eventBusName = configuration.eventBusName();
@@ -168,6 +202,54 @@ final class MapCloudEventValidator {
         }
 
         validateBusSourceAndType(eventBusName, source, type, configuration, client);
+
+        applyResolvedAttributes(cloudEvent, eventBusName, source, type);
+    }
+
+    /**
+     * Writes the resolved bus, source and type back onto the {@link CloudEvent} so the request that the SDK serializes
+     * and sends carries exactly the values that were validated. For a {@code CloudEvent}-object body the producer sends
+     * this same instance, and only the {@code aliyuneventbusname} extension carries the bus on the wire, so a bus, type
+     * or source resolved from the endpoint options (or from an alternate bus-name extension) would otherwise be
+     * validated but not sent. The {@code extensions} map is copied before it is changed, and the bus is written onto
+     * the single {@code aliyuneventbusname} key the SDK serializes.
+     */
+    private static void applyResolvedAttributes(CloudEvent cloudEvent, String eventBusName, String source, String type) {
+        cloudEvent.setSource(source);
+        cloudEvent.setType(type);
+
+        Map<String, Object> extensions = new LinkedHashMap<>();
+        Map<String, ?> current = cloudEvent.getExtensions();
+        if (current != null) {
+            extensions.putAll(current);
+        }
+        extensions.remove("aliyunEventBus");
+        extensions.remove("eventBusName");
+        extensions.put("aliyuneventbusname", eventBusName);
+        cloudEvent.setExtensions(extensions);
+    }
+
+    /**
+     * When the body is a {@link CloudEvent} instance, the Alibaba SDK serializes the request by flattening every entry
+     * of the {@code extensions} map up to a top-level attribute, overriding any dedicated attribute of the same name.
+     * An extension whose name matches a reserved CloudEvents core attribute (for example {@code source} or
+     * {@code type}) would therefore replace the value this validator checked, and the event would be published with a
+     * different source or type than the one that was validated. Reject such an event so the value that is validated is
+     * the value that is published.
+     */
+    private static void rejectReservedAttributeExtensions(CloudEvent cloudEvent) {
+        Map<String, ?> extensions = cloudEvent.getExtensions();
+        if (extensions == null || extensions.isEmpty()) {
+            return;
+        }
+        for (String key : extensions.keySet()) {
+            if (key != null && RESERVED_ATTRIBUTE_NAMES.contains(key.toLowerCase(Locale.ROOT))) {
+                throw new IllegalArgumentException(
+                        "CloudEvent extension '" + key
+                                                   + "' collides with the reserved CloudEvent attribute of the same name;"
+                                                   + " remove it from the event extensions");
+            }
+        }
     }
 
     private static String extractEventBusName(CloudEvent cloudEvent) {
@@ -196,30 +278,23 @@ final class MapCloudEventValidator {
 
         AllowedEventBus allowedBus = findAllowedBus(eventBusName, configuration.allowedEventBuses());
 
-        if (eventSourceCache != null && (configuration.validateEventSource() || configuration.validateEventType())) {
-            eventSourceCache.validateAndUpdateCache(
+        if (client != null && (configuration.validateEventSource() || configuration.validateEventType())) {
+            // without the cache of the endpoint, as after its stop, list the rules for this event and cache nothing
+            EventSourceCache cache = eventSourceCache != null ? eventSourceCache : NO_CACHE;
+            EventSourceCache.BusMetadata metadata = cache.validateAndUpdateCache(
                     eventBusName, allowedBus,
                     configuration.validateEventSource(),
                     configuration.validateEventType(),
-                    configuration.eventSourceCacheTtl(),
+                    eventSourceCache != null ? configuration.eventSourceCacheTtl() : 0,
                     client);
 
-            if (!eventSourceCache.isKnownEventBus(eventBusName, configuration.eventSourceCacheTtl(), client)) {
-                throw new IllegalArgumentException(
-                        String.format("Event bus '%s' does not exist in Alibaba Cloud EventBridge", eventBusName));
-            }
-
-            if (configuration.validateEventSource()
-                    && !eventSourceCache.isKnownEventSource(eventBusName, source, configuration.eventSourceCacheTtl(),
-                            client)) {
+            if (configuration.validateEventSource() && !metadata.isKnownSource(source)) {
                 throw new IllegalArgumentException(
                         String.format("Event source '%s' is not registered on event bus '%s' in Alibaba Cloud EventBridge",
                                 source, eventBusName));
             }
 
-            if (configuration.validateEventType()
-                    && !eventSourceCache.isKnownEventType(eventBusName, source, type, configuration.eventSourceCacheTtl(),
-                            client)) {
+            if (configuration.validateEventType() && !metadata.isKnownType(source, type)) {
                 throw new IllegalArgumentException(
                         String.format(
                                 "Event type '%s' is not valid for event source '%s' on event bus '%s' in Alibaba Cloud EventBridge",
@@ -264,7 +339,9 @@ final class MapCloudEventValidator {
             return null;
         }
         Object val = map.get(primaryKey);
-        if (val != null) {
+        // a blank text counts as not set, so that it does not hide the second key
+        boolean blank = secondaryKey != null && val instanceof String text && text.isBlank();
+        if (val != null && !blank) {
             return val;
         }
         return secondaryKey != null ? map.get(secondaryKey) : null;
@@ -312,12 +389,36 @@ final class MapCloudEventValidator {
             try {
                 Instant instant = Instant.from(DateTimeFormatter.ISO_DATE_TIME.parse(timeString));
                 return Date.from(instant);
-            } catch (DateTimeParseException e) {
+            } catch (DateTimeException e) {
                 throw new IllegalArgumentException(
                         "Event 'time' must be in RFC 3339 / ISO-8601 format: " + timeString, e);
             }
         }
-        return null;
+        throw new IllegalArgumentException(
+                "Event 'time' must be a String, a Date, an Instant or a Number, but it is a "
+                                           + timeObj.getClass().getName());
+    }
+
+    /**
+     * The charset of the data: the charset of the content type, and UTF-8 without a content type or charset.
+     */
+    private static Charset toCharset(String contentType) {
+        if (ObjectHelper.isEmpty(contentType)) {
+            return StandardCharsets.UTF_8;
+        }
+        String name = IOHelper.getCharsetNameFromContentType(contentType);
+        Charset charset;
+        try {
+            charset = Charset.forName(name);
+        } catch (IllegalCharsetNameException | UnsupportedCharsetException e) {
+            throw new IllegalArgumentException(
+                    "Event 'datacontenttype' has a charset that Java does not support: " + name, e);
+        }
+        // some charsets, such as x-JISAutoDetect, only decode
+        if (!charset.canEncode()) {
+            throw new IllegalArgumentException("Event 'datacontenttype' has a charset that Java cannot encode: " + name);
+        }
+        return charset;
     }
 
     private String serializeData(Object value) {
@@ -326,9 +427,6 @@ final class MapCloudEventValidator {
         }
         if (value instanceof String stringValue) {
             return stringValue;
-        }
-        if (value instanceof byte[] bytes) {
-            return new String(bytes, StandardCharsets.UTF_8);
         }
         try {
             return GSON.toJson(value);

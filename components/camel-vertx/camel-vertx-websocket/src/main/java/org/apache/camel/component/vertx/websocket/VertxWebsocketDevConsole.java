@@ -30,9 +30,11 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "vertx-websocket", displayName = "Vert.x WebSocket", description = "Vert.x WebSocket consumer details")
+@DevConsole(name = "vertx-websocket", displayName = "Vert.x WebSocket",
+            description = "Lists the Vert.x WebSocket consumers by host and path, with their connected peers")
 public class VertxWebsocketDevConsole extends AbstractDevConsole {
-    @Metadata(label = "query", description = "Whether to include WebSocket peer connection header details in the output",
+    @Metadata(label = "query",
+              description = "Whether to include the HTTP headers of the WebSocket handshake request of each peer",
               defaultValue = "true", javaType = "java.lang.Boolean")
     public static final String INCLUDE_HEADERS = "includeHeaders";
 
@@ -40,9 +42,9 @@ public class VertxWebsocketDevConsole extends AbstractDevConsole {
             @Metadata(description = "The peer connection id") String id,
             @Metadata(description = "The websocket path") String path,
             @Metadata(description = "The raw websocket path") String rawPath,
-            @Metadata(description = "The local host address") String hostAddress,
+            @Metadata(description = "The local address of the connection, or Unknown") String hostAddress,
             @Metadata(description = "The negotiated sub protocol (only present when known)") String subProtocol,
-            @Metadata(description = "The connection headers (only present when includeHeaders is enabled)") Map<String, String> headers) {
+            @Metadata(description = "The HTTP headers of the WebSocket handshake request (only present when includeHeaders is enabled)") Map<String, String> headers) {
     }
 
     public record PathEntry(
@@ -51,7 +53,7 @@ public class VertxWebsocketDevConsole extends AbstractDevConsole {
     }
 
     public record HostEntry(
-            @Metadata(description = "The host") String host,
+            @Metadata(description = "The host and port the consumers listen on") String host,
             @Metadata(description = "The websocket paths served on this host") List<PathEntry> paths) {
     }
 
@@ -59,7 +61,8 @@ public class VertxWebsocketDevConsole extends AbstractDevConsole {
     }
 
     public VertxWebsocketDevConsole() {
-        super("camel", "vertx-websocket", "Vert.x WebSocket", "Vert.x WebSocket consumer details");
+        super("camel", "vertx-websocket", "Vert.x WebSocket",
+              "Lists the Vert.x WebSocket consumers by host and path, with their connected peers");
     }
 
     @Override
@@ -78,12 +81,12 @@ public class VertxWebsocketDevConsole extends AbstractDevConsole {
                 String path = consumer.getEndpoint().getConfiguration().getWebsocketURI().getPath();
                 sb.append(String.format("%n        Path: %s", path));
 
-                List<VertxWebsocketPeer> pathPeers = consumer.getEndpoint().getVertxHostRegistry()
-                        .values()
-                        .stream()
-                        .flatMap(host -> host.getConnectedPeers().stream())
-                        .filter(peer -> peer.getRawPath().equals(path))
-                        .toList();
+                VertxWebsocketHost wsHost = consumer.getEndpoint().getVertxHostRegistry().get(hostKey);
+                List<VertxWebsocketPeer> pathPeers = wsHost == null
+                        ? List.of()
+                        : wsHost.getConnectedPeers().stream()
+                                .filter(peer -> peer.getRawPath().equals(path))
+                                .toList();
 
                 sb.append(String.format("%n            Connected Peers (%d): ", pathPeers.size()));
 
@@ -127,12 +130,12 @@ public class VertxWebsocketDevConsole extends AbstractDevConsole {
             for (VertxWebsocketConsumer consumer : hostEntry.getValue()) {
                 String path = consumer.getEndpoint().getConfiguration().getWebsocketURI().getPath();
 
-                List<VertxWebsocketPeer> pathPeers = consumer.getEndpoint().getVertxHostRegistry()
-                        .values()
-                        .stream()
-                        .flatMap(h -> h.getConnectedPeers().stream())
-                        .filter(peer -> peer.getRawPath().equals(path))
-                        .toList();
+                VertxWebsocketHost wsHost = consumer.getEndpoint().getVertxHostRegistry().get(hostKey);
+                List<VertxWebsocketPeer> pathPeers = wsHost == null
+                        ? List.of()
+                        : wsHost.getConnectedPeers().stream()
+                                .filter(peer -> peer.getRawPath().equals(path))
+                                .toList();
 
                 List<PeerEntry> peers = new ArrayList<>();
                 for (VertxWebsocketPeer peer : pathPeers) {

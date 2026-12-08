@@ -2,7 +2,7 @@
 :doctitle: Platform Http Main
 :shortname: platform-http-main
 :artifactid: camel-platform-http-main
-:description: Platform HTTP for standalone Camel Main applications
+:description: Embedded HTTP server (Vert.x) for Camel Main that serves the platform-http and Rest DSL routes, and the health, metrics and developer console endpoints on the management server
 :since: 4.0
 :supportlevel: Stable
 :tabs-sync-option:

@@ -39,50 +39,73 @@ import org.apache.camel.util.ObjectHelper;
  */
 @JdkService("cluster-service-kubernetes")
 @Metadata(label = "bean",
-          description = "Kubernetes based cluster locking",
+          description = "Elects a leader among the pods of a Camel cluster with a Kubernetes Lease or ConfigMap resource",
           annotations = { "interfaceName=org.apache.camel.cluster.CamelClusterService" })
 @Configurer(metadataOnly = true)
 @DeferredContextBinding
 public class KubernetesClusterService extends AbstractCamelClusterService<KubernetesClusterView>
         implements CamelPreemptiveClusterService {
 
-    @Metadata(description = "URL to a remote Kubernetes API server."
-                            + " This should only be used when your Camel application is connecting from outside Kubernetes. If you run your Camel"
-                            + " application inside Kubernetes, then you can use local or client as the URL to tell Camel to run in local mode."
-                            + " If you connect remotely to Kubernetes, then you may also need some of the many other configuration options for"
-                            + " secured connection with certificates, etc.")
+    @Metadata(description = "The URL of the Kubernetes API server. When it is not set, or set to local or client, the"
+                            + " Kubernetes client is created from the auto-detected configuration (kubeconfig file, in-cluster"
+                            + " service account, system properties and environment variables), and namespace and"
+                            + " connectionTimeout are not applied to it.")
     private String masterUrl;
-    @Metadata(description = "Kubernetes namespace")
+    @Metadata(description = "The default namespace of the Kubernetes client, and so the namespace of the leases and of the"
+                            + " cluster member pods when kubernetesResourcesNamespace is not set. Applied only when masterUrl"
+                            + " is a URL.")
     private String namespace;
     @Metadata(label = "advanced",
-              description = "Connection timeout in milliseconds to use when making requests to the Kubernetes API server.")
+              description = "The timeout in milliseconds to establish a connection to the API server. When it is not set, a"
+                            + " third of renewDeadlineMillis, at least 3000 and at most 30000. Applied only when masterUrl is"
+                            + " a URL.")
     private Integer connectionTimeout;
-    @Metadata(description = "Kubernetes resource type used to hold the leases.", defaultValue = "Lease",
+    @Metadata(description = "The type of the Kubernetes resource that holds the leases: Lease (one Lease per group,"
+                            + " named kubernetesResourceName-group) or ConfigMap (one ConfigMap named kubernetesResourceName,"
+                            + " with an entry per group).",
+              defaultValue = "Lease",
               enums = "ConfigMap,Lease")
     private LeaseResourceType leaseResourceType = LeaseResourceType.Lease;
-    @Metadata(description = "Kubernetes namespace containing the pods and the ConfigMap used for locking.")
+    @Metadata(description = "The namespace of the leases and of the cluster member pods. When it is not set, the namespace"
+                            + " of the Kubernetes client.")
     private String kubernetesResourcesNamespace;
-    @Metadata(description = "Name of the resource used for locking (or prefix, in case multiple ones are used).",
+    @Metadata(description = "The name of the ConfigMap that holds the leases, or the prefix of the names of the Lease"
+                            + " resources (see leaseResourceType).",
               defaultValue = "leaders")
     private String kubernetesResourceName = "leaders";
-    @Metadata(description = "Name of the lock group (or namespace according to the Camel cluster convention) within the chosen ConfigMap.")
+    @Metadata(description = "Not used: each view of the cluster service uses the namespace it is created for (for"
+                            + " example the namespace of a master endpoint) as its lock group.")
     private String groupName;
-    @Metadata(description = "Name of the current pod (defaults to host name).")
+    @Metadata(description = "The name of this pod, which identifies it as cluster member and leader. When it is not set,"
+                            + " the HOSTNAME environment variable, or else the local host name.")
     private String podName;
-    @Metadata(description = "Labels used to identify the members of the cluster.")
+    @Metadata(description = "The labels that select the pods of the cluster members in their namespace. Only running and"
+                            + " ready pods are members, and only a member can be the leader. When it is not set, all the pods"
+                            + " of the namespace.")
     private Map<String, String> clusterLabels;
-    @Metadata(description = "A jitter factor to apply in order to prevent all pods to call Kubernetes APIs in the same instant.",
+    @Metadata(description = "The factor that randomizes the delay between two checks of the leadership, so that the pods"
+                            + " do not call the API server at the same instant: the delay is retryPeriodMillis multiplied by a"
+                            + " random value between 1 and this factor. Must be at least 1.",
               defaultValue = "1.2")
     private double jitterFactor = 1.2d;
-    @Metadata(description = "The default duration of the lease for the current leader.", defaultValue = "15000")
+    @Metadata(description = "The duration of the lease in milliseconds: a pod that acquired the lease waits this long"
+                            + " before it acts as leader, and a leader that gives up waits this long before it releases the"
+                            + " lease. Must be greater than renewDeadlineMillis.",
+              defaultValue = "15000")
     private long leaseDurationMillis = 15000;
-    @Metadata(description = "The deadline after which the leader must stop its services because it may have lost the leadership.",
+    @Metadata(description = "The time in milliseconds after which a leader that could not renew its lease stops its"
+                            + " services, as it may have lost the leadership. Must be greater than jitterFactor multiplied by"
+                            + " retryPeriodMillis.",
               defaultValue = "10000")
     private long renewDeadlineMillis = 10000;
-    @Metadata(description = "The time between two subsequent attempts to check and acquire the leadership. It is randomized using the jitter factor.",
+    @Metadata(description = "The time in milliseconds between two checks of the leadership, to acquire or renew it,"
+                            + " randomized with jitterFactor.",
               defaultValue = "2000")
     private long retryPeriodMillis = 2000;
-    @Metadata(label = "advanced", description = "To use an existing configuration for Kubernetes")
+    @Metadata(label = "advanced",
+              description = "An existing configuration of the Kubernetes client (KubernetesConfiguration), such as"
+                            + " credentials and certificates. masterUrl, namespace and connectionTimeout override its values"
+                            + " when they are set.")
     private KubernetesConfiguration configuration;
 
     private KubernetesLockConfiguration lockConfiguration;
@@ -226,15 +249,15 @@ public class KubernetesClusterService extends AbstractCamelClusterService<Kubern
             configuration = new KubernetesConfiguration();
         } else {
             configuration = configuration.copy();
-            if (masterUrl != null) {
-                configuration.setMasterUrl(masterUrl);
-            }
-            if (namespace != null) {
-                configuration.setNamespace(namespace);
-            }
-            if (connectionTimeout != null) {
-                configuration.setConnectionTimeout(connectionTimeout);
-            }
+        }
+        if (masterUrl != null) {
+            configuration.setMasterUrl(masterUrl);
+        }
+        if (namespace != null) {
+            configuration.setNamespace(namespace);
+        }
+        if (connectionTimeout != null) {
+            configuration.setConnectionTimeout(connectionTimeout);
         }
         if (lockConfiguration == null) {
             lockConfiguration = new KubernetesLockConfiguration();
@@ -373,6 +396,14 @@ public class KubernetesClusterService extends AbstractCamelClusterService<Kubern
 
     public void setRetryPeriodMillis(long retryPeriodMillis) {
         this.retryPeriodMillis = retryPeriodMillis;
+    }
+
+    /**
+     * Returns the internal {@link KubernetesConfiguration} after {@link #doInit()} has run. Package-visible for
+     * testing.
+     */
+    KubernetesConfiguration getConfiguration() {
+        return configuration;
     }
 
 }

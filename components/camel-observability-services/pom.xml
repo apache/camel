@@ -24,13 +24,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>components</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-observability-services</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Observability Services</name>
-    <description>Camel Observability Services</description>
+    <description>Turn on health checks, Prometheus metrics and OpenTelemetry tracing with preset settings, served on the management port (default 9876) at /observe/health and /observe/metrics</description>
 
     <properties>
         <firstVersion>4.9.0</firstVersion>

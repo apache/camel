@@ -28,27 +28,29 @@ import org.apache.camel.support.task.Task;
 import org.apache.camel.support.task.TaskManagerRegistry;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "internal-tasks", displayName = "Internal Tasks", description = "Display information about internal tasks")
+@DevConsole(name = "internal-tasks", displayName = "Internal Tasks",
+            description = "Lists the internal tasks that Camel runs and repeats within a time or attempt budget, with their status, attempts and timing")
 public class TaskRegistryDevConsole extends AbstractDevConsole {
 
     public record TaskEntry(
             @Metadata(description = "The task name") String name,
-            @Metadata(description = "The task status") String status,
-            @Metadata(description = "Whether the task is currently attempting") boolean attempting,
-            @Metadata(description = "The current number of iterations") int attempts,
-            @Metadata(description = "The current computed delay") long delay,
-            @Metadata(description = "The current elapsed time") long elapsed,
-            @Metadata(description = "The time the first attempt was performed") long firstTime,
-            @Metadata(description = "The time the last attempt was performed") long lastTime,
-            @Metadata(description = "The time the next attempt will be made") long nextTime,
-            @Metadata(description = "The failure message (only present when known)") String error) {
+            @Metadata(description = "The task status: Active, Inactive, Exhausted, Completed or Failed") String status,
+            @Metadata(description = "Whether the task is running an attempt now (false while it waits for the next one)") boolean attempting,
+            @Metadata(description = "Number of attempts so far") int attempts,
+            @Metadata(description = "The interval in milliseconds between attempts") long delay,
+            @Metadata(description = "Time in milliseconds since the first attempt, -1 before it") long elapsed,
+            @Metadata(description = "Epoch time in milliseconds of the first attempt, -1 before it") long firstTime,
+            @Metadata(description = "Epoch time in milliseconds of the last attempt, -1 before the first attempt") long lastTime,
+            @Metadata(description = "Epoch time in milliseconds when the next attempt is planned, -1 before the first attempt") long nextTime,
+            @Metadata(description = "The message of the exception the task failed with (only present when the task failed)") String error) {
     }
 
     public record Response(@Metadata(description = "The internal tasks") List<TaskEntry> tasks) {
     }
 
     public TaskRegistryDevConsole() {
-        super("camel", "internal-tasks", "Internal Tasks", "Display information about internal tasks");
+        super("camel", "internal-tasks", "Internal Tasks",
+              "Lists the internal tasks that Camel runs and repeats within a time or attempt budget, with their status, attempts and timing");
     }
 
     @Override
@@ -76,7 +78,7 @@ public class TaskRegistryDevConsole extends AbstractDevConsole {
 
         TaskManagerRegistry reg = PluginHelper.getTaskManagerRegistry(getCamelContext().getCamelContextExtension());
         for (Task task : reg.getTasks()) {
-            String failure = task.getException() != null ? task.getException().getMessage() : "";
+            String failure = task.getException() != null ? task.getException().getMessage() : null;
             tasks.add(new TaskEntry(
                     task.getName(), task.getStatus().name(), task.isAttempting(), task.iteration(),
                     task.getCurrentDelay(), task.getCurrentElapsedTime(), task.getFirstAttemptTime(),

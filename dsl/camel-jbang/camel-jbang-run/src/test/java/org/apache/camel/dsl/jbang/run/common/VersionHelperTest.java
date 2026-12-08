@@ -58,7 +58,7 @@ class VersionHelperTest {
     @CsvSource({
             "4.0.0, true",
             "4.0.0-M1, true",
-            "4.24.0-SNAPSHOT, true",
+            "4.25.0-SNAPSHOT, true",
             "4.10.3.vendor-00001, true",
             "10.0.0, true",
             "3.22.0, false",

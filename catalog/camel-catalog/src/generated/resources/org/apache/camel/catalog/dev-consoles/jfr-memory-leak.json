@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "jfr-memory-leak",
     "title": "JFR Memory Leak",
-    "description": "JFR-based old object sampling for memory leak diagnosis",
+    "description": "Records JFR old object samples (objects that survive garbage collections, with their allocation stack and reference chain to a GC root) to find memory leaks, and compares two recordings to show which classes grow",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.impl.console.JfrMemoryLeakDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "command": {
@@ -33,7 +33,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "status",
-      "description": "Command to execute"
+      "description": "The command to run: start a recording, stop it and return its results, status of the recording, query the results of the last recording, or compare the last two recordings"
     },
     "duration": {
       "index": 1,
@@ -48,7 +48,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 0,
-      "description": "Recording duration in seconds (0 means manual stop)"
+      "description": "For the start command: how long to record, in seconds, after which the recording stops on its own. 0 records until the stop command"
     },
     "limit": {
       "index": 2,
@@ -63,7 +63,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 100,
-      "description": "Limits the number of entries displayed"
+      "description": "Maximum number of sample groups to return, the largest sampled size first (for compare: the comparisons with the highest growth first); 0 returns all"
     },
     "minSize": {
       "index": 3,
@@ -78,7 +78,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 0,
-      "description": "Minimum object size in bytes to include in results"
+      "description": "Only the sample groups whose total sampled size is at least this many bytes (for compare: in either recording)"
     },
     "stacktrace": {
       "index": 4,
@@ -93,7 +93,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to include stack traces in the output"
+      "description": "Whether to include the allocation stack trace of each sample group in the stop and query results (compare always includes them)"
     }
   },
   "response": {
@@ -129,15 +129,15 @@
       },
       "hasCachedResults": {
         "type": "boolean",
-        "description": "Whether cached results are available (only present for a status query)"
+        "description": "Whether the results of a finished recording are available (only present for a status query)"
       },
       "hasComparisonData": {
         "type": "boolean",
-        "description": "Whether a previous recording is available for comparison (only present for a status query)"
+        "description": "Whether two finished recordings are available to compare (only present for a status query)"
       },
       "sampleCount": {
         "type": "integer",
-        "description": "The number of aggregated samples (only present when results are available)"
+        "description": "The number of sample groups (only present when results are available)"
       },
       "recordingDurationMs": {
         "type": "integer",
@@ -166,11 +166,11 @@
             },
             "allocationSize": {
               "type": "integer",
-              "description": "The allocation size in bytes (only present when known)"
+              "description": "The allocation size in bytes of the first sampled object of this group (only present when known)"
             },
             "lastKnownHeapUsage": {
               "type": "integer",
-              "description": "The last known heap usage in bytes (only present when known)"
+              "description": "The heap usage in bytes after the last garbage collection, when the first object of this group was sampled (only present when known)"
             },
             "arrayElements": {
               "type": "integer",
@@ -178,11 +178,11 @@
             },
             "objectAge": {
               "type": "integer",
-              "description": "The object age in milliseconds (only present when known)"
+              "description": "The age of the oldest object of this group, in milliseconds (only present when known)"
             },
             "allocationTime": {
               "type": "integer",
-              "description": "Epoch time in milliseconds when the object was allocated"
+              "description": "Epoch time in milliseconds the first object of this group was allocated"
             },
             "stackTrace": {
               "type": "array",
@@ -202,7 +202,7 @@
                   "line"
                 ]
               },
-              "description": "The allocation stack trace (only present when requested)"
+              "description": "The allocation stack trace, up to 10 frames (only present when requested)"
             },
             "referenceChain": {
               "type": "array",
@@ -240,7 +240,7 @@
             "sampledSize"
           ]
         },
-        "description": "The aggregated samples (only present when results are available)"
+        "description": "The sample groups, one per class and allocation site, the largest sampled size first (only present when results are available)"
       },
       "baseline": {
         "type": "object",
@@ -251,7 +251,7 @@
           },
           "sampleCount": {
             "type": "integer",
-            "description": "The number of aggregated samples"
+            "description": "The number of sample groups"
           },
           "gcCount": {
             "type": "integer",
@@ -274,7 +274,7 @@
           },
           "sampleCount": {
             "type": "integer",
-            "description": "The number of aggregated samples"
+            "description": "The number of sample groups"
           },
           "gcCount": {
             "type": "integer",
@@ -319,15 +319,15 @@
             },
             "growthRatio": {
               "type": "number",
-              "description": "The growth ratio between baseline and current sampled size"
+              "description": "The current sampled size divided by the baseline sampled size, rounded to 2 decimals; 0 when the class is new or gone"
             },
             "trend": {
               "type": "string",
-              "description": "The trend: new, gone, growing, suspicious, shrinking, or stable"
+              "description": "The trend: new, gone, growing (ratio 1.5 or more), suspicious (1.3 or more), shrinking (under 0.7), or stable"
             },
             "lowConfidence": {
               "type": "boolean",
-              "description": "Whether the comparison has low statistical confidence"
+              "description": "Whether the result is uncertain: a recording has fewer than 5 samples of the class, or the sample counts do not follow the ratio of the recording durations"
             },
             "referenceChain": {
               "type": "array",
@@ -368,7 +368,7 @@
                   "line"
                 ]
               },
-              "description": "The allocation stack trace (only present when requested)"
+              "description": "The allocation stack trace, up to 10 frames (only present when known)"
             }
           },
           "required": [

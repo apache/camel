@@ -5,12 +5,12 @@
     "javaType": "org.apache.camel.component.mongodb.processor.idempotent.MongoDbIdempotentRepository",
     "interfaceType": "org.apache.camel.spi.IdempotentRepository",
     "title": "Mongo Db Idempotent Repository",
-    "description": "Idempotent repository that uses MongoDB to store message ids.",
+    "description": "Idempotent repository that stores the message ids in a MongoDB collection, one document per id with the id in the _id field.",
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-mongodb",
-    "version": "4.24.0-SNAPSHOT",
-    "properties": { "mongoClient": { "index": 0, "kind": "property", "displayName": "Mongo Client", "required": true, "type": "object", "javaType": "com.mongodb.client.MongoClient", "deprecated": false, "autowired": false, "secret": false, "description": "The MongoClient to use for connecting to the MongoDB server" }, "dbName": { "index": 1, "kind": "property", "displayName": "Db Name", "required": true, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "The Database name" }, "collectionName": { "index": 2, "kind": "property", "displayName": "Collection Name", "required": true, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "The collection name" } }
+    "version": "4.25.0-SNAPSHOT",
+    "properties": { "mongoClient": { "index": 0, "kind": "property", "displayName": "Mongo Client", "required": true, "type": "object", "javaType": "com.mongodb.client.MongoClient", "deprecated": false, "autowired": false, "secret": false, "description": "The MongoClient to use for connecting to the MongoDB server" }, "dbName": { "index": 1, "kind": "property", "displayName": "Db Name", "required": true, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "Name of the MongoDB database that holds the collection." }, "collectionName": { "index": 2, "kind": "property", "displayName": "Collection Name", "required": true, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "Name of the MongoDB collection that holds the message ids." } }
   }
 }
 

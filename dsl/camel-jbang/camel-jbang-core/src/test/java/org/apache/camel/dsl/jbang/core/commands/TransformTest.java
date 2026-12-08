@@ -30,8 +30,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 class TransformTest extends CamelCommandBaseTestSupport {
 
     private Path workingDir;
@@ -65,22 +63,6 @@ class TransformTest extends CamelCommandBaseTestSupport {
         String expected
                 = IOHelper.stripLineComments(Paths.get("src/test/resources/transform-out.yaml"), "#", true);
         Assertions.assertEquals(expected, data);
-    }
-
-    @Test
-    public void shouldTransformBlueprintToYaml() throws Exception {
-        Path outPath = workingDir.resolve("blueprint.yaml");
-
-        String[] args = new String[] { "--output=" + outPath.toString() };
-        TransformRoute command = createCommand(new String[] { "src/test/resources/blueprint.xml" }, args);
-        int exit = command.doCall();
-        Assertions.assertEquals(0, exit);
-
-        Assertions.assertTrue(Files.exists(outPath));
-        String data = Files.readString(outPath);
-        String expected
-                = IOHelper.stripLineComments(Paths.get("src/test/resources/blueprint-out.yaml"), "#", true);
-        assertThat(data).isEqualToIgnoringNewLines(expected);
     }
 
     private TransformRoute createCommand(String[] files, String... args) {

@@ -32,7 +32,9 @@ import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "reload", description = "Console for reloading running Camel", readOnly = false)
+@DevConsole(name = "reload",
+            description = "Shows the reload strategies with their reload counts and last error, and triggers a reload on demand",
+            readOnly = false)
 public class ReloadDevConsole extends AbstractDevConsole {
 
     public record LastError(
@@ -52,11 +54,15 @@ public class ReloadDevConsole extends AbstractDevConsole {
             @Metadata(description = "The reload status, reloading/success/failed (only present when triggering a reload)") String status) {
     }
 
-    @Metadata(label = "query", description = "Option to trigger reloading", javaType = "java.lang.Boolean",
+    @Metadata(label = "query",
+              description = "Whether to trigger a reload now by every reload strategy, such as reloading the routes or the changed source files",
+              javaType = "java.lang.Boolean",
               defaultValue = "false")
     public static final String RELOAD = "reload";
 
-    @Metadata(label = "query", description = "Option to wait for reloading to complete", javaType = "java.lang.Boolean",
+    @Metadata(label = "query",
+              description = "Whether to wait for the reload to complete, up to 30 seconds per reload strategy, and report whether it failed (only used together with reload)",
+              javaType = "java.lang.Boolean",
               defaultValue = "false")
     public static final String RELOAD_WAIT = "wait";
 
@@ -64,7 +70,8 @@ public class ReloadDevConsole extends AbstractDevConsole {
     private volatile ExecutorService reloadThread;
 
     public ReloadDevConsole() {
-        super("camel", "reload", "Reload", "Console for reloading running Camel");
+        super("camel", "reload", "Reload",
+              "Shows the reload strategies with their reload counts and last error, and triggers a reload on demand");
     }
 
     protected String doCallText(Map<String, Object> options) {
@@ -82,8 +89,12 @@ public class ReloadDevConsole extends AbstractDevConsole {
                     try {
                         f.get(30, TimeUnit.SECONDS);
                         failed |= r.getFailedCounter() > before;
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        failed = true;
                     } catch (Exception e) {
-                        // ignore
+                        // the reload threw or did not complete in time, so it did not succeed
+                        failed = true;
                     }
                 }
             } else {
@@ -132,8 +143,12 @@ public class ReloadDevConsole extends AbstractDevConsole {
                     try {
                         f.get(30, TimeUnit.SECONDS);
                         failed |= r.getFailedCounter() > before;
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        failed = true;
                     } catch (Exception e) {
-                        // ignore
+                        // the reload threw or did not complete in time, so it did not succeed
+                        failed = true;
                     }
                 }
             } else {

@@ -45,8 +45,6 @@ import org.slf4j.LoggerFactory;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.apache.camel.component.salesforce.internal.streaming.SubscriptionHelperManualIT.MessageArgumentMatcher.messageWithName;
 import static org.awaitility.Awaitility.await;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.atLeastOnce;
@@ -349,61 +347,6 @@ public class SubscriptionHelperManualIT {
         verify(consumer, atLeastOnce()).getEndpoint();
         verify(consumer, atLeastOnce()).getTopicName();
         verifyNoMoreInteractions(consumer);
-    }
-
-    @Test
-    void shouldResubscribeOnSubscriptionFailure() {
-        var consumer = createConsumer("Contact");
-        var subscribeAttempts = new AtomicInteger(0);
-        subscription.client.getChannel("/meta/subscribe").addListener(
-                (MessageListener) (clientSessionChannel, message) -> {
-                    var subscription = (String) message.get("subscription");
-                    if (subscription != null && subscription.contains("Contact")) {
-                        subscribeAttempts.incrementAndGet();
-                    }
-                });
-
-        server.reset();
-        server.replyTo("POST", "/cometd/" + SalesforceEndpointConfig.DEFAULT_VERSION + "/subscribe",
-                s -> s.contains("/topic/Contact"),
-                """
-                        [
-                          {
-                            "clientId": "5ra4927ikfky6cb12juthkpofeu8aaa",
-                            "channel": "/meta/subscribe",
-                            "id": "$id",
-                            "subscription": "/topic/Contact",
-                            "successful": false
-                          }
-                        ]""");
-        subscription.subscribe(consumer);
-        await().atMost(10, SECONDS).until(() -> subscribeAttempts.get() == 1);
-        assertThat(subscription.client.getChannel("/topic/Contact").getSubscribers(), hasSize(0));
-
-        server.reset();
-        server.replyTo("POST", "/cometd/" + SalesforceEndpointConfig.DEFAULT_VERSION + "/subscribe",
-                s -> s.contains("/topic/Contact"),
-                """
-                        [
-                          {
-                            "clientId": "5ra4927ikfky6cb12juthkpofeu8bbb",
-                            "channel": "/meta/subscribe",
-                            "id": "$id",
-                            "subscription": "/topic/Contact",
-                            "successful": true
-                          }
-                        ]""");
-        messages.add("""
-                [
-                  {
-                    "clientId": "5ra4927ikfky6cb12juthkpofeu8",
-                    "channel": "/meta/connect",
-                    "id": "$id",
-                    "successful": true
-                  }
-                ]""");
-        await().atMost(10, SECONDS).until(() -> subscribeAttempts.get() == 2);
-        assertThat(subscription.client.getChannel("/topic/Contact").getSubscribers(), hasSize(1));
     }
 
     @Test

@@ -23,13 +23,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>components</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-jandex</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Jandex</name>
-    <description>Custom class and resource loader using jandex.idx</description>
+    <description>Classpath scanning that reads the META-INF/jandex.idx index of the JARs to find annotated classes and subclasses, instead of scanning the JARs</description>
 
     <properties>
         <firstVersion>4.12.0</firstVersion>

@@ -56,6 +56,7 @@ public class HttpClientInitializerFactory extends ClientInitializerFactory {
     private NettyHttpProducer producer;
     private SSLContext sslContext;
     private List<SNIServerName> sniServerNames;
+    private String endpointIdentificationAlgorithm;
 
     public HttpClientInitializerFactory() {
         // default constructor needed
@@ -65,6 +66,12 @@ public class HttpClientInitializerFactory extends ClientInitializerFactory {
         this.producer = nettyProducer;
         try {
             this.sslContext = createSSLContext(producer);
+            if (sslContext != null) {
+                this.endpointIdentificationAlgorithm
+                        = SSLEngineFactory.getClientEndpointIdentificationAlgorithm(producer.getContext(),
+                                producer.getConfiguration().isHostnameVerification(),
+                                producer.getConfiguration().getSslContextParameters());
+            }
         } catch (Exception e) {
             throw RuntimeCamelException.wrapRuntimeCamelException(e);
         }
@@ -92,7 +99,8 @@ public class HttpClientInitializerFactory extends ClientInitializerFactory {
             pipeline.addLast("sslHandshakeFailure", SslHandshakeFailureHandler.INSTANCE);
         }
 
-        pipeline.addLast("http", new HttpClientCodec());
+        pipeline.addLast("http", new HttpClientCodec(
+                configuration.getMaxInitialLineLength(), configuration.getMaxHeaderSize(), configuration.getMaxChunkSize()));
 
         addToPipeline(producer.getConfiguration().getEncodersAsList(), pipeline, "encoder-");
 
@@ -177,8 +185,8 @@ public class HttpClientInitializerFactory extends ClientInitializerFactory {
             SSLParameters sslParameters = engine.getSSLParameters();
             sslParameters
                     .setServerNames(sniServerNames != null ? sniServerNames : List.of(new SNIHostName(uri.getHost())));
-            if (producer.getConfiguration().isHostnameVerification()) {
-                sslParameters.setEndpointIdentificationAlgorithm("HTTPS");
+            if (endpointIdentificationAlgorithm != null) {
+                sslParameters.setEndpointIdentificationAlgorithm(endpointIdentificationAlgorithm);
             }
             engine.setSSLParameters(sslParameters);
             if (producer.getConfiguration().getSslContextParameters() == null) {

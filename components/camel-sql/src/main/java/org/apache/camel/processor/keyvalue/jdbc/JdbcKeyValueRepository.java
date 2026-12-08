@@ -31,6 +31,7 @@ import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.KeyValueRepositoryHelper;
+import org.apache.camel.support.KeyValueRepositoryHelper.ValueType;
 import org.apache.camel.support.service.ServiceSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,8 +46,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * A JDBC-based implementation of {@link KeyValueRepository} that stores entries in a database table.
  * <p/>
- * Values are serialized using Java object serialization and stored as BLOB. Each entry may optionally have a
- * time-to-live (TTL); expired entries are lazily evicted on access and during {@link #keys()} scans.
+ * A {@code String} value is stored as its UTF-8 text and a {@code byte[]} value as it is in the {@code ITEM_VALUE}
+ * column, never with Java serialization, and the {@code VALUE_TYPE} column keeps the type of the value ({@code TEXT},
+ * {@code BINARY} or {@code NULL}), so that it is read back with the type it was stored with. Each entry may optionally
+ * have a time-to-live (TTL); expired entries are lazily evicted on access and during {@link #keys()} scans.
  * <p/>
  * The table is created automatically on startup if it does not already exist (controlled by
  * {@link #setCreateTableIfNotExists(boolean)}).
@@ -54,7 +57,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A JDBC-based KeyValueRepository that stores entries in a database table.",
+          description = "Key-value repository that stores the entries in a database table, with an optional time to live per"
+                        + " entry.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "JDBC based key-value repository")
@@ -63,12 +67,12 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
     protected static final String DEFAULT_TABLENAME = "CAMEL_KEYVALUE";
     protected static final String DEFAULT_TABLE_EXISTS_STRING = "SELECT 1 FROM CAMEL_KEYVALUE WHERE 1 = 0";
     protected static final String DEFAULT_CREATE_STRING
-            = "CREATE TABLE CAMEL_KEYVALUE (ITEM_KEY VARCHAR(512) NOT NULL, ITEM_VALUE BLOB NOT NULL, "
-              + "EXPIRES_AT BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (ITEM_KEY))";
+            = "CREATE TABLE CAMEL_KEYVALUE (ITEM_KEY VARCHAR(512) NOT NULL, ITEM_VALUE BLOB, "
+              + "VALUE_TYPE VARCHAR(16) NOT NULL, EXPIRES_AT BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (ITEM_KEY))";
     protected static final String DEFAULT_SELECT_STRING
-            = "SELECT ITEM_VALUE, EXPIRES_AT FROM CAMEL_KEYVALUE WHERE ITEM_KEY = ?";
+            = "SELECT ITEM_VALUE, VALUE_TYPE, EXPIRES_AT FROM CAMEL_KEYVALUE WHERE ITEM_KEY = ?";
     protected static final String DEFAULT_INSERT_STRING
-            = "INSERT INTO CAMEL_KEYVALUE (ITEM_KEY, ITEM_VALUE, EXPIRES_AT) VALUES (?, ?, ?)";
+            = "INSERT INTO CAMEL_KEYVALUE (ITEM_KEY, ITEM_VALUE, VALUE_TYPE, EXPIRES_AT) VALUES (?, ?, ?, ?)";
     protected static final String DEFAULT_DELETE_STRING = "DELETE FROM CAMEL_KEYVALUE WHERE ITEM_KEY = ?";
     protected static final String DEFAULT_CLEAR_STRING = "DELETE FROM CAMEL_KEYVALUE";
     protected static final String DEFAULT_SELECT_KEYS_STRING
@@ -76,10 +80,11 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
     protected static final String DEFAULT_DELETE_EXPIRED_STRING
             = "DELETE FROM CAMEL_KEYVALUE WHERE EXPIRES_AT > 0 AND EXPIRES_AT <= ?";
     protected static final String DEFAULT_UPDATE_IF_VALUE_STRING
-            = "UPDATE CAMEL_KEYVALUE SET ITEM_VALUE = ?, EXPIRES_AT = ? WHERE ITEM_KEY = ? AND ITEM_VALUE = ?"
-              + " AND (EXPIRES_AT = 0 OR EXPIRES_AT > ?)";
+            = "UPDATE CAMEL_KEYVALUE SET ITEM_VALUE = ?, VALUE_TYPE = ?, EXPIRES_AT = ? WHERE ITEM_KEY = ? AND ITEM_VALUE = ?"
+              + " AND VALUE_TYPE = ? AND (EXPIRES_AT = 0 OR EXPIRES_AT > ?)";
     protected static final String DEFAULT_DELETE_IF_VALUE_STRING
-            = "DELETE FROM CAMEL_KEYVALUE WHERE ITEM_KEY = ? AND ITEM_VALUE = ? AND (EXPIRES_AT = 0 OR EXPIRES_AT > ?)";
+            = "DELETE FROM CAMEL_KEYVALUE WHERE ITEM_KEY = ? AND ITEM_VALUE = ? AND VALUE_TYPE = ?"
+              + " AND (EXPIRES_AT = 0 OR EXPIRES_AT > ?)";
     protected static final String DEFAULT_DELETE_IF_EXPIRED_STRING
             = "DELETE FROM CAMEL_KEYVALUE WHERE ITEM_KEY = ? AND EXPIRES_AT > 0 AND EXPIRES_AT <= ?";
 
@@ -88,20 +93,27 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
 
     private static final Logger LOG = LoggerFactory.getLogger(JdbcKeyValueRepository.class);
 
-    @Metadata(description = "The Spring JdbcTemplate to use for connecting to the database", required = true)
+    @Metadata(description = "The Spring JdbcTemplate that runs the SQL statements against the database.", required = true)
     private JdbcTemplate jdbcTemplate;
-    @Metadata(description = "The Spring TransactionTemplate to use for connecting to the database", required = true)
+    @Metadata(description = "The Spring TransactionTemplate that runs each operation of the repository in a transaction.",
+              required = true)
     private TransactionTemplate transactionTemplate;
     private DataSource dataSource;
 
-    @Metadata(description = "The name of the table to use in the database", defaultValue = "CAMEL_KEYVALUE")
+    @Metadata(description = "Name of the database table that holds the entries. When set, the SQL statements are the default ones"
+                            + " with this table name, in place of any custom statement.",
+              defaultValue = "CAMEL_KEYVALUE")
     private String tableName;
     @Metadata(description = "Whether to create the table in the database if none exists on startup", defaultValue = "true")
     private boolean createTableIfNotExists = true;
 
-    @Metadata(label = "advanced", description = "SQL query to use for checking if table exists")
+    @Metadata(label = "advanced",
+              description = "SQL statement run on startup to check that the table exists; the table counts as missing when the"
+                            + " statement fails.")
     private String tableExistsString = DEFAULT_TABLE_EXISTS_STRING;
-    @Metadata(label = "advanced", description = "SQL query to use for creating table")
+    @Metadata(label = "advanced",
+              description = "SQL statement that creates the table, run on startup when createTableIfNotExists is enabled and the"
+                            + " table does not exist.")
     private String createString = DEFAULT_CREATE_STRING;
     @Metadata(label = "advanced", description = "SQL query to use for selecting a value by key")
     private String selectString = DEFAULT_SELECT_STRING;
@@ -123,13 +135,6 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
     private String deleteIfValueString = DEFAULT_DELETE_IF_VALUE_STRING;
     @Metadata(label = "advanced", description = "SQL query to use for deleting an entry by key only if it has expired")
     private String deleteIfExpiredString = DEFAULT_DELETE_IF_EXPIRED_STRING;
-    @Metadata(label = "advanced,security",
-              description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing"
-                            + " values read back from the repository. When not set, the JVM-wide jdk.serialFilter is"
-                            + " used if present; otherwise a conservative default filter denying java.net.* and"
-                            + " otherwise allowing java.*, javax.* and org.apache.camel.* packages is applied. Widen"
-                            + " this pattern when storing instances of your own classes in the repository.")
-    private String deserializationFilter;
 
     /**
      * Creates a new JDBC key-value repository. A {@link DataSource} or {@link JdbcTemplate} must be set before
@@ -241,19 +246,21 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
     @Override
     @ManagedOperation(description = "Get value by key")
     public Object get(String key) {
-        return transactionTemplate.execute(status -> doGet(key));
+        return transactionTemplate.execute(status -> Stored.valueOf(doGet(key)));
     }
 
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public Object put(String key, Object value, Duration ttl) {
+        ValueType type = KeyValueRepositoryHelper.valueType(value);
+        byte[] bytes = KeyValueRepositoryHelper.toBytes(value);
         return transactionTemplate.execute(status -> {
-            Object oldValue = doGet(key);
+            Object oldValue = previousValue(key);
             // delete any existing row (whether expired or not)
             jdbcTemplate.update(getDeleteString(), key);
             // insert the new row
             long expiresAt = toExpiresAt(ttl);
-            jdbcTemplate.update(getInsertString(), key, KeyValueRepositoryHelper.serialize(value), expiresAt);
+            jdbcTemplate.update(getInsertString(), key, bytes, type.name(), expiresAt);
             return oldValue;
         });
     }
@@ -262,7 +269,7 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
     @ManagedOperation(description = "Delete a key")
     public Object delete(String key) {
         return transactionTemplate.execute(status -> {
-            Object oldValue = doGet(key);
+            Object oldValue = previousValue(key);
             jdbcTemplate.update(getDeleteString(), key);
             return oldValue;
         });
@@ -303,20 +310,21 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
      */
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
-        byte[] bytes = KeyValueRepositoryHelper.serialize(value);
+        ValueType type = KeyValueRepositoryHelper.valueType(value);
+        byte[] bytes = KeyValueRepositoryHelper.toBytes(value);
         boolean[] joined = { false };
         for (int attempt = 1;; attempt++) {
             try {
                 return transactionTemplate.execute(status -> {
                     joined[0] = status.hasTransaction() && !status.isNewTransaction();
                     // check if a non-expired entry already exists
-                    Object existing = doGet(key);
+                    Stored existing = doGet(key);
                     if (existing != null) {
-                        return existing;
+                        return existing.value();
                     }
                     // attempt to insert
                     long expiresAt = toExpiresAt(ttl);
-                    jdbcTemplate.update(getInsertString(), key, bytes, expiresAt);
+                    jdbcTemplate.update(getInsertString(), key, bytes, type.name(), expiresAt);
                     return null;
                 });
             } catch (DuplicateKeyException e) {
@@ -334,14 +342,11 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
      * Atomically replaces the value for {@code key} only if the current stored value equals {@code expectedOldValue}.
      * An entry that has expired is not replaced, as {@link #get(String)} does not return it either.
      * <p/>
-     * The comparison is performed on the serialized (byte[]) representation of the values. This works correctly for
-     * well-behaved {@link java.io.Serializable} types whose serialized form is deterministic (i.e. two independently
-     * serialized instances of the same logical value produce identical bytes). Classes that override
-     * {@code writeObject} with non-deterministic output (e.g. including timestamps or random salts) will not compare
-     * correctly and should not be used as expected values.
+     * The database compares the stored bytes and type of the value: a {@code byte[]} is compared by its content, and a
+     * {@code String} never equals a {@code byte[]}.
      *
      * @param  key              the key whose value should be conditionally replaced
-     * @param  expectedOldValue the value that must currently be stored (compared by serialized bytes)
+     * @param  expectedOldValue the value that must currently be stored
      * @param  newValue         the new value to store if the condition is met
      * @param  ttl              the time-to-live for the new entry, or {@code null} / zero for no expiry
      * @return                  {@code true} if the value was replaced, {@code false} if the current value did not match
@@ -349,12 +354,16 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
      */
     @Override
     public boolean replace(String key, Object expectedOldValue, Object newValue, Duration ttl) {
+        ValueType newType = KeyValueRepositoryHelper.valueType(newValue);
+        byte[] newBytes = KeyValueRepositoryHelper.toBytes(newValue);
+        ValueType expectedType = expectedTypeOf(expectedOldValue);
+        if (expectedType == null) {
+            return false;
+        }
         Boolean result = transactionTemplate.execute(status -> {
             long expiresAt = toExpiresAt(ttl);
-            byte[] newBytes = KeyValueRepositoryHelper.serialize(newValue);
-            byte[] expectedBytes = KeyValueRepositoryHelper.serialize(expectedOldValue);
-            int updated = jdbcTemplate.update(getUpdateIfValueString(), newBytes, expiresAt, key, expectedBytes,
-                    System.currentTimeMillis());
+            int updated = jdbcTemplate.update(getUpdateIfValueString(), newBytes, newType.name(), expiresAt, key,
+                    KeyValueRepositoryHelper.toBytes(expectedOldValue), expectedType.name(), System.currentTimeMillis());
             return updated > 0;
         });
         return result != null && result;
@@ -364,19 +373,23 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
      * Atomically deletes the entry for {@code key} only if the current stored value equals {@code expectedValue}. An
      * entry that has expired is not deleted by this method, as {@link #get(String)} does not return it either.
      * <p/>
-     * The comparison is performed on the serialized (byte[]) representation of the value. See the note on
-     * {@link #replace(String, Object, Object, Duration)} for caveats about non-deterministic serialization.
+     * The database compares the stored bytes and type of the value, as
+     * {@link #replace(String, Object, Object, Duration)} does.
      *
      * @param  key           the key to conditionally delete
-     * @param  expectedValue the value that must currently be stored (compared by serialized bytes)
+     * @param  expectedValue the value that must currently be stored
      * @return               {@code true} if the entry was deleted, {@code false} if the current value did not match or
      *                       has expired
      */
     @Override
     public boolean delete(String key, Object expectedValue) {
+        ValueType expectedType = expectedTypeOf(expectedValue);
+        if (expectedType == null) {
+            return false;
+        }
         Boolean result = transactionTemplate.execute(status -> {
-            byte[] expectedBytes = KeyValueRepositoryHelper.serialize(expectedValue);
-            int deleted = jdbcTemplate.update(getDeleteIfValueString(), key, expectedBytes, System.currentTimeMillis());
+            int deleted = jdbcTemplate.update(getDeleteIfValueString(), key, KeyValueRepositoryHelper.toBytes(expectedValue),
+                    expectedType.name(), System.currentTimeMillis());
             return deleted > 0;
         });
         return result != null && result;
@@ -393,9 +406,9 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
      * is deleted, unless it has been stored again meanwhile, and {@code null} is returned.
      *
      * @param  key the key to look up
-     * @return     the deserialized value, or {@code null} if not found or expired
+     * @return     the stored value, or {@code null} if not found or expired
      */
-    private Object doGet(String key) {
+    private Stored doGet(String key) {
         try {
             // Use a single-element array as the expired flag.
             // The DELETE for expired rows is performed after queryForObject returns so that we
@@ -403,14 +416,15 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
             // JDBC drivers dislike that).
             final boolean[] expired = { false };
             final long now = System.currentTimeMillis();
-            Object value = jdbcTemplate.queryForObject(getSelectString(), (rs, rowNum) -> {
+            Stored value = jdbcTemplate.queryForObject(getSelectString(), (rs, rowNum) -> {
                 byte[] bytes = rs.getBytes(1);
-                long expiresAt = rs.getLong(2);
+                String type = rs.getString(2);
+                long expiresAt = rs.getLong(3);
                 if (expiresAt > 0 && now >= expiresAt) {
                     expired[0] = true;
                     return null;
                 }
-                return KeyValueRepositoryHelper.deserialize(bytes, deserializationFilter);
+                return new Stored(KeyValueRepositoryHelper.fromBytes(KeyValueRepositoryHelper.valueTypeOf(type, key), bytes));
             }, key);
             if (expired[0]) {
                 // delete the row only if it is still expired: another transaction may have stored the key again
@@ -421,6 +435,32 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
             return value;
         } catch (EmptyResultDataAccessException e) {
             return null;
+        }
+    }
+
+    // the value that a put or delete replaces: an entry that cannot be read (such as one of an older version) does not
+    // stop the put or delete that replaces it
+    private Object previousValue(String key) {
+        try {
+            return Stored.valueOf(doGet(key));
+        } catch (IllegalStateException e) {
+            LOG.warn("Replacing an entry that cannot be read: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    // the type of an expected value, or null when no stored value can equal it (it is of another type)
+    private static ValueType expectedTypeOf(Object value) {
+        return KeyValueRepositoryHelper.isStorable(value) ? KeyValueRepositoryHelper.valueType(value) : null;
+    }
+
+    /**
+     * A value read from the table, which can be {@code null}: a stored {@code null} is not a missing entry.
+     */
+    private record Stored(Object value) {
+
+        static Object valueOf(Stored stored) {
+            return stored != null ? stored.value() : null;
         }
     }
 
@@ -566,17 +606,4 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
         this.deleteIfExpiredString = deleteIfExpiredString;
     }
 
-    public String getDeserializationFilter() {
-        return deserializationFilter;
-    }
-
-    /**
-     * Sets an {@link java.io.ObjectInputFilter} pattern (same syntax as {@code jdk.serialFilter}) applied when
-     * deserializing values read back from the repository. When not set, the JVM-wide {@code jdk.serialFilter} is used
-     * if present, otherwise a conservative default filter is applied. Widen this pattern when storing instances of your
-     * own classes in the repository.
-     */
-    public void setDeserializationFilter(String deserializationFilter) {
-        this.deserializationFilter = deserializationFilter;
-    }
 }

@@ -60,9 +60,10 @@ public class McpServerInstructions implements InitialResponseInfo {
             - YAML DSL: onException, errorHandler, routeConfiguration, intercept and onCompletion are top-level \
             entries beside route (or inside routeConfiguration), never steps. handled and continued are \
             expressions: handled: {constant: {expression: "true"}}.
-            - camel run: camel.server.port (or camel run --port) sets the HTTP port. Extra jars: a //DEPS line in a \
-            source file, camel.jbang.dependencies=group:artifact:version in application.properties, or --dep on the \
-            command line (camel_run has no dependencies argument, so use one of the first two).
+            - camel run: camel.server.port (or camel run --port) sets the HTTP port. Extra jars: \
+            camel.jbang.dependencies=group:artifact:version in application.properties, or --dep on the command line \
+            (camel_run has no dependencies argument, so use application.properties). //DEPS lines in source files \
+            are deprecated.
             - mail producer: the Subject, From and To headers are ignored unless useHeaderSubject=true, \
             useHeaderFrom=true and useHeaderRecipients=true; otherwise use the subject, from and to options.
             - Before an http or mail producer, remove the Camel* headers you did not set yourself \
@@ -76,10 +77,11 @@ public class McpServerInstructions implements InitialResponseInfo {
             - options, URI syntax, headers of a component, EIP, data format or language: camel_catalog_doc \
             (optionsFilter checks several options in one call: a,b,c)
             - which component for a protocol or product: camel_catalog_find
-            - a validated YAML sample and where it goes: camel_catalog_sample
+            - a validated YAML sample or a problem-level recipe index/full route: camel_catalog_sample
             - complete example projects: camel_catalog_examples
-            - a sample Citrus test (test/<name>.citrus.it.yaml, run with camel test run): the test/ file of an \
-            example, camel_catalog_examples with filter citrus
+            - a Citrus test (test/<name>.citrus.it.yaml, run with camel test run): camel_catalog_doc \
+            name=citrus-test (its actions and a sample; docPage=http:sendRequest for one action), and the test/ \
+            file of an example, camel_catalog_examples with filter citrus
             - Maven coordinates (the --dep value) of a Java class: camel_dependency_for_class
             - validate YAML/Java/XML/properties before writing: camel_validate_source
             - run an integration: camel_run; its log: camel_get_log; its errors: camel_get_errors

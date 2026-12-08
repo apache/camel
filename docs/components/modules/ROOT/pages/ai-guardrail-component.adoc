@@ -1,0 +1,1 @@
+../../../../../components/camel-ai/camel-ai-guardrail/src/main/docs/ai-guardrail-component.adoc

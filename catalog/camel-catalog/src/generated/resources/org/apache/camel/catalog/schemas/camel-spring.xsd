@@ -732,7 +732,8 @@ differs at runtime.
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Intercepts each message at every processing step in the route, allowing cross-cutting logic such as logging or auditing
+Intercepts each message at every processing step of the main route path, allowing cross-cutting logic such as logging or
+auditing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -4627,7 +4628,11 @@ When using this, then any other circuit breaker options are not in use.
             <xs:documentation xml:lang="en">
 <![CDATA[
 Refers to an existing io.github.resilience4j.circuitbreaker.CircuitBreakerConfig instance to lookup and use from the
-registry.
+registry. It is used as the base configuration, and the other circuit breaker options that are configured are applied on
+top of it. When recordExceptions or ignoreExceptions are also set, they replace a custom record or ignore exception
+predicate of the referenced config instead of combining with it, while its exception classes are kept. When the
+circuitBreaker option is also set, that circuit breaker keeps its own configuration, and only the record and ignore
+exceptions of this config decide whether the fallback runs.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11569,8 +11574,9 @@ Any exception thrown from this processor is ignored.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-If enabled, uses the original input message (body and headers) when the exchange is moved to the dead letter queue after
-all redelivery attempts have been exhausted. Cannot be used together with useOriginalBody. Default value: false
+If enabled, the steps of this onException get the original input message (body and headers) instead of the message as
+the route changed it before the failure, and so does a dead letter queue. Inside a Splitter, the original message is the
+split message, such as the line being processed. Cannot be used together with useOriginalBody. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11579,9 +11585,10 @@ all redelivery attempts have been exhausted. Cannot be used together with useOri
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-If enabled, uses the original input message body (but not headers) when the exchange is moved to the dead letter queue
-after all redelivery attempts have been exhausted. This allows enriching the message with custom headers while keeping
-the original body. Cannot be used together with useOriginalMessage. Default value: false
+If enabled, the steps of this onException get the original input message body (but not headers) instead of the body as
+the route changed it before the failure, and so does a dead letter queue. Inside a Splitter, the original body is the
+split message, such as the line being processed. This allows enriching the message with custom headers while keeping the
+original body. Cannot be used together with useOriginalMessage. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -15178,7 +15185,6 @@ List of bean definitions to be registered in the Camel registry.
           </xs:documentation>
         </xs:annotation>
       </xs:element>
-      <xs:any maxOccurs="unbounded" minOccurs="0" namespace="##other" processContents="skip"/>
       <xs:element maxOccurs="unbounded" minOccurs="0" name="sslContextParameters">
         <xs:annotation>
           <xs:documentation xml:lang="en">
@@ -17728,6 +17734,7 @@ Deprecated: .
           <xs:element minOccurs="0" name="sniHostNames" type="tns:sniHostNames"/>
         </xs:all>
         <xs:attribute name="sessionTimeout" type="xs:string"/>
+        <xs:attribute name="endpointIdentificationAlgorithm" type="xs:string"/>
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>

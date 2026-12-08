@@ -44,8 +44,10 @@ public interface WhatsAppEndpointBuilderFactory {
             return (AdvancedWhatsAppEndpointConsumerBuilder) this;
         }
         /**
-         * The authorization access token taken from whatsapp-business
-         * dashboard.
+         * The access token from the Meta for Developers app dashboard, sent as
+         * a Bearer token with every request to the WhatsApp Cloud API. If not
+         * set, the authorizationToken of the component is used; creating the
+         * endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -116,7 +118,11 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * Webhook verify token.
+         * The verify token that is set for the webhook in the Meta for
+         * Developers app dashboard. In webhook mode, WhatsApp sends it as
+         * hub.verify_token in its verification request, and the hub.challenge
+         * is returned only when it matches. If not set, the webhookVerifyToken
+         * of the component is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -258,7 +264,9 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * Facebook graph api version.
+         * The version of the Graph API, put in the request URI after baseUri,
+         * for example v27.0. If not set, the apiVersion of the component is
+         * used (v27.0 by default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -272,8 +280,9 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * Can be used to set an alternative base URI, e.g. when you want to
-         * test the component against a mock WhatsApp API.
+         * The base URI of the Graph API, for example to test the component
+         * against a mock WhatsApp API. If not set, the baseUri of the component
+         * is used (https://graph.facebook.com by default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -287,7 +296,11 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * HttpClient implementation.
+         * A custom java.net.http.HttpClient to call the WhatsApp Cloud API. If
+         * not set, the client of the component is used, otherwise an HttpClient
+         * that prefers HTTP/2 and has a connect timeout of 10 seconds is
+         * created when the endpoint starts. Not used when whatsappService is
+         * set.
          * 
          * The option is a: <code>java.net.http.HttpClient</code> type.
          * 
@@ -301,7 +314,11 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * HttpClient implementation.
+         * A custom java.net.http.HttpClient to call the WhatsApp Cloud API. If
+         * not set, the client of the component is used, otherwise an HttpClient
+         * that prefers HTTP/2 and has a connect timeout of 10 seconds is
+         * created when the endpoint starts. Not used when whatsappService is
+         * set.
          * 
          * The option will be converted to a
          * <code>java.net.http.HttpClient</code> type.
@@ -316,7 +333,10 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * Webhook path.
+         * In webhook mode, the path at which the webhook receives the requests
+         * of WhatsApp. It replaces the webhookPath of the webhook endpoint; a
+         * leading slash is added when missing, and the webhookBasePath of the
+         * webhook endpoint, when set, is put in front of it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -331,7 +351,9 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * WhatsApp service implementation.
+         * A custom WhatsAppService that sends the messages instead of the
+         * built-in WhatsApp Cloud API client. When set, httpClient, baseUri and
+         * apiVersion are not used, and authorizationToken is not passed to it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.whatsapp.WhatsAppService</code>
@@ -347,7 +369,9 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * WhatsApp service implementation.
+         * A custom WhatsAppService that sends the messages instead of the
+         * built-in WhatsApp Cloud API client. When set, httpClient, baseUri and
+         * apiVersion are not used, and authorizationToken is not passed to it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.whatsapp.WhatsAppService</code>
@@ -375,8 +399,46 @@ public interface WhatsAppEndpointBuilderFactory {
         }
 
         /**
-         * The authorization access token taken from whatsapp-business
-         * dashboard.
+         * The time in milliseconds to wait for the response headers of the
+         * WhatsApp Cloud API to a request. When it expires, the exchange fails
+         * with a java.net.http.HttpTimeoutException. 0 or less waits without a
+         * timeout. The connect timeout is set on the httpClient.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 30000
+         * Group: producer
+         * 
+         * @param requestTimeout the value to set
+         * @return the dsl builder
+         */
+        default WhatsAppEndpointProducerBuilder requestTimeout(long requestTimeout) {
+            doSetProperty("requestTimeout", requestTimeout);
+            return this;
+        }
+        /**
+         * The time in milliseconds to wait for the response headers of the
+         * WhatsApp Cloud API to a request. When it expires, the exchange fails
+         * with a java.net.http.HttpTimeoutException. 0 or less waits without a
+         * timeout. The connect timeout is set on the httpClient.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 30000
+         * Group: producer
+         * 
+         * @param requestTimeout the value to set
+         * @return the dsl builder
+         */
+        default WhatsAppEndpointProducerBuilder requestTimeout(String requestTimeout) {
+            doSetProperty("requestTimeout", requestTimeout);
+            return this;
+        }
+        /**
+         * The access token from the Meta for Developers app dashboard, sent as
+         * a Bearer token with every request to the WhatsApp Cloud API. If not
+         * set, the authorizationToken of the component is used; creating the
+         * endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -447,7 +509,11 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * Webhook verify token.
+         * The verify token that is set for the webhook in the Meta for
+         * Developers app dashboard. In webhook mode, WhatsApp sends it as
+         * hub.verify_token in its verification request, and the hub.challenge
+         * is returned only when it matches. If not set, the webhookVerifyToken
+         * of the component is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -517,7 +583,9 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * Facebook graph api version.
+         * The version of the Graph API, put in the request URI after baseUri,
+         * for example v27.0. If not set, the apiVersion of the component is
+         * used (v27.0 by default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -531,8 +599,9 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * Can be used to set an alternative base URI, e.g. when you want to
-         * test the component against a mock WhatsApp API.
+         * The base URI of the Graph API, for example to test the component
+         * against a mock WhatsApp API. If not set, the baseUri of the component
+         * is used (https://graph.facebook.com by default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -546,7 +615,11 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * HttpClient implementation.
+         * A custom java.net.http.HttpClient to call the WhatsApp Cloud API. If
+         * not set, the client of the component is used, otherwise an HttpClient
+         * that prefers HTTP/2 and has a connect timeout of 10 seconds is
+         * created when the endpoint starts. Not used when whatsappService is
+         * set.
          * 
          * The option is a: <code>java.net.http.HttpClient</code> type.
          * 
@@ -560,7 +633,11 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * HttpClient implementation.
+         * A custom java.net.http.HttpClient to call the WhatsApp Cloud API. If
+         * not set, the client of the component is used, otherwise an HttpClient
+         * that prefers HTTP/2 and has a connect timeout of 10 seconds is
+         * created when the endpoint starts. Not used when whatsappService is
+         * set.
          * 
          * The option will be converted to a
          * <code>java.net.http.HttpClient</code> type.
@@ -575,7 +652,10 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * Webhook path.
+         * In webhook mode, the path at which the webhook receives the requests
+         * of WhatsApp. It replaces the webhookPath of the webhook endpoint; a
+         * leading slash is added when missing, and the webhookBasePath of the
+         * webhook endpoint, when set, is put in front of it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -590,7 +670,9 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * WhatsApp service implementation.
+         * A custom WhatsAppService that sends the messages instead of the
+         * built-in WhatsApp Cloud API client. When set, httpClient, baseUri and
+         * apiVersion are not used, and authorizationToken is not passed to it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.whatsapp.WhatsAppService</code>
@@ -606,7 +688,9 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * WhatsApp service implementation.
+         * A custom WhatsAppService that sends the messages instead of the
+         * built-in WhatsApp Cloud API client. When set, httpClient, baseUri and
+         * apiVersion are not used, and authorizationToken is not passed to it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.whatsapp.WhatsAppService</code>
@@ -635,8 +719,10 @@ public interface WhatsAppEndpointBuilderFactory {
         }
 
         /**
-         * The authorization access token taken from whatsapp-business
-         * dashboard.
+         * The access token from the Meta for Developers app dashboard, sent as
+         * a Bearer token with every request to the WhatsApp Cloud API. If not
+         * set, the authorizationToken of the component is used; creating the
+         * endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -707,7 +793,11 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * Webhook verify token.
+         * The verify token that is set for the webhook in the Meta for
+         * Developers app dashboard. In webhook mode, WhatsApp sends it as
+         * hub.verify_token in its verification request, and the hub.challenge
+         * is returned only when it matches. If not set, the webhookVerifyToken
+         * of the component is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -734,7 +824,9 @@ public interface WhatsAppEndpointBuilderFactory {
         }
 
         /**
-         * Facebook graph api version.
+         * The version of the Graph API, put in the request URI after baseUri,
+         * for example v27.0. If not set, the apiVersion of the component is
+         * used (v27.0 by default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -748,8 +840,9 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * Can be used to set an alternative base URI, e.g. when you want to
-         * test the component against a mock WhatsApp API.
+         * The base URI of the Graph API, for example to test the component
+         * against a mock WhatsApp API. If not set, the baseUri of the component
+         * is used (https://graph.facebook.com by default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -763,7 +856,11 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * HttpClient implementation.
+         * A custom java.net.http.HttpClient to call the WhatsApp Cloud API. If
+         * not set, the client of the component is used, otherwise an HttpClient
+         * that prefers HTTP/2 and has a connect timeout of 10 seconds is
+         * created when the endpoint starts. Not used when whatsappService is
+         * set.
          * 
          * The option is a: <code>java.net.http.HttpClient</code> type.
          * 
@@ -777,7 +874,11 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * HttpClient implementation.
+         * A custom java.net.http.HttpClient to call the WhatsApp Cloud API. If
+         * not set, the client of the component is used, otherwise an HttpClient
+         * that prefers HTTP/2 and has a connect timeout of 10 seconds is
+         * created when the endpoint starts. Not used when whatsappService is
+         * set.
          * 
          * The option will be converted to a
          * <code>java.net.http.HttpClient</code> type.
@@ -792,7 +893,10 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * Webhook path.
+         * In webhook mode, the path at which the webhook receives the requests
+         * of WhatsApp. It replaces the webhookPath of the webhook endpoint; a
+         * leading slash is added when missing, and the webhookBasePath of the
+         * webhook endpoint, when set, is put in front of it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -807,7 +911,9 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * WhatsApp service implementation.
+         * A custom WhatsAppService that sends the messages instead of the
+         * built-in WhatsApp Cloud API client. When set, httpClient, baseUri and
+         * apiVersion are not used, and authorizationToken is not passed to it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.whatsapp.WhatsAppService</code>
@@ -823,7 +929,9 @@ public interface WhatsAppEndpointBuilderFactory {
             return this;
         }
         /**
-         * WhatsApp service implementation.
+         * A custom WhatsAppService that sends the messages instead of the
+         * built-in WhatsApp Cloud API client. When set, httpClient, baseUri and
+         * apiVersion are not used, and authorizationToken is not passed to it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.whatsapp.WhatsAppService</code>
@@ -865,7 +973,9 @@ public interface WhatsAppEndpointBuilderFactory {
          * Syntax: <code>whatsapp:phoneNumberId</code>
          * 
          * Path parameter: phoneNumberId (required)
-         * The phone number ID taken from whatsapp-business dashboard.
+         * The ID of the WhatsApp business phone number (not the phone number
+         * itself), from the Meta for Developers app dashboard. The messages are
+         * sent from this number, and the media are uploaded for it.
          * 
          * @param path phoneNumberId
          * @return the dsl builder
@@ -884,7 +994,9 @@ public interface WhatsAppEndpointBuilderFactory {
          * Syntax: <code>whatsapp:phoneNumberId</code>
          * 
          * Path parameter: phoneNumberId (required)
-         * The phone number ID taken from whatsapp-business dashboard.
+         * The ID of the WhatsApp business phone number (not the phone number
+         * itself), from the Meta for Developers app dashboard. The messages are
+         * sent from this number, and the media are uploaded for it.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -936,6 +1048,76 @@ public interface WhatsAppEndpointBuilderFactory {
         @Deprecated
         public String whatsAppRecipientPhoneNumberId() {
             return "CamelWhatsAppRecipientPhoneNumberId";
+        }
+        /**
+         * In webhook mode, the HTTP method of the request, set by the HTTP
+         * server. A GET is a webhook verification request; any other method is
+         * an event.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpMethod}.
+         */
+        public String httpMethod() {
+            return "CamelHttpMethod";
+        }
+        /**
+         * In webhook mode, the raw (not decoded) query of a verification
+         * request, set by the HTTP server. The hub.mode, hub.verify_token and
+         * hub.challenge parameters are read from it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpRawQuery}.
+         */
+        public String httpRawQuery() {
+            return "CamelHttpRawQuery";
+        }
+        /**
+         * In webhook mode, the query of a verification request, set by the HTTP
+         * server. Read only when CamelHttpRawQuery is not set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpQuery}.
+         */
+        public String httpQuery() {
+            return "CamelHttpQuery";
+        }
+        /**
+         * In webhook mode, the HMAC-SHA256 signature of the event body that
+         * WhatsApp sends in the X-Hub-Signature-256 HTTP header (sha256=
+         * followed by the hex digest). It is checked against webhookSecret
+         * unless webhookVerification is false.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code X-Hub-Signature-256}.
+         */
+        public String xHubSignature256() {
+            return "X-Hub-Signature-256";
+        }
+        /**
+         * In webhook mode, the HTTP status code of the response to WhatsApp:
+         * 400 or 403 when a verification request or an event is rejected, else
+         * 200 for an event, unless the route set another code.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
         }
     }
     static WhatsAppEndpointBuilder endpointBuilder(String componentName, String path) {

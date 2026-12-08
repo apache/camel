@@ -287,7 +287,7 @@ YAML::
       uri: direct:a
       steps:
         - split:
-            parallelProcessing: "true"
+            parallelProcessing: true
             expression:
               simple:
                 expression: "${body}"
@@ -359,7 +359,7 @@ YAML::
       uri: direct:a
       steps:
         - split:
-            parallelProcessing: "true"
+            parallelProcessing: true
             expression:
               simple:
                 expression: "${body}"
@@ -380,6 +380,74 @@ YAML::
 The Splitter will by default return the original input message.
 
 You can control this by using a custom `AggregationStrategy`.
+
+=== Doing something after the last split message
+
+The split messages are copies of the input message, and the Splitter returns the original input message when it is
+complete. So a header, property or variable that you set while processing a split message is gone after the split.
+
+To do something once all the messages are split, such as logging how many lines a file had, use a
+xref:filter-eip.adoc[Filter] inside the split that matches only the last split message.
+The exchange property `CamelSplitComplete` is `true` for the last split message, and `CamelSplitSize` holds the total number of split messages.
+This also works in streaming mode, where `CamelSplitSize` is only set on the last split message.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .split(body().tokenize("\n")).streaming()
+        .to("direct:line")
+        .filter(exchangeProperty(Exchange.SPLIT_COMPLETE))
+            .log("File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines")
+        .end()
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="file:inbox"/>
+    <split streaming="true">
+        <tokenize token="\n"/>
+        <to uri="direct:line"/>
+        <filter>
+            <simple>${exchangeProperty.CamelSplitComplete}</simple>
+            <log message="File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"/>
+        </filter>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - split:
+            expression:
+              tokenize:
+                token: "\n"
+            streaming: true
+            steps:
+              - to:
+                  uri: direct:line
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${exchangeProperty.CamelSplitComplete}"
+                  steps:
+                    - log:
+                        message: "File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"
+----
+====
 
 === Aggregating
 
@@ -498,7 +566,7 @@ YAML::
       uri: direct:streaming
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: ","
@@ -544,7 +612,7 @@ YAML::
       uri: direct:streaming
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               method:
                 ref: "#class:com.foo.MyCustomSplitter"
@@ -662,11 +730,11 @@ YAML::
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: order
-                xml: "true"
+                xml: true
             steps:
               - to:
                   uri: activemq:queue:order
@@ -721,12 +789,12 @@ YAML::
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: order
                 inheritNamespaceTagName: orders
-                xml: "true"
+                xml: true
             steps:
               - to:
                   uri: activemq:queue:order
@@ -782,7 +850,7 @@ YAML::
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               xtokenize:
                 expression: //ns1:order
@@ -913,11 +981,11 @@ YAML::
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: "\n"
-                group: 1000
+                group: "1000"
             steps:
               - to:
                   uri: activemq:queue:order
@@ -1122,7 +1190,7 @@ YAML::
       uri: direct:start
       steps:
         - split:
-            group: "3"
+            group: 3
             expression:
               simple:
                 expression: "${body}"
@@ -1188,7 +1256,7 @@ YAML::
       uri: direct:start
       steps:
         - split:
-            maxFailedRecords: "5"
+            maxFailedRecords: 5
             expression:
               simple:
                 expression: "${body}"
@@ -1246,7 +1314,7 @@ YAML::
       uri: direct:start
       steps:
         - split:
-            errorThreshold: "0.5"
+            errorThreshold: 0.5
             expression:
               simple:
                 expression: "${body}"
@@ -1495,7 +1563,7 @@ YAML::
       uri: direct:start
       steps:
         - split:
-            stopOnException: "true"
+            stopOnException: true
             expression:
               tokenize:
                 token: ","
@@ -1641,7 +1709,7 @@ YAML::
         - to:
             uri: mock:a
         - split:
-            shareUnitOfWork: "true"
+            shareUnitOfWork: true
             expression:
               tokenize:
                 token: ","

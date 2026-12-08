@@ -17,7 +17,6 @@
 package org.apache.camel.component.file;
 
 import java.io.File;
-import java.nio.file.Files;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -26,7 +25,6 @@ import java.util.Set;
 import org.apache.camel.Category;
 import org.apache.camel.Component;
 import org.apache.camel.Exchange;
-import org.apache.camel.Message;
 import org.apache.camel.PollingConsumer;
 import org.apache.camel.Processor;
 import org.apache.camel.component.file.strategy.FileMoveExistingStrategy;
@@ -45,7 +43,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Read and write files.
+ * Read and write files in a directory of the file system.
  */
 @UriEndpoint(firstVersion = "1.0.0", scheme = "file", title = "File", syntax = "file:directoryName",
              category = { Category.FILE, Category.CORE }, headersClass = FileConstants.class)
@@ -72,28 +70,70 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
 
     private final FileOperations operations = new FileOperations(this);
 
-    @UriPath(name = "directoryName")
+    @UriPath(name = "directoryName",
+             description = "The starting directory: the consumer reads the files in it, and the producer writes the files"
+                           + " in it (or in a subdirectory, when the file name has a path). A relative path is relative to"
+                           + " the working directory of the JVM. The directory is fixed when the endpoint is created and"
+                           + " cannot contain ${ } expressions: use the fileName option for a dynamic file name.")
     @Metadata(required = true)
     private File file;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether to create missing directories one level at a time (File.mkdir for each level)"
+                            + " instead of all levels in one call (File.mkdirs). Some file shares need this. When the"
+                            + " chmodDirectory option is set, the directories are always created one level at a time.")
     protected boolean autoCreateStepwise;
-    @UriParam(label = "advanced", defaultValue = "true")
+    @UriParam(label = "advanced", defaultValue = "true",
+              description = "Whether to copy the file to the target and then delete the original when the file cannot be"
+                            + " renamed (moved), for example when the target is on another file system. The copy is used"
+                            + " after 3 failed rename attempts, which take about 2 seconds. Files are renamed, for example,"
+                            + " by the move, preMove and moveFailed options of the consumer, and by the tempFileName and"
+                            + " moveExisting options of the producer.")
     private boolean copyAndDeleteOnRenameFail = true;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether to rename (move) files by copying them to the target and then deleting the original,"
+                            + " instead of renaming them. Use it where the regular rename is unreliable, for example across"
+                            + " file systems or on network shares. It takes precedence over copyAndDeleteOnRenameFail, which"
+                            + " copies the file only after the rename attempts have failed.")
     private boolean renameUsingCopy;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether the consumer also reads hidden files, which are files whose name starts with a dot."
+                            + " By default, they are skipped.")
     private boolean includeHiddenFiles;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether the consumer also reads hidden directories: directories whose name starts with a"
+                            + " dot, or that the file system marks as hidden (such as with the hidden attribute on"
+                            + " Windows). By default, they are skipped, also when the starting directory itself is hidden."
+                            + " The .camel directory, where the consumer moves the processed files by default, is always"
+                            + " skipped.")
     private boolean includeHiddenDirs;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether the consumer fails to start when the starting directory does not exist. The"
+                            + " autoCreate option, which is enabled by default, creates the missing directory, so this only"
+                            + " has an effect when autoCreate is false.")
     private boolean startingDirectoryMustExist;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether the consumer fails to start when the JVM cannot read and write the starting"
+                            + " directory. It requires startingDirectoryMustExist to be true: the consumer fails to start"
+                            + " when only this option is set.")
     private boolean startingDirectoryMustHaveAccess;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether a poll fails when the starting directory does not exist (or is not a directory). By"
+                            + " default, the poll then finds no files. Unlike startingDirectoryMustExist, which is checked"
+                            + " when the consumer starts, this is checked on every poll.")
     private boolean directoryMustExist;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "Whether the consumer sets the CamelFileContentType header to the content type of the file,"
+                            + " as java.nio.file.Files.probeContentType detects it. The result depends on the platform and"
+                            + " is usually based on the file name extension; it is null when the type cannot be"
+                            + " determined.")
     private boolean probeContentType;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "A comma-separated list of file attributes that the consumer reads into the"
+                            + " CamelFileExtendedAttributes header (a Map keyed by view:name). Each entry is a"
+                            + " java.nio.file attribute name such as posix:permissions, posix:owner or"
+                            + " basic:lastAccessTime. An entry view:*, such as posix:*, reads all the attributes of the"
+                            + " view, * reads all the basic attributes, and a name without a view is a basic attribute."
+                            + " The view must be supported by the file system.")
     private String extendedAttributes;
     @UriParam(label = "advanced", defaultValue = "REPORT",
               description = "What to do with malformed input and unmappable characters when a file is read or written with"
@@ -106,11 +146,21 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
                             + " acceptable.")
     private CharsetErrorAction charsetErrorAction = CharsetErrorAction.REPORT;
     @Deprecated
-    @UriParam(label = "producer,advanced", defaultValue = "false")
+    @UriParam(label = "producer,advanced", defaultValue = "false",
+              description = "Has no effect: the producer does not force (sync) the written data to the storage device."
+                            + " Deprecated, to be removed in a future release.")
     private boolean forceWrites;
-    @UriParam(label = "producer,advanced")
+    @UriParam(label = "producer,advanced",
+              description = "The POSIX permissions to set on each file that the producer writes, as three octal digits"
+                            + " such as 644. A fourth leading digit, as in 0644, is ignored. Requires a file system that"
+                            + " supports POSIX permissions.")
     private String chmod;
-    @UriParam(label = "producer,advanced")
+    @UriParam(label = "producer,advanced",
+              description = "The POSIX permissions to set on each directory that the component creates (missing parent"
+                            + " directories of a file the producer writes, and the starting directory created by"
+                            + " autoCreate), as three octal digits such as 755. A fourth leading digit, as in 0755, is"
+                            + " ignored. The directories are then created one level at a time. Requires a file system that"
+                            + " supports POSIX permissions.")
     private String chmodDirectory;
 
     public FileEndpoint() {
@@ -261,9 +311,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return file;
     }
 
-    /**
-     * The starting directory
-     */
     public void setFile(File file) {
         this.file = file;
         // update configuration as well
@@ -300,10 +347,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return autoCreateStepwise;
     }
 
-    /**
-     * When auto-creating directories should each subdirectory be created one at a time. This may be needed due to
-     * security issues on some file-shares.
-     */
     public void setAutoCreateStepwise(boolean autoCreateStepwise) {
         this.autoCreateStepwise = autoCreateStepwise;
     }
@@ -312,10 +355,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return copyAndDeleteOnRenameFail;
     }
 
-    /**
-     * Whether to fall back and do a copy and delete file, in case the file could not be renamed directly. This option
-     * is not available for the FTP component.
-     */
     public void setCopyAndDeleteOnRenameFail(boolean copyAndDeleteOnRenameFail) {
         this.copyAndDeleteOnRenameFail = copyAndDeleteOnRenameFail;
     }
@@ -324,12 +363,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return renameUsingCopy;
     }
 
-    /**
-     * Perform rename operations using a copy and delete strategy. This is primarily used in environments where the
-     * regular rename operation is unreliable (e.g., across different file systems or networks). This option takes
-     * precedence over the copyAndDeleteOnRenameFail parameter that will automatically fall back to the copy and delete
-     * strategy, but only after additional delays.
-     */
     public void setRenameUsingCopy(boolean renameUsingCopy) {
         this.renameUsingCopy = renameUsingCopy;
     }
@@ -338,10 +371,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return includeHiddenFiles;
     }
 
-    /**
-     * Whether to accept hidden files. Files which names starts with dot is regarded as a hidden file, and by default
-     * not included. Set this option to true to include hidden files in the file consumer.
-     */
     public void setIncludeHiddenFiles(boolean includeHiddenFiles) {
         this.includeHiddenFiles = includeHiddenFiles;
     }
@@ -350,10 +379,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return includeHiddenDirs;
     }
 
-    /**
-     * Whether to accept hidden directories. Directories which names starts with dot are regarded as a hidden directory,
-     * and by default are not included. Set this option to true to include hidden directories in the file consumer.
-     */
     public void setIncludeHiddenDirs(boolean includeHiddenDirs) {
         this.includeHiddenDirs = includeHiddenDirs;
     }
@@ -362,11 +387,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return startingDirectoryMustExist;
     }
 
-    /**
-     * Whether the starting directory must exist. Mind that the autoCreate option is default enabled, which means the
-     * starting directory is normally auto created if it doesn't exist. You can disable autoCreate and enable this to
-     * ensure the starting directory must exist. Will throw an exception if the directory doesn't exist.
-     */
     public void setStartingDirectoryMustExist(boolean startingDirectoryMustExist) {
         this.startingDirectoryMustExist = startingDirectoryMustExist;
     }
@@ -375,11 +395,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return startingDirectoryMustHaveAccess;
     }
 
-    /**
-     * Whether the starting directory has access permissions. Mind that the startingDirectoryMustExist parameter must be
-     * set to true to verify that the directory exists. Will throw an exception if the directory doesn't have read and
-     * write permissions.
-     */
     public void setStartingDirectoryMustHaveAccess(boolean startingDirectoryMustHaveAccess) {
         this.startingDirectoryMustHaveAccess = startingDirectoryMustHaveAccess;
     }
@@ -388,9 +403,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return directoryMustExist;
     }
 
-    /**
-     * Similar to the startingDirectoryMustExist option, but this applies during polling (after starting the consumer).
-     */
     public void setDirectoryMustExist(boolean directoryMustExist) {
         this.directoryMustExist = directoryMustExist;
     }
@@ -404,9 +416,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
     }
 
     /**
-     * Whether to force syncing, writes to the file system. You can turn this off if you do not want this level of
-     * guarantee, for example, if writing to logs / audit logs etc.; this would yield better performance.
-     *
      * @deprecated This option has had no effect since Camel 2.20 and will be removed in a future release.
      */
     @Deprecated
@@ -418,11 +427,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return probeContentType;
     }
 
-    /**
-     * Whether to enable probing of the content type. If enable then the consumer uses
-     * {@link Files#probeContentType(java.nio.file.Path)} to determine the content-type of the file, and store that as a
-     * header with key {@link Exchange#FILE_CONTENT_TYPE} on the {@link Message}.
-     */
     public void setProbeContentType(boolean probeContentType) {
         this.probeContentType = probeContentType;
     }
@@ -431,10 +435,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return extendedAttributes;
     }
 
-    /**
-     * To define which file attributes of interest. Like posix:permissions,posix:owner,basic:lastAccessTime, it supports
-     * basic wildcard like posix:*, basic:lastAccessTime
-     */
     public void setExtendedAttributes(String extendedAttributes) {
         this.extendedAttributes = extendedAttributes;
     }
@@ -520,10 +520,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return chmod;
     }
 
-    /**
-     * Specify the file permissions that are sent by the producer, the chmod value must be between 000 and 777; If there
-     * is a leading digit like in 0755, we will ignore it.
-     */
     public void setChmod(String chmod) {
         if (ObjectHelper.isNotEmpty(chmod) && chmodPermissionsAreValid(chmod)) {
             this.chmod = chmod.trim();
@@ -583,10 +579,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return chmodDirectory;
     }
 
-    /**
-     * Specify the directory permissions used when the producer creates missing directories, the chmod value must be
-     * between 000 and 777; If there is a leading digit like in 0755, we will ignore it.
-     */
     public void setChmodDirectory(String chmodDirectory) {
         if (ObjectHelper.isNotEmpty(chmodDirectory) && chmodPermissionsAreValid(chmodDirectory)) {
             this.chmodDirectory = chmodDirectory.trim();

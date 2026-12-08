@@ -51,7 +51,9 @@ public interface WhatsappComponentBuilderFactory {
     interface WhatsappComponentBuilder extends ComponentBuilder<WhatsAppComponent> {
     
         /**
-         * Phone Number ID taken from WhatsApp Meta for Developers Dashboard.
+         * The ID of the WhatsApp business phone number. Deprecation note: Not
+         * used: the phone number ID is taken from the endpoint URI, as the
+         * phoneNumberId path parameter.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -60,6 +62,7 @@ public interface WhatsappComponentBuilderFactory {
          * @param phoneNumberId the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default WhatsappComponentBuilder phoneNumberId(java.lang.String phoneNumberId) {
             doSetProperty("phoneNumberId", phoneNumberId);
             return this;
@@ -120,11 +123,13 @@ public interface WhatsappComponentBuilderFactory {
     
         
         /**
-         * WhatsApp Cloud API version.
+         * The version of the Graph API, put in the request URI after baseUri,
+         * for example v27.0. Used by the endpoints that do not set their own
+         * apiVersion.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
-         * Default: v13.0
+         * Default: v27.0
          * Group: advanced
          * 
          * @param apiVersion the value to set
@@ -159,8 +164,10 @@ public interface WhatsappComponentBuilderFactory {
     
         
         /**
-         * Can be used to set an alternative base URI, e.g. when you want to
-         * test the component against a mock WhatsApp API.
+         * The base URI of the Graph API, for example to test the component
+         * against a mock WhatsApp API. The requests go to
+         * baseUri/apiVersion/phoneNumberId/messages, and media uploads to
+         * .../media. Used by the endpoints that do not set their own baseUri.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -176,7 +183,10 @@ public interface WhatsappComponentBuilderFactory {
         }
     
         /**
-         * Java 11 HttpClient implementation.
+         * A custom java.net.http.HttpClient that the endpoints use to call the
+         * WhatsApp Cloud API, unless an endpoint sets its own httpClient. If
+         * not set, each endpoint creates an HttpClient that prefers HTTP/2 and
+         * has a connect timeout of 10 seconds.
          * 
          * The option is a: &lt;code&gt;java.net.http.HttpClient&lt;/code&gt;
          * type.
@@ -192,7 +202,11 @@ public interface WhatsappComponentBuilderFactory {
         }
     
         /**
-         * Webhook verify token.
+         * The verify token that is set for the webhook in the Meta for
+         * Developers app dashboard. In webhook mode, WhatsApp sends it as
+         * hub.verify_token in its verification request, and the hub.challenge
+         * is returned only when it matches. Used by the endpoints that do not
+         * set their own webhookVerifyToken.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -207,8 +221,9 @@ public interface WhatsappComponentBuilderFactory {
         }
     
         /**
-         * Authorization Token taken from WhatsApp Meta for Developers
-         * Dashboard.
+         * The access token from the Meta for Developers app dashboard, sent as
+         * a Bearer token with every request to the WhatsApp Cloud API. Used by
+         * the endpoints that do not set their own authorizationToken.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

@@ -239,10 +239,8 @@ public class SubscriptionHelper extends ServiceSupport {
                                 if (toSubscribe != null) {
                                     LOG.info("Subscribing to channels: {}", toSubscribe);
                                     for (var channelName : toSubscribe) {
-                                        var consumers = channelToConsumers.getOrDefault(channelName, emptySet());
-                                        for (var consumer : consumers) {
-                                            subscribe(consumer);
-                                        }
+                                        resubscribe(channelName,
+                                                channelToConsumers.getOrDefault(channelName, emptySet()));
                                     }
                                 }
                             }
@@ -346,6 +344,7 @@ public class SubscriptionHelper extends ServiceSupport {
                 "Error subscribing to %s: %s",
                 firstConsumer.getTopicName(), failure != null ? failure.getMessage() : error);
         boolean abort = true;
+        boolean retryOnConnect = true;
 
         LOG.warn(msg);
         if (isTemporaryError(message) || error.equals(AUTHENTICATION_INVALID) || error.startsWith(DENIED_BY_SEC_POLICY)
@@ -373,9 +372,7 @@ public class SubscriptionHelper extends ServiceSupport {
                         .build()
                         .run(component.getCamelContext(), () -> true);
 
-                for (var consumer : consumers) {
-                    subscribe(consumer);
-                }
+                resubscribe(channelName, consumers);
             }
         } else if (error.matches(INVALID_REPLAY_ID_PATTERN)) {
             abort = false;
@@ -383,18 +380,56 @@ public class SubscriptionHelper extends ServiceSupport {
             LOG.warn(error);
             LOG.warn("Falling back to replayId {} for channel {}", fallBackReplayId, channelName);
             replayExtension.setReplayId(channelName, fallBackReplayId);
-            for (var consumer : consumers) {
-                subscribe(consumer);
-            }
+            resubscribe(channelName, consumers);
         } else if (error.matches(CHANNEL_INVALID_PATTERN)) {
             LOG.warn("Channel invalid for channel {}, removing from subscription list", channelName);
             channelsToSubscribe.remove(channelName);
+            retryOnConnect = false;
         }
 
         if (abort && client != null) {
+            if (retryOnConnect) {
+                // the server rejected the subscription, so retry it on the next successful connect
+                requeueChannel(channelName);
+            }
             for (var consumer : consumers) {
                 consumer.getExceptionHandler().handleException(msg, new SalesforceException(msg, failure));
             }
+        }
+    }
+
+    /**
+     * CometD sends /meta/subscribe only for the first listener of a channel, and a rejection removes only that
+     * listener. Remove the listeners left on the channel before subscribing again, so that the subscribe is sent to the
+     * server. Both go in one batch: one request, so the server cannot handle the unsubscribe after the subscribe.
+     */
+    private void resubscribe(String channelName, Set<StreamingApiConsumer> consumers) {
+        lock.lock();
+        try {
+            if (client == null) {
+                return;
+            }
+            final ClientSessionChannel clientChannel = client.getChannel(channelName);
+            client.batch(() -> {
+                for (var consumer : consumers) {
+                    var listener = consumerToListener.get(consumer);
+                    if (listener != null) {
+                        clientChannel.unsubscribe(listener);
+                    }
+                }
+                for (var consumer : consumers) {
+                    subscribe(consumer);
+                }
+            });
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void requeueChannel(String channelName) {
+        // best effort: a channel left behind by a concurrent unsubscribe has no consumers, so connect skips it
+        if (channelToConsumers.containsKey(channelName)) {
+            channelsToSubscribe.add(channelName);
         }
     }
 
@@ -602,6 +637,11 @@ public class SubscriptionHelper extends ServiceSupport {
 
             // subscribe asynchronously
             final ClientSessionChannel clientChannel = client.getChannel(channelName);
+            // CometD keeps the listeners in a list, the same listener added twice would get every event twice
+            if (clientChannel.getSubscribers().contains(messageListener)) {
+                LOG.debug("Consumer already subscribed to channel {}", channelName);
+                return;
+            }
             clientChannel.subscribe(messageListener);
         } finally {
             lock.unlock();

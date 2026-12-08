@@ -65,8 +65,8 @@ public final class KMSHeaders {
     public static final String NUMBER_OF_BYTES = "CamelAlibabaKmsNumberOfBytes";
 
     @Metadata(label = "producer",
-              description = "The request ID that KMS returns in the response to the operation. The producer sets it, unless the"
-                            + " exchange fails.",
+              description = "The request ID that KMS returns in the response to the operation. The producer removes it before"
+                            + " a request, and sets it from the response.",
               javaType = "String")
     public static final String REQUEST_ID = "CamelAlibabaKmsRequestId";
 

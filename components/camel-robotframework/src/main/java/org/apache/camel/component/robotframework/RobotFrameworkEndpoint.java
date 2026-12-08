@@ -18,6 +18,7 @@ package org.apache.camel.component.robotframework;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.Category;
 import org.apache.camel.Exchange;
@@ -54,6 +55,12 @@ import org.robotframework.RobotFramework;
                                                  + " otherwise), and CamelRobotVariables the variables passed to it; a failed"
                                                  + " test does not fail the exchange"))
 public class RobotFrameworkEndpoint extends ResourceEndpoint {
+
+    /**
+     * Robot Framework runs in-process on Jython and redirects the JVM wide System.out and System.err during a run, so
+     * runs must not overlap in the same JVM.
+     */
+    private static final ReentrantLock RUN_LOCK = new ReentrantLock();
 
     @UriParam
     private RobotFrameworkCamelConfiguration configuration;
@@ -108,26 +115,26 @@ public class RobotFrameworkEndpoint extends ResourceEndpoint {
 
         generatedArguments.addNonEmptyStringToArguments(configuration.getName(), "-N");
         generatedArguments.addNonEmptyStringToArguments(configuration.getDocument(), "-D");
-        generatedArguments.addNonEmptyStringToArguments(configuration.getRunMode(), "--runmode");
+        // --runmode was removed in Robot Framework 2.8; use dryrun/exitOnFailure/skipTeardownOnExit/randomize instead
         generatedArguments.addFlagToArguments(configuration.isDryrun(), "--dryrun");
         generatedArguments.addFlagToArguments(configuration.isExitOnFailure(), "--exitonfailure");
         generatedArguments.addFlagToArguments(configuration.isSkipTeardownOnExit(), "--skipteardownonexit");
         generatedArguments.addNonEmptyStringToArguments(configuration.getRandomize(), "--randomize");
-        generatedArguments.addNonEmptyStringToArguments(configuration.getSplitOutputs(), "--splitoutputs");
+        // --splitoutputs and --summarytitle were removed in Robot Framework 3.0
         generatedArguments.addNonEmptyStringToArguments(configuration.getLogTitle(), "--logtitle");
         generatedArguments.addNonEmptyStringToArguments(configuration.getReportTitle(), "--reporttitle");
         generatedArguments.addNonEmptyStringToArguments(configuration.getReportBackground(), "--reportbackground");
-        generatedArguments.addNonEmptyStringToArguments(configuration.getSummaryTitle(), "--summarytitle");
         generatedArguments.addNonEmptyStringToArguments(configuration.getLogLevel(), "-L");
         generatedArguments.addNonEmptyStringToArguments(configuration.getSuiteStatLevel(), "--suitestatlevel");
-        generatedArguments.addNonEmptyStringToArguments(configuration.getMonitorWidth(), "--monitorwidth");
-        generatedArguments.addNonEmptyStringToArguments(configuration.getMonitorColors(), "--monitorcolors");
+        // --monitorwidth and --warnonskippedfiles were removed in Robot Framework 3.0
+        // --monitorcolors was replaced by --consolecolors in Robot Framework 2.9
+        generatedArguments.addNonEmptyStringToArguments(configuration.getConsole(), "--console");
+        generatedArguments.addNonEmptyStringToArguments(configuration.getMonitorColors(), "--consolecolors");
         generatedArguments.addNonEmptyStringToArguments(configuration.getListener(), "--listener");
 
         generatedArguments.addFlagToArguments(configuration.isRunEmptySuite(), "--runemptysuite");
         generatedArguments.addFlagToArguments(configuration.isNoStatusReturnCode(), "--nostatusrc");
         generatedArguments.addFlagToArguments(configuration.isTimestampOutputs(), "-T");
-        generatedArguments.addFlagToArguments(configuration.isWarnOnSkippedFiles(), "--warnonskippedfiles");
 
         generatedArguments.addListToArguments(
                 Arrays.asList((configuration.getMetadata() != null ? configuration.getMetadata() : "").split(",")), "-M");
@@ -148,6 +155,10 @@ public class RobotFrameworkEndpoint extends ResourceEndpoint {
                 Arrays.asList(
                         (configuration.getNonCriticalTags() != null ? configuration.getNonCriticalTags() : "").split(",")),
                 "-n");
+
+        // add user-configured static variables first (-v name:value)
+        generatedArguments.addListToArguments(
+                Arrays.asList((configuration.getVariables() != null ? configuration.getVariables() : "").split(",")), "-v");
 
         // create variables from camel exchange to pass into robot
         List<String> variables
@@ -205,7 +216,13 @@ public class RobotFrameworkEndpoint extends ResourceEndpoint {
         generatedArguments.add(path);
 
         // run robot framework
-        int camelRobotReturnCode = RobotFramework.run(generatedArguments.toArray());
+        int camelRobotReturnCode;
+        RUN_LOCK.lock();
+        try {
+            camelRobotReturnCode = RobotFramework.run(generatedArguments.toArray());
+        } finally {
+            RUN_LOCK.unlock();
+        }
 
         exchange.getIn().setHeader(RobotFrameworkCamelConstants.CAMEL_ROBOT_RETURN_CODE, camelRobotReturnCode);
     }

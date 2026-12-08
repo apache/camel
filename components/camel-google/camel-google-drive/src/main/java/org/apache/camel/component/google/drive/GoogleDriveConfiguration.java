@@ -33,37 +33,50 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 @Configurer(extended = true)
 public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
-    @UriPath
+    @UriPath(description = "The Google Drive API to use, such as drive-files or drive-permissions. Each API is a resource"
+                           + " collection of the Drive client, for example drive-files calls the methods of Drive.Files.")
     @Metadata(required = true)
     private GoogleDriveApiName apiName;
-    @UriPath(enums = "copy,create,delete,download,emptyTrash,export,generateIds,get,getStartPageToken,hide,list,listLabels,modifyLabels,stop,unhide,update,watch")
+    @UriPath(enums = "copy,create,delete,download,emptyTrash,export,generateIds,get,getStartPageToken,hide,list,listLabels,modifyLabels,stop,unhide,update,watch",
+             description = "The method of the selected API to call, such as list or get for drive-files.")
     @Metadata(required = true)
     private String methodName;
-    @UriParam
+    @UriParam(description = "The OAuth 2.0 scopes, which set the level of access to Google Drive, such as"
+                            + " https://www.googleapis.com/auth/drive (see the constants of DriveScopes). Separate several"
+                            + " scopes with a comma.")
     private String scopes;
-    @UriParam
+    @UriParam(description = "The OAuth 2.0 client ID of the application, used together with clientSecret.")
     private String clientId;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth 2.0 client secret of the application, used together with clientId.")
     private String clientSecret;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth 2.0 access token, used together with clientId and clientSecret. An access token"
+                            + " typically expires after an hour, so set refreshToken for long-running applications.")
     private String accessToken;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth 2.0 refresh token, used together with clientId and clientSecret. With it the client"
+                            + " gets a new access token whenever the current one expires, which a long-running"
+                            + " application needs.")
     private String refreshToken;
-    @UriParam
+    @UriParam(description = "The name of the application, which the client sends in the User-Agent header of each request,"
+                            + " such as camel-google-drive/1.0.")
     private String applicationName;
     /* Service account */
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The key of a service account in JSON format, to authenticate the application as that service"
+                            + " account. The value is the location of the key file, loaded from the classpath by default"
+                            + " (use the file: prefix for a file), or the key itself encoded in base64 with the base64:"
+                            + " prefix.")
     private String serviceAccountKey;
-    @UriParam
+    @UriParam(description = "The email address of the user that the service account impersonates with domain-wide"
+                            + " delegation. Used together with serviceAccountKey.")
     private String delegate;
 
     public GoogleDriveApiName getApiName() {
         return apiName;
     }
 
-    /**
-     * What kind of operation to perform
-     */
     public void setApiName(GoogleDriveApiName apiName) {
         this.apiName = apiName;
     }
@@ -72,9 +85,6 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return methodName;
     }
 
-    /**
-     * What sub operation to use for the selected operation
-     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -84,9 +94,6 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return clientId;
     }
 
-    /**
-     * Client ID of the drive application
-     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -96,9 +103,6 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return clientSecret;
     }
 
-    /**
-     * Client secret of the drive application
-     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -108,9 +112,6 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return accessToken;
     }
 
-    /**
-     * OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage.
-     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -120,10 +121,6 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return refreshToken;
     }
 
-    /**
-     * OAuth 2 refresh token. Using this, the Google Drive component can obtain a new accessToken whenever the current
-     * one expires - a necessity if the application is long-lived.
-     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -132,9 +129,6 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return applicationName;
     }
 
-    /**
-     * Google drive application name. Example would be "camel-google-drive/1.0"
-     */
     public void setApplicationName(String applicationName) {
         this.applicationName = applicationName;
     }
@@ -152,13 +146,6 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         }
     }
 
-    /**
-     * Specifies the level of permissions you want a calendar application to have to a user account. See
-     * https://developers.google.com/identity/protocols/googlescopes for more info. Multiple scopes can be separated by
-     * comma.
-     *
-     * @see com.google.api.services.drive.DriveScopes
-     */
     public void setScopes(String scopes) {
         this.scopes = scopes;
     }
@@ -168,12 +155,6 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return serviceAccountKey;
     }
 
-    /**
-     * Service account key in json format to authenticate an application as a service account. Accept base64 adding the
-     * prefix "base64:"
-     *
-     * @param serviceAccountKey String file, classpath, base64, or http url
-     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -183,9 +164,6 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return delegate;
     }
 
-    /**
-     * Delegate for wide-domain service account
-     */
     public void setDelegate(String delegate) {
         this.delegate = delegate;
     }

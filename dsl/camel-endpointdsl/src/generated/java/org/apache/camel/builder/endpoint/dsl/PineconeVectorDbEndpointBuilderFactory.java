@@ -259,17 +259,15 @@ public interface PineconeVectorDbEndpointBuilderFactory {
         }
         /**
          * Whether the data plane (gRPC) connection to the index uses TLS.
-         * Default false, unlike the Pinecone client, which enables TLS by
-         * default: with false, the vectors, and the API key in the api-key
-         * metadata, are sent in clear text. Set it to true for an index in the
-         * Pinecone cloud; false is for a local server such as Pinecone Local.
-         * The control plane (REST) uses the scheme of the host option instead.
-         * Not used when a Pinecone client is set with
-         * PineconeVectorDbConfiguration.setClient().
+         * Default true, matching the Pinecone client, which enables TLS by
+         * default. Set it to false only for a local server that does not use
+         * TLS, such as Pinecone Local. The control plane (REST) uses the scheme
+         * of the host option instead. Not used when a Pinecone client is set
+         * with PineconeVectorDbConfiguration.setClient().
          * 
          * The option is a: <code>boolean</code> type.
          * 
-         * Default: false
+         * Default: true
          * Group: security
          * 
          * @param tls the value to set
@@ -281,17 +279,15 @@ public interface PineconeVectorDbEndpointBuilderFactory {
         }
         /**
          * Whether the data plane (gRPC) connection to the index uses TLS.
-         * Default false, unlike the Pinecone client, which enables TLS by
-         * default: with false, the vectors, and the API key in the api-key
-         * metadata, are sent in clear text. Set it to true for an index in the
-         * Pinecone cloud; false is for a local server such as Pinecone Local.
-         * The control plane (REST) uses the scheme of the host option instead.
-         * Not used when a Pinecone client is set with
-         * PineconeVectorDbConfiguration.setClient().
+         * Default true, matching the Pinecone client, which enables TLS by
+         * default. Set it to false only for a local server that does not use
+         * TLS, such as Pinecone Local. The control plane (REST) uses the scheme
+         * of the host option instead. Not used when a Pinecone client is set
+         * with PineconeVectorDbConfiguration.setClient().
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
-         * Default: false
+         * Default: true
          * Group: security
          * 
          * @param tls the value to set

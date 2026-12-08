@@ -39,14 +39,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Receives events from ClickUp
+ * Receive events from a ClickUp Workspace through a webhook.
  */
 @UriEndpoint(firstVersion = "4.9.0",
              scheme = "clickup",
              title = "ClickUp",
              syntax = "clickup:workspaceId",
              category = { Category.CLOUD },
-             consumerOnly = true)
+             consumerOnly = true,
+             headersClass = ClickUpConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.POJO,
                                    javaType = "org.apache.camel.component.clickup.model.Event",
                                    description = "The event that ClickUp posts to the webhook: a TaskTimeTrackedUpdatedEvent,"

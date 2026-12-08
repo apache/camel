@@ -17,6 +17,7 @@
 package org.apache.camel.component.spring.batch.support;
 
 import org.apache.camel.ProducerTemplate;
+import org.apache.camel.component.spring.batch.SpringBatchConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.job.JobExecution;
@@ -54,7 +55,7 @@ public class CamelJobExecutionListener implements JobExecutionListener {
         BEFORE,
         AFTER;
 
-        public static final String HEADER_KEY = "SPRING_BATCH_JOB_EVENT_TYPE";
+        public static final String HEADER_KEY = SpringBatchConstants.JOB_EVENT_TYPE;
 
     }
 

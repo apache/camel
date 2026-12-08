@@ -4,72 +4,72 @@
     "group": "camel",
     "name": "memory",
     "title": "JVM Memory",
-    "description": "Displays JVM memory information",
+    "description": "The JVM heap and non-heap memory (initial, used, committed and maximum size), and the used, committed and maximum size of the old generation and Metaspace memory pools",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.MemoryDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
     "properties": {
       "heapMemoryInit": {
         "type": "string",
-        "description": "Heap memory initial size"
+        "description": "Initial heap size, as text such as 256.0 MB"
       },
       "heapMemoryMax": {
         "type": "string",
-        "description": "Heap memory max size"
+        "description": "Maximum heap size, as text such as 4.2 GB; empty when not defined"
       },
       "heapMemoryUsed": {
         "type": "string",
-        "description": "Heap memory used"
+        "description": "Used heap memory, as text such as 120.5 MB"
       },
       "heapMemoryCommitted": {
         "type": "string",
-        "description": "Heap memory committed"
+        "description": "Heap memory committed by the JVM (available to it), as text such as 256.0 MB"
       },
       "nonHeapMemoryInit": {
         "type": "string",
-        "description": "Non-heap memory initial size"
+        "description": "Initial non-heap memory size, as text such as 7.5 MB"
       },
       "nonHeapMemoryMax": {
         "type": "string",
-        "description": "Non-heap memory max size"
+        "description": "Maximum non-heap memory size, as text; empty when not defined"
       },
       "nonHeapMemoryUsed": {
         "type": "string",
-        "description": "Non-heap memory used"
+        "description": "Used non-heap memory, as text such as 80.1 MB"
       },
       "nonHeapMemoryCommitted": {
         "type": "string",
-        "description": "Non-heap memory committed"
+        "description": "Non-heap memory committed by the JVM (available to it), as text such as 85.0 MB"
       },
       "oldGenUsed": {
         "type": "string",
-        "description": "Old generation memory pool used (only present when such a pool exists)"
+        "description": "Used memory of the old generation (tenured) heap pool, as text (only present when such a pool exists)"
       },
       "oldGenCommitted": {
         "type": "string",
-        "description": "Old generation memory pool committed (only present when such a pool exists)"
+        "description": "Committed memory of the old generation (tenured) heap pool, as text (only present when such a pool exists)"
       },
       "oldGenMax": {
         "type": "string",
-        "description": "Old generation memory pool max (only present when such a pool exists)"
+        "description": "Maximum size of the old generation (tenured) heap pool, as text, or - when not defined (only present when such a pool exists)"
       },
       "metaspaceUsed": {
         "type": "string",
-        "description": "Metaspace memory pool used (only present when such a pool exists)"
+        "description": "Used memory of the Metaspace pool, as text (only present when such a pool exists)"
       },
       "metaspaceCommitted": {
         "type": "string",
-        "description": "Metaspace memory pool committed (only present when such a pool exists)"
+        "description": "Committed memory of the Metaspace pool, as text (only present when such a pool exists)"
       },
       "metaspaceMax": {
         "type": "string",
-        "description": "Metaspace memory pool max (only present when such a pool exists)"
+        "description": "Maximum size of the Metaspace pool, as text, or - when not defined (only present when such a pool exists)"
       }
     }
   }

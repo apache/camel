@@ -2,7 +2,7 @@
 :doctitle: Kubernetes ConfigMap
 :shortname: kubernetes-config-maps
 :artifactid: camel-kubernetes
-:description: Perform operations on Kubernetes ConfigMaps and get notified on ConfigMaps changes.
+:description: Perform operations on Kubernetes ConfigMaps and get notified on ConfigMap changes.
 :since: 2.17
 :supportlevel: Stable
 :tabs-sync-option:
@@ -270,10 +270,11 @@ camel.main.context-reload-enabled = true
 
 where `camel.vault.kubernetescm.refreshEnabled` will enable the automatic context reload and `camel.vault.kubernetescm.configmaps` is a regex representing or a comma separated lists of the configmaps we want to track for updates.
 
-Whenever a configmap listed in the property, will be updated in the same namespace of the running application, the Camel context will be reloaded, refreshing the configmap value.
+Note that `camel.vault.kubernetescm.configmaps` is not mandatory: Camel also tracks each configmap that a `configmap:` or `configmap-binary:` placeholder looked up through the Kubernetes API server (by its exact name, not as a pattern). A configmap read from a mount path is not tracked: the kubelet updates the mounted files only some time after the configmap is updated, so a reload at the update would read the old value.
+
+Whenever a tracked configmap is updated in the same namespace of the running application, the Camel context will be reloaded, refreshing the configmap value.
 
 Camel lists the ConfigMaps of that namespace and then watches them (with a Kubernetes informer), so when RBAC is enabled the
 ServiceAccount needs the `list` and `watch` permissions on `configmaps`. When the API server closes the watch (for example with
 410 Gone because the watch is too old), Camel lists the ConfigMaps again, so an update made in the meantime still reloads the
 context.
-

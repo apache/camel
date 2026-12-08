@@ -20,29 +20,41 @@ import org.apache.camel.spi.Metadata;
 
 public interface OpensearchConstants {
 
-    @Metadata(description = "The operation to perform",
+    @Metadata(description = "The operation that the producer performs. It replaces the operation option. A request of the"
+                            + " OpenSearch Java client in the body sets the operation by its type and replaces both.",
               javaType = "org.apache.camel.component.opensearch.OpensearchOperation")
     String PARAM_OPERATION = "CamelOpensearchOperation";
-    @Metadata(description = "The id of the indexed document.", javaType = "String")
+    @Metadata(description = "The id of the document for Index and Update. If it is not set for Index, OpenSearch generates"
+                            + " the id.",
+              javaType = "String")
     String PARAM_INDEX_ID = "CamelOpensearchIndexId";
-    @Metadata(description = "The name of the index to act against", javaType = "String")
+    @Metadata(description = "The name of the index that the operation acts on. It replaces the indexName option.",
+              javaType = "String")
     String PARAM_INDEX_NAME = "CamelOpensearchIndexName";
-    @Metadata(description = "The full qualified name of the class of the document to unmarshall", javaType = "Class",
+    @Metadata(description = "The fully qualified name of the class of the document to unmarshal. It is used only when the"
+                            + " allowDocumentClassFromHeader option is enabled, otherwise it is ignored.",
+              javaType = "Class",
               defaultValue = "ObjectNode")
     String PARAM_DOCUMENT_CLASS = "CamelOpensearchDocumentClass";
-    @Metadata(description = "The index creation waits for the write consistency number of shards to be available",
+    @Metadata(description = "The number of active shard copies that Index and Update wait for before they write. It replaces"
+                            + " the waitForActiveShards option.",
               javaType = "Integer")
     String PARAM_WAIT_FOR_ACTIVE_SHARDS = "CamelOpensearchWaitForActiveShards";
-    @Metadata(description = "Time in ms during which OpenSearch will keep the search context alive", javaType = "Integer")
+    @Metadata(description = "The time in milliseconds that OpenSearch keeps the search context of a scroll alive between two"
+                            + " scroll requests. It replaces the scrollKeepAliveMs option.",
+              javaType = "Integer")
     String PARAM_SCROLL_KEEP_ALIVE_MS = "CamelOpensearchScrollKeepAliveMs";
-    @Metadata(description = "Set to true to enable scroll usage. When enabled, the body is returned as a `OpensearchScrollRequestIterator`."
-                            +
-                            " Make sure to use the stream and close it accordingly to avoid potential resource leaks.",
+    @Metadata(description = "Whether Search reads all the hits with the scroll API. It replaces the useScroll option. The body"
+                            + " is then an OpensearchScrollRequestIterator of the hits, to be closed after use.",
               javaType = "Boolean")
     String PARAM_SCROLL = "CamelOpensearchUseScroll";
-    @Metadata(description = "The size of the response.", javaType = "Integer")
+    @Metadata(description = "The maximum number of hits that Search returns when the body is JSON text or a Map. It replaces"
+                            + " the size option.",
+              javaType = "Integer")
     String PARAM_SIZE = "CamelOpensearchSize";
-    @Metadata(description = "The starting index of the response.", javaType = "Integer")
+    @Metadata(description = "The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces"
+                            + " the from option.",
+              javaType = "Integer")
     String PARAM_FROM = "CamelOpensearchFrom";
 
     String PROPERTY_SCROLL_OPENSEARCH_QUERY_COUNT = "CamelOpenSearchScrollQueryCount";

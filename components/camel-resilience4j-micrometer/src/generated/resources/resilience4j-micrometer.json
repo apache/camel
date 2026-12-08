@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "resilience4j-micrometer",
     "title": "Resilience4j Micrometer",
-    "description": "Micrometer statistics for Resilience4j",
+    "description": "Publish the metrics of the Resilience4j circuit breakers, time limiters and bulkheads of the Circuit Breaker EIP to Micrometer",
     "deprecated": false,
     "firstVersion": "4.15.0",
     "label": "eip,microservice",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-resilience4j-micrometer",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

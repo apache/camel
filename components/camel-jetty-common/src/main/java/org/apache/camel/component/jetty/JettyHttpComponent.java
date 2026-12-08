@@ -594,10 +594,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return secureRequestCustomizer;
     }
 
-    /**
-     * To use a custom SecureRequestCustomizer. The option is a org.eclipse.jetty.server.SecureRequestCustomizer type.
-     */
-    @Metadata(description = "To use a custom SecureRequestCustomizer. The option is a org.eclipse.jetty.server.SecureRequestCustomizer type.",
+    @Metadata(description = "A custom Jetty SecureRequestCustomizer for the TLS connectors that the component creates, for example"
+                            + " to configure the SNI host check or HSTS. By default a SecureRequestCustomizer with the Jetty defaults is used.",
               label = "advanced")
     public void setSecureRequestCustomizer(SecureRequestCustomizer secureRequestCustomizer) {
         this.secureRequestCustomizer = secureRequestCustomizer;
@@ -607,12 +605,10 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return sslKeyPassword;
     }
 
-    /**
-     * The key password, which is used to access the certificate's key entry in the keystore (this is the same password
-     * that is supplied to the keystore command's -keypass option).
-     */
-    @Metadata(description = "The key password, which is used to access the certificate's key entry in the keystore "
-                            + "(this is the same password that is supplied to the keystore command's -keypass option).",
+    @Metadata(description = "The password of the private key entry in the keystore (the -keypass of keytool), set as the key"
+                            + " manager password of the Jetty SslContextFactory. When not set, Jetty uses the keystore password (sslPassword)."
+                            + " Only used for https endpoints without SSLContextParameters; the JVM system property"
+                            + " org.eclipse.jetty.ssl.keypassword takes precedence.",
               label = "security", security = "secret")
     public void setSslKeyPassword(String sslKeyPassword) {
         this.sslKeyPassword = sslKeyPassword;
@@ -622,21 +618,17 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return sslPassword;
     }
 
-    /**
-     * The ssl password, which is required to access the keystore file (this is the same password that is supplied to
-     * the keystore command's -storepass option).
-     */
-    @Metadata(description = "The ssl password, which is required to access the keystore file (this is the same password that is supplied to the keystore command's -storepass option).",
+    @Metadata(description = "The password of the keystore file (the -storepass of keytool), set as the keystore password of the Jetty"
+                            + " SslContextFactory. Only used for https endpoints without SSLContextParameters; the JVM system property"
+                            + " org.eclipse.jetty.ssl.password takes precedence.",
               label = "security", security = "secret")
     public void setSslPassword(String sslPassword) {
         this.sslPassword = sslPassword;
     }
 
-    /**
-     * Specifies the location of the Java keystore file, which contains the Jetty server's own X.509 certificate in a
-     * key entry.
-     */
-    @Metadata(description = "Specifies the location of the Java keystore file, which contains the Jetty server's own X.509 certificate in a key entry.",
+    @Metadata(description = "The path or URL of the keystore file (PKCS12 by default) that holds the X.509 certificate and private"
+                            + " key of the Jetty server. Only used for https endpoints without SSLContextParameters; the JVM system property"
+                            + " org.eclipse.jetty.ssl.keystore takes precedence.",
               label = "security")
     public void setKeystore(String sslKeystore) {
         this.sslKeystore = sslKeystore;
@@ -650,10 +642,10 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return errorHandler;
     }
 
-    /**
-     * This option is used to set the ErrorHandler that Jetty server uses.
-     */
-    @Metadata(description = "This option is used to set the ErrorHandler that Jetty server uses.", label = "advanced")
+    @Metadata(description = "A custom Jetty ErrorHandler for the Jetty servers that the component creates, which writes the error"
+                            + " responses that Jetty generates itself (for example 404 or a timeout). By default Camel uses an ErrorHandler"
+                            + " that sends no exception details and answers 504 Gateway Timeout when the continuationTimeout expires.",
+              label = "advanced")
     public void setErrorHandler(ErrorHandler errorHandler) {
         this.errorHandler = errorHandler;
     }
@@ -801,18 +793,17 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return sslSocketConnectors;
     }
 
-    /**
-     * A map which contains per port number specific SSL connectors.
-     */
-    @Metadata(description = "A map which contains per port number specific SSL connectors.", label = "security")
+    @Metadata(description = "A map of port number to a Jetty ServerConnector, used for the https endpoints on that port instead of"
+                            + " a connector that the component creates. The other connector options (TLS, header and buffer sizes,"
+                            + " sendServerVersion and so on) are not applied to such a connector.",
+              label = "security")
     public void setSslSocketConnectors(Map<Integer, ServerConnector> connectors) {
         sslSocketConnectors = connectors;
     }
 
-    /**
-     * A map which contains per port number specific HTTP connectors. Uses the same principle as sslSocketConnectors.
-     */
-    @Metadata(description = "A map which contains per port number specific HTTP connectors. Uses the same principle as sslSocketConnectors.",
+    @Metadata(description = "A map of port number to a Jetty ServerConnector, used for the http endpoints on that port instead of"
+                            + " a connector that the component creates. The other connector options (header and buffer sizes,"
+                            + " sendServerVersion and so on) are not applied to such a connector.",
               label = "security")
     public void setSocketConnectors(Map<Integer, ServerConnector> socketConnectors) {
         this.socketConnectors = socketConnectors;
@@ -826,11 +817,9 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return minThreads;
     }
 
-    /**
-     * To set a value for minimum number of threads in server thread pool. Notice that both a min and max size must be
-     * configured.
-     */
-    @Metadata(description = "To set a value for minimum number of threads in server thread pool. Notice that both a min and max size must be configured.",
+    @Metadata(description = "The minimum number of threads of the Jetty QueuedThreadPool that the component creates for each Jetty"
+                            + " server (one per port). When only one of minThreads and maxThreads is set, the other keeps the Jetty"
+                            + " default (8 and 200). Cannot be combined with threadPool.",
               label = "consumer")
     public void setMinThreads(Integer minThreads) {
         this.minThreads = minThreads;
@@ -840,11 +829,9 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return maxThreads;
     }
 
-    /**
-     * To set a value for maximum number of threads in server thread pool. Notice that both a min and max size must be
-     * configured.
-     */
-    @Metadata(description = "To set a value for maximum number of threads in server thread pool. Notice that both a min and max size must be configured.",
+    @Metadata(description = "The maximum number of threads of the Jetty QueuedThreadPool that the component creates for each Jetty"
+                            + " server (one per port). When only one of minThreads and maxThreads is set, the other keeps the Jetty"
+                            + " default (8 and 200). Cannot be combined with threadPool.",
               label = "consumer")
     public void setMaxThreads(Integer maxThreads) {
         this.maxThreads = maxThreads;
@@ -854,10 +841,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return threadPool;
     }
 
-    /**
-     * To use a custom thread pool for the server. This option should only be used in special circumstances.
-     */
-    @Metadata(description = "To use a custom thread pool for the server. This option should only be used in special circumstances.",
+    @Metadata(description = "A custom Jetty ThreadPool for the Jetty servers that the component creates; the same instance is used"
+                            + " for every server (port). Cannot be combined with minThreads or maxThreads.",
               label = "consumer,advanced")
     public void setThreadPool(ThreadPool threadPool) {
         this.threadPool = threadPool;
@@ -867,28 +852,25 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return enableJmx;
     }
 
-    /**
-     * If this option is true, Jetty JMX support will be enabled for this endpoint.
-     */
-    @Metadata(description = "If this option is true, Jetty JMX support will be enabled for this endpoint.")
+    @Metadata(description = "Whether to register the Jetty servers as MBeans (Jetty JMX) in the MBeanServer of the CamelContext,"
+                            + " which needs JMX to be enabled in the CamelContext. This is the default for the endpoints that do not set"
+                            + " enableJmx.")
     public void setEnableJmx(boolean enableJmx) {
         this.enableJmx = enableJmx;
     }
 
-    /**
-     * Not to be used - use JettyHttpBinding instead.
-     */
     @Override
-    @Metadata(description = "Not to be used - use JettyHttpBinding instead.", label = "advanced")
+    @Metadata(description = "Not supported on the jetty component: setting it fails with an IllegalArgumentException. Set"
+                            + " httpBinding on the endpoint instead.",
+              label = "advanced")
     public void setHttpBinding(HttpBinding httpBinding) {
         throw new IllegalArgumentException("Not to be used - use JettyHttpBinding instead.");
     }
 
-    /**
-     * Jetty component does not use HttpConfiguration.
-     */
     @Override
-    @Metadata(description = "Jetty component does not use HttpConfiguration.", label = "advanced")
+    @Metadata(description = "Not supported: the jetty component does not use the shared HttpConfiguration, and setting it fails"
+                            + " with an IllegalArgumentException.",
+              label = "advanced")
     public void setHttpConfiguration(HttpConfiguration httpConfiguration) {
         throw new IllegalArgumentException("Jetty component does not use HttpConfiguration.");
     }
@@ -919,11 +901,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         }
     }
 
-    /**
-     * To use a existing configured org.eclipse.jetty.jmx.MBeanContainer if JMX is enabled that Jetty uses for
-     * registering mbeans.
-     */
-    @Metadata(description = "To use a existing configured org.eclipse.jetty.jmx.MBeanContainer if JMX is enabled that Jetty uses for registering mbeans.",
+    @Metadata(description = "A custom Jetty MBeanContainer to register the MBeans of the Jetty servers with, when enableJmx is"
+                            + " enabled. By default the component creates one for the MBeanServer of the CamelContext.",
               label = "advanced")
     public void setMbContainer(MBeanContainer mbContainer) {
         this.mbContainer = mbContainer;
@@ -933,10 +912,10 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return sslSocketConnectorProperties;
     }
 
-    /**
-     * A map which contains general SSL connector properties.
-     */
-    @Metadata(description = "A map which contains general SSL connector properties.", label = "security")
+    @Metadata(description = "Properties to set on the Jetty SslContextFactory.Server of the https connectors that the component"
+                            + " creates, for example needClientAuth or excludeProtocols. A property that does not exist fails the"
+                            + " creation of the connector.",
+              label = "security")
     public void setSslSocketConnectorProperties(Map<String, Object> sslSocketConnectorProperties) {
         this.sslSocketConnectorProperties = sslSocketConnectorProperties;
     }
@@ -945,10 +924,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return socketConnectorProperties;
     }
 
-    /**
-     * A map which contains general HTTP connector properties. Uses the same principle as sslSocketConnectorProperties.
-     */
-    @Metadata(description = "A map which contains general HTTP connector properties. Uses the same principle as sslSocketConnectorProperties.",
+    @Metadata(description = "Properties for the http connectors that the component creates. Note that the jetty component does"
+                            + " not apply them to the connectors.",
               label = "security")
     public void setSocketConnectorProperties(Map<String, Object> socketConnectorProperties) {
         this.socketConnectorProperties = socketConnectorProperties;
@@ -972,15 +949,10 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return continuationTimeout;
     }
 
-    /**
-     * Allows to set a timeout in millis when using Jetty as consumer (server). By default Jetty uses 30000. You can use
-     * a value of <= 0 to never expire. If a timeout occurs then the request will be expired and Jetty will return back
-     * a http error 503 to the client. This option is only in use when using Jetty with the Asynchronous Routing Engine.
-     */
-    @Metadata(description = "Allows to set a timeout in millis when using Jetty as consumer (server)."
-                            + " By default Jetty uses 30000. You can use a value of <= 0 to never expire."
-                            + " If a timeout occurs then the request will be expired and Jetty will return back a http error 503 to the client."
-                            + " This option is only in use when using Jetty with the Asynchronous Routing Engine.",
+    @Metadata(description = "The timeout in milliseconds of the asynchronous processing of a request (Servlet AsyncContext"
+                            + " timeout), for the endpoints that do not set continuationTimeout. When it expires, the client gets a"
+                            + " 504 Gateway Timeout response (with the default errorHandler) and the result of the route is discarded."
+                            + " 0 or a negative value means no timeout. Only used when useContinuation is enabled.",
               defaultValue = "30000", label = "consumer")
     public void setContinuationTimeout(Long continuationTimeout) {
         this.continuationTimeout = continuationTimeout;
@@ -990,10 +962,10 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return useContinuation;
     }
 
-    /**
-     * Whether or not to use Jetty continuations for the Jetty Server.
-     */
-    @Metadata(description = "Whether or not to use Jetty continuations for the Jetty Server.", defaultValue = "true",
+    @Metadata(description = "Whether to process the requests asynchronously (Servlet async, known as Jetty continuations), so that"
+                            + " a request that waits for an asynchronous route does not block a Jetty thread. This is the default for"
+                            + " the endpoints that do not set useContinuation.",
+              defaultValue = "true",
               label = "consumer")
     public void setUseContinuation(boolean useContinuation) {
         this.useContinuation = useContinuation;
@@ -1003,10 +975,9 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters
-     */
-    @Metadata(description = "To configure security using SSLContextParameters", label = "security")
+    @Metadata(description = "The SSL/TLS configuration (SSLContextParameters) for the endpoints that do not set"
+                            + " sslContextParameters. When set, the keystore, sslPassword and sslKeyPassword options are not used.",
+              label = "security")
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -1016,11 +987,10 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return this.useGlobalSslContextParameters;
     }
 
-    /**
-     * Enable usage of global SSL context parameters
-     */
     @Override
-    @Metadata(description = "Enable usage of global SSL context parameters", label = "security", defaultValue = "false")
+    @Metadata(description = "Whether to use the global SSLContextParameters of the CamelContext, when neither the endpoint nor the"
+                            + " component sets sslContextParameters.",
+              label = "security", defaultValue = "false")
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
     }
@@ -1029,10 +999,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return responseBufferSize;
     }
 
-    /**
-     * Allows to configure a custom value of the response buffer size on the Jetty connectors.
-     */
-    @Metadata(description = "Allows to configure a custom value of the response buffer size on the Jetty connectors.")
+    @Metadata(description = "The size in bytes of the response output buffer of the connectors that the component creates (the"
+                            + " outputBufferSize of the Jetty HttpConfiguration, 32768 by default).")
     public void setResponseBufferSize(Integer responseBufferSize) {
         this.responseBufferSize = responseBufferSize;
     }
@@ -1041,10 +1009,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return requestBufferSize;
     }
 
-    /**
-     * Allows to configure a custom value of the request buffer size on the Jetty connectors.
-     */
-    @Metadata(description = "Allows to configure a custom value of the request buffer size on the Jetty connectors.")
+    @Metadata(description = "The size in bytes of the request buffer of the connectors. Note that the jetty component does not"
+                            + " apply it to the connectors.")
     public void setRequestBufferSize(Integer requestBufferSize) {
         this.requestBufferSize = requestBufferSize;
     }
@@ -1053,10 +1019,9 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return requestHeaderSize;
     }
 
-    /**
-     * Allows to configure a custom value of the request header size on the Jetty connectors.
-     */
-    @Metadata(description = "Allows to configure a custom value of the request header size on the Jetty connectors.")
+    @Metadata(description = "The maximum size in bytes of the request line and headers of a request on the connectors that the"
+                            + " component creates (the requestHeaderSize of the Jetty HttpConfiguration, 8192 by default). Jetty rejects"
+                            + " a request with larger headers.")
     public void setRequestHeaderSize(Integer requestHeaderSize) {
         this.requestHeaderSize = requestHeaderSize;
     }
@@ -1065,10 +1030,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return responseHeaderSize;
     }
 
-    /**
-     * Allows to configure a custom value of the response header size on the Jetty connectors.
-     */
-    @Metadata(description = "Allows to configure a custom value of the response header size on the Jetty connectors.")
+    @Metadata(description = "The maximum size in bytes of the response headers on the connectors that the component creates (the"
+                            + " responseHeaderSize of the Jetty HttpConfiguration, 8192 by default).")
     public void setResponseHeaderSize(Integer responseHeaderSize) {
         this.responseHeaderSize = responseHeaderSize;
     }
@@ -1077,10 +1040,9 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return proxyHost;
     }
 
-    /**
-     * To use a http proxy to configure the hostname.
-     */
-    @Metadata(description = "To use a http proxy to configure the hostname.", label = "proxy")
+    @Metadata(description = "The hostname of an HTTP proxy, copied to the endpoints. Note that the jetty endpoints only consume, so"
+                            + " they do not use a proxy.",
+              label = "proxy")
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -1089,10 +1051,9 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return proxyPort;
     }
 
-    /**
-     * To use a http proxy to configure the port number.
-     */
-    @Metadata(description = "To use a http proxy to configure the port number.", label = "proxy")
+    @Metadata(description = "The port number of an HTTP proxy, copied to the endpoints together with proxyHost. Note that the jetty"
+                            + " endpoints only consume, so they do not use a proxy.",
+              label = "proxy")
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -1101,10 +1062,10 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return useXForwardedForHeader;
     }
 
-    /**
-     * To use the X-Forwarded-For header in HttpServletRequest.getRemoteAddr.
-     */
-    @Metadata(description = "To use the X-Forwarded-For header in HttpServletRequest.getRemoteAddr.")
+    @Metadata(description = "Whether to add the Jetty ForwardedRequestCustomizer to the connectors that the component creates, so"
+                            + " that a request takes its client address, scheme, host and port from the Forwarded and X-Forwarded-*"
+                            + " headers (for example X-Forwarded-For becomes HttpServletRequest.getRemoteAddr). Enable it only behind"
+                            + " a trusted proxy, as any client can send these headers.")
     public void setUseXForwardedForHeader(boolean useXForwardedForHeader) {
         this.useXForwardedForHeader = useXForwardedForHeader;
     }
@@ -1113,13 +1074,9 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return sendServerVersion;
     }
 
-    /**
-     * If the option is true, jetty will send the server header with the jetty version information to the client which
-     * sends the request. NOTE please make sure there is no any other camel-jetty endpoint is share the same port,
-     * otherwise this option may not work as expected.
-     */
-    @Metadata(description = "If the option is true, jetty will send the server header with the jetty version information to the client which sends the request."
-                            + " NOTE please make sure there is no any other camel-jetty endpoint is share the same port, otherwise this option may not work as expected.",
+    @Metadata(description = "Whether the Jetty server sends the Server response header with the Jetty version. This is the default"
+                            + " for the endpoints that do not set sendServerVersion. It is set on the connector of a port, so the"
+                            + " endpoint that creates the connector decides it for all the endpoints on that port.",
               defaultValue = "true", label = "consumer")
     public void setSendServerVersion(boolean sendServerVersion) {
         this.sendServerVersion = sendServerVersion;
@@ -1129,7 +1086,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return maxFileSize;
     }
 
-    @Metadata(description = "The maximum size allowed for uploaded files. -1 means no limit",
+    @Metadata(description = "The maximum size in bytes of one part (such as an uploaded file) of a multipart/form-data request,"
+                            + " for the endpoints that do not set maxFileSize. -1 means no limit.",
               defaultValue = "-1", label = "consumer,advanced")
     public void setMaxFileSize(long maxFileSize) {
         this.maxFileSize = maxFileSize;
@@ -1139,7 +1097,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return maxRequestSize;
     }
 
-    @Metadata(description = "The maximum size allowed for multipart/form-data requests. -1 means no limit",
+    @Metadata(description = "The maximum size in bytes of a multipart/form-data request, for the endpoints that do not set"
+                            + " maxRequestSize. -1 means no limit.",
               defaultValue = "-1", label = "consumer,advanced")
     public void setMaxRequestSize(long maxRequestSize) {
         this.maxRequestSize = maxRequestSize;
@@ -1149,7 +1108,9 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return fileSizeThreshold;
     }
 
-    @Metadata(description = "The size threshold after which files will be written to disk for multipart/form-data requests. By default the files are not written to disk",
+    @Metadata(description = "The size in bytes above which a part of a multipart/form-data request is written to a file in"
+                            + " filesLocation instead of kept in memory, for the endpoints that do not set fileSizeThreshold. With the"
+                            + " default 0 every part is written to a file.",
               defaultValue = "0", label = "consumer,advanced")
     public void setFileSizeThreshold(int fileSizeThreshold) {
         this.fileSizeThreshold = fileSizeThreshold;
@@ -1159,7 +1120,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return filesLocation;
     }
 
-    @Metadata(description = "The directory location where files will be store for multipart/form-data requests. By default the files are written in the system temporary folder",
+    @Metadata(description = "The directory where the parts of multipart/form-data requests are written to, for the endpoints that"
+                            + " do not set filesLocation. By default the temporary directory of the JVM (java.io.tmpdir).",
               label = "consumer,advanced")
     public void setFilesLocation(String filesLocation) {
         this.filesLocation = filesLocation;

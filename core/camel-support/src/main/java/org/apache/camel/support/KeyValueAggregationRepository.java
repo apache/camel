@@ -38,9 +38,11 @@ import org.slf4j.LoggerFactory;
 /**
  * An adapter that implements {@link RecoverableAggregationRepository} by delegating to a {@link KeyValueRepository}.
  * <p>
- * Exchanges are serialized and deserialized using {@link DefaultExchangeHolder}. Active (in-progress) aggregates are
- * stored under the correlation key. Completed-but-unconfirmed aggregates (for recovery) are stored under a separate key
- * derived from the exchange ID.
+ * Exchanges are stored as a {@link DefaultExchangeHolder} encoded to a {@code byte[]} with Java serialization, and read
+ * back through the {@link #setDeserializationFilter(String) deserialization filter}. With a
+ * {@link MemoryKeyValueRepository} (the default), the holders are kept as they are, without serialization. Active
+ * (in-progress) aggregates are stored under the correlation key. Completed-but-unconfirmed aggregates (for recovery)
+ * are stored under a separate key derived from the exchange ID.
  * <p>
  * This allows any {@link KeyValueRepository} implementation to be used as an aggregation repository without
  * implementing the {@link org.apache.camel.spi.AggregationRepository} interface directly.
@@ -50,7 +52,8 @@ import org.slf4j.LoggerFactory;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "An AggregationRepository backed by a KeyValueRepository (defaults to in-memory).",
+          description = "Aggregation repository that stores the exchanges being aggregated in a KeyValueRepository, in memory"
+                        + " (MemoryKeyValueRepository) unless another repository is set.",
           annotations = { "interfaceName=org.apache.camel.spi.AggregationRepository" })
 @Configurer(metadataOnly = true)
 public class KeyValueAggregationRepository extends ServiceSupport
@@ -78,6 +81,7 @@ public class KeyValueAggregationRepository extends ServiceSupport
     private long recoveryInterval = 5000;
     private int maximumRedeliveries = 3;
     private boolean allowSerializedHeaders;
+    private String deserializationFilter;
 
     /**
      * Creates an aggregation repository adapter that defaults to an in-memory {@link MemoryKeyValueRepository}. The
@@ -135,8 +139,7 @@ public class KeyValueAggregationRepository extends ServiceSupport
     @Override
     public Exchange add(CamelContext camelContext, String key, Exchange exchange) {
         LOG.trace("Adding an Exchange with ID {} for key {}", exchange.getExchangeId(), key);
-        DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders);
-        Object oldHolder = repository.put(AGGREGATE_PREFIX + key, newHolder);
+        Object oldHolder = store(AGGREGATE_PREFIX + key, exchange);
         return unmarshallExchange(camelContext, oldHolder);
     }
 
@@ -149,13 +152,12 @@ public class KeyValueAggregationRepository extends ServiceSupport
     public void remove(CamelContext camelContext, String key, Exchange exchange) {
         LOG.trace("Removing an Exchange with ID {} for key {}", exchange.getExchangeId(), key);
         Object holder = repository.delete(AGGREGATE_PREFIX + key);
-        if (useRecovery && holder instanceof DefaultExchangeHolder) {
+        if (useRecovery && (holder instanceof byte[] || holder instanceof DefaultExchangeHolder)) {
             // Store the given exchange under the exchangeId for potential recovery. The removed holder is not used as
             // it can be older than the exchange: when a group is completed by an incoming exchange, the last
             // aggregated exchange is not added to the repository before it is removed.
             LOG.trace("Moving Exchange with ID {} to completed (pending confirmation)", exchange.getExchangeId());
-            repository.put(completedPrefix + exchange.getExchangeId(),
-                    DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders));
+            store(completedPrefix + exchange.getExchangeId(), exchange);
         }
     }
 
@@ -247,6 +249,25 @@ public class KeyValueAggregationRepository extends ServiceSupport
         this.allowSerializedHeaders = allowSerializedHeaders;
     }
 
+    public String getDeserializationFilter() {
+        return deserializationFilter;
+    }
+
+    /**
+     * Sets the JEP-290 filter pattern (see {@link java.io.ObjectInputFilter.Config#createFilter(String)}) applied when
+     * an exchange is read back from the repository. When not set, the JVM-wide filter ({@code jdk.serialFilter}) is
+     * used if present, otherwise a default filter that only allows standard Java and Apache Camel types. Widen it when
+     * the exchanges carry instances of your own classes, in the body, or in the headers and properties with
+     * {@link #setAllowSerializedHeaders(boolean)}. Not used with a {@link MemoryKeyValueRepository}, which keeps the
+     * exchanges without serialization.
+     *
+     * @param deserializationFilter the filter pattern
+     * @since                       4.25
+     */
+    public void setDeserializationFilter(String deserializationFilter) {
+        this.deserializationFilter = deserializationFilter;
+    }
+
     /**
      * Whether the aggregates are kept only in memory: when the underlying {@link KeyValueRepository} keeps its data
      * only in memory, or when none is set, as the service then creates a {@link MemoryKeyValueRepository} when it
@@ -296,13 +317,28 @@ public class KeyValueAggregationRepository extends ServiceSupport
         ServiceHelper.stopService(repository);
     }
 
-    private Exchange unmarshallExchange(CamelContext camelContext, Object holder) {
-        if (holder == null) {
+    // a KeyValueRepository stores only text and bytes: until the exchange is stored in a format without Java
+    // serialization (CAMEL-28134), the holder is encoded to bytes here, and read back through the deserialization
+    // filter. A MemoryKeyValueRepository keeps the holder as it is, as nothing leaves the JVM
+    @SuppressWarnings("deprecation")
+    private Object store(String key, Exchange exchange) {
+        DefaultExchangeHolder holder = DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders);
+        if (repository instanceof MemoryKeyValueRepository memory) {
+            return memory.putObject(key, holder, null);
+        }
+        return repository.put(key, KeyValueRepositoryHelper.serialize(holder));
+    }
+
+    @SuppressWarnings("deprecation")
+    private Exchange unmarshallExchange(CamelContext camelContext, Object value) {
+        if (value == null) {
             return null;
         }
+        Object holder = value instanceof byte[] bytes
+                ? KeyValueRepositoryHelper.deserialize(bytes, deserializationFilter) : value;
         if (!(holder instanceof DefaultExchangeHolder exchangeHolder)) {
             LOG.warn("Ignoring entry of type {} in KeyValueAggregationRepository as it is not a DefaultExchangeHolder",
-                    holder.getClass().getName());
+                    holder != null ? holder.getClass().getName() : null);
             return null;
         }
         Exchange exchange = new DefaultExchange(camelContext);

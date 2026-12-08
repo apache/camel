@@ -260,8 +260,7 @@ public class ListKafka extends ProcessWatchCommand {
 
     private String getCommitted(Row r) {
         if (r.committedEpoch > 0) {
-            String age = TimeUtils.printSince(r.committedEpoch);
-            return r.committedOffset + " (" + age + ")";
+            return r.committedOffset + " (epoch " + r.committedEpoch + ")";
         } else {
             return "" + r.committedOffset;
         }

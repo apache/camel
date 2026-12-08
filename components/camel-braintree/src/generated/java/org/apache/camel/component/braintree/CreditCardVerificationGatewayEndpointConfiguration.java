@@ -16,20 +16,20 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.braintreegateway.CreditCardVerificationGateway}.
  */
 @ApiParams(apiName = "creditCardVerification", 
-           description = "To verify credit card information",
-           apiMethods = {@ApiMethod(methodName = "create", signatures={"com.braintreegateway.Result<com.braintreegateway.CreditCardVerification> create(com.braintreegateway.CreditCardVerificationRequest request)"}), @ApiMethod(methodName = "find", signatures={"com.braintreegateway.CreditCardVerification find(String id)"}), @ApiMethod(methodName = "search", signatures={"com.braintreegateway.ResourceCollection<com.braintreegateway.CreditCardVerification> search(com.braintreegateway.CreditCardVerificationSearchRequest query)"})}, aliases = {})
+           description = "Provides methods to create, find and search credit card verifications",
+           apiMethods = {@ApiMethod(methodName = "create", description="Verifies a credit card without storing it in the Vault", signatures={"com.braintreegateway.Result<com.braintreegateway.CreditCardVerification> create(com.braintreegateway.CreditCardVerificationRequest request)"}), @ApiMethod(methodName = "find", description="Finds a credit card verification by ID", signatures={"com.braintreegateway.CreditCardVerification find(String id)"}), @ApiMethod(methodName = "search", description="Finds the credit card verifications that match the query", signatures={"com.braintreegateway.ResourceCollection<com.braintreegateway.CreditCardVerification> search(com.braintreegateway.CreditCardVerificationSearchRequest query)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class CreditCardVerificationGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "find")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "find", description="The ID of the credit card verification")})
     private String id;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "search")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "search", description="The search query of the credit card verifications")})
     private com.braintreegateway.CreditCardVerificationSearchRequest query;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The request with the credit card or the payment method nonce to verify and the options of the verification")})
     private com.braintreegateway.CreditCardVerificationRequest request;
 
     public String getId() {

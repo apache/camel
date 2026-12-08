@@ -30,17 +30,35 @@ public class SftpConfiguration extends BaseSftpConfiguration {
 
     // comma separated list of ciphers.
     // null means default jsch list will be used
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "A comma-separated list of the ciphers that JSch proposes to the server, in order of preference,"
+                            + " such as aes128-gcm@openssh.com,aes256-ctr. The names are those of JSch. If not set, the"
+                            + " default list of JSch is used.")
     private String ciphers;
-    @UriParam(defaultValue = "WARN", enums = "TRACE,DEBUG,INFO,WARN,ERROR,OFF")
+    @UriParam(label = "common", defaultValue = "WARN", enums = "TRACE,DEBUG,INFO,WARN,ERROR,OFF",
+              description = "The logging level for the log messages of JSch for the connections of this endpoint. WARN by"
+                            + " default, as JSch logs a lot at INFO level.")
     private LoggingLevel jschLoggingLevel = LoggingLevel.WARN;
-    @UriParam(label = "advanced", defaultValue = "true")
+    @UriParam(label = "advanced", defaultValue = "true",
+              description = "Whether to check if a directory exists by listing it (ls) instead of changing into it (cd),"
+                            + " before Camel creates it. A listing does not change the current directory, while with cd"
+                            + " Camel has to change back afterwards. Disable it for servers where listing the directory"
+                            + " does not work for this check, as reported on some Windows servers.")
     private boolean existDirCheckUsingLs = true;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "A comma-separated list of the key exchange algorithms that JSch proposes to the server, in order"
+                            + " of preference, such as curve25519-sha256,ecdh-sha2-nistp256. The names are those of JSch."
+                            + " If not set, the default list of JSch is used.")
     private String keyExchangeProtocols;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "A comma-separated list of the algorithms for the host key of the server that JSch accepts, in"
+                            + " order of preference, such as ssh-ed25519,ecdsa-sha2-nistp256,rsa-sha2-512. If not set,"
+                            + " the default list of JSch is used.")
     private String serverHostKeys;
-    @UriParam(label = "advanced", defaultValue = "DEBUG", enums = "TRACE,DEBUG,INFO,WARN,ERROR,OFF")
+    @UriParam(label = "advanced", defaultValue = "DEBUG", enums = "TRACE,DEBUG,INFO,WARN,ERROR,OFF",
+              description = "The logging level for the messages to show to the user that JSch receives during the"
+                            + " connection, such as the login banner of the server. Raise it when troubleshooting to see"
+                            + " these messages in the log.")
     private LoggingLevel serverMessageLoggingLevel = LoggingLevel.DEBUG;
     @UriParam(label = "security",
               description = "Set a comma separated list of CA signature algorithms accepted for host certificate verification."
@@ -65,12 +83,6 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         setPrivateKeyPassphrase(privateKeyFilePassphrase);
     }
 
-    /**
-     * Set a comma separated list of ciphers that will be used in order of preference. Possible cipher names are defined
-     * by JCraft JSCH. Some examples include:
-     * aes128-ctr,aes128-cbc,3des-ctr,3des-cbc,blowfish-cbc,aes192-cbc,aes256-cbc. If not specified the default list
-     * from JSCH will be used.
-     */
     public void setCiphers(String ciphers) {
         this.ciphers = ciphers;
     }
@@ -83,10 +95,6 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         return jschLoggingLevel;
     }
 
-    /**
-     * The logging level to use for JSCH activity logging. As JSCH is verbose at by default at INFO level the threshold
-     * is WARN by default.
-     */
     public void setJschLoggingLevel(LoggingLevel jschLoggingLevel) {
         this.jschLoggingLevel = jschLoggingLevel;
     }
@@ -95,11 +103,6 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         return existDirCheckUsingLs;
     }
 
-    /**
-     * Whether to check for existing directory using LS command or CD. By default LS is used which is safer as otherwise
-     * Camel needs to change the directory back after checking. However LS has been reported to cause a problem on
-     * windows system in some situations and therefore you can disable this option to use CD.
-     */
     public void setExistDirCheckUsingLs(boolean existDirCheckUsingLs) {
         this.existDirCheckUsingLs = existDirCheckUsingLs;
     }
@@ -108,13 +111,6 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         return keyExchangeProtocols;
     }
 
-    /**
-     * Set a comma separated list of key exchange protocols that will be used in order of preference. Possible cipher
-     * names are defined by JCraft JSCH. Some examples include:
-     * diffie-hellman-group-exchange-sha1,diffie-hellman-group1-sha1,diffie-hellman-group14-sha1,
-     * diffie-hellman-group-exchange-sha256,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521. If not specified
-     * the default list from JSCH will be used.
-     */
     public void setKeyExchangeProtocols(String keyExchangeProtocols) {
         this.keyExchangeProtocols = keyExchangeProtocols;
     }
@@ -123,11 +119,6 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         return serverHostKeys;
     }
 
-    /**
-     * Set a comma separated list of algorithms supported for the server host key. Some examples include:
-     * ssh-dss,ssh-rsa,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521. If not specified the default list
-     * from JSCH will be used.
-     */
     public void setServerHostKeys(String serverHostKeys) {
         this.serverHostKeys = serverHostKeys;
     }
@@ -136,12 +127,6 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         return serverMessageLoggingLevel;
     }
 
-    /**
-     * The logging level used for various human intended log messages from the FTP server.
-     *
-     * This can be used during troubleshooting to raise the logging level and inspect the logs received from the FTP
-     * server.
-     */
     public void setServerMessageLoggingLevel(LoggingLevel serverMessageLoggingLevel) {
         this.serverMessageLoggingLevel = serverMessageLoggingLevel;
     }

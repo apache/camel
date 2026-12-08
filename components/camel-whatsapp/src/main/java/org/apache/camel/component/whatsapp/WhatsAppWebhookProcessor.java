@@ -45,7 +45,7 @@ public class WhatsAppWebhookProcessor extends AsyncProcessorSupport {
     private static final String MODE_QUERY_PARAM = "hub.mode";
     private static final String VERIFY_TOKEN_QUERY_PARAM = "hub.verify_token";
     private static final String CHALLENGE_QUERY_PARAM = "hub.challenge";
-    private static final String HUB_SIGNATURE_HEADER = "X-Hub-Signature-256";
+    private static final String HUB_SIGNATURE_HEADER = WhatsAppConstants.HUB_SIGNATURE;
 
     private final WhatsAppConfiguration configuration;
 
@@ -77,19 +77,15 @@ public class WhatsAppWebhookProcessor extends AsyncProcessorSupport {
             String token = queryParams.get(VERIFY_TOKEN_QUERY_PARAM);
             String challenge = queryParams.get(CHALLENGE_QUERY_PARAM);
 
-            if (mode != null && token != null) {
-                if ("subscribe".equals(mode) && token.equals(configuration.getWebhookVerifyToken())) {
-                    LOG.info("WhatsApp Webhook verified and subscribed");
-                    content = challenge;
-                } else {
-                    content = null;
-                    exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 403);
-                }
-            } else {
+            if (mode == null || token == null) {
                 LOG.error("{} or {} missing from request query param", MODE_QUERY_PARAM, VERIFY_TOKEN_QUERY_PARAM);
-                content = null;
-                exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 400);
+                return rejectVerification(exchange, 400, callback);
             }
+            if (!"subscribe".equals(mode) || !isValidVerifyToken(token, configuration.getWebhookVerifyToken())) {
+                return rejectVerification(exchange, 403, callback);
+            }
+            LOG.info("WhatsApp Webhook verified and subscribed");
+            content = challenge;
         } else {
             byte[] requestBody;
             try (InputStream body = exchange.getIn().getBody(InputStream.class)) {
@@ -128,6 +124,30 @@ public class WhatsAppWebhookProcessor extends AsyncProcessorSupport {
 
             callback.done(doneSync);
         });
+    }
+
+    /**
+     * Answers a webhook verification request that is not accepted with the given response code, without calling the
+     * route.
+     */
+    private static boolean rejectVerification(Exchange exchange, int responseCode, AsyncCallback callback) {
+        exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, responseCode);
+        exchange.getMessage().setBody(null);
+        callback.done(true);
+        return true;
+    }
+
+    /**
+     * Checks the {@code hub.verify_token} of the webhook verification request against the configured verify token,
+     * using a constant-time comparison. A verify token that is not configured, or empty, matches nothing.
+     */
+    static boolean isValidVerifyToken(String token, String expected) {
+        if (token == null || ObjectHelper.isEmpty(expected)) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                expected.getBytes(StandardCharsets.UTF_8),
+                token.getBytes(StandardCharsets.UTF_8));
     }
 
     /**

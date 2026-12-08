@@ -33,36 +33,45 @@ public final class IgniteConstants {
     public static final String SCHEME_IDGEN = "ignite-idgen";
 
     // Ignite Cache.
-    @Metadata(description = "The cache key for the entry value in the message body.", javaType = "Object",
+    @Metadata(description = "The key of the cache entry. PUT and REPLACE store the body under this key; GET and REMOVE"
+                            + " use it as the key, or else the body (a Set as several keys). The consumer sets it to the key"
+                            + " of the entry that changed.",
+              javaType = "Object",
               applicableFor = SCHEME_CACHE)
     public static final String IGNITE_CACHE_KEY = "CamelIgniteCacheKey";
-    @Metadata(label = "producer", description = "The query to run when invoking the QUERY operation.",
+    @Metadata(label = "producer",
+              description = "The Ignite Query, such as a ScanQuery, that the QUERY operation runs. Without this header, the"
+                            + " body must be the query.",
               javaType = "org.apache.ignite.cache.query.Query", applicableFor = SCHEME_CACHE)
     public static final String IGNITE_CACHE_QUERY = "CamelIgniteCacheQuery";
-    @Metadata(label = "producer", description = "Allows you to dynamically change the cache operation to execute.",
+    @Metadata(label = "producer", description = "The cache operation to invoke, overriding the operation option.",
               javaType = "org.apache.camel.component.ignite.cache.IgniteCacheOperation", applicableFor = SCHEME_CACHE)
     public static final String IGNITE_CACHE_OPERATION = "CamelIgniteCacheOperation";
     @Metadata(label = "producer",
-              description = "Allows you to dynamically change the cache peek mode when running the SIZE operation.",
+              description = "The CachePeekMode, or a Collection of them, that selects the entries the SIZE operation"
+                            + " counts, overriding the cachePeekMode option.",
               javaType = "org.apache.ignite.cache.CachePeekMode", applicableFor = SCHEME_CACHE)
     public static final String IGNITE_CACHE_PEEK_MODE = "CamelIgniteCachePeekMode";
     @Metadata(label = "consumer",
-              description = "This header carries the received event type when using the continuous query consumer.",
+              description = "The type of the cache entry event the continuous query consumer received: CREATED, UPDATED,"
+                            + " REMOVED or EXPIRED. Set only with oneExchangePerUpdate=true.",
               javaType = "javax.cache.event.EventType", applicableFor = SCHEME_CACHE)
     public static final String IGNITE_CACHE_EVENT_TYPE = "CamelIgniteCacheEventType";
     @Metadata(label = "consumer",
-              description = "This header carries the cache name for which a continuous query event was received (consumer).\n" +
-                            "It does not allow you to dynamically change the cache against which a producer operation is performed. Use EIPs for that (e.g. recipient list, dynamic router).",
+              description = "The name of the cache the consumer received the entry from. The producer does not read it: to"
+                            + " choose the cache per message, use a dynamic endpoint such as toD or the Recipient List EIP.",
               javaType = "String", applicableFor = SCHEME_CACHE)
     public static final String IGNITE_CACHE_NAME = "CamelIgniteCacheName";
-    @Metadata(description = "(producer) The old cache value to be replaced when invoking the REPLACE operation. \n" +
-                            "(consumer) This header carries the old cache value when passed in the incoming cache event.",
+    @Metadata(description = "With this header, REPLACE replaces the value only when the current value of the key equals this"
+                            + " one; without it, REPLACE replaces the value when the key exists. The consumer sets it to the"
+                            + " value the entry had before the change (with oneExchangePerUpdate=true).",
               javaType = "Object", applicableFor = SCHEME_CACHE)
     public static final String IGNITE_CACHE_OLD_VALUE = "CamelIgniteCacheOldValue";
 
     // Ignite Messaging.
-    @Metadata(description = "(producer) Allows you to dynamically change the topic to send messages to. \n" +
-                            "(consumer) It also carries the topic on which a message was received.",
+    @Metadata(description = "The topic the producer sends to, overriding the topic of the endpoint. The consumer sets it to"
+                            + " the topic it received the message on; while the header still holds that topic, the producer"
+                            + " ignores it and sends to the topic of its endpoint.",
               javaType = "String", applicableFor = SCHEME_MESSAGING)
     public static final String IGNITE_MESSAGING_TOPIC = "CamelIgniteMessagingTopic";
     // exchange property the consumer sets to the topic a message was received on, so that the producer can tell the topic
@@ -70,49 +79,61 @@ public final class IgniteConstants {
     // to its topic with the header removes the property.
     public static final String IGNITE_MESSAGING_RECEIVED_TOPIC = "CamelIgniteMessagingReceivedTopic";
     @Metadata(label = "consumer",
-              description = "This header is filled in with the UUID of the subscription when a message arrives.",
+              description = "The ID of the cluster node that sent the message.",
               javaType = "java.util.UUID", applicableFor = SCHEME_MESSAGING)
     public static final String IGNITE_MESSAGING_UUID = "CamelIgniteMessagingUUID";
 
     // Ignite Compute.
-    @Metadata(label = "producer", description = "Allows you to dynamically change the compute operation to perform.",
+    @Metadata(label = "producer", description = "The compute operation to perform, overriding the executionType option.",
               javaType = "org.apache.camel.component.ignite.compute.IgniteComputeExecutionType", applicableFor = SCHEME_COMPUTE)
     public static final String IGNITE_COMPUTE_EXECUTION_TYPE = "CamelIgniteComputeExecutionType";
-    @Metadata(label = "producer", description = "Parameters for APPLY, BROADCAST and EXECUTE operations.",
+    @Metadata(label = "producer",
+              description = "The argument of the job. APPLY passes it to the IgniteClosure, once per element when it is a"
+                            + " Collection; BROADCAST of an IgniteClosure passes it to the closure on each node; EXECUTE passes"
+                            + " it to the ComputeTask (with the taskName option, only when there is no body).",
               javaType = "Object or java.util.Collection<Object>", applicableFor = SCHEME_COMPUTE)
     public static final String IGNITE_COMPUTE_PARAMS = "CamelIgniteComputeParameters";
-    @Metadata(label = "producer", description = "Reducer for the APPLY and CALL operations.",
+    @Metadata(label = "producer",
+              description = "An IgniteReducer that reduces the results of the jobs to one result: used by CALL of a"
+                            + " Collection of IgniteCallables, and by APPLY with a Collection of parameters.",
               javaType = "org.apache.ignite.lang.IgniteReducer", applicableFor = SCHEME_COMPUTE)
     public static final String IGNITE_COMPUTE_REDUCER = "CamelIgniteComputeReducer";
-    @Metadata(label = "producer", description = "Affinity cache name for the AFFINITY_CALL and AFFINITY_RUN operations.",
+    @Metadata(label = "producer",
+              description = "The name of the cache of the affinity key, required by AFFINITY_CALL and AFFINITY_RUN.",
               javaType = "String", applicableFor = SCHEME_COMPUTE)
     public static final String IGNITE_COMPUTE_AFFINITY_CACHE_NAME = "CamelIgniteComputeAffinityCacheName";
-    @Metadata(label = "producer", description = "Affinity key for the AFFINITY_CALL and AFFINITY_RUN operations.",
+    @Metadata(label = "producer",
+              description = "The affinity key, required by AFFINITY_CALL and AFFINITY_RUN: the job runs on the node that"
+                            + " holds the data of this key in the affinity cache.",
               javaType = "Object", applicableFor = SCHEME_COMPUTE)
     public static final String IGNITE_COMPUTE_AFFINITY_KEY = "CamelIgniteComputeAffinityKey";
 
     // Ignite Sets.
-    @Metadata(label = "producer", description = "Allows you to dynamically change the set operation.",
+    @Metadata(label = "producer", description = "The set operation to invoke, overriding the operation option.",
               javaType = "org.apache.camel.component.ignite.set.IgniteSetOperation", applicableFor = SCHEME_SET)
     public static final String IGNITE_SETS_OPERATION = "CamelIgniteSetsOperation";
 
     // Ignite ID Gen.
-    @Metadata(label = "producer", description = "Allows you to dynamically change the ID Generator operation.",
+    @Metadata(label = "producer", description = "The ID generator operation to invoke, overriding the operation option.",
               javaType = "org.apache.camel.component.ignite.idgen.IgniteIdGenOperation", applicableFor = SCHEME_IDGEN)
     public static final String IGNITE_IDGEN_OPERATION = "CamelIgniteIdGenOperation";
 
     // Ignite Queues.
-    @Metadata(label = "producer", description = "Allows you to dynamically change the queue operation.",
+    @Metadata(label = "producer", description = "The queue operation to invoke, overriding the operation option.",
               javaType = "org.apache.camel.component.ignite.queue.IgniteQueueOperation", applicableFor = SCHEME_QUEUE)
     public static final String IGNITE_QUEUE_OPERATION = "CamelIgniteQueueOperation";
-    @Metadata(label = "producer", description = "When invoking the DRAIN operation, the amount of items to drain.",
+    @Metadata(label = "producer",
+              description = "The maximum number of elements the DRAIN operation removes from the queue. By default it"
+                            + " removes all.",
               javaType = "Integer", applicableFor = SCHEME_QUEUE)
     public static final String IGNITE_QUEUE_MAX_ELEMENTS = "CamelIgniteQueueMaxElements";
-    @Metadata(label = "producer", description = "The amount of items transferred as the result of the DRAIN operation.",
+    @Metadata(label = "producer",
+              description = "The number of elements the DRAIN operation removed from the queue, set on the result.",
               javaType = "Integer", applicableFor = SCHEME_QUEUE)
     public static final String IGNITE_QUEUE_TRANSFERRED_COUNT = "CamelIgniteQueueTransferredCount";
     @Metadata(label = "producer",
-              description = "Dynamically sets the timeout in milliseconds to use when invoking the OFFER or POLL operations.",
+              description = "The timeout in milliseconds that OFFER and POLL wait for space or an element, overriding the"
+                            + " timeoutMillis option.",
               javaType = "Long", applicableFor = SCHEME_QUEUE)
     public static final String IGNITE_QUEUE_TIMEOUT_MILLIS = "CamelIgniteQueueTimeoutMillis";
 

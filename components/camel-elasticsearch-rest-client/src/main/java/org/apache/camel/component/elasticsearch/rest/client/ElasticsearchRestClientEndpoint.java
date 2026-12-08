@@ -33,7 +33,8 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 import org.elasticsearch.client.RestClient;
 
 /**
- * Perform queries and other operations on Elasticsearch or OpenSearch (uses low-level client).
+ * Index, get, delete and search documents, and create and delete indices, in Elasticsearch or OpenSearch with the
+ * Elasticsearch low-level REST client.
  */
 @UriEndpoint(firstVersion = "4.3.0", scheme = "elasticsearch-rest-client",
              title = "Elasticsearch Low level Rest Client",
@@ -88,41 +89,74 @@ import org.elasticsearch.client.RestClient;
                                                  + " GET_BY_ID of a missing id fails with 404 rather than giving null"))
 public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
-    @UriPath
+    @UriPath(description = "The name of the Elasticsearch cluster. It only names the endpoint: the hostAddressesList option"
+                           + " or the restClient option sets the nodes to connect to.")
     @Metadata(required = true)
     private String clusterName;
-    @UriParam
+    @UriParam(description = "The operation that the producer performs. The CamelElasticsearchOperation header replaces this"
+                            + " option. Either the option or the header is required.")
     ElasticsearchRestClientOperation operation;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The org.elasticsearch.client.RestClient to use, instead of a client that the producer creates."
+                            + " When set, hostAddressesList and the timeout, security and sniffer options are not used, and"
+                            + " the producer does not close the client when it stops.")
     @Metadata(autowired = true)
     RestClient restClient;
 
-    @UriParam
+    @UriParam(description = "The name of the index that the operation acts on. When not set, the"
+                            + " CamelElasticsearchIndexName header is used. Either the option or the header is required.")
     String indexName;
-    @UriParam
+    @UriParam(description = "The comma-separated list of the nodes to connect to, each as [scheme://]host[:port], for"
+                            + " example http://es1:9200,http://es2:9200. The scheme is http if not set, and the port is the"
+                            + " default port of the scheme (80 for http, 443 for https) if not set. Required unless the"
+                            + " restClient option is set.")
     String hostAddressesList;
 
-    @UriParam(defaultValue = "" + ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT)
+    @UriParam(defaultValue = "" + ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT,
+              description = "The connect timeout in milliseconds: the longest time that the client waits to establish the"
+                            + " connection to a node. Zero means no timeout. Not used when the restClient option is set.")
     private int connectionTimeout = ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT;
-    @UriParam(defaultValue = "" + ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT)
+    @UriParam(defaultValue = "" + ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT,
+              description = "The socket timeout in milliseconds: the longest time that the client waits for data from a"
+                            + " node before the request fails. Zero means no timeout. Not used when the restClient option is"
+                            + " set.")
     private int socketTimeout = ElasticSearchRestClientConstant.SOCKET_CONNECTION_TIMEOUT;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The user name for basic authentication. Used only when password is also set.")
     private String user;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password for basic authentication. Used only when user is also set.")
     private String password;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The CA certificate, in X.509 format, that the client trusts for HTTPS instead of the default"
+                            + " trust store of the JVM. It is loaded from the classpath by default, or with the prefix"
+                            + " classpath:, file: or http:. sslContextParameters takes precedence.")
     @Metadata(supportFileReference = true)
     private String certificatePath;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "To configure security using SSLContextParameters, which sets the protocols, cipher suites,"
+                            + " named groups and signature schemes of the HTTPS connection. It takes precedence over"
+                            + " certificatePath.")
     private SSLContextParameters sslContextParameters;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the"
+                            + " cluster from its Nodes Info API at start and then at the snifferInterval, and updates the"
+                            + " nodes that the client sends requests to. The nodes it finds get the scheme of the hosts of"
+                            + " hostAddressesList, which must then all use http or all use https. Not used when the"
+                            + " restClient option is set.")
     private boolean enableSniffer;
-    @UriParam(label = "advanced", defaultValue = "" + ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY)
+    @UriParam(label = "advanced", defaultValue = "" + ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY,
+              description = "The interval in milliseconds between two reads of the nodes of the cluster, when"
+                            + " enableSniffer is set. Must be greater than 0.")
     private int snifferInterval = ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY;
-    @UriParam(label = "advanced", defaultValue = "" + ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY)
+    @UriParam(label = "advanced", defaultValue = "" + ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY,
+              description = "The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed"
+                            + " request, when enableSniffer is set. Must be greater than 0. It has no effect at the moment, as"
+                            + " the client is created without the listener that reports failed requests to the Sniffer."
+                            + " The Sniffer then reads the nodes only at the snifferInterval.")
     private int sniffAfterFailureDelay = ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY;
 
     public ElasticsearchRestClientEndpoint(String uri, ElasticsearchRestClientComponent component) {
@@ -152,9 +186,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         return "elasticsearch";
     }
 
-    /**
-     * Cluster Name
-     */
     public String getClusterName() {
         return clusterName;
     }
@@ -163,9 +194,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         this.clusterName = clusterName;
     }
 
-    /**
-     * Operation
-     */
     public ElasticsearchRestClientOperation getOperation() {
         return operation;
     }
@@ -174,9 +202,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         this.operation = operation;
     }
 
-    /**
-     * Rest Client of type org.elasticsearch.client.RestClient. This is only for advanced usage
-     */
     public RestClient getRestClient() {
         return restClient;
     }
@@ -185,9 +210,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         this.restClient = restClient;
     }
 
-    /**
-     * Index Name
-     */
     public String getIndexName() {
         return indexName;
     }
@@ -196,9 +218,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         this.indexName = indexName;
     }
 
-    /**
-     * List of host Addresses, multiple hosts can be separated by comma.
-     */
     public String getHostAddressesList() {
         return hostAddressesList;
     }
@@ -207,9 +226,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         this.hostAddressesList = hostAddressesList;
     }
 
-    /**
-     * Connection timeout
-     */
     public int getConnectionTimeout() {
         return connectionTimeout;
     }
@@ -218,9 +234,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         this.connectionTimeout = connectionTimeout;
     }
 
-    /**
-     * Socket timeout
-     */
     public int getSocketTimeout() {
         return socketTimeout;
     }
@@ -229,9 +242,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         this.socketTimeout = socketTimeout;
     }
 
-    /**
-     * Username
-     */
     public String getUser() {
         return user;
     }
@@ -240,9 +250,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         this.user = user;
     }
 
-    /**
-     * Password
-     */
     public String getPassword() {
         return password;
     }
@@ -251,9 +258,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         this.password = password;
     }
 
-    /**
-     * Certificate Path
-     */
     public String getCertificatePath() {
         return certificatePath;
     }
@@ -266,18 +270,10 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters. When configured, this takes precedence over the
-     * {@code certificatePath} option. This allows configuring named groups, signature schemes, cipher suites, and
-     * protocols for the TLS connection.
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
 
-    /**
-     * Enabling Sniffer
-     */
     public boolean isEnableSniffer() {
         return enableSniffer;
     }
@@ -286,9 +282,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         this.enableSniffer = enableSniffer;
     }
 
-    /**
-     * Sniffer interval (in millis)
-     */
     public int getSnifferInterval() {
         return snifferInterval;
     }
@@ -297,9 +290,6 @@ public class ElasticsearchRestClientEndpoint extends DefaultEndpoint implements 
         this.snifferInterval = snifferInterval;
     }
 
-    /**
-     * Sniffer after failure delay (in millis)
-     */
     public int getSniffAfterFailureDelay() {
         return sniffAfterFailureDelay;
     }

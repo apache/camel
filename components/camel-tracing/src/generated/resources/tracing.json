@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "tracing",
     "title": "Tracing",
-    "description": "Distributed tracing common interfaces",
+    "description": "Common tracing API of camel-opentelemetry and camel-observation, not used directly",
     "deprecated": true,
     "firstVersion": "3.5.0",
     "label": "monitoring,microservice",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-tracing",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

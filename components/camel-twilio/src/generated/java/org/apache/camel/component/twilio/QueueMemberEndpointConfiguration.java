@@ -16,23 +16,23 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.twilio.rest.api.v2010.account.queue.Member}.
  */
 @ApiParams(apiName = "queue-member", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "fetcher", signatures={"com.twilio.rest.api.v2010.account.queue.MemberFetcher fetcher(String pathQueueSid, String pathCallSid)", "com.twilio.rest.api.v2010.account.queue.MemberFetcher fetcher(String pathAccountSid, String pathQueueSid, String pathCallSid)"}), @ApiMethod(methodName = "reader", signatures={"com.twilio.rest.api.v2010.account.queue.MemberReader reader(String pathQueueSid)", "com.twilio.rest.api.v2010.account.queue.MemberReader reader(String pathAccountSid, String pathQueueSid)"}), @ApiMethod(methodName = "updater", signatures={"com.twilio.rest.api.v2010.account.queue.MemberUpdater updater(String pathQueueSid, String pathCallSid, java.net.URI url)", "com.twilio.rest.api.v2010.account.queue.MemberUpdater updater(String pathAccountSid, String pathQueueSid, String pathCallSid, java.net.URI url)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
+           description = "Provides methods to fetch and read the calls waiting in a queue and to dequeue a call (update)",
+           apiMethods = {@ApiMethod(methodName = "fetcher", description="Fetches a call waiting in a queue", signatures={"com.twilio.rest.api.v2010.account.queue.MemberFetcher fetcher(String pathQueueSid, String pathCallSid)", "com.twilio.rest.api.v2010.account.queue.MemberFetcher fetcher(String pathAccountSid, String pathQueueSid, String pathCallSid)"}), @ApiMethod(methodName = "reader", description="Reads the calls waiting in a queue (all pages)", signatures={"com.twilio.rest.api.v2010.account.queue.MemberReader reader(String pathQueueSid)", "com.twilio.rest.api.v2010.account.queue.MemberReader reader(String pathAccountSid, String pathQueueSid)"}), @ApiMethod(methodName = "updater", description="Dequeues a call, which then executes the TwiML document at url", signatures={"com.twilio.rest.api.v2010.account.queue.MemberUpdater updater(String pathQueueSid, String pathCallSid, java.net.URI url)", "com.twilio.rest.api.v2010.account.queue.MemberUpdater updater(String pathAccountSid, String pathQueueSid, String pathCallSid, java.net.URI url)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class QueueMemberEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "fetcher"), @ApiMethod(methodName = "reader"), @ApiMethod(methodName = "updater")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "updater", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true)})
     private String pathAccountSid;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "fetcher"), @ApiMethod(methodName = "updater")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "fetcher", description="The Call SID of the member, or Front for the member at the front of the queue"), @ApiMethod(methodName = "updater", description="The Call SID of the member, or Front for the member at the front of the queue")})
     private String pathCallSid;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "fetcher"), @ApiMethod(methodName = "fetcher"), @ApiMethod(methodName = "reader"), @ApiMethod(methodName = "reader"), @ApiMethod(methodName = "updater"), @ApiMethod(methodName = "updater")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "fetcher", description="The SID of the queue"), @ApiMethod(methodName = "reader", description="The SID of the queue"), @ApiMethod(methodName = "updater", description="The SID of the queue")})
     private String pathQueueSid;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "updater")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "updater", description="The absolute URL of the TwiML document that the dequeued call executes")})
     private java.net.URI url;
 
     public String getPathAccountSid() {

@@ -127,6 +127,28 @@ public interface RobotframeworkComponentBuilderFactory {
             return this;
         }
     
+        
+        /**
+         * How Robot Framework writes to the console (the robot --console
+         * option): verbose, dotted, quiet, or none. The default is none: the
+         * component only uses the return code and the output files, and Robot
+         * Framework runs in the JVM of the application, where its console
+         * stream is shared and stays unusable for the later runs once a run is
+         * interrupted, for example when a route is stopped during a run.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Default: none
+         * Group: common
+         * 
+         * @param console the value to set
+         * @return the dsl builder
+         */
+        default RobotframeworkComponentBuilder console(java.lang.String console) {
+            doSetProperty("console", console);
+            return this;
+        }
+    
         /**
          * Deprecated since Robot Framework 4.0 (the robot --critical option): a
          * test case that has none of these tags is marked as skipped instead of
@@ -356,9 +378,11 @@ public interface RobotframeworkComponentBuilderFactory {
         }
     
         /**
-         * Passed as the robot --monitorcolors option, which the Robot Framework
-         * version of this component (4.1.2) does not have (it is now
-         * --consolecolors): setting it makes the run fail with return code 252.
+         * ANSI color use in the console output (the robot --consolecolors
+         * option): auto (the default, colors on Unix and when output is
+         * redirected to a terminal, but not on Windows), on (always on Unix),
+         * ansi (like on but with ANSI codes on Windows too), or off (never). It
+         * has an effect only when console is not none.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -372,21 +396,18 @@ public interface RobotframeworkComponentBuilderFactory {
             return this;
         }
     
-        
         /**
-         * Passed as the robot --monitorwidth option, which the Robot Framework
-         * version of this component (4.1.2) does not have (it is now
-         * --consolewidth): setting it makes the run fail with return code 252.
-         * Not passed unless set.
+         * Deprecated: the robot --monitorwidth option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
-         * Default: 78
          * Group: common
          * 
          * @param monitorWidth the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotframeworkComponentBuilder monitorWidth(java.lang.String monitorWidth) {
             doSetProperty("monitorWidth", monitorWidth);
             return this;
@@ -585,10 +606,9 @@ public interface RobotframeworkComponentBuilderFactory {
         }
     
         /**
-         * Passed as the robot --runmode option, which the Robot Framework
-         * version of this component (4.1.2) no longer has: setting it makes the
-         * run fail with return code 252. Use dryrun, exitOnFailure,
-         * skipTeardownOnExit and randomize instead.
+         * Deprecated: the robot --runmode option was removed in Robot Framework
+         * 2.8. Use dryrun, exitOnFailure, skipTeardownOnExit and randomize
+         * instead. This option is ignored.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -597,6 +617,7 @@ public interface RobotframeworkComponentBuilderFactory {
          * @param runMode the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotframeworkComponentBuilder runMode(java.lang.String runMode) {
             doSetProperty("runMode", runMode);
             return this;
@@ -622,9 +643,8 @@ public interface RobotframeworkComponentBuilderFactory {
         }
     
         /**
-         * Passed as the robot --splitoutputs option, which the Robot Framework
-         * version of this component (4.1.2) does not have: setting it makes the
-         * run fail with return code 252.
+         * Deprecated: the robot --splitoutputs option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -633,6 +653,7 @@ public interface RobotframeworkComponentBuilderFactory {
          * @param splitOutputs the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotframeworkComponentBuilder splitOutputs(java.lang.String splitOutputs) {
             doSetProperty("splitOutputs", splitOutputs);
             return this;
@@ -673,9 +694,8 @@ public interface RobotframeworkComponentBuilderFactory {
         }
     
         /**
-         * Passed as the robot --summarytitle option, which the Robot Framework
-         * version of this component (4.1.2) does not have: setting it makes the
-         * run fail with return code 252.
+         * Deprecated: the robot --summarytitle option was removed in Robot
+         * Framework 3.0. This option is ignored.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -684,6 +704,7 @@ public interface RobotframeworkComponentBuilderFactory {
          * @param summaryTitle the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotframeworkComponentBuilder summaryTitle(java.lang.String summaryTitle) {
             doSetProperty("summaryTitle", summaryTitle);
             return this;
@@ -829,10 +850,11 @@ public interface RobotframeworkComponentBuilderFactory {
         }
     
         /**
-         * Variables in the format name:value, which Robot Framework would get
-         * with the robot --variable option. Separate several variables with
-         * comma. Note that the component does not pass this option to Robot
-         * Framework: only the variables created from the message are passed.
+         * Variables in the format name:value to pass to Robot Framework (the
+         * robot --variable option). Separate several variables with comma. When
+         * a variable is also set by the exchange message (body, headers or
+         * exchange variables), the message value takes precedence over the
+         * endpoint variable on the same name.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -848,9 +870,8 @@ public interface RobotframeworkComponentBuilderFactory {
     
         
         /**
-         * Passed as the robot --warnonskippedfiles option, which the Robot
-         * Framework version of this component (4.1.2) does not have: enabling
-         * it makes the run fail with return code 252.
+         * Deprecated: the robot --warnonskippedfiles option was removed in
+         * Robot Framework 3.0. This option is ignored.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -860,6 +881,7 @@ public interface RobotframeworkComponentBuilderFactory {
          * @param warnOnSkippedFiles the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default RobotframeworkComponentBuilder warnOnSkippedFiles(boolean warnOnSkippedFiles) {
             doSetProperty("warnOnSkippedFiles", warnOnSkippedFiles);
             return this;
@@ -1000,6 +1022,7 @@ public interface RobotframeworkComponentBuilderFactory {
             case "allowTemplateFromHeader": getOrCreateConfiguration((RobotFrameworkComponent) component).setAllowTemplateFromHeader((boolean) value); return true;
             case "argumentFiles": getOrCreateConfiguration((RobotFrameworkComponent) component).setArgumentFiles((java.lang.String) value); return true;
             case "combinedTagStats": getOrCreateConfiguration((RobotFrameworkComponent) component).setCombinedTagStats((java.lang.String) value); return true;
+            case "console": getOrCreateConfiguration((RobotFrameworkComponent) component).setConsole((java.lang.String) value); return true;
             case "criticalTags": getOrCreateConfiguration((RobotFrameworkComponent) component).setCriticalTags((java.lang.String) value); return true;
             case "debugFile": getOrCreateConfiguration((RobotFrameworkComponent) component).setDebugFile((java.lang.String) value); return true;
             case "document": getOrCreateConfiguration((RobotFrameworkComponent) component).setDocument((java.lang.String) value); return true;

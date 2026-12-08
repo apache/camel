@@ -31,13 +31,14 @@ import org.apache.camel.support.builder.ExpressionBuilder;
  * This aggregation strategy can used in combination with {@link org.apache.camel.processor.Splitter} to batch messages
  */
 @Metadata(label = "bean",
-          description = "Aggregate result of pick expression into a single combined Exchange holding all the aggregated bodies in a"
-                        + " String as the message body. This aggregation strategy can used in combination with Splitter to batch messages",
+          description = "Concatenates the message bodies (or the String results of a pick expression set in Java), separated"
+                        + " by the delimiter, into one String that becomes the message body of the aggregated exchange.",
           annotations = { "interfaceName=org.apache.camel.AggregationStrategy" })
 @Configurer(metadataOnly = true)
 public class StringAggregationStrategy implements AggregationStrategy {
 
-    @Metadata(description = "Delimiter used for joining strings together.")
+    @Metadata(description = "The text placed between two aggregated strings. Empty by default, so the strings are"
+                            + " concatenated directly.")
     private String delimiter = "";
     private Expression pickExpression = ExpressionBuilder.bodyExpression();
 

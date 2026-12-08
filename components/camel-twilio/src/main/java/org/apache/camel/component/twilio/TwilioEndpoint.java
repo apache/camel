@@ -44,11 +44,13 @@ import org.apache.camel.support.component.ApiMethod;
 import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 
 /**
- * Interact with Twilio REST APIs using Twilio Java SDK.
+ * Send SMS and MMS messages, make phone calls and manage the resources of a Twilio account, such as phone numbers,
+ * recordings and SIP domains, with the Twilio REST API.
  */
 @UriEndpoint(firstVersion = "2.20.0", scheme = "twilio", title = "Twilio", syntax = "twilio:apiName/methodName",
              apiSyntax = "apiName/methodName",
-             category = { Category.API, Category.MESSAGING, Category.CLOUD })
+             category = { Category.API, Category.MESSAGING, Category.CLOUD },
+             headersClass = TwilioConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.POJO,
                                    description = "One message per poll with the resource of the method, such as the"
                                                  + " Message of message/fetch. read is split into one message per resource,"

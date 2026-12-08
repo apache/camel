@@ -17,28 +17,28 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "history", 
            description = "The history collection of methods",
-           apiMethods = {@ApiMethod(methodName = "list", description="Lists the history of all changes to the given mailbox", signatures={"com.google.api.services.gmail.Gmail$Users$History$List list(String userId)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "list", description="Lists the history of all changes to the given mailbox, one page per call", signatures={"com.google.api.services.gmail.Gmail$Users$History$List list(String userId)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class GmailUsersHistoryEndpointConfiguration extends GoogleMailConfiguration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="History types to be returned by the function")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The history types to return: messageAdded, messageDeleted, labelAdded or labelRemoved", optional = true)})
     private java.util.List historyTypes;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return messages with a label matching the ID")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return messages with a label matching the ID", optional = true)})
     private java.lang.String labelId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of history records to return")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of history records to return, default 100, at most 500", optional = true)})
     private java.lang.Long maxResults;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token to retrieve a specific page of results in the list")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token to retrieve a specific page of results in the list", optional = true)})
     private java.lang.String pageToken;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Required")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "list", description="Required: returns the history records after this ID, taken from the historyId of a message, a thread or a previous response; an outdated ID gives an HTTP 404 error")})
     private java.math.BigInteger startHistoryId;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "list", description="The user's email address. The special value me can be used to indicate the authenticated user. [default: me]")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "list", description="The user's email address, or the special value me for the authenticated user")})
     private String userId;
 
     public java.util.List getHistoryTypes() {

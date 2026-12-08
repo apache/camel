@@ -61,8 +61,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * ActiveMQ 5.x (camel-activemq)
-     * Send messages to (or consume from) Apache ActiveMQ 5.x. This component
-     * extends the Camel JMS component.
+     * Send messages to and receive messages from an Apache ActiveMQ Classic 5.x
+     * broker with the ActiveMQ Classic JMS client.
      * 
      * Category: messaging
      * Since: 1.0
@@ -75,8 +75,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * ActiveMQ 6.x (camel-activemq6)
-     * Send messages to (or consume from) Apache ActiveMQ 6.x. This component
-     * extends the Camel JMS component.
+     * Send messages to and consume messages from Apache ActiveMQ Classic 6.x
+     * brokers, using the JMS component with the ActiveMQ Classic client.
      * 
      * Category: messaging
      * Since: 4.7
@@ -86,6 +86,20 @@ public interface ComponentsBuilderFactory {
      */
     static Activemq6ComponentBuilderFactory.Activemq6ComponentBuilder activemq6() {
         return Activemq6ComponentBuilderFactory.activemq6();
+    }
+    /**
+     * AI Guardrail (camel-ai-guardrail)
+     * A Camel route that checks the user text before it reaches an AI model, or
+     * the answer of the model.
+     * 
+     * Category: ai
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-ai-guardrail
+     * 
+     * @return the dsl builder
+     */
+    static AiGuardrailComponentBuilderFactory.AiGuardrailComponentBuilder aiGuardrail() {
+        return AiGuardrailComponentBuilderFactory.aiGuardrail();
     }
     /**
      * AI Prompt (camel-ai-prompt)
@@ -279,7 +293,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AS2 (camel-as2)
-     * Transfer data securely and reliably using the AS2 protocol (RFC4130).
+     * Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
      * 
      * Category: file
      * Since: 2.22
@@ -306,7 +320,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Atmosphere Websocket (camel-atmosphere-websocket)
-     * Expose WebSocket endpoints using the Atmosphere framework.
+     * Receive messages from WebSocket clients that connect to a
+     * CamelWebSocketServlet with the Atmosphere framework, and send messages to
+     * them.
      * 
      * Category: http,networking
      * Since: 2.14
@@ -454,7 +470,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Athena (camel-aws2-athena)
-     * Access AWS Athena.
+     * Run SQL queries with AWS Athena and read the state and the results of
+     * query executions.
      * 
      * Category: cloud,database
      * Since: 3.4
@@ -591,7 +608,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Kinesis (camel-aws2-kinesis)
-     * Consume and produce records from and to AWS Kinesis Streams.
+     * Send records to and receive records from Amazon Kinesis Data Streams.
      * 
      * Category: cloud,messaging
      * Since: 3.2
@@ -604,7 +621,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * AWS Kinesis Firehose (camel-aws2-kinesis)
-     * Produce data to AWS Kinesis Firehose streams.
+     * Send records to Amazon Data Firehose and manage its delivery streams.
      * 
      * Category: cloud,messaging
      * Since: 3.2
@@ -1054,8 +1071,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Box (camel-box)
-     * Upload, download and manage files, folders, groups, collaborations, etc.
-     * on box.com.
+     * Upload, download and manage the files, folders, comments, collaborations,
+     * tasks, groups and users of Box, and receive the events of a Box user.
      * 
      * Category: cloud,file,api
      * Since: 2.14
@@ -1068,7 +1085,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Braintree (camel-braintree)
-     * Process payments using Braintree Payments.
+     * Process payments and manage customers, payment methods, subscriptions and
+     * disputes with the Braintree payment gateway.
      * 
      * Category: saas,finance
      * Since: 2.17
@@ -1220,7 +1238,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * ClickUp (camel-clickup)
-     * Receives events from ClickUp
+     * Receive events from a ClickUp Workspace through a webhook.
      * 
      * Category: cloud
      * Since: 4.9
@@ -1538,7 +1556,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Debezium MongoDB Connector (camel-debezium-mongodb)
-     * Capture changes from a MongoDB database.
+     * Capture the document changes of collections in a MongoDB replica set or
+     * sharded cluster with the Debezium MongoDB connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1551,7 +1570,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Debezium MySQL Connector (camel-debezium-mysql)
-     * Capture changes from a MySQL database.
+     * Capture the row changes of tables in a MySQL database with the Debezium
+     * MySQL connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1564,7 +1584,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Debezium Oracle Connector (camel-debezium-oracle)
-     * Capture changes from an Oracle database.
+     * Capture the row changes of tables in an Oracle database with the Debezium
+     * Oracle connector.
      * 
      * Category: database
      * Since: 3.17
@@ -1577,7 +1598,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Debezium PostgreSQL Connector (camel-debezium-postgres)
-     * Capture changes from a PostgreSQL database.
+     * Capture the row changes of tables in a PostgreSQL database with the
+     * Debezium PostgreSQL connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1590,7 +1612,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Debezium SQL Server Connector (camel-debezium-sqlserver)
-     * Capture changes from an SQL Server database.
+     * Capture the row changes of tables in a SQL Server database with the
+     * Debezium SQL Server connector.
      * 
      * Category: database
      * Since: 3.0
@@ -1617,8 +1640,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * DHIS2 (camel-dhis2)
-     * Leverages the DHIS2 Java SDK to integrate Apache Camel with the DHIS2 Web
-     * API.
+     * Get, create, update and delete DHIS2 resources and generate the DHIS2
+     * analytics tables through the DHIS2 Web API.
      * 
      * Category: api
      * Since: 4.0
@@ -1702,7 +1725,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Docker (camel-docker)
-     * Manage Docker containers.
+     * Manage Docker containers, images and networks, and receive Docker events
+     * and container statistics.
      * 
      * Category: cloud,container
      * Since: 2.15
@@ -1715,7 +1739,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Docling (camel-docling)
-     * Process documents using Docling library for parsing and conversion.
+     * Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON
+     * or text, extract their metadata or chunk them, with the docling CLI or a
+     * docling-serve server.
      * 
      * Category: transformation,ai
      * Since: 4.15
@@ -1754,8 +1780,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * DuckDB (camel-duckdb)
-     * Interact with DuckDB, the in-process analytical SQL database, for
-     * embedded analytics workloads.
+     * Execute SQL statements and queries, insert rows and bulk load files into
+     * DuckDB, the in-process analytical SQL database.
      * 
      * Category: database,bigdata
      * Since: 4.22
@@ -1824,8 +1850,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Elasticsearch Low level Rest Client (camel-elasticsearch-rest-client)
-     * Perform queries and other operations on Elasticsearch or OpenSearch (uses
-     * low-level client).
+     * Index, get, delete and search documents, and create and delete indices,
+     * in Elasticsearch or OpenSearch with the Elasticsearch low-level REST
+     * client.
      * 
      * Category: search
      * Since: 4.3
@@ -1865,8 +1892,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * FHIR (camel-fhir)
-     * Exchange information in the healthcare domain using the FHIR (Fast
-     * Healthcare Interoperability Resources) standard.
+     * Create, read, update, delete and search healthcare resources on a FHIR
+     * (Fast Healthcare Interoperability Resources) server with the HAPI FHIR
+     * client.
      * 
      * Category: api
      * Since: 2.23
@@ -1879,7 +1907,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * File (camel-file)
-     * Read and write files.
+     * Read and write files in a directory of the file system.
      * 
      * Category: file,core
      * Since: 1.0
@@ -1934,7 +1962,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Flowable (camel-flowable)
-     * Send and receive messages from the Flowable BPMN and CMMN engines.
+     * Send events to and receive events from Flowable BPMN processes and CMMN
+     * cases through the channels of the Flowable Event Registry.
      * 
      * Category: workflow
      * Since: 4.9
@@ -1975,7 +2004,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * FTP (camel-ftp)
-     * Upload and download files to/from FTP servers.
+     * Upload files to and download files from FTP servers.
      * 
      * Category: file
      * Since: 1.1
@@ -1988,8 +2017,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * FTPS (camel-ftp)
-     * Upload and download files to/from FTP servers supporting the FTPS
-     * protocol.
+     * Upload files to and download files from FTP servers over TLS (FTPS).
      * 
      * Category: file
      * Since: 2.2
@@ -2071,7 +2099,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Calendar (camel-google-calendar)
-     * Perform various operations on a Google Calendar.
+     * Manage calendars, events and access control rules in Google Calendar
+     * through the Google Calendar API.
      * 
      * Category: api,cloud
      * Since: 2.15
@@ -2084,7 +2113,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Calendar Stream (camel-google-calendar)
-     * Poll for changes in a Google Calendar.
+     * Receive the events of a Google Calendar by polling the Google Calendar
+     * API.
      * 
      * Category: cloud
      * Since: 2.23
@@ -2137,7 +2167,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Mail (camel-google-mail)
-     * Manage messages in Google Mail.
+     * Send, read and manage the messages, drafts, threads and labels of a
+     * Google Mail (Gmail) mailbox with the Gmail API.
      * 
      * Category: cloud,api,mail
      * Since: 2.15
@@ -2150,7 +2181,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Mail Stream (camel-google-mail)
-     * Poll for incoming messages in Google Mail.
+     * Receive the mails of a Google Mail (Gmail) mailbox that match a search
+     * query, by polling the Gmail API.
      * 
      * Category: cloud,mail
      * Since: 2.22
@@ -2163,7 +2195,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Pubsub (camel-google-pubsub)
-     * Send and receive messages to/from Google Cloud Platform PubSub Service.
+     * Send messages to Google Cloud Pub/Sub topics and receive messages from
+     * Pub/Sub subscriptions.
      * 
      * Category: cloud,messaging
      * Since: 2.19
@@ -2202,7 +2235,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Google Sheets Stream (camel-google-sheets)
-     * Poll for changes in Google Sheets.
+     * Receive the values of ranges of a Google Sheets spreadsheet, or the whole
+     * spreadsheet, on every poll.
      * 
      * Category: cloud,document
      * Since: 2.23
@@ -2325,7 +2359,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Hazelcast Instance (camel-hazelcast)
-     * Consume join/leave events of a cache instance in a Hazelcast cluster.
+     * Receive an event when a member joins or leaves a Hazelcast cluster.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -2338,7 +2372,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Hazelcast List (camel-hazelcast)
-     * Perform operations on Hazelcast distributed list.
+     * Add, get and remove the items of a Hazelcast distributed list, and
+     * receive an event when an item is added or removed.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -2351,7 +2386,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Hazelcast Map (camel-hazelcast)
-     * Perform operations on Hazelcast distributed map.
+     * Put, get, query and remove the entries of a Hazelcast distributed map,
+     * and receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -2364,7 +2400,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Hazelcast Multimap (camel-hazelcast)
-     * Perform operations on Hazelcast distributed multimap.
+     * Put, get and remove the values of the keys of a Hazelcast distributed
+     * multimap, and receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -2377,8 +2414,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Hazelcast PN Counter (camel-hazelcast)
-     * Increment, decrement, get, etc. operations on a Hazelcast PN Counter
-     * (CRDT counter).
+     * Increment, decrement and read a Hazelcast PN counter, a CRDT counter.
      * 
      * Category: cache,clustering
      * Since: 4.19
@@ -2391,7 +2427,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Hazelcast Queue (camel-hazelcast)
-     * Perform operations on Hazelcast distributed queue.
+     * Add, poll and remove the items of a Hazelcast distributed queue, and
+     * receive its items or an event when an item is added or removed.
      * 
      * Category: cache,clustering,messaging
      * Since: 2.7
@@ -2404,7 +2441,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Hazelcast Replicated Map (camel-hazelcast)
-     * Perform operations on Hazelcast replicated map.
+     * Put, get and remove the entries of a Hazelcast replicated map, and
+     * receive an event when an entry changes.
      * 
      * Category: cache,clustering
      * Since: 2.16
@@ -2417,7 +2455,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Hazelcast Ringbuffer (camel-hazelcast)
-     * Perform operations on Hazelcast distributed ringbuffer.
+     * Add items to a Hazelcast ringbuffer, and read the item at its head or its
+     * tail.
      * 
      * Category: cache,clustering
      * Since: 2.16
@@ -2430,8 +2469,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Hazelcast SEDA (camel-hazelcast)
-     * Asynchronously send/receive Exchanges between Camel routes running on
-     * potentially distinct JVMs/hosts backed by Hazelcast BlockingQueue.
+     * Send and receive messages asynchronously between Camel routes, in the
+     * same or in different JVMs, through a Hazelcast queue.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -2444,7 +2483,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Hazelcast Set (camel-hazelcast)
-     * Perform operations on Hazelcast distributed set.
+     * Add and remove the items of a Hazelcast distributed set, and receive an
+     * event when an item is added or removed.
      * 
      * Category: cache,clustering
      * Since: 2.7
@@ -2457,7 +2497,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Hazelcast Topic (camel-hazelcast)
-     * Send and receive messages to/from Hazelcast distributed topic.
+     * Publish messages to a Hazelcast topic, and receive the messages published
+     * to it.
      * 
      * Category: cache,clustering
      * Since: 2.15
@@ -2790,7 +2831,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Ignite Events (camel-ignite)
-     * Receive events from an Ignite cluster by creating a local event listener.
+     * Receive the events that the local Ignite node records, such as cache,
+     * task and discovery events.
      * 
      * Category: messaging,cache,clustering
      * Since: 2.17
@@ -2803,7 +2845,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Ignite ID Generator (camel-ignite)
-     * Interact with Ignite Atomic Sequences and ID Generators .
+     * Generate unique IDs from an Ignite atomic sequence that the nodes of the
+     * cluster share.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -2829,7 +2872,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Ignite Queues (camel-ignite)
-     * Interact with Ignite Queue data structures.
+     * Add, take and inspect the elements of a distributed Ignite queue.
      * 
      * Category: cache,clustering,messaging
      * Since: 2.17
@@ -2842,7 +2885,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Ignite Sets (camel-ignite)
-     * Interact with Ignite Set data structures.
+     * Add, remove and inspect the elements of a distributed Ignite set.
      * 
      * Category: cache,clustering
      * Since: 2.17
@@ -2855,7 +2898,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * IMAP (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -2868,7 +2912,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * IMAPS (Secure) (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -2881,8 +2926,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Infinispan (camel-infinispan)
-     * Read and write from/to Infinispan distributed key/value store and data
-     * grid.
+     * Read and write the entries of caches on a remote Infinispan server with
+     * the Hot Rod client, and receive their events.
      * 
      * Category: cache,clustering
      * Since: 2.13
@@ -3208,7 +3253,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Keycloak (camel-keycloak)
-     * Manage Keycloak instances via Admin API.
+     * Manage the realms, users, roles, groups, clients and other resources of
+     * Keycloak with its Admin API, and receive Keycloak user and admin events.
      * 
      * Category: security,management
      * Since: 4.15
@@ -3221,7 +3267,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Knative (camel-knative)
-     * Send and receive events from Knative.
+     * Send events to and receive events from Knative brokers, channels and
+     * services as CloudEvents over HTTP.
      * 
      * Category: cloud
      * Since: 3.15
@@ -3249,8 +3296,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes ConfigMap (camel-kubernetes)
-     * Perform operations on Kubernetes ConfigMaps and get notified on
-     * ConfigMaps changes.
+     * Perform operations on Kubernetes ConfigMaps and get notified on ConfigMap
+     * changes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -3263,7 +3310,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes Cronjob (camel-kubernetes)
-     * Perform operations on Kubernetes CronJob.
+     * Perform operations on Kubernetes CronJobs.
      * 
      * Category: container,cloud
      * Since: 4.3
@@ -3277,7 +3324,7 @@ public interface ComponentsBuilderFactory {
     /**
      * Kubernetes Custom Resources (camel-kubernetes)
      * Perform operations on Kubernetes Custom Resources and get notified on
-     * Deployment changes.
+     * Custom Resource changes.
      * 
      * Category: container,cloud
      * Since: 3.7
@@ -3304,7 +3351,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes Event (camel-kubernetes)
-     * Perform operations on Kubernetes Events and get notified on Events
+     * Perform operations on Kubernetes Events and get notified on Event
      * changes.
      * 
      * Category: container,cloud
@@ -3372,8 +3419,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes Persistent Volume (camel-kubernetes)
-     * Perform operations on Kubernetes Persistent Volumes and get notified on
-     * Persistent Volume changes.
+     * Perform operations on Kubernetes Persistent Volumes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -3386,8 +3432,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes Persistent Volume Claim (camel-kubernetes)
-     * Perform operations on Kubernetes Persistent Volumes Claims and get
-     * notified on Persistent Volumes Claim changes.
+     * Perform operations on Kubernetes Persistent Volume Claims.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -3414,7 +3459,7 @@ public interface ComponentsBuilderFactory {
     /**
      * Kubernetes Replication Controller (camel-kubernetes)
      * Perform operations on Kubernetes Replication Controllers and get notified
-     * on Replication Controllers changes.
+     * on Replication Controller changes.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -3427,7 +3472,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Kubernetes Resources Quota (camel-kubernetes)
-     * Perform operations on Kubernetes Resources Quotas.
+     * Perform operations on Kubernetes Resource Quotas.
      * 
      * Category: container,cloud
      * Since: 2.17
@@ -3802,7 +3847,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Mina (camel-mina)
-     * Socket level networking using TCP or UDP with Apache Mina 2.x.
+     * Send and receive data over TCP or UDP sockets, or over a pipe within the
+     * same JVM, with Apache MINA 2.x.
      * 
      * Category: networking
      * Since: 2.10
@@ -3842,7 +3888,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * MLLP (camel-mllp)
-     * Communicate with external systems using the MLLP protocol.
+     * Send and receive HL7 messages over TCP with the MLLP (Minimal Lower Layer
+     * Protocol) framing.
      * 
      * Category: health
      * Since: 2.17
@@ -3869,7 +3916,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * MongoDB (camel-mongodb)
-     * Perform operations on MongoDB documents and collections.
+     * Insert, query, update and delete documents in MongoDB collections, and
+     * receive new documents or change events from a collection.
      * 
      * Category: database
      * Since: 2.19
@@ -3966,7 +4014,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Nats (camel-nats)
-     * Send and receive messages from NATS messaging system.
+     * Send and receive messages with the NATS messaging system, including
+     * JetStream streams.
      * 
      * Category: messaging
      * Since: 2.17
@@ -3993,7 +4042,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Netty (camel-netty)
-     * Socket level networking using TCP or UDP with Netty 4.x.
+     * Send and receive data over TCP or UDP sockets with Netty 4.x.
      * 
      * Category: networking
      * Since: 2.14
@@ -4006,7 +4055,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Netty HTTP (camel-netty-http)
-     * Netty HTTP server and client using the Netty 4.x.
+     * Expose HTTP endpoints and send requests to HTTP servers, using Netty.
      * 
      * Category: networking,http
      * Since: 2.14
@@ -4019,7 +4068,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OAI-PMH (camel-oaipmh)
-     * Harvest metadata using OAI-PMH protocol
+     * Harvest records and metadata from a repository with the OAI-PMH protocol.
      * 
      * Category: search
      * Since: 3.5
@@ -4032,7 +4081,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OData (camel-odata)
-     * Camel OData Component
+     * Read, create, update and delete the entities of an OData V4 service over
+     * HTTP, using JSON.
      * 
      * Category: http
      * Since: 4.23
@@ -4045,7 +4095,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Olingo2 (camel-olingo2)
-     * Communicate with OData 2.0 services using Apache Olingo.
+     * Read and change the resources of an OData 2.0 service with Apache Olingo.
      * 
      * Category: cloud
      * Since: 2.14
@@ -4058,7 +4108,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Olingo4 (camel-olingo4)
-     * Communicate with OData 4.0 services using Apache Olingo OData API.
+     * Read, create, update and delete the resources of OData 4.0 services using
+     * the Apache Olingo client.
      * 
      * Category: cloud
      * Since: 2.19
@@ -4142,7 +4193,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenSearch (camel-opensearch)
-     * Send requests to OpenSearch via Java Client API.
+     * Index, update, get, search and delete documents and indices in OpenSearch
+     * with the OpenSearch Java client.
      * 
      * Category: search,monitoring
      * Since: 4.0
@@ -4195,7 +4247,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Cinder (camel-openstack)
-     * Access data in OpenStack Cinder block storage.
+     * Manage volumes and volume snapshots in OpenStack Cinder block storage.
      * 
      * Category: container
      * Since: 2.19
@@ -4208,7 +4260,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Glance (camel-openstack)
-     * Manage VM images and metadata definitions in OpenStack Glance.
+     * Manage virtual machine images in OpenStack Glance.
      * 
      * Category: container
      * Since: 2.19
@@ -4221,8 +4273,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Keystone (camel-openstack)
-     * Access OpenStack Keystone for API client authentication, service
-     * discovery and distributed multi-tenant authorization.
+     * Manage regions, domains, projects, users and groups in the OpenStack
+     * Keystone identity service.
      * 
      * Category: container
      * Since: 2.19
@@ -4235,7 +4287,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Neutron (camel-openstack)
-     * Access OpenStack Neutron for network services.
+     * Manage networks, subnets, ports and routers in OpenStack Neutron.
      * 
      * Category: container
      * Since: 2.19
@@ -4248,7 +4300,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Nova (camel-openstack)
-     * Access OpenStack to manage compute resources.
+     * Manage servers, flavors and key pairs in OpenStack Nova compute.
      * 
      * Category: container
      * Since: 2.19
@@ -4261,7 +4313,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenStack Swift (camel-openstack)
-     * Access OpenStack Swift object/blob store.
+     * Store and retrieve objects and manage containers in OpenStack Swift
+     * object storage.
      * 
      * Category: container
      * Since: 2.19
@@ -4274,7 +4327,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * OpenTelemetry Metrics (camel-opentelemetry-metrics)
-     * Camel metrics based on the Camel Telemetry spec
+     * Record OpenTelemetry metrics (counters, distribution summaries and
+     * timers) from Camel routes.
      * 
      * Category: monitoring
      * Since: 4.17
@@ -4426,7 +4480,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * POP3 (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -4439,7 +4494,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * POP3S (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -4452,7 +4508,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * PQC Algorithms (camel-pqc)
-     * Post Quantum Cryptography Signature and Verification component.
+     * Sign and verify messages, encapsulate and extract secret keys, and manage
+     * keys with post-quantum cryptography (PQC) algorithms.
      * 
      * Category: security
      * Since: 4.12
@@ -4465,8 +4522,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * PubNub (camel-pubnub)
-     * Send and receive messages to/from PubNub data stream network for
-     * connected devices.
+     * Send and receive messages over PubNub channels.
      * 
      * Category: cloud,iot,messaging
      * Since: 2.19
@@ -4479,7 +4535,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Pulsar (camel-pulsar)
-     * Send and receive messages from/to Apache Pulsar messaging system.
+     * Send and receive messages to/from Apache Pulsar topics.
      * 
      * Category: messaging
      * Since: 2.24
@@ -4589,7 +4645,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * REST OpenApi (camel-rest-openapi)
-     * To call and expose REST services using OpenAPI specification as contract.
+     * Call the operations of a REST API described by an OpenAPI 3.x
+     * specification, or serve the operations of a specification by routing each
+     * request to the route of its operationId.
      * 
      * Category: rest,api
      * Since: 3.1
@@ -4643,7 +4701,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * RSS (camel-rss)
-     * Poll RSS feeds.
+     * Poll an RSS feed and receive its entries as ROME SyndFeed objects.
      * 
      * Category: document
      * Since: 2.0
@@ -4670,7 +4728,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Salesforce (camel-salesforce)
-     * Communicate with Salesforce using Java DTOs.
+     * Send requests to the Salesforce REST, Bulk and Apex APIs, publish events
+     * with the Pub/Sub API, and receive events from the Streaming and Pub/Sub
+     * APIs.
      * 
      * Category: cloud,saas
      * Since: 2.12
@@ -4737,7 +4797,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * SEDA (camel-seda)
-     * Asynchronously call another endpoint from the same Camel Context.
+     * Call another route in the same CamelContext asynchronously, through an
+     * in-memory queue.
      * 
      * Category: core,messaging
      * Since: 1.1
@@ -4764,7 +4825,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Servlet (camel-servlet)
-     * Serve HTTP requests by a Servlet.
+     * Receive HTTP requests through a CamelHttpTransportServlet that runs in a
+     * Jakarta Servlet container, and reply to them.
      * 
      * Category: http
      * Since: 2.0
@@ -4777,7 +4839,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * SFTP (camel-ftp)
-     * Upload and download files to/from SFTP servers.
+     * Upload files to and download files from SFTP servers (the SSH File
+     * Transfer Protocol).
      * 
      * Category: file
      * Since: 1.1
@@ -4859,8 +4922,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Smooks (camel-smooks)
-     * Use Smooks to transform, route, and bind both XML and non-XML data,
-     * including EDI, CSV, JSON, and YAML.
+     * Transform, route and bind XML and non-XML data, such as EDI, CSV, JSON
+     * and YAML, with Smooks.
      * 
      * Category: transformation
      * Since: 4.7
@@ -4901,7 +4964,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * SMTP (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -4914,7 +4978,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * SMTPS (camel-mail)
-     * Send and receive emails using imap, pop3 and smtp protocols.
+     * Send emails with SMTP and receive emails by polling a mailbox with IMAP
+     * or POP3.
      * 
      * Category: mail
      * Since: 1.0
@@ -4927,8 +4992,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * SNMP (camel-snmp)
-     * Receive traps and poll SNMP (Simple Network Management Protocol) capable
-     * devices.
+     * Poll and walk SNMP (Simple Network Management Protocol) devices, and send
+     * and receive SNMP traps.
      * 
      * Category: monitoring
      * Since: 2.1
@@ -5061,7 +5126,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Spring JDBC (camel-spring-jdbc)
-     * Access databases through SQL and JDBC with Spring Transaction support.
+     * Execute the SQL statement of the message body on a database through a
+     * JDBC DataSource, using the connection of the current Spring transaction
+     * when there is one.
      * 
      * Category: database
      * Since: 3.10
@@ -5074,7 +5141,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Spring LDAP (camel-spring-ldap)
-     * Perform searches in LDAP servers using filters as the message payload.
+     * Search, add, modify and delete entries of an LDAP directory, and
+     * authenticate users against it, through a Spring LDAP LdapTemplate.
      * 
      * Category: security
      * Since: 2.11
@@ -5237,7 +5305,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Stripe (camel-stripe)
-     * Interact with the Stripe payment platform.
+     * Create, retrieve, update, delete and list Stripe objects, such as
+     * customers, payment intents and subscriptions.
      * 
      * Category: saas,finance
      * Since: 4.17
@@ -5372,7 +5441,9 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Twilio (camel-twilio)
-     * Interact with Twilio REST APIs using Twilio Java SDK.
+     * Send SMS and MMS messages, make phone calls and manage the resources of a
+     * Twilio account, such as phone numbers, recordings and SIP domains, with
+     * the Twilio REST API.
      * 
      * Category: api,messaging,cloud
      * Since: 2.20
@@ -5439,8 +5510,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Undertow (camel-undertow)
-     * Expose HTTP and WebSocket endpoints and access external HTTP/WebSocket
-     * servers.
+     * Expose HTTP and WebSocket endpoints, and send requests to HTTP servers or
+     * messages to the connected WebSocket peers.
      * 
      * Category: http,networking
      * Since: 2.16
@@ -5617,7 +5688,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * WordPress (camel-wordpress)
-     * Manage posts and users using the WordPress API.
+     * Read, create, update and delete the posts and users of a WordPress site
+     * with the WordPress REST API.
      * 
      * Category: cloud,api,cms
      * Since: 2.21
@@ -5726,7 +5798,7 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * XSLT (camel-xslt)
-     * Transforms XML payload using an XSLT template.
+     * Transform XML messages with an XSLT stylesheet.
      * 
      * Category: core,transformation
      * Since: 1.3
@@ -5739,7 +5811,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * XSLT Saxon (camel-xslt-saxon)
-     * Transform XML payloads using an XSLT template using Saxon.
+     * Transform XML messages with an XSLT stylesheet using Saxon, which
+     * supports XSLT 3.0.
      * 
      * Category: core,transformation
      * Since: 3.0
@@ -5752,7 +5825,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Zendesk (camel-zendesk)
-     * Manage Zendesk tickets, users, organizations, etc.
+     * Manage tickets, users, organizations and other resources of Zendesk
+     * Support through the Zendesk REST API.
      * 
      * Category: cloud,api,saas
      * Since: 2.19

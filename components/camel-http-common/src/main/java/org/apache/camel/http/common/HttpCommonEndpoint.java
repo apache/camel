@@ -36,85 +36,111 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
 
     HttpCommonComponent component;
 
-    @UriPath(label = "common", description = "The url of the HTTP endpoint to call.")
+    @UriPath(label = "common",
+             description = "The URL of the HTTP endpoint: the URL to call for a producer, or the URL (host, port and path) to"
+                           + " listen on for a consumer.")
     @Metadata(required = true)
     URI httpUri;
     @UriParam(label = "common,advanced",
-              description = "To use a custom HeaderFilterStrategy to filter header to and from Camel message.")
+              description = "To use a custom HeaderFilterStrategy to filter the headers that are mapped between the Camel"
+                            + " message and the HTTP request and response.")
     HeaderFilterStrategy headerFilterStrategy = new HttpHeaderFilterStrategy();
     @UriParam(label = "common,advanced",
-              description = "To use a custom HttpBinding to control the mapping between Camel message and HttpClient.")
+              description = "To use a custom HttpBinding that reads the HTTP servlet request into the Camel message and writes"
+                            + " the Camel message to the HTTP servlet response. The options muteException, logException,"
+                            + " transferException, eagerCheckContentAvailable and mapHttpMessage* of the endpoint only"
+                            + " configure the binding that Camel creates, not a custom one.")
     HttpBinding httpBinding;
     @UriParam(label = "producer", defaultValue = "true",
-              description = "Option to disable throwing the HttpOperationFailedException in case of failed responses from the remote server."
-                            + " This allows you to get all responses regardless of the HTTP status code.")
+              description = "Whether to throw an HttpOperationFailedException when the response has a status code outside"
+                            + " okStatusCodeRange. Set it to false to get every response as the message, whatever its"
+                            + " status code.")
     boolean throwExceptionOnFailure = true;
     @UriParam(label = "producer",
-              description = "If the option is true, HttpProducer will ignore the Exchange.HTTP_URI header, and use the endpoint's URI for request."
-                            + " You may also set the option throwExceptionOnFailure to be false to let the HttpProducer send all the fault response back.")
+              description = "If true, the producer ignores the CamelHttpUri header and calls the URL of the endpoint, as a"
+                            + " proxy or bridge route needs (the CamelHttpPath and CamelHttpQuery headers still apply)."
+                            + " It also sends the request body as is, even with a gzip Content-Encoding, does not send"
+                            + " headers that repeat the query parameters, and keeps no cookies. Set throwExceptionOnFailure"
+                            + " to false as well to pass every response back to the caller. On a consumer it keeps a gzip"
+                            + " request body compressed.")
     boolean bridgeEndpoint;
     @UriParam(label = "producer,advanced",
-              description = "If the option is true, HttpProducer will set the Host header to the value contained in the current exchange Host header, "
-                            + "useful in reverse proxy applications where you want the Host header received by the downstream server to reflect the URL called by the upstream client, "
-                            + "this allows applications which use the Host header to generate accurate URL's for a proxied service")
+              description = "If true, the producer sets the Host header of the HTTP request to the value of the Host message"
+                            + " header (when there is one). In a reverse proxy, the downstream server then sees the host"
+                            + " that the client called, so it can build correct URLs for the proxied service.")
     boolean preserveHostHeader;
     @UriParam(label = "consumer",
-              description = "Whether or not the consumer should try to find a target consumer by matching the URI prefix if no exact match is found.")
+              description = "Whether the consumer also serves the requests to paths below its own path (its path used as a"
+                            + " URI prefix), when no consumer matches the request path exactly.")
     boolean matchOnUriPrefix;
     @UriParam(defaultValue = "true",
-              description = "If this option is false the Servlet will disable the HTTP streaming and set the content-length header on the response")
+              description = "If false, the consumer writes the response with a Content-Length header, which buffers the"
+                            + " whole body first, instead of streaming it with chunked transfer encoding. The"
+                            + " CamelHttpChunked message header overrides this option.")
     boolean chunked = true;
-    @UriParam(label = "common", description = "Determines whether or not the raw input stream is cached or not."
-                                              + " The Camel consumer (camel-servlet, camel-jetty etc.) will by default cache the input stream to support reading it multiple times to ensure it Camel"
-                                              + " can retrieve all data from the stream. However you can set this option to true when you for example need"
-                                              + " to access the raw stream, such as streaming it directly to a file or other persistent store."
-                                              + " DefaultHttpBinding will copy the request input stream into a stream cache and put it into message body"
-                                              + " if this option is false to support reading the stream multiple times."
-                                              + " If you use Servlet to bridge/proxy an endpoint then consider enabling this option to improve performance,"
-                                              + " in case you do not need to read the message payload multiple times."
-                                              + " The producer (camel-http) will by default cache the response body stream. If setting this option to true,"
-                                              + " then the producers will not cache the response body stream but use the response stream as-is (the stream can only be read once) as the message body.")
+    @UriParam(label = "common",
+              description = "Whether to turn off the caching of the raw HTTP stream. By default the consumer (camel-servlet,"
+                            + " camel-jetty) copies the request body into a stream cache, so it can be read more than"
+                            + " once, and the producer (camel-http) does the same with the response body. When true, the"
+                            + " message body is the raw input stream, which can only be read once: use it to stream a"
+                            + " large payload directly to a file or another store, or in a proxy route that does not read"
+                            + " the body. The producer then closes the response stream when the exchange completes.")
     boolean disableStreamCache;
     @UriParam(label = "common",
-              description = "If enabled and an Exchange failed processing on the consumer side, and if the caused Exception was send back serialized"
-                            + " in the response as a application/x-java-serialized-object content type."
-                            + " On the producer side the exception will be deserialized and thrown as is, instead of the HttpOperationFailedException."
-                            + " The caused exception is required to be serialized."
-                            + " This is by default turned off. If you enable this then be aware that Java will deserialize the incoming"
-                            + " data from the request to Java and that can be a potential security risk.",
+              description = "If enabled and an exchange fails on the consumer, the consumer sends the exception back in the"
+                            + " response as a Java serialized object, with Content-Type application/x-java-serialized-object,"
+                            + " instead of its stack trace as text. It has no effect while muteException is enabled (the"
+                            + " default). The exception must be serializable. It also makes the consumer deserialize a"
+                            + " request body of that content type. This is turned off by default: if you enable it, be"
+                            + " aware that Java deserializes the data that the client sends, which can be a security risk.",
               security = "insecure:serialization")
     boolean transferException;
     @UriParam(label = "consumer", defaultValue = "true",
-              description = "If enabled and an Exchange failed processing on the consumer side the response's body won't contain the exception's stack trace.")
+              description = "Whether to keep the exception out of the response when an exchange fails on the consumer: the"
+                            + " response is the 500 status code with an empty body. When false, the response body is the"
+                            + " stack trace of the exception as text (or the serialized exception with transferException).")
     boolean muteException = true;
     @UriParam(label = "consumer",
-              description = "If enabled and an Exchange failed processing on the consumer side the exception's stack trace will be logged"
-                            + " when the exception stack trace is not sent in the response's body.")
+              description = "Whether to log the exception, with its stack trace at ERROR level, when an exchange fails on the"
+                            + " consumer and muteException keeps it out of the response.")
     boolean logException;
     @UriParam(label = "producer", defaultValue = "false",
-              description = "Specifies whether a Connection Close header must be added to HTTP Request. By default connectionClose is false.")
+              description = "Whether to add the Connection: close header to the HTTP request, so the connection is closed"
+                            + " after the response instead of being kept for reuse.")
     boolean connectionClose;
     @UriParam(label = "consumer,advanced",
-              description = "Specifies whether to enable HTTP TRACE for this Servlet consumer. By default TRACE is turned off.")
+              description = "Whether the consumer accepts HTTP TRACE requests and routes them. When false, a TRACE request"
+                            + " gets the 405 Method Not Allowed response.")
     boolean traceEnabled;
     @UriParam(label = "consumer,advanced",
-              description = "Specifies whether to enable HTTP OPTIONS for this Servlet consumer. By default OPTIONS is turned off.")
+              description = "Whether the consumer routes HTTP OPTIONS requests. When false, the consumer answers an OPTIONS"
+                            + " request itself, with status 200 and an Allow header that lists the HTTP methods it accepts.")
     boolean optionsEnabled;
     @UriParam(label = "consumer",
-              description = "Used to only allow consuming if the HttpMethod matches, such as GET/POST/PUT etc. Multiple methods can be specified separated by comma.")
+              description = "Comma-separated list of the HTTP methods that the consumer accepts, such as GET,POST. A request"
+                            + " with another method gets the 405 Method Not Allowed response.")
     String httpMethodRestrict;
-    @UriParam(label = "consumer", description = "To use a custom buffer size on the jakarta.servlet.ServletResponse.")
+    @UriParam(label = "consumer",
+              description = "The buffer size, in bytes, of the HTTP servlet response (ServletResponse.setBufferSize), which"
+                            + " is also the size of the buffer used to copy the response body. When not set, the default"
+                            + " of the servlet container is used.")
     Integer responseBufferSize;
     @UriParam(label = "producer,advanced",
-              description = "If this option is true, The http producer won't read response body and cache the input stream")
+              description = "If true, the producer does not read the response body: the message body is null (also in the"
+                            + " HttpOperationFailedException), and only the status code and headers of the response are"
+                            + " mapped.")
     boolean ignoreResponseBody;
     @UriParam(label = "producer,advanced", defaultValue = "true",
-              description = "If this option is true then IN exchange headers will be copied to OUT exchange headers according to copy strategy."
-                            + " Setting this to false, allows to only include the headers from the HTTP response (not propagating IN headers).")
+              description = "If true, the headers of the request message are copied to the response message, apart from"
+                            + " HTTP protocol headers such as Content-Encoding and Location, and without overriding the"
+                            + " headers of the HTTP response. If false, the response message only has the headers of the"
+                            + " HTTP response.")
     boolean copyHeaders = true;
     @UriParam(label = "consumer,advanced",
-              description = "Whether to eager check whether the HTTP requests has content if the content-length header is 0 or not present."
-                            + " This can be turned on in case HTTP clients do not send streamed data.")
+              description = "Whether to check that the request input stream has data available when the request has no"
+                            + " Content-Length header; the message body is null when no data is available right away."
+                            + " Turn it on for HTTP clients that do not stream the body. A request with Content-Length 0"
+                            + " always has a null body.")
     boolean eagerCheckContentAvailable;
     @UriParam(label = "consumer,advanced", defaultValue = "true",
               description = "If this option is true then the HTTP request body is mapped to the IN message body."
@@ -122,93 +148,137 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
                             + " and no attachments, Java serialized objects or form fields are mapped.")
     boolean mapHttpMessageBody = true;
     @UriParam(label = "consumer,advanced", defaultValue = "true",
-              description = "If this option is true then IN exchange Headers of the exchange will be mapped to HTTP headers."
-                            + " Setting this to false will avoid the HTTP Headers mapping.")
+              description = "Whether to map the HTTP request headers and the request parameters (such as the query"
+                            + " parameters) to Camel message headers, filtered by the headerFilterStrategy. When false,"
+                            + " only the CamelHttp* headers (method, URI, URL, path and query) and Content-Type are set.")
     boolean mapHttpMessageHeaders = true;
     @UriParam(label = "consumer,advanced", defaultValue = "true",
-              description = "If this option is true then IN exchange Form Encoded body of the exchange will be mapped to HTTP."
-                            + " Setting this to false will avoid the HTTP Form Encoded body mapping.")
+              description = "Whether to map the fields of a POST request with an application/x-www-form-urlencoded body to"
+                            + " Camel message headers. It only applies when mapHttpMessageBody and mapHttpMessageHeaders"
+                            + " are true too.")
     boolean mapHttpMessageFormUrlEncodedBody = true;
     @UriParam(label = "producer,advanced", defaultValue = "200-299",
               description = "The status codes which are considered a success response. The values are inclusive. Multiple ranges can be"
                             + " defined, separated by comma, e.g. 200-204,209,301-304. Each range must be a single number or from-to with the dash included.")
     private String okStatusCodeRange = "200-299";
-    @UriParam(label = "consumer", defaultValue = "false", description = "Configure the consumer to work in async mode")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Whether the consumer uses the Servlet asynchronous support: the request is put in"
+                            + " asynchronous mode (AsyncContext), the route runs on another thread of the container, and"
+                            + " the response is written when the exchange completes. Only camel-jetty uses this option;"
+                            + " camel-servlet takes it from the async init parameter of the CamelHttpTransportServlet.")
     private boolean async;
-    @UriParam(label = "producer,advanced", description = "Configure a cookie handler to maintain a HTTP session")
+    @UriParam(label = "producer,advanced",
+              description = "A CookieHandler, such as InstanceCookieHandler or ExchangeCookieHandler, that stores the cookies"
+                            + " of the responses and sends them with the next requests, to keep an HTTP session.")
     private CookieHandler cookieHandler;
     @UriParam(label = "producer",
-              description = "Configure the HTTP method to use. The HttpMethod header cannot override this option if set.")
+              description = "The HTTP method to use. When set, the CamelHttpMethod header cannot override it. When not set,"
+                            + " the CamelHttpMethod header is used, otherwise GET when the URL has a query string or the"
+                            + " body is empty, and POST when there is a body.")
     private HttpMethods httpMethod;
 
     @UriParam(label = "producer,security", enums = "Basic,Bearer,NTLM",
-              description = "The authentication method to use: Basic, Bearer or NTLM. (NTLM is deprecated)")
+              description = "The authentication method: Basic, Bearer or NTLM (NTLM is deprecated). Bearer sends"
+                            + " authBearerToken, NTLM uses authUsername, authPassword and authDomain, and otherwise"
+                            + " authUsername and authPassword are used as username and password credentials. Unless authenticationPreemptive"
+                            + " is enabled, the credentials are only sent when the server asks for them with a 401"
+                            + " response.")
     private String authMethod;
-    @UriParam(label = "producer,security", security = "secret", description = "Authentication username")
+    @UriParam(label = "producer,security", security = "secret",
+              description = "The username for Basic or NTLM authentication. It is used only together with authPassword.")
     private String authUsername;
-    @UriParam(label = "producer,security", security = "secret", description = "Authentication bearer token")
+    @UriParam(label = "producer,security", security = "secret",
+              description = "The bearer token for Bearer authentication; it is used only when authMethod is Bearer.")
     private String authBearerToken;
-    @UriParam(label = "producer,security", security = "secret", description = "Authentication password")
+    @UriParam(label = "producer,security", security = "secret",
+              description = "The password for Basic or NTLM authentication.")
     private String authPassword;
-    @UriParam(label = "producer,security", security = "secret", description = "OAuth2 client id")
+    @UriParam(label = "producer,security", security = "secret",
+              description = "The OAuth2 client ID. The producer gets an access token from oauth2TokenEndpoint with the"
+                            + " client credentials grant, and sends it as a bearer token, only when oauth2ClientId,"
+                            + " oauth2ClientSecret and oauth2TokenEndpoint are all set.")
     private String oauth2ClientId;
-    @UriParam(label = "producer,security", security = "secret", description = "OAuth2 client secret")
+    @UriParam(label = "producer,security", security = "secret", description = "The OAuth2 client secret.")
     private String oauth2ClientSecret;
-    @UriParam(label = "producer,security", description = "OAuth2 Token endpoint")
+    @UriParam(label = "producer,security",
+              description = "The OAuth2 resource indicator (RFC 8707), sent as the resource parameter of the token request.")
     private String oauth2ResourceIndicator;
-    @UriParam(label = "producer,security", description = "OAuth2 Resource Indicator")
+    @UriParam(label = "producer,security",
+              description = "The URL of the OAuth2 token endpoint, which the producer calls with the client credentials grant"
+                            + " to get an access token.")
     private String oauth2TokenEndpoint;
-    @UriParam(label = "producer,security", description = "OAuth2 scope")
+    @UriParam(label = "producer,security",
+              description = "The OAuth2 scope, sent as the scope parameter of the token request.")
     private String oauth2Scope;
-    @UriParam(label = "producer,security", description = "Whether to cache OAuth2 client tokens.")
+    @UriParam(label = "producer,security",
+              description = "Whether to cache the OAuth2 access tokens and reuse them until they expire. When false, the"
+                            + " producer gets a new token for every request.")
     private boolean oauth2CacheTokens;
     @UriParam(label = "producer,security", defaultValue = "3600",
-              description = "Default expiration time for cached OAuth2 tokens, in seconds. Used if token response does not contain 'expires_in' field.")
+              description = "How long, in seconds, a cached OAuth2 token stays valid when the token response has no"
+                            + " expires_in field. With 0 or less such a token is not cached.")
     private long oauth2CachedTokensDefaultExpirySeconds = 3600L;
     @UriParam(label = "producer,security", defaultValue = "5",
-              description = "Amount of time which is deducted from OAuth2 tokens expiry time to compensate for the time it takes OAuth2 Token Endpoint to send the token over http, in seconds. "
-                            +
-                            "Set this parameter to high value if you OAuth2 Token Endpoint answers slowly or you tokens expire quickly. "
-                            +
-                            "If you set this parameter to too small value, you can get 4xx http errors because camel will think that the received token is still valid, while in reality the token is expired for the Authentication server.")
+              description = "How many seconds before its expiry a cached OAuth2 token is no longer used and a new one is"
+                            + " requested, to allow for the time a request takes to reach the server. Raise it when the"
+                            + " token endpoint answers slowly or the tokens expire quickly: with a margin too small, the"
+                            + " server can reject a token that expired on the way with a 4xx response.")
     private long oauth2CachedTokensExpirationMarginSeconds = 5;
-    @UriParam(label = "producer,security", description = "Whether to use OAuth2 body authentication.")
+    @UriParam(label = "producer,security",
+              description = "Whether to send the OAuth2 client ID and client secret in the body of the token request"
+                            + " (client_secret_post) instead of in an HTTP Basic Authorization header"
+                            + " (client_secret_basic).")
     private boolean oauth2BodyAuthentication;
     @Deprecated
-    @UriParam(label = "producer,security", description = "Authentication domain to use with NTLM")
+    @UriParam(label = "producer,security",
+              description = "The domain for NTLM authentication. Setting it also selects NTLM.")
     private String authDomain;
     @Deprecated
-    @UriParam(label = "producer,security", description = "Authentication host to use with NTLM")
+    @UriParam(label = "producer,security",
+              description = "The host that the credentials are offered to, on any port. When not set, they are only offered"
+                            + " to the scheme, host and port of the endpoint URL. With NTLM it is also the workstation"
+                            + " name.")
     private String authHost;
-    @UriParam(label = "producer,proxy", description = "Proxy server host")
+    @UriParam(label = "producer,proxy",
+              description = "The host of the HTTP proxy server. The proxy is used only when proxyPort is set too.")
     private String proxyHost;
-    @UriParam(label = "producer,proxy", description = "Proxy server port")
+    @UriParam(label = "producer,proxy", description = "The port of the HTTP proxy server.")
     private int proxyPort;
     @UriParam(label = "producer,proxy", enums = "http,https", defaultValue = "http",
               description = "Proxy server connection protocol scheme. Defaults to http regardless of the target endpoint scheme,"
                             + " because most corporate HTTP proxies expect a plain HTTP connection on their listener port.")
     private String proxyAuthScheme;
     @UriParam(label = "producer,proxy", enums = "Basic,Bearer,NTLM",
-              description = "Proxy authentication method to use (NTLM is deprecated)")
+              description = "The proxy authentication method: Basic, Bearer or NTLM (NTLM is deprecated). This option is"
+                            + " not used: the proxy credentials are username and password credentials, or NTLM credentials"
+                            + " when proxyAuthDomain is set.")
     private String proxyAuthMethod;
-    @UriParam(label = "producer,proxy", security = "secret", description = "Proxy server username")
+    @UriParam(label = "producer,proxy", security = "secret",
+              description = "The username for authentication with the proxy server. It is used only together with"
+                            + " proxyAuthPassword.")
     private String proxyAuthUsername;
-    @UriParam(label = "producer,proxy", security = "secret", description = "Proxy server password")
+    @UriParam(label = "producer,proxy", security = "secret",
+              description = "The password for authentication with the proxy server.")
     private String proxyAuthPassword;
     @Deprecated
-    @UriParam(label = "producer,proxy", description = "Proxy server host")
+    @UriParam(label = "producer,proxy",
+              description = "Deprecated: use proxyHost. The host of the proxy server; it takes precedence over proxyHost.")
     private String proxyAuthHost;
     @Deprecated
-    @UriParam(label = "producer,proxy", description = "Proxy server port")
+    @UriParam(label = "producer,proxy",
+              description = "Deprecated: use proxyPort. The port of the proxy server; it takes precedence over proxyPort.")
     private int proxyAuthPort;
     @Deprecated
-    @UriParam(label = "producer,proxy", description = "Proxy authentication domain to use with NTLM")
+    @UriParam(label = "producer,proxy",
+              description = "The domain for NTLM authentication with the proxy server. Setting it selects NTLM credentials.")
     private String proxyAuthDomain;
     @Deprecated
-    @UriParam(label = "producer,proxy", description = "Proxy authentication domain (workstation name) to use with NTLM")
+    @UriParam(label = "producer,proxy",
+              description = "The workstation name for NTLM authentication with the proxy server.")
     private String proxyAuthNtHost;
-    @UriParam(label = "producer,proxy", description = "Comma-separated list of hosts that should bypass the proxy. "
-                                                      + "Supports wildcards, e.g., localhost,*.example.com,192.168.*.")
+    @UriParam(label = "producer,proxy",
+              description = "Comma-separated list of hosts that are called directly, not through the proxy. Supports the *"
+                            + " wildcard, e.g. localhost,*.example.com,192.168.*. The matching is case-insensitive.")
     private String nonProxyHosts;
 
     protected HttpCommonEndpoint() {
@@ -290,9 +360,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return httpBinding;
     }
 
-    /**
-     * To use a custom HttpBinding to control the mapping between Camel message and HttpClient.
-     */
     public void setHttpBinding(HttpBinding httpBinding) {
         this.httpBinding = httpBinding;
     }
@@ -321,9 +388,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return httpUri;
     }
 
-    /**
-     * The url of the HTTP endpoint to call.
-     */
     public void setHttpUri(URI httpUri) {
         this.httpUri = httpUri;
     }
@@ -333,9 +397,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return headerFilterStrategy;
     }
 
-    /**
-     * To use a custom HeaderFilterStrategy to filter header to and from Camel message.
-     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
@@ -345,10 +406,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return throwExceptionOnFailure;
     }
 
-    /**
-     * Option to disable throwing the HttpOperationFailedException in case of failed responses from the remote server.
-     * This allows you to get all responses regardless of the HTTP status code.
-     */
     public void setThrowExceptionOnFailure(boolean throwExceptionOnFailure) {
         this.throwExceptionOnFailure = throwExceptionOnFailure;
     }
@@ -357,11 +414,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return bridgeEndpoint;
     }
 
-    /**
-     * If the option is true, HttpProducer will ignore the Exchange.HTTP_URI header, and use the endpoint's URI for
-     * request. You may also set the option throwExceptionOnFailure to be false to let the HttpProducer send all the
-     * fault response back.
-     */
     public void setBridgeEndpoint(boolean bridge) {
         this.bridgeEndpoint = bridge;
     }
@@ -370,12 +422,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return preserveHostHeader;
     }
 
-    /**
-     * If the option is true, HttpProducer will set the Host header to the value contained in the current exchange Host
-     * header, useful in reverse proxy applications where you want the Host header received by the downstream server to
-     * reflect the URL called by the upstream client, this allows applications which use the Host header to generate
-     * accurate URL's for a proxied service
-     */
     public void setPreserveHostHeader(boolean preserveHostHeader) {
         this.preserveHostHeader = preserveHostHeader;
     }
@@ -384,12 +430,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return matchOnUriPrefix;
     }
 
-    /**
-     * Whether or not the consumer should try to find a target consumer by matching the URI prefix if no exact match is
-     * found.
-     * <p/>
-     * See more details at: http://camel.apache.org/how-do-i-let-jetty-match-wildcards.html
-     */
     public void setMatchOnUriPrefix(boolean match) {
         this.matchOnUriPrefix = match;
     }
@@ -398,18 +438,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return this.disableStreamCache;
     }
 
-    /**
-     * Determines whether or not the raw input stream from Servlet is cached or not (Camel will read the stream into a
-     * in memory/overflow to file, Stream caching) cache. By default Camel will cache the Servlet input stream to
-     * support reading it multiple times to ensure it Camel can retrieve all data from the stream. However you can set
-     * this option to true when you for example need to access the raw stream, such as streaming it directly to a file
-     * or other persistent store. DefaultHttpBinding will copy the request input stream into a stream cache and put it
-     * into message body if this option is false to support reading the stream multiple times. If you use Servlet to
-     * bridge/proxy an endpoint then consider enabling this option to improve performance, in case you do not need to
-     * read the message payload multiple times. + The http producer will by default cache the response body stream. If
-     * setting this option to true, + then the producers will not cache the response body stream but use the response
-     * stream as-is as the message body.
-     */
     public void setDisableStreamCache(boolean disable) {
         this.disableStreamCache = disable;
     }
@@ -418,9 +446,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return this.chunked;
     }
 
-    /**
-     * If this option is false Servlet will disable the HTTP streaming and set the content-length header on the response
-     */
     public void setChunked(boolean chunked) {
         this.chunked = chunked;
     }
@@ -441,38 +466,18 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return connectionClose;
     }
 
-    /**
-     * If this option is true, the producer will add a Connection Close header to HTTP Request
-     */
     public void setConnectionClose(boolean connectionClose) {
         this.connectionClose = connectionClose;
     }
 
-    /**
-     * If enabled and an Exchange failed processing on the consumer side, and if the caused Exception was send back
-     * serialized in the response as a application/x-java-serialized-object content type. On the producer side the
-     * exception will be deserialized and thrown as is, instead of the HttpOperationFailedException. The caused
-     * exception is required to be serialized.
-     * <p/>
-     * This is by default turned off. If you enable this then be aware that Java will deserialize the incoming data from
-     * the request to Java and that can be a potential security risk.
-     */
     public void setTransferException(boolean transferException) {
         this.transferException = transferException;
     }
 
-    /**
-     * If enabled and an Exchange failed processing on the consumer side the response's body won't contain the
-     * exception's stack trace.
-     */
     public void setMuteException(boolean muteException) {
         this.muteException = muteException;
     }
 
-    /**
-     * If enabled and an Exchange failed processing on the consumer side the exception's stack trace will be logged when
-     * the exception stack trace is not sent in the response's body.
-     */
     public void setLogException(boolean logException) {
         this.logException = logException;
     }
@@ -481,9 +486,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return this.traceEnabled;
     }
 
-    /**
-     * Specifies whether to enable HTTP TRACE for this Servlet consumer. By default TRACE is turned off.
-     */
     public void setTraceEnabled(boolean traceEnabled) {
         this.traceEnabled = traceEnabled;
     }
@@ -492,9 +494,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return optionsEnabled;
     }
 
-    /**
-     * Specifies whether to enable HTTP OPTIONS for this Servlet consumer. By default OPTIONS is turned off.
-     */
     public void setOptionsEnabled(boolean optionsEnabled) {
         this.optionsEnabled = optionsEnabled;
     }
@@ -503,10 +502,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return httpMethodRestrict;
     }
 
-    /**
-     * Used to only allow consuming if the HttpMethod matches, such as GET/POST/PUT etc. Multiple methods can be
-     * specified separated by comma.
-     */
     public void setHttpMethodRestrict(String httpMethodRestrict) {
         this.httpMethodRestrict = httpMethodRestrict;
     }
@@ -515,9 +510,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return responseBufferSize;
     }
 
-    /**
-     * To use a custom buffer size on the jakarta.servlet.ServletResponse.
-     */
     public void setResponseBufferSize(Integer responseBufferSize) {
         this.responseBufferSize = responseBufferSize;
     }
@@ -526,18 +518,10 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return ignoreResponseBody;
     }
 
-    /**
-     * If this option is true, The http producer won't read response body and cache the input stream.
-     */
     public void setIgnoreResponseBody(boolean ignoreResponseBody) {
         this.ignoreResponseBody = ignoreResponseBody;
     }
 
-    /**
-     * If this option is true then IN exchange headers will be copied to OUT exchange headers according to copy
-     * strategy. Setting this to false, allows to only include the headers from the HTTP response (not propagating IN
-     * headers).
-     */
     public boolean isCopyHeaders() {
         return copyHeaders;
     }
@@ -550,10 +534,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return eagerCheckContentAvailable;
     }
 
-    /**
-     * Whether to eager check whether the HTTP requests has content if the content-length header is 0 or not present.
-     * This can be turned on in case HTTP clients do not send streamed data.
-     */
     public void setEagerCheckContentAvailable(boolean eagerCheckContentAvailable) {
         this.eagerCheckContentAvailable = eagerCheckContentAvailable;
     }
@@ -562,13 +542,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return okStatusCodeRange;
     }
 
-    /**
-     * The status codes which are considered a success response. The values are inclusive. Multiple ranges can be
-     * defined, separated by comma, e.g. <tt>200-204,209,301-304</tt>. Each range must be a single number or from-to
-     * with the dash included.
-     * <p/>
-     * The default range is <tt>200-299</tt>
-     */
     public void setOkStatusCodeRange(String okStatusCodeRange) {
         this.okStatusCodeRange = okStatusCodeRange;
     }
@@ -577,11 +550,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return mapHttpMessageBody;
     }
 
-    /**
-     * If this option is true then the HTTP request body is mapped to the IN message body. If this option is false then
-     * the request body is not read and the message body is null, and no attachments, Java serialized objects or form
-     * fields are mapped.
-     */
     public void setMapHttpMessageBody(boolean mapHttpMessageBody) {
         this.mapHttpMessageBody = mapHttpMessageBody;
     }
@@ -590,9 +558,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return mapHttpMessageHeaders;
     }
 
-    /**
-     * If this option is true, the IN exchange headers will be mapped to HTTP Headers
-     */
     public void setMapHttpMessageHeaders(boolean mapHttpMessageHeaders) {
         this.mapHttpMessageHeaders = mapHttpMessageHeaders;
     }
@@ -601,9 +566,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return mapHttpMessageFormUrlEncodedBody;
     }
 
-    /**
-     * If this option is true then IN exchange Form Encoded body will be mapped to HTTP
-     */
     public void setMapHttpMessageFormUrlEncodedBody(boolean mapHttpMessageFormUrlEncodedBody) {
         this.mapHttpMessageFormUrlEncodedBody = mapHttpMessageFormUrlEncodedBody;
     }
@@ -612,9 +574,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return async;
     }
 
-    /**
-     * If this option is true, the consumer will work in async mode
-     */
     public void setAsync(boolean async) {
         this.async = async;
     }
@@ -623,9 +582,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return cookieHandler;
     }
 
-    /**
-     * Configure a cookie handler to maintain a HTTP session
-     */
     public void setCookieHandler(CookieHandler cookieHandler) {
         this.cookieHandler = cookieHandler;
     }
@@ -634,9 +590,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return httpMethod;
     }
 
-    /**
-     * Configure the HTTP method to use. The HttpMethod header cannot override this option if set.
-     */
     public void setHttpMethod(HttpMethods httpMethod) {
         this.httpMethod = httpMethod;
     }
@@ -645,9 +598,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return authMethod;
     }
 
-    /**
-     * The authentication method to use: Basic, Bearer or NTLM (deprecated).
-     */
     public void setAuthMethod(String authMethod) {
         this.authMethod = authMethod;
     }
@@ -656,9 +606,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return authUsername;
     }
 
-    /**
-     * Authentication username
-     */
     public void setAuthUsername(String authUsername) {
         this.authUsername = authUsername;
     }
@@ -667,9 +614,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return authPassword;
     }
 
-    /**
-     * Authentication password
-     */
     public void setAuthPassword(String authPassword) {
         this.authPassword = authPassword;
     }
@@ -678,9 +622,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return authBearerToken;
     }
 
-    /**
-     * Authentication bearer token
-     */
     public void setAuthBearerToken(String authBearerToken) {
         this.authBearerToken = authBearerToken;
     }
@@ -689,9 +630,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return authDomain;
     }
 
-    /**
-     * Authentication domain to use with NTLM
-     */
     public void setAuthDomain(String authDomain) {
         this.authDomain = authDomain;
     }
@@ -700,9 +638,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return authHost;
     }
 
-    /**
-     * Authentication host to use with NTLM
-     */
     public void setAuthHost(String authHost) {
         this.authHost = authHost;
     }
@@ -711,9 +646,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return proxyAuthScheme;
     }
 
-    /**
-     * Proxy authentication scheme to use
-     */
     public void setProxyAuthScheme(String proxyAuthScheme) {
         this.proxyAuthScheme = proxyAuthScheme;
     }
@@ -722,9 +654,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return proxyAuthMethod;
     }
 
-    /**
-     * Proxy authentication method to use
-     */
     public void setProxyAuthMethod(String proxyAuthMethod) {
         this.proxyAuthMethod = proxyAuthMethod;
     }
@@ -733,9 +662,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return proxyAuthUsername;
     }
 
-    /**
-     * Proxy authentication username
-     */
     public void setProxyAuthUsername(String proxyAuthUsername) {
         this.proxyAuthUsername = proxyAuthUsername;
     }
@@ -744,9 +670,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return proxyAuthPassword;
     }
 
-    /**
-     * Proxy authentication password
-     */
     public void setProxyAuthPassword(String proxyAuthPassword) {
         this.proxyAuthPassword = proxyAuthPassword;
     }
@@ -755,9 +678,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return proxyAuthDomain;
     }
 
-    /**
-     * Proxy authentication domain to use with NTLM
-     */
     public void setProxyAuthDomain(String proxyAuthDomain) {
         this.proxyAuthDomain = proxyAuthDomain;
     }
@@ -766,9 +686,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return proxyAuthHost;
     }
 
-    /**
-     * Proxy authentication host to use with NTLM
-     */
     public void setProxyAuthHost(String proxyAuthHost) {
         this.proxyAuthHost = proxyAuthHost;
     }
@@ -777,9 +694,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return proxyAuthPort;
     }
 
-    /**
-     * Proxy authentication port
-     */
     public void setProxyAuthPort(int proxyAuthPort) {
         this.proxyAuthPort = proxyAuthPort;
     }
@@ -788,9 +702,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return proxyHost;
     }
 
-    /**
-     * Proxy hostname to use
-     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -799,9 +710,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return proxyPort;
     }
 
-    /**
-     * Proxy port to use
-     */
     public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -814,17 +722,10 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return nonProxyHosts;
     }
 
-    /**
-     * To specify a set of hosts that should bypass the proxy. The hosts can be specified as a comma-separated list.
-     * Supports wildcards such as *.example.com or 192.168.*. Matching is case-insensitive.
-     */
     public void setNonProxyHosts(String nonProxyHosts) {
         this.nonProxyHosts = nonProxyHosts;
     }
 
-    /**
-     * Proxy authentication domain (workstation name) to use with NTLM
-     */
     public void setProxyAuthNtHost(String proxyAuthNtHost) {
         this.proxyAuthNtHost = proxyAuthNtHost;
     }
@@ -833,9 +734,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return this.oauth2ClientId;
     }
 
-    /**
-     * OAuth2 Client id
-     */
     public void setOauth2ClientId(String oauth2ClientId) {
         this.oauth2ClientId = oauth2ClientId;
     }
@@ -844,9 +742,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return this.oauth2ClientSecret;
     }
 
-    /**
-     * OAuth2 Client secret
-     */
     public void setOauth2ClientSecret(String oauth2ClientSecret) {
         this.oauth2ClientSecret = oauth2ClientSecret;
     }
@@ -855,9 +750,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return this.oauth2TokenEndpoint;
     }
 
-    /**
-     * OAuth2 token endpoint
-     */
     public void setOauth2TokenEndpoint(String oauth2TokenEndpoint) {
         this.oauth2TokenEndpoint = oauth2TokenEndpoint;
     }
@@ -866,9 +758,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return oauth2Scope;
     }
 
-    /**
-     * OAuth2 Resource Indicator
-     */
     public void setOauth2ResourceIndicator(String oauth2ResourceIndicator) {
         this.oauth2ResourceIndicator = oauth2ResourceIndicator;
     }
@@ -877,9 +766,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return this.oauth2ResourceIndicator;
     }
 
-    /**
-     * OAuth2 scope
-     */
     public void setOauth2Scope(String oauth2Scope) {
         this.oauth2Scope = oauth2Scope;
     }
@@ -888,9 +774,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return oauth2CacheTokens;
     }
 
-    /**
-     * Whether to cache OAuth2 client tokens.
-     */
     public void setOauth2CacheTokens(boolean oauth2CacheTokens) {
         this.oauth2CacheTokens = oauth2CacheTokens;
     }
@@ -899,10 +782,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return oauth2CachedTokensDefaultExpirySeconds;
     }
 
-    /**
-     * Default expiration time for cached OAuth2 tokens, in seconds. Used if token response does not contain
-     * 'expires_in' field.
-     */
     public void setOauth2CachedTokensDefaultExpirySeconds(long oauth2CachedTokensDefaultExpirySeconds) {
         this.oauth2CachedTokensDefaultExpirySeconds = oauth2CachedTokensDefaultExpirySeconds;
     }
@@ -911,13 +790,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return oauth2CachedTokensExpirationMarginSeconds;
     }
 
-    /**
-     * Amount of time which is deducted from OAuth2 tokens expiry time to compensate for the time it takes OAuth2 Token
-     * Endpoint to send the token over http, in seconds. Set this parameter to high value if you OAuth2 Token Endpoint
-     * answers slowly or you tokens expire quickly. If you set this parameter to too small value, you can get 4xx http
-     * errors because camel will think that the received token is still valid, while in reality the token is expired for
-     * the Authentication server.
-     */
     public void setOauth2CachedTokensExpirationMarginSeconds(long cachedTokensExpirationMarginSeconds) {
         this.oauth2CachedTokensExpirationMarginSeconds = cachedTokensExpirationMarginSeconds;
     }
@@ -926,9 +798,6 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
         return oauth2BodyAuthentication;
     }
 
-    /**
-     * Whether to use OAuth2 body authentication.
-     */
     public void setOauth2BodyAuthentication(boolean oauth2BodyAuthentication) {
         this.oauth2BodyAuthentication = oauth2BodyAuthentication;
     }

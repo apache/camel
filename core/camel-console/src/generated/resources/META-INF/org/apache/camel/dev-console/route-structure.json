@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "route-structure",
     "title": "Route Structure",
-    "description": "Dump route structure",
+    "description": "Shows the steps of each route as a tree, one line per step with its source line number, and the body types each step has been reached with",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.RouteStructureDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "brief": {
@@ -40,7 +40,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the routes matching by route id, route uri, and source location"
+      "description": "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression)"
     },
     "limit": {
       "index": 2,
@@ -54,7 +54,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Limits the number of entries displayed"
+      "description": "Maximum number of routes to show"
     },
     "metric": {
       "index": 3,
@@ -69,7 +69,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to include metrics such as number of messages processed (from JMX)"
+      "description": "Whether to include metrics such as number of messages processed (from JMX, JSON output only)"
     }
   },
   "response": {
@@ -115,23 +115,23 @@
                   },
                   "type": {
                     "type": "string",
-                    "description": "The processor type"
+                    "description": "The kind of line: route, from, or the name of the EIP, such as to, filter or choice"
                   },
                   "id": {
                     "type": "string",
-                    "description": "The processor ID"
+                    "description": "The ID of the step, or the route ID for the route and from lines"
                   },
                   "level": {
                     "type": "integer",
-                    "description": "The nesting level"
+                    "description": "The nesting level: 0 for the route, 1 for from, 2 for the steps of the route, and deeper for nested steps"
                   },
                   "description": {
                     "type": "string",
-                    "description": "The description (only present when known)"
+                    "description": "The description of the step, or of the route for the route and from lines (only present when configured)"
                   },
                   "code": {
                     "type": "string",
-                    "description": "The code representation of this processor"
+                    "description": "The step as readable pseudocode, such as to[kafka:orders] (shorter in brief mode)"
                   },
                   "uri": {
                     "type": "string",
@@ -165,7 +165,7 @@
                   "statistics": {
                     "type": "object",
                     "additionalProperties": true,
-                    "description": "Runtime statistics for this route or processor, as an opaque JSON object (only present when metrics were requested)"
+                    "description": "Runtime statistics for this route or processor, as an opaque JSON object (only present when metric is true and JMX is enabled)"
                   }
                 },
                 "required": [
@@ -173,7 +173,7 @@
                   "level"
                 ]
               },
-              "description": "The route's structure, one entry per processor (only present when the dump succeeded)"
+              "description": "The route's structure, one entry per line: the route, its from and each step (only present when the dump succeeded)"
             }
           }
         },

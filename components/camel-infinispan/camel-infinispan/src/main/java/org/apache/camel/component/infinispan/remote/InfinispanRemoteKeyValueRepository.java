@@ -31,6 +31,7 @@ import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.KeyValueRepositoryHelper;
+import org.apache.camel.support.KeyValueRepositoryHelper.ValueType;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
@@ -51,35 +52,33 @@ import static org.apache.camel.component.infinispan.remote.InfinispanRemoteUtil.
  * {@link Flag#FORCE_RETURN_VALUE} to ensure that {@code put} and {@code remove} operations return previous values as
  * required by the {@link KeyValueRepository} contract.
  * <p/>
- * Values are serialized through {@link KeyValueRepositoryHelper} (plain Java serialization) and stored as raw
- * {@code byte[]} in the cache. This ensures a consistent serialization format across all persistent
- * {@link KeyValueRepository} implementations, avoids coupling to Infinispan's marshaller configuration, and eliminates
- * the need for ProtoStream schema registration for complex value types.
+ * A {@code String} or {@code byte[]} value is stored as it is in the cache, which the Hot Rod client marshals as a
+ * ProtoStream primitive (not Java serialization, and no schema to register), so the cache keeps the type of the value
+ * and other clients read the text as text. A {@code null} value, which Infinispan does not accept, is stored as
+ * {@link Boolean#FALSE}, a type no other value can have.
  *
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A KeyValueRepository backed by remote Infinispan (HotRod client).",
+          description = "Key-value repository that stores the entries in a cache of a remote Infinispan server (Hot Rod"
+                        + " client), with a time to live per entry handled by Infinispan.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Infinispan Remote based key-value repository")
 public class InfinispanRemoteKeyValueRepository extends ServiceSupport implements KeyValueRepository, CamelContextAware {
 
+    // Infinispan does not accept null values
+    private static final Boolean NULL_VALUE = Boolean.FALSE;
+
     private CamelContext camelContext;
-    private Supplier<RemoteCache<String, byte[]>> cache;
+    private Supplier<RemoteCache<String, Object>> cache;
     private InfinispanRemoteManager manager;
 
-    @Metadata(description = "Name of cache", required = true)
+    @Metadata(description = "Name of the Infinispan cache that holds the entries.", required = true)
     private String cacheName;
-    @Metadata(description = "Configuration for remote Infinispan")
+    @Metadata(description = "The connection to the Infinispan server (Hot Rod client): the hosts and credentials, an existing"
+                            + " RemoteCacheManager (cacheContainer) or a client Configuration (cacheContainerConfiguration).")
     private InfinispanRemoteConfiguration configuration;
-    @Metadata(label = "advanced,security",
-              description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing"
-                            + " values read back from the repository. When not set, the JVM-wide jdk.serialFilter is"
-                            + " used if present; otherwise a conservative default filter denying java.net.* and"
-                            + " otherwise allowing java.*, javax.* and org.apache.camel.* packages is applied. Widen"
-                            + " this pattern when storing instances of your own classes in the repository.")
-    private String deserializationFilter;
 
     public InfinispanRemoteKeyValueRepository() {
     }
@@ -96,28 +95,26 @@ public class InfinispanRemoteKeyValueRepository extends ServiceSupport implement
     @Override
     @ManagedOperation(description = "Get value by key")
     public @Nullable Object get(String key) {
-        byte[] bytes = cache.get().get(key);
-        return bytes != null ? KeyValueRepositoryHelper.deserialize(bytes, deserializationFilter) : null;
+        return fromStored(cache.get().get(key));
     }
 
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public @Nullable Object put(String key, Object value, Duration ttl) {
-        byte[] serialized = KeyValueRepositoryHelper.serialize(value);
-        byte[] previous;
+        Object stored = toStored(value);
+        Object previous;
         if (hasPositiveTtl(ttl)) {
-            previous = cache.get().put(key, serialized, ttl.toMillis(), TimeUnit.MILLISECONDS);
+            previous = cache.get().put(key, stored, ttl.toMillis(), TimeUnit.MILLISECONDS);
         } else {
-            previous = cache.get().put(key, serialized);
+            previous = cache.get().put(key, stored);
         }
-        return previous != null ? KeyValueRepositoryHelper.deserialize(previous, deserializationFilter) : null;
+        return fromStored(previous);
     }
 
     @Override
     @ManagedOperation(description = "Delete a key")
     public @Nullable Object delete(String key) {
-        byte[] bytes = cache.get().remove(key);
-        return bytes != null ? KeyValueRepositoryHelper.deserialize(bytes, deserializationFilter) : null;
+        return fromStored(cache.get().remove(key));
     }
 
     @Override
@@ -139,56 +136,46 @@ public class InfinispanRemoteKeyValueRepository extends ServiceSupport implement
 
     @Override
     public @Nullable Object putIfAbsent(String key, Object value, Duration ttl) {
-        byte[] serialized = KeyValueRepositoryHelper.serialize(value);
-        byte[] existing;
+        Object stored = toStored(value);
+        Object existing;
         if (hasPositiveTtl(ttl)) {
-            existing = cache.get().putIfAbsent(key, serialized, ttl.toMillis(), TimeUnit.MILLISECONDS);
+            existing = cache.get().putIfAbsent(key, stored, ttl.toMillis(), TimeUnit.MILLISECONDS);
         } else {
-            existing = cache.get().putIfAbsent(key, serialized);
+            existing = cache.get().putIfAbsent(key, stored);
         }
-        return existing != null ? KeyValueRepositoryHelper.deserialize(existing, deserializationFilter) : null;
+        return fromStored(existing);
     }
 
     /**
      * Atomically replaces the value for the given key using Infinispan's version-based optimistic locking.
      * <p/>
-     * Because values are stored as serialized {@code byte[]}, Infinispan's value-based {@code replace(K, V, V)} cannot
-     * compare entries reliably through the marshaller. Instead, this method uses {@code getWithMetadata} to read the
-     * current value and its version, compares the deserialized value at the Java object level, and then calls
-     * {@code replaceWithVersion} to perform an atomic swap guarded by the entry version.
+     * This method uses {@code getWithMetadata} to read the current value and its version, compares it with the expected
+     * value (a {@code byte[]} by its content), and then calls {@code replaceWithVersion} to perform an atomic swap
+     * guarded by the entry version.
      */
     @Override
     public boolean replace(String key, Object expectedOldValue, Object newValue, Duration ttl) {
-        MetadataValue<byte[]> metadata = cache.get().getWithMetadata(key);
-        if (metadata == null) {
+        Object newStored = toStored(newValue);
+        MetadataValue<Object> metadata = cache.get().getWithMetadata(key);
+        if (metadata == null || !Objects.deepEquals(fromStored(metadata.getValue()), expectedOldValue)) {
             return false;
         }
-        Object currentObj = KeyValueRepositoryHelper.deserialize(metadata.getValue(), deserializationFilter);
-        if (!Objects.equals(currentObj, expectedOldValue)) {
-            return false;
-        }
-        byte[] newBytes = KeyValueRepositoryHelper.serialize(newValue);
         if (hasPositiveTtl(ttl)) {
-            return cache.get().replaceWithVersion(key, newBytes, metadata.getVersion(),
+            return cache.get().replaceWithVersion(key, newStored, metadata.getVersion(),
                     ttl.toMillis(), TimeUnit.MILLISECONDS, -1, TimeUnit.MILLISECONDS);
         }
-        return cache.get().replaceWithVersion(key, newBytes, metadata.getVersion());
+        return cache.get().replaceWithVersion(key, newStored, metadata.getVersion());
     }
 
     /**
      * Atomically removes the entry for the given key using Infinispan's version-based optimistic locking.
      * <p/>
-     * Similar to {@link #replace}, this uses {@code getWithMetadata} and {@code removeWithVersion} to avoid relying on
-     * marshaller-level value comparison for serialized {@code byte[]} entries.
+     * Similar to {@link #replace}, this uses {@code getWithMetadata} and {@code removeWithVersion}.
      */
     @Override
     public boolean delete(String key, Object expectedValue) {
-        MetadataValue<byte[]> metadata = cache.get().getWithMetadata(key);
-        if (metadata == null) {
-            return false;
-        }
-        Object currentObj = KeyValueRepositoryHelper.deserialize(metadata.getValue(), deserializationFilter);
-        if (!Objects.equals(currentObj, expectedValue)) {
+        MetadataValue<Object> metadata = cache.get().getWithMetadata(key);
+        if (metadata == null || !Objects.deepEquals(fromStored(metadata.getValue()), expectedValue)) {
             return false;
         }
         return cache.get().removeWithVersion(key, metadata.getVersion());
@@ -230,20 +217,6 @@ public class InfinispanRemoteKeyValueRepository extends ServiceSupport implement
         this.configuration.setCacheContainer(cacheContainer);
     }
 
-    public String getDeserializationFilter() {
-        return deserializationFilter;
-    }
-
-    /**
-     * Sets an {@link java.io.ObjectInputFilter} pattern (same syntax as {@code jdk.serialFilter}) applied when
-     * deserializing values read back from the repository. When not set, the JVM-wide {@code jdk.serialFilter} is used
-     * if present, otherwise a conservative default filter is applied. Widen this pattern when storing instances of your
-     * own classes in the repository.
-     */
-    public void setDeserializationFilter(String deserializationFilter) {
-        this.deserializationFilter = deserializationFilter;
-    }
-
     public InfinispanRemoteManager getManager() {
         return manager;
     }
@@ -283,5 +256,20 @@ public class InfinispanRemoteKeyValueRepository extends ServiceSupport implement
 
     private static boolean hasPositiveTtl(Duration ttl) {
         return ttl != null && !ttl.isZero() && !ttl.isNegative();
+    }
+
+    private static Object toStored(Object value) {
+        return KeyValueRepositoryHelper.valueType(value) == ValueType.NULL ? NULL_VALUE : value;
+    }
+
+    private static Object fromStored(Object stored) {
+        Object value = NULL_VALUE.equals(stored) ? null : stored;
+        if (!KeyValueRepositoryHelper.isStorable(value)) {
+            // written by another client: the repository only stores a String, a byte[] or the null marker
+            throw new IllegalStateException(
+                    "The repository holds a value of type " + value.getClass().getName()
+                                            + ", which it does not store: only a String or byte[] is supported");
+        }
+        return value;
     }
 }

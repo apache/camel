@@ -2,7 +2,7 @@
 :doctitle: OpenSearch
 :shortname: opensearch
 :artifactid: camel-opensearch
-:description: Send requests to OpenSearch via Java Client API.
+:description: Index, update, get, search and delete documents and indices in OpenSearch with the OpenSearch Java client.
 :since: 4.0
 :supportlevel: Stable
 :tabs-sync-option:
@@ -46,8 +46,8 @@ include::partial$component-endpoint-headers.adoc[]
 === Message Operations
 
 The following https://opensearch.org/[OpenSearch] operations are currently supported.
-Set an endpoint URI option or exchange header with a key of "operation"
-and a value set to one of the following. Some operations also require
+Set the `operation` endpoint URI option or the `CamelOpensearchOperation` header
+to one of the following. Some operations also require
 other parameters or the message body to be set.
 
 A request of the OpenSearch client in the message body, such as an `IndexRequest`, a `GetRequest` or a `SearchRequest`,
@@ -60,46 +60,46 @@ not changed by the headers or options.
 
 |`Index` |`Map`, `String`, `byte[]`, `Reader`, `InputStream`, a file (`java.io.File`, `Path` or the file of the file component), `IndexRequest` or `IndexRequest.Builder` content to index |Adds content to an index and returns the content's indexId in the body.
 A file is read as the JSON of the document, and a null body fails.
-You can set the name of the target index by setting the message header with the key "indexName".
-You can set the indexId by setting the message header with
-the key "indexId".
+You can set the name of the target index by setting the message header `CamelOpensearchIndexName`.
+You can set the indexId by setting the message header
+`CamelOpensearchIndexId`.
 
 |`GetById` |`String`, `GetRequest` or `GetRequest.Builder` index id of content to retrieve |Retrieves the document corresponding to the given index id and returns a GetResponse object in the body.
-You can set the name of the target index by setting the message header with the key "indexName".
-You can set the type of document by setting the message header with
-the key "documentClass".
+You can set the name of the target index by setting the message header `CamelOpensearchIndexName`.
+You can set the type of document with the `documentClass` option, or with the `CamelOpensearchDocumentClass` header
+when the `allowDocumentClassFromHeader` option is enabled (see Document type below).
 
-|`Delete` |`String`, `DeleteRequest` or `DeleteRequest.Builder` index id of content to delete |Deletes the specified indexName and returns a Result object in the body.
-You can set the name of the target index by setting the message header with the key "indexName".
+|`Delete` |`String`, `DeleteRequest` or `DeleteRequest.Builder` index id of content to delete |Deletes the document with the given id and returns a Result object in the body.
+You can set the name of the target index by setting the message header `CamelOpensearchIndexName`.
 
 |`DeleteIndex` |`String` name of the index, `DeleteIndexRequest` or `DeleteIndexRequest.Builder` |Deletes the index named by the indexName header or option, or else the one named by a `String` body, and returns a `Boolean` in the body that is true when the deletion is acknowledged.
-You can set the name of the target index by setting the message header with the key "indexName".
+You can set the name of the target index by setting the message header `CamelOpensearchIndexName`.
 
 |`Bulk` |`Iterable`, `BulkRequest` or `BulkRequest.Builder` of any type that is already accepted (DeleteOperation.Builder for delete operation, UpdateOperation.Builder for update operation, CreateOperation.Builder for create operation, byte[], InputStream, String, Reader, Map or any document type for index operation) | Adds/Updates/Deletes content from/to an index and returns a List<BulkResponseItem> object in the body
-You can set the name of the target index by setting the message header with the key "indexName".
+You can set the name of the target index by setting the message header `CamelOpensearchIndexName`.
 
 |`Search` |`Map`, `String`, `SearchRequest` or `SearchRequest.Builder` |Search the content with the search request as a JSON `String` or a `Map`: its query, size, from, sort, aggregations, _source and the rest are used.
 A JSON object with a single member other than query, such as `{"match": {...}}`, is the query alone.
-You can set the name of the target index by setting the message header with the key "indexName".
-You can set the number of hits to return by setting the message header with the key "size".
-You can set the starting document offset by setting the message header with the key "from".
+You can set the name of the target index by setting the message header `CamelOpensearchIndexName`.
+You can set the number of hits to return by setting the message header `CamelOpensearchSize`.
+You can set the starting document offset by setting the message header `CamelOpensearchFrom`.
 The size and from headers or options, when set, override those of the body.
 
 |`MultiSearch` |`MsearchRequest` or `MsearchRequest.Builder` |Multiple search in one
 
 |`MultiGet` |`Iterable<String>`, `MgetRequest` or `MgetRequest.Builder` the id of the document to retrieve |Multiple get in one
 
-You can set the name of the target index by setting the message header with the key "indexName".
+You can set the name of the target index by setting the message header `CamelOpensearchIndexName`.
 
 |`Exists` |None |Checks whether the index exists or not and returns a Boolean flag in the body.
 
-You must set the name of the target index by setting the message header with the key "indexName".
+You must set the name of the target index by setting the message header `CamelOpensearchIndexName`.
 
 |`Update` |`byte[]`, `InputStream`, `String`, `Reader`, `Map`, a file, `UpdateRequest`, `UpdateRequest.Builder` or any document type content to update |Updates content to an index and returns the content's indexId in the body.
 A file is read as JSON, and a null body fails.
-You can set the name of the target index by setting the message header with the key "indexName".
-You can set the indexId by setting the message header with
-the key "indexId".
+You can set the name of the target index by setting the message header `CamelOpensearchIndexName`.
+You can set the indexId by setting the message header
+`CamelOpensearchIndexId`.
 
 |Ping |None  |Pings the OpenSearch cluster and returns true if the ping succeeded, false otherwise
 
@@ -122,7 +122,7 @@ basic authentication and SSL on the component like the example below
 ._Java-only: programmatic CamelContext configuration_
 [source,java]
 ----
-OpenSearchComponent opensearchComponent = new OpenSearchComponent();
+OpensearchComponent opensearchComponent = new OpensearchComponent();
 opensearchComponent.setHostAddresses("opensearch-host:9200");
 opensearchComponent.setUser("opensearchuser");
 opensearchComponent.setPassword("secure!!");
@@ -181,7 +181,11 @@ needed. Camel does not close them when a route stops or when `disconnect=true`.
 
 For all the search operations, it is possible to indicate the type of document to retrieve to get the result already unmarshalled with the expected type.
 
-The document type can be set using the header "documentClass" or via the uri parameter of the same name.
+The document type is set with the `documentClass` option of the endpoint. The default is the Jackson `ObjectNode`.
+
+The `CamelOpensearchDocumentClass` header, set to a `Class` or to the fully qualified name of a class, replaces the
+`documentClass` option only when the `allowDocumentClassFromHeader` option is enabled; otherwise the header is ignored.
+Enable it only when the routes control the value of the header.
 
 == Examples
 
@@ -349,7 +353,7 @@ YAML::
 [source,java]
 ----
 String query = "{\"query\":{\"match\":{\"doc.content\":\"new release of ApacheCamel\"}}}";
-try (OpenSearchScrollRequestIterator response = template.requestBody("direct:search", query, OpenSearchScrollRequestIterator.class)) {
+try (OpensearchScrollRequestIterator response = template.requestBody("direct:search", query, OpensearchScrollRequestIterator.class)) {
     // do something smart with results
 }
 ----

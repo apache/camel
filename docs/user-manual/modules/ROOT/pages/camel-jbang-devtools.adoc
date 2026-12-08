@@ -284,6 +284,10 @@ Declare dependencies with https://www.jbang.dev/documentation/jbang/latest/depen
 
 TIP: In YAML DSL, use `\#//DEPS` (YAML comment prefix).
 
+NOTE: `camel run` also reads these `//DEPS` lines (modeline), but that is deprecated and will be removed in a future
+release. For `camel run`, declare the dependencies in `application.properties` with
+`camel.jbang.dependencies=groupId:artifactId:version`, or with `camel run --dep`.
+
 Example `foo.java`:
 
 [source,java]

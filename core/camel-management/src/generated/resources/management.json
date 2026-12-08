@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "management",
     "title": "Management",
-    "description": "Camel Management",
+    "description": "JMX management of Camel: MBeans for the CamelContext, routes, processors, endpoints, components, thread pools and services, with performance statistics",
     "deprecated": false,
     "firstVersion": "3.0.0",
     "label": "core,management",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-management",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

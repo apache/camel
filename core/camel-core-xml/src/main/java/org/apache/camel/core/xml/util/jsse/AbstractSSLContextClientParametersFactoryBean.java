@@ -18,10 +18,12 @@ package org.apache.camel.core.xml.util.jsse;
 
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlTransient;
 
 import org.apache.camel.CamelContextAware;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.jsse.SSLContextClientParameters;
 
 @XmlAccessorType(XmlAccessType.FIELD)
@@ -32,6 +34,14 @@ public abstract class AbstractSSLContextClientParametersFactoryBean
     @XmlElement(name = "sniHostNames")
     private SNIHostNamesDefinition sniHostNamesDefinition;
 
+    @XmlAttribute
+    @Metadata(description = "The endpoint identification algorithm, such as HTTPS or LDAPS, that client sockets use to"
+                            + " check that the certificate of the server matches the host they connect to (host name"
+                            + " verification). Unset by default, in which case the TLS layer does not check the host"
+                            + " name; components such as camel-http may still verify it on their own. Connecting to an"
+                            + " IP address fails the handshake unless the certificate lists that address.")
+    private String endpointIdentificationAlgorithm;
+
     @Override
     protected SSLContextClientParameters createInstance() {
         SSLContextClientParameters newInstance = new SSLContextClientParameters();
@@ -39,6 +49,7 @@ public abstract class AbstractSSLContextClientParametersFactoryBean
         if (sniHostNamesDefinition != null) {
             newInstance.addAllSniHostNames(sniHostNamesDefinition.getSniHostName());
         }
+        newInstance.setEndpointIdentificationAlgorithm(endpointIdentificationAlgorithm);
         return newInstance;
     }
 
@@ -49,5 +60,13 @@ public abstract class AbstractSSLContextClientParametersFactoryBean
 
     public SNIHostNamesDefinition getSniHostNamesDefinition() {
         return sniHostNamesDefinition;
+    }
+
+    public String getEndpointIdentificationAlgorithm() {
+        return endpointIdentificationAlgorithm;
+    }
+
+    public void setEndpointIdentificationAlgorithm(String endpointIdentificationAlgorithm) {
+        this.endpointIdentificationAlgorithm = endpointIdentificationAlgorithm;
     }
 }

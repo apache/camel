@@ -2,7 +2,7 @@
 :doctitle: Debug
 :shortname: debug
 :artifactid: camel-debug
-:description: Enables Camel Route Debugging
+:description: Turn on the Camel debugger at startup and expose it over JMX, so IDEs such as IntelliJ IDEA, Eclipse and VS Code can debug routes, for development only
 :since: 3.15
 :supportlevel: Stable
 :tabs-sync-option:

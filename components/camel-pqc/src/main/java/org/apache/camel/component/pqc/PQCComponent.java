@@ -18,10 +18,10 @@ package org.apache.camel.component.pqc;
 
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
-import java.security.Security;
 import java.security.Signature;
 import java.security.spec.AlgorithmParameterSpec;
 import java.time.Duration;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -39,8 +39,8 @@ import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.HealthCheckComponent;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.SecureRandomHelper;
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
+import org.apache.camel.util.StringHelper;
+import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -55,23 +55,32 @@ public class PQCComponent extends HealthCheckComponent {
     @Metadata
     private PQCConfiguration configuration = new PQCConfiguration();
     @Metadata(label = "advanced", defaultValue = "false",
-              description = "Whether to start an automated background key rotation scheduler for this component."
-                            + " Requires keyLifecycleManager to be set. The scheduler periodically rotates keys that"
-                            + " exceed the configured age and/or usage policy.")
+              description = "Whether to start a background scheduler that rotates the keys of the keyLifecycleManager"
+                            + " set on the component. When the component has none, each keyLifecycleManager set on the endpoints"
+                            + " gets a scheduler (created with the first endpoint that uses that manager)."
+                            + " On each check it rotates the ACTIVE and PENDING_ROTATION keys that reach"
+                            + " keyRotationMaxAge or keyRotationMaxUsage, or whose metadata marks them for rotation.")
     private boolean keyRotationSchedulerEnabled;
     @Metadata(label = "advanced", defaultValue = "3600000", javaType = "java.time.Duration",
-              description = "Interval between key rotation checks when the scheduler is enabled.")
+              description = "How often the key rotation scheduler checks the keys, when keyRotationSchedulerEnabled is"
+                            + " true. Must be positive. The first check runs one interval after the component starts.")
     private long keyRotationCheckInterval = 3600000L;
     @Metadata(label = "advanced", javaType = "java.time.Duration",
-              description = "When the scheduler is enabled, rotate keys older than this age. If not set, age is not used"
-                            + " as a rotation signal.")
+              description = "When the scheduler is enabled, rotate keys older than this age: a key older than this"
+                            + " age is rotated at the next check. If not set, age is not used as a rotation signal.")
     private long keyRotationMaxAge;
     @Metadata(label = "advanced", defaultValue = "0",
-              description = "When the scheduler is enabled, rotate keys whose recorded usage count reaches this value. 0"
-                            + " disables usage-based rotation.")
+              description = "When the scheduler is enabled, rotate keys whose recorded usage count reaches this value. The"
+                            + " usage count of a key grows with each sign and hybridSign operation that names it in the"
+                            + " CamelPQCKeyId header. 0 disables usage-based rotation.")
     private long keyRotationMaxUsage;
 
     private KeyRotationScheduler keyRotationScheduler;
+    // Schedulers of the managers that only endpoints set (keyLifecycleManager=#bean on the URI), one per manager
+    private final Map<KeyLifecycleManager, KeyRotationScheduler> endpointKeyRotationSchedulers = new IdentityHashMap<>();
+    // Whether the endpoint schedulers run; guarded by endpointKeyRotationSchedulers, as isStarted() is still false
+    // while doStart runs
+    private boolean endpointKeyRotationSchedulersRunning;
 
     // Key pairs generated for a specific parameterSpec, cached per algorithm and parameter set so that endpoints
     // sharing the same configuration (for example a sign and a verify endpoint) use the same key
@@ -90,7 +99,13 @@ public class PQCComponent extends HealthCheckComponent {
         PQCConfiguration configuration
                 = this.configuration != null ? this.configuration.copy() : new PQCConfiguration();
         PQCEndpoint endpoint = new PQCEndpoint(uri, this, configuration);
+        // keyStore is autowired, and the component-level options apply to every endpoint, so only a keyStore or
+        // keyStorePassword on the URI shows that the route author meant this endpoint to read a KeyStore
+        boolean keyStoreRequested = parameters.keySet().stream()
+                .map(StringHelper::dashToCamelCase)
+                .anyMatch(k -> "keyStore".equalsIgnoreCase(k) || "keyStorePassword".equalsIgnoreCase(k));
         setProperties(endpoint, parameters);
+        checkKeyStoreHasAlias(uri, configuration, keyStoreRequested);
 
         if ("CMCE".equals(configuration.getKeyEncapsulationAlgorithm())) {
             LOG.warn("The CMCE (Classic McEliece) key encapsulation algorithm is deprecated: it is believed to be unsafe"
@@ -113,52 +128,52 @@ public class PQCComponent extends HealthCheckComponent {
         }
 
         if (ObjectHelper.isEmpty(configuration.getSigner()) && ObjectHelper.isEmpty(configuration.getKeyPair())
-                && ObjectHelper.isEmpty(configuration.getKeyStore()) && ObjectHelper.isEmpty(configuration.getKeyPairAlias())) {
+                && !isKeyStoreMaterialConfigured(configuration)) {
             if (ObjectHelper.isNotEmpty(configuration.getSignatureAlgorithm())) {
                 switch (configuration.getSignatureAlgorithm()) {
                     case "MLDSA":
-                        configuration.setSigner(PQCDefaultMLDSAMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultMLDSAMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultMLDSAMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultMLDSAMaterial.getKeyPair());
                         break;
                     case "SLHDSA":
-                        configuration.setSigner(PQCDefaultSLHDSAMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultSLHDSAMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultSLHDSAMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultSLHDSAMaterial.getKeyPair());
                         break;
                     case "LMS":
-                        configuration.setSigner(PQCDefaultLMSMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultLMSMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultLMSMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultLMSMaterial.getKeyPair());
                         break;
                     case "XMSS":
-                        configuration.setSigner(PQCDefaultXMSSMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultXMSSMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultXMSSMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultXMSSMaterial.getKeyPair());
                         break;
                     case "XMSSMT":
-                        configuration.setSigner(PQCDefaultXMSSMTMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultXMSSMTMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultXMSSMTMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultXMSSMTMaterial.getKeyPair());
                         break;
                     case "HSS":
-                        configuration.setSigner(PQCDefaultHSSMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultHSSMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultHSSMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultHSSMaterial.getKeyPair());
                         break;
                     case "FALCON":
-                        configuration.setSigner(PQCDefaultFalconMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultFalconMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultFalconMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultFalconMaterial.getKeyPair());
                         break;
                     case "SNOVA":
-                        configuration.setSigner(PQCDefaultSNOVAMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultSNOVAMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultSNOVAMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultSNOVAMaterial.getKeyPair());
                         break;
                     case "MAYO":
-                        configuration.setSigner(PQCDefaultMAYOMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultMAYOMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultMAYOMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultMAYOMaterial.getKeyPair());
                         break;
                     case "DILITHIUM":
-                        configuration.setSigner(PQCDefaultDILITHIUMMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultDILITHIUMMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultDILITHIUMMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultDILITHIUMMaterial.getKeyPair());
                         break;
                     case "SPHINCSPLUS":
-                        configuration.setSigner(PQCDefaultSPHINCSPLUSMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultSPHINCSPLUSMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultSPHINCSPLUSMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultSPHINCSPLUSMaterial.getKeyPair());
                         break;
                     default:
                         break;
@@ -167,48 +182,48 @@ public class PQCComponent extends HealthCheckComponent {
         }
 
         if (ObjectHelper.isEmpty(configuration.getKeyGenerator()) && ObjectHelper.isEmpty(configuration.getKeyPair())
-                && ObjectHelper.isEmpty(configuration.getKeyStore()) && ObjectHelper.isEmpty(configuration.getKeyPairAlias())) {
+                && !isKeyStoreMaterialConfigured(configuration)) {
             if (ObjectHelper.isNotEmpty(configuration.getKeyEncapsulationAlgorithm())) {
                 switch (configuration.getKeyEncapsulationAlgorithm()) {
                     case "MLKEM":
-                        configuration.setKeyGenerator(PQCDefaultMLKEMMaterial.keyGenerator);
-                        configuration.setKeyPair(PQCDefaultMLKEMMaterial.keyPair);
+                        configuration.setKeyGenerator(PQCDefaultMLKEMMaterial.getKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultMLKEMMaterial.getKeyPair());
                         break;
                     case "BIKE":
-                        configuration.setKeyGenerator(PQCDefaultBIKEMaterial.keyGenerator);
-                        configuration.setKeyPair(PQCDefaultBIKEMaterial.keyPair);
+                        configuration.setKeyGenerator(PQCDefaultBIKEMaterial.getKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultBIKEMaterial.getKeyPair());
                         break;
                     case "HQC":
-                        configuration.setKeyGenerator(PQCDefaultHQCMaterial.keyGenerator);
-                        configuration.setKeyPair(PQCDefaultHQCMaterial.keyPair);
+                        configuration.setKeyGenerator(PQCDefaultHQCMaterial.getKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultHQCMaterial.getKeyPair());
                         break;
                     case "CMCE":
-                        configuration.setKeyGenerator(PQCDefaultCMCEMaterial.keyGenerator);
-                        configuration.setKeyPair(PQCDefaultCMCEMaterial.keyPair);
+                        configuration.setKeyGenerator(PQCDefaultCMCEMaterial.getKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultCMCEMaterial.getKeyPair());
                         break;
                     case "SABER":
-                        configuration.setKeyGenerator(PQCDefaultSABERMaterial.keyGenerator);
-                        configuration.setKeyPair(PQCDefaultSABERMaterial.keyPair);
+                        configuration.setKeyGenerator(PQCDefaultSABERMaterial.getKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultSABERMaterial.getKeyPair());
                         break;
                     case "FRODO":
-                        configuration.setKeyGenerator(PQCDefaultFRODOMaterial.keyGenerator);
-                        configuration.setKeyPair(PQCDefaultFRODOMaterial.keyPair);
+                        configuration.setKeyGenerator(PQCDefaultFRODOMaterial.getKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultFRODOMaterial.getKeyPair());
                         break;
                     case "NTRU":
-                        configuration.setKeyGenerator(PQCDefaultNTRUMaterial.keyGenerator);
-                        configuration.setKeyPair(PQCDefaultNTRUMaterial.keyPair);
+                        configuration.setKeyGenerator(PQCDefaultNTRUMaterial.getKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultNTRUMaterial.getKeyPair());
                         break;
                     case "NTRULPRime":
-                        configuration.setKeyGenerator(PQCDefaultNTRULPRimeMaterial.keyGenerator);
-                        configuration.setKeyPair(PQCDefaultNTRULPRimeMaterial.keyPair);
+                        configuration.setKeyGenerator(PQCDefaultNTRULPRimeMaterial.getKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultNTRULPRimeMaterial.getKeyPair());
                         break;
                     case "SNTRUPrime":
-                        configuration.setKeyGenerator(PQCDefaultSNTRUPrimeMaterial.keyGenerator);
-                        configuration.setKeyPair(PQCDefaultSNTRUPrimeMaterial.keyPair);
+                        configuration.setKeyGenerator(PQCDefaultSNTRUPrimeMaterial.getKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultSNTRUPrimeMaterial.getKeyPair());
                         break;
                     case "KYBER":
-                        configuration.setKeyGenerator(PQCDefaultKYBERMaterial.keyGenerator);
-                        configuration.setKeyPair(PQCDefaultKYBERMaterial.keyPair);
+                        configuration.setKeyGenerator(PQCDefaultKYBERMaterial.getKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultKYBERMaterial.getKeyPair());
                         break;
                     default:
                         break;
@@ -222,7 +237,37 @@ public class PQCComponent extends HealthCheckComponent {
         // Auto-configure hybrid KEM materials
         configureHybridKEMMaterial(configuration, pqcKemMaterialSupplied);
 
+        addEndpointKeyRotationScheduler(configuration.getKeyLifecycleManager(), uri);
         return endpoint;
+    }
+
+    /**
+     * Fails when the route author asked for a KeyStore without saying which entry holds the key pair: the endpoint
+     * would otherwise sign with the default key pair, which no one outside this JVM can verify.
+     */
+    private static void checkKeyStoreHasAlias(String uri, PQCConfiguration configuration, boolean keyStoreRequested) {
+        if (ObjectHelper.isNotEmpty(configuration.getKeyPairAlias())) {
+            return;
+        }
+        if (keyStoreRequested) {
+            throw new IllegalArgumentException(
+                    "keyStore or keyStorePassword is set on " + URISupport.sanitizeUri(uri)
+                                               + " but keyPairAlias is not: set keyPairAlias to read the key pair"
+                                               + " from the keyStore");
+        }
+        if (configuration.getKeyStore() != null) {
+            LOG.debug("Ignoring the autowired keyStore on {}: keyPairAlias is not set", URISupport.sanitizeUri(uri));
+        }
+    }
+
+    /**
+     * Whether the endpoint reads its key pair from a KeyStore. The keyStore option alone does not count: it is
+     * autowired, so any KeyStore bean in the registry sets it, and without keyPairAlias the producer cannot read a key
+     * pair from it.
+     */
+    private static boolean isKeyStoreMaterialConfigured(PQCConfiguration configuration) {
+        return ObjectHelper.isNotEmpty(configuration.getKeyStore())
+                && ObjectHelper.isNotEmpty(configuration.getKeyPairAlias());
     }
 
     /**
@@ -240,18 +285,12 @@ public class PQCComponent extends HealthCheckComponent {
                                                + " explicitly (keyPair and classicalKeyPair) instead.");
         }
 
-        if (ObjectHelper.isNotEmpty(configuration.getKeyPair()) || ObjectHelper.isNotEmpty(configuration.getKeyStore())
-                || ObjectHelper.isNotEmpty(configuration.getKeyPairAlias())) {
+        if (ObjectHelper.isNotEmpty(configuration.getKeyPair()) || isKeyStoreMaterialConfigured(configuration)) {
             // The route author supplied the key material explicitly
             return;
         }
 
-        if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
-            Security.addProvider(new BouncyCastleProvider());
-        }
-        if (Security.getProvider(BouncyCastlePQCProvider.PROVIDER_NAME) == null) {
-            Security.addProvider(new BouncyCastlePQCProvider());
-        }
+        BouncyCastleSupport.ensureProviders();
 
         String spec = configuration.getParameterSpec();
         String signatureAlgorithm = configuration.getSignatureAlgorithm();
@@ -260,17 +299,18 @@ public class PQCComponent extends HealthCheckComponent {
         if (ObjectHelper.isNotEmpty(signatureAlgorithm)) {
             PQCSignatureAlgorithms algorithm = PQCSignatureAlgorithms.valueOf(signatureAlgorithm);
             configuration.setKeyPair(
-                    resolveKeyPair(signatureAlgorithm, spec, algorithm.getAlgorithm(), algorithm.getBcProvider()));
+                    resolveKeyPair(signatureAlgorithm, spec, algorithm.getAlgorithm(),
+                            algorithm.getBcProvider("KeyPairGenerator")));
             if (ObjectHelper.isEmpty(configuration.getSigner())) {
-                configuration.setSigner(Signature.getInstance(algorithm.getAlgorithm(), algorithm.getBcProvider()));
+                configuration.setSigner(Signature.getInstance(algorithm.getAlgorithm(), algorithm.getBcProvider("Signature")));
             }
         } else if (ObjectHelper.isNotEmpty(kemAlgorithm)) {
             PQCKeyEncapsulationAlgorithms algorithm = PQCKeyEncapsulationAlgorithms.valueOf(kemAlgorithm);
             configuration.setKeyPair(
-                    resolveKeyPair(kemAlgorithm, spec, algorithm.getAlgorithm(), algorithm.getBcProvider()));
+                    resolveKeyPair(kemAlgorithm, spec, algorithm.getAlgorithm(), algorithm.getBcProvider("KeyPairGenerator")));
             if (ObjectHelper.isEmpty(configuration.getKeyGenerator())) {
                 configuration.setKeyGenerator(
-                        KeyGenerator.getInstance(algorithm.getAlgorithm(), algorithm.getBcProvider()));
+                        KeyGenerator.getInstance(algorithm.getAlgorithm(), algorithm.getBcProvider("KeyGenerator")));
             }
         } else {
             throw new IllegalArgumentException(
@@ -312,7 +352,8 @@ public class PQCComponent extends HealthCheckComponent {
     /**
      * Auto-configures hybrid signature materials based on classical and PQC algorithm settings.
      */
-    private void configureHybridSignatureMaterial(PQCConfiguration configuration, boolean pqcMaterialSupplied) {
+    private void configureHybridSignatureMaterial(PQCConfiguration configuration, boolean pqcMaterialSupplied)
+            throws Exception {
         // Only configure if hybrid signature operations and classical algorithm is specified
         if (configuration.getOperation() != PQCOperations.hybridSign
                 && configuration.getOperation() != PQCOperations.hybridVerify) {
@@ -324,16 +365,16 @@ public class PQCComponent extends HealthCheckComponent {
             if (ObjectHelper.isNotEmpty(configuration.getSignatureAlgorithm())) {
                 switch (configuration.getSignatureAlgorithm()) {
                     case "MLDSA":
-                        configuration.setSigner(PQCDefaultMLDSAMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultMLDSAMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultMLDSAMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultMLDSAMaterial.getKeyPair());
                         break;
                     case "SLHDSA":
-                        configuration.setSigner(PQCDefaultSLHDSAMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultSLHDSAMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultSLHDSAMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultSLHDSAMaterial.getKeyPair());
                         break;
                     case "DILITHIUM":
-                        configuration.setSigner(PQCDefaultDILITHIUMMaterial.signer);
-                        configuration.setKeyPair(PQCDefaultDILITHIUMMaterial.keyPair);
+                        configuration.setSigner(PQCDefaultDILITHIUMMaterial.getSigner());
+                        configuration.setKeyPair(PQCDefaultDILITHIUMMaterial.getKeyPair());
                         break;
                     default:
                         break;
@@ -350,18 +391,18 @@ public class PQCComponent extends HealthCheckComponent {
 
                 // Use pre-built hybrid materials for common combinations
                 if ("ECDSA_P256".equals(classicalAlg) && "MLDSA".equals(pqcAlg)) {
-                    configuration.setClassicalSigner(PQCDefaultECDSAMLDSAMaterial.classicalSigner);
-                    configuration.setClassicalKeyPair(PQCDefaultECDSAMLDSAMaterial.classicalKeyPair);
+                    configuration.setClassicalSigner(PQCDefaultECDSAMLDSAMaterial.getClassicalSigner());
+                    configuration.setClassicalKeyPair(PQCDefaultECDSAMLDSAMaterial.getClassicalKeyPair());
                     if (!pqcMaterialSupplied) {
-                        configuration.setSigner(PQCDefaultECDSAMLDSAMaterial.pqcSigner);
-                        configuration.setKeyPair(PQCDefaultECDSAMLDSAMaterial.pqcKeyPair);
+                        configuration.setSigner(PQCDefaultECDSAMLDSAMaterial.getPqcSigner());
+                        configuration.setKeyPair(PQCDefaultECDSAMLDSAMaterial.getPqcKeyPair());
                     }
                 } else if ("ED25519".equals(classicalAlg) && "MLDSA".equals(pqcAlg)) {
-                    configuration.setClassicalSigner(PQCDefaultEd25519MLDSAMaterial.classicalSigner);
-                    configuration.setClassicalKeyPair(PQCDefaultEd25519MLDSAMaterial.classicalKeyPair);
+                    configuration.setClassicalSigner(PQCDefaultEd25519MLDSAMaterial.getClassicalSigner());
+                    configuration.setClassicalKeyPair(PQCDefaultEd25519MLDSAMaterial.getClassicalKeyPair());
                     if (!pqcMaterialSupplied) {
-                        configuration.setSigner(PQCDefaultEd25519MLDSAMaterial.pqcSigner);
-                        configuration.setKeyPair(PQCDefaultEd25519MLDSAMaterial.pqcKeyPair);
+                        configuration.setSigner(PQCDefaultEd25519MLDSAMaterial.getPqcSigner());
+                        configuration.setKeyPair(PQCDefaultEd25519MLDSAMaterial.getPqcKeyPair());
                     }
                 }
             }
@@ -371,7 +412,7 @@ public class PQCComponent extends HealthCheckComponent {
     /**
      * Auto-configures hybrid KEM materials based on classical and PQC algorithm settings.
      */
-    private void configureHybridKEMMaterial(PQCConfiguration configuration, boolean pqcMaterialSupplied) {
+    private void configureHybridKEMMaterial(PQCConfiguration configuration, boolean pqcMaterialSupplied) throws Exception {
         // Only configure if hybrid KEM operations and classical algorithm is specified
         if (configuration.getOperation() != PQCOperations.hybridGenerateSecretKeyEncapsulation
                 && configuration.getOperation() != PQCOperations.hybridExtractSecretKeyEncapsulation
@@ -384,8 +425,8 @@ public class PQCComponent extends HealthCheckComponent {
             if (ObjectHelper.isNotEmpty(configuration.getKeyEncapsulationAlgorithm())) {
                 switch (configuration.getKeyEncapsulationAlgorithm()) {
                     case "MLKEM":
-                        configuration.setKeyGenerator(PQCDefaultMLKEMMaterial.keyGenerator);
-                        configuration.setKeyPair(PQCDefaultMLKEMMaterial.keyPair);
+                        configuration.setKeyGenerator(PQCDefaultMLKEMMaterial.getKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultMLKEMMaterial.getKeyPair());
                         break;
                     default:
                         break;
@@ -402,18 +443,18 @@ public class PQCComponent extends HealthCheckComponent {
 
                 // Use pre-built hybrid materials for common combinations
                 if ("X25519".equals(classicalAlg) && "MLKEM".equals(pqcAlg)) {
-                    configuration.setClassicalKeyAgreement(PQCDefaultX25519MLKEMMaterial.classicalKeyAgreement);
-                    configuration.setClassicalKeyPair(PQCDefaultX25519MLKEMMaterial.classicalKeyPair);
+                    configuration.setClassicalKeyAgreement(PQCDefaultX25519MLKEMMaterial.getClassicalKeyAgreement());
+                    configuration.setClassicalKeyPair(PQCDefaultX25519MLKEMMaterial.getClassicalKeyPair());
                     if (!pqcMaterialSupplied) {
-                        configuration.setKeyGenerator(PQCDefaultX25519MLKEMMaterial.pqcKeyGenerator);
-                        configuration.setKeyPair(PQCDefaultX25519MLKEMMaterial.pqcKeyPair);
+                        configuration.setKeyGenerator(PQCDefaultX25519MLKEMMaterial.getPqcKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultX25519MLKEMMaterial.getPqcKeyPair());
                     }
                 } else if ("ECDH_P256".equals(classicalAlg) && "MLKEM".equals(pqcAlg)) {
-                    configuration.setClassicalKeyAgreement(PQCDefaultECDHMLKEMMaterial.classicalKeyAgreement);
-                    configuration.setClassicalKeyPair(PQCDefaultECDHMLKEMMaterial.classicalKeyPair);
+                    configuration.setClassicalKeyAgreement(PQCDefaultECDHMLKEMMaterial.getClassicalKeyAgreement());
+                    configuration.setClassicalKeyPair(PQCDefaultECDHMLKEMMaterial.getClassicalKeyPair());
                     if (!pqcMaterialSupplied) {
-                        configuration.setKeyGenerator(PQCDefaultECDHMLKEMMaterial.pqcKeyGenerator);
-                        configuration.setKeyPair(PQCDefaultECDHMLKEMMaterial.pqcKeyPair);
+                        configuration.setKeyGenerator(PQCDefaultECDHMLKEMMaterial.getPqcKeyGenerator());
+                        configuration.setKeyPair(PQCDefaultECDHMLKEMMaterial.getPqcKeyPair());
                     }
                 }
             }
@@ -424,15 +465,27 @@ public class PQCComponent extends HealthCheckComponent {
     protected void doStart() throws Exception {
         super.doStart();
         if (keyRotationSchedulerEnabled) {
+            // checked here too, as without a component-level manager no scheduler would check it before an endpoint
+            // creates one
+            if (keyRotationCheckInterval <= 0) {
+                throw new IllegalArgumentException(
+                        "keyRotationCheckInterval must be positive, was " + keyRotationCheckInterval);
+            }
             KeyLifecycleManager manager = configuration != null ? configuration.getKeyLifecycleManager() : null;
-            ObjectHelper.notNull(manager,
-                    "keyLifecycleManager (required when keyRotationSchedulerEnabled=true)");
-            keyRotationScheduler = new KeyRotationScheduler(manager)
-                    .setCheckInterval(Duration.ofMillis(keyRotationCheckInterval))
-                    .setMaxKeyAge(keyRotationMaxAge > 0 ? Duration.ofMillis(keyRotationMaxAge) : null)
-                    .setMaxKeyUsage(keyRotationMaxUsage);
-            keyRotationScheduler.setCamelContext(getCamelContext());
-            keyRotationScheduler.start();
+            if (manager != null) {
+                keyRotationScheduler = newKeyRotationScheduler(manager);
+                keyRotationScheduler.start();
+            }
+            synchronized (endpointKeyRotationSchedulers) {
+                for (KeyRotationScheduler scheduler : endpointKeyRotationSchedulers.values()) {
+                    scheduler.start();
+                }
+                endpointKeyRotationSchedulersRunning = true;
+                if (manager == null && endpointKeyRotationSchedulers.isEmpty()) {
+                    LOG.warn("keyRotationSchedulerEnabled is true but no keyLifecycleManager is set on the component:"
+                             + " no key is rotated until an endpoint sets a keyLifecycleManager");
+                }
+            }
         }
     }
 
@@ -442,7 +495,56 @@ public class PQCComponent extends HealthCheckComponent {
             keyRotationScheduler.stop();
             keyRotationScheduler = null;
         }
+        // The endpoints stay cached across a stop and start of the component alone, so keep their schedulers and start
+        // them again in doStart
+        synchronized (endpointKeyRotationSchedulers) {
+            endpointKeyRotationSchedulersRunning = false;
+            for (KeyRotationScheduler scheduler : endpointKeyRotationSchedulers.values()) {
+                scheduler.stop();
+            }
+        }
         super.doStop();
+    }
+
+    @Override
+    protected void doShutdown() throws Exception {
+        synchronized (endpointKeyRotationSchedulers) {
+            endpointKeyRotationSchedulers.clear();
+        }
+        super.doShutdown();
+    }
+
+    /**
+     * Gives a manager that an endpoint sets a scheduler of its own, when the component has no manager. Endpoints that
+     * share a manager share its scheduler.
+     */
+    private void addEndpointKeyRotationScheduler(KeyLifecycleManager manager, String uri) {
+        if (!keyRotationSchedulerEnabled || manager == null
+                || (configuration != null && configuration.getKeyLifecycleManager() != null)) {
+            return;
+        }
+        synchronized (endpointKeyRotationSchedulers) {
+            if (endpointKeyRotationSchedulers.containsKey(manager)) {
+                return;
+            }
+            KeyRotationScheduler scheduler = newKeyRotationScheduler(manager);
+            // start before registering it, so a scheduler that failed to start is not taken for a running one
+            if (endpointKeyRotationSchedulersRunning) {
+                scheduler.start();
+            }
+            endpointKeyRotationSchedulers.put(manager, scheduler);
+            LOG.info("Key rotation scheduler created for the keyLifecycleManager {} of endpoint {}", manager,
+                    URISupport.sanitizeUri(uri));
+        }
+    }
+
+    private KeyRotationScheduler newKeyRotationScheduler(KeyLifecycleManager manager) {
+        KeyRotationScheduler scheduler = new KeyRotationScheduler(manager)
+                .setCheckInterval(Duration.ofMillis(keyRotationCheckInterval))
+                .setMaxKeyAge(keyRotationMaxAge > 0 ? Duration.ofMillis(keyRotationMaxAge) : null)
+                .setMaxKeyUsage(keyRotationMaxUsage);
+        scheduler.setCamelContext(getCamelContext());
+        return scheduler;
     }
 
     public PQCConfiguration getConfiguration() {
@@ -460,10 +562,6 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationSchedulerEnabled;
     }
 
-    /**
-     * Whether to start an automated background key rotation scheduler for this component. Requires keyLifecycleManager
-     * to be set. The scheduler periodically rotates keys that exceed the configured age and/or usage policy.
-     */
     public void setKeyRotationSchedulerEnabled(boolean keyRotationSchedulerEnabled) {
         this.keyRotationSchedulerEnabled = keyRotationSchedulerEnabled;
     }
@@ -472,9 +570,6 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationCheckInterval;
     }
 
-    /**
-     * Interval between key rotation checks when the scheduler is enabled.
-     */
     public void setKeyRotationCheckInterval(long keyRotationCheckInterval) {
         this.keyRotationCheckInterval = keyRotationCheckInterval;
     }
@@ -483,9 +578,6 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationMaxAge;
     }
 
-    /**
-     * When the scheduler is enabled, rotate keys older than this age. If not set, age is not used as a rotation signal.
-     */
     public void setKeyRotationMaxAge(long keyRotationMaxAge) {
         this.keyRotationMaxAge = keyRotationMaxAge;
     }
@@ -494,18 +586,24 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationMaxUsage;
     }
 
-    /**
-     * When the scheduler is enabled, rotate keys whose recorded usage count reaches this value. 0 disables usage-based
-     * rotation.
-     */
     public void setKeyRotationMaxUsage(long keyRotationMaxUsage) {
         this.keyRotationMaxUsage = keyRotationMaxUsage;
     }
 
     /**
-     * The automated key rotation scheduler created when keyRotationSchedulerEnabled is true, or null.
+     * The automated key rotation scheduler of the component-level keyLifecycleManager, created when
+     * keyRotationSchedulerEnabled is true, or null.
      */
     public KeyRotationScheduler getKeyRotationScheduler() {
         return keyRotationScheduler;
+    }
+
+    /**
+     * The scheduler of a keyLifecycleManager that only endpoints set, or null.
+     */
+    public KeyRotationScheduler getKeyRotationScheduler(KeyLifecycleManager manager) {
+        synchronized (endpointKeyRotationSchedulers) {
+            return endpointKeyRotationSchedulers.get(manager);
+        }
     }
 }

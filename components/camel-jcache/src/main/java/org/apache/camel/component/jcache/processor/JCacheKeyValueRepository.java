@@ -54,7 +54,8 @@ import org.apache.camel.util.ObjectHelper;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A JCache-based KeyValueRepository with per-entry TTL support.",
+          description = "Key-value repository that keeps the entries in a JCache (JSR-107) cache, with a time to live per"
+                        + " entry (an expired entry is removed when it is read).",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "JCache based key-value repository")
@@ -65,7 +66,8 @@ public class JCacheKeyValueRepository extends ServiceSupport
     private Cache<String, KeyValueTtlValue> cache;
     private JCacheManager<String, KeyValueTtlValue> cacheManager;
 
-    @Metadata(description = "Configuration for JCache")
+    @Metadata(description = "The JCache settings: the name of the cache (cacheName), the CachingProvider and its configuration"
+                            + " URI, the cache configuration, and whether to create the cache when it does not exist.")
     private JCacheConfiguration configuration;
 
     /**
@@ -136,6 +138,7 @@ public class JCacheKeyValueRepository extends ServiceSupport
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public Object put(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
         KeyValueTtlValue entry = newEntry(value, ttl);
         KeyValueTtlValue previous = cache.get(key);
         cache.put(key, entry);
@@ -188,6 +191,7 @@ public class JCacheKeyValueRepository extends ServiceSupport
 
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
         KeyValueTtlValue entry = newEntry(value, ttl);
         while (true) {
             if (cache.putIfAbsent(key, entry)) {
@@ -208,10 +212,11 @@ public class JCacheKeyValueRepository extends ServiceSupport
 
     @Override
     public boolean replace(String key, Object expectedOldValue, Object newValue, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(newValue);
         KeyValueTtlValue entry = newEntry(newValue, ttl);
         while (true) {
             KeyValueTtlValue current = cache.get(key);
-            if (current == null || current.isExpired() || !Objects.equals(current.value(), expectedOldValue)) {
+            if (current == null || current.isExpired() || !Objects.deepEquals(current.value(), expectedOldValue)) {
                 return false;
             }
             // compare-and-swap, so a concurrent update of the key is not overwritten
@@ -225,7 +230,7 @@ public class JCacheKeyValueRepository extends ServiceSupport
     public boolean delete(String key, Object expectedValue) {
         while (true) {
             KeyValueTtlValue current = cache.get(key);
-            if (current == null || current.isExpired() || !Objects.equals(current.value(), expectedValue)) {
+            if (current == null || current.isExpired() || !Objects.deepEquals(current.value(), expectedValue)) {
                 return false;
             }
             // compare-and-remove, so a concurrent update of the key is not removed

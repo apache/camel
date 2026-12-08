@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
 import static org.apache.camel.component.box.api.BoxHelper.buildBoxApiErrorMessage;
 
 /**
- * Provides operations to manage Box events.
+ * Provides the consumer that receives the events of the event stream of the Box user.
  */
 public class BoxEventsManager {
 
@@ -50,10 +50,10 @@ public class BoxEventsManager {
     }
 
     /**
-     * Create an event stream with optional starting initial position and add listener that will be notified when an
-     * event is received.
+     * Receive the events of the event stream of the Box user, from the given stream position or from now on.
      *
-     * @param startingPosition - the starting position of the event stream.
+     * @param startingPosition - the stream position to start at; when <code>null</code> or -1, only the events from now
+     *                         on are received.
      * @param listener         - the listener to add to event stream.
      */
     public void listen(EventListener listener, Long startingPosition) {

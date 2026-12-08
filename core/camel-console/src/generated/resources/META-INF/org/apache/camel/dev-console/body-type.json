@@ -10,7 +10,7 @@
     "javaType": "org.apache.camel.impl.console.BodyTypeDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "filter": {
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the routes matching by route id, route uri, and source location"
+      "description": "Filters the routes by route ID, the URI of the route input, or the source file name, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive)"
     },
     "varied": {
       "index": 1,

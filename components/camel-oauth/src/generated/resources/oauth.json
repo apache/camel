@@ -3,12 +3,12 @@
     "kind": "other",
     "name": "oauth",
     "title": "Oauth",
-    "description": "Camel OAuth (Preview)",
+    "description": "Processors that authenticate requests and clients with OAuth 2.0 and OpenID Connect (authorization code, client credentials, bearer token) against an identity provider such as Keycloak",
     "deprecated": false,
     "firstVersion": "4.12.0",
     "supportLevel": "Preview",
     "groupId": "org.apache.camel",
     "artifactId": "camel-oauth",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

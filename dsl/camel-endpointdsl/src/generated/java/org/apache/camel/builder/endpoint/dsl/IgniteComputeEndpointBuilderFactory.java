@@ -45,8 +45,10 @@ public interface IgniteComputeEndpointBuilderFactory {
         }
 
         /**
-         * An expression that returns the Cluster Group for the IgniteCompute
-         * instance.
+         * A ClusterGroupExpression that returns the ClusterGroup whose nodes
+         * run the jobs (Ignite.compute(ClusterGroup)), such as one of
+         * ClusterGroupExpressions. By default the jobs run on the server nodes
+         * of the cluster.
          * 
          * The option is a:
          * <code>org.apache.camel.component.ignite.ClusterGroupExpression</code>
@@ -62,8 +64,10 @@ public interface IgniteComputeEndpointBuilderFactory {
             return this;
         }
         /**
-         * An expression that returns the Cluster Group for the IgniteCompute
-         * instance.
+         * A ClusterGroupExpression that returns the ClusterGroup whose nodes
+         * run the jobs (Ignite.compute(ClusterGroup)), such as one of
+         * ClusterGroupExpressions. By default the jobs run on the server nodes
+         * of the cluster.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.ignite.ClusterGroupExpression</code>
@@ -79,8 +83,8 @@ public interface IgniteComputeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The name of the compute job, which will be set via
-         * IgniteCompute#withName(String).
+         * The task name that Ignite gives the jobs (IgniteCompute.withName), as
+         * in its task events.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -94,9 +98,14 @@ public interface IgniteComputeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The compute operation to perform. Possible values: CALL, BROADCAST,
-         * APPLY, EXECUTE, RUN, AFFINITY_CALL, AFFINITY_RUN. The component
-         * expects different payload types depending on the operation.
+         * The compute operation, which decides what the body must be: CALL runs
+         * an IgniteCallable or a Collection of them, RUN an IgniteRunnable or a
+         * Collection of them, BROADCAST an IgniteCallable, IgniteRunnable or
+         * IgniteClosure on each node, APPLY an IgniteClosure with the
+         * CamelIgniteComputeParameters header, EXECUTE a ComputeTask or its
+         * Class (or the task of taskName), and AFFINITY_CALL and AFFINITY_RUN
+         * an IgniteCallable or IgniteRunnable on the node of an affinity key.
+         * The CamelIgniteComputeExecutionType header overrides it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.ignite.compute.IgniteComputeExecutionType</code> type.
@@ -112,9 +121,14 @@ public interface IgniteComputeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The compute operation to perform. Possible values: CALL, BROADCAST,
-         * APPLY, EXECUTE, RUN, AFFINITY_CALL, AFFINITY_RUN. The component
-         * expects different payload types depending on the operation.
+         * The compute operation, which decides what the body must be: CALL runs
+         * an IgniteCallable or a Collection of them, RUN an IgniteRunnable or a
+         * Collection of them, BROADCAST an IgniteCallable, IgniteRunnable or
+         * IgniteClosure on each node, APPLY an IgniteClosure with the
+         * CamelIgniteComputeParameters header, EXECUTE a ComputeTask or its
+         * Class (or the task of taskName), and AFFINITY_CALL and AFFINITY_RUN
+         * an IgniteCallable or IgniteRunnable on the node of an affinity key.
+         * The CamelIgniteComputeExecutionType header overrides it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.ignite.compute.IgniteComputeExecutionType</code> type.
@@ -130,8 +144,11 @@ public interface IgniteComputeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -146,8 +163,11 @@ public interface IgniteComputeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to propagate the incoming body if the return type of the
-         * underlying Ignite operation is void.
+         * Whether the producer keeps the incoming message body when the Ignite
+         * operation has no result, such as a cache PUT, REMOVE or CLEAR, a
+         * queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a
+         * messaging send. When false, the body is null after such an operation.
+         * Not used by ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -162,8 +182,10 @@ public interface IgniteComputeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The task name, only applicable if using the
-         * IgniteComputeExecutionType#EXECUTE execution type.
+         * The name of a ComputeTask deployed in the cluster that EXECUTE runs
+         * (IgniteCompute.execute(String, Object)) when the body is not a
+         * ComputeTask or its Class. The body is the argument of the task, or
+         * the CamelIgniteComputeParameters header when there is no body.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -177,8 +199,8 @@ public interface IgniteComputeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout interval for triggered jobs, in milliseconds, which will
-         * be set via IgniteCompute#withTimeout(long).
+         * The timeout in milliseconds of the task (IgniteCompute.withTimeout):
+         * the task fails when it runs longer. 0 or unset means no timeout.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -192,8 +214,8 @@ public interface IgniteComputeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout interval for triggered jobs, in milliseconds, which will
-         * be set via IgniteCompute#withTimeout(long).
+         * The timeout in milliseconds of the task (IgniteCompute.withTimeout):
+         * the task fails when it runs longer. 0 or unset means no timeout.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -207,8 +229,14 @@ public interface IgniteComputeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -223,8 +251,14 @@ public interface IgniteComputeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to treat Collections as cache objects or as Collections
-         * of items to insert/update/compute, etc.
+         * Whether a Collection in the body is one object, instead of several
+         * elements. By default a cache PUT of a Map without the
+         * CamelIgniteCacheKey header puts each of its entries, a cache GET or
+         * REMOVE of a Set works on each of its keys, a queue or set ADD,
+         * CONTAINS or REMOVE works on each element, and an UNORDERED messaging
+         * send sends each element as a message. When true, the Collection is
+         * stored, looked up or sent as one object. Not used by ignite-compute,
+         * ignite-idgen and ignite-events.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -323,7 +357,8 @@ public interface IgniteComputeEndpointBuilderFactory {
          * Syntax: <code>ignite-compute:endpointId</code>
          * 
          * Path parameter: endpointId (required)
-         * The endpoint ID (not used).
+         * An identifier of the endpoint, not used by the component: it only
+         * tells endpoints apart.
          * 
          * @param path endpointId
          * @return the dsl builder
@@ -342,7 +377,8 @@ public interface IgniteComputeEndpointBuilderFactory {
          * Syntax: <code>ignite-compute:endpointId</code>
          * 
          * Path parameter: endpointId (required)
-         * The endpoint ID (not used).
+         * An identifier of the endpoint, not used by the component: it only
+         * tells endpoints apart.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -365,7 +401,8 @@ public interface IgniteComputeEndpointBuilderFactory {
         public static final IgniteComputeHeaderNameBuilder INSTANCE = new IgniteComputeHeaderNameBuilder();
 
         /**
-         * Allows you to dynamically change the compute operation to perform.
+         * The compute operation to perform, overriding the executionType
+         * option.
          * 
          * The option is a: {@code
          * org.apache.camel.component.ignite.compute.IgniteComputeExecutionType}
@@ -379,7 +416,10 @@ public interface IgniteComputeEndpointBuilderFactory {
             return "CamelIgniteComputeExecutionType";
         }
         /**
-         * Parameters for APPLY, BROADCAST and EXECUTE operations.
+         * The argument of the job. APPLY passes it to the IgniteClosure, once
+         * per element when it is a Collection; BROADCAST of an IgniteClosure
+         * passes it to the closure on each node; EXECUTE passes it to the
+         * ComputeTask (with the taskName option, only when there is no body).
          * 
          * The option is a: {@code Object or java.util.Collection<Object>} type.
          * 
@@ -391,7 +431,9 @@ public interface IgniteComputeEndpointBuilderFactory {
             return "CamelIgniteComputeParameters";
         }
         /**
-         * Reducer for the APPLY and CALL operations.
+         * An IgniteReducer that reduces the results of the jobs to one result:
+         * used by CALL of a Collection of IgniteCallables, and by APPLY with a
+         * Collection of parameters.
          * 
          * The option is a: {@code org.apache.ignite.lang.IgniteReducer} type.
          * 
@@ -403,8 +445,8 @@ public interface IgniteComputeEndpointBuilderFactory {
             return "CamelIgniteComputeReducer";
         }
         /**
-         * Affinity cache name for the AFFINITY_CALL and AFFINITY_RUN
-         * operations.
+         * The name of the cache of the affinity key, required by AFFINITY_CALL
+         * and AFFINITY_RUN.
          * 
          * The option is a: {@code String} type.
          * 
@@ -417,7 +459,9 @@ public interface IgniteComputeEndpointBuilderFactory {
             return "CamelIgniteComputeAffinityCacheName";
         }
         /**
-         * Affinity key for the AFFINITY_CALL and AFFINITY_RUN operations.
+         * The affinity key, required by AFFINITY_CALL and AFFINITY_RUN: the job
+         * runs on the node that holds the data of this key in the affinity
+         * cache.
          * 
          * The option is a: {@code Object} type.
          * 

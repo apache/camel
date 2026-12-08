@@ -2,7 +2,7 @@
 :doctitle: FTPS
 :shortname: ftps
 :artifactid: camel-ftp
-:description: Upload and download files to/from FTP servers supporting the FTPS protocol.
+:description: Upload files to and download files from FTP servers over TLS (FTPS).
 :since: 2.2
 :supportlevel: Stable
 :tabs-sync-option:

@@ -28,24 +28,26 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "blocked", displayName = "Blocked Exchanges", description = "Display blocked exchanges")
+@DevConsole(name = "blocked", displayName = "Blocked Exchanges",
+            description = "The exchanges whose thread is blocked waiting for an asynchronous processor to complete, with the route, node and time waited")
 public class BlockedConsole extends AbstractDevConsole {
 
     public record Entry(
             @Metadata(description = "The exchange ID") String exchangeId,
             @Metadata(description = "The route ID") String routeId,
-            @Metadata(description = "The node ID") String nodeId,
+            @Metadata(description = "The ID of the node the exchange is at") String nodeId,
             @Metadata(description = "Where the node is in the source, such as orders.camel.yaml:18") String nodeSource,
-            @Metadata(description = "The wait duration in milliseconds") long duration) {
+            @Metadata(description = "How long the thread has been waiting, in milliseconds") long duration) {
     }
 
     public record Response(
-            @Metadata(description = "Number of blocked exchanges") int blocked,
+            @Metadata(description = "Number of threads blocked waiting for an asynchronous processor to complete") int blocked,
             @Metadata(description = "The blocked exchanges (only present when there are any)") List<Entry> exchanges) {
     }
 
     public BlockedConsole() {
-        super("camel", "blocked", "Blocked Exchanges", "Display blocked exchanges");
+        super("camel", "blocked", "Blocked Exchanges",
+              "The exchanges whose thread is blocked waiting for an asynchronous processor to complete, with the route, node and time waited");
     }
 
     @Override

@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "rest",
     "title": "Rest",
-    "description": "Rest DSL Registry information",
+    "description": "Lists the REST services of the Rest DSL and of contract-first OpenAPI, with their URL, HTTP method, state, route, media types and binding types",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.RestDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
@@ -74,7 +74,7 @@
             },
             "hits": {
               "type": "integer",
-              "description": "Usage of the REST service (only present when greater than zero)"
+              "description": "Number of requests processed by the REST service (only present when greater than zero)"
             }
           },
           "required": [

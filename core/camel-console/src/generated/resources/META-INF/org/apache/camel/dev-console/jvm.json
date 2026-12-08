@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "jvm",
     "title": "JVM",
-    "description": "Displays JVM information",
+    "description": "The JVM name, version, vendor, uptime and process ID, with its input arguments and classpath",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.JvmDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
@@ -29,7 +29,7 @@
       },
       "vmUptime": {
         "type": "string",
-        "description": "The JVM uptime"
+        "description": "The JVM uptime as text, such as 2h15m"
       },
       "pid": {
         "type": "integer",
@@ -37,21 +37,21 @@
       },
       "inputArguments": {
         "type": "string",
-        "description": "The JVM input arguments (only present when any are set)"
+        "description": "The JVM input arguments, such as -Xmx512m, separated by spaces (only present when any are set)"
       },
       "bootClasspath": {
         "type": "array",
         "items": {
           "type": "string"
         },
-        "description": "The boot classpath entries (only present when supported)"
+        "description": "The boot classpath entries (only present when supported and showClasspath is enabled)"
       },
       "classpath": {
         "type": "array",
         "items": {
           "type": "string"
         },
-        "description": "The classpath entries"
+        "description": "The classpath entries (only present when showClasspath is enabled)"
       }
     }
   }

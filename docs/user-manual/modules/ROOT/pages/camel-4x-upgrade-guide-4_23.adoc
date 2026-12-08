@@ -620,7 +620,9 @@ MCP server bridge) already handle it.
 
 ==== CloudEvents 1.0 specification validation enabled by default
 
-The `camel-alibaba-eventbridge` producer now enables `validateEventSpec` by default (`validateEventSpec=true`) for Map payloads. This validates CloudEvents 1.0 specification constraints, requiring `specversion="1.0"`, valid RFC 3339 / ISO-8601 timestamps for `time`, and non-blank event identifiers (`id`).
+The `camel-alibaba-eventbridge` producer now enables `validateEventSpec` by default (`validateEventSpec=true`) for Map
+payloads. The option checks the keys `specversion` and `id` of a Map body. The value of `specversion` must be `1.0`, and
+the value of `id` must not be blank. The producer checks the `time` key whatever the value of `validateEventSpec`.
 
 Existing routes that produce Map bodies with non-standard specification versions or empty `id` fields should either update their payload maps to conform to CloudEvents 1.0 or explicitly disable specification validation:
 

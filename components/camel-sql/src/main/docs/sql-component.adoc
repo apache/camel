@@ -158,10 +158,11 @@ depending on the presence of query parameters.
 For `select` operations, the result is an instance of
 `List<Map<String, Object>>` type, as returned by the
 http://static.springframework.org/spring/docs/6.0.x/api/org/springframework/jdbc/core/JdbcTemplate.html#queryForList(java.lang.String,%20java.lang.Object%91%93)[JdbcTemplate.queryForList()]
-method. For `update` operations, a `NULL` body is returned as the `update` operation is only set as a header and never as a body.
+method. For `update` operations, the message body is not changed, and the number of updated rows is in the `CamelSqlUpdateCount` header.
 
 By default, the result is placed in the message body.  If the
-outputHeader parameter is set, the result is placed in the header.  This
+outputHeader parameter is set, the result is placed in the header (for an `update`
+or a batch there is no result, so the header is not set).  This
 is an alternative to using a full message enrichment pattern to add
 headers, it provides a concise syntax for querying a sequence or some
 other small value into a header.  It is convenient to use outputHeader
@@ -297,6 +298,7 @@ If you insert data using SQL INSERT, then the RDBMS may support auto
 generated keys. You can instruct the SQL producer to return the
 generated keys in headers. To do that set the header `CamelSqlRetrieveGeneratedKeys=true`.
 Then the generated keys will be provided as headers with the keys listed in the table above.
+This works with `outputType=StreamList` too.
 
 To specify which generated columns should be retrieved, set the header `CamelSqlGeneratedColumns`
 to a `String[]` or `int[]`, indicating the column names or indexes, respectively. Some databases
@@ -440,7 +442,7 @@ YAML::
             constant: "ASF"
         - setHeader:
             name: min
-            constant: 123
+            constant: "123"
         - to:
             uri: "sql:select * from projects where license = :#lic and id > :#min order by id"
 ----
@@ -479,6 +481,57 @@ YAML::
       steps:
         - to:
             uri: "sql:select * from projects where license = :#lic and id > :#min order by id"
+----
+====
+
+=== Inserting a row, or updating the row that is there (upsert)
+
+SQL has no one statement that inserts a row, or updates it when a row with the same key is there: each database has its own.
+The SQL component sends the query as it is, so write the statement of your database:
+
+* PostgreSQL and SQLite: `INSERT ... ON CONFLICT (key column) DO UPDATE SET ...`
+* MySQL and MariaDB: `INSERT ... ON DUPLICATE KEY UPDATE ...`
+* SQL Server, Oracle, H2, and PostgreSQL 15 or later: `MERGE INTO ...`
+
+In the route below, the body is a `java.util.Map` with the keys `sku` and `qty`, such as JSON unmarshalled with Jackson.
+A new SKU gets a row, and the quantity of a SKU that has a row is added to it (`EXCLUDED` is the row the `INSERT` would have added).
+The query does not fail when the row is there already, so the route can process the same data again.
+After an `INSERT` or an `UPDATE` the body is the same as before, and the header `CamelSqlUpdateCount` holds the number of rows.
+
+[tabs]
+====
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:stock
+      steps:
+        - to:
+            uri: "sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty"
+        - log:
+            message: "Stock of ${body[sku]} updated"
+----
+
+Java::
++
+[source,java]
+----
+from("direct:stock")
+    .to("sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty")
+    .log("Stock of ${body[sku]} updated");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:stock"/>
+  <to uri="sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty"/>
+  <log message="Stock of ${body[sku]} updated"/>
+</route>
 ----
 ====
 
@@ -533,6 +586,53 @@ YAML::
             uri: "sql:select * from projects where license = :#${body} and id > :#${exchangeProperty.min} order by id"
 ----
 ====
+
+==== Using expression parameters with toD
+
+The expression parameters (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) also work in a dynamic uri, such as
+`toD`, `enrich` and `wireTap` with a dynamic uri. They keep the text that is written in the route, and the producer
+binds their values for each message, as with `to`. The rest of the uri is computed from the message as usual,
+such as the table name in the example below:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:projects")
+    .toD("sql:select * from ${header.table} where license = :#${header.lic} order by id");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:projects"/>
+    <toD uri="sql:select * from ${header.table} where license = :#${header.lic} order by id"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:projects
+      steps:
+        - toD:
+            uri: "sql:select * from ${header.table} where license = :#${header.lic} order by id"
+----
+====
+
+Text that `toD` puts into the query from the message is part of the SQL, and is not bound as a parameter. It
+can have named parameters (`:#name`), but not expression parameters: a computed query with an expression parameter
+that is not in the uri as written in the route fails with a `ResolveEndpointFailedException`. In the same way, the
+query is only loaded from a resource (`file:`, `classpath:`, `http:`, `ref:`, `bean:` ...) when the uri as written in
+the route starts with that resource, such as `toD("sql:classpath:sql/${header.name}.sql")`. Prefer `to` with
+parameters for the values of a query, and use `toD` only for the parts of the SQL that the route chooses.
 
 ==== Using expression parameters in consumers
 

@@ -30,9 +30,11 @@ import org.apache.camel.support.HealthCheckComponent;
 @Component("google-calendar-stream")
 public class GoogleCalendarStreamComponent extends HealthCheckComponent {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The factory that creates the Google Calendar client of each endpoint. The default is"
+                            + " BatchGoogleCalendarClientFactory.")
     private GoogleCalendarClientFactory clientFactory;
-    @Metadata
+    @Metadata(description = "Shared configuration, whose options are the defaults of every endpoint of this component.")
     private GoogleCalendarStreamConfiguration configuration;
 
     public GoogleCalendarStreamComponent() {
@@ -64,9 +66,6 @@ public class GoogleCalendarStreamComponent extends HealthCheckComponent {
         }
     }
 
-    /**
-     * The client Factory
-     */
     public GoogleCalendarClientFactory getClientFactory() {
         if (clientFactory == null) {
             clientFactory = new BatchGoogleCalendarClientFactory();
@@ -78,9 +77,6 @@ public class GoogleCalendarStreamComponent extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * The configuration
-     */
     public void setConfiguration(GoogleCalendarStreamConfiguration configuration) {
         this.configuration = configuration;
     }

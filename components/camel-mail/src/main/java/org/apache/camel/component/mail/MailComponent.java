@@ -41,14 +41,21 @@ import org.eclipse.angus.mail.imap.SortTerm;
 @Component("imap,imaps,pop3,pop3s,smtp,smtps")
 public class MailComponent extends HealthCheckComponent implements HeaderFilterStrategyAware, SSLContextParametersAware {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A MailConfiguration whose options are the defaults of every endpoint of the component (each"
+                            + " endpoint uses a copy of it).")
     private MailConfiguration configuration;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A resolver that sets the Content-Type of each attachment the producer adds, from its file"
+                            + " name. When it returns null, the content type of the DataHandler of the attachment is"
+                            + " used.")
     private ContentTypeResolver contentTypeResolver;
     @Metadata(label = "security", defaultValue = "false")
     private boolean useGlobalSslContextParameters;
     @Metadata(label = "filter",
-              description = "To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message.")
+              description = "A HeaderFilterStrategy for every endpoint of the component, instead of the default"
+                            + " MailHeaderFilterStrategy. It decides which headers of the Camel message the producer"
+                            + " copies into the mail, and which headers of the mail the consumer maps to Camel headers.")
     private HeaderFilterStrategy headerFilterStrategy;
 
     public MailComponent() {
@@ -117,6 +124,11 @@ public class MailComponent extends HealthCheckComponent implements HeaderFilterS
         setEndpointHeaderFilterStrategy(endpoint);
         setProperties(endpoint, parameters);
 
+        // apply the username-derived To default after all URI options are bound and the host is known
+        // (this cannot be done eagerly in setUsername because the host may not be known yet, e.g. when
+        // username is configured at the component level before the endpoint URI is processed)
+        config.applyUsernameToDefault();
+
         // sanity check that we know the mail server
         StringHelper.notEmpty(config.getHost(), "host");
         StringHelper.notEmpty(config.getProtocol(), "protocol");
@@ -152,11 +164,6 @@ public class MailComponent extends HealthCheckComponent implements HeaderFilterS
         return configuration;
     }
 
-    /**
-     * Sets the Mail configuration
-     *
-     * @param configuration the configuration to use by default for endpoints
-     */
     public void setConfiguration(MailConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -165,9 +172,6 @@ public class MailComponent extends HealthCheckComponent implements HeaderFilterS
         return contentTypeResolver;
     }
 
-    /**
-     * Resolver to determine Content-Type for file attachments.
-     */
     public void setContentTypeResolver(ContentTypeResolver contentTypeResolver) {
         this.contentTypeResolver = contentTypeResolver;
     }
@@ -190,9 +194,6 @@ public class MailComponent extends HealthCheckComponent implements HeaderFilterS
         return headerFilterStrategy;
     }
 
-    /**
-     * To use a custom {@link org.apache.camel.spi.HeaderFilterStrategy} to filter header to and from Camel message.
-     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy strategy) {
         headerFilterStrategy = strategy;

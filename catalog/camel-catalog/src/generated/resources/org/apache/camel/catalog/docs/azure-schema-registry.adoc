@@ -1,15 +1,31 @@
-= Azure Schema Registry Component
+= Azure Schema Registry Component (deprecated)
 :doctitle: Azure Schema Registry
 :shortname: azure-schema-registry
 :artifactid: camel-azure-schema-registry
-:description: Azure Schema Registry Component for utilities to deal with authentication
+:description: TokenCredential with a no-argument constructor that delegates to the DefaultAzureCredential of Azure Identity, so the Azure Schema Registry serializers can be given it by class name
 :since: 4.2
-:supportlevel: Stable
+:supportlevel: Stable-deprecated
+:deprecated: *deprecated*
 :tabs-sync-option:
 //Manually maintained attributes
 :group: Azure
 
 *Since Camel {since}*
 
-The camel-azure-schema-registry component contains some useful classes to deal with authentication against
-the Azure Schema Registry
+The camel-azure-schema-registry component contains `DefaultAzureCredentialWrapper`, a `TokenCredential` with a
+no-argument constructor that delegates to the `DefaultAzureCredential` of Azure Identity, so that the Azure Schema
+Registry serializers of Kafka can be given the credential as a bean created by class name.
+
+This component is deprecated, and will be removed in a future release. The Kamelets that used it were removed from
+the Kamelet catalog. Create the credential as a bean with the builder of Azure Identity instead:
+
+[source,yaml]
+----
+- beans:
+    - name: defaultAzureCredential
+      type: com.azure.identity.DefaultAzureCredential
+      builderClass: com.azure.identity.DefaultAzureCredentialBuilder
+----
+
+Add the `com.azure:azure-identity` dependency to the integration, and refer to the bean as `#bean:defaultAzureCredential`
+in the configuration of the serializer.

@@ -32,7 +32,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
 
 import org.apache.camel.CamelContext;
@@ -85,6 +84,8 @@ public final class HashicorpVaultClient implements Closeable {
 
     // a class of the AWS SDK that the aws-iam login needs
     private static final String AWS_SDK_CLASS = "software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider";
+    // a class of the Google Cloud IAM Credentials library that the gcp-iam login needs
+    private static final String GCP_IAM_CLASS = "com.google.cloud.iam.credentials.v1.IamCredentialsClient";
     // the resource of the Azure login in the documentation of HashiCorp Vault
     static final String DEFAULT_AZURE_RESOURCE = "https://management.azure.com/";
     private static final String RENEWAL_THREAD = "HashicorpVaultTokenRenewal";
@@ -117,7 +118,7 @@ public final class HashicorpVaultClient implements Closeable {
      */
     public static HashicorpVaultClient create(CamelContext camelContext, Object source, HashicorpVaultClientSettings settings) {
         ExecutorServiceManager executorServiceManager = camelContext.getExecutorServiceManager();
-        return create(settings, false,
+        return create(camelContext, settings, false,
                 () -> executorServiceManager.newSingleThreadScheduledExecutor(source, RENEWAL_THREAD),
                 executorServiceManager::shutdownNow);
     }
@@ -135,7 +136,7 @@ public final class HashicorpVaultClient implements Closeable {
      * @since                           4.24
      */
     public static HashicorpVaultClient create(HashicorpVaultClientSettings settings) {
-        return create(settings, true, () -> Executors.newSingleThreadScheduledExecutor(runnable -> {
+        return create(null, settings, true, () -> Executors.newSingleThreadScheduledExecutor(runnable -> {
             Thread thread = new Thread(runnable, "Camel " + RENEWAL_THREAD);
             // the renewal does not keep the JVM running
             thread.setDaemon(true);
@@ -144,19 +145,21 @@ public final class HashicorpVaultClient implements Closeable {
     }
 
     /**
-     * @param shortUse whether the client is for a short use: it then logs in once, and uses a given token without
-     *                 looking it up
+     * @param camelContext the context that creates the TLS context of the sslContextParameters of the settings, null
+     *                     for a client without a CamelContext
+     * @param shortUse     whether the client is for a short use: it then logs in once, and uses a given token without
+     *                     looking it up
      */
     private static HashicorpVaultClient create(
-            HashicorpVaultClientSettings settings, boolean shortUse, Supplier<ScheduledExecutorService> renewals,
-            Consumer<ScheduledExecutorService> shutdown) {
+            CamelContext camelContext, HashicorpVaultClientSettings settings, boolean shortUse,
+            Supplier<ScheduledExecutorService> renewals, Consumer<ScheduledExecutorService> shutdown) {
         validate(settings);
         VaultEndpoint endpoint = new VaultEndpoint();
         endpoint.setHost(settings.getHost());
         endpoint.setPort(Integer.parseInt(settings.getPort()));
         endpoint.setScheme(settings.getScheme());
 
-        SimpleClientHttpRequestFactory requestFactory = requestFactory(HashicorpVaultTls.sslContext(settings));
+        SimpleClientHttpRequestFactory requestFactory = requestFactory(socketFactories(settings, camelContext));
         VaultClient client = vaultClient(endpoint, requestFactory, null);
         // on HashiCorp Cloud the login methods are in the namespace, while Camel reads the secrets with the namespace in
         // their path: so only the login, and the renewal and revocation of its token, are sent to the namespace
@@ -207,6 +210,12 @@ public final class HashicorpVaultClient implements Closeable {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("The port of HashiCorp Vault must be a number: " + settings.getPort(), e);
         }
+        if (settings.getSslContextParameters() != null
+                && (ObjectHelper.isNotEmpty(settings.getTrustStore()) || ObjectHelper.isNotEmpty(settings.getKeyStore()))) {
+            throw new IllegalArgumentException(
+                    "The TLS connection to HashiCorp Vault takes either sslContextParameters, or trustStore and keyStore,"
+                                               + " not both");
+        }
         switch (HashicorpVaultAuthentication.of(settings.getAuthentication())) {
             case TOKEN -> {
                 if (ObjectHelper.isEmpty(settings.getToken())) {
@@ -229,8 +238,11 @@ public final class HashicorpVaultClient implements Closeable {
                 validateJwt(settings, "jwt");
             }
             case CERT -> {
-                if (ObjectHelper.isEmpty(settings.getKeyStore())) {
-                    throw new IllegalArgumentException("The cert login needs a key store with the client certificate");
+                if (ObjectHelper.isEmpty(settings.getKeyStore()) && (settings.getSslContextParameters() == null
+                        || settings.getSslContextParameters().getKeyManagers() == null)) {
+                    throw new IllegalArgumentException(
+                            "The cert login needs the client certificate: a key store, or sslContextParameters with key"
+                                                       + " managers");
                 }
                 if (!"https".equalsIgnoreCase(settings.getScheme())) {
                     // the client certificate is presented in the TLS handshake
@@ -247,6 +259,14 @@ public final class HashicorpVaultClient implements Closeable {
             }
             case AZURE_MSI -> validateRole(settings, "azure-msi");
             case GCP_GCE -> validateRole(settings, "gcp-gce");
+            case GCP_IAM -> {
+                validateRole(settings, "gcp-iam");
+                if (ObjectHelper.loadClass(GCP_IAM_CLASS, HashicorpVaultClient.class.getClassLoader()) == null) {
+                    throw new IllegalArgumentException(
+                            "The gcp-iam login needs the Google Cloud IAM Credentials library: add the"
+                                                       + " com.google.cloud:google-cloud-iamcredentials dependency");
+                }
+            }
             default -> throw new IllegalStateException("Unexpected login: " + settings.getAuthentication());
         }
     }
@@ -300,6 +320,8 @@ public final class HashicorpVaultClient implements Closeable {
             case AWS_IAM -> HashicorpVaultAwsIam.authentication(settings, loginClient, closeOnStop);
             case AZURE_MSI -> new AzureMsiAuthentication(azureMsiOptions(settings), loginClient, metadataClient());
             case GCP_GCE -> new GcpComputeAuthentication(gcpComputeOptions(settings), loginClient, metadataClient());
+            // in a class of its own, as it needs the Google Cloud IAM Credentials library, an optional dependency
+            case GCP_IAM -> HashicorpVaultGcpIam.authentication(settings, loginClient);
         };
     }
 
@@ -406,23 +428,38 @@ public final class HashicorpVaultClient implements Closeable {
     }
 
     /**
+     * The TLS socket factories of the settings: of their sslContextParameters, created once, or of their trust store
+     * and key store, read again when one of their files changes; null when none is set, for the TLS of the JVM
+     */
+    private static Supplier<SSLSocketFactory> socketFactories(
+            HashicorpVaultClientSettings settings, CamelContext camelContext) {
+        if (settings.getSslContextParameters() != null) {
+            SSLSocketFactory socketFactory = HashicorpVaultTls.sslContext(settings, camelContext).getSocketFactory();
+            return () -> socketFactory;
+        }
+        return HashicorpVaultTlsStores.of(settings);
+    }
+
+    /**
      * The HTTP client that Spring Vault uses for a VaultTemplate of an endpoint, with the timeouts it applies by
      * default, so that no request to Vault (such as the revocation of the token on stop) waits forever, and with the
-     * TLS context of the trust store and key store when set.
+     * TLS context of sslContextParameters, or of the trust store and key store, when set.
+     *
+     * @param socketFactories the TLS socket factories, or null for the TLS of the JVM
      */
-    private static SimpleClientHttpRequestFactory requestFactory(SSLContext sslContext) {
+    private static SimpleClientHttpRequestFactory requestFactory(Supplier<SSLSocketFactory> socketFactories) {
         SimpleClientHttpRequestFactory requestFactory;
-        if (sslContext == null) {
+        if (socketFactories == null) {
             requestFactory = new SimpleClientHttpRequestFactory();
         } else {
-            // one socket factory for all connections, which the JDK then keeps alive and reuses
-            SSLSocketFactory socketFactory = sslContext.getSocketFactory();
             requestFactory = new SimpleClientHttpRequestFactory() {
                 @Override
                 protected void prepareConnection(HttpURLConnection connection, String httpMethod) throws IOException {
                     super.prepareConnection(connection, httpMethod);
                     if (connection instanceof HttpsURLConnection https) {
-                        https.setSSLSocketFactory(socketFactory);
+                        // the same socket factory for all connections, which the JDK keeps alive and reuses, until the
+                        // files of the stores change: the next connection is then a new one, with the new stores
+                        https.setSSLSocketFactory(socketFactories.get());
                     }
                 }
             };

@@ -33,33 +33,42 @@ import org.apache.camel.support.EndpointHelper;
 @Component("xslt-saxon")
 public class XsltSaxonComponent extends XsltComponent {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A custom Saxon configuration (net.sf.saxon.Configuration) for the endpoints of this "
+                            + "component that do not set their own. The secureProcessing option is applied to this "
+                            + "configuration, which Saxon uses by reference, so endpoints that share the same "
+                            + "configuration must use the same secureProcessing value.")
     private Configuration saxonConfiguration;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Saxon configuration properties to set on the Saxon configuration of each endpoint, as "
+                            + "feature names (the URIs of net.sf.saxon.lib.Feature, such as "
+                            + "http://saxon.sf.net/feature/allow-external-functions) mapped to their values. They are "
+                            + "applied after secureProcessing and can override it.")
     private Map<String, Object> saxonConfigurationProperties = new HashMap<>();
-    @Metadata(label = "advanced", javaType = "java.lang.String")
+    @Metadata(label = "advanced", javaType = "java.lang.String",
+              description = "Saxon integrated extension functions (net.sf.saxon.lib.ExtensionFunctionDefinition) to "
+                            + "register on the Saxon configuration of each endpoint, so that the stylesheets can call "
+                            + "them. Refer to the beans in the registry by name, separated by commas.")
     private List<Object> saxonExtensionFunctions;
-    @Metadata(label = "advanced,security", defaultValue = "true", security = "insecure:dev", insecureValue = "false")
+    @Metadata(label = "advanced,security", defaultValue = "true", security = "insecure:dev", insecureValue = "false",
+              description = "Whether to enable XML secure processing (javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING) "
+                            + "on the Saxon TransformerFactory of each endpoint, and to parse an input that is still to "
+                            + "be parsed without access to external resources. With secure processing, Saxon does not "
+                            + "allow xsl:result-document and calls of Java methods from the stylesheet (the reflexive "
+                            + "extension functions of Saxon-PE and Saxon-EE); the integrated extension functions of "
+                            + "saxonExtensionFunctions remain available. With a saxonConfiguration, the feature is set on "
+                            + "that configuration, so endpoints that share the same configuration must use the same "
+                            + "secureProcessing value.")
     private boolean secureProcessing = true;
 
     public List<Object> getSaxonExtensionFunctions() {
         return saxonExtensionFunctions;
     }
 
-    /**
-     * Allows you to use a custom net.sf.saxon.lib.ExtensionFunctionDefinition. You would need to add camel-saxon to the
-     * classpath. The function is looked up in the registry, where you can use commas to separate multiple values to
-     * lookup.
-     */
     public void setSaxonExtensionFunctions(List<Object> extensionFunctions) {
         this.saxonExtensionFunctions = extensionFunctions;
     }
 
-    /**
-     * Allows you to use a custom net.sf.saxon.lib.ExtensionFunctionDefinition. You would need to add camel-saxon to the
-     * classpath. The function is looked up in the registry, where you can use commas to separate multiple values to
-     * lookup.
-     */
     public void setSaxonExtensionFunctions(String extensionFunctions) {
         this.saxonExtensionFunctions = EndpointHelper.resolveReferenceListParameter(
                 getCamelContext(),
@@ -71,13 +80,6 @@ public class XsltSaxonComponent extends XsltComponent {
         return secureProcessing;
     }
 
-    /**
-     * Feature for XML secure processing (see javax.xml.XMLConstants). This is enabled by default. However, when using
-     * Saxon Professional you may need to turn this off to allow Saxon to be able to use Java extension functions. Note
-     * that turning it off also restores the previous, unrestricted parsing of a {@code Source} message body that is
-     * still to be parsed, so only do so for trusted input. With a saxonConfiguration, the feature is set on that
-     * configuration, so endpoints that share the same configuration must use the same secureProcessing value.
-     */
     public void setSecureProcessing(boolean secureProcessing) {
         this.secureProcessing = secureProcessing;
     }
@@ -86,11 +88,6 @@ public class XsltSaxonComponent extends XsltComponent {
         return saxonConfiguration;
     }
 
-    /**
-     * To use a custom Saxon configuration. It is shared by all the endpoints of this component that do not set their
-     * own. The secureProcessing option is applied to this configuration, which Saxon uses by reference, so endpoints
-     * that share the same configuration must use the same secureProcessing value.
-     */
     public void setSaxonConfiguration(Configuration saxonConfiguration) {
         this.saxonConfiguration = saxonConfiguration;
     }
@@ -99,9 +96,6 @@ public class XsltSaxonComponent extends XsltComponent {
         return saxonConfigurationProperties;
     }
 
-    /**
-     * To set custom Saxon configuration properties
-     */
     public void setSaxonConfigurationProperties(Map<String, Object> configurationProperties) {
         this.saxonConfigurationProperties = configurationProperties;
     }

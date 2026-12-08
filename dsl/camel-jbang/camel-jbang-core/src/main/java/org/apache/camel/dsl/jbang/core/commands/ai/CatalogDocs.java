@@ -258,6 +258,28 @@ public final class CatalogDocs {
         String filter = filterTerms(optionsFilter);
         JsonObject answer = answer(catalog, name, endpoint, kind, filter, includeOptions, includeHeaders, includeDoc,
                 docPage, limit, kameletsVersion);
+        if (kind != null && !kind.isBlank() && (endpoint == null || endpoint.isBlank()) && notFound(answer)) {
+            // the name is of another kind: in the local-model benchmark (qwen4, Dec 2026) a model asked for the Rest
+            // DSL with kind=bean 15 times, and each answer said only that there is no such bean
+            JsonObject anyKind = answer(catalog, name, null, null, filter, includeOptions, includeHeaders, includeDoc,
+                    docPage, limit, kameletsVersion);
+            if (!anyKind.containsKey("error")) {
+                anyKind.put("kindNote", name.trim() + " is not of kind " + kind.trim() + ": this is the answer for it without"
+                                        + " kind.");
+                answer = anyKind;
+            }
+        }
+        if ((kind == null || kind.isBlank() || "bean".equalsIgnoreCase(kind.trim()))
+                && (endpoint == null || endpoint.isBlank()) && notFound(answer)) {
+            libraryClass(catalog, name, answer);
+        }
+        if (endpoint == null || endpoint.isBlank()) {
+            putChoice(answer, name);
+        }
+        if (name != null && "citrus".equalsIgnoreCase(name.trim()) && !CitrusTestDocs.NAME.equals(answer.getString("kind"))) {
+            // the citrus component is for routes; a model that wants to write a Citrus test asks for it too
+            answer.put("citrusTest", CitrusTestDocs.HINT);
+        }
         if (several(filter) && (endpoint == null || endpoint.isBlank()) && (docPage == null || docPage.isBlank())
                 && !answer.containsKey("error")) {
             putUnmatchedTerms(catalog, name, kind, filter, includeOptions, limit, kameletsVersion, answer);
@@ -373,6 +395,11 @@ public final class CatalogDocs {
             name = name.substring(0, name.length() - suffixKind.length() - 1);
             kind = suffixKind;
         }
+        if (normalizeName(name).startsWith("restdsl") && (kind == null || "eip".equals(kind))) {
+            // the Rest DSL pages of the user manual (rest-dsl, rest-dsl-binding, Rest DSL): the rest EIP has them
+            name = "rest";
+            kind = "eip";
+        }
         String page = docPage != null ? docPage.trim().toLowerCase(Locale.ROOT) : null;
         if ("kamelet".equals(kind) && !KameletDefinitions.catalog(kameletsVersion).containsKey(name)
                 && ("kamelet".equals(name) || page != null)) {
@@ -385,6 +412,15 @@ public final class CatalogDocs {
         OptionScope scope = OptionScope.parse(includeOptions);
         if (scope == null) {
             return error("includeOptions must be common, required, all, true or false, got: " + includeOptions);
+        }
+        // the Citrus YAML test DSL, which is not in the Camel catalog: name=citrus-test (or citrus test yaml), or an
+        // action with kind=citrus-test (q4f benchmark, Dec 2026: a model asked for it this way and found nothing)
+        boolean citrusKind = kind != null && (CitrusTestDocs.NAME.equalsIgnoreCase(kind) || "citrus".equalsIgnoreCase(kind)
+                || CitrusTestDocs.isCitrusTest(kind));
+        if (CitrusTestDocs.isCitrusTest(name) || citrusKind) {
+            String action = docPage != null && !docPage.isBlank() ? docPage
+                    : citrusKind && !CitrusTestDocs.isCitrusTest(name) && !"citrus".equalsIgnoreCase(name) ? name : null;
+            return CitrusTestDocs.doc(action, scope == OptionScope.ALL);
         }
 
         if (kind == null || "component".equals(kind)) {
@@ -409,6 +445,10 @@ public final class CatalogDocs {
                     }
                     // else a section of the page, by its title (CAMEL-25541)
                     DocSection section = findSection(sections, page);
+                    if (section == null && "citrus".equals(cm.getScheme()) && CitrusTestDocs.isAction(docPage)) {
+                        // an action of a Citrus test (http:sendRequest), which the component page does not have
+                        return CitrusTestDocs.doc(docPage, scope == OptionScope.ALL);
+                    }
                     if (section == null) {
                         JsonObject err = error("No doc page or section '" + page + "' for component " + name);
                         err.put("docPages", new JsonArray(pages));
@@ -519,6 +559,9 @@ public final class CatalogDocs {
                 em = catalog.eipModel(anyCase);
             }
             if (em != null) {
+                if (page != null && !page.isEmpty()) {
+                    return eipSection(catalog, em, page, lowerFilter);
+                }
                 return eipDoc(catalog, em, lowerFilter, scope, includeDoc, null);
             }
             if (BEANS_ENTRY.equalsIgnoreCase(name)) {
@@ -819,6 +862,70 @@ public final class CatalogDocs {
         return text == null ? "" : text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
+    /**
+     * When the Dynamic Router is the EIP to use, and when it is not. In the local-model benchmark (qwen4, Dec 2026) a
+     * model was asked to send each order "with a recipient list" to two endpoints computed from the order, in a project
+     * named route-dynamic-routing: in 4 of 10 runs it asked for the sample of the Dynamic Router first, and wrote one.
+     * Its routes looped, or never ended, as the expression did not return null after the last endpoint.
+     */
+    static final String DYNAMIC_ROUTER_CHOICE = "The Dynamic Router calls its expression again after each endpoint it"
+                                                + " sent to, until the expression returns null: it is for routing that"
+                                                + " decides the next endpoint step by step. "
+                                                + "To send the message to endpoints computed from it: ";
+
+    /**
+     * toD or recipientList, for endpoints computed from the message: toD is the simplest, and the one to use for one
+     * endpoint; recipientList is for several endpoints, or for its options (parallel processing, an
+     * aggregationStrategy, ignoreInvalidEndpoints).
+     */
+    static final String COMPUTED_ENDPOINTS = "use toD for one endpoint, as it is the simplest; use recipientList when"
+                                             + " there are several endpoints (one expression gives all of them,"
+                                             + " separated by comma), or for its options such as parallelProcessing,"
+                                             + " an aggregationStrategy or ignoreInvalidEndpoints.";
+
+    /**
+     * When Multicast is the EIP to use. In the local-model benchmark (qwen4, q4i night, Dec 2026) a model was asked to
+     * send each order "with a recipient list" to two endpoints computed from the order: in all 5 failed runs it asked
+     * only for the Multicast sample, and wrote a multicast of two toD steps. The 4 runs that passed read the recipient
+     * list sample, or the Dynamic Router one with its {@link #DYNAMIC_ROUTER_CHOICE}.
+     */
+    static final String MULTICAST_CHOICE = "Multicast sends a copy of the message to each endpoint of a list fixed in"
+                                           + " the route. To send the message to endpoints computed from it: ";
+
+    /** The same for the Recipient List: one endpoint is simpler with toD. */
+    static final String RECIPIENT_LIST_CHOICE = "The Recipient List sends the message to the endpoints its expression"
+                                                + " computes from the message. ";
+
+    /**
+     * The same for the dynamic-router component, which has the name of the EIP: it routes to the subscribers of a
+     * channel.
+     */
+    static final String DYNAMIC_ROUTER_COMPONENT_CHOICE = "This is the dynamic-router component, which routes to the"
+                                                          + " subscribers of a channel. The Dynamic Router EIP is"
+                                                          + " camel_catalog_doc name=dynamicRouter kind=eip. To send"
+                                                          + " the message to endpoints computed from it: ";
+
+    /**
+     * The choice between the EIPs that send to other endpoints, in an answer for the Dynamic Router, Multicast or the
+     * Recipient List, by its name as the call wrote it ({@link #DYNAMIC_ROUTER_COMPONENT_CHOICE} when the answer is for
+     * the dynamic-router component), ending with {@link #COMPUTED_ENDPOINTS}.
+     */
+    static void putChoice(JsonObject answer, String name) {
+        if (answer == null || answer.containsKey("error")) {
+            return;
+        }
+        boolean component = "component".equals(answer.getString("kind"));
+        String choice = switch (normalizeName(name)) {
+            case "dynamicrouter" -> component ? DYNAMIC_ROUTER_COMPONENT_CHOICE : DYNAMIC_ROUTER_CHOICE;
+            case "multicast" -> component ? null : MULTICAST_CHOICE;
+            case "recipientlist" -> component ? null : RECIPIENT_LIST_CHOICE;
+            default -> null;
+        };
+        if (choice != null) {
+            answer.put("choice", choice + COMPUTED_ENDPOINTS);
+        }
+    }
+
     private static JsonObject eipDoc(
             CamelCatalog catalog, EipModel model, String filter, OptionScope scope, boolean includeDoc,
             String matchedTerm) {
@@ -841,11 +948,114 @@ public final class CatalogDocs {
                 result.put("closestOptions", closest);
             }
         }
+        if (isRestDsl(model) && docSections(catalog.asciiDoc(model.getName() + "-eip")).isEmpty()
+                && !restDslSections().isEmpty()) {
+            result.put("restDslDoc", "camel_catalog_doc name=" + model.getName() + " docPage=<section> returns a"
+                                     + " section of the Rest DSL pages of the user manual, such as: "
+                                     + String.join(", ", restDslSections().stream().filter(s -> s.level() == 2)
+                                             .map(DocSection::title).toList()));
+        }
         putElsewhere(catalog, result, filter);
+        putChoice(result, model.getName());
         if (matchedTerm != null) {
             result.put("matchedTerm", matchedTerm);
         }
         return result;
+    }
+
+    /**
+     * A section of the doc page of an EIP, by its title (docPage), as for a component. The EIP answer used to leave
+     * docPage out without a word: a model that asked for a section got the options again, and asked for another
+     * section, and another. In the local-model benchmark (qwen4, Dec 2026), 29 of 61 steps that ended at 25 tool calls
+     * without a write asked for sections of split, rest or onException this way. When there is no such section, the
+     * answer says so, with the sections there are, or that the EIP has no doc page with sections.
+     */
+    private static JsonObject eipSection(CamelCatalog catalog, EipModel em, String page, String lowerFilter) {
+        String adoc = catalog.asciiDoc(em.getName() + "-eip");
+        List<DocSection> sections = docSections(adoc);
+        boolean restDsl = sections.isEmpty() && isRestDsl(em);
+        if (restDsl) {
+            sections = restDslSections();
+        }
+        DocSection section = findSection(sections, page);
+        if (section != null) {
+            JsonObject answer = eipDoc(em, lowerFilter, OptionScope.NONE, section.text());
+            answer.put("section", section.title());
+            if (restDsl) {
+                answer.put("source", restDslPage(section) + " (the user manual of Camel " + new DefaultCamelCatalog()
+                        .getCatalogVersion() + ")");
+            }
+            return answer;
+        }
+        JsonObject err;
+        if (restDsl) {
+            err = error("No section '" + page + "' in the Rest DSL pages of the user manual");
+            err.put("sections", sectionTitles(sections, lowerFilter));
+        } else if (sections.isEmpty()) {
+            err = error("The EIP " + em.getName() + " has no doc page with sections in the catalog, so there is no"
+                        + " section '" + page + "'. Its options are in camel_catalog_doc name=" + em.getName()
+                        + " without docPage");
+        } else {
+            err = error("No section '" + page + "' in the doc page of the EIP " + em.getName());
+            err.put("sections", sectionTitles(sections, lowerFilter));
+        }
+        if (catalog.componentModel(em.getName()) != null) {
+            // rest is an EIP (the REST DSL) and a component: the component page has the sections
+            err.put("componentDoc", "camel_catalog_doc name=" + em.getName() + " kind=component docPage=<section title>"
+                                    + " returns a section of the " + em.getName() + " component page");
+        }
+        if (CatalogSamples.hasEipSample(catalog, em.getName())) {
+            err.put("sampleHint", "camel_catalog_sample name=" + em.getName() + " returns a validated YAML example");
+        }
+        return err;
+    }
+
+    /** The name camel_catalog_doc takes for the Rest DSL pages of the user manual, as the rest EIP with docPage. */
+    public static final String REST_DSL_NAME = "rest-dsl";
+
+    /** The pages of the user manual about the Rest DSL that camel-jbang-core carries, in the order they are read. */
+    static final List<String> REST_DSL_PAGES
+            = List.of("rest-dsl.adoc", "rest-dsl-binding.adoc", "rest-dsl-validation.adoc", "rest-dsl-openapi.adoc");
+
+    private static volatile Map<DocSection, String> restDslSections;
+
+    /** Whether the EIP is a part of the Rest DSL (rest, restConfiguration, post, param...), which has no EIP page. */
+    static boolean isRestDsl(EipModel em) {
+        return em.getLabel() != null && Arrays.asList(em.getLabel().split(",")).contains("rest");
+    }
+
+    /**
+     * The sections of the Rest DSL pages of the user manual. The rest EIP has no EIP page, and a model that asked for
+     * the Rest DSL section of it was told so, and asked again with other flags until its tool calls were spent; the
+     * Rest DSL section of the user manual was what it looked for (contracts-rest-code-first of the local-model
+     * benchmark, qwen4, Dec 2026: 12 of 12 runs).
+     */
+    static List<DocSection> restDslSections() {
+        return new ArrayList<>(restDslPages().keySet());
+    }
+
+    private static String restDslPage(DocSection section) {
+        return restDslPages().getOrDefault(section, REST_DSL_PAGES.get(0));
+    }
+
+    private static Map<DocSection, String> restDslPages() {
+        Map<DocSection, String> answer = restDslSections;
+        if (answer == null) {
+            answer = new LinkedHashMap<>();
+            for (String page : REST_DSL_PAGES) {
+                try (InputStream is = CatalogDocs.class.getResourceAsStream("user-manual/" + page)) {
+                    if (is != null) {
+                        for (DocSection s : docSections(new String(is.readAllBytes(), StandardCharsets.UTF_8))) {
+                            answer.put(s, page);
+                        }
+                    }
+                } catch (java.io.IOException e) {
+                    LOG.debug("Cannot read the user manual page {}", page, e);
+                }
+            }
+            restDslSections = answer;
+        }
+        return answer;
     }
 
     /**
@@ -1321,6 +1531,11 @@ public final class CatalogDocs {
                 o.put("uri", "kamelet:" + def.name());
                 matches.add(o);
             }
+        }
+        if (CitrusTestDocs.findsCitrusTest(term)
+                && (kind == null || CitrusTestDocs.NAME.equals(kind) || "component".equals(kind))) {
+            // the Citrus YAML test DSL is not in the Camel catalog; a model looks for it by these words
+            matches.add(0, CitrusTestDocs.findMatch());
         }
         String header = null;
         if (matches.isEmpty() && (kind == null || "component".equals(kind))) {
@@ -1982,7 +2197,7 @@ public final class CatalogDocs {
                 : sb + " (each returned as text)";
     }
 
-    private static JsonObject error(String message) {
+    static JsonObject error(String message) {
         JsonObject err = new JsonObject();
         err.put("error", message);
         return err;
@@ -1998,6 +2213,77 @@ public final class CatalogDocs {
         }
         String closest = ArtifactUtils.closest(name, names);
         return closest != null ? List.of(closest) : suggestions;
+    }
+
+    /** A Java class name, simple or with its package: OllamaChatModel, dev.langchain4j.model.ollama.OllamaChatModel. */
+    private static final Pattern CLASS_NAME = Pattern.compile("(?:[a-z][a-z0-9_]*\\.)*([A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*)");
+    /** A model class of LangChain4j: the components take its provider and options instead of a bean of it. */
+    private static final Pattern LANGCHAIN4J_MODEL = Pattern.compile("[A-Za-z0-9]*?(Chat|Embedding)Model");
+    static final String PROVIDER_SECTION = "Configuring the model by provider";
+    /** The most components named by {@link #libraryClass}. */
+    private static final int MAX_MENTIONS = 3;
+
+    /**
+     * A name the catalog has not got, that is a Java class of a library: the error says so, and where the docs of the
+     * components name it. The text is in the error, so the note for a repeated call and its refusal say it too. In the
+     * local-model benchmark (qwen4, Dec 2026) the model asked for a bean OllamaChatModel up to 15 times in a step,
+     * although the doc section it had read said that langchain4j-chat needs no bean of the model class.
+     */
+    static void libraryClass(CamelCatalog catalog, String name, JsonObject answer) {
+        Matcher m = name != null ? CLASS_NAME.matcher(name.trim()) : null;
+        if (m == null || !m.matches()) {
+            return;
+        }
+        String simple = m.group(1);
+        // a catalog of an old Camel version has no doc pages: those of the Camel CLI name the class too
+        CamelCatalog docs = catalog.asciiDoc("log-component") != null ? catalog : new DefaultCamelCatalog();
+        String note = null;
+        Matcher model = LANGCHAIN4J_MODEL.matcher(simple);
+        if (model.matches()) {
+            String component = "Chat".equals(model.group(1)) ? "langchain4j-chat" : "langchain4j-embeddings";
+            if (docSections(docs.asciiDoc(component + "-component")).stream()
+                    .anyMatch(s -> PROVIDER_SECTION.equals(s.title()))) {
+                note = simple + " is a model class of LangChain4j, not a bean of the Camel catalog. " + component
+                       + " needs no bean of it: it takes the provider and the model options, in application.properties"
+                       + " or on the endpoint. Read camel_catalog_doc name=" + component + " docPage=\"" + PROVIDER_SECTION
+                       + "\"";
+            }
+        }
+        if (note == null) {
+            List<String> where = mentionedIn(docs, simple);
+            if (!where.isEmpty()) {
+                note = simple + " is not a bean of the Camel catalog: it is a class of a library. The docs that name it: "
+                       + String.join("; ", where);
+            }
+        }
+        if (note != null) {
+            answer.put("error", answer.getString("error") + ". " + note);
+        }
+    }
+
+    /** The components whose doc names the class, each with the sections that do: name=x docPage="Section". */
+    private static List<String> mentionedIn(CamelCatalog catalog, String simple) {
+        Pattern word = Pattern.compile("\\b" + Pattern.quote(simple) + "\\b");
+        List<String> answer = new ArrayList<>();
+        for (String component : catalog.findComponentNames()) {
+            String adoc = catalog.asciiDoc(component + "-component");
+            if (adoc == null || !adoc.contains(simple) || !word.matcher(adoc).find()) {
+                continue;
+            }
+            List<String> titles = docSections(adoc).stream().filter(s -> word.matcher(s.own()).find())
+                    .map(s -> "\"" + s.title() + "\"").limit(MAX_MENTIONS).toList();
+            answer.add("camel_catalog_doc name=" + component
+                       + (titles.isEmpty() ? "" : " docPage=" + String.join(" or ", titles)));
+            if (answer.size() == MAX_MENTIONS) {
+                break;
+            }
+        }
+        return answer;
+    }
+
+    /** Whether the answer is a {@link #notFound(String, String, List)} error: the name is not one of that kind. */
+    private static boolean notFound(JsonObject answer) {
+        return answer.get("error") instanceof String error && error.contains(" not found: ");
     }
 
     /**
@@ -2292,6 +2578,12 @@ public final class CatalogDocs {
         }
         Set<String> endpointListed = new HashSet<>();
         Set<String> endpointOmitted = new HashSet<>();
+        // a filter that is (part of) the name of a message header asks for headers: an option that matches it only where
+        // its description names such a header (keyName and deleteAfterRead of aws2-s3 name CamelAwsS3Key) is no match,
+        // else the headers would never be returned, and the note names such options (CAMEL-27979)
+        List<String> headerNames
+                = filter != null && !several(filter) ? headerNamesContaining(model, filter) : List.of();
+        Set<String> mentionedBy = new LinkedHashSet<>();
         for (String optionScope : List.of("endpoint", "component")) {
             List<? extends BaseOptionModel> options
                     = "endpoint".equals(optionScope) ? model.getEndpointOptions() : model.getComponentOptions();
@@ -2300,6 +2592,10 @@ public final class CatalogDocs {
             }
             for (BaseOptionModel opt : options) {
                 if (!matchesOptionFilter(opt, filter)) {
+                    continue;
+                }
+                if (!headerNames.isEmpty() && onlyNamesHeaders(opt, filter, headerNames)) {
+                    mentionedBy.add(opt.getName());
                     continue;
                 }
                 boolean endpoint = "endpoint".equals(optionScope);
@@ -2364,7 +2660,7 @@ public final class CatalogDocs {
         if (filter != null && !several(filter) && ordered.isEmpty() && omitted == 0) {
             List<ComponentModel.EndpointHeaderModel> headers = headersMatching(model, filter);
             if (!headers.isEmpty()) {
-                putMatchedHeaders(result, headers, filter);
+                putMatchedHeaders(result, headers, filter, mentionedBy);
             } else {
                 // an empty list read as "not supported" (smtp + tls, xslt + param): say that nothing matched, and
                 // where else to look
@@ -2396,6 +2692,39 @@ public final class CatalogDocs {
 
     /** Up to this many message headers that a filter matches are listed in full; more are listed by name. */
     static final int MATCHED_HEADERS_LIMIT = 10;
+
+    /** The names of the message headers of a component that contain the filter, in lower case and the longest first. */
+    private static List<String> headerNamesContaining(ComponentModel model, String filter) {
+        List<String> answer = new ArrayList<>();
+        if (model.getEndpointHeaders() != null) {
+            for (ComponentModel.EndpointHeaderModel h : model.getEndpointHeaders()) {
+                String name = h.getName() != null ? h.getName().toLowerCase(Locale.ROOT) : "";
+                if (name.contains(filter)) {
+                    answer.add(name);
+                }
+            }
+        }
+        // CamelAwsS3KeysToDelete is taken out of a description before CamelAwsS3Key
+        answer.sort(Comparator.comparingInt(String::length).reversed());
+        return answer;
+    }
+
+    /** Whether an option matches the filter only where its description names one of these headers. */
+    private static boolean onlyNamesHeaders(BaseOptionModel opt, String filter, List<String> headerNames) {
+        if (opt.getDescription() == null || containsLower(opt.getName(), filter) || containsLower(opt.getGroup(), filter)
+                || containsLower(opt.getLabel(), filter)) {
+            return false;
+        }
+        String text = opt.getDescription().toLowerCase(Locale.ROOT);
+        for (String name : headerNames) {
+            text = text.replace(name, " ");
+        }
+        return !text.contains(filter);
+    }
+
+    private static boolean containsLower(String text, String filter) {
+        return text != null && text.toLowerCase(Locale.ROOT).contains(filter);
+    }
 
     /**
      * The message headers of a component that a filter matches, by name before by description. A header is not an
@@ -2430,7 +2759,8 @@ public final class CatalogDocs {
      * options.
      */
     private static void putMatchedHeaders(
-            JsonObject result, List<ComponentModel.EndpointHeaderModel> headers, String filter) {
+            JsonObject result, List<ComponentModel.EndpointHeaderModel> headers, String filter,
+            Set<String> mentionedBy) {
         boolean many = headers.size() > MATCHED_HEADERS_LIMIT;
         JsonArray full = new JsonArray();
         JsonArray names = new JsonArray();
@@ -2442,10 +2772,17 @@ public final class CatalogDocs {
             }
         }
         String see = full.isEmpty() ? "headerNames" : names.isEmpty() ? "headers" : "headers and headerNames";
-        result.put("note", "no option matches '" + filter + "', but " + (headers.size() == 1
+        String note = "no option matches '" + filter + "', but " + (headers.size() == 1
                 ? "a message header does" : headers.size() + " message headers do")
-                           + ": see " + see + ". A header is not set on the URI: set it on the message before a to:"
-                           + " (setHeader), or read it after a from: (${header." + headers.get(0).getName() + "})");
+                      + ": see " + see + ". A header is not set on the URI: set it on the message before a to:"
+                      + " (setHeader), or read it after a from: (${header." + headers.get(0).getName() + "})";
+        if (!mentionedBy.isEmpty()) {
+            note += ". " + (mentionedBy.size() == 1 ? "The option " : "The options ") + String.join(", ", mentionedBy)
+                    + (mentionedBy.size() == 1 ? " names " : " name ")
+                    + (headers.get(0).getName().equalsIgnoreCase(filter) ? headers.get(0).getName() : "such a header")
+                    + " in the description (optionsFilter=<option name> returns an option)";
+        }
+        result.put("note", note);
         if (!full.isEmpty()) {
             result.put("headers", full);
         }

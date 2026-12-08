@@ -35,7 +35,7 @@ import org.apache.pulsar.client.api.ClientBuilder;
 import org.apache.pulsar.client.api.PulsarClient;
 
 /**
- * Send and receive messages from/to Apache Pulsar messaging system.
+ * Send and receive messages to/from Apache Pulsar topics.
  */
 @UriEndpoint(scheme = "pulsar", firstVersion = "2.24.0", title = "Pulsar",
              syntax = "pulsar:persistence://tenant/namespace/topic", category = { Category.MESSAGING },
@@ -55,17 +55,22 @@ import org.apache.pulsar.client.api.PulsarClient;
 public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
     private PulsarClient pulsarClient;
+    // whether doStart created the client, so that the endpoint closes it, and not a client that was given to it
+    private boolean pulsarClientCreated;
 
-    @UriPath(enums = "persistent,non-persistent")
+    @UriPath(enums = "persistent,non-persistent",
+             description = "Whether the topic is persistent (its messages are stored by the broker) or non-persistent"
+                           + " (its messages are only kept in memory, and only delivered to the consumers connected at the time).")
     @Metadata(required = true)
     private String persistence;
-    @UriPath
+    @UriPath(description = "The Pulsar tenant of the topic.")
     @Metadata(required = true)
     private String tenant;
-    @UriPath
+    @UriPath(description = "The namespace of the topic, within the tenant.")
     @Metadata(required = true)
     private String namespace;
-    @UriPath
+    @UriPath(description = "The name of the topic. With the topicsPattern option, a regular expression that the names of the"
+                           + " topics of the namespace must match.")
     @Metadata(required = true)
     private String topic;
 
@@ -107,15 +112,14 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
      */
     public void setPulsarClient(PulsarClient pulsarClient) {
         this.pulsarClient = pulsarClient;
+        // a client that is set belongs to whoever created it, and is not closed when the endpoint stops
+        this.pulsarClientCreated = false;
     }
 
     public String getPersistence() {
         return persistence;
     }
 
-    /**
-     * Whether the topic is persistent or non-persistent
-     */
     public void setPersistence(String persistence) {
         this.persistence = persistence;
     }
@@ -124,9 +128,6 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return tenant;
     }
 
-    /**
-     * The tenant
-     */
     public void setTenant(String tenant) {
         this.tenant = tenant;
     }
@@ -135,9 +136,6 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return namespace;
     }
 
-    /**
-     * The namespace
-     */
     public void setNamespace(String namespace) {
         this.namespace = namespace;
     }
@@ -146,9 +144,6 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return topic;
     }
 
-    /**
-     * The topic
-     */
     public void setTopic(String topic) {
         this.topic = topic;
     }
@@ -193,6 +188,21 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
             // the Pulsar client does not check the host name in the certificate of the broker by default
             builder = builder.enableTlsHostnameVerification(pulsarConfiguration.isHostnameVerification());
             pulsarClient = builder.build();
+            pulsarClientCreated = true;
+        }
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        // close the client this endpoint created, with its threads and broker connections; a new one is created if
+        // the endpoint starts again. A client given to the endpoint or the component belongs to whoever created it.
+        if (pulsarClientCreated && pulsarClient != null) {
+            try {
+                pulsarClient.close();
+            } finally {
+                pulsarClient = null;
+                pulsarClientCreated = false;
+            }
         }
     }
 

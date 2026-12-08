@@ -30,19 +30,27 @@ import org.quartz.TriggerBuilder;
 import org.quartz.TriggerKey;
 
 @Metadata(label = "bean",
-          description = "A cron based RoutePolicy that can be used to start/stop routes at specific times.",
+          description = "Starts, stops, suspends and resumes a route at the times of Quartz cron expressions.",
           annotations = { "interfaceName=org.apache.camel.spi.RoutePolicy" })
 @Configurer(metadataOnly = true)
 public class CronScheduledRoutePolicy extends ScheduledRoutePolicy implements ScheduledRoutePolicyConstants {
-    @Metadata(description = "Cron expression for when the route should be started")
+    @Metadata(description = "The Quartz cron expression of the times to start the route, with the fields seconds, minutes,"
+                            + " hours, day of month, month, day of week and an optional year, for example 0 0 8 ? * MON-FRI."
+                            + " A started route whose consumer is suspended is resumed instead.")
     private String routeStartTime;
-    @Metadata(description = "Cron expression for when the route should be stopped")
+    @Metadata(description = "The Quartz cron expression of the times to stop the route, which waits up to"
+                            + " routeStopGracePeriod for its in-flight exchanges.")
     private String routeStopTime;
-    @Metadata(label = "advanced", description = "Cron expression for when the route should be suspended")
+    @Metadata(label = "advanced",
+              description = "The Quartz cron expression of the times to suspend the consumer of the route (or stop it when"
+                            + " it cannot be suspended), so that the route takes no new messages.")
     private String routeSuspendTime;
-    @Metadata(label = "advanced", description = "Cron expression for when the route should be resumed")
+    @Metadata(label = "advanced",
+              description = "The Quartz cron expression of the times to resume the suspended consumer of the route, such"
+                            + " as one that routeSuspendTime suspended.")
     private String routeResumeTime;
-    @Metadata(description = "To use a specific timezone (ID such as CET)")
+    @Metadata(description = "The ID of the time zone of the cron expressions, such as CET or Europe/Paris. When not set,"
+                            + " the default time zone of the JVM; an unknown ID gives GMT.")
     private String timeZoneString;
     private TimeZone timeZone;
 
@@ -163,13 +171,27 @@ public class CronScheduledRoutePolicy extends ScheduledRoutePolicy implements Sc
         return routeResumeTime;
     }
 
-    public String getTimeZone() {
+    public String getTimeZoneString() {
         return timeZoneString;
     }
 
-    public void setTimeZone(String timeZone) {
+    public void setTimeZoneString(String timeZone) {
         this.timeZoneString = timeZone;
         this.timeZone = TimeZone.getTimeZone(timeZone);
+    }
+
+    /**
+     * Alias for {@link #getTimeZoneString()}, retained for backward compatibility.
+     */
+    public String getTimeZone() {
+        return getTimeZoneString();
+    }
+
+    /**
+     * Alias for {@link #setTimeZoneString(String)}, retained for backward compatibility.
+     */
+    public void setTimeZone(String timeZone) {
+        setTimeZoneString(timeZone);
     }
 
 }

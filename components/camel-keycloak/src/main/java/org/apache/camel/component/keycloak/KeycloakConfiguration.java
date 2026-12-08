@@ -26,39 +26,54 @@ import org.keycloak.admin.client.Keycloak;
 @UriParams
 public class KeycloakConfiguration implements Cloneable {
 
-    @UriPath(description = "Logical name")
+    @UriPath(description = "A name of your choice that identifies the endpoint. It is not sent to Keycloak.")
     @Metadata(required = true)
     private String label;
 
-    @UriParam
+    @UriParam(description = "An existing Keycloak admin client (org.keycloak.admin.client.Keycloak) to use. When set, the"
+                            + " endpoint does not build its own admin client from serverUrl, authRealm and the credentials,"
+                            + " and does not close it when it stops. revokeAccessToken, revokeRefreshToken, introspectToken"
+                            + " and evaluatePermission still call serverUrl with clientId and clientSecret.")
     @Metadata(autowired = true)
     private Keycloak keycloakClient;
 
-    @UriParam(description = "Keycloak server URL")
+    @UriParam(description = "The base URL of the Keycloak server, for example http://localhost:8080. Required unless"
+                            + " keycloakClient is set.")
     private String serverUrl;
 
-    @UriParam(description = "Keycloak realm, the default is master because usually all the operations are done starting from the master realm",
+    @UriParam(description = "The realm the consumer reads events from, and the realm the admin client signs in to unless"
+                            + " authRealm is set. Most producer operations take the realm from the CamelKeycloakRealmName"
+                            + " header instead: revokeAccessToken, revokeRefreshToken and introspectToken use this option"
+                            + " when the header is not set, and evaluatePermission always uses it.",
               defaultValue = "master")
     private String realm = "master";
 
-    @UriParam(description = "Keycloak realm to authenticate against. If not specified, the realm parameter is used for authentication. "
-                            + "This is useful when you want to authenticate against one realm (e.g., master) but perform operations on another realm.",
+    @UriParam(description = "The realm the admin client signs in to. If not set, the realm option is used. Set it to sign in"
+                            + " to one realm, such as master, and manage another.",
               defaultValue = "master")
     private String authRealm;
 
-    @UriParam(description = "Keycloak client ID")
+    @UriParam(description = "The client ID to authenticate with. With clientSecret, the admin client signs in with the client"
+                            + " credentials grant, when neither accessToken nor username and password are set."
+                            + " revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission always"
+                            + " authenticate with clientId and clientSecret.")
     private String clientId;
 
-    @UriParam(description = "Keycloak client secret", security = "secret")
+    @UriParam(description = "The secret of the client set in clientId.", security = "secret")
     private String clientSecret;
 
-    @UriParam(description = "Keycloak username", security = "secret")
+    @UriParam(description = "The username the admin client signs in with, together with password, through the admin-cli client"
+                            + " (password grant), when accessToken is not set. evaluatePermission also uses username and"
+                            + " password when the CamelKeycloakAccessToken header is not set.",
+              security = "secret")
     private String username;
 
-    @UriParam(description = "Keycloak password", security = "secret")
+    @UriParam(description = "The password of the user set in username.", security = "secret")
     private String password;
 
-    @UriParam(description = "Pre-obtained access token for authentication. When provided, this token will be used directly instead of obtaining one through username/password or client credentials flow.",
+    @UriParam(description = "An access token the admin client sends as the Bearer token of its requests, instead of signing in"
+                            + " with username and password or with the client credentials. It is used as is and not"
+                            + " refreshed, so the calls fail once it expires.",
               security = "secret")
     private String accessToken;
 
@@ -73,10 +88,15 @@ public class KeycloakConfiguration implements Cloneable {
                             + " is trusted.")
     private boolean allowOperationHeader;
 
-    @UriParam(description = "If we want to use a POJO request as body or not")
+    @UriParam(description = "Whether the create and update operations take the Keycloak representation to send, such as a"
+                            + " UserRepresentation for createUser, from the message body; a Map or JSON text of it is"
+                            + " converted. Otherwise they build it from headers, and the operations that need a full"
+                            + " representation, such as updateRealm and createResource, fail.")
     private boolean pojoRequest;
 
-    @UriParam(description = "Type of events to consume: events or admin-events", defaultValue = "events")
+    @UriParam(description = "The type of events the consumer reads: events, for user events such as LOGIN, or admin-events,"
+                            + " for the changes made through the Admin API or the Admin Console.",
+              defaultValue = "events")
     private String eventType = "events";
 
     @UriParam(description = "The number of events the first poll retrieves, and the page size of the later polls,"
@@ -84,60 +104,71 @@ public class KeycloakConfiguration implements Cloneable {
               defaultValue = "100")
     private int maxResults = 100;
 
-    @UriParam(description = "Offset for pagination (first result index)", defaultValue = "0")
+    @UriParam(description = "The index of the first event each poll reads. Keycloak returns the newest events first, so a"
+                            + " value above 0 leaves out that many of the newest events.",
+              defaultValue = "0")
     private int first = 0;
 
     // Consumer filter options - common to both events and admin events
-    @UriParam(description = "Filter events by client ID")
+    @UriParam(description = "Only the user events of the client with this client ID. Used with eventType=events.")
     private String client;
 
-    @UriParam(description = "Filter events by user ID")
+    @UriParam(description = "Only the user events of the user with this user ID. Used with eventType=events.")
     private String user;
 
-    @UriParam(description = "Filter events by start date/time in milliseconds since epoch")
+    @UriParam(description = "Only the events from this date on: a date in the yyyy-MM-dd format, or, with a Keycloak server"
+                            + " version that supports it, a time in milliseconds since the epoch. Used with both event"
+                            + " types.")
     private String dateFrom;
 
-    @UriParam(description = "Filter events by end date/time in milliseconds since epoch")
+    @UriParam(description = "Only the events up to this date, inclusive, in the same formats as dateFrom. Used with both"
+                            + " event types.")
     private String dateTo;
 
-    @UriParam(description = "Filter events by IP address")
+    @UriParam(description = "Only the user events from this IP address. Used with eventType=events.")
     private String ipAddress;
 
     // Consumer filter options - specific to regular events
-    @UriParam(description = "Filter events by event types (comma-separated list, e.g., LOGIN,LOGOUT)")
+    @UriParam(description = "Only the user events of these types, as a comma-separated list such as LOGIN,LOGOUT. Used with"
+                            + " eventType=events.")
     private String types;
 
     // Consumer filter options - specific to admin events
-    @UriParam(description = "Filter admin events by operation types (comma-separated list, e.g., CREATE,UPDATE,DELETE)")
+    @UriParam(description = "Only the admin events of these operation types, as a comma-separated list of CREATE, UPDATE,"
+                            + " DELETE and ACTION. Used with eventType=admin-events.")
     private String operationTypes;
 
-    @UriParam(description = "Filter admin events by authentication realm")
+    @UriParam(description = "Only the admin events made by a caller signed in to the realm with this ID (the realm ID, which"
+                            + " can differ from the realm name). Used with eventType=admin-events.")
     private String authRealmFilter;
 
-    @UriParam(description = "Filter admin events by authentication client ID")
+    @UriParam(description = "Only the admin events made through the client with this ID (the internal ID of the client, not"
+                            + " its client ID). Used with eventType=admin-events.")
     private String authClient;
 
-    @UriParam(description = "Filter admin events by authentication user ID")
+    @UriParam(description = "Only the admin events made by the user with this user ID. Used with eventType=admin-events.")
     private String authUser;
 
-    @UriParam(description = "Filter admin events by authentication IP address")
+    @UriParam(description = "Only the admin events made from this IP address. Used with eventType=admin-events.")
     private String authIpAddress;
 
-    @UriParam(description = "Filter admin events by resource path")
+    @UriParam(description = "Only the admin events on this resource path, such as users/*, where * matches any characters."
+                            + " Used with eventType=admin-events.")
     private String resourcePath;
 
     // Token introspection configuration options
-    @UriParam(description = "Enable OAuth 2.0 token introspection for real-time token validation. "
-                            + "When enabled, tokens are validated by calling Keycloak's introspection endpoint "
-                            + "instead of local JWT parsing. This allows detecting revoked tokens before expiration.",
+    @UriParam(description = "Not used by this endpoint: no operation of the endpoint validates tokens, and introspectToken"
+                            + " always calls the token introspection endpoint of Keycloak. Token introspection for routes is"
+                            + " set on KeycloakSecurityPolicy.",
               defaultValue = "false")
     private boolean useTokenIntrospection = false;
 
-    @UriParam(description = "Enable caching of token introspection results to reduce API calls to Keycloak",
+    @UriParam(description = "Not used by this endpoint: introspectToken does not cache its results. Caching of introspection"
+                            + " results is set on KeycloakSecurityPolicy.",
               defaultValue = "true")
     private boolean introspectionCacheEnabled = true;
 
-    @UriParam(description = "Time-to-live for cached introspection results in seconds",
+    @UriParam(description = "Not used by this endpoint, see introspectionCacheEnabled.",
               defaultValue = "60")
     private long introspectionCacheTtl = 60;
 
@@ -153,9 +184,6 @@ public class KeycloakConfiguration implements Cloneable {
         return keycloakClient;
     }
 
-    /**
-     * To use an existing configured Keycloak admin client
-     */
     public void setKeycloakClient(Keycloak keycloakClient) {
         this.keycloakClient = keycloakClient;
     }
@@ -164,9 +192,6 @@ public class KeycloakConfiguration implements Cloneable {
         return serverUrl;
     }
 
-    /**
-     * Keycloak server URL (e.g., http://localhost:8080/auth)
-     */
     public void setServerUrl(String serverUrl) {
         this.serverUrl = serverUrl;
     }
@@ -175,9 +200,6 @@ public class KeycloakConfiguration implements Cloneable {
         return realm;
     }
 
-    /**
-     * Keycloak realm name (default: master)
-     */
     public void setRealm(String realm) {
         this.realm = realm;
     }
@@ -186,9 +208,6 @@ public class KeycloakConfiguration implements Cloneable {
         return authRealm;
     }
 
-    /**
-     * Keycloak realm to authenticate against. If not specified, the realm parameter is used for authentication.
-     */
     public void setAuthRealm(String authRealm) {
         this.authRealm = authRealm;
     }
@@ -197,9 +216,6 @@ public class KeycloakConfiguration implements Cloneable {
         return clientId;
     }
 
-    /**
-     * Keycloak client ID for authentication
-     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -208,9 +224,6 @@ public class KeycloakConfiguration implements Cloneable {
         return clientSecret;
     }
 
-    /**
-     * Keycloak client secret for authentication
-     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -219,9 +232,6 @@ public class KeycloakConfiguration implements Cloneable {
         return username;
     }
 
-    /**
-     * Keycloak username for authentication
-     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -230,9 +240,6 @@ public class KeycloakConfiguration implements Cloneable {
         return password;
     }
 
-    /**
-     * Keycloak password for authentication
-     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -241,10 +248,6 @@ public class KeycloakConfiguration implements Cloneable {
         return accessToken;
     }
 
-    /**
-     * Pre-obtained access token for authentication. When provided, this token will be used directly instead of
-     * obtaining one through username/password or client credentials flow.
-     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -282,9 +285,6 @@ public class KeycloakConfiguration implements Cloneable {
         return pojoRequest;
     }
 
-    /**
-     * If we want to use a POJO request as body or not
-     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -293,10 +293,6 @@ public class KeycloakConfiguration implements Cloneable {
         return eventType;
     }
 
-    /**
-     * Type of events to consume: 'events' for user events (login, logout, etc.) or 'admin-events' for admin events
-     * (user created, role assigned, etc.). Default is 'events'.
-     */
     public void setEventType(String eventType) {
         this.eventType = eventType;
     }
@@ -317,9 +313,6 @@ public class KeycloakConfiguration implements Cloneable {
         return first;
     }
 
-    /**
-     * Offset for pagination (first result index). Default is 0.
-     */
     public void setFirst(int first) {
         this.first = first;
     }
@@ -328,9 +321,6 @@ public class KeycloakConfiguration implements Cloneable {
         return client;
     }
 
-    /**
-     * Filter events by client ID
-     */
     public void setClient(String client) {
         this.client = client;
     }
@@ -339,9 +329,6 @@ public class KeycloakConfiguration implements Cloneable {
         return user;
     }
 
-    /**
-     * Filter events by user ID
-     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -350,9 +337,6 @@ public class KeycloakConfiguration implements Cloneable {
         return dateFrom;
     }
 
-    /**
-     * Filter events by start date/time in milliseconds since epoch
-     */
     public void setDateFrom(String dateFrom) {
         this.dateFrom = dateFrom;
     }
@@ -361,9 +345,6 @@ public class KeycloakConfiguration implements Cloneable {
         return dateTo;
     }
 
-    /**
-     * Filter events by end date/time in milliseconds since epoch
-     */
     public void setDateTo(String dateTo) {
         this.dateTo = dateTo;
     }
@@ -372,9 +353,6 @@ public class KeycloakConfiguration implements Cloneable {
         return ipAddress;
     }
 
-    /**
-     * Filter events by IP address
-     */
     public void setIpAddress(String ipAddress) {
         this.ipAddress = ipAddress;
     }
@@ -383,9 +361,6 @@ public class KeycloakConfiguration implements Cloneable {
         return types;
     }
 
-    /**
-     * Filter events by event types (comma-separated list, e.g., LOGIN,LOGOUT)
-     */
     public void setTypes(String types) {
         this.types = types;
     }
@@ -394,9 +369,6 @@ public class KeycloakConfiguration implements Cloneable {
         return operationTypes;
     }
 
-    /**
-     * Filter admin events by operation types (comma-separated list, e.g., CREATE,UPDATE,DELETE)
-     */
     public void setOperationTypes(String operationTypes) {
         this.operationTypes = operationTypes;
     }
@@ -405,9 +377,6 @@ public class KeycloakConfiguration implements Cloneable {
         return authRealmFilter;
     }
 
-    /**
-     * Filter admin events by authentication realm
-     */
     public void setAuthRealmFilter(String authRealmFilter) {
         this.authRealmFilter = authRealmFilter;
     }
@@ -416,9 +385,6 @@ public class KeycloakConfiguration implements Cloneable {
         return authClient;
     }
 
-    /**
-     * Filter admin events by authentication client ID
-     */
     public void setAuthClient(String authClient) {
         this.authClient = authClient;
     }
@@ -427,9 +393,6 @@ public class KeycloakConfiguration implements Cloneable {
         return authUser;
     }
 
-    /**
-     * Filter admin events by authentication user ID
-     */
     public void setAuthUser(String authUser) {
         this.authUser = authUser;
     }
@@ -438,9 +401,6 @@ public class KeycloakConfiguration implements Cloneable {
         return authIpAddress;
     }
 
-    /**
-     * Filter admin events by authentication IP address
-     */
     public void setAuthIpAddress(String authIpAddress) {
         this.authIpAddress = authIpAddress;
     }
@@ -449,9 +409,6 @@ public class KeycloakConfiguration implements Cloneable {
         return resourcePath;
     }
 
-    /**
-     * Filter admin events by resource path
-     */
     public void setResourcePath(String resourcePath) {
         this.resourcePath = resourcePath;
     }
@@ -460,11 +417,6 @@ public class KeycloakConfiguration implements Cloneable {
         return useTokenIntrospection;
     }
 
-    /**
-     * Enable OAuth 2.0 token introspection for real-time token validation. When enabled, tokens are validated by
-     * calling Keycloak's introspection endpoint instead of local JWT parsing. This allows detecting revoked tokens
-     * before expiration.
-     */
     public void setUseTokenIntrospection(boolean useTokenIntrospection) {
         this.useTokenIntrospection = useTokenIntrospection;
     }
@@ -473,9 +425,6 @@ public class KeycloakConfiguration implements Cloneable {
         return introspectionCacheEnabled;
     }
 
-    /**
-     * Enable caching of token introspection results to reduce API calls to Keycloak
-     */
     public void setIntrospectionCacheEnabled(boolean introspectionCacheEnabled) {
         this.introspectionCacheEnabled = introspectionCacheEnabled;
     }
@@ -484,9 +433,6 @@ public class KeycloakConfiguration implements Cloneable {
         return introspectionCacheTtl;
     }
 
-    /**
-     * Time-to-live for cached introspection results in seconds
-     */
     public void setIntrospectionCacheTtl(long introspectionCacheTtl) {
         this.introspectionCacheTtl = introspectionCacheTtl;
     }

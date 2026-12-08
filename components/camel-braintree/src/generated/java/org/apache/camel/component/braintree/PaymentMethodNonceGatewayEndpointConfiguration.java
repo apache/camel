@@ -16,20 +16,20 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.braintreegateway.PaymentMethodNonceGateway}.
  */
 @ApiParams(apiName = "paymentMethodNonce", 
-           description = "Provides methods to interact with nonce payments",
-           apiMethods = {@ApiMethod(methodName = "create", signatures={"com.braintreegateway.Result<com.braintreegateway.PaymentMethodNonce> create(String paymentMethodToken)", "com.braintreegateway.Result<com.braintreegateway.PaymentMethodNonce> create(com.braintreegateway.PaymentMethodNonceRequest request)"}), @ApiMethod(methodName = "find", signatures={"com.braintreegateway.PaymentMethodNonce find(String paymentMethodNonce)"})}, aliases = {})
+           description = "Provides methods to create and find payment method nonces",
+           apiMethods = {@ApiMethod(methodName = "create", description="Creates a payment method nonce from a payment method in the Vault", signatures={"com.braintreegateway.Result<com.braintreegateway.PaymentMethodNonce> create(String paymentMethodToken)", "com.braintreegateway.Result<com.braintreegateway.PaymentMethodNonce> create(com.braintreegateway.PaymentMethodNonceRequest request)"}), @ApiMethod(methodName = "find", description="Finds a payment method nonce", signatures={"com.braintreegateway.PaymentMethodNonce find(String paymentMethodNonce)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class PaymentMethodNonceGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "find")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "find", description="The payment method nonce to find")})
     private String paymentMethodNonce;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="The token of the payment method to create the nonce for", optional = true)})
     private String paymentMethodToken;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="The request with the payment method token, and optionally the merchant account ID and the authentication insight options", optional = true)})
     private com.braintreegateway.PaymentMethodNonceRequest request;
 
     public String getPaymentMethodNonce() {

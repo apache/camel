@@ -31,6 +31,7 @@ import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.InMemoryStrategy;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spi.Metadata;
+import org.apache.camel.support.KeyValueRepositoryHelper;
 import org.apache.camel.support.service.ServiceSupport;
 
 /**
@@ -45,7 +46,8 @@ import org.apache.camel.support.service.ServiceSupport;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A Caffeine-based KeyValueRepository with per-entry TTL support.",
+          description = "Key-value repository that keeps the entries in a Caffeine cache in the memory of the JVM (lost when"
+                        + " the application stops), with a time to live per entry.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Caffeine based key-value repository")
@@ -75,7 +77,8 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
 
     private Cache<String, TtlValue> cache;
 
-    @Metadata(description = "Maximum number of entries in the cache. 0 or negative means unbounded.",
+    @Metadata(description = "Maximum number of entries in the cache; when it is exceeded, Caffeine evicts the entries least"
+                            + " likely to be used again. 0 or a negative number means no limit.",
               defaultValue = "0")
     private int maximumSize;
 
@@ -99,7 +102,8 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
     }
 
     /**
-     * Sets the maximum number of entries in the cache. 0 or negative means unbounded.
+     * Maximum number of entries in the cache; when it is exceeded, Caffeine evicts the entries least likely to be used
+     * again. 0 or a negative number means no limit.
      */
     public void setMaximumSize(int maximumSize) {
         this.maximumSize = maximumSize;
@@ -115,6 +119,7 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public Object put(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
         long ttlNanos = toTtlNanos(ttl);
         TtlValue previous = cache.asMap().put(key, new TtlValue(value, ttlNanos));
         return previous != null ? previous.value() : null;
@@ -147,6 +152,7 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
 
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
         long ttlNanos = toTtlNanos(ttl);
         ConcurrentMap<String, TtlValue> map = cache.asMap();
         TtlValue newEntry = new TtlValue(value, ttlNanos);
@@ -156,10 +162,11 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
 
     @Override
     public boolean replace(String key, Object expectedOldValue, Object newValue, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(newValue);
         long ttlNanos = toTtlNanos(ttl);
         boolean[] replaced = { false };
         cache.asMap().computeIfPresent(key, (k, current) -> {
-            if (Objects.equals(current.value(), expectedOldValue)) {
+            if (Objects.deepEquals(current.value(), expectedOldValue)) {
                 replaced[0] = true;
                 return new TtlValue(newValue, ttlNanos);
             }
@@ -172,7 +179,7 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
     public boolean delete(String key, Object expectedValue) {
         boolean[] removed = { false };
         cache.asMap().computeIfPresent(key, (k, current) -> {
-            if (Objects.equals(current.value(), expectedValue)) {
+            if (Objects.deepEquals(current.value(), expectedValue)) {
                 removed[0] = true;
                 return null; // returning null removes the entry
             }

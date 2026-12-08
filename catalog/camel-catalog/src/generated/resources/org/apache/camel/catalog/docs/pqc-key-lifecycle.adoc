@@ -52,7 +52,7 @@ KeyLifecycleManager keyManager = new FileBasedKeyLifecycleManager("/secure/keys"
 
 // Generate a new Dilithium key
 KeyPair keyPair = keyManager.generateKeyPair("DILITHIUM", "app-signing-key",
-    MLDSAParameterSpec.ml_dsa_44);
+    PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44"));
 
 // Use the key
 KeyMetadata metadata = keyManager.getKeyMetadata("app-signing-key");
@@ -166,7 +166,7 @@ public HashicorpVaultKeyLifecycleManager createKeyManager() {
 
 // Generate a Dilithium key stored in Vault
 KeyPair keyPair = keyManager.generateKeyPair("DILITHIUM", "app-signing-key",
-    MLDSAParameterSpec.ml_dsa_44);
+    PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44"));
 
 // Key is stored in Vault at: secret/data/pqc/keys/app-signing-key
 ----
@@ -471,7 +471,7 @@ public AwsSecretsManagerKeyLifecycleManager createKeyManager() {
 
 // Generate a Dilithium key stored in AWS Secrets Manager
 KeyPair keyPair = keyManager.generateKeyPair("DILITHIUM", "app-signing-key",
-    MLDSAParameterSpec.ml_dsa_44);
+    PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44"));
 
 // Keys are stored as: pqc/keys/app-signing-key/private, /public, /metadata
 ----
@@ -836,7 +836,7 @@ KeyPair mldsaKey = keyManager.generateKeyPair("MLDSA", "mldsa-key");
 
 // Dilithium with specific parameter
 KeyPair dilithiumKey = keyManager.generateKeyPair("DILITHIUM", "dilithium-key",
-    MLDSAParameterSpec.ml_dsa_65);
+    PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-65"));
 
 // Falcon (uses default Falcon-512)
 KeyPair falconKey = keyManager.generateKeyPair("FALCON", "falcon-key");
@@ -993,8 +993,19 @@ camel.component.pqc.key-rotation-max-usage = 1000000
 ----
 
 When `keyRotationSchedulerEnabled` is `true`, the `pqc` component builds a `KeyRotationScheduler` around the configured
-`keyLifecycleManager` and starts and stops it with the component. The same options are available in the YAML DSL and as
-`PQCComponent` setters, which makes the scheduler usable from Spring Boot and Quarkus without any Java code.
+`keyLifecycleManager` and starts and stops it with the component. When no manager is set on the component, a
+`keyLifecycleManager` set on endpoints (for example `keyLifecycleManager=#otherManager` on the URI) gets a scheduler of
+its own, with the same options, shared by the endpoints that use that manager. That scheduler is created with the first
+endpoint that uses the manager, and stops and starts with the component. When the component has a manager, only the keys
+of that manager are rotated.
+
+An endpoint scheduler runs until the component shuts down, even after its endpoint is removed. Avoid creating a new
+manager per endpoint (for example `keyLifecycleManager=#class:...` behind a dynamic `toD`), as each one adds a
+scheduler.
+
+`keyRotationMaxAge` is compared with the exact age of the key: with `12h`, a key is due once it is older than 12 hours,
+and the scheduler rotates it at its next check. The same options are available in the YAML DSL and as `PQCComponent`
+setters, which makes the scheduler usable from Spring Boot and Quarkus without any Java code.
 
 The default id of a replacement key is the previous key id with a rotation marker and timestamp appended; supply a
 `setKeyIdStrategy(Function<KeyMetadata, String>)` to control it, and a `setKeyFilter(Predicate<KeyMetadata>)` to change
@@ -1107,7 +1118,7 @@ for (KeyMetadata metadata : allKeys) {
 // Delete old keys
 for (KeyMetadata metadata : allKeys) {
     if (metadata.getStatus() == KeyMetadata.KeyStatus.DEPRECATED
-        && metadata.getAgeInDays() > 365) {
+        && metadata.getAge().compareTo(Duration.ofDays(365)) > 0) {
         keyManager.deleteKey(metadata.getKeyId());
         logger.info("Deleted old deprecated key: {}", metadata.getKeyId());
     }
@@ -1133,7 +1144,7 @@ public KeyLifecycleManager createKeyManager() throws IOException {
 public KeyPair createSigningKey() throws Exception {
     KeyLifecycleManager manager = createKeyManager();
     return manager.generateKeyPair("DILITHIUM", "route-signing-key",
-        MLDSAParameterSpec.ml_dsa_44);
+        PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44"));
 }
 ----
 
@@ -1153,7 +1164,7 @@ camel:
       scriptLanguage: groovy
       script: |
         def manager = new org.apache.camel.component.pqc.lifecycle.FileBasedKeyLifecycleManager('/secure/keys')
-        def spec = org.bouncycastle.jcajce.spec.MLDSAParameterSpec.ml_dsa_44
+        def spec = org.apache.camel.component.pqc.PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44")
         manager.generateKeyPair('DILITHIUM', 'route-signing-key', spec)
 ----
 ====
@@ -1167,7 +1178,7 @@ Java::
 [source,java]
 ----
 from("timer:check-rotation?period=86400000") // Check daily
-    .bean("keyLifecycleManager", "needsRotation('route-signing-key', 90, 10000)")
+    .bean("keyLifecycleManager", "needsRotation('route-signing-key', '90d', 10000)")
     .choice()
         .when(body().isEqualTo(true))
             .log("Rotating signing key")
@@ -1191,7 +1202,7 @@ YAML::
       steps:
         - bean:
             ref: keyLifecycleManager
-            method: needsRotation('route-signing-key', 90, 10000)
+            method: needsRotation('route-signing-key', '90d', 10000)
         - choice:
             when:
               - expression:
@@ -1381,7 +1392,7 @@ for (int i = 0; i < 100; i++) {
     executor.submit(() -> {
         try {
             keyManager.generateKeyPair("DILITHIUM", "key-" + index,
-                MLDSAParameterSpec.ml_dsa_44);
+                PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44"));
         } catch (Exception e) {
             logger.error("Key generation failed", e);
         }

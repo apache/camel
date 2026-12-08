@@ -26,18 +26,20 @@ import javax.management.ObjectName;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.api.management.mbean.ManagedProducerMBean;
+import org.apache.camel.spi.ManagementAgent;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "producer", displayName = "Producers", description = "Display information about Camel producers")
+@DevConsole(name = "producer", displayName = "Producers",
+            description = "Lists the producers registered in JMX, with their endpoint URI, state, class, route and step")
 public class ProducerDevConsole extends AbstractDevConsole {
 
     public record ProducerEntry(
             @Metadata(description = "The endpoint URI") String uri,
-            @Metadata(description = "The producer state") String state,
-            @Metadata(description = "The producer service type") String clazz,
+            @Metadata(description = "The state of the producer, such as Started or Stopped") String state,
+            @Metadata(description = "The simple class name of the producer") String clazz,
             @Metadata(description = "Whether the endpoint is remote") boolean remote,
             @Metadata(description = "Whether the producer is a singleton") boolean singleton,
             @Metadata(description = "The route ID (only present when known)") String routeId,
@@ -48,14 +50,17 @@ public class ProducerDevConsole extends AbstractDevConsole {
     }
 
     public ProducerDevConsole() {
-        super("camel", "producer", "Producers", "Display information about Camel producers");
+        super("camel", "producer", "Producers",
+              "Lists the producers registered in JMX, with their endpoint URI, state, class, route and step");
     }
 
     @Override
     protected String doCallText(Map<String, Object> options) {
         StringBuilder sb = new StringBuilder();
 
-        MBeanServer mbeanServer = getCamelContext().getManagementStrategy().getManagementAgent().getMBeanServer();
+        // there is no management agent when JMX is disabled or camel-management is absent
+        ManagementAgent agent = getCamelContext().getManagementStrategy().getManagementAgent();
+        MBeanServer mbeanServer = agent != null ? agent.getMBeanServer() : null;
         if (mbeanServer != null) {
             try {
                 String jmxDomain
@@ -95,7 +100,9 @@ public class ProducerDevConsole extends AbstractDevConsole {
     protected Map<String, Object> doCallJson(Map<String, Object> options) {
         final List<ProducerEntry> list = new ArrayList<>();
 
-        MBeanServer mbeanServer = getCamelContext().getManagementStrategy().getManagementAgent().getMBeanServer();
+        // there is no management agent when JMX is disabled or camel-management is absent
+        ManagementAgent agent = getCamelContext().getManagementStrategy().getManagementAgent();
+        MBeanServer mbeanServer = agent != null ? agent.getMBeanServer() : null;
         if (mbeanServer != null) {
             try {
                 String jmxDomain

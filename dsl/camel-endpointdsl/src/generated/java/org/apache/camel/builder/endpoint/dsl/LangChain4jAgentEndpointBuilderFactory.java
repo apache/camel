@@ -232,6 +232,31 @@ public interface LangChain4jAgentEndpointBuilderFactory {
             return this;
         }
         /**
+         * A comma-separated list of guardrail tags. The agent checks each
+         * message with the routes that start from an ai-guardrail endpoint with
+         * one of these tags: the input routes before the model is called, the
+         * output routes on its answer. A tag may have input routes, output
+         * routes or both. A tag without any route fails the startup when the
+         * agent starts with the context; for an agent route added later, its
+         * calls fail until the tag has a route. Requires camel-ai-guardrail on
+         * the classpath. Only works when Camel creates the agent, from
+         * agentConfiguration or provider: an endpoint with agent or
+         * agentFactory, or with an Agent bean from the registry (autowired or
+         * looked up by the agent id), fails to start, also when the option is
+         * set on the component.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param guardrailTags the value to set
+         * @return the dsl builder
+         */
+        default LangChain4jAgentEndpointBuilder guardrailTags(String guardrailTags) {
+            doSetProperty("guardrailTags", guardrailTags);
+            return this;
+        }
+        /**
          * The JSON schema that the answer of the model must follow, inline or
          * as a resource (classpath:, file:, ...). Camel sends it to the model
          * as the response format, and the body is the answer as JSON text. Only
@@ -968,6 +993,49 @@ public interface LangChain4jAgentEndpointBuilderFactory {
             return "CamelLangChain4jAgentMediaType";
         }
         /**
+         * The content type of bytes or a stream in the body, read when the
+         * CamelLangChain4jAgentMediaType header and the content type headers of
+         * the cloud storage components (such as CamelAwsS3ContentType) are not
+         * set, before CamelFileContentType.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The content type of a file, bytes or a stream in the body, as the
+         * file components set it. Read when the CamelLangChain4jAgentMediaType
+         * header is not set, before the file name extension.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileContentType}.
+         */
+        public String fileContentType() {
+            return "CamelFileContentType";
+        }
+        /**
+         * The name of the file in the body, as the file components set it. Its
+         * extension gives the media type of a file, bytes or a stream when no
+         * content type header is set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
+        /**
          * A comma-separated list of tags to remove from the tags option for
          * this message. A route tool is still offered when another of its tags
          * remains.
@@ -1066,8 +1134,10 @@ public interface LangChain4jAgentEndpointBuilderFactory {
             return "CamelLangChain4jAgentRequestModel";
         }
         /**
-         * The name of the model that answered. The producer does not set it, as
-         * the Result of LangChain4j does not hold it.
+         * The producer does not set it, as the Result of LangChain4j does not
+         * hold it. Deprecation note: The LangChain4j agent Result does not
+         * expose the response model name; the producer never populates this
+         * header.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1075,6 +1145,7 @@ public interface LangChain4jAgentEndpointBuilderFactory {
          * 
          * @return the name of the header {@code LangChain4jAgentResponseModel}.
          */
+        @Deprecated
         public String langChain4jAgentResponseModel() {
             return "CamelLangChain4jAgentResponseModel";
         }

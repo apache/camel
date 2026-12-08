@@ -31,7 +31,7 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.kubernetes.KubernetesConstants.SCHEME_REPLICATION_CONTROLLERS;
 
 /**
- * Perform operations on Kubernetes Replication Controllers and get notified on Replication Controllers changes.
+ * Perform operations on Kubernetes Replication Controllers and get notified on Replication Controller changes.
  */
 @UriEndpoint(firstVersion = "2.17.0", scheme = SCHEME_REPLICATION_CONTROLLERS,
              title = "Kubernetes Replication Controller", syntax = "kubernetes-replication-controllers:masterUrl",

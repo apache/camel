@@ -18,7 +18,9 @@ package org.apache.camel.component.salesforce.internal.client;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UnsupportedEncodingException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -38,6 +40,7 @@ import java.util.stream.Collectors;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
+import org.apache.camel.component.salesforce.SalesforceConstants;
 import org.apache.camel.component.salesforce.SalesforceHttpClient;
 import org.apache.camel.component.salesforce.SalesforceLoginConfig;
 import org.apache.camel.component.salesforce.api.NoSuchSObjectException;
@@ -46,6 +49,7 @@ import org.apache.camel.component.salesforce.api.SalesforceMultipleChoicesExcept
 import org.apache.camel.component.salesforce.api.TypeReferences;
 import org.apache.camel.component.salesforce.api.dto.RestError;
 import org.apache.camel.component.salesforce.api.utils.JsonUtils;
+import org.apache.camel.component.salesforce.api.utils.UrlUtils;
 import org.apache.camel.component.salesforce.internal.SalesforceSession;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.commons.io.IOUtils;
@@ -175,6 +179,90 @@ public abstract class AbstractClientBase extends ServiceSupport
         addHeadersTo(request, headers);
 
         return request;
+    }
+
+    /**
+     * Resolves the request URL for a path that is relative to the configured Salesforce instance and verifies that it
+     * stays on that instance. The {@code relativePath} must be an absolute path (it has to begin with a single
+     * {@code /}), and the fully resolved URL must keep the scheme, host and port of the configured instance URL.
+     * Operations that build a request URL by appending a caller-supplied path onto {@link #instanceUrl} use this to
+     * keep the request on the configured instance.
+     *
+     * @param  relativePath        the path to append to the configured instance URL
+     * @return                     the fully resolved request URL
+     * @throws SalesforceException if {@code relativePath} is not an absolute path on the configured instance, or if the
+     *                             instance URL is not available because the login has not completed yet
+     */
+    protected String resolveInstanceUrl(String relativePath) throws SalesforceException {
+        if (instanceUrl == null) {
+            throw new SalesforceException(
+                    "Salesforce instance URL is not available, the login has not completed yet");
+        }
+        if (relativePath == null || !relativePath.startsWith("/") || relativePath.startsWith("//")) {
+            throw new SalesforceException(
+                    "Request path must be an absolute path on the configured Salesforce instance: " + relativePath);
+        }
+        final String requestUrl = instanceUrl + relativePath;
+        final URI instanceUri;
+        final URI requestUri;
+        try {
+            instanceUri = new URI(instanceUrl);
+            requestUri = new URI(requestUrl);
+        } catch (URISyntaxException e) {
+            throw new SalesforceException("Invalid request URL: " + requestUrl, e);
+        }
+        if (!onSameInstance(instanceUri, requestUri)) {
+            throw new SalesforceException(
+                    "Request URL must target the configured Salesforce instance " + instanceUrl + ": " + requestUrl);
+        }
+        return requestUrl;
+    }
+
+    /**
+     * Percent-encodes a value that is placed in a single path segment of a request URL, so that a value containing
+     * characters such as {@code /} cannot change the structure of the URL.
+     *
+     * @param  name                     the name of the value, used in the error message when the value is missing
+     * @param  value                    the value to encode
+     * @return                          the encoded value
+     * @throws IllegalArgumentException if {@code value} is null or empty
+     */
+    protected static String encodePathSegment(String name, String value) {
+        if (value == null || value.isEmpty()) {
+            throw new IllegalArgumentException("The " + name + " must not be null or empty");
+        }
+        try {
+            return UrlUtils.encodePath(value);
+        } catch (UnsupportedEncodingException e) {
+            // UTF-8 is always available, so this is not expected to happen
+            throw new IllegalArgumentException("Unexpected error: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Percent-encodes a value that is placed in the query part of a request URL, so that a value containing characters
+     * such as {@code /} or {@code &} cannot change the structure of the URL.
+     *
+     * @param  value the value to encode
+     * @return       the encoded value
+     */
+    protected static String encodeQueryValue(String value) {
+        try {
+            return UrlUtils.encodePath(value);
+        } catch (UnsupportedEncodingException e) {
+            // UTF-8 is always available, so this is not expected to happen
+            throw new IllegalArgumentException("Unexpected error: " + e.getMessage(), e);
+        }
+    }
+
+    private static boolean onSameInstance(URI instanceUri, URI requestUri) {
+        return equalsIgnoreCase(instanceUri.getScheme(), requestUri.getScheme())
+                && equalsIgnoreCase(instanceUri.getHost(), requestUri.getHost())
+                && instanceUri.getPort() == requestUri.getPort();
+    }
+
+    private static boolean equalsIgnoreCase(String left, String right) {
+        return left == null ? right == null : left.equalsIgnoreCase(right);
     }
 
     protected interface ClientResponseCallback {
@@ -366,7 +454,7 @@ public abstract class AbstractClientBase extends ServiceSupport
         for (final HttpField header : headers) {
             final String headerName = header.getName();
 
-            if (headerName.startsWith("Sforce")) {
+            if (headerName.startsWith(SalesforceConstants.SFORCE_HEADER_PREFIX)) {
                 answer.put(headerName, header.getValue());
             }
         }

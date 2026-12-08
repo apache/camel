@@ -46,12 +46,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Upload and download files to/from FTP servers supporting the FTPS protocol.
+ * Upload files to and download files from FTP servers over TLS (FTPS).
  */
 @UriEndpoint(firstVersion = "2.2.0", scheme = "ftps", extendsScheme = "file", title = "FTPS",
              syntax = "ftps:host:port/directoryName", alternativeSyntax = "ftps:username:password@host:port/directoryName",
              category = { Category.FILE }, headersClass = FtpConstants.class)
-@Metadata(excludeProperties = "appendChars,readLockIdempotentReleaseAsync,readLockIdempotentReleaseAsyncPoolSize,"
+@Metadata(excludeProperties = "appendChars,readLockMarkerFile,readLockIdempotentReleaseAsync,readLockIdempotentReleaseAsyncPoolSize,"
                               + "readLockIdempotentReleaseDelay,readLockIdempotentReleaseExecutorService,"
                               + "readLockDeleteOrphanLockFiles,readLockRemoveOnCommit,readLockRemoveOnRollback,"
                               + "directoryMustExist,extendedAttributes,probeContentType,startingDirectoryMustExist,"
@@ -77,11 +77,23 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
 
     @UriParam
     protected FtpsConfiguration configuration;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The SSL configuration (JSSE) for the FTPS client. When set, it replaces the options"
+                            + " securityProtocol, ftpClient.keyStore. and ftpClient.trustStore.")
     protected SSLContextParameters sslContextParameters;
-    @UriParam(label = "security", prefix = "ftpClient.keyStore.", multiValue = true)
+    @UriParam(label = "security", prefix = "ftpClient.keyStore.", multiValue = true,
+              description = "The key store with the client certificate: ftpClient.keyStore.file,"
+                            + " ftpClient.keyStore.password, and optionally ftpClient.keyStore.keyPassword (the store"
+                            + " password by default), ftpClient.keyStore.type (the default key store type of the JVM by"
+                            + " default) and ftpClient.keyStore.algorithm (the default key manager algorithm of the JVM by"
+                            + " default). Not used when sslContextParameters is set.")
     protected Map<String, Object> ftpClientKeyStoreParameters;
-    @UriParam(label = "security", prefix = "ftpClient.trustStore.", multiValue = true)
+    @UriParam(label = "security", prefix = "ftpClient.trustStore.", multiValue = true,
+              description = "The trust store to check the certificate of the server with: ftpClient.trustStore.file,"
+                            + " ftpClient.trustStore.password, and optionally ftpClient.trustStore.type (the default key"
+                            + " store type of the JVM by default) and ftpClient.trustStore.algorithm (the default trust"
+                            + " manager algorithm of the JVM by default). Without it, the default trust store of the JVM"
+                            + " is used. Not used when sslContextParameters is set.")
     protected Map<String, Object> ftpClientTrustStoreParameters;
 
     public FtpsEndpoint() {
@@ -150,7 +162,6 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
 
                 KeyManagerFactory keyMgrFactory = KeyManagerFactory.getInstance(algorithm);
                 keyMgrFactory.init(keyStore, toChars(keyPassword));
-                client.setNeedClientAuth(true);
                 client.setKeyManager(keyMgrFactory.getKeyManagers()[0]);
             }
 
@@ -242,6 +253,8 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
         }
         dataTimeout = getConfiguration().getTimeout();
 
+        initActiveModeSettings();
+
         if (ftpClientParameters != null) {
             Map<String, Object> localParameters = new HashMap<>(ftpClientParameters);
             // setting soTimeout has to be done later on FTPClient (after it has
@@ -262,7 +275,8 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
             // client config is optional so create a new one if we have
             // parameter for it
             if (ftpClientConfig == null) {
-                ftpClientConfig = new FTPClientConfig();
+                // an empty system type, so the client still detects it with the SYST command
+                ftpClientConfig = new FTPClientConfig("");
             }
             Map<String, Object> localConfigParameters = new HashMap<>(ftpClientConfigParameters);
             setProperties(ftpClientConfig, localConfigParameters);
@@ -302,9 +316,6 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
         return ftpClientKeyStoreParameters;
     }
 
-    /**
-     * Set the key store parameters
-     */
     public void setFtpClientKeyStoreParameters(Map<String, Object> param) {
         this.ftpClientKeyStoreParameters = param;
     }
@@ -313,9 +324,6 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
         return ftpClientTrustStoreParameters;
     }
 
-    /**
-     * Set the trust store parameters
-     */
     public void setFtpClientTrustStoreParameters(Map<String, Object> param) {
         this.ftpClientTrustStoreParameters = param;
     }
@@ -328,10 +336,6 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
         return sslContextParameters;
     }
 
-    /**
-     * Gets the JSSE configuration that overrides any settings in {@link FtpsEndpoint#ftpClientKeyStoreParameters},
-     * {@link #ftpClientTrustStoreParameters}, and {@link FtpsConfiguration#getSecurityProtocol()}.
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }

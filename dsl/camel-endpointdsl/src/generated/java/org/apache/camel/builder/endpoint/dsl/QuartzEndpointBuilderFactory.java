@@ -752,6 +752,20 @@ public interface QuartzEndpointBuilderFactory {
          * Since: 2.12
          * Maven coordinates: org.apache.camel:camel-quartz
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default QuartzHeaderNameBuilder quartz() {
+            return QuartzHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Quartz (camel-quartz)
+         * Generate messages on a schedule using the cron and simple triggers of
+         * the Quartz Scheduler.
+         * 
+         * Category: scheduling
+         * Since: 2.12
+         * Maven coordinates: org.apache.camel:camel-quartz
+         * 
          * Syntax: <code>quartz:groupName/triggerName</code>
          * 
          * Path parameter: groupName
@@ -804,6 +818,223 @@ public interface QuartzEndpointBuilderFactory {
             return QuartzEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Quartz component.
+     */
+    public static class QuartzHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final QuartzHeaderNameBuilder INSTANCE = new QuartzHeaderNameBuilder();
+
+        /**
+         * The Quartz Calendar that excludes times from the schedule of the
+         * trigger, or null when the trigger has none.
+         * 
+         * The option is a: {@code org.quartz.Calendar} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code calendar}.
+         */
+        public String calendar() {
+            return "calendar";
+        }
+        /**
+         * The time the trigger fired.
+         * 
+         * The option is a: {@code java.util.Date} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code fireTime}.
+         */
+        public String fireTime() {
+            return "fireTime";
+        }
+        /**
+         * The Quartz JobDetail of the job that runs, with its key and
+         * JobDataMap.
+         * 
+         * The option is a: {@code org.quartz.JobDetail} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code jobDetail}.
+         */
+        public String jobDetail() {
+            return "jobDetail";
+        }
+        /**
+         * The instance of the Quartz job that runs, a CamelJob that sends the
+         * message to the route.
+         * 
+         * The option is a: {@code org.quartz.Job} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code jobInstance}.
+         */
+        public String jobInstance() {
+            return "jobInstance";
+        }
+        /**
+         * The time the job ran, in milliseconds, as Quartz reports it. Quartz
+         * sets it only once the job has completed, so the route, which runs
+         * within the job, gets -1.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code jobRunTime}.
+         */
+        public String jobRunTime() {
+            return "jobRunTime";
+        }
+        /**
+         * The JobDataMap of the job merged with the JobDataMap of the trigger,
+         * whose values win.
+         * 
+         * The option is a: {@code org.quartz.JobDataMap} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code mergedJobDataMap}.
+         */
+        public String mergedJobDataMap() {
+            return "mergedJobDataMap";
+        }
+        /**
+         * The time the trigger fires next, or null when it does not fire again.
+         * 
+         * The option is a: {@code java.util.Date} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code nextFireTime}.
+         */
+        public String nextFireTime() {
+            return "nextFireTime";
+        }
+        /**
+         * The time the trigger fired before this fire, or null when this is its
+         * first fire.
+         * 
+         * The option is a: {@code java.util.Date} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code previousFireTime}.
+         */
+        public String previousFireTime() {
+            return "previousFireTime";
+        }
+        /**
+         * The number of times Quartz has run this fire of the job again after a
+         * failure that asked for a refire, 0 for the first run.
+         * 
+         * The option is a: {@code int} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code refireCount}.
+         */
+        public String refireCount() {
+            return "refireCount";
+        }
+        /**
+         * The result of the job, as Quartz holds it in the JobExecutionContext.
+         * The Camel job sets no result, so it is null.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code result}.
+         */
+        public String result() {
+            return "result";
+        }
+        /**
+         * The time the trigger was scheduled to fire. It is earlier than
+         * fireTime when the fire was delayed, such as by a misfire.
+         * 
+         * The option is a: {@code java.util.Date} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code scheduledFireTime}.
+         */
+        public String scheduledFireTime() {
+            return "scheduledFireTime";
+        }
+        /**
+         * The Quartz Scheduler that runs the job.
+         * 
+         * The option is a: {@code org.quartz.Scheduler} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code scheduler}.
+         */
+        public String scheduler() {
+            return "scheduler";
+        }
+        /**
+         * The Quartz Trigger that fired.
+         * 
+         * The option is a: {@code org.quartz.Trigger} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code trigger}.
+         */
+        public String trigger() {
+            return "trigger";
+        }
+        /**
+         * The name of the trigger that fired: the triggerName of the endpoint
+         * URI, prefixed with the endpoint id when prefixJobNameWithEndpointId
+         * is enabled.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code triggerName}.
+         */
+        public String triggerName() {
+            return "triggerName";
+        }
+        /**
+         * The group of the trigger that fired: the groupName of the endpoint
+         * URI, or Camel (Camel_ and the name of the CamelContext, when it has
+         * one) when the URI has no group.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code triggerGroup}.
+         */
+        public String triggerGroup() {
+            return "triggerGroup";
+        }
+        /**
+         * The time the trigger fired, in milliseconds since the epoch.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
     }
     static QuartzEndpointBuilder endpointBuilder(String componentName, String path) {
         class QuartzEndpointBuilderImpl extends AbstractEndpointBuilder implements QuartzEndpointBuilder, AdvancedQuartzEndpointBuilder {

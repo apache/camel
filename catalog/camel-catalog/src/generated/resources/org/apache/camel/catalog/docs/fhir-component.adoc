@@ -2,7 +2,7 @@
 :doctitle: FHIR
 :shortname: fhir
 :artifactid: camel-fhir
-:description: Exchange information in the healthcare domain using the FHIR (Fast Healthcare Interoperability Resources) standard.
+:description: Create, read, update, delete and search healthcare resources on a FHIR (Fast Healthcare Interoperability Resources) server with the HAPI FHIR client.
 :since: 2.23
 :supportlevel: Stable
 :tabs-sync-option:

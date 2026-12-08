@@ -2,7 +2,7 @@
 :doctitle: OAI-PMH
 :shortname: oaipmh
 :artifactid: camel-oaipmh
-:description: Harvest metadata using OAI-PMH protocol
+:description: Harvest records and metadata from a repository with the OAI-PMH protocol.
 :since: 3.5
 :supportlevel: Stable
 :tabs-sync-option:

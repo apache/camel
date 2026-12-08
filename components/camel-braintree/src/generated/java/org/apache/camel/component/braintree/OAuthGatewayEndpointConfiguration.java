@@ -16,20 +16,20 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.braintreegateway.OAuthGateway}.
  */
 @ApiParams(apiName = "oauth", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "connectUrl", signatures={"String connectUrl(com.braintreegateway.OAuthConnectUrlRequest connectRequest)"}), @ApiMethod(methodName = "createTokenFromCode", signatures={"com.braintreegateway.Result<com.braintreegateway.OAuthCredentials> createTokenFromCode(com.braintreegateway.OAuthCredentialsRequest request)"}), @ApiMethod(methodName = "createTokenFromRefreshToken", signatures={"com.braintreegateway.Result<com.braintreegateway.OAuthCredentials> createTokenFromRefreshToken(com.braintreegateway.OAuthCredentialsRequest request)"}), @ApiMethod(methodName = "revokeAccessToken", signatures={"com.braintreegateway.Result<com.braintreegateway.OAuthResult> revokeAccessToken(String accessToken)"})}, aliases = {})
+           description = "Provides methods to build the OAuth connect URL and to create and revoke OAuth access tokens",
+           apiMethods = {@ApiMethod(methodName = "connectUrl", description="Builds the URL of the Braintree OAuth connect page, where a merchant grants access to the application; it needs the OAuth client ID, which the component cannot configure today, so the URL has no client ID", signatures={"String connectUrl(com.braintreegateway.OAuthConnectUrlRequest connectRequest)"}), @ApiMethod(methodName = "createTokenFromCode", description="Exchanges an OAuth authorization code for an access token and a refresh token; it needs the OAuth client ID and client secret, which the component cannot configure today, so the call fails", signatures={"com.braintreegateway.Result<com.braintreegateway.OAuthCredentials> createTokenFromCode(com.braintreegateway.OAuthCredentialsRequest request)"}), @ApiMethod(methodName = "createTokenFromRefreshToken", description="Creates a new OAuth access token from a refresh token; it needs the OAuth client ID and client secret, which the component cannot configure today, so the call fails", signatures={"com.braintreegateway.Result<com.braintreegateway.OAuthCredentials> createTokenFromRefreshToken(com.braintreegateway.OAuthCredentialsRequest request)"}), @ApiMethod(methodName = "revokeAccessToken", description="Revokes an OAuth access token; it needs the OAuth client ID and client secret, which the component cannot configure today, so the call fails", signatures={"com.braintreegateway.Result<com.braintreegateway.OAuthResult> revokeAccessToken(String accessToken)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class OAuthGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "revokeAccessToken")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "revokeAccessToken", description="The OAuth access token to revoke")})
     private String accessToken;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "connectUrl")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "connectUrl", description="The request with the parameters of the connect URL, such as the redirect URI, the scope and the state")})
     private com.braintreegateway.OAuthConnectUrlRequest connectRequest;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createTokenFromCode"), @ApiMethod(methodName = "createTokenFromRefreshToken")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createTokenFromCode", description="The request with the authorization code that Braintree returned to the redirect URI, and optionally the scope"), @ApiMethod(methodName = "createTokenFromRefreshToken", description="The request with the refresh token, and optionally the scope")})
     private com.braintreegateway.OAuthCredentialsRequest request;
 
     public String getAccessToken() {

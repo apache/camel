@@ -50,7 +50,8 @@ import org.ehcache.CacheManager;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "An Ehcache-based KeyValueRepository with per-entry TTL support.",
+          description = "Key-value repository that keeps the entries in an Ehcache cache, with a time to live per entry (an"
+                        + " expired entry is removed when it is read).",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Ehcache based key-value repository")
@@ -59,10 +60,12 @@ public class EhcacheKeyValueRepository extends ServiceSupport implements KeyValu
     private Cache<String, KeyValueTtlValue> cache;
     private EhcacheManager ehcacheManager;
 
-    @Metadata(description = "Name of cache", defaultValue = "EhcacheKeyValueRepository")
+    @Metadata(description = "Name of the Ehcache cache that holds the entries. The cache must be configured in the CacheManager,"
+                            + " with String keys and KeyValueTtlValue values.",
+              defaultValue = "EhcacheKeyValueRepository")
     private String cacheName = EhcacheKeyValueRepository.class.getSimpleName();
 
-    @Metadata(description = "The Ehcache CacheManager to use")
+    @Metadata(description = "The Ehcache CacheManager in which the cache is configured. Required.")
     private CacheManager cacheManager;
 
     /**
@@ -129,6 +132,7 @@ public class EhcacheKeyValueRepository extends ServiceSupport implements KeyValu
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public Object put(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
         KeyValueTtlValue entry = newEntry(value, ttl);
         KeyValueTtlValue previous = cache.get(key);
         cache.put(key, entry);
@@ -181,6 +185,7 @@ public class EhcacheKeyValueRepository extends ServiceSupport implements KeyValu
 
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
         KeyValueTtlValue entry = newEntry(value, ttl);
         while (true) {
             KeyValueTtlValue existing = cache.putIfAbsent(key, entry);
@@ -201,10 +206,11 @@ public class EhcacheKeyValueRepository extends ServiceSupport implements KeyValu
 
     @Override
     public boolean replace(String key, Object expectedOldValue, Object newValue, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(newValue);
         KeyValueTtlValue entry = newEntry(newValue, ttl);
         while (true) {
             KeyValueTtlValue current = cache.get(key);
-            if (current == null || current.isExpired() || !Objects.equals(current.value(), expectedOldValue)) {
+            if (current == null || current.isExpired() || !Objects.deepEquals(current.value(), expectedOldValue)) {
                 return false;
             }
             // compare-and-swap, so a concurrent update of the key is not overwritten
@@ -218,7 +224,7 @@ public class EhcacheKeyValueRepository extends ServiceSupport implements KeyValu
     public boolean delete(String key, Object expectedValue) {
         while (true) {
             KeyValueTtlValue current = cache.get(key);
-            if (current == null || current.isExpired() || !Objects.equals(current.value(), expectedValue)) {
+            if (current == null || current.isExpired() || !Objects.deepEquals(current.value(), expectedValue)) {
                 return false;
             }
             // compare-and-remove, so a concurrent update of the key is not removed

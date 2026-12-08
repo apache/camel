@@ -17,7 +17,7 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "drive-comments", 
            description = "The comments collection of methods",
-           apiMethods = {@ApiMethod(methodName = "create", description="Creates a comment on a file", signatures={"com.google.api.services.drive.Drive$Comments$Create create(String fileId, com.google.api.services.drive.model.Comment content)"}), @ApiMethod(methodName = "delete", description="Deletes a comment", signatures={"com.google.api.services.drive.Drive$Comments$Delete delete(String fileId, String commentId)"}), @ApiMethod(methodName = "get", description="Gets a comment by ID", signatures={"com.google.api.services.drive.Drive$Comments$Get get(String fileId, String commentId)"}), @ApiMethod(methodName = "list", description="Lists a file's comments", signatures={"com.google.api.services.drive.Drive$Comments$List list(String fileId)"}), @ApiMethod(methodName = "update", description="Updates a comment with patch semantics", signatures={"com.google.api.services.drive.Drive$Comments$Update update(String fileId, String commentId, com.google.api.services.drive.model.Comment content)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "create", description="Creates a comment on a file; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example *", signatures={"com.google.api.services.drive.Drive$Comments$Create create(String fileId, com.google.api.services.drive.model.Comment content)"}), @ApiMethod(methodName = "delete", description="Deletes a comment", signatures={"com.google.api.services.drive.Drive$Comments$Delete delete(String fileId, String commentId)"}), @ApiMethod(methodName = "get", description="Gets a comment by ID; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example *", signatures={"com.google.api.services.drive.Drive$Comments$Get get(String fileId, String commentId)"}), @ApiMethod(methodName = "list", description="Lists a file's comments, one page per call; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example *", signatures={"com.google.api.services.drive.Drive$Comments$List list(String fileId)"}), @ApiMethod(methodName = "update", description="Updates a comment with patch semantics; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example *", signatures={"com.google.api.services.drive.Drive$Comments$Update update(String fileId, String commentId, com.google.api.services.drive.model.Comment content)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
@@ -26,22 +26,22 @@ public final class DriveCommentsEndpointConfiguration extends GoogleDriveConfigu
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The ID of the comment"), @ApiMethod(methodName = "get", description="The ID of the comment"), @ApiMethod(methodName = "update", description="The ID of the comment")})
     private String commentId;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The com.google.api.services.drive.model.Comment"), @ApiMethod(methodName = "update", description="The com.google.api.services.drive.model.Comment")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The comment to create, with its content as plain text"), @ApiMethod(methodName = "update", description="The comment fields to change, such as its content")})
     private com.google.api.services.drive.model.Comment content;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The ID of the file"), @ApiMethod(methodName = "delete", description="The ID of the file"), @ApiMethod(methodName = "get", description="The ID of the file"), @ApiMethod(methodName = "list", description="The ID of the file"), @ApiMethod(methodName = "update", description="The ID of the file")})
     private String fileId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="Whether to return deleted comments"), @ApiMethod(methodName = "list", description="Whether to include deleted comments")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="Whether to return deleted comments", optional = true), @ApiMethod(methodName = "list", description="Whether to include deleted comments", optional = true)})
     private java.lang.Boolean includeDeleted;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of comments to return per page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of comments to return per page, default 20, at most 100", optional = true)})
     private java.lang.Integer pageSize;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The token for continuing a previous list request on the next page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The token for continuing a previous list request on the next page", optional = true)})
     private java.lang.String pageToken;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The minimum value of 'modifiedTime' for the result comments (RFC 3339 date-time)")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The minimum value of 'modifiedTime' for the result comments (RFC 3339 date-time)", optional = true)})
     private java.lang.String startModifiedTime;
 
     public String getCommentId() {

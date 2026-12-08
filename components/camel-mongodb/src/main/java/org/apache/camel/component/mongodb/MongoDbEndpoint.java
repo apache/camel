@@ -19,7 +19,7 @@ package org.apache.camel.component.mongodb;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -66,15 +66,12 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.apache.camel.component.mongodb.MongoDbOperation.command;
-import static org.apache.camel.component.mongodb.MongoDbOperation.findAll;
 import static org.apache.camel.component.mongodb.MongoDbOperation.getDbStats;
 import static org.apache.camel.component.mongodb.MongoDbOperation.valueOf;
-import static org.apache.camel.component.mongodb.MongoDbOutputType.Document;
-import static org.apache.camel.component.mongodb.MongoDbOutputType.DocumentList;
-import static org.apache.camel.component.mongodb.MongoDbOutputType.MongoIterable;
 
 /**
- * Perform operations on MongoDB documents and collections.
+ * Insert, query, update and delete documents in MongoDB collections, and receive new documents or change events from a
+ * collection.
  */
 @UriEndpoint(firstVersion = "2.19.0", scheme = "mongodb", title = "MongoDB", syntax = "mongodb:connectionBean",
              category = { Category.DATABASE }, headersClass = MongoDbConstants.class)
@@ -142,70 +139,92 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     private static final int DEFAULT_WAIT_QUEUE_TIMEOUT_MS = 120000;
     private static final int DEFAULT_MAX_STALENESS_SECONDS = -1;
 
-    @UriParam(description = "Sets the connection bean used as a client for connecting to a database.")
+    @UriParam(description = "The MongoClient the endpoint uses, instead of creating a client or looking one up.")
     private MongoClient mongoConnection;
 
-    @UriPath(description = "Sets the connection bean reference used to lookup a client for connecting to a database if"
-                           + " neither the hosts nor the connectionUriString parameter is present.")
+    @UriPath(description = "The name of the MongoClient bean to look up in the registry, used when neither hosts nor"
+                           + " connectionUriString is set.")
     @Metadata(required = true)
     private String connectionBean;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(description = "The username to authenticate with.", label = "security", security = "secret")
     private String username;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(description = "The password to authenticate with.", label = "security", security = "secret")
     private String password;
     @UriParam
     private String hosts;
     //Authentication configuration
-    @UriParam(label = "security")
+    @UriParam(description = "The name of the database that holds the credentials of the user (the authentication database).",
+              label = "security")
     private String authSource;
-    @UriParam(endpointIdentity = true)
+    @UriParam(description = "The name of the database.", endpointIdentity = true)
     private String database;
-    @UriParam(endpointIdentity = true)
+    @UriParam(description = "The name of the collection. Required, except for the getDbStats and command operations.",
+              endpointIdentity = true)
     private String collection;
-    @UriParam
+    @UriParam(description = "The indexes to create on the collection when the endpoint starts, as a JSON object that maps"
+                            + " each field name to its index type, such as 1 (ascending) or -1 (descending). Each field"
+                            + " gets an index of its own.")
     private String collectionIndex;
-    @UriParam
+    @UriParam(description = "The operation the producer runs. The CamelMongoDbOperation header overrides it.")
     private MongoDbOperation operation;
-    @UriParam(defaultValue = "true")
+    @UriParam(description = "Whether the endpoint may use a collection that does not exist yet: MongoDB then creates it on the first write. When false, the producer fails to start if the collection does not exist. The consumer always needs an existing collection.",
+              defaultValue = "true")
     private boolean createCollection = true;
-    @UriParam(label = "advanced")
+    @UriParam(description = "Whether the producer reads the database and the collection from the CamelMongoDbDatabase and CamelMongoDbCollection headers, which then override the database and collection options. Off by default.",
+              label = "advanced")
     private boolean dynamicity;
-    @UriParam(label = "advanced")
+    @UriParam(description = "For the insert, save, update and remove operations: keep the message body, and put the result of the operation in the CamelMongoWriteResult header instead of the body.",
+              label = "advanced")
     private boolean writeResultAsHeader;
-    @UriParam(label = "consumer", enums = "tailable,changeStreams", defaultValue = "tailable")
+    @UriParam(description = "The type of the consumer: tailable (a tailable cursor on a capped collection) or changeStreams (a change stream of the collection).",
+              label = "consumer", enums = "tailable,changeStreams", defaultValue = "tailable")
     private String consumerType;
-    @UriParam(label = "advanced", defaultValue = "1000", javaType = "java.time.Duration")
+    @UriParam(description = "The time to wait before the consumer opens a new cursor, after the server closed the previous one or opening it failed. 0 opens the new cursor at once.",
+              label = "advanced", defaultValue = "1000", javaType = "java.time.Duration")
     private long cursorRegenerationDelay = 1000L;
-    @UriParam(label = "consumer")
+    @UriParam(description = "The field of the documents whose value increases with each insert, such as a sequence number or a timestamp. The tailable consumer keeps the value of the last document it routed, and opens a new cursor on the documents whose field is greater than that value. It must be a top-level field of the document (dot notation is not supported).",
+              label = "consumer")
     private String tailTrackIncreasingField;
-    @UriParam(label = "consumer,changeStream")
+    @UriParam(description = "A JSON document with one aggregation pipeline stage, such as a $match, that the change stream applies to the change events.",
+              label = "consumer,changeStream")
     private String streamFilter;
-    @UriParam(label = "consumer", enums = "default,updateLookup,required,whenAvailable", defaultValue = "default")
+    @UriParam(description = "Whether the change events of updates contain the full document: default (no), updateLookup (the current version of the document), whenAvailable (the document after the update, when the collection records it) or required (the same, and an error when it is not available). The full document is the message body.",
+              label = "consumer", enums = "default,updateLookup,required,whenAvailable", defaultValue = "default")
     private FullDocument fullDocument = FullDocument.DEFAULT;
     // persistent tail tracking
-    @UriParam(label = "consumer")
+    @UriParam(description = "Whether the tailable consumer stores the last value of tailTrackIncreasingField in the tail tracking collection, so that after a restart it goes on after the last document it routed instead of from the start of the collection.",
+              label = "consumer")
     private boolean persistentTailTracking;
-    @UriParam(label = "consumer")
+    @UriParam(description = "The id of the tail tracking document of this consumer in the tail tracking collection. Set it when persistentTailTracking is enabled, and give each consumer that shares the collection its own id.",
+              label = "consumer")
     private String persistentId;
-    @UriParam(label = "consumer")
+    @UriParam(description = "The database of the tail tracking collection. Defaults to the database of the endpoint.",
+              label = "consumer")
     private String tailTrackDb;
-    @UriParam(label = "consumer")
+    @UriParam(description = "The collection that stores the tail tracking documents. Defaults to camelTailTracking.",
+              label = "consumer")
     private String tailTrackCollection;
-    @UriParam(label = "consumer")
+    @UriParam(description = "The field of the tail tracking document that stores the last tracked value. Defaults to lastTrackingValue.",
+              label = "consumer")
     private String tailTrackField;
-    @UriParam(label = "common")
+    @UriParam(description = "The type of the result of the findAll and aggregate operations: MongoIterable gives the iterable of the driver (the query runs when the body is iterated), DocumentList (or no value) gives a List of the documents. Document has no effect.",
+              label = "common")
     private MongoDbOutputType outputType;
     //Server Selection Configuration
-    @UriParam(label = "advanced", defaultValue = "30000")
+    @UriParam(description = "How long, in milliseconds, the driver waits to find a suitable server for an operation before it throws an exception.",
+              label = "advanced", defaultValue = "30000")
     private Integer serverSelectionTimeoutMS = DEFAULT_SERVER_SELECTION_TIMEOUT_MS;
-    @UriParam(label = "advanced", defaultValue = "15")
+    @UriParam(description = "The size, in milliseconds, of the latency window for choosing among several suitable servers: only the servers whose round-trip time is within this window of the fastest one are chosen.",
+              label = "advanced", defaultValue = "15")
     private Integer localThresholdMS = DEFAULT_LOCAL_THRESHOLD_MS;
     //Server Monitoring Configuration
-    @UriParam(label = "advanced")
+    @UriParam(description = "The interval, in milliseconds, between the checks of the state of each server of the deployment, counted from the end of one check to the start of the next. The driver default is 10000 (10 seconds).",
+              label = "advanced")
     private Integer heartbeatFrequencyMS;
     //Replica set configuration
-    @UriParam(label = "advanced")
+    @UriParam(description = "The name of the replica set. The driver connects only to members of a replica set with this name, and discovers the other members from the hosts given.",
+              label = "advanced")
     private String replicaSet;
     //Connection Configuration
     @UriParam(label = "security", defaultValue = "false")
@@ -216,62 +235,86 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     private SSLContextParameters sslContextParameters;
     @UriParam(label = "advanced", defaultValue = "10000")
     private Integer connectTimeoutMS = DEFAULT_CONNECT_TIMEOUT_MS;
-    @UriParam(label = "advanced", defaultValue = "0")
+    @UriParam(description = "The time, in milliseconds, the driver waits for a read from a socket before it times out. 0 means no timeout.",
+              label = "advanced", defaultValue = "0")
     private Integer socketTimeoutMS = 0;
-    @UriParam(label = "advanced", defaultValue = "0")
+    @UriParam(description = "The time, in milliseconds, a pooled connection may stay idle before the driver closes it. 0 means no limit.",
+              label = "advanced", defaultValue = "0")
     private Integer maxIdleTimeMS = 0;
-    @UriParam(label = "advanced", defaultValue = "0")
+    @UriParam(description = "The time, in milliseconds, the driver may keep a pooled connection open before it closes it. 0 means no limit.",
+              label = "advanced", defaultValue = "0")
     private Integer maxLifeTimeMS = 0;
     //Connection Pool Configuration
-    @UriParam(label = "advanced", defaultValue = "0")
+    @UriParam(description = "The minimum number of connections the connection pool keeps open.", label = "advanced",
+              defaultValue = "0")
     private Integer minPoolSize = 0;
-    @UriParam(label = "advanced", defaultValue = "100")
+    @UriParam(description = "The maximum number of connections of the connection pool.", label = "advanced",
+              defaultValue = "100")
     private Integer maxPoolSize = DEFAULT_MAX_POOL_SIZE;
-    @UriParam(label = "advanced", defaultValue = "2")
+    @UriParam(description = "The maximum number of connections the connection pool may be opening at the same time.",
+              label = "advanced", defaultValue = "2")
     private Integer maxConnecting = DEFAULT_MAX_CONNECTING;
-    @UriParam(label = "advanced", defaultValue = "120000")
+    @UriParam(description = "The time, in milliseconds, a thread waits for a connection of the pool to become available.",
+              label = "advanced", defaultValue = "120000")
     private Integer waitQueueTimeoutMS = DEFAULT_WAIT_QUEUE_TIMEOUT_MS;
     //Write concern
-    @UriParam(label = "advanced", defaultValue = "ACKNOWLEDGED",
+    @UriParam(description = "The write concern of the producer: the acknowledgment it requests from MongoDB for write"
+                            + " operations. ACKNOWLEDGED uses the default write concern of the server. Possible values are"
+                            + " ACKNOWLEDGED, W1, W2, W3, UNACKNOWLEDGED, JOURNALED or MAJORITY. When it is not set, the"
+                            + " write concern of the client is used, such as the w option of the connectionUriString or"
+                            + " the write concern of a MongoClient from the registry.",
+              label = "advanced",
               enums = "ACKNOWLEDGED,W1,W2,W3,UNACKNOWLEDGED,JOURNALED,MAJORITY")
-    private String writeConcern = "ACKNOWLEDGED";
+    private String writeConcern;
     //Read Preference
-    @UriParam(label = "advanced",
+    @UriParam(description = "How the driver routes read operations to the members of a replica set: PRIMARY,"
+                            + " PRIMARY_PREFERRED, SECONDARY, SECONDARY_PREFERRED or NEAREST.",
+              label = "advanced",
               defaultValue = "PRIMARY",
               enums = "PRIMARY,PRIMARY_PREFERRED,SECONDARY,SECONDARY_PREFERRED,NEAREST")
     private String readPreference = "PRIMARY";
     @UriParam(label = "advanced")
     private String readPreferenceTags;
-    @UriParam(label = "advanced", defaultValue = "-1")
+    @UriParam(description = "How stale, in seconds, a secondary may be before the driver stops reading from it. The minimum is 90 seconds, or the heartbeat frequency plus 10 seconds if that is greater. -1 means no staleness check. Needs a readPreference other than PRIMARY.",
+              label = "advanced", defaultValue = "-1")
     private Integer maxStalenessSeconds = DEFAULT_MAX_STALENESS_SECONDS;
     //Server Handshake configuration
-    @UriParam(label = "advanced")
+    @UriParam(description = "The name of the application, which the driver sends to the server, where it shows in the server logs, the slow query logs and the profile collection.",
+              label = "advanced")
     private String appName;
     //Compressor configuration
-    @UriParam(label = "advanced")
+    @UriParam(description = "The compression algorithms the driver offers the server for the messages between them, as a comma-separated list in order of preference: zlib, snappy or zstd. snappy and zstd need the snappy-java and zstd-jni libraries.",
+              label = "advanced")
     private String compressors;
-    @UriParam(label = "advanced")
+    @UriParam(description = "The zlib compression level, from -1 to 9: lower values compress faster, higher values compress smaller, -1 is the default level of zlib. Only used when zlib is one of the compressors.",
+              label = "advanced")
     private Integer zlibCompressionLevel;
     //SRV configuration
-    @UriParam(label = "advanced", defaultValue = "mongodb")
+    @UriParam(description = "The service name of the SRV DNS records the driver looks up to find the hosts. Only used with a mongodb+srv connection string.",
+              label = "advanced", defaultValue = "mongodb")
     private String srvServiceName;
-    @UriParam(label = "advanced")
+    @UriParam(description = "The maximum number of hosts from the SRV DNS records the driver connects to. 0 means no limit. Only used with a mongodb+srv connection string.",
+              label = "advanced")
     private Integer srvMaxHosts;
     //General Configuration
     @UriParam(label = "advanced", defaultValue = "true")
     private boolean retryWrites = true;
     @UriParam(label = "advanced", defaultValue = "true")
     private boolean retryReads = true;
-    @UriParam(label = "advanced", defaultValue = "false")
+    @UriParam(description = "Whether the driver connects directly to the single host given, instead of discovering the members of the replica set or sharded cluster. Cannot be used with several hosts.",
+              label = "advanced", defaultValue = "false")
     private boolean directConnection;
-    @UriParam(label = "advanced")
+    @UriParam(description = "Whether the driver connects to MongoDB through a load balancer, given as the single host. Takes precedence over directConnection.",
+              label = "advanced")
     private boolean loadBalanced;
     //additional properties
-    @UriParam(label = "consumer")
+    @UriParam(description = "The state repository where the change streams consumer stores the resume token of the last change it routed (under the key routeId/collection), to resume after it when it starts again.",
+              label = "consumer")
     private StateRepository<String, String> changeStreamTokenRepository;
-    @UriParam(label = "consumer")
+    @UriParam(description = "A resume token of the change stream, as JSON text, that the change streams consumer resumes after when it starts. When changeStreamTokenRepository holds a token, the consumer resumes after that token instead, so this one is the starting point until a token has been stored.",
+              label = "consumer")
     private String changeStreamToken;
-    @UriParam(description = "Set the whole Connection String/Uri for mongodb endpoint. When set, the endpoint creates"
+    @UriParam(description = "The whole MongoDB connection string of the endpoint. When set, the endpoint creates"
                             + " its client from it, instead of using the client of the component or the connectionBean.",
               label = "common", security = "secret")
     private String connectionUriString;
@@ -330,13 +373,7 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
-        validateConsumerOptions();
-
-        // we never create the collection
-        createCollection = false;
-        initializeConnection();
-
-        // select right consumer type
+        // select right consumer type, before validating the options, as the tailable options depend on it
         try {
             dbConsumerType = ObjectHelper.isEmpty(consumerType)
                     ? MongoDbConsumerType.tailable
@@ -344,6 +381,12 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         } catch (Exception e) {
             throw new CamelMongoDbException("Consumer type not supported: " + consumerType, e);
         }
+
+        validateConsumerOptions();
+
+        // we never create the collection
+        createCollection = false;
+        initializeConnection();
 
         Consumer consumer;
 
@@ -362,35 +405,16 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return consumer;
     }
 
-    /**
-     * Check if outputType is compatible with operation. DbCursor and DocumentList applies to findAll. Document applies
-     * to others.
-     */
-    @SuppressWarnings("unused")
-    // TODO: validate Output on createProducer method.
-    private void validateOutputType() {
-        if (!ObjectHelper.isEmpty(outputType)) {
-            if (DocumentList.equals(outputType) && !(findAll.equals(operation))) {
-                throw new IllegalArgumentException("outputType DocumentList is only compatible with operation findAll");
-            }
-            if (MongoIterable.equals(outputType) && !(findAll.equals(operation))) {
-                throw new IllegalArgumentException("outputType MongoIterable is only compatible with operation findAll");
-            }
-            if (Document.equals(outputType) && (findAll.equals(operation))) {
-                throw new IllegalArgumentException("outputType Document is not compatible with operation findAll");
-            }
-        }
-    }
-
     private void validateProducerOptions() throws IllegalArgumentException {
         // make our best effort to validate, options with defaults are checked
         // against their defaults, which is not always a guarantee that
         // they haven't been explicitly set, but it is enough
-        if (!ObjectHelper.isEmpty(dbConsumerType) || persistentTailTracking || !ObjectHelper.isEmpty(tailTrackDb)
+        if (!ObjectHelper.isEmpty(consumerType) || !ObjectHelper.isEmpty(dbConsumerType) || persistentTailTracking
+                || !ObjectHelper.isEmpty(tailTrackDb)
                 || !ObjectHelper.isEmpty(tailTrackCollection)
                 || !ObjectHelper.isEmpty(tailTrackField) || cursorRegenerationDelay != 1000L) {
             throw new IllegalArgumentException(
-                    "dbConsumerType, tailTracking, cursorRegenerationDelay options cannot appear on a producer endpoint");
+                    "consumerType, tailTracking, cursorRegenerationDelay options cannot appear on a producer endpoint");
         }
     }
 
@@ -486,10 +510,11 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
             List<Bson> indexList = new ArrayList<>();
 
             if (ObjectHelper.isNotEmpty(collectionIndex)) {
-                HashMap<String, String> indexMap
-                        = JsonMapper.builderWithJackson2Defaults().build().readValue(collectionIndex, HashMap.class);
+                // keep the order of the JSON object
+                Map<String, Object> indexMap
+                        = JsonMapper.builderWithJackson2Defaults().build().readValue(collectionIndex, LinkedHashMap.class);
 
-                for (Map.Entry<String, String> set : indexMap.entrySet()) {
+                for (Map.Entry<String, Object> set : indexMap.entrySet()) {
                     Document index = new Document();
                     // MongoDB 2.4 upwards is restrictive about the type of the
                     // 'single field index' being
@@ -582,9 +607,11 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         if (connectionUriString != null) {
             connectionUri = connectionUriString;
         } else {
-            String credentials = username == null ? "" : username;
+            // the username and password are percent-encoded, so characters such as @ : / ? % reach the server as
+            // they are, as SslAwareMongoClient does
+            String credentials = username == null ? "" : SslAwareMongoClient.encode(username);
             if (!credentials.isEmpty()) {
-                credentials += this.password == null ? "@" : ":" + password + "@";
+                credentials += this.password == null ? "@" : ":" + SslAwareMongoClient.encode(password) + "@";
             }
             String connectionOptions = authSource == null ? "" : "/?authSource=" + authSource;
             connectionUri = String.format("mongodb://%s%s%s", credentials, hosts, connectionOptions);
@@ -824,9 +851,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         this.connectionBean = connectionBean;
     }
 
-    /**
-     * Sets the name of the MongoDB collection to bind to this endpoint
-     */
     public void setCollection(String collection) {
         this.collection = collection;
     }
@@ -835,9 +859,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return collection;
     }
 
-    /**
-     * Sets the collection index (JSON FORMAT : { "field1" : order1, "field2" : order2})
-     */
     public void setCollectionIndex(String collectionIndex) {
         this.collectionIndex = collectionIndex;
     }
@@ -846,9 +867,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return collectionIndex;
     }
 
-    /**
-     * Sets the operation this endpoint will execute against MongoDB.
-     */
     public void setOperation(String operation) throws CamelMongoDbException {
         try {
             this.operation = valueOf(operation);
@@ -857,9 +875,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         }
     }
 
-    /**
-     * Sets the operation this endpoint will execute against MongoDB.
-     */
     public void setOperation(MongoDbOperation operation) {
         this.operation = operation;
     }
@@ -868,9 +883,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return operation;
     }
 
-    /**
-     * Sets the name of the MongoDB database to target
-     */
     public void setDatabase(String database) {
         this.database = database;
     }
@@ -879,9 +891,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return database;
     }
 
-    /**
-     * Create the collection during initialisation if it doesn't exist. Default is true.
-     */
     public void setCreateCollection(boolean createCollection) {
         this.createCollection = createCollection;
     }
@@ -890,9 +899,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return createCollection;
     }
 
-    /**
-     * Sets the Mongo instance that represents the backing connection
-     */
     public void setMongoConnection(MongoClient mongoConnection) {
         this.mongoConnection = mongoConnection;
     }
@@ -901,17 +907,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return mongoConnection;
     }
 
-    /**
-     * Sets whether this endpoint will attempt to dynamically resolve the target database and collection from the
-     * incoming Exchange properties. Can be used to override at runtime the database and collection specified on the
-     * otherwise static endpoint URI. It is disabled by default to boost performance. Enabling it will take a minimal
-     * performance hit.
-     *
-     * @param dynamicity true or false indicated whether target database and collection should be calculated dynamically
-     *                   based on Exchange properties.
-     * @see              MongoDbConstants#DATABASE
-     * @see              MongoDbConstants#COLLECTION
-     */
     public void setDynamicity(boolean dynamicity) {
         this.dynamicity = dynamicity;
     }
@@ -942,9 +937,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return consumerType;
     }
 
-    /**
-     * Consumer type.
-     */
     public void setConsumerType(String consumerType) {
         this.consumerType = consumerType;
     }
@@ -953,11 +945,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return tailTrackDb;
     }
 
-    /**
-     * Indicates what database the tail tracking mechanism will persist to. If not specified, the current database will
-     * be picked by default. Dynamicity will not be taken into account even if enabled, i.e., the tail tracking database
-     * will not vary past endpoint initialization.
-     */
     public void setTailTrackDb(String tailTrackDb) {
         this.tailTrackDb = tailTrackDb;
     }
@@ -966,10 +953,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return tailTrackCollection;
     }
 
-    /**
-     * Collection where tail tracking information will be persisted. If not specified,
-     * {@link MongoDbTailTrackingConfig#DEFAULT_COLLECTION} will be used by default.
-     */
     public void setTailTrackCollection(String tailTrackCollection) {
         this.tailTrackCollection = tailTrackCollection;
     }
@@ -978,19 +961,10 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return tailTrackField;
     }
 
-    /**
-     * Field where the last tracked value will be placed. If not specified,
-     * {@link MongoDbTailTrackingConfig#DEFAULT_FIELD} will be used by default.
-     */
     public void setTailTrackField(String tailTrackField) {
         this.tailTrackField = tailTrackField;
     }
 
-    /**
-     * Enable persistent tail tracking, which is a mechanism to keep track of the last consumed message across system
-     * restarts. The next time the system is up, the endpoint will recover the cursor from the point where it last
-     * stopped slurping records.
-     */
     public void setPersistentTailTracking(boolean persistentTailTracking) {
         this.persistentTailTracking = persistentTailTracking;
     }
@@ -999,13 +973,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return persistentTailTracking;
     }
 
-    /**
-     * Correlation field in the incoming record which is of increasing nature and will be used to position the tailing
-     * cursor every time it is generated. The cursor will be (re)created with a query of type: tailTrackIncreasingField
-     * greater than lastValue (possibly recovered from persistent tail tracking). Can be of type Integer, Date, String,
-     * etc. NOTE: No support for dot notation at the current time, so the field should be at the top level of the
-     * document.
-     */
     public void setTailTrackIncreasingField(String tailTrackIncreasingField) {
         this.tailTrackIncreasingField = tailTrackIncreasingField;
     }
@@ -1024,12 +991,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return tailTrackingConfig;
     }
 
-    /**
-     * MongoDB tailable cursors will block until new data arrives. If no new data is inserted, after some time the
-     * cursor will be automatically freed and closed by the MongoDB server. The client is expected to regenerate the
-     * cursor if needed. This value specifies the time to wait before attempting to fetch a new cursor, and if the
-     * attempt fails, how long before the next attempt is made. Default value is 1000ms.
-     */
     public void setCursorRegenerationDelay(long cursorRegenerationDelay) {
         this.cursorRegenerationDelay = cursorRegenerationDelay;
     }
@@ -1038,10 +999,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return cursorRegenerationDelay;
     }
 
-    /**
-     * One tail tracking collection can host many trackers for several tailable consumers. To keep them separate, each
-     * tracker should have its own unique persistentId.
-     */
     public void setPersistentId(String persistentId) {
         this.persistentId = persistentId;
     }
@@ -1054,10 +1011,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return writeResultAsHeader;
     }
 
-    /**
-     * In write operations, it determines whether instead of returning WriteResult as the body of the OUT message, we
-     * transfer the IN message to the OUT and attach the WriteResult as a header.
-     */
     public void setWriteResultAsHeader(boolean writeResultAsHeader) {
         this.writeResultAsHeader = writeResultAsHeader;
     }
@@ -1066,10 +1019,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return outputType;
     }
 
-    /**
-     * Convert the output of the producer to the selected type: DocumentList Document or MongoIterable. DocumentList or
-     * MongoIterable applies to findAll and aggregate. Document applies to all other operations.
-     */
     public void setOutputType(MongoDbOutputType outputType) {
         this.outputType = outputType;
     }
@@ -1086,9 +1035,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return streamFilter;
     }
 
-    /**
-     * Filter condition for change streams consumer.
-     */
     public void setStreamFilter(String streamFilter) {
         this.streamFilter = streamFilter;
     }
@@ -1097,19 +1043,10 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return fullDocument;
     }
 
-    /**
-     * Specifies whether changeStream consumer include a copy of the full document when modified by update operations.
-     * Possible values are default, updateLookup, required and whenAvailable.
-     */
     public void setFullDocument(FullDocument fullDocument) {
         this.fullDocument = fullDocument;
     }
 
-    /**
-     * Configure the connection bean with the level of acknowledgment requested from MongoDB for write operations to a
-     * standalone mongod, replicaset or cluster. Possible values are ACKNOWLEDGED, W1, W2, W3, UNACKNOWLEDGED, JOURNALED
-     * or MAJORITY.
-     */
     public void setWriteConcern(String writeConcern) {
         this.writeConcern = writeConcern;
     }
@@ -1118,7 +1055,14 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return this.writeConcern;
     }
 
+    /**
+     * The write concern set with the writeConcern option, or null when it is not set, so that the write concern of the
+     * client is used.
+     */
     public WriteConcern getWriteConcernBean() {
+        if (ObjectHelper.isEmpty(getWriteConcern())) {
+            return null;
+        }
         WriteConcern writeConcernBean = WriteConcern.valueOf(getWriteConcern());
         if (writeConcernBean == null) {
             throw new IllegalArgumentException(String.format("Unknown WriteConcern configuration %s", getWriteConcern()));
@@ -1126,10 +1070,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return writeConcernBean;
     }
 
-    /**
-     * Configure how MongoDB clients route read operations to the members of a replica set. Possible values are PRIMARY,
-     * PRIMARY_PREFERRED, SECONDARY, SECONDARY_PREFERRED or NEAREST
-     */
     public void setReadPreference(String readPreference) {
         this.readPreference = readPreference;
     }
@@ -1161,9 +1101,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return username;
     }
 
-    /**
-     * Username for mongodb connection
-     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -1172,9 +1109,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return password;
     }
 
-    /**
-     * User password for mongodb connection
-     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -1196,17 +1130,10 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return authSource;
     }
 
-    /**
-     * The database name associated with the user's credentials.
-     */
     public void setAuthSource(String authSource) {
         this.authSource = authSource;
     }
 
-    /**
-     * Specifies how long (in milliseconds) to block for server selection before throwing an exception. Default: 30,000
-     * milliseconds.
-     */
     public void setServerSelectionTimeoutMS(Integer serverSelectionTimeoutMS) {
         this.serverSelectionTimeoutMS = serverSelectionTimeoutMS;
     }
@@ -1215,10 +1142,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return serverSelectionTimeoutMS;
     }
 
-    /**
-     * The size (in milliseconds) of the latency window for selecting among multiple suitable MongoDB instances.
-     * Default: 15 milliseconds.
-     */
     public void setLocalThresholdMS(Integer localThresholdMS) {
         this.localThresholdMS = localThresholdMS;
     }
@@ -1227,11 +1150,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return localThresholdMS;
     }
 
-    /**
-     * heartbeatFrequencyMS controls when the driver checks the state of the MongoDB deployment. Specify the interval
-     * (in milliseconds) between checks, counted from the end of the previous check until the beginning of the next one.
-     * Default: Single-threaded drivers: 60 seconds. Multithreaded drivers: 10 seconds.
-     */
     public void setHeartbeatFrequencyMS(Integer heartbeatFrequencyMS) {
         this.heartbeatFrequencyMS = heartbeatFrequencyMS;
     }
@@ -1240,10 +1158,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return heartbeatFrequencyMS;
     }
 
-    /**
-     * Specifies that the connection string provided includes multiple hosts. When specified, the driver attempts to
-     * find all members of that set.
-     */
     public void setReplicaSet(String replicaSet) {
         this.replicaSet = replicaSet;
     }
@@ -1302,11 +1216,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return connectTimeoutMS;
     }
 
-    /**
-     * Specifies the maximum amount of time, in milliseconds, the Java driver will wait to send or receive a request
-     * before timing out. A value of 0 instructs the driver to never time out while waiting to send or receive a
-     * request. Default: 0
-     */
     public void setSocketTimeoutMS(Integer socketTimeoutMS) {
         this.socketTimeoutMS = socketTimeoutMS;
     }
@@ -1315,11 +1224,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return socketTimeoutMS;
     }
 
-    /**
-     * Specifies the maximum amount of time, in milliseconds, the Java driver will allow a pooled connection to idle
-     * before closing the connection. A value of 0 indicates that there is no upper bound on how long the driver can
-     * allow a pooled collection to be idle. Default: 0
-     */
     public void setMaxIdleTimeMS(Integer maxIdleTimeMS) {
         this.maxIdleTimeMS = maxIdleTimeMS;
     }
@@ -1328,11 +1232,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return maxIdleTimeMS;
     }
 
-    /**
-     * Specifies the maximum amount of time, in milliseconds, the Java driver will continue to use a pooled connection
-     * before closing the connection. A value of 0 indicates that there is no upper bound on how long the driver can
-     * keep a pooled connection open. Default: 0
-     */
     public void setMaxLifeTimeMS(Integer maxLifeTimeMS) {
         this.maxLifeTimeMS = maxLifeTimeMS;
     }
@@ -1341,9 +1240,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return maxLifeTimeMS;
     }
 
-    /**
-     * Specifies the minimum number of connections that must exist at any moment in a single connection pool. Default: 0
-     */
     public void setMinPoolSize(Integer minPoolSize) {
         this.minPoolSize = minPoolSize;
     }
@@ -1352,9 +1248,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return minPoolSize;
     }
 
-    /**
-     * The maximum number of connections in the connection pool. The default value is 100.
-     */
     public void setMaxPoolSize(Integer maxPoolSize) {
         this.maxPoolSize = maxPoolSize;
     }
@@ -1363,9 +1256,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return maxPoolSize;
     }
 
-    /**
-     * Specifies the maximum number of connections a pool may be establishing concurrently. Default: 2
-     */
     public void setMaxConnecting(Integer maxConnecting) {
         this.maxConnecting = maxConnecting;
     }
@@ -1374,10 +1264,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return maxConnecting;
     }
 
-    /**
-     * Specifies the maximum amount of time, in milliseconds that a thread may wait for a connection to become
-     * available. Default: 120000 (120 seconds)
-     */
     public void setWaitQueueTimeoutMS(Integer waitQueueTimeoutMS) {
         this.waitQueueTimeoutMS = waitQueueTimeoutMS;
     }
@@ -1402,12 +1288,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return readPreferenceTags;
     }
 
-    /**
-     * Specifies, in seconds, how stale a secondary can be before the driver stops communicating with that secondary.
-     * The minimum value is either 90 seconds or the heartbeat frequency plus 10 seconds, whichever is greater. For more
-     * information, see the server documentation for the maxStalenessSeconds option. Not providing a parameter or
-     * explicitly specifying -1 indicates that there should be no staleness check for secondaries. Default: -1
-     */
     public void setMaxStalenessSeconds(Integer maxStalenessSeconds) {
         this.maxStalenessSeconds = maxStalenessSeconds;
     }
@@ -1416,10 +1296,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return maxStalenessSeconds;
     }
 
-    /**
-     * Sets the logical name of the application. The application name may be used by the client to identify the
-     * application to the server, for use in server logs, slow query logs, and profile collection. Default: null
-     */
     public void setAppName(String appName) {
         this.appName = appName;
     }
@@ -1428,10 +1304,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return appName;
     }
 
-    /**
-     * Specifies one or more compression algorithms that the driver will attempt to use to compress requests sent to the
-     * connected MongoDB instance. Possible values include: zlib, snappy, and zstd. Default: null
-     */
     public void setCompressors(String compressors) {
         this.compressors = compressors;
     }
@@ -1440,11 +1312,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return compressors;
     }
 
-    /**
-     * Specifies the degree of compression that Zlib should use to decrease the size of requests to the connected
-     * MongoDB instance. The level can range from -1 to 9, with lower values compressing faster (but resulting in larger
-     * requests) and larger values compressing slower (but resulting in smaller requests). Default: null
-     */
     public void setZlibCompressionLevel(Integer zlibCompressionLevel) {
         this.zlibCompressionLevel = zlibCompressionLevel;
     }
@@ -1453,10 +1320,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return zlibCompressionLevel;
     }
 
-    /**
-     * Specifies the service name of the SRV resource recordsthe driver retrieves to construct your seed list. You must
-     * use the DNS Seed List Connection Format in your connection URI to use this option. Default: mongodb
-     */
     public void setSrvServiceName(String srvServiceName) {
         this.srvServiceName = srvServiceName;
     }
@@ -1465,9 +1328,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return srvServiceName;
     }
 
-    /**
-     * The maximum number of hosts from the SRV record to connect to.
-     */
     public void setSrvMaxHosts(Integer srvMaxHosts) {
         this.srvMaxHosts = srvMaxHosts;
     }
@@ -1499,9 +1359,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return retryReads;
     }
 
-    /**
-     * Specifies that the driver must connect to the host directly. Default: false
-     */
     public void setDirectConnection(boolean directConnection) {
         this.directConnection = directConnection;
     }
@@ -1510,9 +1367,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return directConnection;
     }
 
-    /**
-     * If true the driver will assume that it's connecting to MongoDB through a load balancer.
-     */
     public void setLoadBalanced(boolean loadBalanced) {
         this.loadBalanced = loadBalanced;
     }
@@ -1521,9 +1375,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return loadBalanced;
     }
 
-    /**
-     * The repository to store change stream tokens.
-     */
     public void setChangeStreamTokenRepository(StateRepository<String, String> changeStreamTokenRepository) {
         this.changeStreamTokenRepository = changeStreamTokenRepository;
     }
@@ -1532,9 +1383,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return changeStreamTokenRepository;
     }
 
-    /**
-     * A change stream token as a serialized BSON document JSON string.
-     */
     public void setChangeStreamToken(String changeStreamToken) {
         this.changeStreamToken = changeStreamToken;
     }
@@ -1543,11 +1391,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return changeStreamToken;
     }
 
-    /**
-     * Set the whole Connection String/Uri for mongodb endpoint. To be flexible and future proof about supporting all
-     * the mongodb client options
-     * https://www.mongodb.com/docs/drivers/java/sync/current/fundamentals/connection/connect/#connection-uri
-     */
     public void setConnectionUriString(String connectionUriString) {
         this.connectionUriString = connectionUriString;
     }

@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.apache.camel.NoSuchBeanException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
@@ -32,6 +33,7 @@ import org.apache.camel.util.IOHelper;
 import org.apache.maven.model.Model;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -39,6 +41,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ExportTest extends ExportBaseTestSupport {
 
@@ -404,6 +407,57 @@ class ExportTest extends ExportBaseTestSupport {
         Assertions.assertTrue(new File(workingDir, "AGENTS.md").exists(), "Missing AGENTS.md");
     }
 
+    @Test
+    void shouldExportSpringBootOlderVersionUsesJUnit5Artifact() throws Exception {
+        // CAMEL-27767: with --camel-spring-boot-version < 4.19.0, the generated pom must use
+        // camel-test-spring-junit5 (managed by the BOM) instead of camel-test-spring-junit6.
+        Export command = createCommand(RuntimeType.springBoot,
+                new String[] { "classpath:route.yaml" },
+                "--gav=examples:route:1.0.0",
+                "--camel-version=" + RELEASED_CAMEL_VERSION,
+                "--spring-boot-version=3.5.0",
+                "--camel-spring-boot-version=4.18.1",
+                "--dir=" + workingDir, "--quiet");
+        int exit = command.doCall();
+
+        Assertions.assertEquals(0, exit);
+        Model model = readMavenModel();
+        assertThat(model.getDependencies())
+                .as("camel-test-spring-junit5 must be used for camel-spring-boot-bom < 4.19.0")
+                .anySatisfy(dep -> {
+                    assertThat(dep.getGroupId()).isEqualTo("org.apache.camel");
+                    assertThat(dep.getArtifactId()).isEqualTo("camel-test-spring-junit5");
+                    assertThat(dep.getVersion())
+                            .as("version must be managed by BOM (no explicit version)")
+                            .isNull();
+                });
+    }
+
+    @Test
+    void shouldExportSpringBootNewerVersionUsesJUnit6Artifact() throws Exception {
+        // CAMEL-27767: with --camel-spring-boot-version >= 4.19.0, the generated pom must use
+        // camel-test-spring-junit6 (managed by the BOM).
+        Export command = createCommand(RuntimeType.springBoot,
+                new String[] { "classpath:route.yaml" },
+                "--gav=examples:route:1.0.0",
+                "--camel-version=" + RELEASED_CAMEL_VERSION,
+                "--camel-spring-boot-version=4.19.0",
+                "--dir=" + workingDir, "--quiet");
+        int exit = command.doCall();
+
+        Assertions.assertEquals(0, exit);
+        Model model = readMavenModel();
+        assertThat(model.getDependencies())
+                .as("camel-test-spring-junit6 must be used for camel-spring-boot-bom >= 4.19.0")
+                .anySatisfy(dep -> {
+                    assertThat(dep.getGroupId()).isEqualTo("org.apache.camel");
+                    assertThat(dep.getArtifactId()).isEqualTo("camel-test-spring-junit6");
+                    assertThat(dep.getVersion())
+                            .as("version must be managed by BOM (no explicit version)")
+                            .isNull();
+                });
+    }
+
     @ParameterizedTest
     @MethodSource("runtimeProvider")
     public void shouldExportFromDir(RuntimeType rt) throws Exception {
@@ -444,5 +498,58 @@ class ExportTest extends ExportBaseTestSupport {
                     containsDependency(model.getDependencies(), "org.apache.camel.quarkus",
                             "camel-quarkus-timer", null));
         }
+    }
+
+    @ParameterizedTest
+    @MethodSource("runtimeProvider")
+    void shouldExportTransactedWithPropagationRef(RuntimeType rt, @TempDir Path sourceDir)
+            throws Exception {
+        // CAMEL-28093: exporting a route with transacted ref=PROPAGATION_REQUIRED must succeed even though
+        // the SpringTransactionPolicy / transaction policy bean is only created at runtime by the target platform
+        Path route = sourceDir.resolve("tx.camel.yaml");
+        Files.writeString(route, """
+                - route:
+                    id: tx
+                    from:
+                      uri: timer:tick
+                      parameters:
+                        repeatCount: 1
+                      steps:
+                        - transacted:
+                            ref: PROPAGATION_REQUIRED
+                        - log:
+                            message: in transaction
+                """);
+
+        Export command = createCommand(rt, new String[] { route.toString() },
+                "--gav=examples:tx:1.0.0", "--dir=" + workingDir, "--quiet");
+        int exit = command.doCall();
+
+        assertThat(exit).isZero();
+        Model model = readMavenModel();
+        assertThat(model.getArtifactId()).isEqualTo("tx");
+    }
+
+    @Test
+    void shouldFailExportWhenTransactedUsesUnknownCustomPolicyRef(@TempDir Path sourceDir) throws Exception {
+        Path route = sourceDir.resolve("tx-custom.camel.yaml");
+        Files.writeString(route, """
+                - route:
+                    id: tx-custom
+                    from:
+                      uri: timer:tick
+                      parameters:
+                        repeatCount: 1
+                      steps:
+                        - transacted:
+                            ref: myMissingTxPolicy
+                        - log:
+                            message: in transaction
+                """);
+
+        Export command = createCommand(RuntimeType.main, new String[] { route.toString() },
+                "--gav=examples:tx-custom:1.0.0", "--dir=" + workingDir, "--quiet");
+        assertThatThrownBy(command::doCall)
+                .hasRootCauseInstanceOf(NoSuchBeanException.class);
     }
 }

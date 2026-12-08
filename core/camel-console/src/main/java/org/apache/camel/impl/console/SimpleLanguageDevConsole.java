@@ -27,18 +27,20 @@ import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "simple-language", displayName = "Simple Language", description = "Display simple language details")
+@DevConsole(name = "simple-language", displayName = "Simple Language",
+            description = "Lists the functions of the simple language: the built-in ones and the custom ones")
 public class SimpleLanguageDevConsole extends AbstractDevConsole {
 
     public record Response(
-            @Metadata(description = "Number of core simple functions") int coreSize,
+            @Metadata(description = "Number of built-in simple functions") int coreSize,
             @Metadata(description = "Number of custom simple functions") int customSize,
-            @Metadata(description = "The core function names (only present when there are any)") List<String> coreFunctions,
+            @Metadata(description = "The names of the built-in functions (only present when there are any)") List<String> coreFunctions,
             @Metadata(description = "The custom function names (only present when there are any)") List<String> customFunctions) {
     }
 
     public SimpleLanguageDevConsole() {
-        super("camel", "simple-language", "Simple Language", "Display simple language details");
+        super("camel", "simple-language", "Simple Language",
+              "Lists the functions of the simple language: the built-in ones and the custom ones");
     }
 
     @Override

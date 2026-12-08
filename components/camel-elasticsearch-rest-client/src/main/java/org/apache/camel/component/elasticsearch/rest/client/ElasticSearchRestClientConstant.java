@@ -20,20 +20,25 @@ import org.apache.camel.spi.Metadata;
 
 public class ElasticSearchRestClientConstant {
 
-    @Metadata(description = " ID of the object to index or retrieve or delete", javaType = "String")
+    @Metadata(description = "The id of the document to index, get or delete. INDEX_OR_UPDATE indexes the body under this id,"
+                            + " or under an id that Elasticsearch generates when not set. GET_BY_ID and DELETE use the body"
+                            + " as the id when this header is not set.",
+              javaType = "String")
     public static final String ID = "CamelElasticsearchId";
 
-    @Metadata(description = "The JSON Query to perform for search", javaType = "String")
+    @Metadata(description = "The JSON query of the SEARCH operation. When not set, the body is used.", javaType = "String")
     public static final String SEARCH_QUERY = "CamelElasticsearchSearchQuery";
 
-    @Metadata(description = "Advanced - The JSON Index Settings and/or Mappings Query to perform to create an index",
+    @Metadata(description = "The JSON body of the CREATE_INDEX request, with the settings, mappings or aliases of the new"
+                            + " index.",
               javaType = "String")
     public static final String INDEX_SETTINGS = "CamelElasticsearchIndexSettings";
 
-    @Metadata(description = "The Index name", javaType = "String")
+    @Metadata(description = "The name of the index that the operation acts on, used when the indexName option is not set.",
+              javaType = "String")
     public static final String INDEX_NAME = "CamelElasticsearchIndexName";
 
-    @Metadata(description = "The operation to perform",
+    @Metadata(description = "The operation to perform. It replaces the operation option.",
               javaType = "org.apache.camel.component.elasticsearch.rest.client.ElasticsearchRestClientOperation")
     public static final String OPERATION = "CamelElasticsearchOperation";
 

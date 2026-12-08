@@ -38,65 +38,97 @@ import org.apache.camel.util.ObjectHelper;
 @Configurer(extended = true)
 public class FhirConfiguration {
 
-    @UriPath
+    @UriPath(description = "The API to use: capabilities, create, delete, history, load-page, meta, operation, patch, read,"
+                           + " search, transaction, update or validate.")
     @Metadata(required = true)
     private FhirApiName apiName;
-    @UriPath
+    @UriPath(description = "The method of the API to call, such as resourceById for read or searchByUrl for search.")
     @Metadata(required = true)
     private String methodName;
-    @UriParam(description = "The FHIR server base URL")
+    @UriParam(description = "The base URL of the FHIR server, such as http://localhost:8080/fhir. Required unless client is"
+                            + " set.")
     private String serverUrl;
-    @UriParam(description = "The FHIR Version to use", defaultValue = "R4", javaType = "java.lang.String")
+    @UriParam(description = "The FHIR version of the server and of the HAPI FHIR model classes, used to create the"
+                            + " FhirContext. Not used when fhirContext or client is set.",
+              defaultValue = "R4", javaType = "java.lang.String")
     private FhirVersionEnum fhirVersion = FhirVersionEnum.R4;
-    @UriParam(description = "Pretty print all request")
+    @UriParam(description = "Whether to pretty-print the request bodies and to ask the server for pretty-printed responses"
+                            + " with the _pretty=true parameter.")
     private boolean prettyPrint;
-    @UriParam(description = "Encoding to use for all request", enums = "JSON, XML", javaType = "java.lang.String")
+    @UriParam(description = "The encoding of the request bodies and of the responses that the client asks the server for,"
+                            + " with the Accept header and, on GET requests, the _format parameter. When not set, the"
+                            + " requests are encoded as JSON.",
+              enums = "JSON, XML", javaType = "java.lang.String")
     private EncodingEnum encoding;
-    @UriParam(description = "Username to use for basic authentication", label = "security", security = "secret")
+    @UriParam(description = "The user name for HTTP basic authentication. The password option is used with it.",
+              label = "security", security = "secret")
     private String username;
-    @UriParam(description = "Password to use for basic authentication", label = "security", security = "secret")
+    @UriParam(description = "The password for HTTP basic authentication, used when username is set.", label = "security",
+              security = "secret")
     private String password;
-    @UriParam(description = "OAuth access token", label = "security", security = "secret")
+    @UriParam(description = "The access token sent as a bearer token in the Authorization header of each request, such as"
+                            + " an OAuth 2.0 access token.",
+              label = "security", security = "secret")
     private String accessToken;
-    @UriParam(description = "Will log every requests and responses")
+    @UriParam(description = "Whether to log the summary, headers and body of each request and response, with the HAPI FHIR"
+                            + " LoggingInterceptor.")
     private boolean log;
-    @UriParam(description = "Compresses outgoing (POST/PUT) contents to the GZIP format", label = "advanced")
+    @UriParam(description = "Whether to compress the request bodies (of POST, PUT and PATCH requests) with GZIP, and set"
+                            + " the Content-Encoding: gzip header.",
+              label = "advanced")
     private boolean compress;
-    @UriParam(description = "Request that the server modify the response using the <code>_summary</code> param",
+    @UriParam(description = "Asks the server to return a summary of the resources with the _summary parameter on each"
+                            + " request: COUNT (only the count of matches), TEXT (only the text, id, meta and mandatory"
+                            + " elements), DATA (all elements but the text), TRUE (only the elements marked as summary) or"
+                            + " FALSE (all elements).",
               label = "advanced", javaType = "java.lang.String")
     private SummaryEnum summary;
-    @UriParam(description = "HTTP session cookie to add to every request", label = "advanced")
+    @UriParam(description = "The value of the Cookie header to add to each request, such as name=value for an HTTP session"
+                            + " cookie.",
+              label = "advanced")
     private String sessionCookie;
-    @UriParam(description = "FhirContext is an expensive object to create. To avoid creating multiple instances,"
-                            + " it can be set directly.",
+    @UriParam(description = "The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one"
+                            + " between endpoints. When set, fhirVersion is not used.",
               label = "advanced")
     private FhirContext fhirContext;
-    @UriParam(description = "Force conformance check", label = "advanced")
+    @UriParam(description = "Whether to fetch and check the capability statement of the server when the endpoint creates"
+                            + " its client, whatever validationMode is set to.",
+              label = "advanced")
     private boolean forceConformanceCheck;
-    @UriParam(description = "When should Camel validate the FHIR Server's conformance statement",
+    @UriParam(description = "Whether the client fetches the capability statement (metadata) of the server and checks its"
+                            + " FHIR version before the first request to that server: ONCE does it once for each server"
+                            + " base URL, NEVER does not.",
               defaultValue = "ONCE", label = "advanced", javaType = "java.lang.String")
     private ServerValidationModeEnum validationMode;
-    @UriParam(description = "When this option is set, model classes will not be scanned for children until the"
-                            + " child list for the given type is actually accessed.",
+    @UriParam(description = "Whether the FhirContext scans a model class for its children only when they are first"
+                            + " accessed, rather than up front. This makes the startup faster.",
               defaultValue = "false", label = "advanced")
     private boolean deferModelScanning;
-    @UriParam(description = "How long to try and establish the initial TCP connection (in ms)", label = "advanced",
+    @UriParam(description = "The timeout in milliseconds to establish the TCP connection to the server.", label = "advanced",
               defaultValue = "10000")
     private Integer connectionTimeout;
-    @UriParam(description = "How long to block for individual read/write operations (in ms)", label = "advanced",
-              defaultValue = "10000")
+    @UriParam(description = "The socket timeout in milliseconds: the longest time to wait for data from the server.",
+              label = "advanced", defaultValue = "10000")
     private Integer socketTimeout;
-    @UriParam(label = "proxy", description = "The proxy host")
+    @UriParam(label = "proxy", description = "The host of the HTTP proxy to connect through. Used only together with"
+                                             + " proxyPort.")
     private String proxyHost;
-    @UriParam(label = "proxy", description = "The proxy port")
+    @UriParam(label = "proxy", description = "The port of the HTTP proxy to connect through. Used only together with"
+                                             + " proxyHost.")
     private Integer proxyPort;
-    @UriParam(label = "proxy", description = "The proxy username", security = "secret")
+    @UriParam(label = "proxy", description = "The user name to authenticate to the HTTP proxy with.", security = "secret")
     private String proxyUser;
-    @UriParam(label = "proxy", description = "The proxy password", security = "secret")
+    @UriParam(label = "proxy", description = "The password to authenticate to the HTTP proxy with, used when proxyUser is"
+                                             + " set.",
+              security = "secret")
     private String proxyPassword;
-    @UriParam(label = "advanced", description = "To use the custom client")
+    @UriParam(label = "advanced", description = "The HAPI FHIR IGenericClient to use. When set, the endpoint uses it as is"
+                                                + " and the options that configure the client, such as serverUrl, the"
+                                                + " timeouts and the authentication, are not used.")
     private IGenericClient client;
-    @UriParam(label = "advanced", description = "To use the custom client factory")
+    @UriParam(label = "advanced", description = "The HAPI FHIR IRestfulClientFactory that the FhirContext uses to create"
+                                                + " the HTTP client. The timeout, proxy and validationMode options are"
+                                                + " applied to it.")
     private IRestfulClientFactory clientFactory;
 
     public String getServerUrl() {
@@ -143,9 +175,6 @@ public class FhirConfiguration {
         return apiName;
     }
 
-    /**
-     * What kind of operation to perform
-     */
     public void setApiName(FhirApiName apiName) {
         this.apiName = apiName;
     }
@@ -154,9 +183,6 @@ public class FhirConfiguration {
         return methodName;
     }
 
-    /**
-     * What sub operation to use for the selected operation
-     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }

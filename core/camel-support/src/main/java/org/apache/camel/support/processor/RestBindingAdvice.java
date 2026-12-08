@@ -19,11 +19,13 @@ package org.apache.camel.support.processor;
 import java.io.InputStream;
 import java.io.Reader;
 import java.nio.ByteBuffer;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 import org.apache.camel.AsyncProcessor;
 import org.apache.camel.CamelContext;
@@ -59,6 +61,11 @@ import org.slf4j.LoggerFactory;
 public class RestBindingAdvice extends ServiceSupport implements CamelInternalProcessorAdvice<Map<String, Object>> {
 
     private static final Logger LOG = LoggerFactory.getLogger(RestBindingAdvice.class);
+
+    // the CamelContexts that have logged the WARN of credentials with the origin *, so it is logged once per context
+    // and not once per rest operation
+    private static final Set<CamelContext> CORS_CREDENTIALS_WARNED = Collections.newSetFromMap(
+            Collections.synchronizedMap(new WeakHashMap<>()));
 
     private static final String STATE_KEY_DO_MARSHAL = "doMarshal";
     private static final String STATE_KEY_ACCEPT = "accept";
@@ -154,6 +161,10 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
         this.clientResponseValidation = clientResponseValidation;
         this.enableCORS = enableCORS;
         this.corsHeaders = corsHeaders;
+        if (enableCORS && isCredentialsWithAnyOrigin(corsHeaders) && CORS_CREDENTIALS_WARNED.add(camelContext)) {
+            LOG.warn("CORS Access-Control-Allow-Credentials=true is ignored because Access-Control-Allow-Origin is *."
+                     + " Configure the allowed origin in the rest configuration to allow credentials.");
+        }
         this.queryDefaultValues = queryDefaultValues;
         this.queryAllowedValues = queryAllowedValues;
         this.requiredBody = requiredBody;
@@ -586,6 +597,17 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
         return first;
     }
 
+    /**
+     * Whether the CORS headers allow credentials with the origin * (the default origin when none is configured).
+     */
+    static boolean isCredentialsWithAnyOrigin(Map<String, String> corsHeaders) {
+        if (corsHeaders == null || !"true".equalsIgnoreCase(corsHeaders.get("Access-Control-Allow-Credentials"))) {
+            return false;
+        }
+        String allowOrigin = corsHeaders.get("Access-Control-Allow-Origin");
+        return allowOrigin == null || "*".equals(allowOrigin);
+    }
+
     private void setCORSHeaders(Exchange exchange) {
         // add the CORS headers after routing, but before the consumer writes the response
         Message msg = exchange.getMessage();
@@ -609,11 +631,11 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
         }
         String allowCredentials = corsHeaders != null ? corsHeaders.get("Access-Control-Allow-Credentials") : null;
 
-        // Restrict the origin if credentials are allowed.
-        // https://www.w3.org/TR/cors/ - section 6.1, point 3
-        String origin = exchange.getIn().getHeader("Origin", String.class);
-        if ("true".equalsIgnoreCase(allowCredentials) && "*".equals(allowOrigin) && origin != null) {
-            allowOrigin = origin;
+        // credentials are only allowed for the origins that are configured: the fetch spec does not allow them with
+        // the origin *, and the origin of the request is not sent back in its place (as platform-http-vertx and
+        // camel-a2a do), so with * the Access-Control-Allow-Credentials header is left out
+        if ("true".equalsIgnoreCase(allowCredentials) && "*".equals(allowOrigin)) {
+            allowCredentials = null;
         }
 
         msg.setHeader("Access-Control-Allow-Origin", allowOrigin);

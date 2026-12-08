@@ -29,7 +29,8 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "datasource", displayName = "DataSource", description = "Displays DataSource connection pool metrics")
+@DevConsole(name = "datasource", displayName = "DataSource",
+            description = "The DataSource beans in the registry, with the connection pool metrics of HikariCP and Agroal pools: active, idle and total connections, and the maximum pool size")
 @Configurer(extended = true)
 public class DataSourceDevConsole extends AbstractDevConsole {
 
@@ -38,24 +39,25 @@ public class DataSourceDevConsole extends AbstractDevConsole {
 
     public record Entry(
             @Metadata(description = "The registry bean name") String name,
-            @Metadata(description = "The DataSource implementation class") String type,
+            @Metadata(description = "The fully qualified class name of the DataSource") String type,
             @Metadata(description = "The detected connection pool type: HikariCP, Agroal, or Unknown") String poolType,
             @Metadata(description = "The pool name (HikariCP only)") String poolName,
-            @Metadata(description = "The maximum pool size (only present once the pool is initialized)") Long maxPoolSize,
+            @Metadata(description = "The maximum number of connections in the pool (only present for HikariCP and Agroal)") Long maxPoolSize,
             @Metadata(description = "Number of active connections (only present once the pool is initialized)") Long active,
             @Metadata(description = "Number of idle connections (only present once the pool is initialized)") Long idle,
             @Metadata(description = "Total number of connections (only present once the pool is initialized)") Long total,
-            @Metadata(description = "Number of threads awaiting a connection (HikariCP only)") Long waiting,
+            @Metadata(description = "Number of threads waiting for a connection from the pool (HikariCP only, once the pool is initialized)") Long waiting,
             @Metadata(description = "Maximum number of connections used at once (Agroal only)") Long maxUsed,
-            @Metadata(description = "Number of leak detections (Agroal only)") Long leakDetection,
-            @Metadata(description = "Number of connections created (Agroal only)") Long created) {
+            @Metadata(description = "Number of connections held longer than the leak detection timeout (Agroal only)") Long leakDetection,
+            @Metadata(description = "Total number of connections the pool has created (Agroal only)") Long created) {
     }
 
-    public record Response(@Metadata(description = "The DataSources") List<Entry> dataSources) {
+    public record Response(@Metadata(description = "The DataSource beans in the registry") List<Entry> dataSources) {
     }
 
     public DataSourceDevConsole() {
-        super("camel", "datasource", "DataSource", "Displays DataSource connection pool metrics");
+        super("camel", "datasource", "DataSource",
+              "The DataSource beans in the registry, with the connection pool metrics of HikariCP and Agroal pools: active, idle and total connections, and the maximum pool size");
     }
 
     @Override
@@ -120,10 +122,29 @@ public class DataSourceDevConsole extends AbstractDevConsole {
         String className = ds.getClass().getName();
         if (HIKARI_CLASS.equals(className)) {
             return "HikariCP";
-        } else if (AGROAL_CLASS.equals(className)) {
+        } else if (isOrImplements(ds.getClass(), AGROAL_CLASS)) {
+            // AgroalDataSource is the interface of the Agroal pools, not their class
             return "Agroal";
         }
         return "Unknown";
+    }
+
+    /**
+     * Whether the class, one of its super classes, or one of the interfaces they implement has the given name. Matched
+     * by name, as the pool library may not be on the classpath of this module.
+     */
+    private static boolean isOrImplements(Class<?> type, String name) {
+        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+            if (name.equals(c.getName())) {
+                return true;
+            }
+            for (Class<?> i : c.getInterfaces()) {
+                if (isOrImplements(i, name)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // ---- HikariCP ----

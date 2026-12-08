@@ -46,9 +46,13 @@ public interface PlatformHttpEndpointBuilderFactory {
         }
 
         /**
-         * The content type this endpoint accepts as an input, such as
-         * application/xml or application/json. null or &amp;#42;/&amp;#42; mean
-         * no restriction.
+         * A comma separated list of the content types that this endpoint
+         * accepts in the Content-Type header of the request, such as
+         * application/json. With serverRequestValidation enabled on the
+         * component (the default), the HTTP server answers a request with
+         * another content type with HTTP status 415 (Unsupported Media Type)
+         * before the route is called. When not set, or set to
+         * &amp;#42;/&amp;#42;, any content type is accepted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -62,7 +66,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets which server can receive cookies.
+         * The Domain attribute of the cookies that the route adds with the
+         * cookie handler: the browser sends such a cookie to this domain and
+         * its subdomains. When not set, the cookie has no Domain attribute, and
+         * the browser sends it only to the host that set it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -76,8 +83,9 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to prevent client side scripts from accessing created
-         * cookies.
+         * Whether the cookies that the route adds with the cookie handler have
+         * the HttpOnly attribute, so that scripts in the browser (such as
+         * JavaScript document.cookie) cannot read them.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -92,8 +100,9 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to prevent client side scripts from accessing created
-         * cookies.
+         * Whether the cookies that the route adds with the cookie handler have
+         * the HttpOnly attribute, so that scripts in the browser (such as
+         * JavaScript document.cookie) cannot read them.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -108,7 +117,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the maximum cookie age in seconds.
+         * The Max-Age attribute of the cookies that the route adds with the
+         * cookie handler: the number of seconds that the browser keeps the
+         * cookie; 0 or a negative value expires it at once. When not set, the
+         * cookie is a session cookie, which the browser removes when it closes.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -122,7 +134,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the maximum cookie age in seconds.
+         * The Max-Age attribute of the cookies that the route adds with the
+         * cookie handler: the number of seconds that the browser keeps the
+         * cookie; 0 or a negative value expires it at once. When not set, the
+         * cookie is a session cookie, which the browser removes when it closes.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -136,8 +151,9 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets the URL path that must exist in the requested URL in order to
-         * send the Cookie.
+         * The Path attribute of the cookies that the route adds with the cookie
+         * handler: the browser sends such a cookie only with requests to this
+         * path or a path below it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -152,8 +168,11 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to prevent the browser from sending cookies along with
-         * cross-site requests.
+         * The SameSite attribute of the cookies that the route adds with the
+         * cookie handler: STRICT sends such a cookie only with requests from
+         * the same site, LAX also when the user navigates to the site from
+         * another site (such as following a link), and NONE with all cross-site
+         * requests (browsers accept NONE only together with cookieSecure=true).
          * 
          * The option is a:
          * <code>org.apache.camel.component.platform.http.cookie.CookieConfiguration.CookieSameSite</code> type.
@@ -169,8 +188,11 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether to prevent the browser from sending cookies along with
-         * cross-site requests.
+         * The SameSite attribute of the cookies that the route adds with the
+         * cookie handler: STRICT sends such a cookie only with requests from
+         * the same site, LAX also when the user navigates to the site from
+         * another site (such as following a link), and NONE with all cross-site
+         * requests (browsers accept NONE only together with cookieSecure=true).
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.platform.http.cookie.CookieConfiguration.CookieSameSite</code> type.
@@ -186,8 +208,8 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether the cookie is only sent to the server with an encrypted
-         * request over HTTPS.
+         * Whether the cookies that the route adds with the cookie handler have
+         * the Secure attribute, so that the browser sends them only over HTTPS.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -202,8 +224,8 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets whether the cookie is only sent to the server with an encrypted
-         * request over HTTPS.
+         * Whether the cookies that the route adds with the cookie handler have
+         * the Secure attribute, so that the browser sends them only over HTTPS.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -218,8 +240,8 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A comma separated list of HTTP methods to serve, e.g. GET,POST . If
-         * no methods are specified, all methods will be served.
+         * A comma separated list of the HTTP methods that this endpoint serves,
+         * such as GET,POST. When not set, all methods are served.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -233,8 +255,11 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not the consumer should try to find a target consumer by
-         * matching the URI prefix if no exact match is found.
+         * Whether this endpoint also serves the requests whose path starts with
+         * the path of this endpoint, such as /foo/bar for the path /foo. With
+         * camel-platform-http-vertx the HTTP server matches the endpoints in
+         * the order they started, so a prefix endpoint started before an
+         * endpoint with a longer path also receives the requests of that path.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -249,8 +274,11 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether or not the consumer should try to find a target consumer by
-         * matching the URI prefix if no exact match is found.
+         * Whether this endpoint also serves the requests whose path starts with
+         * the path of this endpoint, such as /foo/bar for the path /foo. With
+         * camel-platform-http-vertx the HTTP server matches the endpoints in
+         * the order they started, so a prefix endpoint started before an
+         * endpoint with a longer path also receives the requests of that path.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -265,8 +293,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and an Exchange failed processing on the consumer side the
-         * response's body won't contain the exception's stack trace.
+         * Whether to leave the stack trace out of the response when the
+         * exchange failed with an exception: when true the error response has
+         * an empty body, when false its body is the stack trace of the
+         * exception as text/plain.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -281,8 +311,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled and an Exchange failed processing on the consumer side the
-         * response's body won't contain the exception's stack trace.
+         * Whether to leave the stack trace out of the response when the
+         * exchange failed with an exception: when true the error response has
+         * an empty body, when false its body is the stack trace of the
+         * exception as text/plain.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -297,8 +329,12 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The content type this endpoint produces, such as application/xml or
-         * application/json.
+         * A comma separated list of the content types that this endpoint
+         * produces, such as application/json. With serverRequestValidation
+         * enabled on the component (the default), the HTTP server answers a
+         * request whose Accept header accepts none of them with HTTP status 406
+         * (Not Acceptable) before the route is called. It does not set the
+         * Content-Type of the response.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -312,19 +348,14 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to strip the registered consumer path from CamelHttpPath
-         * after the request has been matched, so the exchange sees the path
-         * relative to this consumer instead of the full raw request path.
-         * Combined with the http producer's bridgeEndpoint option this allows
-         * building a path-based reverse proxy without manual header
-         * manipulation, e.g. a route on platform-http:/reverse-proxy with
-         * matchOnUriPrefix=true and stripUriPrefix=true bridged to
-         * http://backend forwards /reverse-proxy/get to http://backend/get
-         * instead of http://backend/reverse-proxy/get. CamelHttpUri and
-         * CamelHttpUrl are left untouched. The other HTTP consumers
-         * (camel-servlet, camel-jetty, camel-netty-http, camel-undertow)
-         * already behave this way by default; this option brings platform-http
-         * in line with them without changing its default behavior.
+         * Whether to remove the path of this endpoint from the start of the
+         * CamelHttpPath header, so the route sees the request path relative to
+         * this endpoint (/ for an exact match). For example, with
+         * platform-http:/reverse-proxy?matchOnUriPrefix=true a request to
+         * /reverse-proxy/get has the CamelHttpPath /get, and an http producer
+         * with bridgeEndpoint=true forwards it to http://backend/get. The
+         * CamelHttpUri and CamelHttpUrl headers keep the full request path.
+         * (currently only supported by camel-platform-http-vertx).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -339,19 +370,14 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to strip the registered consumer path from CamelHttpPath
-         * after the request has been matched, so the exchange sees the path
-         * relative to this consumer instead of the full raw request path.
-         * Combined with the http producer's bridgeEndpoint option this allows
-         * building a path-based reverse proxy without manual header
-         * manipulation, e.g. a route on platform-http:/reverse-proxy with
-         * matchOnUriPrefix=true and stripUriPrefix=true bridged to
-         * http://backend forwards /reverse-proxy/get to http://backend/get
-         * instead of http://backend/reverse-proxy/get. CamelHttpUri and
-         * CamelHttpUrl are left untouched. The other HTTP consumers
-         * (camel-servlet, camel-jetty, camel-netty-http, camel-undertow)
-         * already behave this way by default; this option brings platform-http
-         * in line with them without changing its default behavior.
+         * Whether to remove the path of this endpoint from the start of the
+         * CamelHttpPath header, so the route sees the request path relative to
+         * this endpoint (/ for an exact match). For example, with
+         * platform-http:/reverse-proxy?matchOnUriPrefix=true a request to
+         * /reverse-proxy/get has the CamelHttpPath /get, and an http producer
+         * with bridgeEndpoint=true forwards it to http://backend/get. The
+         * CamelHttpUri and CamelHttpUrl headers keep the full request path.
+         * (currently only supported by camel-platform-http-vertx).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -368,8 +394,13 @@ public interface PlatformHttpEndpointBuilderFactory {
         /**
          * OAuth profile name for validating incoming Authorization: Bearer
          * tokens. When set, the request is authenticated before the route is
-         * processed. This requires an OAuthTokenValidationFactory; camel-oauth
-         * provides the default implementation.
+         * processed: a request without a valid token is answered with HTTP
+         * status 401 (400 for a malformed Authorization header) and the route
+         * is not called. For an authenticated request the Authorization header
+         * is removed, and the validation result is the exchange property
+         * CamelOAuthTokenValidationResult. This requires an
+         * OAuthTokenValidationFactory; camel-oauth provides the default
+         * implementation.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -395,11 +426,11 @@ public interface PlatformHttpEndpointBuilderFactory {
         }
 
         /**
-         * When Camel is complete processing the message, and the HTTP server is
-         * writing response. This option controls whether Camel should catch any
-         * failure during writing response and store this on the Exchange, which
-         * allows onCompletion/UnitOfWork to regard the Exchange as failed and
-         * have access to the caused exception from the HTTP server.
+         * Whether a failure of the HTTP server while it writes the response
+         * (such as the client closing the connection) is set as the exception
+         * of the exchange, so that onCompletion and the unit of work see the
+         * exchange as failed and can access the exception. When false, the
+         * exchange completes without the exception.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -414,11 +445,11 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * When Camel is complete processing the message, and the HTTP server is
-         * writing response. This option controls whether Camel should catch any
-         * failure during writing response and store this on the Exchange, which
-         * allows onCompletion/UnitOfWork to regard the Exchange as failed and
-         * have access to the caused exception from the HTTP server.
+         * Whether a failure of the HTTP server while it writes the response
+         * (such as the client closing the connection) is set as the exception
+         * of the exchange, so that onCompletion and the unit of work see the
+         * exchange as failed and can access the exception. When false, the
+         * exchange completes without the exception.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -433,8 +464,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to populate the message Body with a Map containing
-         * application/x-www-form-urlencoded form properties.
+         * Whether to set the message body to a Map of the form fields of an
+         * application/x-www-form-urlencoded or multipart/form-data request. The
+         * form fields become message headers whether or not this is set. Has no
+         * effect when useBodyHandler is false.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -449,8 +482,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to populate the message Body with a Map containing
-         * application/x-www-form-urlencoded form properties.
+         * Whether to set the message body to a Map of the form fields of an
+         * application/x-www-form-urlencoded or multipart/form-data request. The
+         * form fields become message headers whether or not this is set. Has no
+         * effect when useBodyHandler is false.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -465,8 +500,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The period in milliseconds after which the request should be timed
-         * out.
+         * The time in milliseconds after which a request that has no response
+         * yet is answered with HTTP status 503 (Service Unavailable). The route
+         * is not stopped, and its reply is discarded. 0 (the default) means no
+         * timeout. (currently only supported by camel-platform-http-vertx).
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -480,8 +517,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The period in milliseconds after which the request should be timed
-         * out.
+         * The time in milliseconds after which a request that has no response
+         * yet is answered with HTTP status 503 (Service Unavailable). The route
+         * is not stopped, and its reply is discarded. 0 (the default) means no
+         * timeout. (currently only supported by camel-platform-http-vertx).
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -495,8 +534,11 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to include HTTP request headers (Accept, User-Agent, etc.)
-         * into HTTP response produced by this endpoint.
+         * Whether to copy the common HTTP request headers (such as Accept,
+         * Authorization, Cookie, Host and User-Agent) to the HTTP response when
+         * they are still message headers at the end of the route. When false,
+         * these headers are left out of the response; the other message headers
+         * are copied as the header filter strategy allows.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -511,8 +553,11 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to include HTTP request headers (Accept, User-Agent, etc.)
-         * into HTTP response produced by this endpoint.
+         * Whether to copy the common HTTP request headers (such as Accept,
+         * Authorization, Cookie, Host and User-Agent) to the HTTP response when
+         * they are still message headers at the end of the route. When false,
+         * these headers are left out of the response; the other message headers
+         * are copied as the header filter strategy allows.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -581,8 +626,12 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use BodyHandler for the request. If set to false then the
-         * request will no be read and parsed.
+         * Whether the HTTP server reads the request body before the route is
+         * called, keeping it in memory and parsing form fields and file
+         * uploads. When false, the body is not read: with
+         * camel-platform-http-vertx the message body is the paused Vert.x
+         * HttpServerRequest, which the route reads itself, and the form fields
+         * and file uploads are not parsed.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -597,8 +646,12 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use BodyHandler for the request. If set to false then the
-         * request will no be read and parsed.
+         * Whether the HTTP server reads the request body before the route is
+         * called, keeping it in memory and parsing form fields and file
+         * uploads. When false, the body is not read: with
+         * camel-platform-http-vertx the message body is the paused Vert.x
+         * HttpServerRequest, which the route reads itself, and the form fields
+         * and file uploads are not parsed.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -613,8 +666,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to enable the Cookie Handler that allows Cookie addition,
-         * expiry, and retrieval (currently only supported by
+         * Whether to set a CookieHandler as the exchange property
+         * CamelCookieHandler, with which the route reads the cookies of the
+         * request, adds cookies to the response (with the attributes of the
+         * cookie options) and expires cookies. (currently only supported by
          * camel-platform-http-vertx).
          * 
          * The option is a: <code>boolean</code> type.
@@ -630,8 +685,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to enable the Cookie Handler that allows Cookie addition,
-         * expiry, and retrieval (currently only supported by
+         * Whether to set a CookieHandler as the exchange property
+         * CamelCookieHandler, with which the route reads the cookies of the
+         * request, adds cookies to the response (with the attributes of the
+         * cookie options) and expires cookies. (currently only supported by
          * camel-platform-http-vertx).
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -647,8 +704,13 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use streaming for large requests and responses (currently
-         * only supported by camel-platform-http-vertx).
+         * Whether to read the request body as a stream, so a large body is not
+         * held in memory as one buffer: the body is copied into a stream cache
+         * as it arrives (spooled to disk when stream caching spooling is
+         * enabled), and the message body is an InputStream. A
+         * multipart/form-data request then fails. A response body that is an
+         * InputStream is streamed whether or not this is set. (currently only
+         * supported by camel-platform-http-vertx).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -663,8 +725,13 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use streaming for large requests and responses (currently
-         * only supported by camel-platform-http-vertx).
+         * Whether to read the request body as a stream, so a large body is not
+         * held in memory as one buffer: the body is copied into a stream cache
+         * as it arrives (spooled to disk when stream caching spooling is
+         * enabled), and the message body is an InputStream. A
+         * multipart/form-data request then fails. A response body that is an
+         * InputStream is streamed whether or not this is set. (currently only
+         * supported by camel-platform-http-vertx).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -796,9 +863,12 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A comma or whitespace separated list of file extensions. Uploads
-         * having these extensions will be stored locally. Null value or
-         * asterisk (*) will allow all files.
+         * A comma separated list of the file extensions (compared without
+         * regard to case) of the multipart/form-data file uploads that become
+         * attachments of the message (and the message body for a single
+         * upload); an upload with another extension is left out. The extension
+         * is the part of the file name after its first dot, such as tar.gz.
+         * When not set, or set to *, all uploads are accepted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -864,8 +934,9 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * An HTTP Server engine implementation to serve the requests of this
-         * endpoint.
+         * The PlatformHttpEngine (the HTTP server implementation) that serves
+         * the requests of this endpoint, instead of the engine of the
+         * component.
          * 
          * The option is a:
          * <code>org.apache.camel.component.platform.http.spi.PlatformHttpEngine</code> type.
@@ -880,8 +951,9 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * An HTTP Server engine implementation to serve the requests of this
-         * endpoint.
+         * The PlatformHttpEngine (the HTTP server implementation) that serves
+         * the requests of this endpoint, instead of the engine of the
+         * component.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.platform.http.spi.PlatformHttpEngine</code> type.
@@ -907,11 +979,29 @@ public interface PlatformHttpEndpointBuilderFactory {
          * Since: 3.0
          * Maven coordinates: org.apache.camel:camel-platform-http
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default PlatformHttpHeaderNameBuilder platformHttp() {
+            return PlatformHttpHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Platform HTTP (camel-platform-http)
+         * Expose HTTP endpoints using the HTTP server available in the current
+         * platform.
+         * 
+         * Category: http
+         * Since: 3.0
+         * Maven coordinates: org.apache.camel:camel-platform-http
+         * 
          * Syntax: <code>platform-http:path</code>
          * 
          * Path parameter: path (required)
-         * The path under which this endpoint serves the HTTP requests, for
-         * proxy use 'proxy'
+         * The path under which this endpoint serves the HTTP requests, such as
+         * /orders/{id}, where a {name} segment is a path parameter whose value
+         * becomes a message header. The path proxy makes this endpoint a
+         * forward proxy that serves the requests for any host, and sets the
+         * CamelHttpHost header from the Host header of the request (currently
+         * only supported by camel-platform-http-vertx).
          * 
          * @param path path
          * @return the dsl builder
@@ -931,8 +1021,12 @@ public interface PlatformHttpEndpointBuilderFactory {
          * Syntax: <code>platform-http:path</code>
          * 
          * Path parameter: path (required)
-         * The path under which this endpoint serves the HTTP requests, for
-         * proxy use 'proxy'
+         * The path under which this endpoint serves the HTTP requests, such as
+         * /orders/{id}, where a {name} segment is a path parameter whose value
+         * becomes a message header. The path proxy makes this endpoint a
+         * forward proxy that serves the requests for any host, and sets the
+         * CamelHttpHost header from the Host header of the request (currently
+         * only supported by camel-platform-http-vertx).
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -943,6 +1037,222 @@ public interface PlatformHttpEndpointBuilderFactory {
             return PlatformHttpEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Platform HTTP component.
+     */
+    public static class PlatformHttpHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final PlatformHttpHeaderNameBuilder INSTANCE = new PlatformHttpHeaderNameBuilder();
+
+        /**
+         * The HTTP method of the request, such as GET or POST.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpMethod}.
+         */
+        public String httpMethod() {
+            return "CamelHttpMethod";
+        }
+        /**
+         * The path of the request, such as /orders/42. With stripUriPrefix, the
+         * part of the path after the path of the endpoint.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpPath}.
+         */
+        public String httpPath() {
+            return "CamelHttpPath";
+        }
+        /**
+         * The URI of the request, without the scheme, host and port.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpUri}.
+         */
+        public String httpUri() {
+            return "CamelHttpUri";
+        }
+        /**
+         * The URL of the request, with the scheme, host and port.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpUrl}.
+         */
+        public String httpUrl() {
+            return "CamelHttpUrl";
+        }
+        /**
+         * The query string of the request, such as foo=bar&amp;beer=yes.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpQuery}.
+         */
+        public String httpQuery() {
+            return "CamelHttpQuery";
+        }
+        /**
+         * The query string of the request in the raw form it arrived in, before
+         * URL decoding.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpRawQuery}.
+         */
+        public String httpRawQuery() {
+            return "CamelHttpRawQuery";
+        }
+        /**
+         * The charset that the Content-Type of the request declares, if any.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpCharacterEncoding}.
+         */
+        public String httpCharacterEncoding() {
+            return "CamelHttpCharacterEncoding";
+        }
+        /**
+         * The Content-Type of the request body, and of the response body that
+         * the consumer sends.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The HTTP status code of the response that the consumer sends. When it
+         * is not set, the status is 200, or 204 when the response has no body,
+         * or 500 when the exchange failed.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
+        /**
+         * Set to Basic when the Authorization header of the request carries
+         * HTTP Basic credentials.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Authentication}.
+         */
+        public String authentication() {
+            return "CamelAuthentication";
+        }
+        /**
+         * With the platform-http:proxy forward proxy of the Vert.x engine, the
+         * value of the Host header of the request: the server that the request
+         * is for.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpHost}.
+         */
+        public String httpHost() {
+            return "CamelHttpHost";
+        }
+        /**
+         * The number of files that a multipart/form-data request uploads.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code AttachmentsSize}.
+         */
+        public String attachmentsSize() {
+            return "CamelAttachmentsSize";
+        }
+        /**
+         * The name of the uploaded file, without a path, when the request
+         * uploads one file. The body is then the file.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
+        /**
+         * The content type of the uploaded file, when the request uploads one
+         * file: from the extension of its name, or else the content type of the
+         * upload.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FileContentType}.
+         */
+        public String fileContentType() {
+            return "CamelFileContentType";
+        }
+        /**
+         * The size in bytes of the uploaded file, when the request uploads one
+         * file.
+         * 
+         * The option is a: {@code Long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FileLength}.
+         */
+        public String fileLength() {
+            return "CamelFileLength";
+        }
+        /**
+         * With the Vert.x engine, the path of the local copy of the uploaded
+         * file, when the request uploads one file.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FilePath}.
+         */
+        public String filePath() {
+            return "CamelFilePath";
+        }
     }
     static PlatformHttpEndpointBuilder endpointBuilder(String componentName, String path) {
         class PlatformHttpEndpointBuilderImpl extends AbstractEndpointBuilder implements PlatformHttpEndpointBuilder, AdvancedPlatformHttpEndpointBuilder {

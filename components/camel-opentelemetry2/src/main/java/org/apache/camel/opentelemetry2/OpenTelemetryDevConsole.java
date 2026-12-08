@@ -32,14 +32,14 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
 @DevConsole(name = "opentelemetry", displayName = "OpenTelemetry Spans",
-            description = "OpenTelemetry span data captured in dev mode")
+            description = "Lists the OpenTelemetry spans kept in memory in the dev profile, or their count and capacity")
 public class OpenTelemetryDevConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Whether to dump span data",
-              javaType = "java.lang.String", enums = "true,false")
+    @Metadata(label = "query", description = "Whether to list the latest finished spans instead of the span count and capacity",
+              javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String DUMP = "dump";
 
-    @Metadata(label = "query", description = "Limits the number of spans dumped", defaultValue = "100",
+    @Metadata(label = "query", description = "The maximum number of spans to list, the latest ones", defaultValue = "100",
               javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
@@ -48,8 +48,8 @@ public class OpenTelemetryDevConsole extends AbstractDevConsole {
             @Metadata(description = "The span id") String spanId,
             @Metadata(description = "The parent span id (only present when known)") String parentSpanId,
             @Metadata(description = "The span name") String name,
-            @Metadata(description = "The span kind") String kind,
-            @Metadata(description = "The span status") String status,
+            @Metadata(description = "The span kind: INTERNAL, SERVER, CLIENT, PRODUCER or CONSUMER") String kind,
+            @Metadata(description = "The span status code: UNSET, OK or ERROR") String status,
             @Metadata(description = "Epoch time in nanoseconds when the span started") long startEpochNanos,
             @Metadata(description = "Epoch time in nanoseconds when the span ended") long endEpochNanos,
             @Metadata(description = "The span duration in milliseconds") long durationMs,
@@ -68,7 +68,7 @@ public class OpenTelemetryDevConsole extends AbstractDevConsole {
 
     public OpenTelemetryDevConsole() {
         super("camel", "opentelemetry", "OpenTelemetry Spans",
-              "OpenTelemetry span data captured in dev mode");
+              "Lists the OpenTelemetry spans kept in memory in the dev profile, or their count and capacity");
     }
 
     @Override
@@ -78,9 +78,9 @@ public class OpenTelemetryDevConsole extends AbstractDevConsole {
             return "OpenTelemetry in-memory exporter is not enabled (requires dev profile)\n";
         }
 
-        String dump = optionString(options, DUMP);
-        if (dump != null) {
-            int limit = optionInt(options, LIMIT, 100);
+        boolean dump = optionBoolean(options, DUMP, false);
+        if (dump) {
+            int limit = Math.max(0, optionInt(options, LIMIT, 100));
             List<SpanData> spans = exporter.getFinishedSpans();
             int start = Math.max(0, spans.size() - limit);
             StringBuilder sb = new StringBuilder();
@@ -110,9 +110,9 @@ public class OpenTelemetryDevConsole extends AbstractDevConsole {
         List<SpanEntry> spanEntries = null;
 
         if (exporter != null) {
-            String dump = optionString(options, DUMP);
-            if (dump != null) {
-                int limit = optionInt(options, LIMIT, 100);
+            boolean dump = optionBoolean(options, DUMP, false);
+            if (dump) {
+                int limit = Math.max(0, optionInt(options, LIMIT, 100));
                 List<SpanData> spans = exporter.getFinishedSpans();
                 int start = Math.max(0, spans.size() - limit);
                 List<SpanData> selected = spans.subList(start, spans.size());

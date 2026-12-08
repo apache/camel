@@ -64,6 +64,7 @@ public class HashHelper {
                 hash("excludeConfigTypes", apiProxy.getExcludeConfigTypes());
                 hash("extraOptions", apiProxy.getExtraOptions());
                 hash("nullableOptions", apiProxy.getNullableOptions());
+                hash("requiredOptions", apiProxy.getRequiredOptions());
                 hash("classPrefix", apiProxy.getClassPrefix());
                 hash("aliases", apiProxy.getAliases());
             } else if (f instanceof ExtraOption) {

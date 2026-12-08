@@ -28,33 +28,91 @@ import org.apache.camel.spi.UriParams;
 
 @UriParams
 public class KnativeConfiguration implements Cloneable {
-    @UriParam
+    @UriParam(description = "The Knative environment: the resources (channels, endpoints and events) that the endpoints look"
+                            + " up by type and name, each with the URL to send to or the path to receive on. When not set,"
+                            + " the component loads it from environmentPath, else from the CAMEL_KNATIVE_CONFIGURATION"
+                            + " environment variable (the JSON itself, or a file: or classpath: location), else uses the"
+                            + " single KnativeEnvironment bean in the registry. KnativeResource beans in the registry are"
+                            + " looked up as well.")
     private KnativeEnvironment environment;
-    @UriParam
+    @UriParam(description = "The Knative SinkBinding that the producer sends to. Knative injects the URL of the sink into the"
+                            + " bound workload as the K_SINK environment variable (read as the property k.sink) and the"
+                            + " CloudEvents overrides as K_CE_OVERRIDES (property k.ce.overrides); the component adds a sink"
+                            + " resource with that URL and with the name, type, object kind and API version of the binding to"
+                            + " the Knative environment. The producer health check is DOWN while K_SINK is not set. Only the"
+                            + " component configuration adds the resource: set on an endpoint, only the health check uses it.")
     private KnativeSinkBinding sinkBinding;
-    @UriParam
+    @UriParam(description = "The name of the resource to look up in the Knative environment, for every endpoint of the"
+                            + " component, in place of the name in the endpoint URI. For an endpoint of type event, it is also"
+                            + " the CloudEvents type that the consumer accepts.")
     private String typeId;
-    @UriParam(defaultValue = "1.0", enums = "1.0,1.0.1,1.0.2")
+    @UriParam(defaultValue = "1.0", enums = "1.0,1.0.1,1.0.2",
+              description = "The version of the CloudEvents specification. The producer, and the consumer reply with"
+                            + " replyWithCloudEvent, send it as the ce-specversion attribute when the CamelCloudEventVersion"
+                            + " header is not set. All the versions use the attributes of CloudEvents 1.0.")
     private String cloudEventsSpecVersion = CloudEvents.v1_0.version();
-    @UriParam(defaultValue = "org.apache.camel.event")
+    @UriParam(defaultValue = "org.apache.camel.event",
+              description = "The CloudEvents type (ce-type) of the events that the producer sends, and of the consumer reply"
+                            + " with replyWithCloudEvent, when neither the CamelCloudEventType header nor the event type of the"
+                            + " resource in the Knative environment sets one. An endpoint of type event with a name in the URI"
+                            + " sends that name as the type instead.")
     private String cloudEventsType = "org.apache.camel.event";
-    @UriParam(prefix = "transport.")
+    @UriParam(prefix = "transport.",
+              description = "Options of the transport (camel-knative-http), with the transport. prefix, set on the HTTP"
+                            + " consumer and producer that the transport creates, for example transport.maxBodySize or"
+                            + " transport.basePath of the consumer. Set on the component, they also configure the transport"
+                            + " factories that the component discovers. Unknown options are ignored.")
     private Map<String, Object> transportOptions;
-    @UriParam(prefix = "filter.")
+    @UriParam(prefix = "filter.",
+              description = "Filters of the consumer, with the filter. prefix: the consumer accepts only the HTTP requests"
+                            + " where every named header equals the value or matches it as a Java regular expression. The name"
+                            + " is a Camel CloudEvents header, such as CamelCloudEventSource (which checks the ce-source HTTP"
+                            + " header), or an HTTP header name. A request that does not match goes to the next consumer on the same"
+                            + " path. A structured-mode event (Content-Type application/cloudevents+json) has no ce-* HTTP"
+                            + " headers, so a filter on a CloudEvents attribute does not accept it.")
     private Map<String, String> filters;
-    @UriParam(prefix = "ce.override.")
+    @UriParam(prefix = "ce.override.",
+              description = "CloudEvents attributes to set on the events that the producer sends, and on the consumer reply"
+                            + " with replyWithCloudEvent, with the ce.override. prefix. The name is the HTTP header of the"
+                            + " attribute, such as ce-type or ce-source (a camelCase name such as ceSource becomes ce-source),"
+                            + " and the value replaces the one of the message headers or of the defaults. A value can use"
+                            + " property placeholders.")
     private Map<String, String> ceOverride;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The API version of the Kubernetes object of the resource, such as eventing.knative.dev/v1 for a"
+                            + " broker. When set, the endpoint uses only the resources of the Knative environment with this"
+                            + " objectApiVersion (or knative.apiVersion metadata).")
     private String apiVersion;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The kind of the Kubernetes object of the resource, such as Broker or InMemoryChannel. When set,"
+                            + " the endpoint uses only the resources of the Knative environment with this objectKind (or"
+                            + " knative.kind metadata).")
     private String kind;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The name of the Kubernetes object of the resource, such as the name of the broker. When set, the"
+                            + " endpoint uses only the resources of the Knative environment with this objectName (or"
+                            + " knative.name metadata). The producer of an endpoint of type event also looks up the resource"
+                            + " by this name, as the name in its URI is the CloudEvents type.")
     private String name;
-    @UriParam(label = "consumer", defaultValue = "false")
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Whether the consumer replies with a CloudEvent: as the producer does, the reply gets the ce-*"
+                            + " HTTP headers from the CamelCloudEvent headers (those of the received event unless the route"
+                            + " changes them), the cloudEventsType and the ceOverride options. A Knative broker publishes such"
+                            + " a reply as a new event, so give it another type (for example with ceOverride) or the consumer"
+                            + " may receive its own reply again; an endpoint of type event replies with the type in its URI,"
+                            + " the type it consumes. When false, the reply does not get the CloudEvents attributes. Needs"
+                            + " reply.")
     private boolean replyWithCloudEvent;
-    @UriParam(label = "consumer,advanced", defaultValue = "true")
+    @UriParam(label = "consumer,advanced", defaultValue = "true",
+              description = "Whether the consumer sends the message headers and body back in the HTTP response. When false,"
+                            + " it answers 204 No Content without a body (or the error status when the exchange failed). When"
+                            + " not set, the reply setting of the resource in the Knative environment applies, which is true"
+                            + " by default.")
     private Boolean reply;
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Whether to leave the stack trace out of the response when the exchange failed: the consumer"
+                            + " answers the error status (500 unless the CamelHttpResponseCode header sets one) with an empty"
+                            + " body. When false, the body is the stack trace as text/plain. Applies only with reply.")
     private boolean muteException = true;
     @UriParam(label = "consumer", defaultValue = "false",
               description = "Whether the consumer routes each request synchronously. When true, the route runs on a thread of the"
@@ -78,9 +136,6 @@ public class KnativeConfiguration implements Cloneable {
         return environment;
     }
 
-    /**
-     * The environment
-     */
     public void setEnvironment(KnativeEnvironment environment) {
         this.environment = environment;
     }
@@ -89,9 +144,6 @@ public class KnativeConfiguration implements Cloneable {
         return sinkBinding;
     }
 
-    /**
-     * The SinkBinding configuration.
-     */
     public void setSinkBinding(KnativeSinkBinding sinkBinding) {
         this.sinkBinding = sinkBinding;
     }
@@ -100,9 +152,6 @@ public class KnativeConfiguration implements Cloneable {
         return typeId;
     }
 
-    /**
-     * The name of the service to lookup from the {@link KnativeEnvironment}.
-     */
     public void setTypeId(String typeId) {
         this.typeId = typeId;
     }
@@ -111,15 +160,6 @@ public class KnativeConfiguration implements Cloneable {
         return replyWithCloudEvent;
     }
 
-    /**
-     * Transforms the reply into a cloud event that will be processed by the caller.
-     *
-     * When listening to events from a Knative Broker, if this flag is enabled, replies will be published to the same
-     * Broker where the request comes from (beware that if you don't change the "type" of the received message, you may
-     * create a loop and receive your same reply).
-     *
-     * When this flag is disabled, CloudEvent headers are removed from the reply.
-     */
     public void setReplyWithCloudEvent(boolean replyWithCloudEvent) {
         this.replyWithCloudEvent = replyWithCloudEvent;
     }
@@ -128,9 +168,6 @@ public class KnativeConfiguration implements Cloneable {
         return cloudEventsSpecVersion;
     }
 
-    /**
-     * Set the version of the cloudevents spec.
-     */
     public void setCloudEventsSpecVersion(String cloudEventsSpecVersion) {
         this.cloudEventsSpecVersion = cloudEventsSpecVersion;
     }
@@ -139,9 +176,6 @@ public class KnativeConfiguration implements Cloneable {
         return cloudEventsType;
     }
 
-    /**
-     * Set the event-type information of the produced events.
-     */
     public void setCloudEventsType(String cloudEventsType) {
         this.cloudEventsType = cloudEventsType;
     }
@@ -150,9 +184,6 @@ public class KnativeConfiguration implements Cloneable {
         return transportOptions;
     }
 
-    /**
-     * Set the transport options.
-     */
     public void setTransportOptions(Map<String, Object> transportOptions) {
         this.transportOptions = new HashMap<>(transportOptions);
     }
@@ -172,9 +203,6 @@ public class KnativeConfiguration implements Cloneable {
         return filters;
     }
 
-    /**
-     * Set the filters.
-     */
     public void setFilters(Map<String, String> filters) {
         this.filters = new HashMap<>(filters);
     }
@@ -183,9 +211,6 @@ public class KnativeConfiguration implements Cloneable {
         return ceOverride;
     }
 
-    /**
-     * CloudEvent headers to override
-     */
     public void setCeOverride(Map<String, String> ceOverride) {
         this.ceOverride = new HashMap<>(ceOverride);
     }
@@ -194,9 +219,6 @@ public class KnativeConfiguration implements Cloneable {
         return apiVersion;
     }
 
-    /**
-     * The version of the k8s resource referenced by the endpoint.
-     */
     public void setApiVersion(String apiVersion) {
         this.apiVersion = apiVersion;
     }
@@ -205,9 +227,6 @@ public class KnativeConfiguration implements Cloneable {
         return kind;
     }
 
-    /**
-     * The type of the k8s resource referenced by the endpoint.
-     */
     public void setKind(String kind) {
         this.kind = kind;
     }
@@ -216,9 +235,6 @@ public class KnativeConfiguration implements Cloneable {
         return name;
     }
 
-    /**
-     * The name of the k8s resource referenced by the endpoint.
-     */
     public void setName(String name) {
         this.name = name;
     }
@@ -227,9 +243,6 @@ public class KnativeConfiguration implements Cloneable {
         return reply;
     }
 
-    /**
-     * If the consumer should construct a full reply to knative request.
-     */
     public void setReply(Boolean reply) {
         this.reply = reply;
     }
@@ -238,10 +251,6 @@ public class KnativeConfiguration implements Cloneable {
         return muteException;
     }
 
-    /**
-     * If enabled and an Exchange failed processing on the consumer side the response's body won't contain the
-     * exception's stack trace.
-     */
     public void setMuteException(boolean muteException) {
         this.muteException = muteException;
     }
@@ -250,9 +259,6 @@ public class KnativeConfiguration implements Cloneable {
         return synchronous;
     }
 
-    /**
-     * Whether the consumer routes each request synchronously.
-     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }

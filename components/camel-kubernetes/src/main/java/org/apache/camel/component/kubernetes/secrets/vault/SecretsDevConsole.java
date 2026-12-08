@@ -18,7 +18,6 @@ package org.apache.camel.component.kubernetes.secrets.vault;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +33,8 @@ import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.vault.KubernetesVaultConfiguration;
 
-@DevConsole(name = "kubernetes-secrets", displayName = "Kubernetes Secrets", description = "Kubernetes Cluster Secrets")
+@DevConsole(name = "kubernetes-secrets", displayName = "Kubernetes Secrets",
+            description = "Shows the Kubernetes secret properties function: the master URL, whether Camel reloads on secret updates, and the secrets that secret: and secret-binary: placeholders looked up through the API server")
 public class SecretsDevConsole extends AbstractDevConsole {
 
     private SecretPropertiesFunction propertiesFunction;
@@ -44,15 +44,16 @@ public class SecretsDevConsole extends AbstractDevConsole {
     }
 
     public record Response(
-            @Metadata(description = "The Kubernetes master URL (only present when configured)") String masterUrl,
-            @Metadata(description = "The login method (only present when configured)") String login,
-            @Metadata(description = "Whether secret refresh is enabled (only present when configured)") Boolean refreshEnabled,
-            @Metadata(description = "Epoch time in milliseconds the refresh task started (only present when known)") Long startCheckTimestamp,
-            @Metadata(description = "The secrets in use") List<SecretEntry> secrets) {
+            @Metadata(description = "The master URL of the Kubernetes client of the secret properties function (only present when known)") String masterUrl,
+            @Metadata(description = "Always OAuth Token when masterUrl is present; it does not tell how the client authenticates") String login,
+            @Metadata(description = "Whether the Kubernetes vault configuration reloads Camel when a secret is updated (only present when that configuration exists)") Boolean refreshEnabled,
+            @Metadata(description = "When the task that watches the secrets for updates started, in milliseconds since the epoch (only present when it started)") Long startCheckTimestamp,
+            @Metadata(description = "The names of the secrets that secret: and secret-binary: placeholders looked up through the Kubernetes API server (not the ones read from a mount path), sorted") List<SecretEntry> secrets) {
     }
 
     public SecretsDevConsole() {
-        super("camel", "kubernetes-secrets", "Kubernetes Secrets", "Kubernetes Cluster Secrets");
+        super("camel", "kubernetes-secrets", "Kubernetes Secrets",
+              "Shows the Kubernetes secret properties function: the master URL, whether Camel reloads on secret updates, and the secrets that secret: and secret-binary: placeholders looked up through the API server");
     }
 
     @Override
@@ -93,17 +94,8 @@ public class SecretsDevConsole extends AbstractDevConsole {
                 String s = start != null ? TimeUtils.printSince(start.toEpochMilli()) : "none";
                 sb.append(String.format("%n    Running Since: %s", s));
             }
-            List<String> sorted = new ArrayList<>();
-            if (kubernetes != null) {
-                sb.append("\n\nSecrets in use:");
-
-                if (kubernetes.getSecrets() != null && !kubernetes.getSecrets().isEmpty()) {
-                    sorted = new ArrayList<>(List.of(kubernetes.getSecrets().split(",")));
-                    Collections.sort(sorted);
-                }
-            }
-
-            for (String sec : sorted) {
+            sb.append("\n\nSecrets in use:");
+            for (String sec : SecretsReloadTriggerTask.secretsInUse(getCamelContext())) {
                 sb.append(String.format("%n    %s", sec));
             }
         }
@@ -135,14 +127,8 @@ public class SecretsDevConsole extends AbstractDevConsole {
             }
         }
 
-        List<String> sorted = new ArrayList<>();
-        if (kubernetes != null && kubernetes.getSecrets() != null && !kubernetes.getSecrets().isEmpty()) {
-            sorted.addAll(List.of(kubernetes.getSecrets().split(",")));
-            Collections.sort(sorted);
-        }
-
         List<SecretEntry> secrets = new ArrayList<>();
-        for (String sec : sorted) {
+        for (String sec : SecretsReloadTriggerTask.secretsInUse(getCamelContext())) {
             secrets.add(new SecretEntry(sec));
         }
 

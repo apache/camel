@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "route",
     "title": "Route",
-    "description": "Route information",
+    "description": "Lists the routes with their state, source, uptime, last error and exchange statistics, and starts, stops, suspends or resumes routes",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.impl.console.RouteDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "action": {
@@ -31,7 +31,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Action to perform such as start,stop,suspend,resume on one or more routes"
+      "description": "Starts, stops, suspends or resumes the routes that match filter (all routes when no filter is given)"
     },
     "filter": {
       "index": 1,
@@ -45,7 +45,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the routes matching by route id, route uri, or route group, and source location"
+      "description": "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression), or group:<pattern> to match the route group. With action, a comma-separated list of patterns of route ids (or group:<pattern>) to act on, all routes when not given"
     },
     "limit": {
       "index": 2,
@@ -59,7 +59,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Limits the number of entries displayed"
+      "description": "Maximum number of routes to show"
     },
     "processors": {
       "index": 3,
@@ -74,7 +74,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to include processors"
+      "description": "Whether to include the processors of each route, with their statistics"
     }
   },
   "response": {
@@ -143,7 +143,7 @@
             },
             "state": {
               "type": "string",
-              "description": "The route state"
+              "description": "The route state, such as Started, Stopped or Suspended"
             },
             "supportsSuspension": {
               "type": "boolean",
@@ -166,7 +166,7 @@
               "properties": {
                 "phase": {
                   "type": "string",
-                  "description": "The error phase"
+                  "description": "The lifecycle phase in which the error happened: Start, Stop, Suspend, Resume, Shutdown or Remove"
                 },
                 "timestamp": {
                   "type": "integer",
@@ -194,19 +194,19 @@
               "properties": {
                 "coverage": {
                   "type": "string",
-                  "description": "Route coverage (only present when computable)"
+                  "description": "Number of processors of the route that have processed at least one exchange, as covered\/total (only present when computable)"
                 },
                 "load01": {
                   "type": "string",
-                  "description": "1 minute load average (only present when available)"
+                  "description": "Average number of inflight exchanges (not CPU load) over the last minute (only present when available)"
                 },
                 "load05": {
                   "type": "string",
-                  "description": "5 minute load average (only present when available)"
+                  "description": "Average number of inflight exchanges (not CPU load) over the last 5 minutes (only present when available)"
                 },
                 "load15": {
                   "type": "string",
-                  "description": "15 minute load average (only present when available)"
+                  "description": "Average number of inflight exchanges (not CPU load) over the last 15 minutes (only present when available)"
                 },
                 "exchangesThroughput": {
                   "type": "string",
@@ -214,7 +214,7 @@
                 },
                 "idleSince": {
                   "type": "integer",
-                  "description": "Epoch time in milliseconds since the route has been idle"
+                  "description": "Time in milliseconds the route has been idle (no inflight exchanges) since the last exchange completed or failed; -1 when not idle or before the first exchange"
                 },
                 "exchangesTotal": {
                   "type": "integer",
@@ -349,7 +349,7 @@
                   },
                   "state": {
                     "type": "string",
-                    "description": "The processor state"
+                    "description": "The processor state, such as Started or Stopped"
                   },
                   "disabled": {
                     "type": "boolean",
@@ -382,7 +382,7 @@
                   },
                   "processor": {
                     "type": "string",
-                    "description": "The processor name"
+                    "description": "The short name of the processor, such as to or log"
                   },
                   "level": {
                     "type": "integer",
@@ -418,7 +418,7 @@
                     "properties": {
                       "idleSince": {
                         "type": "integer",
-                        "description": "Epoch time in milliseconds since the processor has been idle"
+                        "description": "How long the processor has been idle, in milliseconds since the last exchange completed or failed; -1 when an exchange is inflight or none has completed yet"
                       },
                       "exchangesTotal": {
                         "type": "integer",
@@ -446,7 +446,7 @@
                       },
                       "exchangesThroughput": {
                         "type": "string",
-                        "description": "Messages per second throughput (only present when available)"
+                        "description": "Exchanges per second, averaged over the last minute (only present when available)"
                       },
                       "meanProcessingTime": {
                         "type": "integer",
@@ -516,7 +516,7 @@
                   "level"
                 ]
               },
-              "description": "The route's processors (only present when requested)"
+              "description": "The route's processors (only present when processors is true)"
             }
           },
           "required": [

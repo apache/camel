@@ -16,7 +16,7 @@
 
 The Google Drive component provides access to the
 http://drive.google.com[Google Drive file storage service] via the
-https://developers.google.com/drive/v2/reference[Google Drive Web APIs].
+https://developers.google.com/drive/api/reference/rest/v3[Google Drive API (v3)].
 
 Google Drive uses
 the https://developers.google.com/accounts/docs/OAuth2[OAuth 2.0
@@ -32,7 +32,7 @@ In the case of a https://developers.google.com/identity/protocols/oauth2#service
 credentials consist of a JSON-file (serviceAccountKey). You can also use
 https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority[delegation domain-wide authority]
 (delegate) and one, several, or all possible
-https://developers.google.com/drive/api/v2/about-auth[Drive API (V2) Auth Scopes].
+https://developers.google.com/drive/api/guides/api-specific-auth[Drive API scopes].
 
 Maven users will need to add the following dependency to their pom.xml
 for this component:
@@ -52,7 +52,7 @@ for this component:
 The GoogleDrive Component uses the following URI format:
 
 ----
-google-drive://endpoint-prefix/endpoint?[options]
+google-drive:apiName/methodName[?options]
 ----
 
 
@@ -69,6 +69,9 @@ exchange headers in addition to the endpoint options. If the route consumes mess
 producers, strip these internal headers at the trust boundary -- for example with
 `removeHeaders("Camel*")` -- before the message reaches this component, so that a sender cannot
 override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
+The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback`
+of the Google API are never set on the request from options or headers: the client always calls the API
+with the credential of the endpoint.
 ====
 
 

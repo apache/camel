@@ -46,6 +46,7 @@ import org.apache.camel.component.salesforce.SalesforceLoginConfig;
 import org.apache.camel.component.salesforce.api.SalesforceException;
 import org.apache.camel.component.salesforce.api.dto.RestError;
 import org.apache.camel.component.salesforce.api.utils.JsonUtils;
+import org.apache.camel.component.salesforce.internal.client.SalesforceSecurityHandler;
 import org.apache.camel.component.salesforce.internal.dto.LoginError;
 import org.apache.camel.component.salesforce.internal.dto.LoginToken;
 import org.apache.camel.support.jsse.KeyStoreParameters;
@@ -176,6 +177,7 @@ public class SalesforceSession extends ServiceSupport {
 
                 // login to Salesforce and get session id
                 final Request loginPost = getLoginRequest(null);
+                SalesforceSecurityHandler.markSessionRequest(loginPost);
                 try {
 
                     final ContentResponse loginResponse = loginPost.send();
@@ -373,6 +375,7 @@ public class SalesforceSession extends ServiceSupport {
                 String logoutUrl
                         = (instanceUrl == null ? config.getLoginUrl() : instanceUrl) + OAUTH2_REVOKE_PATH + accessToken;
                 final Request logoutGet = httpClient.newRequest(logoutUrl).timeout(timeout, TimeUnit.MILLISECONDS);
+                SalesforceSecurityHandler.markSessionRequest(logoutGet);
                 final ContentResponse logoutResponse = logoutGet.send();
 
                 final int statusCode = logoutResponse.getStatus();

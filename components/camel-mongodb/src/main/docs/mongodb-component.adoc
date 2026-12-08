@@ -2,7 +2,7 @@
 :doctitle: MongoDB
 :shortname: mongodb
 :artifactid: camel-mongodb
-:description: Perform operations on MongoDB documents and collections.
+:description: Insert, query, update and delete documents in MongoDB collections, and receive new documents or change events from a collection.
 :since: 2.19
 :supportlevel: Stable
 :tabs-sync-option:
@@ -593,21 +593,10 @@ YAML::
 ----
 ====
 
-The operation will return a WriteResult, and depending on the
-`WriteConcern` or the value of the `invokeGetLastError` option,
-`getLastError()` would have been called already or not. If you want to
-access the ultimate result of the write operation, you need to retrieve
-the `CommandResult` by calling `getLastError()` or
-`getCachedLastError()` on the `WriteResult`. Then you can verify the
-result by calling `CommandResult.ok()`,
-`CommandResult.getErrorMessage()` and/or `CommandResult.getException()`.
-
 Note that the new object's `_id` must be unique in the collection. If
 you don't specify the value, MongoDB will automatically generate one for
 you. But if you do specify it, and it is not unique, the insert operation
-will fail (and for Camel to notice, you will need to enable
-invokeGetLastError or set a WriteConcern that waits for the write
-result).
+will fail.
 
 This is not a limitation of the component, but it is how things work in
 MongoDB for higher throughput. If you are using a custom `_id`, you are
@@ -739,7 +728,7 @@ records, set the `CamelMongoDbMultiUpdate` IN message header to `true`.
 
 
 A header with key `CamelMongoDbRecordsAffected` will be returned with the number of
-records updated (copied from `WriteResult.getN()`).
+records updated (from `UpdateResult.getModifiedCount()`).
 
 For example, the following will update *all* records whose filterField
 field equals true by setting the value of the "scientist" field to
@@ -799,9 +788,9 @@ Bson conditionField = Filters.eq("conditionField", true);
 Object result = template.requestBody("direct:remove", conditionField);
 ----
 
-A header with key `CamelMongoDbRecordsAffected` is returned with type `int`,
-containing the number of records deleted (copied from
-`WriteResult.getN()`).
+A header with key `CamelMongoDbRecordsAffected` is returned with type `long`,
+containing the number of records deleted (from
+`DeleteResult.getDeletedCount()`).
 
 ==== Bulk Write Operations
 
@@ -1335,6 +1324,9 @@ When a route id is configured, the token key is computed as `<routeId>/<collecti
 If no route id is configured, Camel falls back to the endpoint URI.
 
 The resume token is a BSON document. It is persisted as a serialized JSON string and parsed back to a `BsonDocument` when restored.
+
+When both options are set, the token stored in the repository wins, and `changeStreamToken` is only used until a token
+has been stored. To start again from `changeStreamToken`, remove the stored token from the repository.
 
 The following example configures endpoint-level token persistence:
 

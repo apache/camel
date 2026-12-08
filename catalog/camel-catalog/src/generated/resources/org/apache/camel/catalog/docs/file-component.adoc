@@ -2,7 +2,7 @@
 :doctitle: File
 :shortname: file
 :artifactid: camel-file
-:description: Read and write files.
+:description: Read and write files in a directory of the file system.
 :since: 1.0
 :supportlevel: Stable
 :tabs-sync-option:
@@ -791,10 +791,11 @@ YAML::
 
 === Filename Expression
 
-Filename can be set either using the *expression* option or as a
-string-based xref:languages:file-language.adoc[File Language] expression in the
-`CamelFileName` header. See the xref:languages:file-language.adoc[File Language]
-for syntax and samples.
+The filename can be set with the `fileName` option, as a xref:languages:file-language.adoc[File Language]
+expression, or with the `CamelFileName` header. A `String` in the header is used as is, not evaluated as an
+expression; to compute the name in the header, set an `Expression` object, or set the header with an expression in the
+route (such as `setHeader` with `simple`). See the xref:languages:file-language.adoc[File Language] for syntax and
+samples.
 
 [[File2-Consumingfilesfromfolderswhereothersdropfilesdirectly]]
 === Consuming files from folders where others drop files directly

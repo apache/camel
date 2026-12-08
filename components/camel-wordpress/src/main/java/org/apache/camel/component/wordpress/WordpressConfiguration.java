@@ -32,22 +32,29 @@ public class WordpressConfiguration {
 
     private URI uri;
 
-    @UriParam(description = "The Wordpress API URL from your site, e.g. http://myblog.com/wp-json/")
+    @UriParam(description = "The URL of the WordPress REST API of your site, for example http://myblog.com/wp-json/")
     @Metadata(required = true)
     private String url;
-    @UriParam(description = "The Wordpress REST API version", defaultValue = WordpressConstants.API_VERSION)
+    @UriParam(description = "The version of the WordPress REST API, used in the request paths (wp/v2/posts for version 2).",
+              defaultValue = WordpressConstants.API_VERSION)
     private String apiVersion = WordpressConstants.API_VERSION;
-    @UriParam(description = "Authorized user to perform writing operations")
+    @UriParam(description = "The name of an authorized user, needed to perform write operations.")
     private String user;
-    @UriParam(description = "Password from authorized user", label = "security", security = "secret")
+    @UriParam(description = "The password of the authorized user.", label = "security", security = "secret")
     private String password;
-    @UriParam(description = "The entity ID. Should be passed when the operation performed requires a specific entity, e.g. deleting a post")
+    @UriParam(description = "The id of the post or user to work with. With it, the consumer polls only this entity, and the producer"
+                            + " updates it, or deletes it with the delete operation detail. Without it, the consumer polls the"
+                            + " search criteria and the producer creates a new entity.")
     private Integer id;
-    @UriParam(description = "The criteria to use with complex searches.", prefix = "criteria.", multiValue = true)
+    @UriParam(description = "The search parameters of the consumer, with the property names of PostSearchCriteria or"
+                            + " UserSearchCriteria, for example criteria.perPage=10. Not used when searchCriteria or id is set.",
+              prefix = "criteria.", multiValue = true)
     private Map<String, Object> criteria;
-    @UriParam(description = "Whether to bypass trash and force deletion.")
+    @UriParam(description = "Whether the delete of a post removes it permanently instead of moving it to the trash. A user is always"
+                            + " deleted permanently.")
     private boolean force;
-    @UriParam(description = "Search criteria")
+    @UriParam(description = "The search criteria of the consumer: a PostSearchCriteria for post or a UserSearchCriteria for user, of the"
+                            + " org.apache.camel.component.wordpress.api.model package. When set, the criteria options are not used.")
     private SearchCriteria searchCriteria;
 
     public String getUrl() {

@@ -30,11 +30,17 @@ import org.apache.pulsar.client.api.PulsarClient;
 @Component("pulsar")
 public class PulsarComponent extends DefaultComponent {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "An AutoConfiguration that, when an endpoint is created, creates its tenant and namespace with"
+                            + " the Pulsar admin client if they do not exist yet. A failure is only logged.")
     private AutoConfiguration autoConfiguration;
-    @Metadata(label = "advanced", autowired = true)
+    @Metadata(label = "advanced", autowired = true,
+              description = "The Pulsar client that all the endpoints use. When set, the endpoints do not create a client of"
+                            + " their own, and serviceUrl, the authentication options and the TLS options are not used.")
     private PulsarClient pulsarClient;
-    @Metadata(label = "consumer,advanced")
+    @Metadata(label = "consumer,advanced",
+              description = "A factory that creates the PulsarMessageReceipt set in the message_receipt header when"
+                            + " allowManualAcknowledgement is enabled, to provide an implementation other than the default.")
     private PulsarMessageReceiptFactory pulsarMessageReceiptFactory = new DefaultPulsarMessageReceiptFactory();
     @Metadata
     private PulsarConfiguration configuration = new PulsarConfiguration();
@@ -88,9 +94,6 @@ public class PulsarComponent extends DefaultComponent {
         return autoConfiguration;
     }
 
-    /**
-     * The pulsar auto configuration
-     */
     public void setAutoConfiguration(AutoConfiguration autoConfiguration) {
         this.autoConfiguration = autoConfiguration;
     }
@@ -99,9 +102,6 @@ public class PulsarComponent extends DefaultComponent {
         return pulsarClient;
     }
 
-    /**
-     * The pulsar client
-     */
     public void setPulsarClient(PulsarClient pulsarClient) {
         this.pulsarClient = pulsarClient;
     }
@@ -110,9 +110,6 @@ public class PulsarComponent extends DefaultComponent {
         return pulsarMessageReceiptFactory;
     }
 
-    /**
-     * Provide a factory to create an alternate implementation of {@link PulsarMessageReceipt}.
-     */
     public void setPulsarMessageReceiptFactory(PulsarMessageReceiptFactory pulsarMessageReceiptFactory) {
         this.pulsarMessageReceiptFactory = pulsarMessageReceiptFactory;
     }

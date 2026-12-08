@@ -161,8 +161,9 @@ public interface Lambda2Constants {
     // Pagination constants
     @Metadata(label = "listFunctions listVersions listAliases listEventSourceMapping listTags",
               description = "The pagination token. Set it to the value of this header that a previous list returned, to get"
-                            + " the next page. listFunctions, listVersions, listAliases and listFunctionUrlConfigs set it to the"
-                            + " token of the next page, or to null when there are no more results.",
+                            + " the next page. listFunctions, listVersions, listAliases, listEventSourceMapping and"
+                            + " listFunctionUrlConfigs set it to the token of the next page, or to null when there are no more"
+                            + " results.",
               javaType = "String")
     String MARKER = "CamelAwsLambdaMarker";
     @Metadata(label = "listFunctions listVersions listAliases listEventSourceMapping",

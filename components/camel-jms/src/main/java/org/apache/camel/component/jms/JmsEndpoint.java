@@ -124,7 +124,8 @@ public class JmsEndpoint extends DefaultEndpoint
     private boolean pubSubDomain;
     private JmsBinding binding;
     @UriPath(defaultValue = "queue", enums = "queue,topic,temp-queue,temp-topic",
-             description = "The kind of destination to use")
+             description = "The kind of destination: queue, topic, temp-queue (a temporary queue) or temp-topic (a temporary "
+                           + "topic).")
     private String destinationType;
     @UriPath(description = "Name of the queue or topic to use as destination")
     @Metadata(required = true)

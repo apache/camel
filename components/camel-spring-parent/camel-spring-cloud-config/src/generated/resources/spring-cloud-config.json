@@ -3,12 +3,12 @@
     "kind": "other",
     "name": "spring-cloud-config",
     "title": "Spring Cloud Config",
-    "description": "Camel Spring Cloud Config support",
+    "description": "Resolve property placeholders from a Spring Cloud Config server (spring-config: prefix), and reload the CamelContext when the values change",
     "deprecated": false,
     "firstVersion": "4.12.0",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-spring-cloud-config",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

@@ -22,13 +22,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-spring-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-spring-cloud-config</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Spring Cloud Config</name>
-    <description>Camel Spring Cloud Config support</description>
+    <description>Resolve property placeholders from a Spring Cloud Config server (spring-config: prefix), and reload the CamelContext when the values change</description>
 
     <properties>
         <firstVersion>4.12.0</firstVersion>

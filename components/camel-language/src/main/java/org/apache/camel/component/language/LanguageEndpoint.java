@@ -71,24 +71,60 @@ public class LanguageEndpoint extends ResourceEndpoint {
     private boolean contentResolvedFromResource;
 
     @UriPath(enums = "bean,constant,datasonnet,exchangeProperty,file,groovy,header,hl7terser,java,joor,jq,js,jsonpath"
-                     + ",mvel,python,python3,quickjs,ref,simple,spel,tokenize,variable,xpath,xquery,xtokenize")
+                     + ",mvel,python,python3,quickjs,ref,simple,spel,tokenize,variable,xpath,xquery,xtokenize",
+             description = "The name of the language that evaluates the script, such as simple, groovy, jsonpath or xpath."
+                           + " The language is resolved by this name when the endpoint is created, so the JAR of the"
+                           + " language (for example camel-groovy) must be on the classpath.")
     @Metadata(required = true)
     private String languageName;
     // resourceUri is optional in the language endpoint
-    @UriPath(description = "Path to the resource, or a reference to lookup a bean in the Registry to use as the resource")
+    @UriPath(description = "The script, given in the URI after the language name, which is URL decoded as UTF-8."
+                           + " With the resource: prefix it is instead the URI of a resource that holds the script, for"
+                           + " example resource:classpath:script.txt or resource:file:script.txt (a resource without a"
+                           + " scheme is loaded from the classpath). The content of such a resource is read once and"
+                           + " kept in memory when contentCache is enabled, and the script option takes precedence over"
+                           + " it. Without the prefix, a script that starts with classpath:, file:, http:, https:, ref:"
+                           + " or bean: is loaded from that resource, and #name looks it up in the Registry, on every"
+                           + " message unless cacheScript is enabled.")
     @Metadata(supportFileReference = true)
     private String resourceUri;
-    @UriParam
+    @UriParam(description = "The script to evaluate, as an alternative to giving it in the URI after the language name."
+                            + " It takes precedence over a resource given with the resource: prefix. A script that"
+                            + " starts with classpath:, file:, http:, https:, ref: or bean: is loaded from that resource,"
+                            + " and #name looks it up in the Registry, on every message unless cacheScript is enabled.")
     private String script;
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether the result of the script replaces the message body. When false, the script is still"
+                            + " evaluated, but its result is discarded and the message body is unchanged.")
     private boolean transform = true;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether the content of the resource is binary data instead of a script. When true, the"
+                            + " content is not evaluated, and the result is the content as a java.io.InputStream. Applies"
+                            + " only when the script is loaded from a resource (with the resource: prefix, a scheme such"
+                            + " as classpath: or file:, or #name). An inline script, or a script in the"
+                            + " CamelLanguageScript header, is evaluated as usual.")
     private boolean binary;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether to compile the script once and reuse the compiled expression for every message,"
+                            + " instead of compiling it for each message. An inline script, or a script loaded from"
+                            + " classpath:, file:, http:, https:, ref: or bean: (which is then loaded only once), is"
+                            + " compiled before the first message. A script from a resource with the resource: prefix is"
+                            + " compiled at the first message, and is kept only while contentCache is enabled. Reusing the"
+                            + " expression can carry state of the language from one exchange to the next. A script in"
+                            + " the CamelLanguageScript header is never cached.")
     private boolean cacheScript;
-    @UriParam(defaultValue = "false")
+    @UriParam(defaultValue = "false",
+              description = "Whether the script can be given in the CamelLanguageScript message header. The header, when"
+                            + " present, takes precedence over the script of the endpoint, is used for that message only,"
+                            + " and is removed after use. It holds an org.apache.camel.Expression or the script text; text"
+                            + " that starts with resource:, classpath:, file:, http:, https:, ref: or bean: is loaded from"
+                            + " that resource, and #name looks it up in the Registry. Enable this only when the header"
+                            + " cannot come from an untrusted sender, as the sender can then run any script of the"
+                            + " language and load any resource.")
     private boolean allowTemplateFromHeader;
-    @UriParam
+    @UriParam(description = "The fully qualified class name of the type of the result, such as java.lang.String. The"
+                            + " language is given this type when it compiles the script, and the result is converted to it."
+                            + " Binary content is not converted.")
     private String resultType;
     private volatile Class<?> resultTypeClass;
 
@@ -191,14 +227,6 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return transform;
     }
 
-    /**
-     * Whether or not the result of the script should be used as message body.
-     * <p/>
-     * This options is default <tt>true</tt>.
-     *
-     * @param transform <tt>true</tt> to use result as new message body, <tt>false</tt> to keep the existing message
-     *                  body
-     */
     public void setTransform(boolean transform) {
         this.transform = transform;
     }
@@ -207,31 +235,14 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return binary;
     }
 
-    /**
-     * Whether the script is binary content or text content.
-     * <p/>
-     * By default the script is read as text content (eg <tt>java.lang.String</tt>)
-     *
-     * @param binary <tt>true</tt> to read the script as binary, instead of text based.
-     */
     public void setBinary(boolean binary) {
         this.binary = binary;
     }
 
-    /**
-     * Sets the name of the language to use
-     *
-     * @param languageName the name of the language
-     */
     public void setLanguageName(String languageName) {
         this.languageName = languageName;
     }
 
-    /**
-     * Path to the resource, or a reference to lookup a bean in the Registry to use as the resource
-     *
-     * @param resourceUri the resource path
-     */
     @Override
     public void setResourceUri(String resourceUri) {
         super.setResourceUri(resourceUri);
@@ -242,11 +253,6 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return super.getResourceUri();
     }
 
-    /**
-     * Sets the script to execute
-     *
-     * @param script the script
-     */
     public void setScript(String script) {
         this.script = script;
     }
@@ -267,12 +273,6 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return cacheScript;
     }
 
-    /**
-     * Whether to cache the compiled script and reuse
-     * <p/>
-     * Notice reusing the script can cause side effects from processing one Camel {@link org.apache.camel.Exchange} to
-     * the next {@link org.apache.camel.Exchange}.
-     */
     public void setCacheScript(boolean cacheScript) {
         this.cacheScript = cacheScript;
     }
@@ -281,12 +281,6 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -295,9 +289,6 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return resultType;
     }
 
-    /**
-     * Sets the class of the result type (type from output)
-     */
     public void setResultType(String resultType) {
         this.resultType = resultType;
     }

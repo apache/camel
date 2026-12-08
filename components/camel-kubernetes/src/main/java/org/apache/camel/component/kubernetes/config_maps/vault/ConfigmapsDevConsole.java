@@ -18,7 +18,6 @@ package org.apache.camel.component.kubernetes.config_maps.vault;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -35,25 +34,26 @@ import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.vault.KubernetesConfigMapVaultConfiguration;
 
 @DevConsole(name = "kubernetes-configmaps", displayName = "Kubernetes Config Maps",
-            description = "Kubernetes Cluster Config Maps")
+            description = "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps that configmap: and configmap-binary: placeholders looked up through the API server")
 public class ConfigmapsDevConsole extends AbstractDevConsole {
 
-    public record ConfigMapEntry(@Metadata(description = "The config map (secret) name") String name) {
+    public record ConfigMapEntry(@Metadata(description = "The config map name") String name) {
     }
 
     public record Response(
-            @Metadata(description = "The Kubernetes master URL (only present when known)") String masterUrl,
-            @Metadata(description = "The login method (only present when known)") String login,
-            @Metadata(description = "Whether refreshing is enabled (only present when known)") Boolean refreshEnabled,
-            @Metadata(description = "Epoch time in milliseconds the refresh check started (only present when known)") Long startCheckTimestamp,
-            @Metadata(description = "The config maps in use") List<ConfigMapEntry> configmaps) {
+            @Metadata(description = "The master URL of the Kubernetes client of the configmap properties function (only present when known)") String masterUrl,
+            @Metadata(description = "Always OAuth Token when masterUrl is present; it does not tell how the client authenticates") String login,
+            @Metadata(description = "Whether the Kubernetes config map vault configuration reloads Camel when a config map is updated (only present when that configuration exists)") Boolean refreshEnabled,
+            @Metadata(description = "When the task that watches the config maps for updates started, in milliseconds since the epoch (only present when it started)") Long startCheckTimestamp,
+            @Metadata(description = "The names of the config maps that configmap: and configmap-binary: placeholders looked up through the Kubernetes API server (not the ones read from a mount path), sorted") List<ConfigMapEntry> configmaps) {
     }
 
     private ConfigMapPropertiesFunction propertiesFunction;
     private ConfigmapsReloadTriggerTask cmRefreshTask;
 
     public ConfigmapsDevConsole() {
-        super("camel", "kubernetes-configmaps", "Kubernetes Config Maps", "Kubernetes Cluster Config Maps");
+        super("camel", "kubernetes-configmaps", "Kubernetes Config Maps",
+              "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps that configmap: and configmap-binary: placeholders looked up through the API server");
     }
 
     @Override
@@ -95,18 +95,9 @@ public class ConfigmapsDevConsole extends AbstractDevConsole {
                 String s = start != null ? TimeUtils.printSince(start.toEpochMilli()) : "none";
                 sb.append(String.format("%n    Running Since: %s", s));
             }
-            List<String> sorted = new ArrayList<>();
-            if (kubernetes != null) {
-                sb.append("\n\nConfig maps in use:");
-
-                if (kubernetes.getConfigmaps() != null && !kubernetes.getConfigmaps().isEmpty()) {
-                    sorted = new ArrayList<>(List.of(kubernetes.getConfigmaps().split(",")));
-                    Collections.sort(sorted);
-                }
-            }
-
-            for (String sec : sorted) {
-                sb.append(String.format("%n    %s", sec));
+            sb.append("\n\nConfig maps in use:");
+            for (String cm : ConfigmapsReloadTriggerTask.configMapsInUse(getCamelContext())) {
+                sb.append(String.format("%n    %s", cm));
             }
         }
 
@@ -137,15 +128,9 @@ public class ConfigmapsDevConsole extends AbstractDevConsole {
             }
         }
 
-        List<String> sorted = new ArrayList<>();
-        if (kubernetes != null && kubernetes.getConfigmaps() != null && !kubernetes.getConfigmaps().isEmpty()) {
-            sorted.addAll(List.of(kubernetes.getConfigmaps().split(",")));
-            Collections.sort(sorted);
-        }
-
         List<ConfigMapEntry> configmaps = new ArrayList<>();
-        for (String sec : sorted) {
-            configmaps.add(new ConfigMapEntry(sec));
+        for (String cm : ConfigmapsReloadTriggerTask.configMapsInUse(getCamelContext())) {
+            configmaps.add(new ConfigMapEntry(cm));
         }
 
         Response response = new Response(masterUrl, login, refreshEnabled, startCheckTimestamp, configmaps);

@@ -77,8 +77,8 @@ public class BoxTasksManager {
      * Add task to file.
      *
      * @param  fileId  - the id of file to add task to.
-     * @param  action  - the action the task assignee will be prompted to do.
-     * @param  dueAt   - - the day at which this task is due.
+     * @param  action  - the action the task assignee will be prompted to do: REVIEW or COMPLETE.
+     * @param  dueAt   - the date and time at which this task is due.
      * @param  message - an optional message to include with the task.
      * @return         The new task.
      */
@@ -182,7 +182,7 @@ public class BoxTasksManager {
      * Add assignment for task.
      *
      * @param  taskId   - the id of task to add assignment for.
-     * @param  assignTo - the user to assign to task.
+     * @param  assignTo - the user to assign the task to.
      * @return          The assigned task.
      */
     @SuppressWarnings("unused") // compiler for some reason thinks 'if (assignTo

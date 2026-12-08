@@ -2,19 +2,19 @@
 :doctitle: Attachments
 :shortname: attachments
 :artifactid: camel-attachments
-:description: Support for attachments on Camel messages
+:description: Attachments (Jakarta Activation DataHandler) on Camel messages, as used by the mail, CXF and HTTP components, and the attachment functions of the simple language
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:
 
 *Since Camel {since}*
 
-The Attachments component provides the `javax.attachments` API support for Apache Camel.
+The Attachments component adds support for message attachments to Apache Camel, with the `AttachmentMessage` API.
 A few Camel component uses attachments such as mail and web-service components.
 The Attachments component is included automatically when using these components.
 
 The Attachments support is on Camel `Message` level, for example to get
-the `javax.activation.DataHandler` instance of the attachment, you can do as shown below:
+the `jakarta.activation.DataHandler` instance of the attachment, you can do as shown below:
 
 ._Java-only: retrieving an attachment via Exchange API_
 [source,java]

@@ -25,12 +25,14 @@ import org.apache.camel.spi.UriParams;
 @UriParams
 public class HazelcastTopicConfiguration {
 
-    @UriParam(label = "common", defaultValue = "false")
+    @UriParam(label = "common", defaultValue = "false",
+              description = "Whether to use a Hazelcast reliable topic, which keeps the messages in a ringbuffer,"
+                            + " instead of a regular topic. A reliable topic and a regular topic of the same name are"
+                            + " separate, so set it the same on the producers and the consumers. A reliable consumer"
+                            + " receives the messages published after it starts; when it falls behind by more than the"
+                            + " ringbuffer holds, it logs a warning about the lost messages and continues.")
     private boolean reliable;
 
-    /**
-     * Define if the endpoint will use a reliable Topic struct or not.
-     */
     public boolean isReliable() {
         return reliable;
     }

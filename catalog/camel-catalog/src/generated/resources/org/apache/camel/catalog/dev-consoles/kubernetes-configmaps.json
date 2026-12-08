@@ -4,32 +4,32 @@
     "group": "camel",
     "name": "kubernetes-configmaps",
     "title": "Kubernetes Config Maps",
-    "description": "Kubernetes Cluster Config Maps",
+    "description": "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps that configmap: and configmap-binary: placeholders looked up through the API server",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.kubernetes.config_maps.vault.ConfigmapsDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-kubernetes",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
     "properties": {
       "masterUrl": {
         "type": "string",
-        "description": "The Kubernetes master URL (only present when known)"
+        "description": "The master URL of the Kubernetes client of the configmap properties function (only present when known)"
       },
       "login": {
         "type": "string",
-        "description": "The login method (only present when known)"
+        "description": "Always OAuth Token when masterUrl is present; it does not tell how the client authenticates"
       },
       "refreshEnabled": {
         "type": "boolean",
-        "description": "Whether refreshing is enabled (only present when known)"
+        "description": "Whether the Kubernetes config map vault configuration reloads Camel when a config map is updated (only present when that configuration exists)"
       },
       "startCheckTimestamp": {
         "type": "integer",
-        "description": "Epoch time in milliseconds the refresh check started (only present when known)"
+        "description": "When the task that watches the config maps for updates started, in milliseconds since the epoch (only present when it started)"
       },
       "configmaps": {
         "type": "array",
@@ -38,11 +38,11 @@
           "properties": {
             "name": {
               "type": "string",
-              "description": "The config map (secret) name"
+              "description": "The config map name"
             }
           }
         },
-        "description": "The config maps in use"
+        "description": "The names of the config maps that configmap: and configmap-binary: placeholders looked up through the Kubernetes API server (not the ones read from a mount path), sorted"
       }
     }
   }

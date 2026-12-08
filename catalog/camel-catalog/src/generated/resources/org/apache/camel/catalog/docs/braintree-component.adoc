@@ -2,7 +2,7 @@
 :doctitle: Braintree
 :shortname: braintree
 :artifactid: camel-braintree
-:description: Process payments using Braintree Payments.
+:description: Process payments and manage customers, payment methods, subscriptions and disputes with the Braintree payment gateway.
 :since: 2.17
 :supportlevel: Stable
 :tabs-sync-option:
@@ -47,6 +47,13 @@ producers, strip these internal headers at the trust boundary -- for example wit
 `removeHeaders("Camel*")` -- before the message reaches this component, so that a sender cannot
 override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
 ====
+
+== Braintree gateways
+
+Each endpoint calls Braintree through a gateway of the Braintree Java SDK, created from the endpoint options:
+`accessToken`, or `environment`, `merchantId`, `publicKey` and `privateKey`, together with the proxy, read timeout and
+logging options. Endpoints share a gateway only when all these options are the same. The gateways are created again
+when the component is restarted.
 
 == Examples
 

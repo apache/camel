@@ -2,7 +2,7 @@
 :doctitle: SEDA
 :shortname: seda
 :artifactid: camel-seda
-:description: Asynchronously call another endpoint from the same Camel Context.
+:description: Call another route in the same CamelContext asynchronously, through an in-memory queue.
 :since: 1.1
 :supportlevel: Stable
 :tabs-sync-option:

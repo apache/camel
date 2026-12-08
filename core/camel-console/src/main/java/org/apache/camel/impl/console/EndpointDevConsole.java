@@ -29,15 +29,16 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "endpoint", displayName = "Endpoints", description = "Endpoint Registry information")
+@DevConsole(name = "endpoint", displayName = "Endpoints",
+            description = "The endpoints in the endpoint registry, whether each is remote or a stub, and with the runtime endpoint registry on: their direction, number of messages and message body and header sizes")
 public class EndpointDevConsole extends AbstractDevConsole {
 
     public record EndpointEntry(
             @Metadata(description = "The endpoint URI") String uri,
-            @Metadata(description = "Whether the endpoint is remote") boolean remote,
-            @Metadata(description = "Whether the endpoint is a stub endpoint") boolean stub,
-            @Metadata(description = "Whether the endpoint is used as input or output (in or out) (only present when runtime endpoint registry statistics are available)") String direction,
-            @Metadata(description = "Usage of the endpoint (only present when runtime endpoint registry statistics are available)") Long hits,
+            @Metadata(description = "Whether the endpoint connects to a remote system") boolean remote,
+            @Metadata(description = "Whether the endpoint is stubbed by the stub component") boolean stub,
+            @Metadata(description = "Whether the endpoint is used as input or output: in or out (only present when runtime endpoint registry statistics are available)") String direction,
+            @Metadata(description = "Number of messages the endpoint has received or been sent, in this direction (only present when runtime endpoint registry statistics are available)") Long hits,
             @Metadata(description = "The route ID (only present when runtime endpoint registry statistics are available and the endpoint is associated with a route)") String routeId,
             @Metadata(description = "Minimum message body size in bytes (only present when available)") Long minBodySize,
             @Metadata(description = "Maximum message body size in bytes (only present when available)") Long maxBodySize,
@@ -49,14 +50,15 @@ public class EndpointDevConsole extends AbstractDevConsole {
 
     public record Response(
             @Metadata(description = "Total number of endpoints") int size,
-            @Metadata(description = "Number of endpoints in the static registry") int staticSize,
-            @Metadata(description = "Number of endpoints in the dynamic registry") int dynamicSize,
-            @Metadata(description = "Maximum number of entries to store in the dynamic registry") int maximumCacheSize,
+            @Metadata(description = "Number of endpoints created while the CamelContext and its routes started, which stay in the registry") int staticSize,
+            @Metadata(description = "Number of endpoints created at runtime after startup, such as by toD, which are kept in a cache") int dynamicSize,
+            @Metadata(description = "Maximum number of endpoints created at runtime that the cache keeps; beyond it the least recently used are removed") int maximumCacheSize,
             @Metadata(description = "The endpoints") List<EndpointEntry> endpoints) {
     }
 
     public EndpointDevConsole() {
-        super("camel", "endpoint", "Endpoints", "Endpoint Registry information");
+        super("camel", "endpoint", "Endpoints",
+              "The endpoints in the endpoint registry, whether each is remote or a stub, and with the runtime endpoint registry on: their direction, number of messages and message body and header sizes");
     }
 
     @Override

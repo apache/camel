@@ -4,20 +4,20 @@
     "group": "camel",
     "name": "blocked",
     "title": "Blocked Exchanges",
-    "description": "Display blocked exchanges",
+    "description": "The exchanges whose thread is blocked waiting for an asynchronous processor to complete, with the route, node and time waited",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.BlockedConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
     "properties": {
       "blocked": {
         "type": "integer",
-        "description": "Number of blocked exchanges"
+        "description": "Number of threads blocked waiting for an asynchronous processor to complete"
       },
       "exchanges": {
         "type": "array",
@@ -34,7 +34,7 @@
             },
             "nodeId": {
               "type": "string",
-              "description": "The node ID"
+              "description": "The ID of the node the exchange is at"
             },
             "nodeSource": {
               "type": "string",
@@ -42,7 +42,7 @@
             },
             "duration": {
               "type": "integer",
-              "description": "The wait duration in milliseconds"
+              "description": "How long the thread has been waiting, in milliseconds"
             }
           },
           "required": [

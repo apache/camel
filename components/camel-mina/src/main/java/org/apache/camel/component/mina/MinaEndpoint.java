@@ -32,7 +32,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Socket level networking using TCP or UDP with Apache Mina 2.x.
+ * Send and receive data over TCP or UDP sockets, or over a pipe within the same JVM, with Apache MINA 2.x.
  */
 @UriEndpoint(firstVersion = "2.10.0", scheme = "mina", title = "Mina", syntax = "mina:protocol:host:port",
              category = { Category.NETWORKING }, headersClass = MinaConstants.class)

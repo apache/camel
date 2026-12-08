@@ -41,11 +41,8 @@ public final class FtpConstants {
     public static final String FILE_NAME = Exchange.FILE_NAME;
     @Metadata(label = "consumer", description = "The name of the file that has been consumed", javaType = "String")
     public static final String FILE_NAME_CONSUMED = Exchange.FILE_NAME_CONSUMED;
-    @Metadata(label = "consumer", description = "A `boolean` option specifying whether the consumed file denotes an"
-                                                + " absolute path or not. Should normally be `false` for relative paths."
-                                                + " Absolute paths should normally not be used but we added to the move"
-                                                + " option to allow moving files to absolute paths. But can be used"
-                                                + " elsewhere as well.",
+    @Metadata(label = "consumer", description = "Whether the path of the consumed file is absolute (`true`), or"
+                                                + " relative (`false`).",
               javaType = "Boolean")
     public static final String FILE_ABSOLUTE = "CamelFileAbsolute";
     @Metadata(label = "consumer", description = "The absolute path to the file. For relative files this path holds the"
@@ -60,14 +57,14 @@ public final class FtpConstants {
     public static final String FILE_RELATIVE_PATH = "CamelFileRelativePath";
     @Metadata(description = "The parent path.", javaType = "String")
     public static final String FILE_PARENT = Exchange.FILE_PARENT;
-    @Metadata(label = "producer", description = "The actual absolute filepath (path + name) for the output file that was"
-                                                + " written. This header is set by Camel and its purpose is providing"
-                                                + " end-users with the name of the file that was written.",
+    @Metadata(label = "producer", description = "The path and name of the file that the producer wrote: the starting"
+                                                + " directory of the endpoint followed by the file name. This header is"
+                                                + " set by Camel, to provide the name of the file that was written.",
               javaType = "String")
     public static final String FILE_NAME_PRODUCED = Exchange.FILE_NAME_PRODUCED;
     @Metadata(label = "producer", description = "Is used for overruling `CamelFileName` header and use the"
                                                 + " value instead (but only once, as the producer will remove this header"
-                                                + " after writing the file). The value can be only be a String. Notice that"
+                                                + " after writing the file). The value can only be a String. Notice that"
                                                 + " if the option `fileName` has been configured, then this is still being"
                                                 + " evaluated.",
               javaType = "Object")
@@ -76,13 +73,21 @@ public final class FtpConstants {
               javaType = "String")
     public static final String FILE_LOCAL_WORK_PATH = Exchange.FILE_LOCAL_WORK_PATH;
 
-    @Metadata(label = "consumer", description = "The remote file input stream.", javaType = "java.io.InputStream")
+    @Metadata(label = "consumer", description = "The input stream of the remote file, when the consumer uses"
+                                                + " streamDownload=true.",
+              javaType = "java.io.InputStream")
     public static final String REMOTE_FILE_INPUT_STREAM = RemoteFileComponent.REMOTE_FILE_INPUT_STREAM;
     @Metadata(label = "consumer", description = "The remote hostname.", javaType = "String")
     public static final String FILE_HOST = "CamelFileHost";
-    @Metadata(description = "The FTP client reply code", javaType = "int", important = true)
+    @Metadata(description = "The reply code of the last operation on the server. For ftp and ftps, it is the reply code"
+                            + " of the FTP server. For sftp, it is the SFTP status code, 0 when the operation succeeded."
+                            + " The mina-sftp component does not set it.",
+              javaType = "int", important = true)
     public static final String FTP_REPLY_CODE = "CamelFtpReplyCode";
-    @Metadata(description = "The FTP client reply string", javaType = "String", important = true)
+    @Metadata(description = "The reply text of the last operation on the server. For ftp and ftps, it is the reply"
+                            + " text of the FTP server. For sftp, it is OK when the operation succeeded, or the error"
+                            + " message. The mina-sftp component does not set it.",
+              javaType = "String", important = true)
     public static final String FTP_REPLY_STRING = "CamelFtpReplyString";
 
     private FtpConstants() {

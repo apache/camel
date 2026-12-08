@@ -34,43 +34,64 @@ import org.apache.camel.spi.UriPath;
 public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommonConfiguration {
     private static final String DEFAULT_SCOPES = CalendarScopes.CALENDAR;
 
-    @UriPath
+    @UriPath(description = "A name of your choice for the endpoint, to tell endpoints apart. The consumer does not use it.")
     @Metadata(required = true)
     private String index;
-    @UriParam
+    @UriParam(description = "The OAuth 2.0 scopes, which set the permissions of the application on the user account,"
+                            + " separated by comma. See https://developers.google.com/identity/protocols/googlescopes.")
     private String scopes = DEFAULT_SCOPES;
-    @UriParam
+    @UriParam(description = "The client ID of the OAuth 2.0 application.")
     private String clientId;
-    @UriParam
+    @UriParam(description = "The name of the application, sent in the User-Agent header of the requests, for example"
+                            + " camel-google-calendar/1.0.")
     private String applicationName;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret", description = "The client secret of the OAuth 2.0 application.")
     private String clientSecret;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth 2.0 access token. It typically expires after an hour, so set refreshToken for"
+                            + " long-term use.")
     private String accessToken;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth 2.0 refresh token, with which the component obtains a new access token whenever the"
+                            + " current one expires. A long-lived application needs it.")
     private String refreshToken;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The path of the P12 file with the private key of the Google service account.")
     private String p12FileName;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret", description = "The email address of the Google service account.")
     private String emailAddress;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The email address of the user to impersonate in the service account flow.")
     private String user;
-    @UriParam
+    @UriParam(description = "Free text search terms: only the events that match them are read (the q parameter of"
+                            + " events.list). Cannot be used with syncFlow.")
     private String query;
     @UriParam(defaultValue = "10")
     private int maxResults = 10;
-    @UriParam(defaultValue = "primary")
+    @UriParam(defaultValue = "primary",
+              description = "The id of the calendar to read the events from. The keyword primary selects the primary"
+                            + " calendar of the user.")
     private String calendarId = "primary";
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether to only read the events that end after the current time: each poll sets the timeMin"
+                            + " filter to the time of the poll. With syncFlow it is set only on the full sync.")
     private boolean consumeFromNow = true;
-    @UriParam
+    @UriParam(description = "Whether each poll only reads the events modified since the newest last modification time of the"
+                            + " events delivered so far (the updatedMin filter, which also returns the events deleted since"
+                            + " then). Cannot be used with syncFlow.")
     private boolean considerLastUpdate;
-    @UriParam
+    @UriParam(description = "Whether to use the incremental synchronization of the Calendar API with sync tokens: the first"
+                            + " poll starts a full sync, and later polls read only the events changed since the previous sync,"
+                            + " one page per poll. Cannot be used with query or considerLastUpdate. See"
+                            + " https://developers.google.com/calendar/v3/sync.")
     private boolean syncFlow;
     /* Service account */
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The service account key in JSON format, to authenticate the application as a service account."
+                            + " Accepts base64 with the prefix base64:.")
     private String serviceAccountKey;
-    @UriParam
+    @UriParam(description = "The email address of the user to impersonate with the domain-wide delegation of the service"
+                            + " account.")
     private String delegate;
 
     @Override
@@ -78,9 +99,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return clientId;
     }
 
-    /**
-     * Client ID of the calendar application
-     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -89,9 +107,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return emailAddress;
     }
 
-    /**
-     * The emailAddress of the Google Service Account.
-     */
     public void setEmailAddress(String emailAddress) {
         this.emailAddress = emailAddress;
     }
@@ -101,9 +116,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return clientSecret;
     }
 
-    /**
-     * Client secret of the calendar application
-     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -113,9 +125,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return accessToken;
     }
 
-    /**
-     * OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage.
-     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -125,10 +134,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return refreshToken;
     }
 
-    /**
-     * OAuth 2 refresh token. Using this, the Google Calendar component can obtain a new accessToken whenever the
-     * current one expires - a necessity if the application is long-lived.
-     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -137,9 +142,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return applicationName;
     }
 
-    /**
-     * Google Calendar application name. Example would be "camel-google-calendar/1.0"
-     */
     public void setApplicationName(String applicationName) {
         this.applicationName = applicationName;
     }
@@ -148,13 +150,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return scopes;
     }
 
-    /**
-     * Specifies the level of permissions you want a calendar application to have to a user account. See
-     * https://developers.google.com/identity/protocols/googlescopes for more info. Multiple scopes can be separated by
-     * comma.
-     *
-     * @see com.google.api.services.calendar.CalendarScopes
-     */
     public void setScopes(String scopes) {
         this.scopes = scopes;
     }
@@ -172,9 +167,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return index;
     }
 
-    /**
-     * Specifies an index for the endpoint
-     */
     public void setIndex(String index) {
         this.index = index;
     }
@@ -183,9 +175,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return p12FileName;
     }
 
-    /**
-     * The name of the p12 file which has the private key to use with the Google Service Account.
-     */
     public void setP12FileName(String p12FileName) {
         this.p12FileName = p12FileName;
     }
@@ -194,9 +183,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return user;
     }
 
-    /**
-     * The email address of the user the application is trying to impersonate in the service account flow.
-     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -205,9 +191,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return query;
     }
 
-    /**
-     * The query to execute on calendar
-     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -228,9 +211,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return calendarId;
     }
 
-    /**
-     * The calendarId to be used
-     */
     public void setCalendarId(String calendarId) {
         this.calendarId = calendarId;
     }
@@ -239,9 +219,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return consumeFromNow;
     }
 
-    /**
-     * Consume events in the selected calendar from now on
-     */
     public void setConsumeFromNow(boolean consumeFromNow) {
         this.consumeFromNow = consumeFromNow;
     }
@@ -250,11 +227,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return considerLastUpdate;
     }
 
-    /**
-     * Sync events, see https://developers.google.com/calendar/v3/sync
-     *
-     * Note: not compatible with: 'query' and 'considerLastUpdate' parameters
-     */
     public void setSyncFlow(boolean syncFlow) {
         this.syncFlow = syncFlow;
     }
@@ -263,9 +235,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return syncFlow;
     }
 
-    /**
-     * Take into account the lastUpdate of the last event polled as start date for the next poll
-     */
     public void setConsiderLastUpdate(boolean considerLastUpdate) {
         this.considerLastUpdate = considerLastUpdate;
     }
@@ -275,12 +244,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return serviceAccountKey;
     }
 
-    /**
-     * Service account key in json format to authenticate an application as a service account. Accept base64 adding the
-     * prefix "base64:"
-     *
-     * @param serviceAccountKey String file, classpath, base64, or http url
-     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -290,9 +253,6 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
         return delegate;
     }
 
-    /**
-     * Delegate for wide-domain service account
-     */
     public void setDelegate(String delegate) {
         this.delegate = delegate;
     }

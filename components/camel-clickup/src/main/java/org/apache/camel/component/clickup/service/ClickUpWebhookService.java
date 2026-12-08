@@ -24,6 +24,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.apache.camel.Message;
+import org.apache.camel.component.clickup.ClickUpConstants;
 import org.apache.camel.component.clickup.InvalidMessageSignatureException;
 import org.apache.camel.component.clickup.model.Webhook;
 import org.apache.camel.component.clickup.model.WebhookCreationCommand;
@@ -77,7 +78,7 @@ public class ClickUpWebhookService {
             throw new IllegalArgumentException("sharedSecret cannot be null");
         }
 
-        String signature = (String) message.getHeader("x-signature");
+        String signature = (String) message.getHeader(ClickUpConstants.SIGNATURE);
         if (signature == null) {
             throw new RuntimeException("The webhook HTTP request doesn't contain the 'x-signature' header.");
         }

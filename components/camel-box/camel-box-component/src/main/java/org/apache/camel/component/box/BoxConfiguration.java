@@ -51,196 +51,147 @@ public class BoxConfiguration {
     public static final String RSA_SHA_384 = "RSA_SHA_384";
     public static final String RSA_SHA_256 = "RSA_SHA_256";
 
-    @UriPath
+    @UriPath(description = "The Box API to use: collaborations, comments, event-logs, events, files, folders, groups,"
+                           + " search, tasks or users.")
     @Metadata(required = true)
     private BoxApiName apiName;
 
-    @UriPath
+    @UriPath(description = "The method of the API to call, such as uploadFile of the files API.")
     @Metadata(required = true)
     private String methodName;
 
-    @UriParam
+    @UriParam(description = "The ID of the Box enterprise whose service account the component connects as, for"
+                            + " APP_ENTERPRISE_AUTHENTICATION.")
     private String enterpriseId;
 
-    @UriParam
+    @UriParam(description = "The ID of the app user that the component connects as, for APP_USER_AUTHENTICATION.")
     private String userId;
 
-    @UriParam
+    @UriParam(description = "The client ID of the Box application.")
     private String clientId;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The ID of the public key that Box uses to verify the signature of the JWT assertion, for"
+                            + " APP_USER_AUTHENTICATION and APP_ENTERPRISE_AUTHENTICATION.")
     private String publicKeyId;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The path of the file with the PEM encoded private key that signs the JWT assertion, for"
+                            + " APP_USER_AUTHENTICATION and APP_ENTERPRISE_AUTHENTICATION.")
     private String privateKeyFile;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password that decrypts the private key of privateKeyFile.")
     private String privateKeyPassword;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret", description = "The client secret of the Box application.")
     private String clientSecret;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The login (email address) of the Box user, which the component enters in the Box login"
+                            + " form for STANDARD_AUTHENTICATION.")
     private String userName;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password of the Box user, which the component enters in the Box login form for"
+                            + " STANDARD_AUTHENTICATION.")
     private String userPassword;
 
-    @UriParam(label = "advanced,security")
+    @UriParam(label = "advanced,security",
+              description = "The cache of the access tokens of APP_USER_AUTHENTICATION and"
+                            + " APP_ENTERPRISE_AUTHENTICATION. When not set, an in-memory LRU cache with maxCacheEntries"
+                            + " entries is used.")
     private IAccessTokenCache accessTokenCache;
 
-    @UriParam(label = "advanced,security", defaultValue = "100")
+    @UriParam(label = "advanced,security", defaultValue = "100",
+              description = "The maximum number of access tokens in the in-memory cache that is used when"
+                            + " accessTokenCache is not set.")
     private int maxCacheEntries = 100;
 
-    @UriParam(label = "advanced,security", defaultValue = RSA_SHA_256)
+    @UriParam(label = "advanced,security", defaultValue = RSA_SHA_256,
+              description = "The algorithm that signs the JWT assertion of APP_USER_AUTHENTICATION and"
+                            + " APP_ENTERPRISE_AUTHENTICATION.")
     private EncryptionAlgorithm encryptionAlgorithm = EncryptionAlgorithm.RSA_SHA_256;
 
-    @UriParam(label = "authentication", defaultValue = APP_USER_AUTHENTICATION)
+    @UriParam(label = "authentication", defaultValue = APP_USER_AUTHENTICATION,
+              description = "How the component authenticates to Box: APP_USER_AUTHENTICATION (OAuth 2.0 with a JWT"
+                            + " assertion, as the app user of userId), APP_ENTERPRISE_AUTHENTICATION (OAuth 2.0 with a"
+                            + " JWT assertion, as the service account of the enterprise of enterpriseId) or"
+                            + " STANDARD_AUTHENTICATION (OAuth 2.0 with an authorization code, which the component gets"
+                            + " by logging in to Box with userName and userPassword; it fails when the account uses"
+                            + " 2-step verification).")
     private String authenticationType = APP_USER_AUTHENTICATION;
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The proxy of STANDARD_AUTHENTICATION: the entry http.route.default-proxy (an HttpHost of"
+                            + " Apache HttpComponents 5) is the proxy of the requests to the Box login page, and the entry"
+                            + " http.route.socks-proxy set to true makes it a SOCKS proxy. The calls to the Box API do not"
+                            + " use this proxy.")
     private Map<String, Object> httpParams;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "To configure TLS using SSLContextParameters, for example a trust store with the certificate"
+                            + " authority of a proxy in between. The Box API connections use its trust managers, and the"
+                            + " login page requests of STANDARD_AUTHENTICATION use the whole SSLContext.")
     private SSLContextParameters sslContextParameters;
 
-    /**
-     * What kind of operation to perform
-     *
-     * @return the API Name
-     */
     public BoxApiName getApiName() {
         return apiName;
     }
 
-    /**
-     * What kind of operation to perform
-     *
-     * @param apiName the API Name to set
-     */
     public void setApiName(BoxApiName apiName) {
         this.apiName = apiName;
     }
 
-    /**
-     * What sub operation to use for the selected operation
-     *
-     * @return the methodName
-     */
     public String getMethodName() {
         return methodName;
     }
 
-    /**
-     * What sub operation to use for the selected operation
-     *
-     * @param methodName the methodName to set
-     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
 
-    /**
-     * The enterprise ID to use for an App Enterprise.
-     *
-     * @return the enterpriseId
-     */
     public String getEnterpriseId() {
         return enterpriseId;
     }
 
-    /**
-     * The enterprise ID to use for an App Enterprise.
-     *
-     * @param enterpriseId the enterpriseId to set
-     */
     public void setEnterpriseId(String enterpriseId) {
         this.enterpriseId = enterpriseId;
     }
 
-    /**
-     * The user ID to use for an App User.
-     *
-     * @return the userId
-     */
     public String getUserId() {
         return userId;
     }
 
-    /**
-     * The user ID to use for an App User.
-     *
-     * @param userId the userId to set
-     */
     public void setUserId(String userId) {
         this.userId = userId;
     }
 
-    /**
-     * The ID for public key for validating the JWT signature.
-     *
-     * @return the publicKeyId
-     */
     public String getPublicKeyId() {
         return publicKeyId;
     }
 
-    /**
-     * The ID for public key for validating the JWT signature.
-     *
-     * @param publicKeyId the publicKeyId to set
-     */
     public void setPublicKeyId(String publicKeyId) {
         this.publicKeyId = publicKeyId;
     }
 
-    /**
-     * The private key for generating the JWT signature.
-     *
-     * @return the privateKey
-     */
     public String getPrivateKeyFile() {
         return privateKeyFile;
     }
 
-    /**
-     * The private key for generating the JWT signature.
-     *
-     * @param privateKey the privateKey to set
-     */
     public void setPrivateKeyFile(String privateKey) {
         this.privateKeyFile = privateKey;
     }
 
-    /**
-     * The password for the private key.
-     *
-     * @return the privateKeyPassword
-     */
     public String getPrivateKeyPassword() {
         return privateKeyPassword;
     }
 
-    /**
-     * The password for the private key.
-     *
-     * @param privateKeyPassword the privateKeyPassword to set
-     */
     public void setPrivateKeyPassword(String privateKeyPassword) {
         this.privateKeyPassword = privateKeyPassword;
     }
 
-    /**
-     * The maximum number of access tokens in cache.
-     *
-     * @return the maxCacheEntries
-     */
     public int getMaxCacheEntries() {
         return maxCacheEntries;
     }
 
-    /**
-     * The maximum number of access tokens in cache.
-     *
-     * @param maxCacheEntries the maxCacheEntries to set
-     */
     public void setMaxCacheEntries(int maxCacheEntries) {
         this.maxCacheEntries = maxCacheEntries;
     }
@@ -253,28 +204,10 @@ public class BoxConfiguration {
         }
     }
 
-    /**
-     * The type of encryption algorithm for JWT.
-     *
-     * @return the encryptionAlgorithm
-     */
     public EncryptionAlgorithm getEncryptionAlgorithm() {
         return encryptionAlgorithm;
     }
 
-    /**
-     * The type of encryption algorithm for JWT.
-     *
-     * <p>
-     * Supported Algorithms:
-     * <ul>
-     * <li>RSA_SHA_256</li>
-     * <li>RSA_SHA_384</li>
-     * <li>RSA_SHA_512</li>
-     * </ul>
-     *
-     * @param encryptionAlgorithm the encryptionAlgorithm to set
-     */
     public void setEncryptionAlgorithm(EncryptionAlgorithm encryptionAlgorithm) {
         this.encryptionAlgorithm = encryptionAlgorithm;
     }
@@ -295,34 +228,10 @@ public class BoxConfiguration {
         }
     }
 
-    /**
-     * The type of authentication for connection.
-     *
-     * <p>
-     * Types of Authentication:
-     * <ul>
-     * <li>STANDARD_AUTHENTICATION - OAuth 2.0 (3-legged)</li>
-     * <li>SERVER_AUTHENTICATION - OAuth 2.0 with JSON Web Tokens</li>
-     * </ul>
-     *
-     * @return the authenticationType
-     */
     public String getAuthenticationType() {
         return authenticationType;
     }
 
-    /**
-     * The type of authentication for connection.
-     *
-     * <p>
-     * Types of Authentication:
-     * <ul>
-     * <li>STANDARD_AUTHENTICATION - OAuth 2.0 (3-legged)</li>
-     * <li>SERVER_AUTHENTICATION - OAuth 2.0 with JSON Web Tokens</li>
-     * </ul>
-     *
-     * @param authenticationType the authenticationType to set
-     */
     public void setAuthenticationType(String authenticationType) {
         switch (authenticationType) {
             case STANDARD_AUTHENTICATION:
@@ -335,128 +244,58 @@ public class BoxConfiguration {
         }
     }
 
-    /**
-     * Box application client ID
-     *
-     * @return the clientId
-     */
     public String getClientId() {
         return clientId;
     }
 
-    /**
-     * Box application client ID
-     *
-     * @param clientId the clientId to set
-     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
 
-    /**
-     * Box application client secret
-     *
-     * @return the clientSecret
-     */
     public String getClientSecret() {
         return clientSecret;
     }
 
-    /**
-     * Box application client secret
-     *
-     * @param clientSecret the clientSecret to set
-     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
 
-    /**
-     * Box user name, MUST be provided
-     *
-     * @return the userName
-     */
     public String getUserName() {
         return userName;
     }
 
-    /**
-     * Box user name, MUST be provided
-     *
-     * @param userName the userName to set
-     */
     public void setUserName(String userName) {
         this.userName = userName;
     }
 
-    /**
-     * Box user password, MUST be provided if authSecureStorage is not set, or returns null on first call
-     *
-     * @return the userPassword
-     */
     public String getUserPassword() {
         return userPassword;
     }
 
-    /**
-     * Box user password, MUST be provided if authSecureStorage is not set, or returns null on first call
-     *
-     * @param userPassword the userPassword to set
-     */
     public void setUserPassword(String userPassword) {
         this.userPassword = userPassword;
     }
 
-    /**
-     * Custom HTTP params for settings like proxy host
-     *
-     * @return the httpParams
-     */
     public Map<String, Object> getHttpParams() {
         return httpParams;
     }
 
-    /**
-     * Custom HTTP params for settings like proxy host
-     *
-     * @param httpParams the httpParams to set
-     */
     public void setHttpParams(Map<String, Object> httpParams) {
         this.httpParams = httpParams;
     }
 
-    /**
-     * To configure security using SSLContextParameters.
-     *
-     * @return the sslContextParameters
-     */
     public SSLContextParameters getSslContextParameters() {
         return sslContextParameters;
     }
 
-    /**
-     * To configure security using SSLContextParameters.
-     *
-     * @param sslContextParameters the sslContextParameters to set
-     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
 
-    /**
-     * Custom Access Token Cache for storing and retrieving access tokens.
-     *
-     * @return Custom Access Token Cache
-     */
     public IAccessTokenCache getAccessTokenCache() {
         return accessTokenCache;
     }
 
-    /**
-     * Custom Access Token Cache for storing and retrieving access tokens.
-     *
-     * @param accessTokenCache - the Custom Access Token Cache
-     */
     public void setAccessTokenCache(IAccessTokenCache accessTokenCache) {
         this.accessTokenCache = accessTokenCache;
     }

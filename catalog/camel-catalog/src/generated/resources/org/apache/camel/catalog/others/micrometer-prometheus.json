@@ -3,12 +3,12 @@
     "kind": "other",
     "name": "micrometer-prometheus",
     "title": "Micrometer Prometheus",
-    "description": "Camel Micrometer Prometheus for Camel Main",
+    "description": "Serve the Micrometer metrics of Camel and the JVM in Prometheus format on the management HTTP server of Camel Main (default path \/observe\/metrics)",
     "deprecated": false,
     "firstVersion": "4.3.0",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-micrometer-prometheus",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

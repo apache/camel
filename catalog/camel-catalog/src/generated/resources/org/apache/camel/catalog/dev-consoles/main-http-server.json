@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "main-http-server",
     "title": "Main HTTP Server",
-    "description": "Camel Main HTTP Server",
+    "description": "Shows the embedded HTTP server of Camel Main: host, port, context path, maximum body size, file upload settings and whether global SSL context parameters are used",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.platform.http.main.MainHttpServerDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-platform-http-main",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",

@@ -37,9 +37,15 @@ public class LanguageComponent extends DefaultComponent {
 
     public static final String RESOURCE = "resource:";
 
-    @Metadata(defaultValue = "true", description = "Sets whether to use resource content cache or not")
+    @Metadata(defaultValue = "true",
+              description = "The default of the contentCache option of the endpoints: whether the content of a resource"
+                            + " given with the resource: prefix is read once and kept in memory, instead of being read"
+                            + " for every message.")
     private boolean contentCache = true;
-    @Metadata
+    @Metadata(description = "The default of the allowTemplateFromHeader option of the endpoints: whether the script can"
+                            + " be given in the CamelLanguageScript message header, which then takes precedence over the"
+                            + " script of the endpoint. Enable this only when the header cannot come from an untrusted"
+                            + " sender, as the sender can then run any script of the language and load any resource.")
     private boolean allowTemplateFromHeader;
 
     public LanguageComponent() {
@@ -92,9 +98,6 @@ public class LanguageComponent extends DefaultComponent {
         return contentCache;
     }
 
-    /**
-     * Sets whether to use resource content cache or not
-     */
     public void setContentCache(boolean contentCache) {
         this.contentCache = contentCache;
     }
@@ -103,12 +106,6 @@ public class LanguageComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
-    /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
-     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }

@@ -16,20 +16,20 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link org.apache.camel.component.dhis2.api.Dhis2Delete}.
  */
 @ApiParams(apiName = "delete", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "resource", signatures={"java.io.InputStream resource(String path, Object resource, java.util.Map<String, Object> queryParams)"})}, aliases = {})
+           description = "Delete resources in DHIS2 with HTTP DELETE",
+           apiMethods = {@ApiMethod(methodName = "resource", description="Delete a resource in DHIS2 with HTTP DELETE", signatures={"java.io.InputStream resource(String path, Object resource, java.util.Map<String, Object> queryParams)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class Dhis2DeleteEndpointConfiguration extends Dhis2Configuration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resource")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resource", description="The path of the resource, relative to the base API URL, such as organisationUnits/jUb8gELQApl.")})
     private String path;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value.", optional = true)})
     private java.util.Map<String, Object> queryParams;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="An optional resource to send as the JSON body of the request: a String, byte array, stream or file with the JSON as it is, or an object that is serialized to JSON. The message body is used only when inBody is set to resource; by default the request has an empty body", optional = true)})
     private Object resource;
 
     public String getPath() {

@@ -84,7 +84,7 @@ class CveAiPromptTest {
                 .doesNotContain("x".repeat(CveAiPrompt.MAX_DETAILS + 1))
                 // CAMEL-27328: the change that fixes it, for the AI to offer
                 .contains("Suggested changes:\n- com.example:xml-parser: declare com.example:xml-parser:2.1.4 in the"
-                          + " project (camel.jbang.dependencies or //DEPS) to use the fixed version instead of the one"
+                          + " project (camel.jbang.dependencies) to use the fixed version instead of the one"
                           + " camel-jacksonxml brings in")
                 .endsWith("Make no changes to the files unless I agree.");
     }

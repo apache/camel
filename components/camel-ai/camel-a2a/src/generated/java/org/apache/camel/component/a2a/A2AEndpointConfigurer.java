@@ -64,6 +64,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "maxConcurrentTasks": target.getConfiguration().setMaxConcurrentTasks(property(camelContext, int.class, value)); return true;
         case "maxpayloadsize":
         case "maxPayloadSize": target.getConfiguration().setMaxPayloadSize(property(camelContext, long.class, value)); return true;
+        case "maxtaskhistory":
+        case "maxTaskHistory": target.getConfiguration().setMaxTaskHistory(property(camelContext, int.class, value)); return true;
         case "name": target.getConfiguration().setName(property(camelContext, java.lang.String.class, value)); return true;
         case "oauthprofile":
         case "oauthProfile": target.getConfiguration().setOauthProfile(property(camelContext, java.lang.String.class, value)); return true;
@@ -135,6 +137,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "maxConcurrentTasks": return int.class;
         case "maxpayloadsize":
         case "maxPayloadSize": return long.class;
+        case "maxtaskhistory":
+        case "maxTaskHistory": return int.class;
         case "name": return java.lang.String.class;
         case "oauthprofile":
         case "oauthProfile": return java.lang.String.class;
@@ -207,6 +211,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "maxConcurrentTasks": return target.getConfiguration().getMaxConcurrentTasks();
         case "maxpayloadsize":
         case "maxPayloadSize": return target.getConfiguration().getMaxPayloadSize();
+        case "maxtaskhistory":
+        case "maxTaskHistory": return target.getConfiguration().getMaxTaskHistory();
         case "name": return target.getConfiguration().getName();
         case "oauthprofile":
         case "oauthProfile": return target.getConfiguration().getOauthProfile();

@@ -848,7 +848,7 @@ public class AWS2S3StreamUploadProducer extends DefaultProducer {
 
     private static void populateHttpResponseCode(AwsResponse response, Message message) {
         if (response != null && response.sdkHttpResponse() != null) {
-            message.setHeader(Exchange.HTTP_RESPONSE_CODE, response.sdkHttpResponse().statusCode());
+            message.setHeader(AWS2S3Constants.HTTP_RESPONSE_CODE, response.sdkHttpResponse().statusCode());
         }
     }
 

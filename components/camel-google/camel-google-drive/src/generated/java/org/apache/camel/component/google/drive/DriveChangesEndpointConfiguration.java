@@ -17,57 +17,57 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "drive-changes", 
            description = "The changes collection of methods",
-           apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="Gets the starting pageToken for listing future changes", signatures={"com.google.api.services.drive.Drive$Changes$GetStartPageToken getStartPageToken()"}), @ApiMethod(methodName = "list", description="Lists the changes for a user or shared drive", signatures={"com.google.api.services.drive.Drive$Changes$List list(String pageToken)"}), @ApiMethod(methodName = "watch", description="Subscribes to changes for a user", signatures={"com.google.api.services.drive.Drive$Changes$Watch watch(String pageToken, com.google.api.services.drive.model.Channel contentChannel)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="Gets the starting pageToken for listing future changes", signatures={"com.google.api.services.drive.Drive$Changes$GetStartPageToken getStartPageToken()"}), @ApiMethod(methodName = "list", description="Lists the changes for a user or shared drive, one page per call", signatures={"com.google.api.services.drive.Drive$Changes$List list(String pageToken)"}), @ApiMethod(methodName = "watch", description="Subscribes to changes for a user", signatures={"com.google.api.services.drive.Drive$Changes$Watch watch(String pageToken, com.google.api.services.drive.model.Channel contentChannel)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class DriveChangesEndpointConfiguration extends GoogleDriveConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "watch", description="The com.google.api.services.drive.model.Channel")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "watch", description="The notification channel to create, with its id, the type web_hook and the address of the HTTPS URL that receives the notifications")})
     private com.google.api.services.drive.model.Channel contentChannel;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="The ID of the shared drive for which the starting pageToken for listing future changes from that shared drive will be returned"), @ApiMethod(methodName = "list", description="The shared drive from which changes will be returned"), @ApiMethod(methodName = "watch", description="The shared drive from which changes will be returned")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="The ID of the shared drive for which the starting pageToken for listing future changes from that shared drive will be returned", optional = true), @ApiMethod(methodName = "list", description="The shared drive from which changes will be returned", optional = true), @ApiMethod(methodName = "watch", description="The shared drive from which changes will be returned", optional = true)})
     private java.lang.String driveId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether changes should include the file resource if the file is still accessible by the user at the time of the request, even when a file was removed from the list of changes and there will be no further change entries for this file"), @ApiMethod(methodName = "watch", description="Whether changes should include the file resource if the file is still accessible by the user at the time of the request, even when a file was removed from the list of changes and there will be no further change entries for this file")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether changes should include the file resource if the file is still accessible by the user at the time of the request, even when a file was removed from the list of changes and there will be no further change entries for this file", optional = true), @ApiMethod(methodName = "watch", description="Whether changes should include the file resource if the file is still accessible by the user at the time of the request, even when a file was removed from the list of changes and there will be no further change entries for this file", optional = true)})
     private java.lang.Boolean includeCorpusRemovals;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether both My Drive and shared drive items should be included in results"), @ApiMethod(methodName = "watch", description="Whether both My Drive and shared drive items should be included in results")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether both My Drive and shared drive items should be included in results", optional = true), @ApiMethod(methodName = "watch", description="Whether both My Drive and shared drive items should be included in results", optional = true)})
     private java.lang.Boolean includeItemsFromAllDrives;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response"), @ApiMethod(methodName = "watch", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response", optional = true), @ApiMethod(methodName = "watch", description="A comma-separated list of IDs of labels to include in the labelInfo part of the response", optional = true)})
     private java.lang.String includeLabels;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Specifies which additional view's permissions to include in the response"), @ApiMethod(methodName = "watch", description="Specifies which additional view's permissions to include in the response")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Specifies which additional view's permissions to include in the response; only published is supported", optional = true), @ApiMethod(methodName = "watch", description="Specifies which additional view's permissions to include in the response; only published is supported", optional = true)})
     private java.lang.String includePermissionsForView;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether to include changes indicating that items have been removed from the list of changes, for example by deletion or loss of access"), @ApiMethod(methodName = "watch", description="Whether to include changes indicating that items have been removed from the list of changes, for example by deletion or loss of access")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether to include changes indicating that items have been removed from the list of changes, for example by deletion or loss of access", optional = true), @ApiMethod(methodName = "watch", description="Whether to include changes indicating that items have been removed from the list of changes, for example by deletion or loss of access", optional = true)})
     private java.lang.Boolean includeRemoved;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Deprecated: Use includeItemsFromAllDrives instead"), @ApiMethod(methodName = "watch", description="Deprecated: Use includeItemsFromAllDrives instead")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Deprecated: Use includeItemsFromAllDrives instead", optional = true), @ApiMethod(methodName = "watch", description="Deprecated: Use includeItemsFromAllDrives instead", optional = true)})
     @Deprecated
     private java.lang.Boolean includeTeamDriveItems;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of changes to return per page"), @ApiMethod(methodName = "watch", description="The maximum number of changes to return per page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of changes to return per page, default 100, at most 1000", optional = true), @ApiMethod(methodName = "watch", description="The maximum number of changes to return per page, default 100, at most 1000", optional = true)})
     private java.lang.Integer pageSize;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "list", description="The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method."), @ApiMethod(methodName = "watch", description="The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method.")})
     private String pageToken;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether to restrict the results to changes inside the My Drive hierarchy"), @ApiMethod(methodName = "watch", description="Whether to restrict the results to changes inside the My Drive hierarchy")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether to restrict the results to changes inside the My Drive hierarchy", optional = true), @ApiMethod(methodName = "watch", description="Whether to restrict the results to changes inside the My Drive hierarchy", optional = true)})
     private java.lang.Boolean restrictToMyDrive;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A comma-separated list of spaces to query within the corpora"), @ApiMethod(methodName = "watch", description="A comma-separated list of spaces to query within the corpora")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="A comma-separated list of spaces to query within the corpora: drive or appDataFolder, default drive", optional = true), @ApiMethod(methodName = "watch", description="A comma-separated list of spaces to query within the corpora: drive or appDataFolder, default drive", optional = true)})
     private java.lang.String spaces;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "list", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "watch", description="Whether the requesting application supports both My Drives and shared drives")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="Whether the requesting application supports both My Drives and shared drives", optional = true), @ApiMethod(methodName = "list", description="Whether the requesting application supports both My Drives and shared drives", optional = true), @ApiMethod(methodName = "watch", description="Whether the requesting application supports both My Drives and shared drives", optional = true)})
     private java.lang.Boolean supportsAllDrives;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="Deprecated: Use supportsAllDrives instead"), @ApiMethod(methodName = "list", description="Deprecated: Use supportsAllDrives instead"), @ApiMethod(methodName = "watch", description="Deprecated: Use supportsAllDrives instead")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="Deprecated: Use supportsAllDrives instead", optional = true), @ApiMethod(methodName = "list", description="Deprecated: Use supportsAllDrives instead", optional = true), @ApiMethod(methodName = "watch", description="Deprecated: Use supportsAllDrives instead", optional = true)})
     @Deprecated
     private java.lang.Boolean supportsTeamDrives;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="Deprecated: Use driveId instead"), @ApiMethod(methodName = "list", description="Deprecated: Use driveId instead"), @ApiMethod(methodName = "watch", description="Deprecated: Use driveId instead")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getStartPageToken", description="Deprecated: Use driveId instead", optional = true), @ApiMethod(methodName = "list", description="Deprecated: Use driveId instead", optional = true), @ApiMethod(methodName = "watch", description="Deprecated: Use driveId instead", optional = true)})
     @Deprecated
     private java.lang.String teamDriveId;
 

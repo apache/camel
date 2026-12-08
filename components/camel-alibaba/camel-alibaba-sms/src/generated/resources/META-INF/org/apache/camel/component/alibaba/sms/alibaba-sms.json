@@ -11,7 +11,7 @@
     "supportLevel": "Preview",
     "groupId": "org.apache.camel",
     "artifactId": "camel-alibaba-sms",
-    "version": "4.24.0-SNAPSHOT",
+    "version": "4.25.0-SNAPSHOT",
     "scheme": "alibaba-sms",
     "extendsScheme": "",
     "syntax": "alibaba-sms:operation",
@@ -36,7 +36,7 @@
     "CamelAlibabaSmsTemplateCode": { "index": 3, "kind": "header", "displayName": "", "group": "producer", "label": "producer", "required": false, "javaType": "String", "deprecated": false, "autowired": false, "secret": false, "description": "The template code of the SMS message. The value must be the code of an approved template. This header replaces the templateCode option. If this header is not set, an exchange property of the same name replaces the templateCode option.", "constantName": "org.apache.camel.component.alibaba.sms.constants.SMSHeaders#TEMPLATE_CODE" },
     "CamelAlibabaSmsTemplateParam": { "index": 4, "kind": "header", "displayName": "", "group": "producer", "label": "producer", "required": false, "javaType": "String", "deprecated": false, "autowired": false, "secret": false, "description": "The template parameters of the SMS message as a JSON string. The JSON string must provide a value for each variable of the template. This header replaces the templateParam option. If this header is not set, an exchange property of the same name replaces the templateParam option.", "constantName": "org.apache.camel.component.alibaba.sms.constants.SMSHeaders#TEMPLATE_PARAM" },
     "CamelAlibabaSmsOutId": { "index": 5, "kind": "header", "displayName": "", "group": "producer", "label": "producer", "required": false, "javaType": "String", "deprecated": false, "autowired": false, "secret": false, "description": "The external transaction ID of the SMS message. This header replaces the outId option. If this header is not set, an exchange property of the same name replaces the outId option.", "constantName": "org.apache.camel.component.alibaba.sms.constants.SMSHeaders#OUT_ID" },
-    "CamelAlibabaSmsRequestId": { "index": 6, "kind": "header", "displayName": "", "group": "producer", "label": "producer", "required": false, "javaType": "String", "deprecated": false, "autowired": false, "secret": false, "description": "The request ID that Short Message Service returns in the response to the operation. The producer sets it, unless the exchange fails.", "constantName": "org.apache.camel.component.alibaba.sms.constants.SMSHeaders#REQUEST_ID" }
+    "CamelAlibabaSmsRequestId": { "index": 6, "kind": "header", "displayName": "", "group": "producer", "label": "producer", "required": false, "javaType": "String", "deprecated": false, "autowired": false, "secret": false, "description": "The request ID that Short Message Service returns in the response to the operation. The producer removes it before a request, and sets it from a response with the Code OK.", "constantName": "org.apache.camel.component.alibaba.sms.constants.SMSHeaders#REQUEST_ID" }
   },
   "bodyTypes": {
     "producerIn": { "carriers": [ "any" ], "description": "Not used: sendSms takes the phone numbers, sign name, template code, template parameters and external transaction ID from options, from headers such as CamelAlibabaSmsTemplateParam, or from exchange properties of the same names" },

@@ -32,9 +32,11 @@ import org.apache.camel.support.component.AbstractApiComponent;
 public class GoogleMailComponent
         extends AbstractApiComponent<GoogleMailApiName, GoogleMailConfiguration, GoogleMailApiCollection> {
 
-    @Metadata
+    @Metadata(description = "The shared configuration of the component, whose options are the defaults of the options of"
+                            + " each endpoint.")
     GoogleMailConfiguration configuration;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced", description = "To use a custom GoogleMailClientFactory as factory for creating the client."
+                                                + " The default is BatchGoogleMailClientFactory.")
     private GoogleMailClientFactory clientFactory;
     private final Lock clientLock = new ReentrantLock();
     private volatile Gmail client;
@@ -99,9 +101,6 @@ public class GoogleMailComponent
         return clientFactory;
     }
 
-    /**
-     * To use the shared configuration
-     */
     @Override
     public void setConfiguration(GoogleMailConfiguration configuration) {
         super.setConfiguration(configuration);
@@ -115,10 +114,6 @@ public class GoogleMailComponent
         return super.getConfiguration();
     }
 
-    /**
-     * To use the GoogleCalendarClientFactory as factory for creating the client. Will by default use
-     * {@link BatchGoogleMailClientFactory}
-     */
     public void setClientFactory(GoogleMailClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }
