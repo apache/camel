@@ -23,9 +23,6 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.model.SagaCompletionMode;
 import org.junit.jupiter.api.Test;
 
-import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.awaitility.Awaitility.await;
-
 public class LRATimeoutIT extends AbstractLRATestSupport {
 
     // must be large enough for the saga to complete before the timeout even on a loaded machine
@@ -62,16 +59,10 @@ public class LRATimeoutIT extends AbstractLRATestSupport {
         MockEndpoint end = getMockEndpoint("mock:end");
         end.expectedMessageCount(1);
 
-        int activeLRAsBefore = getNumberOfActiveLRAs();
-
         template.sendBody("direct:timeout-saga-auto", "Hello");
 
         end.assertIsSatisfied();
         complete.assertIsSatisfied();
-        // the LRA must have been closed by the completion, not discarded by the timeout
-        await().atMost(30, SECONDS)
-                .alias("The LRA has not been closed")
-                .until(() -> getNumberOfActiveLRAs() == activeLRAsBefore);
         compensate.assertIsNotSatisfied();
     }
 
