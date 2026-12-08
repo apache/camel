@@ -1576,3 +1576,10 @@ Setting an invalid status code name (such as a typo or a lowercase name) in the
 option is configured or when the component initializes. Blank entries are ignored, and a blank value is treated as
 unset. Previously, the route started with an invalid value, and the synchronous pull consumer retried every 5 seconds
 and could not acknowledge messages.
+
+=== camel-timer - fixedRate with a period of 0 or less fires once
+
+A timer with `fixedRate=true` and a `period` of 0 or less used to fail when the route started, because
+`java.util.Timer` rejects such a fixed-rate schedule. It now fires once, as a timer without `fixedRate` already does.
+`runLoggingLevel=OFF` now also turns off the "Timer task started" and "Timer task completed" lines, which were
+logged at TRACE before.
