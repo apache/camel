@@ -66,4 +66,17 @@ public class PineconeComponentConfigurationTest extends CamelTestSupport {
         assertEquals("http://www.foobar.com", endpoint.getConfiguration().getHost());
     }
 
+    @Test
+    void createEndpointDefaultsTlsToTrue() throws Exception {
+        PineconeVectorDbComponent component = context.getComponent("pinecone", PineconeVectorDbComponent.class);
+
+        PineconeVectorDbEndpoint endpoint = (PineconeVectorDbEndpoint) component
+                .createEndpoint("pinecone://test-collection");
+        assertEquals(true, endpoint.getConfiguration().isTls());
+
+        PineconeVectorDbEndpoint endpointWithTlsFalse = (PineconeVectorDbEndpoint) component
+                .createEndpoint("pinecone://test-collection?tls=false");
+        assertEquals(false, endpointWithTlsFalse.getConfiguration().isTls());
+    }
+
 }
