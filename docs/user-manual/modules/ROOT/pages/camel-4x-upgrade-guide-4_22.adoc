@@ -217,6 +217,14 @@ table name is split at the dots outside of quotes, so `main."Events"` and `"my.s
 qualified name with an empty segment (such as `main.`) fails. Names that do not start with a double quote are quoted
 as before.
 
+=== camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
+
+The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the
+documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new
+`allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass`
+option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set
+`allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
+
 === camel-main - an explicit useGlobalSslContextParameters=false is honoured
 
 When global SSL is enabled (`camel.ssl.enabled=true`), the HTTP server and the HTTP management server use it
