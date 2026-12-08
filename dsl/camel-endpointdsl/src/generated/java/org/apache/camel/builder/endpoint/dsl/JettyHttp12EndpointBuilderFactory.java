@@ -364,8 +364,10 @@ public interface JettyHttp12EndpointBuilderFactory {
         }
         /**
          * Comma-separated list of the HTTP methods that the consumer accepts,
-         * such as GET,POST. A request with another method gets the 405 Method
-         * Not Allowed response.
+         * such as GET,POST. Each method is trimmed and compared ignoring case.
+         * A request with another method gets the 405 Method Not Allowed
+         * response. Use all, or leave the option unset, to accept all methods.
+         * A blank value fails the consumer at startup.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

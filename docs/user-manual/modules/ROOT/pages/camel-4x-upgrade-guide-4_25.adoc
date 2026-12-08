@@ -321,6 +321,22 @@ A consumer that set `fileNameExtWhitelist` and relied on uploads with no extensi
 widen the list explicitly, for example by adding the expected extensions or by using `*` to accept every name.
 This matches the behaviour already applied by `camel-platform-http-starter`.
 
+=== camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
+
+The `httpMethodRestrict` option of the HTTP consumers is a comma-separated list of HTTP method names. These
+consumers now all check it the same way: each entry is trimmed, and the method of a request must equal one of the
+entries, ignoring case. Before, `camel-netty-http`, `camel-servlet` and the Rest DSL lookup of the consumer for a
+request (in `camel-netty-http`, `camel-servlet`, `camel-jetty` and `camel-undertow`) checked whether the method name
+was contained in the configured text, so a method name that was only a part of a configured name was accepted.
+`camel-netty-http` and `camel-servlet` compared case-sensitively, so `httpMethodRestrict=post` did not accept `POST`,
+and `camel-undertow` did not trim the entries, so `GET, POST` did not accept `POST`.
+
+- The new value `all` (ignoring case) accepts every method, the same as leaving the option unset.
+- A blank value, or a list with only empty entries such as `,`, now fails the consumer at startup with a message
+  that says to use `all` or to leave the option unset. Before, such a value was accepted, and depending on the
+  component every request was answered with 405 (Method Not Allowed), or every method was accepted.
+- `camel-platform-http` still accepts only the standard HTTP method names in the list.
+
 === camel-langchain4j-agent - deprecate response model header
 
 The `CamelLangChain4jAgentResponseModel` header is now deprecated because the LangChain4j agent `Result` does not expose the response model name. The producer did not populate this header, so applications should not rely on it.

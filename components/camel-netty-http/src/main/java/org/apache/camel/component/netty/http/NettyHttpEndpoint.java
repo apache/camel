@@ -39,6 +39,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.SynchronousDelegateProducer;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
@@ -107,9 +108,10 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
     @UriParam(label = "consumer,advanced")
     private boolean traceEnabled;
     @UriParam(label = "consumer,advanced",
-              description = "The HTTP methods that the consumer accepts, separated by comma, such as GET,POST. Other"
-                            + " methods are answered with HTTP status code 405 (Method Not Allowed), and OPTIONS with the"
-                            + " methods that are allowed. By default all methods are accepted.")
+              description = "The HTTP methods that the consumer accepts, separated by comma, such as GET,POST. Each"
+                            + " method is trimmed and compared ignoring case. Other methods are answered with HTTP status"
+                            + " code 405 (Method Not Allowed), and OPTIONS with the methods that are allowed. Use all, or"
+                            + " leave the option unset, to accept all methods. A blank value fails the consumer at startup.")
     private String httpMethodRestrict;
     @UriParam(label = "consumer,advanced")
     @Metadata(deprecationNote = "The shared Netty HTTP server was added for OSGi/Karaf, so that several applications"
@@ -148,6 +150,7 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
+        HttpMethodRestrictHelper.validate(httpMethodRestrict);
         if (ObjectHelper.isNotEmpty(oauthProfile) && !getConfiguration().isUsingExecutorService()) {
             throw new IllegalArgumentException(
                     "The netty-http oauthProfile option requires usingExecutorService=true so token validation "
