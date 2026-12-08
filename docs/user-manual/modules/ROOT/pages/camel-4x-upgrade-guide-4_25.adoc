@@ -814,6 +814,26 @@ these options are the same. Before, the endpoints with the same `merchantId` (or
 gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are
 also created again when the component is restarted, so changed keys are used after a restart.
 
+=== camel-freemarker - templates from headers
+
+With `allowTemplateFromHeader=true`, these changes apply to the `CamelFreemarkerTemplate` and
+`CamelFreemarkerResourceUri` headers:
+
+* A template from one of these headers uses the `SAFER_RESOLVER` class resolver of FreeMarker for the `?new`
+built-in, so it can no longer instantiate the `ObjectConstructor`, `Execute` and `JythonRuntime` classes of
+FreeMarker. When the FreeMarker `Configuration` has a class resolver other than the default one, that class resolver
+is used as before. Templates of the `resourceUri` of the endpoint are not affected.
+* The endpoint renders the template that `CamelFreemarkerResourceUri` names itself, with its own options. Before, it
+created another `freemarker` endpoint for the value of the header, with the URI of the endpoint in which the resource
+name was replaced by that value. A `?name=value` text in the header is now part of the name of the template instead
+of an endpoint option, no endpoint is created for each value of the header, and a resource with a scheme, such as
+`file:` or `http:`, is read on each exchange instead of being cached. The public `findOrCreateEndpoint` method of
+`FreemarkerEndpoint` is removed.
+* The `allowTemplateFromHeader` option of the endpoint and the component is now in the `security` group and marked
+`security = "insecure:dev"`. When it is set to `true`, the xref:security-policy.adoc[security policy] check logs a
+warning by default, and fails the startup with `camel.main.profile = prod` unless you relax
+`camel.security.insecureDevPolicy`.
+
 === camel-whatsapp - a rejected webhook verification request no longer reaches the route
 
 In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and
