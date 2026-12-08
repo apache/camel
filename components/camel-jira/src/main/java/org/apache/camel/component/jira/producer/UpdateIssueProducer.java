@@ -49,9 +49,9 @@ public class UpdateIssueProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) {
-        JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
         String issueKey = JiraIssueKeys.requireIssueKey(exchange,
                 "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key.");
+        JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
         Long issueTypeId = exchange.getIn().getHeader(ISSUE_TYPE_ID, Long.class);
         String issueTypeName = exchange.getIn().getHeader(ISSUE_TYPE_NAME, String.class);
         String summary = exchange.getIn().getHeader(ISSUE_SUMMARY, String.class);
