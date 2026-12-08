@@ -22,17 +22,28 @@ public class KeyValueIdempotentRepositoryConfigurer extends org.apache.camel.sup
 
     @Override
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
-        return false;
+        org.apache.camel.support.KeyValueIdempotentRepository target = (org.apache.camel.support.KeyValueIdempotentRepository) obj;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "repository": target.setRepository(property(camelContext, org.apache.camel.spi.KeyValueRepository.class, value)); return true;
+        default: return false;
+        }
     }
 
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
-        return null;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "repository": return org.apache.camel.spi.KeyValueRepository.class;
+        default: return null;
+        }
     }
 
     @Override
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
-        return null;
+        org.apache.camel.support.KeyValueIdempotentRepository target = (org.apache.camel.support.KeyValueIdempotentRepository) obj;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "repository": return target.getRepository();
+        default: return null;
+        }
     }
 }
 
