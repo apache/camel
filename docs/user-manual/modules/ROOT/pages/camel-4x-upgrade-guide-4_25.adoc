@@ -196,12 +196,19 @@ it. The `KeyValueEntry` entity has a new `valueType` property, and its construct
   create the topic again.
 * Hazelcast and Infinispan: the map or cache now holds `String` and `byte[]` values (and `Boolean.FALSE` for `null`)
   instead of Java-serialized bytes. Clear it.
+* Ehcache and JCache (in memory, but a cache may also be off-heap, on disk or on other nodes):
+  `EhcacheKeyValueRepository` and `JCacheKeyValueRepository` now keep a `String` in the cache (the expiry time, the
+  type and the value, with a `byte[]` in Base64) instead of a `KeyValueTtlValue` object, so that the cache never
+  serializes an object of another class. A cache you configure yourself, such as in an Ehcache `CacheManager` or XML
+  configuration, or a JCache configuration with types, must have `String` values instead of `KeyValueTtlValue`:
+  Ehcache fails to start the repository otherwise, and a JCache provider fails on the first access. Clear a cache that
+  outlives the application (on disk or on other nodes). As in Redis, an old entry fails a `get` or `putIfAbsent` with
+  an error that says so, a `put` or `delete` replaces it, and `keys()` lists it.
+  `KeyValueTtlValue` is no longer `Serializable` and no longer overrides `equals` and `hashCode`; its constructor
+  rejects a value other than a `String`, a `byte[]` or `null`, and it has new `encode()`, `decode(Object, String)` and
+  `tryDecode(Object)` methods.
 
-`EhcacheKeyValueRepository` and `JCacheKeyValueRepository` keep their `KeyValueTtlValue` wrapper, which a cache that
-stores by value, off-heap, on disk or on other nodes still copies with the serializer of the provider; it now holds
-only a `String`, a `byte[]` or `null`.
-
-The `deserializationFilter` option of these stores is removed, as they no longer deserialize anything.
+The `deserializationFilter` option of the stores outside the JVM (not Ehcache and JCache, which never had one) is removed, as they no longer deserialize anything.
 `KeyValueAggregationRepository` now encodes each exchange to a `byte[]` itself, with Java serialization as before,
 for any store other than `MemoryKeyValueRepository` (its default, which keeps the exchanges as objects), and has a
 `deserializationFilter` option instead: set it there when you had widened the filter of a store for the classes of

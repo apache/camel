@@ -38,8 +38,8 @@ import static org.awaitility.Awaitility.await;
 @HazelcastTest
 class JCacheKeyValueRepositoryTest extends CamelTestSupport {
 
-    private JCacheManager<String, KeyValueTtlValue> cacheManager;
-    private Cache<String, KeyValueTtlValue> cache;
+    private JCacheManager<String, String> cacheManager;
+    private Cache<String, String> cache;
     private JCacheKeyValueRepository repository;
 
     @Override
@@ -314,7 +314,7 @@ class JCacheKeyValueRepositoryTest extends CamelTestSupport {
         repository.put("key1", "value1", Duration.ofMillis(100));
         // wait on the cache itself, as reading through the repository would remove the expired entry
         await().atMost(2, TimeUnit.SECONDS)
-                .until(() -> cache.get("key1").isExpired());
+                .until(() -> KeyValueTtlValue.decode(cache.get("key1"), "key1").isExpired());
 
         assertThat(repository.putIfAbsent("key1", "value2", null)).isNull();
         assertThat(repository.get("key1")).isEqualTo("value2");
