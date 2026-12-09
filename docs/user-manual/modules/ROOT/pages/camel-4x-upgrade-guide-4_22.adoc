@@ -149,10 +149,6 @@ name was replaced by that value. A `?name=value` text in the header is now part 
 of an endpoint option, no endpoint is created for each value of the header, and a resource with a scheme, such as
 `file:` or `http:`, is read on each exchange instead of being cached. The public `findOrCreateEndpoint` method of
 `FreemarkerEndpoint` is deprecated and no longer used.
-* The `allowTemplateFromHeader` option of the endpoint and the component is now in the `security` group and marked
-`security = "insecure:dev"`. When it is set to `true`, the xref:security-policy.adoc[security policy] check logs a
-warning by default, and fails the startup with `camel.main.profile = prod` unless you relax
-`camel.security.insecureDevPolicy`.
 
 === camel-salesforce - REST and raw request URLs must stay on the configured instance
 
