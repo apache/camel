@@ -45,6 +45,14 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Keep the patched Netty version ahead of the Quarkus platform BOM. -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty-version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>io.quarkus.platform</groupId>
                 <artifactId>quarkus-bom</artifactId>

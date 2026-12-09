@@ -37,6 +37,7 @@
         <componentName>Zendesk</componentName>
         <componentPackage>org.apache.camel.component.zendesk</componentPackage>
         <outPackage>org.apache.camel.component.zendesk.internal</outPackage>
+        <async-http-client-version>3.0.15</async-http-client-version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
@@ -50,6 +51,11 @@
             <groupId>com.cloudbees.thirdparty</groupId>
             <artifactId>zendesk-java-client</artifactId>
             <version>${zendesk-client-version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.asynchttpclient</groupId>
+            <artifactId>async-http-client</artifactId>
+            <version>${async-http-client-version}</version>
         </dependency>
 
         <!-- testing -->
