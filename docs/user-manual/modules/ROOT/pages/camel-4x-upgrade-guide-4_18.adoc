@@ -238,6 +238,17 @@ now read with the `CAMEL_VAULT_AWS_` prefix, like all the other AWS vault enviro
 `CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION` and `CAMEL_AWS_VAULT_SQS_QUEUE_URL`. The old names still work when the new
 name is not set, but they are deprecated, so rename them in your environment.
 
+=== camel-docker - secure needs a complete certPath, and tlsVerify enables TLS
+
+With `secure=true`, creating the Docker client now fails with an `IllegalArgumentException` when `certPath` is not a
+directory with the files `ca.pem`, `cert.pem` and `key.pem`. Before, the client was created without TLS when one of
+these files was missing, and connected to the daemon over plain HTTP. With the default `NettyDockerCmdExecFactory`,
+which reads the files for each new connection, a connection now fails when one of them is no longer there.
+
+`tlsVerify=true` now connects with TLS, as `secure=true` does, and as `DOCKER_TLS_VERIFY=1` does for the Docker CLI.
+Before, the option had no effect. An endpoint that sets `tlsVerify=true` without `secure=true` now needs `certPath`
+with the three files, or must remove `tlsVerify`.
+
 === camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
 
 The `httpMethodRestrict` option of the HTTP consumers is a comma-separated list of HTTP method names. These
