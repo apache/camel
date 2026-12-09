@@ -77,11 +77,21 @@ These rules apply to ALL AI agents working on this codebase.
   "Issue Investigation") so a "fix" does not revert a deliberate decision without justification.
 - For Dependabot PRs, either do not review them or do a real review: check for deprecated APIs, removed features, or
   breaking changes in the changelog.
+- Submit the verdict as a **GitHub review**, so it shows up in the review state of the PR. Never post a plain PR comment
+  such as "LGTM", "no concerns" or "this looks good":
+  - no concerns: approve (`gh pr review <PR> --approve --body "..."`).
+  - blocking issues: request changes (`gh pr review <PR> --request-changes`), with each finding as an inline review
+    comment on the line it is about, not as a list in one general comment.
+  - only questions or suggestions: a comment review (`gh pr review <PR> --comment`).
+- Do not post an extra comment that only repeats the verdict. The review body carries the AI attribution (see
+  "Attribution").
 
 ### Merging
 
 - An agent MUST NOT merge a PR with **unresolved review conversations**, or without at least **one human approval**
-  (exception: straight-cherry-pick backport PRs, see above).
+  (exception: straight-cherry-pick backport PRs, see above). A committer reviews together with an agent, and an approval
+  that the agent submits on behalf of that committer, from the committer's own account, is the committer's approval and
+  counts as the human approval.
 - An agent MUST NOT approve its own PRs.
 - Follow the merge procedure in [`.oss-ai-helper-rules/project-guidelines.md`](.oss-ai-helper-rules/project-guidelines.md)
   (milestone, assignee, label, squash-merge, resolve JIRA, delete branch).
