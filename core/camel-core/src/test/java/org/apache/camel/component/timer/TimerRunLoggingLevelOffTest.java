@@ -86,6 +86,7 @@ public class TimerRunLoggingLevelOffTest extends ContextTestSupport {
 
         assertMockEndpointsSatisfied();
         await().atMost(10, TimeUnit.SECONDS).until(() -> taskLinesOf("timer://runLoggingNull").size() == 2);
+        assertEquals("TRACE", ((TimerConsumer) context.getRoute("null").getConsumer()).getRunLoggingLevel());
     }
 
     private List<String> taskLinesOf(String timer) {
