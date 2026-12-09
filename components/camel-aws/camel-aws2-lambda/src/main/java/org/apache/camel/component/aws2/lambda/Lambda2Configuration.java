@@ -91,6 +91,13 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
                             + " CamelAwsLambdaLogResult header (base64-encoded). The CamelAwsLambdaLogType header overrides"
                             + " it per message. Not used with pojoRequest.")
     private String logType = "None";
+    @UriParam(label = "producer,security", defaultValue = "false", security = "insecure:dev", insecureValue = "true",
+              description = "Whether createFunction and updateFunction may take the code of the function from the local"
+                            + " .zip file named by the CamelAwsLambdaZipFile header. Disabled by default, and then a message"
+                            + " with this header fails; set the file as the message body instead. Enable it only when the"
+                            + " source of the header is trusted, since it lets a message choose the local file that is"
+                            + " uploaded.")
+    private boolean allowZipFileFromHeader;
     @UriParam(label = "security", security = "insecure:ssl",
               description = "Whether the Lambda client accepts any TLS certificate of the server without checking it. It"
                             + " applies whether or not the endpoint is overridden. Use it only for tests, for example with"
@@ -219,6 +226,14 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
 
     public void setLogType(String logType) {
         this.logType = logType;
+    }
+
+    public boolean isAllowZipFileFromHeader() {
+        return allowZipFileFromHeader;
+    }
+
+    public void setAllowZipFileFromHeader(boolean allowZipFileFromHeader) {
+        this.allowZipFileFromHeader = allowZipFileFromHeader;
     }
 
     public boolean isTrustAllCertificates() {
