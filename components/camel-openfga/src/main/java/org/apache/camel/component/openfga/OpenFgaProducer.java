@@ -86,7 +86,7 @@ import org.slf4j.LoggerFactory;
 
 public class OpenFgaProducer extends DefaultAsyncProducer {
 
-    private OpenFgaAsyncRequests asyncExecutor;
+    private OpenFgaAsyncRequests asyncRequests;
 
     private static final Logger LOG = LoggerFactory.getLogger(OpenFgaProducer.class);
 
@@ -112,7 +112,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
 
         OpenFgaConfiguration configuration = getEndpoint().getConfiguration();
         if (configuration.isAsyncProcessing() && getEndpoint().getOperation() != OpenFgaOperation.streamedListObjects) {
-            asyncExecutor = new OpenFgaAsyncRequests(
+            asyncRequests = new OpenFgaAsyncRequests(
                     getEndpoint().getCamelContext(), this);
         }
         if (getEndpoint().getOperation() == OpenFgaOperation.streamedListObjects) {
@@ -149,9 +149,9 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             getEndpoint().getCamelContext().getExecutorServiceManager().shutdownNow(streamScheduler);
             streamScheduler = null;
         }
-        if (asyncExecutor != null) {
-            asyncExecutor.close();
-            asyncExecutor = null;
+        if (asyncRequests != null) {
+            asyncRequests.close();
+            asyncRequests = null;
         }
         if (healthCheckRepository != null && producerHealthCheck != null) {
             healthCheckRepository.removeHealthCheck(producerHealthCheck);
@@ -168,18 +168,11 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             processBlocking(exchange);
             return;
         }
-        OpenFgaAsyncRequests executor = asyncExecutor;
-        try {
-            super.process(exchange);
-        } catch (InterruptedException e) {
-            if (executor != null) {
-                executor.cancel(exchange);
-            }
-            Thread.currentThread().interrupt();
-            throw e;
-        }
-        if (exchange.getException() instanceof InterruptedException && executor != null) {
-            executor.cancel(exchange, exchange.getException());
+        OpenFgaAsyncRequests requests = asyncRequests;
+        // the await manager records an interrupted wait on the exchange and returns; it does not throw
+        super.process(exchange);
+        if (exchange.getException() instanceof InterruptedException && requests != null) {
+            requests.cancel(exchange, exchange.getException());
         }
         if (exchange.getException() != null) {
             throw exchange.getException();
@@ -188,7 +181,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
 
     @Override
     public CompletableFuture<Exchange> processAsync(Exchange exchange) {
-        return OpenFgaAsyncRequests.processFuture(exchange, this, asyncExecutor);
+        return OpenFgaAsyncRequests.processFuture(exchange, this, asyncRequests);
     }
 
     @Override
@@ -209,7 +202,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             default -> {
             }
         }
-        OpenFgaAsyncRequests executor = asyncExecutor;
+        OpenFgaAsyncRequests executor = asyncRequests;
         if (executor == null) {
             exchange.setException(new CancellationException("Authorization producer is not started"));
             callback.done(true);
@@ -220,7 +213,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             if (getEndpoint().getOperation() == OpenFgaOperation.check) {
                 return authorizer.prepareCheckAsync(snapshot, executor);
             }
-            PreparedOperation operation = prepareOperation(snapshot, authorizer, true);
+            PreparedOperation operation = prepareOperation(snapshot, authorizer);
             return new OpenFgaAsyncRequests.Action() {
                 @Override
                 public CompletableFuture<?> run() {
@@ -235,6 +228,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
         });
     }
 
+    /** The streamed object queries that opened a request and were not closed yet; the producer closes them on stop. */
     int activeStreamCount() {
         return activeStreams.size();
     }
@@ -264,13 +258,6 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
         exchange.getMessage().setBody(iterator);
     }
 
-    private static void applyPreparedContext(
-            Consumer<List<ClientTupleKey>> tuples, Consumer<Object> context,
-            List<ClientTupleKey> resolved, OpenFgaAuthorizer authorizer, boolean async) {
-        applyContext(tuples, value -> context.accept(value), resolved,
-                authorizer);
-    }
-
     private void processBlocking(Exchange exchange) throws Exception {
         OpenFgaAuthorizer authorizer = getEndpoint().getAuthorizer();
         if (getEndpoint().getOperation() == OpenFgaOperation.streamedListObjects) {
@@ -278,7 +265,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
         } else if (getEndpoint().getOperation() == OpenFgaOperation.check) {
             authorizer.check(exchange);
         } else {
-            prepareOperation(exchange, authorizer, false).runSync();
+            prepareOperation(exchange, authorizer).runSync();
         }
     }
 
@@ -287,7 +274,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
      * allowed - so a route can filter a collection down to what the caller may see in one step. The operation carries
      * one batch observation, on the synchronous and the asynchronous path alike.
      */
-    private PreparedOperation prepareBatchCheck(Exchange exchange, OpenFgaAuthorizer authorizer, boolean async)
+    private PreparedOperation prepareBatchCheck(Exchange exchange, OpenFgaAuthorizer authorizer)
             throws Exception {
         AuthorizationObservation observation = AuthorizationObservation.begin(exchange, Engine.OPENFGA, Operation.BATCH,
                 getEndpoint().getConfiguration().getAuthorizationModelId());
@@ -324,7 +311,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
                     continue;
                 }
                 ClientCheckRequest item = new ClientCheckRequest().user(user).relation(relation)._object(object);
-                applyPreparedContext(item::contextualTuples, item::context, contextualTuples, authorizer, async);
+                applyContext(item::contextualTuples, item::context, contextualTuples, authorizer);
                 requests.add(item);
             }
             if (requests.isEmpty()) {
@@ -530,7 +517,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
                 }, authorizer.batchAwaitTimeoutMillis(chunks, configuration.getMaxParallelRequests()));
     }
 
-    private PreparedOperation prepareListObjects(Exchange exchange, OpenFgaAuthorizer authorizer, boolean async)
+    private PreparedOperation prepareListObjects(Exchange exchange, OpenFgaAuthorizer authorizer)
             throws Exception {
 
         OpenFgaAuthorizer.clearDecisionHeaders(exchange);
@@ -551,7 +538,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             exchange.getMessage().setBody(List.of());
             return NOOP;
         }
-        applyPreparedContext(request::contextualTupleKeys, request::context, contextualTuples, authorizer, async);
+        applyContext(request::contextualTupleKeys, request::context, contextualTuples, authorizer);
         ClientListObjectsOptions options = new ClientListObjectsOptions();
         applyModelAndConsistency(authorizer, options::authorizationModelId, options::consistency);
 
@@ -565,7 +552,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
     /**
      * Lists which of the configured relations the subject holds on the object.
      */
-    private PreparedOperation prepareListRelations(Exchange exchange, OpenFgaAuthorizer authorizer, boolean async)
+    private PreparedOperation prepareListRelations(Exchange exchange, OpenFgaAuthorizer authorizer)
             throws Exception {
 
         OpenFgaAuthorizer.clearDecisionHeaders(exchange);
@@ -586,7 +573,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             exchange.getMessage().setBody(List.of());
             return NOOP;
         }
-        applyPreparedContext(request::contextualTupleKeys, request::context, contextualTuples, authorizer, async);
+        applyContext(request::contextualTupleKeys, request::context, contextualTuples, authorizer);
         ClientListRelationsOptions options = new ClientListRelationsOptions();
         applyModelAndConsistency(authorizer, options::authorizationModelId, options::consistency);
 
@@ -603,7 +590,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
     /**
      * Lists the subjects that hold the relation on the object.
      */
-    private PreparedOperation prepareListUsers(Exchange exchange, OpenFgaAuthorizer authorizer, boolean async)
+    private PreparedOperation prepareListUsers(Exchange exchange, OpenFgaAuthorizer authorizer)
             throws Exception {
 
         OpenFgaAuthorizer.clearDecisionHeaders(exchange);
@@ -623,7 +610,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             exchange.getMessage().setBody(List.of());
             return NOOP;
         }
-        applyPreparedContext(request::contextualTupleKeys, request::context, contextualTuples, authorizer, async);
+        applyContext(request::contextualTupleKeys, request::context, contextualTuples, authorizer);
         ClientListUsersOptions options = new ClientListUsersOptions();
         applyModelAndConsistency(authorizer, options::authorizationModelId, options::consistency);
 
@@ -651,7 +638,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
      * rather than the check-path ones, which treat a blank value as a missing identity and deny. A part that WAS set
      * and resolves to nothing is a different thing entirely - see {@link #readFilterPart}.
      */
-    private PreparedOperation prepareReadTuples(Exchange exchange, OpenFgaAuthorizer authorizer, boolean async)
+    private PreparedOperation prepareReadTuples(Exchange exchange, OpenFgaAuthorizer authorizer)
             throws Exception {
 
         String filterUser = readFilterPart(authorizer.hasConfiguredUser(), authorizer.rawUser(exchange), "user");
@@ -719,7 +706,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
     /**
      * Reads the store's change log, so a route can keep something outside OpenFGA in step with the graph.
      */
-    private PreparedOperation prepareReadChanges(Exchange exchange, OpenFgaAuthorizer authorizer, boolean async)
+    private PreparedOperation prepareReadChanges(Exchange exchange, OpenFgaAuthorizer authorizer)
             throws Exception {
 
         ClientReadChangesRequest request = new ClientReadChangesRequest();
@@ -781,7 +768,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
      * comes back from the SDK rather than being flattened, since flattening is exactly what destroys the information
      * the operation exists to provide.
      */
-    private PreparedOperation prepareExpand(Exchange exchange, OpenFgaAuthorizer authorizer, boolean async) throws Exception {
+    private PreparedOperation prepareExpand(Exchange exchange, OpenFgaAuthorizer authorizer) throws Exception {
 
         OpenFgaAuthorizer.clearDecisionHeaders(exchange);
         String object = authorizer.resolveObject(exchange);
@@ -806,13 +793,15 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
     /**
      * Writes relationship tuples, granting access.
      */
-    private PreparedOperation prepareWriteTuples(Exchange exchange, OpenFgaAuthorizer authorizer, boolean async)
+    private PreparedOperation prepareWriteTuples(Exchange exchange, OpenFgaAuthorizer authorizer)
             throws Exception {
 
         List<ClientTupleKey> tuples = new ArrayList<>();
         for (Tuple tuple : resolveTuples(exchange, authorizer)) {
             ClientTupleKey key = new ClientTupleKey().user(tuple.user).relation(tuple.relation)._object(tuple.object);
             if (tuple.condition != null) {
+                // carry the relationship condition from the input; rebuilding the tuple from its three identity parts
+                // alone would store an unconditioned tuple in place of the conditioned one the route asked for
                 key.condition(tuple.condition);
             }
             tuples.add(key);
@@ -832,7 +821,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
     /**
      * Deletes relationship tuples, revoking access.
      */
-    private PreparedOperation prepareDeleteTuples(Exchange exchange, OpenFgaAuthorizer authorizer, boolean async)
+    private PreparedOperation prepareDeleteTuples(Exchange exchange, OpenFgaAuthorizer authorizer)
             throws Exception {
 
         List<ClientTupleKeyWithoutCondition> tuples = new ArrayList<>();
@@ -971,7 +960,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
      * A typed wildcard is accepted here, unlike on the check path: {@code user:*} is exactly how a resource is shared
      * with everyone, and writing that tuple is a deliberate act by the route rather than something a caller chose.
      */
-    private PreparedOperation prepareWrite(Exchange exchange, OpenFgaAuthorizer authorizer, boolean async) throws Exception {
+    private PreparedOperation prepareWrite(Exchange exchange, OpenFgaAuthorizer authorizer) throws Exception {
         List<Tuple> writes;
         List<Tuple> deletes;
         if (authorizer.hasConfiguredTuple()) {
@@ -1321,19 +1310,19 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
         }
     }
 
-    private PreparedOperation prepareOperation(Exchange exchange, OpenFgaAuthorizer authorizer, boolean async)
+    private PreparedOperation prepareOperation(Exchange exchange, OpenFgaAuthorizer authorizer)
             throws Exception {
         return switch (getEndpoint().getOperation()) {
-            case batchCheck -> prepareBatchCheck(exchange, authorizer, async);
-            case listObjects -> prepareListObjects(exchange, authorizer, async);
-            case listRelations -> prepareListRelations(exchange, authorizer, async);
-            case listUsers -> prepareListUsers(exchange, authorizer, async);
-            case readTuples -> prepareReadTuples(exchange, authorizer, async);
-            case readChanges -> prepareReadChanges(exchange, authorizer, async);
-            case expand -> prepareExpand(exchange, authorizer, async);
-            case writeTuples -> prepareWriteTuples(exchange, authorizer, async);
-            case write -> prepareWrite(exchange, authorizer, async);
-            case deleteTuples -> prepareDeleteTuples(exchange, authorizer, async);
+            case batchCheck -> prepareBatchCheck(exchange, authorizer);
+            case listObjects -> prepareListObjects(exchange, authorizer);
+            case listRelations -> prepareListRelations(exchange, authorizer);
+            case listUsers -> prepareListUsers(exchange, authorizer);
+            case readTuples -> prepareReadTuples(exchange, authorizer);
+            case readChanges -> prepareReadChanges(exchange, authorizer);
+            case expand -> prepareExpand(exchange, authorizer);
+            case writeTuples -> prepareWriteTuples(exchange, authorizer);
+            case write -> prepareWrite(exchange, authorizer);
+            case deleteTuples -> prepareDeleteTuples(exchange, authorizer);
             default -> throw new IllegalArgumentException("Unsupported operation " + getEndpoint().getOperation());
         };
     }

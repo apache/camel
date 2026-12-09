@@ -38,7 +38,7 @@ import org.apache.camel.support.processor.DelegateAsyncProcessor;
 public class OpenFgaSecurityProcessor extends DelegateAsyncProcessor {
 
     private final OpenFgaSecurityPolicy policy;
-    private OpenFgaAsyncRequests asyncExecutor;
+    private OpenFgaAsyncRequests asyncRequests;
 
     public OpenFgaSecurityProcessor(Processor processor, OpenFgaSecurityPolicy policy) {
         super(processor);
@@ -50,7 +50,7 @@ public class OpenFgaSecurityProcessor extends DelegateAsyncProcessor {
         super.doStart();
         // drives the policy's readiness-check registration; a policy shared by several routes counts them
         if (policy.isAsyncProcessing()) {
-            asyncExecutor = new OpenFgaAsyncRequests(
+            asyncRequests = new OpenFgaAsyncRequests(
                     policy.getCamelContext(), this);
         }
         policy.onProcessorStart();
@@ -60,9 +60,9 @@ public class OpenFgaSecurityProcessor extends DelegateAsyncProcessor {
     protected void doStop() throws Exception {
         // remove the readiness check once the last guarded route stops, so a stopped or reloaded route does not leave
         // a check behind reporting on a policy that is no longer enforcing anything (CAMEL-24751)
-        if (asyncExecutor != null) {
-            asyncExecutor.close();
-            asyncExecutor = null;
+        if (asyncRequests != null) {
+            asyncRequests.close();
+            asyncRequests = null;
         }
         policy.onProcessorStop();
         super.doStop();
@@ -70,16 +70,8 @@ public class OpenFgaSecurityProcessor extends DelegateAsyncProcessor {
 
     @Override
     public void process(Exchange exchange) throws Exception {
-        OpenFgaAsyncRequests executor = asyncExecutor;
-        try {
-            super.process(exchange);
-        } catch (InterruptedException e) {
-            if (executor != null && executor.cancel(exchange, e)) {
-                denyInterrupted(exchange, e);
-            }
-            Thread.currentThread().interrupt();
-            throw e;
-        }
+        OpenFgaAsyncRequests executor = asyncRequests;
+        super.process(exchange);
         // the await manager records an interrupted wait on the exchange and returns. A claimed task leaves the exchange
         // to this thread: the denied decision is recorded here, before the caller routes on, and the continuation pool
         // does not write to the exchange again
@@ -97,14 +89,14 @@ public class OpenFgaSecurityProcessor extends DelegateAsyncProcessor {
 
     @Override
     public CompletableFuture<Exchange> processAsync(Exchange exchange) {
-        return OpenFgaAsyncRequests.processFuture(exchange, this, asyncExecutor);
+        return OpenFgaAsyncRequests.processFuture(exchange, this, asyncRequests);
     }
 
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
         if (policy.isAsyncProcessing()) {
             OpenFgaAuthorizer.clearDecisionHeaders(exchange);
-            OpenFgaAsyncRequests executor = asyncExecutor;
+            OpenFgaAsyncRequests executor = asyncRequests;
             if (executor == null) {
                 exchange.setException(new CamelAuthorizationException("Authorization policy is not started", exchange));
                 markFailure(exchange);

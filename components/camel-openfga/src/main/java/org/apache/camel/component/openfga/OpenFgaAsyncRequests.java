@@ -38,6 +38,7 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.AsyncProcessor;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
+import org.apache.camel.spi.ThreadPoolProfile;
 
 /**
  * Component-local lifecycle and completion handling for the SDK's already asynchronous requests. There is no
@@ -63,13 +64,21 @@ public final class OpenFgaAsyncRequests implements AutoCloseable {
     private final CamelContext context;
     private final ScheduledExecutorService deadlines;
     private final ExecutorService completions;
-    private final Set<Request> requests = ConcurrentHashMap.newKeySet();
+    // keyed by identity: DefaultExchange does not override equals, and an exchange is in flight here at most once
+    private final Map<Exchange, Request> byExchange = new ConcurrentHashMap<>();
+    private final Map<Exchange, Request> bySnapshot = new ConcurrentHashMap<>();
     private final ThreadLocal<Request> submitting = new ThreadLocal<>();
     private volatile boolean closed;
 
     public OpenFgaAsyncRequests(CamelContext context, Object owner) {
         this.context = context;
-        deadlines = context.getExecutorServiceManager().newSingleThreadScheduledExecutor(owner, "OpenFgaDeadline");
+        // one deadline timer per in-flight request: the default profile would wrap the scheduler in a queue of 1000
+        // entries and reject the 1001st pending deadline after its SDK request was already sent, so no bound here
+        ThreadPoolProfile deadlineProfile = new ThreadPoolProfile("OpenFgaDeadline");
+        deadlineProfile.setPoolSize(1);
+        deadlineProfile.setMaxPoolSize(1);
+        deadlineProfile.setMaxQueueSize(-1);
+        deadlines = context.getExecutorServiceManager().newScheduledThreadPool(owner, "OpenFgaDeadline", deadlineProfile);
         completions = context.getExecutorServiceManager().newCachedThreadPool(owner, "OpenFgaCompletion");
     }
 
@@ -87,7 +96,8 @@ public final class OpenFgaAsyncRequests implements AutoCloseable {
             callback.done(true);
             return true;
         }
-        requests.add(request);
+        byExchange.put(exchange, request);
+        bySnapshot.put(request.snapshot, request);
         try {
             request.action = preparation.prepare(request.snapshot);
             if (request.finished.get() || closed) {
@@ -177,13 +187,11 @@ public final class OpenFgaAsyncRequests implements AutoCloseable {
     }
 
     void observe(Exchange snapshot, Runnable publication) {
-        for (Request request : requests) {
-            if (request.snapshot == snapshot && !request.finished.get()) {
-                request.observation = publication;
-                return;
-            }
+        Request request = bySnapshot.get(snapshot);
+        if (request != null && !request.finished.get()) {
+            request.observation = publication;
         }
-        // A stop or cancel already claimed this invocation and published its terminal observation.
+        // otherwise a stop or cancel already claimed this invocation and published its terminal observation
     }
 
     public boolean cancel(Exchange exchange) {
@@ -195,12 +203,8 @@ public final class OpenFgaAsyncRequests implements AutoCloseable {
     }
 
     private boolean cancel(Exchange exchange, Throwable failure, Runnable beforeCallback) {
-        for (Request request : requests) {
-            if (request.exchange == exchange && request.cancel(failure, beforeCallback)) {
-                return true;
-            }
-        }
-        return false;
+        Request request = byExchange.get(exchange);
+        return request != null && request.cancel(failure, beforeCallback);
     }
 
     public static CompletableFuture<Exchange> processFuture(
@@ -241,7 +245,7 @@ public final class OpenFgaAsyncRequests implements AutoCloseable {
     @Override
     public void close() {
         closed = true;
-        for (Request request : new ArrayList<>(requests)) {
+        for (Request request : new ArrayList<>(byExchange.values())) {
             request.cancel(new CancellationException("OpenFGA producer or policy stopped"), null);
         }
         context.getExecutorServiceManager().shutdownNow(deadlines);
@@ -273,6 +277,11 @@ public final class OpenFgaAsyncRequests implements AutoCloseable {
             body = snapshot.getMessage().getBody();
         }
 
+        private void forget() {
+            byExchange.remove(exchange, this);
+            bySnapshot.remove(snapshot, this);
+        }
+
         private void abandoned() {
             Action current = action;
             if (current != null && cancellation != null && abandoned.compareAndSet(false, true)) {
@@ -284,7 +293,7 @@ public final class OpenFgaAsyncRequests implements AutoCloseable {
             if (!finished.compareAndSet(false, true)) {
                 return false;
             }
-            requests.remove(this);
+            forget();
             cancellation = failure;
             abandoned();
             exchange.setException(asException(failure));
@@ -300,7 +309,7 @@ public final class OpenFgaAsyncRequests implements AutoCloseable {
             if (!finished.compareAndSet(false, true)) {
                 return;
             }
-            requests.remove(this);
+            forget();
             try {
                 if (failure != null) {
                     exchange.setException(asException(failure));

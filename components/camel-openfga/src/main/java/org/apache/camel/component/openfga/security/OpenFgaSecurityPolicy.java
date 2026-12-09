@@ -70,6 +70,11 @@ import org.slf4j.LoggerFactory;
 @Configurer(metadataOnly = true)
 public class OpenFgaSecurityPolicy implements AuthorizationPolicy {
 
+    private static final Logger LOG = LoggerFactory.getLogger(OpenFgaSecurityPolicy.class);
+
+    // the defaults of the endpoint options this policy shares, so that the two cannot drift apart
+    private static final OpenFgaConfiguration DEFAULTS = new OpenFgaConfiguration();
+
     @Metadata(label = "advanced", defaultValue = "false",
               description = "Complete OpenFGA operations from SDK futures rather than blocking a routing thread while waiting for the server. The exchange still waits for the result.")
     private boolean asyncProcessing;
@@ -85,11 +90,6 @@ public class OpenFgaSecurityPolicy implements AuthorizationPolicy {
     public void setAsyncProcessing(boolean asyncProcessing) {
         this.asyncProcessing = asyncProcessing;
     }
-
-    private static final Logger LOG = LoggerFactory.getLogger(OpenFgaSecurityPolicy.class);
-
-    // the defaults of the endpoint options this policy shares, so that the two cannot drift apart
-    private static final OpenFgaConfiguration DEFAULTS = new OpenFgaConfiguration();
 
     @Metadata(defaultValue = "http://localhost:8080", description = "The base URL of the OpenFGA HTTP API.")
     private String apiUrl = DEFAULTS.getApiUrl();

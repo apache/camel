@@ -1052,8 +1052,8 @@ The existing `connectTimeout`, `readTimeout` and `maxRetries` determine the requ
 budget, including the same safety margin and batch waves as the synchronous path.
 There is no separate asynchronous timeout option. A backend timeout follows the
 same `failOpen` rules as a synchronous timeout; cancellation and shutdown remain
-fail-closed. Stopping cancels pending SDK futures and completes each admitted
-invocation once. SDK cancellation is best effort, but a late response cannot
+fail-closed. Stopping cancels pending SDK futures and completes each in-flight
+request once. SDK cancellation is best effort, but a late response cannot
 replace a cancelled exchange result with an allow.
 
 The producer captures resolved request fields before returning. It preserves the

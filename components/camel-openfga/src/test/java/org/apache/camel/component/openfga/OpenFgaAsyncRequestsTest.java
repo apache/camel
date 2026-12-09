@@ -16,7 +16,9 @@
  */
 package org.apache.camel.component.openfga;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
@@ -91,6 +93,29 @@ class OpenFgaAsyncRequestsTest {
             CompletableFuture<Boolean> sdk = new CompletableFuture<>();
             assertThat(requests.bound(sdk, 10000).isCancelled()).isTrue();
             assertThat(sdk.isCancelled()).isTrue();
+        }
+    }
+
+    @Test
+    void moreThanAThousandPendingDeadlinesAreAccepted() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.start();
+            try (OpenFgaAsyncRequests requests = new OpenFgaAsyncRequests(context, this)) {
+                List<CompletableFuture<Boolean>> sdk = new ArrayList<>();
+                List<CompletableFuture<Boolean>> bounded = new ArrayList<>();
+                for (int i = 0; i < 1001; i++) {
+                    CompletableFuture<Boolean> call = new CompletableFuture<>();
+                    sdk.add(call);
+                    bounded.add(requests.bound(call, 60000));
+                }
+                // the default thread pool profile caps a scheduler's queue at 1000 entries: the request that got the
+                // 1001st deadline timer would be cancelled after its SDK call was already sent
+                assertThat(bounded).noneMatch(CompletableFuture::isDone);
+                sdk.forEach(call -> call.complete(true));
+                for (CompletableFuture<Boolean> result : bounded) {
+                    assertThat(result.get(10, TimeUnit.SECONDS)).isTrue();
+                }
+            }
         }
     }
 

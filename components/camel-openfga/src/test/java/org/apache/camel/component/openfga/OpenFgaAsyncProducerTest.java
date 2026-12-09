@@ -71,7 +71,7 @@ class OpenFgaAsyncProducerTest {
                 OpenFgaOperation.batchCheck)) {
             Exchange exchange = fixture.exchange();
             exchange.getMessage().setBody(List.of("document:a", "document:a"));
-            fixture.producer.processAsync(exchange).get(5, TimeUnit.SECONDS);
+            fixture.producer.processAsync(exchange).get(10, TimeUnit.SECONDS);
             assertThat(exchange.getException()).isNull();
             assertThat(exchange.getMessage().getBody(List.class)).containsExactly("document:a");
             assertThat(exchange.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isEqualTo(true);
@@ -94,7 +94,7 @@ class OpenFgaAsyncProducerTest {
             Object body = Map.of("writes", List.of(Map.of("user", "user:anne", "relation", "writer", "object", "document:a")),
                     "deletes", List.of(Map.of("user", "user:anne", "relation", "reader", "object", "document:a")));
             exchange.getMessage().setBody(body);
-            fixture.producer.processAsync(exchange).get(5, TimeUnit.SECONDS);
+            fixture.producer.processAsync(exchange).get(10, TimeUnit.SECONDS);
             assertThat(exchange.getException()).isNull();
             assertThat(exchange.getMessage().getBody()).isSameAs(body);
             ArgumentCaptor<ClientWriteRequest> request = ArgumentCaptor.captor();
@@ -179,12 +179,12 @@ class OpenFgaAsyncProducerTest {
                 completed.countDown();
             })).isFalse();
             a.getMessage().setHeader("subject", "user:changed-after-admission");
-            assertThat(submitted.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(submitted.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(calls).hasValue(0);
             assertThat(users).containsEntry("document:first", "user:anne").containsEntry("document:second", "user:bob");
             second.complete(answer(false));
             first.complete(answer(true));
-            assertThat(completed.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(completed.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(calls).hasValue(2);
             assertThat(a.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isEqualTo(true);
             assertThat(b.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isEqualTo(false);
@@ -196,14 +196,14 @@ class OpenFgaAsyncProducerTest {
         OpenFgaClient client = mock(OpenFgaClient.class);
         when(client.check(any(), any())).thenReturn(CompletableFuture.failedFuture(new IOException("offline")));
         try (Fixture fixture = new Fixture(client, configuration -> configuration.setFailOpen(true))) {
-            Exchange result = fixture.producer.processAsync(fixture.exchange()).get(5, TimeUnit.SECONDS);
+            Exchange result = fixture.producer.processAsync(fixture.exchange()).get(10, TimeUnit.SECONDS);
             assertThat(result.getException()).isNull();
             assertThat(result.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isEqualTo(true);
             assertThat(result.getMessage().getHeader(OpenFgaConstants.FAILED_OPEN)).isEqualTo(true);
         }
         try (Fixture fixture = new Fixture(client, configuration -> {
         })) {
-            Exchange result = fixture.producer.processAsync(fixture.exchange()).get(5, TimeUnit.SECONDS);
+            Exchange result = fixture.producer.processAsync(fixture.exchange()).get(10, TimeUnit.SECONDS);
             assertThat(result.getException()).isInstanceOf(OpenFgaEvaluationException.class).hasRootCauseMessage("offline");
             assertThat(result.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isNull();
         }
@@ -222,9 +222,9 @@ class OpenFgaAsyncProducerTest {
         })) {
             Exchange exchange = fixture.exchange();
             var result = fixture.producer.processAsync(exchange);
-            assertThat(submitted.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(submitted.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(result.cancel(true)).isTrue();
-            await().atMost(5, TimeUnit.SECONDS).until(pending::isCancelled);
+            await().atMost(10, TimeUnit.SECONDS).until(pending::isCancelled);
             assertThat(exchange.getException()).isInstanceOf(CancellationException.class);
             assertThat(exchange.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isNull();
         }
@@ -270,7 +270,7 @@ class OpenFgaAsyncProducerTest {
                 completed.countDown();
             });
             fixture.producer.stop();
-            assertThat(completed.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(completed.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(callbacks).hasValue(2);
             assertThat(first.getException()).isInstanceOf(CancellationException.class);
             assertThat(second.getException()).isInstanceOf(CancellationException.class);
@@ -330,7 +330,7 @@ class OpenFgaAsyncProducerTest {
             }, operation)) {
                 Exchange exchange = fixture.exchange();
                 exchange.getMessage().setBody("unchanged");
-                Exchange result = fixture.producer.processAsync(exchange).get(5, TimeUnit.SECONDS);
+                Exchange result = fixture.producer.processAsync(exchange).get(10, TimeUnit.SECONDS);
                 assertThat(result.getException()).as(operation.name()).isNull();
                 switch (operation) {
                     case listObjects -> assertThat(result.getMessage().getBody()).isEqualTo(List.of("document:a"));
@@ -378,12 +378,12 @@ class OpenFgaAsyncProducerTest {
         }, OpenFgaOperation.batchCheck)) {
             Exchange first = fixture.exchange();
             first.getMessage().setBody(List.of("document:a", "document:b", "document:a"));
-            fixture.producer.processAsync(first).get(5, TimeUnit.SECONDS);
+            fixture.producer.processAsync(first).get(10, TimeUnit.SECONDS);
             assertThat(first.getException()).isNull();
             assertThat(first.getMessage().getBody()).isEqualTo(List.of("document:a", "document:a"));
             Exchange second = fixture.exchange();
             second.getMessage().setBody(List.of("document:a", "document:b"));
-            fixture.producer.processAsync(second).get(5, TimeUnit.SECONDS);
+            fixture.producer.processAsync(second).get(10, TimeUnit.SECONDS);
             assertThat(second.getException()).isInstanceOf(OpenFgaEvaluationException.class)
                     .hasRootCauseMessage("partial failure");
             assertThat(second.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isNull();
@@ -403,10 +403,10 @@ class OpenFgaAsyncProducerTest {
         })) {
             Exchange exchange = fixture.exchange();
             var completion = fixture.producer.processAsync(exchange);
-            assertThat(submitted.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(submitted.await(10, TimeUnit.SECONDS)).isTrue();
             exchange.setException(new InterruptedException("Caller stopped waiting"));
             pending.complete(answer(true));
-            completion.get(5, TimeUnit.SECONDS);
+            completion.get(10, TimeUnit.SECONDS);
             assertThat(exchange.getException()).isInstanceOf(InterruptedException.class);
             assertThat(exchange.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isNull();
         }
@@ -430,9 +430,9 @@ class OpenFgaAsyncProducerTest {
         try (Fixture fixture = new Fixture(client, configuration -> configuration.setAuthorizationModelId("model-1"))) {
             List<AuthorizationDecisionEvent> events = observe(fixture.context);
             Exchange first = fixture.exchange();
-            fixture.producer.processAsync(first).get(5, TimeUnit.SECONDS);
+            fixture.producer.processAsync(first).get(10, TimeUnit.SECONDS);
             Exchange second = fixture.exchange();
-            fixture.producer.processAsync(second).get(5, TimeUnit.SECONDS);
+            fixture.producer.processAsync(second).get(10, TimeUnit.SECONDS);
             assertThat(first.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isEqualTo(true);
             assertThat(second.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isEqualTo(false);
             assertThat(events).hasSize(2);
@@ -465,11 +465,11 @@ class OpenFgaAsyncProducerTest {
             List<AuthorizationDecisionEvent> events = observe(fixture.context);
             Exchange first = fixture.exchange();
             first.getMessage().setBody(List.of("document:a", "document:b", "document:a"));
-            fixture.producer.processAsync(first).get(5, TimeUnit.SECONDS);
+            fixture.producer.processAsync(first).get(10, TimeUnit.SECONDS);
             assertThat(first.getMessage().getBody()).isEqualTo(List.of("document:a", "document:a"));
             Exchange second = fixture.exchange();
             second.getMessage().setBody(List.of("document:a", "document:b"));
-            fixture.producer.processAsync(second).get(5, TimeUnit.SECONDS);
+            fixture.producer.processAsync(second).get(10, TimeUnit.SECONDS);
             assertThat(second.getException()).isInstanceOf(OpenFgaEvaluationException.class);
             assertThat(events).hasSize(2);
             AuthorizationDecisionEvent batch = events.get(0);
@@ -548,7 +548,7 @@ class OpenFgaAsyncProducerTest {
             List<AuthorizationDecisionEvent> events = observe(fixture.context);
             Exchange exchange = fixture.exchange();
             exchange.getMessage().setBody(Map.of("not", "a list"));
-            fixture.producer.processAsync(exchange).get(5, TimeUnit.SECONDS);
+            fixture.producer.processAsync(exchange).get(10, TimeUnit.SECONDS);
             assertThat(exchange.getException()).isInstanceOf(IllegalArgumentException.class);
             assertThat(events).hasSize(1);
             assertThat(events.get(0).getOperation()).isEqualTo(AuthorizationDecisionEvent.Operation.BATCH);

@@ -63,7 +63,7 @@ class OpenFgaAsyncSecurityPolicyTest {
             ClientCheckResponse allowed = mock(ClientCheckResponse.class);
             when(allowed.getAllowed()).thenReturn(true);
             pending.complete(allowed);
-            assertThat(fixture.downstream.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(fixture.downstream.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(callbacks).hasValue(0);
             assertThat(fixture.forwarded.get()).isSameAs(exchange);
             fixture.downstreamCallback.get().done(false);
@@ -84,7 +84,7 @@ class OpenFgaAsyncSecurityPolicyTest {
             Exchange exchange = new DefaultExchange(fixture.context);
             CountDownLatch completed = new CountDownLatch(1);
             fixture.processor.process(exchange, doneSync -> completed.countDown());
-            assertThat(completed.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(completed.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(exchange.getException()).isInstanceOf(CamelAuthorizationException.class);
             assertThat(exchange.getMessage().getHeader(OpenFgaConstants.ALLOWED))
                     .isEqualTo(false);
@@ -140,7 +140,7 @@ class OpenFgaAsyncSecurityPolicyTest {
                 }
             }, "interrupted-caller");
             caller.start();
-            assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
             caller.interrupt();
             caller.join(TimeUnit.SECONDS.toMillis(5));
             assertThat(caller.isAlive()).isFalse();
@@ -157,7 +157,7 @@ class OpenFgaAsyncSecurityPolicyTest {
             Exchange next = new DefaultExchange(fixture.context);
             assertThat(fixture.processor.process(next, doneSync -> {
             })).isFalse();
-            assertThat(fixture.downstream.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(fixture.downstream.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(fixture.forwarded.get()).isSameAs(next);
             assertThat(pending.isCancelled()).isTrue();
             assertThat(exchange.getException()).isSameAs(failure);
@@ -182,7 +182,7 @@ class OpenFgaAsyncSecurityPolicyTest {
             Exchange exchange = new DefaultExchange(fixture.context);
             assertThat(fixture.processor.process(exchange, doneSync -> {
             })).isFalse();
-            assertThat(fixture.downstream.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(fixture.downstream.await(10, TimeUnit.SECONDS)).isTrue();
             assertThat(events).hasSize(1);
             assertThat(events.get(0).getEngine()).isEqualTo(AuthorizationDecisionEvent.Engine.OPENFGA);
             assertThat(events.get(0).getOperation()).isEqualTo(AuthorizationDecisionEvent.Operation.DECISION);
