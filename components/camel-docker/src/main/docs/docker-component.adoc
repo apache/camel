@@ -37,6 +37,26 @@ include::partial$component-endpoint-headers.adoc[]
 
 == Usage
 
+=== Connecting with TLS
+
+To connect to a Docker daemon that listens with TLS (usually on port `2376`), set `secure=true` and `certPath` to a
+directory with the CA certificate, and the certificate and the key of the client, in the files `ca.pem`, `cert.pem`
+and `key.pem`, as the `DOCKER_CERT_PATH` environment variable does for the Docker CLI:
+
+[source,java]
+----
+from("timer:info?repeatCount=1")
+    .to("docker:info?host=myhost&port=2376&secure=true&certPath=/etc/docker/client-certs")
+    .log("${body}");
+----
+
+`tlsVerify=true` does the same as `secure=true`, as `DOCKER_TLS_VERIFY=1` does for the Docker CLI. The daemon is
+verified with the CA certificate in `ca.pem`.
+
+Creating the client fails with an `IllegalArgumentException` when `certPath` is not set, is not a directory, or misses
+one of the three files. The default `NettyDockerCmdExecFactory` reads the files again for each new connection, and such
+a connection fails when one of them is no longer there.
+
 === Header Strategy
 
 All URI options can be passed as Header properties. Values found in a
