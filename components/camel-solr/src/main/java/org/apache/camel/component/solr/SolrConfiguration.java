@@ -152,10 +152,14 @@ public class SolrConfiguration {
         }
         String userInfo = uri.getUserInfo();
         if (userInfo != null) {
-            String[] parts = uri.getUserInfo().split(":");
+            // the user name ends at the first colon, so a password can contain a colon
+            String[] parts = userInfo.split(":", 2);
             if (parts.length == 2) {
                 setUsername(parts[0]);
-                setPassword(parts[1]);
+                // admin:@host has no password, as admin@host, so a password set on the component still applies
+                if (!parts[1].isEmpty()) {
+                    setPassword(parts[1]);
+                }
             } else {
                 setUsername(userInfo);
             }
