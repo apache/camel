@@ -470,6 +470,26 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
             throw new IllegalArgumentException("Authentication parameter 'secret key (SK)' not found");
         }
 
+        ObsConfiguration obsConfiguration = buildObsConfiguration();
+
+        // setup AK/SK credential information. AK/SK provided through ServiceKeys overrides the AK/SK passed through the endpoint
+        String auth = getServiceKeys() != null
+                ? getServiceKeys().getAccessKey()
+                : getAccessKey();
+        String secret = getServiceKeys() != null
+                ? getServiceKeys().getSecretKey()
+                : getSecretKey();
+
+        return new ObsClient(auth, secret, obsConfiguration);
+    }
+
+    /**
+     * Builds the {@link ObsConfiguration} for the OBS client from the endpoint options: the endpoint or region, an
+     * optional HTTP proxy, and the TLS verification settings. {@code ignoreSslVerification} is the single switch for
+     * TLS verification: by default ({@code false}) both the server certificate chain and the server host name are
+     * verified; when {@code true}, neither is verified (the documented testing-only path).
+     */
+    ObsConfiguration buildObsConfiguration() {
         // build client with mandatory region/endpoint parameter. Endpoint takes higher precedence than region
         ObsConfiguration obsConfiguration = new ObsConfiguration();
         if (ObjectHelper.isNotEmpty(getEndpoint())) {
@@ -496,17 +516,11 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
             obsConfiguration.setHttpProxy(httpConfig);
         }
 
-        // setup ignore ssl verification
+        // ignoreSslVerification governs both the certificate chain and the server host name: verify both by default,
+        // and skip both when it is set
         obsConfiguration.setValidateCertificate(!isIgnoreSslVerification());
+        obsConfiguration.setIsStrictHostnameVerification(!isIgnoreSslVerification());
 
-        // setup AK/SK credential information. AK/SK provided through ServiceKeys overrides the AK/SK passed through the endpoint
-        String auth = getServiceKeys() != null
-                ? getServiceKeys().getAccessKey()
-                : getAccessKey();
-        String secret = getServiceKeys() != null
-                ? getServiceKeys().getSecretKey()
-                : getSecretKey();
-
-        return new ObsClient(auth, secret, obsConfiguration);
+        return obsConfiguration;
     }
 }
