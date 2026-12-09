@@ -145,6 +145,8 @@ YAML::
 ----
 ====
 
+The values of `parameter.NAME.enum` are written in the generated JSON Schema as values of the parameter type: `parameter.level=integer` with `parameter.level.enum=1,2,3` allows the numbers 1, 2 and 3. A value that is not of that type, such as `high` on an `integer`, fails the route at startup.
+
 === Complex Parameters with argSchema
 
 Use `argSchema` when the flat `+parameter.*+` syntax is not expressive enough for nested objects, arrays, or other advanced JSON Schema constructs. `argSchema` is mutually exclusive with `+parameter.*+`.
@@ -240,7 +242,7 @@ Flat `+outputParameter.*+` options use the same sub-option syntax as input `+par
 * `outputParameter.NAME=TYPE` — field type (`string`, `integer`, `number`, `boolean`)
 * `outputParameter.NAME.description=TEXT` — field description in the generated JSON Schema
 * `outputParameter.NAME.required=true` — marks the field as required in the output schema
-* `outputParameter.NAME.enum=val1,val2` — restricts allowed values
+* `outputParameter.NAME.enum=val1,val2` — restricts allowed values, written in the schema as values of the field type (`enum=1,2,3` on an `integer` field gives the numbers 1, 2 and 3). A value that is not of that type fails the route at startup.
 
 `outputSchema` supports Camel resource references such as `classpath:schemas/weather-result.json`.
 

@@ -398,6 +398,18 @@ The `CamelLangChain4jAgentResponseModel` header is now deprecated because the La
 
 The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServers` headers now correctly handle whitespace around comma-separated names.
 
+=== camel-ai-tool - enum values are written in the type of the parameter
+
+The JSON Schema that `ai-tool` generates from `parameter.NAME.enum` and `outputParameter.NAME.enum` now lists the
+values in the type of the parameter. `parameter.level=integer` with `parameter.level.enum=1,2,3` gives
+`"enum":[1,2,3]`. It gave `"enum":["1","2","3"]` before, which no integer satisfies, so a client that validates the
+arguments (such as the MCP server) refused every call. The same applies to `number` and `boolean` parameters.
+`string` parameters are unchanged.
+
+A route whose enum lists a value that is not of the declared type (for example `enum=low,high` on an `integer`, or
+`enum=yes,no` on a `boolean`) now fails to start with an `IllegalArgumentException` that names the parameter and the
+value. Correct the values, or declare the parameter as `string`.
+
 === camel-spring-ai-vector-store - ADD of a vector adds no metadata, and DELETE without ids does not look at the filter
 
 ADD of a `float[]` or a List of `float[]` body (the output of spring-ai-embeddings) no longer puts the vector in the
