@@ -1118,8 +1118,9 @@ plain `?` placeholders, unless it also overrides `createPopulateIterator`.
 With `allowNamedParameters=false`, a query that contains the text `:#name` (for example inside a string literal) was
 still read as a query with named parameters: its parameters took the values of those names, or the exchange failed
 with `Cannot find key [name]`. Its parameters now take their values, in order, from the message body, as in any query
-without named parameters. The same applies to the text `:?name` in a query that `useMessageBodyForSql=true` takes from
-the message body: its parameters take their values, in order, from the `CamelSqlParameters` header.
+without named parameters, and text such as `:#${header.name}` is no longer evaluated as a Simple expression. The same
+applies to the text `:?name` in a query that `useMessageBodyForSql=true` takes from the message body: its parameters
+take their values, in order, from the `CamelSqlParameters` header.
 
 `DefaultSqlPrepareStatementStrategy.createPopulateIterator` now takes the named values only when the prepared query
 no longer has the named parameters, so a subclass whose `prepareQuery` keeps them in the query gets the values in

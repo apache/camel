@@ -107,6 +107,21 @@ public class SqlProducerNamedParameterTest extends CamelTestSupport {
         assertEquals("Linux", row.get("PROJECT"));
     }
 
+    @Test
+    public void testExpressionParameterNotAllowed() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        template.sendBodyAndHeader("direct:noExpressionParameters", "XXX", "lic", "ASF");
+
+        mock.assertIsSatisfied();
+
+        List<?> received = assertIsInstanceOf(List.class, mock.getReceivedExchanges().get(0).getIn().getBody());
+        assertEquals(1, received.size());
+        Map<?, ?> row = assertIsInstanceOf(Map.class, received.get(0));
+        assertEquals("Linux", row.get("PROJECT"));
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -119,6 +134,11 @@ public class SqlProducerNamedParameterTest extends CamelTestSupport {
 
                 from("direct:noNamedParameters")
                         .to("sql:select * from projects where license = # and project <> ':#lic' order by id"
+                            + "?allowNamedParameters=false")
+                        .to("mock:result");
+
+                from("direct:noExpressionParameters")
+                        .to("sql:select * from projects where license = # and project <> ':#${header.lic}' order by id"
                             + "?allowNamedParameters=false")
                         .to("mock:result");
             }
