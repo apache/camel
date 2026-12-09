@@ -9428,7 +9428,7 @@ public class StaticEndpointBuilders {
      * Recognize celebrities and tag the objects, scenes and concepts in images
      * with Huawei Cloud Image Recognition.
      * 
-     * Category: cloud,messaging
+     * Category: cloud,ai
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-imagerecognition
      * 
@@ -9438,6 +9438,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: celebrityRecognition to
      * recognize the celebrities in the image, or tagRecognition to return tags
      * for the objects, scenes and concepts in the image.
+     * There are 2 enums and the value can be one of: celebrityRecognition,
+     * tagRecognition
      * 
      * @param path operation
      * @return the dsl builder
@@ -9450,7 +9452,7 @@ public class StaticEndpointBuilders {
      * Recognize celebrities and tag the objects, scenes and concepts in images
      * with Huawei Cloud Image Recognition.
      * 
-     * Category: cloud,messaging
+     * Category: cloud,ai
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-imagerecognition
      * 
@@ -9460,6 +9462,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: celebrityRecognition to
      * recognize the celebrities in the image, or tagRecognition to return tags
      * for the objects, scenes and concepts in the image.
+     * There are 2 enums and the value can be one of: celebrityRecognition,
+     * tagRecognition
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
