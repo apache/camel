@@ -264,6 +264,46 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether createFunction and updateFunction may take the code of the
+         * function from the local .zip file named by the CamelAwsLambdaZipFile
+         * header. Disabled by default, and then a message with this header
+         * fails; set the file as the message body instead. Enable it only when
+         * the source of the header is trusted, since it lets a message choose
+         * the local file that is uploaded.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowZipFileFromHeader the value to set
+         * @return the dsl builder
+         */
+        default Lambda2EndpointBuilder allowZipFileFromHeader(boolean allowZipFileFromHeader) {
+            doSetProperty("allowZipFileFromHeader", allowZipFileFromHeader);
+            return this;
+        }
+        /**
+         * Whether createFunction and updateFunction may take the code of the
+         * function from the local .zip file named by the CamelAwsLambdaZipFile
+         * header. Disabled by default, and then a message with this header
+         * fails; set the file as the message body instead. Enable it only when
+         * the source of the header is trusted, since it lets a message choose
+         * the local file that is uploaded.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowZipFileFromHeader the value to set
+         * @return the dsl builder
+         */
+        default Lambda2EndpointBuilder allowZipFileFromHeader(String allowZipFileFromHeader) {
+            doSetProperty("allowZipFileFromHeader", allowZipFileFromHeader);
+            return this;
+        }
+        /**
          * If using a profile credentials provider, this parameter will set the
          * profile name.
          * 
@@ -652,8 +692,10 @@ public interface Lambda2EndpointBuilderFactory {
             return "CamelAwsLambdaS3ObjectVersion";
         }
         /**
-         * The local path of the zip file (the deployment package). Content of
-         * zip file can also be put in Message body.
+         * The local path of the zip file (the deployment package). It is used
+         * only when the allowZipFileFromHeader option is true; otherwise a
+         * message with this header fails. Content of zip file can also be put
+         * in Message body.
          * 
          * The option is a: {@code String} type.
          * 
