@@ -134,6 +134,22 @@ in such a header resolves it before the `fop` endpoint, for example with the Sim
 and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a
 custom `FopFactory`.
 
+=== camel-freemarker - templates from headers
+
+With `allowTemplateFromHeader=true`, these changes apply to the `CamelFreemarkerTemplate` and
+`CamelFreemarkerResourceUri` headers:
+
+* A template from one of these headers uses the `SAFER_RESOLVER` class resolver of FreeMarker for the `?new`
+built-in, so it can no longer instantiate the `ObjectConstructor`, `Execute` and `JythonRuntime` classes of
+FreeMarker. When the FreeMarker `Configuration` has a class resolver other than the default one, that class resolver
+is used as before. Templates of the `resourceUri` of the endpoint are not affected.
+* The endpoint renders the template that `CamelFreemarkerResourceUri` names itself, with its own options. Before, it
+created another `freemarker` endpoint for the value of the header, with the URI of the endpoint in which the resource
+name was replaced by that value. A `?name=value` text in the header is now part of the name of the template instead
+of an endpoint option, no endpoint is created for each value of the header, and a resource with a scheme, such as
+`file:` or `http:`, is read on each exchange instead of being cached. The public `findOrCreateEndpoint` method of
+`FreemarkerEndpoint` is deprecated and no longer used.
+
 === camel-salesforce - REST and raw request URLs must stay on the configured instance
 
 The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they
