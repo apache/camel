@@ -184,6 +184,21 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
 
 A popular open-source choice is https://www.jaegertracing.io/[Jaeger], an end-to-end distributed tracing system. For setup instructions, see the https://www.jaegertracing.io/docs/latest/getting-started/[Jaeger Getting Started guide].
 
+=== Errors on spans
+
+When an exchange fails, Camel sets the span status to `ERROR` and adds these details:
+
+* the span attribute `error.type`: the HTTP status code (such as `503`) when the error has an HTTP response,
+otherwise the fully qualified class name of the exception (such as `java.net.SocketTimeoutException`).
+This follows the OpenTelemetry semantic conventions.
+* a span event `error` with the attributes `exception.type` (the fully qualified class name of the exception)
+and `exception.message`.
+
+The HTTP status code is also found when the HTTP error is the cause of another exception. The Camel wrapper exceptions `RuntimeCamelException` and `CamelExecutionException` are skipped, so a timeout wrapped in a `RuntimeCamelException` gives `java.net.SocketTimeoutException`.
+
+The `error.type` attribute has few different values, so it works well as a dimension when you turn spans into
+metrics, for example with the `spanmetrics` connector of the OpenTelemetry Collector.
+
 === MDC Logging
 
 To correlate logs with traces, you can include trace and span IDs in your application's Mapped Diagnostic Context (MDC). This allows you to filter logs for a specific trace, which is invaluable for debugging.
