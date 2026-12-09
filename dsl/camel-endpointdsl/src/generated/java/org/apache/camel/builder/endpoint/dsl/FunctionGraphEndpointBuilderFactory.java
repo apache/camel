@@ -358,6 +358,48 @@ public interface FunctionGraphEndpointBuilderFactory {
             doSetProperty("lazyStartProducer", lazyStartProducer);
             return this;
         }
+        /**
+         * An existing FunctionGraphClient for the producer to use, usually a
+         * reference to a bean in the registry. When it is set, the producer
+         * does not create a client, so the endpoint, proxy and
+         * ignoreSslVerification options do not configure one. The region and
+         * projectId options are still needed for the URN of the function, and
+         * accessKey and secretKey, or serviceKeys, must still be set.
+         * 
+         * The option is a:
+         * <code>com.huaweicloud.sdk.functiongraph.v2.FunctionGraphClient</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param functionGraphClient the value to set
+         * @return the dsl builder
+         */
+        default AdvancedFunctionGraphEndpointBuilder functionGraphClient(com.huaweicloud.sdk.functiongraph.v2.FunctionGraphClient functionGraphClient) {
+            doSetProperty("functionGraphClient", functionGraphClient);
+            return this;
+        }
+        /**
+         * An existing FunctionGraphClient for the producer to use, usually a
+         * reference to a bean in the registry. When it is set, the producer
+         * does not create a client, so the endpoint, proxy and
+         * ignoreSslVerification options do not configure one. The region and
+         * projectId options are still needed for the URN of the function, and
+         * accessKey and secretKey, or serviceKeys, must still be set.
+         * 
+         * The option will be converted to a
+         * <code>com.huaweicloud.sdk.functiongraph.v2.FunctionGraphClient</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param functionGraphClient the value to set
+         * @return the dsl builder
+         */
+        default AdvancedFunctionGraphEndpointBuilder functionGraphClient(String functionGraphClient) {
+            doSetProperty("functionGraphClient", functionGraphClient);
+            return this;
+        }
     }
 
     public interface FunctionGraphBuilders {

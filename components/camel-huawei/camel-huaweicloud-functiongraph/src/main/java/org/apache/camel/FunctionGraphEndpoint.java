@@ -144,6 +144,12 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
     @Metadata(required = false)
     private String secretKey;
 
+    @UriParam(description = "An existing FunctionGraphClient for the producer to use, usually a reference to a bean in the"
+                            + " registry. When it is set, the producer does not create a client, so the endpoint, proxy and"
+                            + " ignoreSslVerification options do not configure one. The region and projectId options are"
+                            + " still needed for the URN of the function, and accessKey and secretKey, or serviceKeys, must"
+                            + " still be set.",
+              displayName = "FunctionGraph client", label = "advanced")
     private FunctionGraphClient functionGraphClient;
 
     public FunctionGraphEndpoint() {
