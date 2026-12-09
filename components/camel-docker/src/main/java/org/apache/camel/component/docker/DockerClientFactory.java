@@ -20,12 +20,12 @@ import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.command.DockerCmdExecFactory;
 import com.github.dockerjava.core.DefaultDockerClientConfig;
 import com.github.dockerjava.core.DockerClientBuilder;
-import com.github.dockerjava.core.LocalDirectorySSLConfig;
 import com.github.dockerjava.core.SSLConfig;
 import com.github.dockerjava.jaxrs.JerseyDockerCmdExecFactory;
 import com.github.dockerjava.netty.NettyDockerCmdExecFactory;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Message;
+import org.apache.camel.component.docker.ssl.CertPathSslConfig;
 import org.apache.camel.component.docker.ssl.NoImplSslConfig;
 import org.apache.camel.support.ObjectHelper;
 
@@ -108,10 +108,9 @@ public final class DockerClientFactory {
         }
 
         SSLConfig sslConfig;
-        if (clientProfile.isSecure() != null && clientProfile.isSecure()) {
-            org.apache.camel.util.ObjectHelper.notNull(clientProfile.getCertPath(),
-                    "certPath must be specified in secure mode");
-            sslConfig = new LocalDirectorySSLConfig(clientProfile.getCertPath());
+        if (Boolean.TRUE.equals(clientProfile.isSecure()) || Boolean.TRUE.equals(clientProfile.isTlsVerify())) {
+            // TLS needs ca.pem, cert.pem and key.pem in certPath, and fails when they are not there
+            sslConfig = new CertPathSslConfig(clientProfile.getCertPath());
         } else {
             // docker-java requires an implementation of SslConfig interface
             // to be available for DockerCmdExecFactoryImpl
