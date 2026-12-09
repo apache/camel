@@ -319,6 +319,19 @@ public class Lambda2Producer extends DefaultProducer {
         message.setHeader(Lambda2Constants.LOG_RESULT, result.logResult());
     }
 
+    /**
+     * The zip file of the CamelAwsLambdaZipFile header is used only when allowZipFileFromHeader is enabled.
+     */
+    private void checkZipFileHeaderAllowed(Exchange exchange) {
+        String zipFile = exchange.getIn().getHeader(Lambda2Constants.ZIP_FILE, String.class);
+        if (ObjectHelper.isNotEmpty(zipFile) && !getConfiguration().isAllowZipFileFromHeader()) {
+            throw new IllegalArgumentException(
+                    "The " + Lambda2Constants.ZIP_FILE + " header is set, but the endpoint does not allow it: set the"
+                                               + " allowZipFileFromHeader option to true, or set the zip file as the"
+                                               + " message body");
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private void createFunction(LambdaClient lambdaClient, Exchange exchange) throws Exception {
         CreateFunctionRequest request = null;
@@ -329,6 +342,7 @@ public class Lambda2Producer extends DefaultProducer {
             CreateFunctionRequest.Builder builder = CreateFunctionRequest.builder();
             builder.functionName(getEndpoint().getFunction());
 
+            checkZipFileHeaderAllowed(exchange);
             FunctionCode.Builder functionCode = FunctionCode.builder();
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(Lambda2Constants.S3_BUCKET))) {
                 String s3Bucket = exchange.getIn().getHeader(Lambda2Constants.S3_BUCKET, String.class);
@@ -466,6 +480,7 @@ public class Lambda2Producer extends DefaultProducer {
             UpdateFunctionCodeRequest.Builder builder = UpdateFunctionCodeRequest.builder();
             builder.functionName(getEndpoint().getFunction());
 
+            checkZipFileHeaderAllowed(exchange);
             if (ObjectHelper.isEmpty(exchange.getIn().getBody())
                     && ObjectHelper.isEmpty(exchange.getIn().getHeader(Lambda2Constants.S3_BUCKET))
                     && ObjectHelper.isEmpty(exchange.getIn().getHeader(Lambda2Constants.S3_KEY))

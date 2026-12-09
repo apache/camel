@@ -25,6 +25,8 @@ public class Lambda2EndpointConfigurer extends PropertyConfigurerSupport impleme
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "accesskey":
         case "accessKey": target.getConfiguration().setAccessKey(property(camelContext, java.lang.String.class, value)); return true;
+        case "allowzipfilefromheader":
+        case "allowZipFileFromHeader": target.getConfiguration().setAllowZipFileFromHeader(property(camelContext, boolean.class, value)); return true;
         case "awslambdaclient":
         case "awsLambdaClient": target.getConfiguration().setAwsLambdaClient(property(camelContext, software.amazon.awssdk.services.lambda.LambdaClient.class, value)); return true;
         case "lazystartproducer":
@@ -71,6 +73,8 @@ public class Lambda2EndpointConfigurer extends PropertyConfigurerSupport impleme
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "accesskey":
         case "accessKey": return java.lang.String.class;
+        case "allowzipfilefromheader":
+        case "allowZipFileFromHeader": return boolean.class;
         case "awslambdaclient":
         case "awsLambdaClient": return software.amazon.awssdk.services.lambda.LambdaClient.class;
         case "lazystartproducer":
@@ -113,6 +117,8 @@ public class Lambda2EndpointConfigurer extends PropertyConfigurerSupport impleme
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "accesskey":
         case "accessKey": return target.getConfiguration().getAccessKey();
+        case "allowzipfilefromheader":
+        case "allowZipFileFromHeader": return target.getConfiguration().isAllowZipFileFromHeader();
         case "awslambdaclient":
         case "awsLambdaClient": return target.getConfiguration().getAwsLambdaClient();
         case "lazystartproducer":
