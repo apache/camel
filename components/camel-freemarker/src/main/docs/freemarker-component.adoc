@@ -116,6 +116,21 @@ location for a template or the template content itself. If any of these
 headers is set, then Camel uses this over the endpoint configured
 resource. This allows you to provide a dynamic template at runtime.
 
+* `CamelFreemarkerTemplate` holds the text of the template.
+* `CamelFreemarkerResourceUri` names the template resource, in the same form as `resourceUri`. The endpoint
+renders that template with its own options: the whole value is the name of the template, so it cannot set
+endpoint options, and no other endpoint is created. A resource with a scheme, such as `file:` or `http:`, is read on
+each exchange. When both headers are set, the text of `CamelFreemarkerTemplate` is used.
+
+A template from one of these headers uses the `SAFER_RESOLVER` class resolver of FreeMarker for the `?new`
+built-in, which does not instantiate the `ObjectConstructor`, `Execute` and `JythonRuntime` classes of FreeMarker.
+When the `Configuration` has a class resolver other than the default one, that class resolver is used instead.
+The templates of `resourceUri` use the class resolver of the `Configuration` as before.
+
+Such a template can still do all else that FreeMarker allows, such as calling the methods of the objects in the
+data model and including other templates. Enable `allowTemplateFromHeader` only when the route sets these headers,
+not a message sender.
+
 == Examples
 
 For example, you could use something like:

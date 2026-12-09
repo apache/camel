@@ -83,11 +83,17 @@ public interface FreemarkerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the producer reads the CamelFreemarkerResourceUri,
+         * CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If
+         * false, the producer ignores all three headers. A template from a
+         * header uses the SAFER class resolver of FreeMarker for the new
+         * built-in, unless the Configuration has a class resolver other than
+         * the default, and can do all else that FreeMarker allows, such as
+         * calling the methods of the objects in the data model and including
+         * other templates. The CamelFreemarkerResourceUri header can name any
+         * resource, such as a file or an http URL, and selects only the
+         * template: the options of the endpoint stay as they are. Enable it
+         * only when the route sets these headers, not a message sender.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -102,11 +108,17 @@ public interface FreemarkerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow to use resource template from header or not (default
-         * false). Enabling this allows to specify dynamic templates via message
-         * header. However this can be seen as a potential security
-         * vulnerability if the header is coming from a malicious user, so use
-         * this with care.
+         * Whether the producer reads the CamelFreemarkerResourceUri,
+         * CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If
+         * false, the producer ignores all three headers. A template from a
+         * header uses the SAFER class resolver of FreeMarker for the new
+         * built-in, unless the Configuration has a class resolver other than
+         * the default, and can do all else that FreeMarker allows, such as
+         * calling the methods of the objects in the data model and including
+         * other templates. The CamelFreemarkerResourceUri header can name any
+         * resource, such as a file or an http URL, and selects only the
+         * template: the options of the endpoint stay as they are. Enable it
+         * only when the route sets these headers, not a message sender.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -364,8 +376,15 @@ public interface FreemarkerEndpointBuilderFactory {
         private static final FreemarkerHeaderNameBuilder INSTANCE = new FreemarkerHeaderNameBuilder();
 
         /**
-         * A URI for the template resource to use instead of the endpoint
-         * configured.
+         * The URI of a template that the producer renders in place of the
+         * template of resourceUri, in the same form as resourceUri (a path on
+         * the classpath, or a URI with a scheme such as file: or http:). Only
+         * used when allowTemplateFromHeader is true. The producer removes the
+         * header and renders that template with the options of this endpoint:
+         * the whole value is the name of the template, so it cannot set
+         * endpoint options. A URI with a scheme is read on each exchange,
+         * without the content cache. The text of a CamelFreemarkerTemplate
+         * header is rendered instead if one is set.
          * 
          * The option is a: {@code String} type.
          * 
