@@ -1938,6 +1938,7 @@ public final class AuthoringTools {
         boolean replyReplaces = false;
         boolean appends = false;
         boolean duplicateNeverSeen = false;
+        boolean listInLog = false;
         List<WriteNotes.UnusedProperty> unusedProperties = List.of();
         if (validate && !citrusTest) {
             putFileNotes(result, file, content);
@@ -1978,6 +1979,18 @@ public final class AuthoringTools {
                 // the result of the change, so the agent sees what its route now does (CAMEL-25513)
                 JsonArray output = ReloadOutcome.awaitOutput(watchPid, processName, OUTPUT_WAIT_MILLIS);
                 reload.put("output", output);
+                String lower = file.toLowerCase(Locale.ROOT);
+                if (validate && !citrusTest && (lower.endsWith(".yaml") || lower.endsWith(".yml"))) {
+                    // what the route logged shows a list of maps where a count or a field was meant
+                    List<String> listNotes = WriteNotes.listInLogNotes(content,
+                            output.stream().map(String::valueOf).toList());
+                    if (!listNotes.isEmpty()) {
+                        JsonArray notes = result.get("notes") instanceof JsonArray existing ? existing : new JsonArray();
+                        listNotes.forEach(notes::add);
+                        result.put("notes", notes);
+                        listInLog = true;
+                    }
+                }
                 logged = output.isEmpty()
                         ? " It logged nothing within " + OUTPUT_WAIT_MILLIS / 1000 + "s after the reload (camel_get_log"
                           + " shows what it logs later)."
@@ -2033,6 +2046,9 @@ public final class AuthoringTools {
             notesFirst.add("Note: an idempotentConsumer skips duplicates, so a"
                            + " check of CamelDuplicateMessage in its steps is never true; skipDuplicate: false"
                            + " lets a duplicate reach them (see notes).");
+        }
+        if (listInLog) {
+            notesFirst.add("Note: a log message logs a list of maps, as the reload output shows (see notes).");
         }
         if (!notesFirst.isEmpty()) {
             result.put("message", String.join(" ", notesFirst) + " " + result.getString("message"));
