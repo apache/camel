@@ -109,9 +109,9 @@ public class IggyConfigurationTest {
             SSLContextParameters sslContextParameters = new SSLContextParameters();
             context.getRegistry().bind("sslContextParameters", sslContextParameters);
 
-            IggyEndpoint endpoint = context.getEndpoint(
-                    "iggy:myTopic?sslContextParameters=#sslContextParameters&streamName=myStream&username=user&password=pass",
-                    IggyEndpoint.class);
+            // created but not started, as an endpoint with sslContextParameters fails to start
+            IggyEndpoint endpoint = (IggyEndpoint) context.getComponent("iggy").createEndpoint(
+                    "iggy:myTopic?sslContextParameters=#sslContextParameters&streamName=myStream&username=user&password=pass");
             assertNotNull(endpoint.getConfiguration().getSslContextParameters());
             assertEquals(sslContextParameters, endpoint.getConfiguration().getSslContextParameters());
         } finally {
