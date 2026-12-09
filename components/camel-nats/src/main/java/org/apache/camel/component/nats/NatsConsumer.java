@@ -94,7 +94,10 @@ public class NatsConsumer extends DefaultConsumer {
         if (config.isManualAck() && !config.isJetstreamEnabled()) {
             LOG.warn("manualAck=true has no effect without jetstreamEnabled=true; standard NATS has no acknowledgment");
         }
-        if (config.isManualAck() && config.getAckPolicy() == AckPolicy.None) {
+        AckPolicy effectiveAckPolicy = config.getConsumerConfiguration() != null
+                ? config.getConsumerConfiguration().getAckPolicy()
+                : config.getAckPolicy();
+        if (config.isManualAck() && effectiveAckPolicy == AckPolicy.None) {
             LOG.warn(
                     "manualAck=true with ackPolicy=None: the server acknowledges automatically on delivery, manual ack/nak calls will have no effect");
         }
@@ -315,9 +318,15 @@ public class NatsConsumer extends DefaultConsumer {
                     maxMessages = Integer.parseInt(maxMessagesStr);
                 }
 
-                if (config.isJetstreamEnabled() && connection.getServerInfo().isJetStreamAvailable()) {
+                if (config.isJetstreamEnabled() && connection.getServerInfo() != null
+                        && connection.getServerInfo().isJetStreamAvailable()) {
                     setupJetStreamConsumer(topic, queueName);
                 } else {
+                    if (config.isJetstreamEnabled()) {
+                        LOG.warn(
+                                "jetstreamEnabled=true, but JetStream is not available on the server; falling back to core NATS for topic {}",
+                                topic);
+                    }
                     setupStandardNatsConsumer(topic, queueName, maxMessages);
                 }
             } catch (final Exception e) {
@@ -364,7 +373,7 @@ public class NatsConsumer extends DefaultConsumer {
             if (cc == null) {
                 ConsumerConfiguration.Builder ccBuilder = ConsumerConfiguration.builder();
                 ccBuilder.deliverSubject(null);
-                if (durableName != null) {
+                if (ObjectHelper.isNotEmpty(durableName)) {
                     ccBuilder.durable(durableName + "-durable");
                 }
                 if (configuration.getAckPolicy() != null) {
@@ -380,7 +389,7 @@ public class NatsConsumer extends DefaultConsumer {
             }
             trackUnacknowledged = cc.getAckPolicy() != AckPolicy.None;
 
-            CamelNatsMessageHandler messageHandler = new CamelNatsMessageHandler();
+            CamelNatsMessageHandler messageHandler = new CamelNatsMessageHandler(cc.getAckPolicy() == AckPolicy.None);
 
             if (this.configuration.isPullSubscription()) {
                 PullSubscribeOptions pullOptions = PullSubscribeOptions.builder()
@@ -389,7 +398,7 @@ public class NatsConsumer extends DefaultConsumer {
 
                 LOG.info(
                         "Subscribing topic: {} using AckPolicy: {} (ackWait:{} nackWait:{} pullBatchSize:{} pullFetchTimeout:{})",
-                        configuration.getTopic(), configuration.getAckPolicy(), configuration.getAckWait(),
+                        configuration.getTopic(), cc.getAckPolicy(), configuration.getAckWait(),
                         configuration.getNackWait(), configuration.getPullBatchSize(), configuration.getPullFetchTimeout());
 
                 JetStreamSubscription pullSubscription = this.connection.jetStream().subscribe(
@@ -421,7 +430,7 @@ public class NatsConsumer extends DefaultConsumer {
                 boolean autoAck = false; // ACK is handled by Camel
 
                 LOG.info("Subscribing topic: {} queue:{} using AckPolicy: {} (ackWait:{} nackWait:{})",
-                        configuration.getTopic(), queueName, configuration.getAckPolicy(), configuration.getAckWait(),
+                        configuration.getTopic(), queueName, cc.getAckPolicy(), configuration.getAckWait(),
                         configuration.getNackWait());
 
                 // the keeper subscribes again when the server deleted the ephemeral consumer (after a disconnect of
@@ -733,8 +742,17 @@ public class NatsConsumer extends DefaultConsumer {
 
         class CamelNatsMessageHandler implements MessageHandler {
 
-            final boolean ackPolicyNone = configuration.getAckPolicy() == AckPolicy.None;
+            final boolean ackPolicyNone;
             final boolean manualAckEnabled = configuration.isManualAck() && configuration.isJetstreamEnabled();
+
+            CamelNatsMessageHandler() {
+                this(configuration.getAckPolicy() == AckPolicy.None);
+            }
+
+            CamelNatsMessageHandler(boolean ackPolicyNone) {
+                this.ackPolicyNone = ackPolicyNone;
+            }
+
             // the messages that this handler is processing, and the close of its dispatcher (the consumer stopped)
             // that waits until none is: closing a dispatcher interrupts its thread, which runs the route
             private final Object inFlightLock = new Object();
