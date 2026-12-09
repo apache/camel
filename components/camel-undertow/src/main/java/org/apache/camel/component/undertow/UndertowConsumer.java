@@ -22,8 +22,10 @@ import java.io.OutputStream;
 import java.net.URI;
 import java.nio.ByteBuffer;
 import java.util.Collection;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import io.undertow.Handlers;
@@ -33,6 +35,7 @@ import io.undertow.server.handlers.accesslog.AccessLogHandler;
 import io.undertow.server.handlers.accesslog.AccessLogReceiver;
 import io.undertow.server.handlers.accesslog.JBossLoggingAccessLogReceiver;
 import io.undertow.server.handlers.form.EagerFormParsingHandler;
+import io.undertow.util.AttachmentKey;
 import io.undertow.util.Headers;
 import io.undertow.util.HttpString;
 import io.undertow.util.Methods;
@@ -67,6 +70,10 @@ import org.slf4j.LoggerFactory;
 public class UndertowConsumer extends DefaultConsumer implements HttpHandler, Suspendable {
 
     private static final Logger LOG = LoggerFactory.getLogger(UndertowConsumer.class);
+    // the handler chain that each custom handler bean continues with for the request, see wrapHandler
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    private static final AttachmentKey<Map<CamelUndertowHttpHandler, HttpHandler>> HANDLER_CHAINS_ATTACHMENT
+            = (AttachmentKey) AttachmentKey.create(Map.class);
     private CamelWebSocketHandler webSocketHandler;
     private boolean rest;
     private volatile boolean suspended;
@@ -341,6 +348,11 @@ public class UndertowConsumer extends DefaultConsumer implements HttpHandler, Su
         return getEndpoint().getUndertowHttpBinding().toHttpResponse(httpExchange, camelExchange.getMessage());
     }
 
+    /**
+     * Wraps the handler with the custom handler beans of the endpoint. A bean can be named by several endpoints, such
+     * as all the rest-dsl consumers of a rest configuration, so it does not hold the chain of one endpoint: its next
+     * handler continues with the chain that the endpoint of the request recorded on it, before calling the bean.
+     */
     private HttpHandler wrapHandler(HttpHandler handler, UndertowEndpoint endpoint) {
         HttpHandler nextHandler = handler;
         String[] handlders = endpoint.getHandlers().split(",");
@@ -350,10 +362,45 @@ public class UndertowConsumer extends DefaultConsumer implements HttpHandler, Su
             }
             CamelUndertowHttpHandler h
                     = CamelContextHelper.mandatoryLookup(endpoint.getCamelContext(), obj, CamelUndertowHttpHandler.class);
-            h.setNext(nextHandler);
-            nextHandler = h;
+            h.setNext(new CustomHandlerContinuation(h));
+            nextHandler = new CustomHandlerEntry(h, nextHandler);
         }
         return nextHandler;
+    }
+
+    /**
+     * Records the chain that follows the custom handler bean for the request, and calls the bean.
+     */
+    private record CustomHandlerEntry(CamelUndertowHttpHandler handler, HttpHandler next) implements HttpHandler {
+        @Override
+        public void handleRequest(HttpServerExchange exchange) throws Exception {
+            Map<CamelUndertowHttpHandler, HttpHandler> chains = exchange.getAttachment(HANDLER_CHAINS_ATTACHMENT);
+            if (chains == null) {
+                chains = new IdentityHashMap<>();
+                exchange.putAttachment(HANDLER_CHAINS_ATTACHMENT, chains);
+            }
+            chains.put(handler, next);
+            handler.handleRequest(exchange);
+        }
+    }
+
+    /**
+     * The next handler of a custom handler bean: continues with the chain recorded for the bean on the request. Every
+     * instance of a bean behaves the same, so a consumer that sets it again changes nothing for the other consumers.
+     */
+    private record CustomHandlerContinuation(CamelUndertowHttpHandler handler) implements HttpHandler {
+        @Override
+        public void handleRequest(HttpServerExchange exchange) throws Exception {
+            Map<CamelUndertowHttpHandler, HttpHandler> chains = exchange.getAttachment(HANDLER_CHAINS_ATTACHMENT);
+            HttpHandler next = chains != null ? chains.get(handler) : null;
+            if (next == null) {
+                // the request did not come through the endpoint that uses the bean, so there is no route to continue with
+                exchange.setStatusCode(StatusCodes.NOT_FOUND);
+                exchange.endExchange();
+                return;
+            }
+            next.handleRequest(exchange);
+        }
     }
 
     private Exchange createExchange(HttpServerExchange httpExchange) throws Exception {
