@@ -77,7 +77,7 @@ public final class AiGuardrailExecutor {
         try {
             specs = AiGuardrailRegistry.getOrCreate(context).getGuardrails(tags, type);
         } catch (IllegalStateException e) {
-            fireEvent(context, null, tags == null ? List.of() : List.copyOf(tags), type, AiGuardrailConstants.OUTCOME_FATAL,
+            fireEvent(context, null, tags == null ? List.of() : tags, type, AiGuardrailConstants.OUTCOME_FATAL,
                     Reason.NO_ROUTE);
             return new AiGuardrailResult.Fatal(null, e.getMessage(), e);
         }
@@ -125,7 +125,7 @@ public final class AiGuardrailExecutor {
 
     // the event never carries the text, the message of the route or an exception
     private static void fireEvent(
-            CamelContext context, String name, List<String> tags, AiGuardrailType type, String outcome, Reason reason) {
+            CamelContext context, String name, Collection<String> tags, AiGuardrailType type, String outcome, Reason reason) {
         EventHelper.notifyAiEvent(context, () -> new AiGuardrailEvent(name, tags, type, outcome, reason));
     }
 

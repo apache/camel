@@ -125,6 +125,34 @@ class AiGuardrailConfigurationTest extends CamelTestSupport {
         assertThat(shared.getConcurrency()).isEqualTo(4);
     }
 
+    @Test
+    void nullConfigurationChangesNothing() {
+        AiGuardrailComponent component = new AiGuardrailComponent(context);
+        component.getConfiguration().setConcurrency(9);
+        AiGuardrailConfiguration before = component.getConfiguration();
+
+        component.setConfiguration(null);
+
+        assertThat(component.getConfiguration()).isSameAs(before);
+        assertThat(component.getConfiguration().getConcurrency()).isEqualTo(9);
+    }
+
+    @Test
+    void firstConfigurationBeanWins() {
+        AiGuardrailConfiguration first = new AiGuardrailConfiguration();
+        first.setTimeout(5000);
+        AiGuardrailConfiguration second = new AiGuardrailConfiguration();
+        second.setTimeout(7000);
+        second.setOrder(3);
+        AiGuardrailComponent component = new AiGuardrailComponent(context);
+
+        component.setConfiguration(first);
+        component.setConfiguration(second);
+
+        assertThat(component.getConfiguration().getTimeout()).isEqualTo(5000);
+        assertThat(component.getConfiguration().getOrder()).isEqualTo(3);
+    }
+
     private AiGuardrailEndpoint endpoint(String routeId) {
         return (AiGuardrailEndpoint) context.getRoute(routeId).getEndpoint();
     }
