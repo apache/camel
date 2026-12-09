@@ -101,7 +101,10 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
               description = "Specifies whether to enable HTTP OPTIONS for this Servlet consumer. By default OPTIONS is turned off.")
     boolean optionsEnabled;
     @UriParam(label = "consumer",
-              description = "Used to only allow consuming if the HttpMethod matches, such as GET/POST/PUT etc. Multiple methods can be specified separated by comma.")
+              description = "Comma-separated list of the HTTP methods that the consumer accepts, such as GET,POST. Each"
+                            + " method is trimmed and compared ignoring case. A request with another method gets the 405"
+                            + " Method Not Allowed response. Use all, or leave the option unset, to accept all methods."
+                            + " A blank value fails the consumer at startup.")
     String httpMethodRestrict;
     @UriParam(label = "consumer", description = "To use a custom buffer size on the jakarta.servlet.ServletResponse.")
     Integer responseBufferSize;

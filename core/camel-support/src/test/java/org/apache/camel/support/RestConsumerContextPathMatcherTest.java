@@ -27,6 +27,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -133,6 +134,18 @@ public class RestConsumerContextPathMatcherTest {
         assertEquals("/camel/myapp/info", path1.getConsumerPath());
         assertEquals("/camel/myapp/{id}", path2.getConsumerPath());
         assertEquals("/camel/myapp/order/*", path3.getConsumerPath());
+    }
+
+    @Test
+    void restrictMethodMatchesWholeMethodNames() {
+        List<RestConsumerContextPathMatcher.ConsumerPath<MockConsumerPath>> consumerPaths = new ArrayList<>();
+        consumerPaths.add(new MockConsumerPath("GET, POST", "/camel/methods"));
+
+        assertNotNull(RestConsumerContextPathMatcher.matchBestPath("POST", "/camel/methods", consumerPaths));
+        assertNotNull(RestConsumerContextPathMatcher.matchBestPath("post", "/camel/methods", consumerPaths));
+        assertNull(RestConsumerContextPathMatcher.matchBestPath("OST", "/camel/methods", consumerPaths));
+        assertNull(RestConsumerContextPathMatcher.matchBestPath("ET", "/camel/methods", consumerPaths));
+        assertNull(RestConsumerContextPathMatcher.matchBestPath("PUT", "/camel/methods", consumerPaths));
     }
 
     @Test

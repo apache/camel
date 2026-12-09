@@ -1124,8 +1124,12 @@ public interface NettyHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To disable HTTP methods on the Netty HTTP consumer. You can specify
-         * multiple separated by comma.
+         * The HTTP methods that the consumer accepts, separated by comma, such
+         * as GET,POST. Each method is trimmed and compared ignoring case. Other
+         * methods are answered with HTTP status code 405 (Method Not Allowed),
+         * and OPTIONS with the methods that are allowed. Use all, or leave the
+         * option unset, to accept all methods. A blank value fails the consumer
+         * at startup.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
