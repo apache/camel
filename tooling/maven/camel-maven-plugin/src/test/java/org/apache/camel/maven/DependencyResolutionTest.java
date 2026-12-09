@@ -23,11 +23,13 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.handler.DefaultArtifactHandler;
 import org.apache.maven.execution.MavenSession;
+import org.apache.maven.model.Build;
 import org.apache.maven.model.Plugin;
 import org.apache.maven.plugin.MojoExecution;
 import org.apache.maven.plugin.descriptor.MojoDescriptor;
@@ -62,6 +64,7 @@ import static org.mockito.Mockito.when;
 class DependencyResolutionTest {
 
     private static final String PLUGIN_VERSION = "1.2.3";
+    private static final String PROJECT_CAMEL_VERSION = "4.0.0";
 
     private final RepositorySystem repositorySystem = mock(RepositorySystem.class);
     private final Log log = mock(Log.class);
@@ -143,6 +146,49 @@ class DependencyResolutionTest {
         verify(log).warn(contains("camel-kamelet-main"), same(failure));
     }
 
+    @Test
+    void debugUsesTheCamelVersionOfTheProject() throws Exception {
+        when(repositorySystem.resolveDependencies(any(), any())).thenAnswer(invocation -> {
+            DependencyRequest request = invocation.getArgument(1);
+            requests.add(request);
+            return result(request);
+        });
+
+        DebugMojo mojo = configure(new DebugMojo(repositorySystem));
+        MavenProject project = (MavenProject) getField(mojo, AbstractExecMojo.class, "project");
+        when(project.getGroupId()).thenReturn("com.example");
+        when(project.getArtifactId()).thenReturn("app");
+        when(project.getVersion()).thenReturn("1.0");
+        Build build = new Build();
+        build.setOutputDirectory(new File("target/classes").getPath());
+        when(project.getBuild()).thenReturn(build);
+        // the project uses another Camel version than the plugin
+        when(project.getArtifacts()).thenReturn(Set.of(mavenArtifact("camel-core-engine", PROJECT_CAMEL_VERSION)));
+        setField(mojo, RunMojo.class, "includeProjectDependencies", true);
+
+        mojo.getClasspath();
+
+        // camel-debug and camel-dsl-modeline must match the camel-core of the project, not the plugin
+        assertThat(requests).extracting(request -> request.getCollectRequest().getRoot().getArtifact().toString())
+                .containsExactly("org.apache.camel:camel-debug:jar:" + PROJECT_CAMEL_VERSION,
+                        "org.apache.camel:camel-dsl-modeline:jar:" + PROJECT_CAMEL_VERSION);
+    }
+
+    @Test
+    void extraPluginDependencyIsOnTheClasspathOnce() throws Exception {
+        // a complete resolution result starts with the root artifact itself
+        when(repositorySystem.resolveDependencies(any(), any()))
+                .thenAnswer(invocation -> result(invocation.getArgument(1), "camel-kamelet-main", "camel-main"));
+
+        RunMojo mojo = configure(new RunMojo(repositorySystem));
+        mojo.extendedPluginDependencyArtifactId = "camel-kamelet-main";
+        setField(mojo, RunMojo.class, "pluginDependencies", List.of(mavenArtifact("camel-kamelet-main")));
+
+        List<Artifact> classpath = mojo.getClasspath();
+
+        assertThat(classpath).extracting(Artifact::getArtifactId).containsExactly("camel-kamelet-main", "camel-main");
+    }
+
     private <T extends RunMojo> T configure(T mojo) throws Exception {
         PluginDescriptor pluginDescriptor = new PluginDescriptor();
         pluginDescriptor.setVersion(PLUGIN_VERSION);
@@ -182,11 +228,21 @@ class DependencyResolutionTest {
     }
 
     private static Artifact mavenArtifact(String artifactId) {
+        return mavenArtifact(artifactId, PLUGIN_VERSION);
+    }
+
+    private static Artifact mavenArtifact(String artifactId, String version) {
         Artifact artifact = new org.apache.maven.artifact.DefaultArtifact(
-                "org.apache.camel", artifactId, PLUGIN_VERSION, Artifact.SCOPE_RUNTIME, "jar", null,
+                "org.apache.camel", artifactId, version, Artifact.SCOPE_RUNTIME, "jar", null,
                 new DefaultArtifactHandler("jar"));
         artifact.setFile(new File(artifactId + ".jar"));
         return artifact;
+    }
+
+    private static Object getField(Object target, Class<?> declaringClass, String name) throws Exception {
+        Field field = declaringClass.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(target);
     }
 
     private static void setField(Object target, Class<?> declaringClass, String name, Object value) throws Exception {

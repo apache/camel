@@ -97,18 +97,14 @@ public class DevMojo extends RunMojo {
                 .map(Artifact::getBaseVersion)
                 .filter(Objects::nonNull)
                 .findAny();
-        if (camelCoreVersion.isEmpty()) {
+        String version = camelCoreVersion.orElseGet(() -> {
             getLog().info("The version of Camel could not be detected, the version of the plugin will be used instead");
-            if ("camel:debug".equals(goal())) {
-                addCamelDependency(classpath, "camel-debug", mojo.getVersion());
-            }
-            addCamelDependency(classpath, "camel-dsl-modeline", mojo.getVersion());
-            return classpath;
-        }
+            return mojo.getVersion();
+        });
         if ("camel:debug".equals(goal())) {
-            addCamelDependency(classpath, "camel-debug", mojo.getVersion());
+            addCamelDependency(classpath, "camel-debug", version);
         }
-        addCamelDependency(classpath, "camel-dsl-modeline", mojo.getVersion());
+        addCamelDependency(classpath, "camel-dsl-modeline", version);
         return classpath;
     }
 
