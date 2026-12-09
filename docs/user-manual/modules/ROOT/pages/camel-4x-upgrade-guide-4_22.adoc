@@ -184,6 +184,14 @@ route, with the `hub.challenge` as the body.
 An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it
 matched an empty `hub.verify_token`.
 
+=== camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - oauthToken, key, quotaUser, userIp and callback are not set on the request
+
+The producers no longer set the standard Google API parameters `oauthToken`, `key`, `quotaUser`, `userIp` and
+`callback` on the request from headers such as `CamelGoogleDrive.quotaUser` (the names are matched ignoring case).
+These headers are now ignored: the client always calls the API with the credential configured on the endpoint, and
+the quota is charged to that credential. Other standard parameters, such as `fields` and `alt`, are still set from
+headers.
+
 === camel-ibm-watsonx-data - the OAuth token of oauthProfile is sent as a Bearer token
 
 With `oauthProfile`, the endpoint used to obtain an access token once at startup and use it as `apiKey`, so the token
