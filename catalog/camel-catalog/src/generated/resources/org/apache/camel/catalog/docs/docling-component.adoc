@@ -434,7 +434,7 @@ Java::
 ----
 from("file:///data/documents?include=.*\\.pdf")
     .process(exchange -> {
-        List<String> customArgs = Arrays.asList("--verbose", "--preserve-tables");
+        List<String> customArgs = Arrays.asList("--verbose", "--ocr-mode", "full_page");
         exchange.getIn().setHeader("CamelDoclingCustomArguments", customArgs);
     })
     .to("docling:CONVERT_TO_MARKDOWN")
@@ -477,19 +477,22 @@ Only the following flags are permitted:
 | `--from`, `--to`
 
 | Pipeline
-| `--pipeline`, `--vlm-model`, `--asr-model`
+| `--pipeline`, `--vlm-model`, `--asr-model`, `--vlm-max-new-tokens`, `--doclang-tasks`, `--asr-language`
 
 | OCR
-| `--ocr`, `--no-ocr`, `--force-ocr`, `--no-force-ocr`, `--ocr-engine`, `--ocr-lang`, `--psm`
+| `--ocr`, `--no-ocr`, `--force-ocr`, `--no-force-ocr`, `--ocr-engine`, `--ocr-lang`, `--psm`, `--ocr-mode`, `--ocr-option`, `--replace-broken-text-layer`, `--no-replace-broken-text-layer`
+
+| Layout
+| `--layout-engine`, `--layout-option`
 
 | Tables
-| `--tables`, `--no-tables`, `--table-mode`
+| `--tables`, `--no-tables`, `--table-mode`, `--table-structure-engine`, `--table-structure-option`
 
 | PDF
-| `--pdf-backend`, `--pdf-password`
+| `--pdf-backend`, `--pdf-password`, `--page-range`, `--parser-threads`, `--heading-hierarchy`, `--no-heading-hierarchy`, `--extract-form-fields`, `--no-extract-form-fields`
 
 | Enrichment
-| `--enrich-code`, `--no-enrich-code`, `--enrich-formula`, `--no-enrich-formula`, `--enrich-picture-classes`, `--no-enrich-picture-classes`, `--enrich-picture-description`, `--no-enrich-picture-description`, `--enrich-chart-extraction`, `--no-enrich-chart-extraction`
+| `--enrich-code`, `--no-enrich-code`, `--enrich-formula`, `--no-enrich-formula`, `--enrich-picture-classes`, `--no-enrich-picture-classes`, `--enrich-picture-description`, `--no-enrich-picture-description`, `--enrich-chart-extraction`, `--no-enrich-chart-extraction`, `--chart-extraction-preset`
 
 | Output formatting
 | `--image-export-mode`, `--show-layout`, `--no-show-layout`
@@ -498,24 +501,45 @@ Only the following flags are permitted:
 | `--headers`, `--artifacts-path`, `--enable-remote-services`, `--no-enable-remote-services`, `--allow-external-plugins`, `--no-allow-external-plugins`, `--show-external-plugins`, `--no-show-external-plugins`, `--document-timeout`, `--device`, `--num-threads`, `--page-batch-size`
 
 | Debug
-| `--verbose`, `-v` / `-vv` / `-vvv`, `--debug-visualize-cells`, `--no-debug-visualize-cells`, `--debug-visualize-ocr`, `--no-debug-visualize-ocr`, `--debug-visualize-layout`, `--no-debug-visualize-layout`, `--debug-visualize-tables`, `--no-debug-visualize-tables`
+| `--verbose`, `-v` / `-vv` / `-vvv`, `--quiet` / `-q`, `--debug-visualize-cells`, `--no-debug-visualize-cells`, `--debug-visualize-ocr`, `--no-debug-visualize-ocr`, `--debug-visualize-layout`, `--no-debug-visualize-layout`, `--debug-visualize-tables`, `--no-debug-visualize-tables`
 
-| Performance
-| `--abort-on-error`, `--no-abort-on-error`, `--profiling`, `--no-profiling`, `--save-profiling`, `--no-save-profiling`
+| Performance and error handling
+| `--abort-on-error`, `--no-abort-on-error`, `--fail-on`, `--profiling`, `--no-profiling`, `--save-profiling`, `--no-save-profiling`
 
 | Info
 | `--version`, `--help`, `--logo`
 
 |===
 
-The `--output` (`-o`) flag is **not permitted** because the output directory is managed by the producer.
+docling deprecates `--force-ocr` and `--psm`, which stay allowed: use `--ocr-mode full_page` instead of `--force-ocr`,
+and `--ocr-option psm=N` instead of `--psm N` with the `tesseract` and `tesserocr` engines only (`--ocr-engine
+tesseract`). The other engines ignore `--psm`, but reject the `psm` option.
+
+The `--output` (`-o`) and `--output-file` flags are **not permitted** because the output is managed by the producer.
 Use the `CamelDoclingOutputFilePath` header or endpoint configuration instead. That header must be a relative
 path, or, when `outputBaseDirectory` is set, a path inside that directory (see the security options above).
+
+The `--trust-remote-code`, `--html-image-fetch`, `--html-image-headers` and `--html-image-headers-origin` flags are
+left out on purpose: the first runs the code of a model repository, and the others make docling fetch the images of
+an HTML document, with the given headers.
+
+The value of `--ocr-option`, `--layout-option` and `--table-structure-option` must be an engine option in the
+`KEY=VALUE` form, such as `--ocr-option psm=6`, where `KEY` is the name of an option. docling reads the argument after
+these flags as their value, even when it starts with a dash, so these flags cannot be the last argument. The value is
+checked as follows:
+
+- The options that choose an executable, a remote endpoint or the headers sent to it are rejected: the keys that end in
+`_cmd`, such as `tesseract_cmd`, which chooses the executable that the Tesseract engine runs, the keys that contain `url`
+or `endpoint`, such as `url`, the remote endpoint of the KServe engines, and `headers`.
+- `VALUE` is a plain value, such as `fast`, `0.6` or `false`: a JSON string, list or object is rejected. For the OCR
+languages, which are a list, use the `ocrLanguage` option or the `CamelDoclingOCRLanguage` header.
+- `VALUE` follows the same path restrictions as the other arguments.
 
 Additionally, the following are rejected:
 
 - **Shell metacharacters**: `;`, `|`, `` ` ``, `$()` — blocked as defense-in-depth even though ProcessBuilder does not interpret them.
-- **Path traversal**: `../`, `..\`, and paths that resolve to traversal after normalization.
+- **Absolute paths and path traversal**: absolute paths, paths that start with `/`, `\` or a drive such as `C:`, a `..`
+component, and paths that resolve to traversal after normalization.
 - **Unknown flags**: any flag not in the allowlist above.
 
 === Extracting document metadata
@@ -816,7 +840,7 @@ public class FilePathProcessor implements Processor {
 @Component("customArgsBean")
 public class CustomArgsBean {
     public List<String> createCustomArgs() {
-        return Arrays.asList("--verbose", "--preserve-tables");
+        return Arrays.asList("--verbose", "--ocr-mode", "full_page");
     }
 }
 ----

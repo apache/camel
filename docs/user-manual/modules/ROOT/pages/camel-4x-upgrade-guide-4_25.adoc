@@ -710,6 +710,14 @@ The `ocrEngine` option is deprecated. It sends `ocr_engine` to docling-serve, wh
 `ocrPreset=tesseract`. When both options are set, `ocrPreset` wins and `ocr_engine` is not sent. The `--ocr-engine` flag
 of the docling CLI, passed in the `CamelDoclingCustomArguments` header, is not deprecated.
 
+=== camel-docling - stricter path checks of the custom arguments
+
+The custom arguments of the docling CLI, passed in the `CamelDoclingCustomArguments` header, are now also rejected when
+they contain a `..` component without a separator, such as `..` alone or `models/..`, or when they start with `/`, `\`
+or a drive such as `C:`, which Windows does not consider absolute but which leave the working directory all the same.
+For example, `--artifacts-path ..` is now rejected: put the models in a directory below the working directory of the
+docling CLI.
+
 === Camel CLI - the Azure Storage Queue dev service runs on Floci AZ
 
 `camel infra run azure storage-queue` now starts the Queue service of https://github.com/floci-io/floci-az[Floci AZ]
