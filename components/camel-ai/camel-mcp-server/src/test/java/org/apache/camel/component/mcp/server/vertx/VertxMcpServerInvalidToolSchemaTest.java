@@ -125,10 +125,13 @@ class VertxMcpServerInvalidToolSchemaTest {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                from("ai-tool:bad_input?tags=crm&description=Bad input schema&argSchema=file:" + inputSchema)
+                // These invalid schemas exercise MCP publication validation, not ai-tool startup validation.
+                from("ai-tool:bad_input?tags=crm&description=Bad input schema&argSchema=file:" + inputSchema
+                     + "&schemaValidationEnabled=false")
                         .routeId("bad-input-route")
                         .setBody(constant("ran"));
-                from("ai-tool:bad_output?tags=crm&description=Bad output schema&outputSchema=file:" + outputSchema)
+                from("ai-tool:bad_output?tags=crm&description=Bad output schema&outputSchema=file:" + outputSchema
+                     + "&schemaValidationEnabled=false")
                         .routeId("bad-output-route")
                         .setBody(constant("{\"total\":1}"));
                 from("ai-tool:good?tags=crm&description=Good tool")
