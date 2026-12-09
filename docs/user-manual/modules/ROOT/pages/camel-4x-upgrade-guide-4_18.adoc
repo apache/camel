@@ -153,6 +153,14 @@ must either set `allowZipFileFromHeader=true` on the endpoint, or set the conten
 instead, for example as a `byte[]`. With the option enabled, a message body still takes precedence over the header,
 as before. The S3 headers work as before.
 
+=== camel-dropbox - the CamelDropboxLocalPath header needs allowLocalPathFromHeader
+
+The `put` operation now uses the local file or folder named by the `CamelDropboxLocalPath` header only when the new
+endpoint option `allowLocalPathFromHeader` is `true`. It defaults to `false`, and a message with this header then fails
+the exchange with an `IllegalArgumentException` that names the option. A route that sets this header must either set
+`allowLocalPathFromHeader=true` on the endpoint, or use the `localPath` option instead. Without the header, `localPath`
+and the message body work as before.
+
 === camel-jira - the producers check the CamelJiraIssueKey header
 
 The producers that work on an existing issue (`addComment`, `addWorkLog`, `attach`, `deleteIssue`, `fetchComments`,
