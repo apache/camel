@@ -18,8 +18,10 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 The `camel-ai-tool` component now validates tool arguments against the declared input JSON Schema before invoking the
 route, and validates structured results against the declared output JSON Schema. Validation is enabled by default.
 Calls with values that violate the advertised schema (including nested types, enums, and formats) now return an
-argument error instead of reaching the route. A structured result that violates its output schema now fails as a tool
-error; validation details are written to the log.
+argument error instead of reaching the route. Known `format` keywords are now enforced, including for Draft 2019-09 and
+Draft 2020-12 schemas: values that do not match formats such as `email` or `date-time` are rejected. Unknown or custom
+formats, such as `currency`, remain annotations and are not rejected by the default validator. A structured result that
+violates its output schema now fails as a tool error; validation details are written to the log.
 
 Routes that intentionally rely on arguments or structured results that do not conform to their declared schemas can
 temporarily restore the previous behavior by setting `schemaValidationEnabled=false` on the `ai-tool` component or

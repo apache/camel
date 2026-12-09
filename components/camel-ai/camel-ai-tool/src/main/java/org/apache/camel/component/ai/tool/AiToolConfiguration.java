@@ -95,7 +95,7 @@ public class AiToolConfiguration implements Cloneable {
 
     @Metadata(label = "consumer", defaultValue = "true")
     @UriParam(defaultValue = "true",
-              description = "Whether to validate tool arguments and structured results against their declared JSON Schemas. Validation is enabled by default; set false to retain the previous permissive behavior.")
+              description = "Whether to validate tool arguments and structured results against their declared JSON Schemas.")
     private Boolean schemaValidationEnabled;
 
     @Metadata(label = "consumer")

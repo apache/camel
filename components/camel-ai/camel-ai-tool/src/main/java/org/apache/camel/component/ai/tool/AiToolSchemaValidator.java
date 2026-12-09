@@ -21,14 +21,12 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 import com.networknt.schema.Error;
-import com.networknt.schema.InputFormat;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaLocation;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SchemaRegistryConfig;
 import com.networknt.schema.SpecificationVersion;
 import com.networknt.schema.path.PathType;
-import org.apache.camel.util.json.Jsoner;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -39,7 +37,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 final class AiToolSchemaValidator {
 
-    private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
+    private static final ObjectMapper MAPPER = JsonMapper.builder().build();
 
     private static final String INPUT_SCHEMA_LOCATION = "urn:camel:ai-tool:input-schema";
     private static final String OUTPUT_SCHEMA_LOCATION = "urn:camel:ai-tool:output-schema";
@@ -124,13 +122,13 @@ final class AiToolSchemaValidator {
         if (schema == null) {
             return null;
         }
-        final String json;
+        final JsonNode instance;
         try {
-            json = Jsoner.serialize(value);
+            instance = MAPPER.valueToTree(value);
         } catch (RuntimeException e) {
-            return "$: must be a JSON value";
+            return "$: could not convert value to JSON: " + e.getMessage();
         }
-        List<Error> errors = schema.validate(json, InputFormat.JSON);
+        List<Error> errors = schema.validate(instance);
         return errors.isEmpty() ? null : formatErrors(errors);
     }
 

@@ -342,7 +342,7 @@ public final class AiToolExecutor {
             if (schemaValidator != null) {
                 String validationError = schemaValidator.validateOutput(structured);
                 if (validationError != null) {
-                    LOG.error("Structured result from tool '{}' violates its output schema: {}",
+                    LOG.warn("Structured result from tool '{}' violates its output schema: {}",
                             spec.getName(), validationError);
                     String message = "Tool result does not conform to the declared output schema";
                     return new AiToolResult.ExecutionError(message, new IllegalArgumentException(message));
