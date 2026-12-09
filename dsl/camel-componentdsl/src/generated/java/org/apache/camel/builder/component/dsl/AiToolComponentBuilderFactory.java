@@ -316,6 +316,25 @@ public interface AiToolComponentBuilderFactory {
     
         
         /**
+         * Whether to validate tool arguments and structured results against
+         * their declared JSON Schemas. Validation is enabled by default; set
+         * false to retain the previous permissive behavior.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * @param schemaValidationEnabled the value to set
+         * @return the dsl builder
+         */
+        default AiToolComponentBuilder schemaValidationEnabled(java.lang.Boolean schemaValidationEnabled) {
+            doSetProperty("schemaValidationEnabled", schemaValidationEnabled);
+            return this;
+        }
+    
+        
+        /**
          * When true, this route tool is eligible for tool search and is omitted
          * from the initial model request while the producer has tool search
          * enabled. When false, the tool stays directly visible to the model.
@@ -494,6 +513,7 @@ public interface AiToolComponentBuilderFactory {
             case "parameters": getOrCreateConfiguration((AiToolComponent) component).setParameters((java.util.Map) value); return true;
             case "readOnlyHint": getOrCreateConfiguration((AiToolComponent) component).setReadOnlyHint((java.lang.Boolean) value); return true;
             case "returnDirect": getOrCreateConfiguration((AiToolComponent) component).setReturnDirect((java.lang.Boolean) value); return true;
+            case "schemaValidationEnabled": getOrCreateConfiguration((AiToolComponent) component).setSchemaValidationEnabled((java.lang.Boolean) value); return true;
             case "searchable": getOrCreateConfiguration((AiToolComponent) component).setSearchable((boolean) value); return true;
             case "tags": getOrCreateConfiguration((AiToolComponent) component).setTags((java.lang.String) value); return true;
             case "title": getOrCreateConfiguration((AiToolComponent) component).setTitle((java.lang.String) value); return true;
