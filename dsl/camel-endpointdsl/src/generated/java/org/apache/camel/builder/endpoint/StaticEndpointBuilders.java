@@ -13537,9 +13537,10 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>metrics:metricsType:metricsName</code>
      * 
-     * Path parameter: metricsType (required)
+     * Path parameter: metricsType
      * The type of the metric. If the URI gives only a name, as in
      * metrics:myName, the type is meter.
+     * Default value: meter
      * There are 5 enums and the value can be one of: gauge, counter, histogram,
      * meter, timer
      * 
@@ -13564,9 +13565,10 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>metrics:metricsType:metricsName</code>
      * 
-     * Path parameter: metricsType (required)
+     * Path parameter: metricsType
      * The type of the metric. If the URI gives only a name, as in
      * metrics:myName, the type is meter.
+     * Default value: meter
      * There are 5 enums and the value can be one of: gauge, counter, histogram,
      * meter, timer
      * 
