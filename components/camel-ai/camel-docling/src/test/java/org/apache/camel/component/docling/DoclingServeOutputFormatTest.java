@@ -16,6 +16,13 @@
  */
 package org.apache.camel.component.docling;
 
+import java.io.ByteArrayInputStream;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import ai.docling.serve.api.convert.request.options.OutputFormat;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
@@ -103,6 +110,54 @@ class DoclingServeOutputFormatTest extends CamelTestSupport {
         assertThat(exchange.getException()).isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("outputFormat htm is not supported");
         assertThat(context.getComponent("docling", DoclingComponent.class).getPendingAsyncTasks()).isEmpty();
+    }
+
+    @Test
+    void anAsyncSubmissionWithAnUnknownOutputFormatDoesNotReadTheDocument() {
+        AtomicBoolean touched = new AtomicBoolean();
+        InputStream document = new FilterInputStream(new ByteArrayInputStream("%PDF-1.7".getBytes(StandardCharsets.US_ASCII))) {
+            @Override
+            public int read() throws IOException {
+                touched.set(true);
+                return super.read();
+            }
+
+            @Override
+            public int read(byte[] b, int off, int len) throws IOException {
+                touched.set(true);
+                return super.read(b, off, len);
+            }
+
+            @Override
+            public void close() throws IOException {
+                touched.set(true);
+                super.close();
+            }
+        };
+
+        Exchange exchange = template.send("docling:convert?operation=SUBMIT_ASYNC_CONVERSION&useDoclingServe=true", e -> {
+            e.getIn().setBody(document);
+            e.getIn().setHeader(DoclingHeaders.OUTPUT_FORMAT, "doclang");
+        });
+
+        assertThat(exchange.getException()).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("outputFormat doclang is not supported");
+        // the error handler can still read the document, to store it or to send it elsewhere
+        assertThat(touched).isFalse();
+    }
+
+    @Test
+    void anEmptyOutputFormatHeaderLeavesTheOutputFormatOption() throws Exception {
+        DoclingEndpoint endpoint = context.getEndpoint(
+                "docling:convert?operation=SUBMIT_ASYNC_CONVERSION&outputFormat=html", DoclingEndpoint.class);
+        DoclingProducer producer = (DoclingProducer) endpoint.createProducer();
+        Exchange exchange = endpoint.createExchange();
+        exchange.getIn().setHeader(DoclingHeaders.OUTPUT_FORMAT, "");
+
+        assertThat(producer.resolveOutputFormat(exchange)).isEqualTo("html");
+
+        exchange.getIn().setHeader(DoclingHeaders.OUTPUT_FORMAT, "json");
+        assertThat(producer.resolveOutputFormat(exchange)).isEqualTo("json");
     }
 
     private OutputFormat toFormat(String outputFormat) throws Exception {

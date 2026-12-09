@@ -843,8 +843,8 @@ When `contentInBody=true`, the exchange body is set to a `List<Chunk>` (`ai.docl
 When `contentInBody=false`, the full `ChunkDocumentResponse` is returned.
 
 docling-serve chunks only the documents that it converted completely. A document that it could not convert fails the
-exchange, and one that it converted only in part gives no chunks, with the `CamelDoclingDocumentStatus` and
-`CamelDoclingDocumentErrors` headers set (see <<_document_status,Document status>>).
+exchange, and one that it converted only in part gives no chunks, with the `CamelDoclingDocumentStatus` header set to
+`partial_success` (see <<_document_status,Document status>>).
 
 === Basic Chunking
 
@@ -1298,19 +1298,23 @@ The component handles various error scenarios:
 docling-serve answers with HTTP 200 also when it could not convert the document, and gives the status of the document
 and the errors in the response:
 
-- `success`: the content is returned, and the `CamelDoclingDocumentStatus` header is set to `success`.
+- `success`: the content is returned. The `CamelDoclingDocumentStatus` header is not set.
 - `partial_success`: docling-serve converted only part of the document, for example because the `documentTimeout` ran
   out. The content that was converted is returned, and the `CamelDoclingDocumentStatus` header is set to
-  `partial_success`, with the errors in the `CamelDoclingDocumentErrors` header (a `List<String>`). With
-  `failOnPartialSuccess=true`, such a document fails like a document that could not be converted.
+  `partial_success`. The errors that docling-serve reports, such as the reason, are in the `CamelDoclingDocumentErrors`
+  header (a `List<String>`), which is not set when it reports none. With `failOnPartialSuccess=true`, such a document
+  fails like a document that could not be converted.
 - `failure` or `skipped`: the exchange fails with a `DoclingConversionException`, whose message gives the errors of the
   server. Its `getDocumentStatus()` and `getDocumentErrors()` methods return them too, so a route can handle such a
   document apart from a failure to reach the server.
 
-This applies to the conversion, `EXTRACT_METADATA` and chunking operations, to the result of an async conversion and to
-the consumer. `CHECK_CONVERSION_STATUS` reports a document that could not be converted as a `FAILED` task, with the
-errors of the server in its error message. The batch operations count such a document as a failure, and give the status
-and the errors of each document in the `documentStatus` and `documentErrors` of its `BatchConversionResult`.
+This applies to the docling-serve conversion, `EXTRACT_METADATA` and chunking operations, and to the consumer. The
+headers describe the document of the last docling operation: an operation removes those that an earlier one set.
+`CHECK_CONVERSION_STATUS` reports a task of `SUBMIT_ASYNC_CONVERSION` whose document could not be converted as a
+`FAILED` task, with the errors of the server in its error message. The batch operations count such a document as a
+failure, and give the status and the errors of each document in the `documentStatus` and `documentErrors` of its
+`BatchConversionResult`; with `batchFailOnFirstError=true`, the exception that stops the batch has the
+`DoclingConversionException` as its cause.
 
 [source,java]
 ----

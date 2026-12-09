@@ -39,6 +39,7 @@ import org.apache.camel.util.ObjectHelper;
  */
 final class DoclingDocumentStatus {
 
+    static final String SUCCESS = "success";
     static final String PARTIAL_SUCCESS = "partial_success";
     static final String FAILURE = "failure";
     static final String SKIPPED = "skipped";
@@ -132,11 +133,13 @@ final class DoclingDocumentStatus {
     }
 
     /**
-     * Sets the document status and errors headers, and removes those that an earlier docling step of the route left
-     * when this document has no status or no errors.
+     * Sets the document status and errors headers when there is something to tell: a status other than success, such as
+     * partial_success, or errors. A document converted successfully, or a response with no status, gets none, and those
+     * that an earlier docling step of the route left are removed.
      */
     void applyTo(Message message) {
-        if (status != null) {
+        boolean success = status == null || SUCCESS.equalsIgnoreCase(status);
+        if (!success) {
             message.setHeader(DoclingHeaders.DOCUMENT_STATUS, status);
         } else {
             message.removeHeader(DoclingHeaders.DOCUMENT_STATUS);

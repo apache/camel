@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.UnaryOperator;
 
+import ai.docling.core.DoclingDocument;
 import ai.docling.serve.api.chunk.response.ChunkDocumentResponse;
 import ai.docling.serve.api.convert.response.ConvertDocumentResponse;
 import ai.docling.serve.api.convert.response.DocumentResponse;
@@ -67,6 +68,14 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
     private static final String SUCCESSFUL_CONVERSION = """
             {"document":{"filename":"report.pdf","md_content":"# Report"},"status":"success","errors":[],
              "processing_time":0.1,"timings":{}}""";
+    private static final String PARTIAL_JSON_CONVERSION = """
+            {"document":{"filename":"report.pdf","json_content":{"schema_name":"DoclingDocument","version":"1.7.0",
+             "name":"page-1-only"}},"status":"partial_success",
+             "errors":[{"component_type":"pipeline","module_name":"StandardPdfPipeline","error_message":"page 2 timed out"}],
+             "processing_time":0.1,"timings":{}}""";
+    private static final String SUCCESSFUL_JSON_CONVERSION = """
+            {"document":{"filename":"report.pdf","json_content":{"schema_name":"DoclingDocument","version":"1.7.0",
+             "name":"report"}},"status":"success","errors":[],"processing_time":0.1,"timings":{}}""";
 
     private static final String FAILED_CHUNKING = """
             {"chunks":[],"documents":[{"kind":"ExportResult","content":{"filename":"report.pdf"},"status":"failure",
@@ -121,6 +130,63 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
                 .hasMessageContaining(PAGE_TIMED_OUT);
     }
 
+    @ParameterizedTest
+    @EnumSource(value = DoclingOperations.class, names = { "CONVERT_TO_JSON", "EXTRACT_STRUCTURED_DATA" })
+    void aFailedDocumentFailsTheTypedConversionInAsyncModeToo(DoclingOperations operation) throws Exception {
+        startStubServer(request -> FAILED_CONVERSION);
+
+        Exchange exchange = send(operation, "&useAsyncMode=true");
+
+        assertThat(exchange.getException()).isInstanceOf(DoclingConversionException.class)
+                .hasMessageContaining(PAGE_TIMED_OUT);
+    }
+
+    @Test
+    void aPartialDocumentKeepsItsTypedContentInAsyncMode() throws Exception {
+        startStubServer(request -> PARTIAL_JSON_CONVERSION);
+
+        Exchange exchange = send(DoclingOperations.CONVERT_TO_JSON, "&useAsyncMode=true");
+
+        assertThat(exchange.getException()).isNull();
+        assertThat(exchange.getMessage().getBody(DoclingDocument.class).getName()).isEqualTo("page-1-only");
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_STATUS)).isEqualTo("partial_success");
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_ERRORS, List.class))
+                .containsExactly(PAGE_TIMED_OUT);
+    }
+
+    @Test
+    void aFailedDocumentRemovesTheDocumentHeadersOfAnEarlierStep() throws Exception {
+        startStubServer(request -> FAILED_CONVERSION);
+
+        Exchange exchange = template.send(uri(DoclingOperations.CONVERT_TO_MARKDOWN, ""), e -> {
+            e.getIn().setBody(SOURCE);
+            // left by an earlier docling step of the route, about another document
+            e.getIn().setHeader(DoclingHeaders.DOCUMENT_STATUS, "partial_success");
+            e.getIn().setHeader(DoclingHeaders.DOCUMENT_ERRORS, List.of("stale"));
+        });
+
+        assertThat(exchange.getException()).isInstanceOf(DoclingConversionException.class);
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_STATUS)).isNull();
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_ERRORS)).isNull();
+    }
+
+    @Test
+    void anUnknownOperationHeaderRemovesTheDocumentHeadersOfAnEarlierStep() throws Exception {
+        startStubServer(request -> SUCCESSFUL_CONVERSION);
+
+        Exchange exchange = template.send(uri(DoclingOperations.CONVERT_TO_MARKDOWN, ""), e -> {
+            e.getIn().setBody(SOURCE);
+            e.getIn().setHeader(DoclingHeaders.OPERATION, "NOT_AN_OPERATION");
+            // left by an earlier docling step of the route, about another document
+            e.getIn().setHeader(DoclingHeaders.DOCUMENT_STATUS, "partial_success");
+            e.getIn().setHeader(DoclingHeaders.DOCUMENT_ERRORS, List.of("stale"));
+        });
+
+        assertThat(exchange.getException()).isNotNull();
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_STATUS)).isNull();
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_ERRORS)).isNull();
+    }
+
     @Test
     void aSkippedDocumentFailsTheConversion() throws Exception {
         startStubServer(request -> SKIPPED_CONVERSION);
@@ -164,18 +230,19 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
     }
 
     @Test
-    void aSuccessfulDocumentGetsTheStatusHeaderAndNoErrors() throws Exception {
+    void aSuccessfulDocumentGetsNoDocumentHeaders() throws Exception {
         startStubServer(request -> SUCCESSFUL_CONVERSION);
 
         Exchange exchange = template.send(uri(DoclingOperations.CONVERT_TO_MARKDOWN, ""), e -> {
             e.getIn().setBody(SOURCE);
-            // left by an earlier docling step of the route
+            // left by an earlier docling step of the route, about another document
+            e.getIn().setHeader(DoclingHeaders.DOCUMENT_STATUS, "partial_success");
             e.getIn().setHeader(DoclingHeaders.DOCUMENT_ERRORS, List.of("stale"));
         });
 
         assertThat(exchange.getException()).isNull();
         assertThat(exchange.getMessage().getBody(String.class)).isEqualTo("# Report");
-        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_STATUS)).isEqualTo("success");
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_STATUS)).isNull();
         assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_ERRORS)).isNull();
     }
 
@@ -219,14 +286,14 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
     }
 
     @Test
-    void aSuccessfulChunkingGetsTheStatusHeader() throws Exception {
+    void aSuccessfulChunkingGetsNoDocumentHeaders() throws Exception {
         startStubServer(request -> SUCCESSFUL_CHUNKING);
 
         Exchange exchange = template.send(uri("CHUNK_HYBRID&contentInBody=false"), e -> e.getIn().setBody(SOURCE));
 
         assertThat(exchange.getException()).isNull();
         assertThat(exchange.getMessage().getBody(ChunkDocumentResponse.class).getChunks()).hasSize(1);
-        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_STATUS)).isEqualTo("success");
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_STATUS)).isNull();
         assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_ERRORS)).isNull();
     }
 
@@ -257,12 +324,17 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
         assertThat(partial.isSuccess()).isTrue();
         assertThat(partial.getDocumentStatus()).isEqualTo("partial_success");
         assertThat(partial.getDocumentErrors()).containsExactly(PAGE_TIMED_OUT);
+        // the content that was converted is kept
+        assertThat(partial.getResult())
+                .contains(operation == DoclingOperations.BATCH_CONVERT_TO_MARKDOWN ? "# Page 1 only" : "page-1-only");
 
         BatchConversionResult bad = results.getResults().get(2);
         assertThat(bad.isSuccess()).isFalse();
         assertThat(bad.getDocumentStatus()).isEqualTo("failure");
         assertThat(bad.getDocumentErrors()).containsExactly(PAGE_TIMED_OUT);
         assertThat(bad.getErrorMessage()).contains(PAGE_TIMED_OUT);
+        // only the exception that stops a batch keeps the failure, not the results returned to the route
+        assertThat(bad.getFailure()).isNull();
     }
 
     @Test
@@ -290,14 +362,21 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
 
         assertThat(exchange.getException())
                 .hasMessageContaining("failed for document: https://example.com/bad.pdf")
-                .hasMessageContaining(PAGE_TIMED_OUT);
+                .hasMessageContaining(PAGE_TIMED_OUT)
+                // so that onException(DoclingConversionException.class) matches
+                .hasCauseInstanceOf(DoclingConversionException.class);
     }
 
     @Test
     void checkConversionStatusReportsAFailedDocumentAsAFailedTask() throws Exception {
         pendingAsyncTasks().put("task-failure", new AsyncTaskEntry("task-failure", completed("failure", null), "markdown"));
 
-        Exchange exchange = checkConversionStatus("task-failure", "");
+        Exchange exchange = template.send("docling:convert?operation=CHECK_CONVERSION_STATUS&useDoclingServe=true", e -> {
+            e.getIn().setHeader(DoclingHeaders.TASK_ID, "task-failure");
+            // left by the check of another task on the same exchange
+            e.getIn().setHeader(DoclingHeaders.DOCUMENT_STATUS, "partial_success");
+            e.getIn().setHeader(DoclingHeaders.TASK_RESULT, "# Another document");
+        });
 
         ConversionStatus status = exchange.getMessage().getBody(ConversionStatus.class);
         assertThat(status.getStatus()).isEqualTo(ConversionStatus.Status.FAILED);
@@ -306,6 +385,8 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
         assertThat(exchange.getMessage().getHeader(DoclingHeaders.TASK_STATUS)).isEqualTo("FAILED");
         assertThat(exchange.getMessage().getHeader(DoclingHeaders.TASK_ERROR_MESSAGE, String.class))
                 .contains(PAGE_TIMED_OUT);
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_STATUS)).isNull();
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.TASK_RESULT)).isNull();
     }
 
     @Test
@@ -313,11 +394,16 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
         pendingAsyncTasks().put("task-partial",
                 new AsyncTaskEntry("task-partial", completed("partial_success", "# Page 1 only"), "markdown"));
 
-        Exchange exchange = checkConversionStatus("task-partial", "");
+        Exchange exchange = template.send("docling:convert?operation=CHECK_CONVERSION_STATUS&useDoclingServe=true", e -> {
+            e.getIn().setHeader(DoclingHeaders.TASK_ID, "task-partial");
+            // left by the check of another task on the same exchange
+            e.getIn().setHeader(DoclingHeaders.TASK_ERROR_MESSAGE, "another task failed");
+        });
 
         ConversionStatus status = exchange.getMessage().getBody(ConversionStatus.class);
         assertThat(status.getStatus()).isEqualTo(ConversionStatus.Status.COMPLETED);
         assertThat(status.getResult()).isEqualTo("# Page 1 only");
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.TASK_RESULT)).isEqualTo("# Page 1 only");
         assertThat(exchange.getMessage().getHeader(DoclingHeaders.TASK_STATUS)).isEqualTo("COMPLETED");
         assertThat(exchange.getMessage().getHeader(DoclingHeaders.TASK_ERROR_MESSAGE)).isNull();
         assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_STATUS)).isEqualTo("partial_success");
@@ -357,12 +443,13 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
     }
 
     private static String answerByDocument(String request) {
+        boolean json = request.contains("\"json\"");
         if (request.contains("bad.pdf")) {
             return FAILED_CONVERSION;
         } else if (request.contains("partial.pdf")) {
-            return PARTIAL_CONVERSION;
+            return json ? PARTIAL_JSON_CONVERSION : PARTIAL_CONVERSION;
         }
-        return SUCCESSFUL_CONVERSION;
+        return json ? SUCCESSFUL_JSON_CONVERSION : SUCCESSFUL_CONVERSION;
     }
 
     private Exchange send(DoclingOperations operation, String options) {

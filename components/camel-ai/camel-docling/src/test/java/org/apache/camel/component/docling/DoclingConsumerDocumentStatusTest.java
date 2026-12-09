@@ -24,6 +24,7 @@ import ai.docling.serve.api.convert.response.ConvertDocumentResponse;
 import ai.docling.serve.api.convert.response.DocumentResponse;
 import ai.docling.serve.api.convert.response.ErrorItem;
 import ai.docling.serve.api.convert.response.InBodyConvertDocumentResponse;
+import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -42,6 +43,14 @@ class DoclingConsumerDocumentStatusTest extends CamelTestSupport {
     private static final String PAGE_TIMED_OUT = "StandardPdfPipeline: page 2 timed out";
 
     @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        // a second component, so that its consumer has tasks of its own: a consumer drains all the tasks of its component
+        context.addComponent("strict-docling", new DoclingComponent());
+        return context;
+    }
+
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override
@@ -49,6 +58,10 @@ class DoclingConsumerDocumentStatusTest extends CamelTestSupport {
                 from("docling:onComplete?initialDelay=0&delay=100")
                         .onException(Exception.class).handled(true).to("mock:failed").end()
                         .to("mock:result");
+
+                from("strict-docling:onComplete?failOnPartialSuccess=true&initialDelay=0&delay=100")
+                        .onException(Exception.class).handled(true).to("mock:strict-failed").end()
+                        .to("mock:strict-result");
             }
         };
     }
@@ -81,6 +94,23 @@ class DoclingConsumerDocumentStatusTest extends CamelTestSupport {
                 new AsyncTaskEntry("task-partial", completed("partial_success", "# Page 1 only"), "markdown"));
 
         MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    void emitsAPartialDocumentAsAFailedExchangeWithFailOnPartialSuccess() throws Exception {
+        MockEndpoint failed = getMockEndpoint("mock:strict-failed");
+        failed.expectedMessageCount(1);
+        failed.expectedHeaderReceived(DoclingHeaders.TASK_ID, "task-partial");
+        getMockEndpoint("mock:strict-result").expectedMessageCount(0);
+
+        context.getComponent("strict-docling", DoclingComponent.class).getPendingAsyncTasks().put("task-partial",
+                new AsyncTaskEntry("task-partial", completed("partial_success", "# Page 1 only"), "markdown"));
+
+        MockEndpoint.assertIsSatisfied(context);
+        Exception caught = failed.getReceivedExchanges().get(0).getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class);
+        assertThat(caught).isInstanceOf(DoclingConversionException.class)
+                .hasMessageContaining("partial_success")
+                .hasMessageContaining(PAGE_TIMED_OUT);
     }
 
     private Map<String, AsyncTaskEntry> pendingAsyncTasks() {

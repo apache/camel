@@ -6213,13 +6213,14 @@ public interface DoclingEndpointBuilderFactory {
             return "CamelDoclingErrorMessage";
         }
         /**
-         * The status that docling-serve reports for the document: success, or
-         * partial_success when it converted only part of it, for example when
-         * the documentTimeout ran out. Set by the operations that convert or
-         * chunk a document with docling-serve, by CHECK_CONVERSION_STATUS for a
-         * completed task, and by the consumer. A document whose status is
-         * failure or skipped fails the exchange instead. The batch operations
-         * give the status of each document in its BatchConversionResult.
+         * The status that docling-serve reports for the document, when it is
+         * not success: partial_success when it converted only part of it, for
+         * example when the documentTimeout ran out. Set by the operations that
+         * convert or chunk a document with docling-serve, by
+         * CHECK_CONVERSION_STATUS for a completed task, and by the consumer. A
+         * document whose status is failure or skipped fails the exchange
+         * instead. The batch operations give the status of each document in its
+         * BatchConversionResult.
          * 
          * The option is a: {@code String} type.
          * 
@@ -6232,8 +6233,8 @@ public interface DoclingEndpointBuilderFactory {
         }
         /**
          * The errors that docling-serve reports for the document, such as the
-         * reason why it converted only part of it. Set with
-         * CamelDoclingDocumentStatus when the server reports errors.
+         * reason why it converted only part of it. Set when the server reports
+         * errors.
          * 
          * The option is a: {@code List<String>} type.
          * 

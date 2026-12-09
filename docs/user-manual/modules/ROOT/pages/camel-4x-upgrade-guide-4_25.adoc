@@ -638,15 +638,22 @@ failure, which stops the batch with `batchFailOnFirstError=true`, the default.
 
 A document that docling-serve converted only in part (status `partial_success`), for example because the
 `documentTimeout` ran out, still returns the content that was converted, and now sets the `CamelDoclingDocumentStatus`
-and `CamelDoclingDocumentErrors` headers. Set `failOnPartialSuccess=true` to fail on such a document instead. The
-operations that call docling-serve also set `CamelDoclingDocumentStatus` to `success` for a converted document.
+header to `partial_success`, and the `CamelDoclingDocumentErrors` header to the errors that docling-serve reports, if
+any. Set `failOnPartialSuccess=true` to fail on such a document instead. The batch
+operations give the status and the errors of each document in the new `documentStatus` and `documentErrors` of its
+`BatchConversionResult` instead.
+
+`CHECK_CONVERSION_STATUS` now removes the `CamelDoclingResult`, `CamelDoclingErrorMessage` and
+`CamelDoclingTaskProgress` headers that an earlier check left on the exchange, so that they always describe the task
+that was checked last.
 
 === camel-docling - an unknown outputFormat is rejected
 
 `SUBMIT_ASYNC_CONVERSION` converted to Markdown when the `outputFormat` option or the `CamelDoclingOutputFormat` header
 had a value that the component does not know, such as a typo. Such a value now fails the exchange with an
 `IllegalArgumentException` before the conversion is submitted. The supported values are `markdown` (the default), `md`,
-`html`, `json`, `text`, `txt` and `doctags`.
+`html`, `json`, `text`, `txt` and `doctags`. An empty `CamelDoclingOutputFormat` header now leaves the `outputFormat`
+option in effect, instead of converting to Markdown.
 
 === Camel CLI - the Azure Storage Queue dev service runs on Floci AZ
 

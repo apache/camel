@@ -32,6 +32,8 @@ public class BatchConversionResult {
     private int batchIndex;
     private String documentStatus;
     private List<String> documentErrors = List.of();
+    // the exception of a failed document, for the cause of the exception that stops the batch at the first failure
+    private Exception failure;
 
     public BatchConversionResult() {
     }
@@ -158,6 +160,14 @@ public class BatchConversionResult {
 
     public void setDocumentErrors(List<String> documentErrors) {
         this.documentErrors = documentErrors != null ? documentErrors : List.of();
+    }
+
+    Exception getFailure() {
+        return failure;
+    }
+
+    void setFailure(Exception failure) {
+        this.failure = failure;
     }
 
     @Override

@@ -283,6 +283,10 @@ public class DoclingProducer extends DefaultProducer {
     @Override
     public void process(Exchange exchange) throws Exception {
         LOG.debug("DoclingProducer processing exchange with message ID: {}", exchange.getExchangeId());
+        // the document status headers tell about the document of this operation only, not of an earlier docling step
+        exchange.getIn().removeHeader(DoclingHeaders.DOCUMENT_STATUS);
+        exchange.getIn().removeHeader(DoclingHeaders.DOCUMENT_ERRORS);
+
         DoclingOperations operation = getOperation(exchange);
         LOG.debug("DoclingProducer performing operation: {}", operation);
 
@@ -410,13 +414,13 @@ public class DoclingProducer extends DefaultProducer {
                     "SUBMIT_ASYNC_CONVERSION operation requires docling-serve mode (useDoclingServe=true)");
         }
 
-        String inputPath = getInputPath(exchange);
-
-        // Determine output format from header or configuration
-        String outputFormat = exchange.getIn().getHeader(DoclingHeaders.OUTPUT_FORMAT, String.class);
-        if (outputFormat == null) {
-            outputFormat = configuration.getOutputFormat();
+        String outputFormat = resolveOutputFormat(exchange);
+        if (ObjectHelper.isNotEmpty(outputFormat)) {
+            // reject an unknown format before the document is read: a stream body stays readable for the error handler
+            mapToOutputFormat(outputFormat);
         }
+
+        String inputPath = getInputPath(exchange);
 
         // Start async conversion
         ConvertDocumentRequest request = buildConvertRequest(inputPath, outputFormat, resolveOcrSettings(exchange));
@@ -432,6 +436,18 @@ public class DoclingProducer extends DefaultProducer {
         // Set task ID in body and header
         exchange.getIn().setBody(taskId);
         exchange.getIn().setHeader(DoclingHeaders.TASK_ID, taskId);
+    }
+
+    /**
+     * The output format of SUBMIT_ASYNC_CONVERSION: the header, or the outputFormat option when the header is not set
+     * or empty. Package-private so that DoclingServeOutputFormatTest can resolve it the way the producer does.
+     */
+    String resolveOutputFormat(Exchange exchange) {
+        String outputFormat = exchange.getIn().getHeader(DoclingHeaders.OUTPUT_FORMAT, String.class);
+        if (ObjectHelper.isEmpty(outputFormat)) {
+            outputFormat = configuration.getOutputFormat();
+        }
+        return outputFormat;
     }
 
     private void processCheckConversionStatus(Exchange exchange) throws Exception {
@@ -461,7 +477,10 @@ public class DoclingProducer extends DefaultProducer {
         // Set status object in body
         exchange.getIn().setBody(status);
 
-        // Set individual status fields as headers for easy access
+        // Set individual status fields as headers for easy access, without those of an earlier check of another task
+        exchange.getIn().removeHeader(DoclingHeaders.TASK_PROGRESS);
+        exchange.getIn().removeHeader(DoclingHeaders.TASK_RESULT);
+        exchange.getIn().removeHeader(DoclingHeaders.TASK_ERROR_MESSAGE);
         exchange.getIn().setHeader(DoclingHeaders.TASK_ID, status.getTaskId());
         exchange.getIn().setHeader(DoclingHeaders.TASK_STATUS, status.getStatus().toString());
 
@@ -1025,10 +1044,14 @@ public class DoclingProducer extends DefaultProducer {
                     pending.remove(finished);
                     BatchConversionResult result = finished.get();
                     if (failOnFirstError && !result.isSuccess()) {
+                        // keep the failure as the cause, so that onException can match a DoclingConversionException
                         throw new RuntimeException(
                                 operation + " failed for document: " + result.getOriginalPath()
-                                                   + " - " + result.getErrorMessage());
+                                                   + " - " + result.getErrorMessage(),
+                                result.getFailure());
                     }
+                    // the results returned to the route do not hold on to the exceptions
+                    result.setFailure(null);
                     ordered[result.getBatchIndex() - batchStart] = result;
 
                     if (next < batchEnd && System.nanoTime() - startNanos < timeoutNanos) {
@@ -1073,6 +1096,7 @@ public class DoclingProducer extends DefaultProducer {
         } catch (Exception e) {
             result.setSuccess(false);
             result.setErrorMessage(e.getMessage());
+            result.setFailure(e);
             if (e instanceof DoclingConversionException conversionException) {
                 result.setDocumentStatus(conversionException.getDocumentStatus());
                 result.setDocumentErrors(conversionException.getDocumentErrors());
