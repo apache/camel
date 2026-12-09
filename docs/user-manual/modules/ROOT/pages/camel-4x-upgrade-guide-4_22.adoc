@@ -225,6 +225,16 @@ documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized,
 option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set
 `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
 
+=== camel-iggy - sslContextParameters fails the endpoint
+
+The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an
+effect: the Iggy Java client has no option for these TLS settings, so they only turned TLS on, and the configured trust
+store, key store (client certificate), protocols and cipher suites were not used. The server certificate was checked
+with `tlsCertificatePath` or the default trust store of the JVM. An endpoint with `sslContextParameters`, or with
+`useGlobalSslContextParameters=true` and a global `SSLContextParameters`, now fails to start. Remove the option, and
+use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the
+default trust store of the JVM, which the `javax.net.ssl.*` system properties configure.
+
 === camel-main - an explicit useGlobalSslContextParameters=false is honoured
 
 When global SSL is enabled (`camel.ssl.enabled=true`), the HTTP server and the HTTP management server use it
