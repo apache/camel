@@ -884,6 +884,12 @@ So it no longer downloads the rest of an object that the route did not read to i
 read the rest of the object to use the connection again. The SDK now drops the connection of such a stream. A
 route needs no change.
 
+=== camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
+
+A producer whose `endpoint` option is set without the `region` option now logs a WARN when it starts, as the URN of
+the invoked function then has `null` as its region. The line `No XCffLogType given`, which was logged at WARN for every
+message without the `CamelHwCloudFgXCffLogType` exchange property, is now logged at DEBUG.
+
 === camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
 
 Each `braintree` endpoint now uses a Braintree gateway created from its own `environment`, `merchantId`, `publicKey`,
