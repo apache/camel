@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -388,14 +389,15 @@ final class KeyValueExchangeCodec {
     private static Exception decodeException(JsonObject json) {
         // the exception of the exchange is stored as an encoded value, an exception property as its value
         JsonObject value = EXCEPTION.equals(json.getString(TYPE)) ? json.getMap(VALUE) : json;
-        return new RuntimeCamelException(value.getString(TYPE) + ": " + value.getString(MESSAGE));
+        String message = value.getString(MESSAGE);
+        return new RuntimeCamelException(message != null ? value.getString(TYPE) + ": " + message : value.getString(TYPE));
     }
 
     private static String unsupportedType(Object value) {
         if (value instanceof Collection<?> collection) {
             for (Object element : collection) {
                 if (element != null && encodeValue(element) == null) {
-                    return "List containing " + unsupportedType(element);
+                    return (value instanceof List ? "List" : "Collection") + " containing " + unsupportedType(element);
                 }
             }
         } else if (value instanceof Map<?, ?> map) {

@@ -341,7 +341,8 @@ public class KeyValueAggregationRepository extends ServiceSupport
             throw KeyValueExchangeCodec.invalidEntry(key, null);
         } catch (IllegalStateException e) {
             // an entry the codec did not write (another format, or a store shared by mistake) is not an aggregate
-            LOG.warn("Ignoring entry {} of type {}: {}", key, value.getClass().getName(), e.getMessage(), e);
+            LOG.warn("Ignoring entry {} of type {}: {}", key, value.getClass().getName(), e.getMessage());
+            LOG.debug("Cause of the ignored entry {}", key, e);
             return null;
         }
     }

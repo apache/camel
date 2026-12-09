@@ -287,6 +287,24 @@ class KeyValueExchangeCodecTest {
     }
 
     @Test
+    void testExceptionWithoutMessageIsKeptAsItsTypeOnly() {
+        Exchange exchange = new DefaultExchange(context);
+        exchange.setException(new IllegalStateException());
+
+        assertThat(roundTrip(exchange).getException()).hasMessage("java.lang.IllegalStateException");
+    }
+
+    @Test
+    void testPojoInsideASetBodyIsReportedAsACollection() {
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setBody(Set.of(new Order("A-1")));
+
+        assertThatThrownBy(() -> KeyValueExchangeCodec.encode(exchange, false))
+                .isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining("Collection containing " + Order.class.getCanonicalName());
+    }
+
+    @Test
     void testStoredTextIsJsonReadableWithoutCamel() throws Exception {
         Exchange exchange = new DefaultExchange(context);
         exchange.getIn().setBody("Hello");
