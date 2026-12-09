@@ -544,6 +544,25 @@ public interface OpenfgaComponentBuilderFactory {
             return this;
         }
     
+        
+        /**
+         * Complete OpenFGA operations from SDK futures rather than blocking a
+         * routing thread while waiting for the server. The exchange still waits
+         * for the result.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: producer (advanced)
+         * 
+         * @param asyncProcessing the value to set
+         * @return the dsl builder
+         */
+        default OpenfgaComponentBuilder asyncProcessing(boolean asyncProcessing) {
+            doSetProperty("asyncProcessing", asyncProcessing);
+            return this;
+        }
+    
         /**
          * The OpenFgaStreamingClient that opens the HTTP request of
          * streamedListObjects. Required when openFgaClient is set; otherwise
@@ -986,6 +1005,7 @@ public interface OpenfgaComponentBuilderFactory {
             case "checkpointRepository": getOrCreateConfiguration((OpenFgaComponent) component).setCheckpointRepository((org.apache.camel.spi.StateRepository) value); return true;
             case "changePollTimeout": getOrCreateConfiguration((OpenFgaComponent) component).setChangePollTimeout((long) value); return true;
             case "lazyStartProducer": ((OpenFgaComponent) component).setLazyStartProducer((boolean) value); return true;
+            case "asyncProcessing": getOrCreateConfiguration((OpenFgaComponent) component).setAsyncProcessing((boolean) value); return true;
             case "streamingClient": getOrCreateConfiguration((OpenFgaComponent) component).setStreamingClient((org.apache.camel.component.openfga.OpenFgaStreamingClient) value); return true;
             case "streamMaxLineLength": getOrCreateConfiguration((OpenFgaComponent) component).setStreamMaxLineLength((int) value); return true;
             case "streamMaxResults": getOrCreateConfiguration((OpenFgaComponent) component).setStreamMaxResults((int) value); return true;
