@@ -317,8 +317,7 @@ public interface AiToolComponentBuilderFactory {
         
         /**
          * Whether to validate tool arguments and structured results against
-         * their declared JSON Schemas. Validation is enabled by default; set
-         * false to retain the previous permissive behavior.
+         * their declared JSON Schemas.
          * 
          * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
          * 

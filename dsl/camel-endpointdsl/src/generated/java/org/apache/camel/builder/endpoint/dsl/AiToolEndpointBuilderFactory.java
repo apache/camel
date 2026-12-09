@@ -412,8 +412,7 @@ public interface AiToolEndpointBuilderFactory {
         }
         /**
          * Whether to validate tool arguments and structured results against
-         * their declared JSON Schemas. Validation is enabled by default; set
-         * false to retain the previous permissive behavior.
+         * their declared JSON Schemas.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -429,8 +428,7 @@ public interface AiToolEndpointBuilderFactory {
         }
         /**
          * Whether to validate tool arguments and structured results against
-         * their declared JSON Schemas. Validation is enabled by default; set
-         * false to retain the previous permissive behavior.
+         * their declared JSON Schemas.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
