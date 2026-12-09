@@ -16,7 +16,7 @@
 
 The LangChain4j Chat Component allows you to integrate with any Large Language Model (LLM) supported by https://github.com/langchain4j/langchain4j[LangChain4j].
 
-TIP: Not sure whether to use this component or xref:openai-component.adoc[OpenAI]? See the xref:ai-llm-integration-guide.adoc[LLM Integration Guide] decision matrix. If you need streaming responses, structured output (`outputClass` / `jsonSchema`), or MCP tool calling, see the xref:openai-component.adoc[OpenAI] component.
+TIP: Not sure whether to use this component or xref:openai-component.adoc[OpenAI]? See the xref:ai-llm-integration-guide.adoc[LLM Integration Guide] decision matrix. For provider-agnostic structured chat responses, configure `responseFormat` as described below. If you need streaming responses, the OpenAI component's `outputClass` / `jsonSchema` helpers, or MCP tool calling, see the xref:openai-component.adoc[OpenAI] component.
 
 Maven users will need to add the following dependency to their `pom.xml`
 for this component:
@@ -315,6 +315,38 @@ YAML::
 ====
 To switch to another Large Language Model and its corresponding dependency, replace the `langchain4j-open-ai` dependency with the appropriate dependency for the desired model. Update the initialization parameters accordingly in the code snippet provided above.
 ====
+
+=== Structured output
+
+The component can pass a LangChain4j `ResponseFormat` to each chat request. Use a JSON response format, optionally
+with a JSON Schema, when the selected provider supports it. Configure the `ResponseFormat` as a Camel registry bean
+and reference it with the endpoint option `responseFormat`:
+
+[source,java]
+----
+ResponseFormat personResponseFormat = ResponseFormat.builder()
+        .type(ResponseFormatType.JSON)
+        .jsonSchema(JsonSchema.builder()
+                .name("Person")
+                .rootElement(JsonObjectSchema.builder()
+                        .addStringProperty("name")
+                        .addIntegerProperty("age")
+                        .required("name", "age")
+                        .build())
+                .build())
+        .build();
+camelContext.getRegistry().bind("personResponseFormat", personResponseFormat);
+
+from("direct:person")
+    .to("langchain4j-chat:person?chatModel=#chatModel&responseFormat=#personResponseFormat");
+----
+
+`responseFormat` accepts a LangChain4j `ResponseFormat` object, not raw JSON text. The option is applied to each
+request and does not mutate the shared `ChatModel`; model-level default request parameters are preserved. Provider
+support for JSON mode and JSON Schema varies, so use a provider/model that supports the requested format.
+
+The response body remains a `String`. This option asks the model to produce the requested structure; it does not
+parse the response or validate it against the schema. Unmarshal and validate the JSON in the route when required.
 
 === Send a prompt with variables
 

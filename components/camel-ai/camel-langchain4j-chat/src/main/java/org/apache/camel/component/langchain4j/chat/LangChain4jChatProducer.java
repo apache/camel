@@ -23,6 +23,8 @@ import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.request.ResponseFormat;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.input.Prompt;
 import dev.langchain4j.model.input.PromptTemplate;
@@ -153,7 +155,7 @@ public class LangChain4jChatProducer extends DefaultProducer {
         GenAiObservationContext observationContext = buildObservationContext();
         GenAiObservation observation = GenAiObservability.start(exchange, observationContext);
         try {
-            ChatResponse chatResponse = this.chatModel.chat(augmentedChatMessage);
+            ChatResponse chatResponse = chat(augmentedChatMessage);
             populateTokenUsageHeaders(chatResponse, exchange, observationContext.requestModel());
             observation.recordSuccess(GenAiUsage.of(
                     chatResponse.tokenUsage() != null ? chatResponse.tokenUsage().inputTokenCount() : null,
@@ -216,7 +218,7 @@ public class LangChain4jChatProducer extends DefaultProducer {
         GenAiObservationContext observationContext = buildObservationContext();
         GenAiObservation observation = GenAiObservability.start(exchange, observationContext);
         try {
-            ChatResponse chatResponse = this.chatModel.chat(chatMessages);
+            ChatResponse chatResponse = chat(chatMessages);
             populateTokenUsageHeaders(chatResponse, exchange, observationContext.requestModel());
             observation.recordSuccess(GenAiUsage.of(
                     chatResponse.tokenUsage() != null ? chatResponse.tokenUsage().inputTokenCount() : null,
@@ -233,6 +235,30 @@ public class LangChain4jChatProducer extends DefaultProducer {
         } finally {
             observation.close();
         }
+    }
+
+    private ChatResponse chat(ChatMessage chatMessage) {
+        ResponseFormat responseFormat = endpoint.getConfiguration().getResponseFormat();
+        if (responseFormat == null) {
+            return chatModel.chat(chatMessage);
+        }
+
+        return chatModel.chat(ChatRequest.builder()
+                .messages(chatMessage)
+                .responseFormat(responseFormat)
+                .build());
+    }
+
+    private ChatResponse chat(List<ChatMessage> chatMessages) {
+        ResponseFormat responseFormat = endpoint.getConfiguration().getResponseFormat();
+        if (responseFormat == null) {
+            return chatModel.chat(chatMessages);
+        }
+
+        return chatModel.chat(ChatRequest.builder()
+                .messages(chatMessages)
+                .responseFormat(responseFormat)
+                .build());
     }
 
     private GenAiObservationContext buildObservationContext() {

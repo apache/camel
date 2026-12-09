@@ -51,6 +51,8 @@ public class LangChain4jChatComponentConfigurer extends PropertyConfigurerSuppor
         case "modelproperties":
         case "modelProperties": getOrCreateConfiguration(target).setModelProperties(property(camelContext, java.util.Map.class, value)); return true;
         case "provider": getOrCreateConfiguration(target).setProvider(property(camelContext, java.lang.String.class, value)); return true;
+        case "responseformat":
+        case "responseFormat": getOrCreateConfiguration(target).setResponseFormat(property(camelContext, dev.langchain4j.model.chat.request.ResponseFormat.class, value)); return true;
         case "temperature": getOrCreateConfiguration(target).setTemperature(property(camelContext, java.lang.Double.class, value)); return true;
         case "timeout": getOrCreateConfiguration(target).setTimeout(property(camelContext, java.time.Duration.class, value)); return true;
         default: return false;
@@ -85,6 +87,8 @@ public class LangChain4jChatComponentConfigurer extends PropertyConfigurerSuppor
         case "modelproperties":
         case "modelProperties": return java.util.Map.class;
         case "provider": return java.lang.String.class;
+        case "responseformat":
+        case "responseFormat": return dev.langchain4j.model.chat.request.ResponseFormat.class;
         case "temperature": return java.lang.Double.class;
         case "timeout": return java.time.Duration.class;
         default: return null;
@@ -115,6 +119,8 @@ public class LangChain4jChatComponentConfigurer extends PropertyConfigurerSuppor
         case "modelproperties":
         case "modelProperties": return getOrCreateConfiguration(target).getModelProperties();
         case "provider": return getOrCreateConfiguration(target).getProvider();
+        case "responseformat":
+        case "responseFormat": return getOrCreateConfiguration(target).getResponseFormat();
         case "temperature": return getOrCreateConfiguration(target).getTemperature();
         case "timeout": return getOrCreateConfiguration(target).getTimeout();
         default: return null;

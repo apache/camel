@@ -92,6 +92,40 @@ public interface LangChain4jChatEndpointBuilderFactory {
             return this;
         }
         /**
+         * The LangChain4j response format to request from the model. Supply a
+         * ResponseFormat bean, for example one containing a JSON Schema, by
+         * referencing it from the endpoint (responseFormat=#myResponseFormat).
+         * 
+         * The option is a:
+         * <code>dev.langchain4j.model.chat.request.ResponseFormat</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param responseFormat the value to set
+         * @return the dsl builder
+         */
+        default LangChain4jChatEndpointBuilder responseFormat(dev.langchain4j.model.chat.request.ResponseFormat responseFormat) {
+            doSetProperty("responseFormat", responseFormat);
+            return this;
+        }
+        /**
+         * The LangChain4j response format to request from the model. Supply a
+         * ResponseFormat bean, for example one containing a JSON Schema, by
+         * referencing it from the endpoint (responseFormat=#myResponseFormat).
+         * 
+         * The option will be converted to a
+         * <code>dev.langchain4j.model.chat.request.ResponseFormat</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param responseFormat the value to set
+         * @return the dsl builder
+         */
+        default LangChain4jChatEndpointBuilder responseFormat(String responseFormat) {
+            doSetProperty("responseFormat", responseFormat);
+            return this;
+        }
+        /**
          * The URL of the provider's API (http://localhost:11434 for a local
          * Ollama), when the model is created from the provider. Ollama has no
          * default and needs it; OpenAI uses https://api.openai.com/v1 when it

@@ -39,6 +39,8 @@ public class LangChain4jChatConfigurationConfigurer extends org.apache.camel.sup
         case "modelproperties":
         case "modelProperties": target.setModelProperties(property(camelContext, java.util.Map.class, value)); return true;
         case "provider": target.setProvider(property(camelContext, java.lang.String.class, value)); return true;
+        case "responseformat":
+        case "responseFormat": target.setResponseFormat(property(camelContext, dev.langchain4j.model.chat.request.ResponseFormat.class, value)); return true;
         case "temperature": target.setTemperature(property(camelContext, java.lang.Double.class, value)); return true;
         case "timeout": target.setTimeout(property(camelContext, java.time.Duration.class, value)); return true;
         default: return false;
@@ -63,6 +65,8 @@ public class LangChain4jChatConfigurationConfigurer extends org.apache.camel.sup
         case "modelproperties":
         case "modelProperties": return java.util.Map.class;
         case "provider": return java.lang.String.class;
+        case "responseformat":
+        case "responseFormat": return dev.langchain4j.model.chat.request.ResponseFormat.class;
         case "temperature": return java.lang.Double.class;
         case "timeout": return java.time.Duration.class;
         default: return null;
@@ -88,6 +92,8 @@ public class LangChain4jChatConfigurationConfigurer extends org.apache.camel.sup
         case "modelproperties":
         case "modelProperties": return target.getModelProperties();
         case "provider": return target.getProvider();
+        case "responseformat":
+        case "responseFormat": return target.getResponseFormat();
         case "temperature": return target.getTemperature();
         case "timeout": return target.getTimeout();
         default: return null;
