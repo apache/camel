@@ -46,6 +46,7 @@ import org.apache.camel.http.base.OAuthProfileAwareHttpEndpoint;
 import org.apache.camel.spi.ExecutorServiceManager;
 import org.apache.camel.support.LifecycleStrategySupport;
 import org.apache.camel.support.RestConsumerContextPathMatcher;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -279,8 +280,7 @@ public class CamelServlet extends HttpServlet implements HttpRegistryProvider {
             return null;
         }
 
-        if (consumer.getEndpoint().getHttpMethodRestrict() != null
-                && !consumer.getEndpoint().getHttpMethodRestrict().contains(req.getMethod())) {
+        if (!HttpMethodRestrictHelper.isMethodAllowed(consumer.getEndpoint().getHttpMethodRestrict(), req.getMethod())) {
             sendError(res, HttpServletResponse.SC_METHOD_NOT_ALLOWED);
             return null;
         }

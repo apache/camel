@@ -18,8 +18,10 @@ package org.apache.camel.component.platform.http.spi;
 
 import java.util.Collections;
 import java.util.EnumSet;
-import java.util.Locale;
+import java.util.List;
 import java.util.Set;
+
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 
 /**
  * An HTTP method.
@@ -42,28 +44,30 @@ public enum Method {
     }
 
     /**
-     * Parse the given comma separated {@code methodList} to a {@link Set} of {@link Method}s. If {@code methodList} is
-     * empty or {@code null} returns {@link #ALL}.
+     * Parse the given comma separated {@code methodList} to a {@link Set} of {@link Method}s. Each entry is trimmed and
+     * compared ignoring case, and empty entries are ignored. If {@code methodList} is {@code null} or lists
+     * {@code all}, returns {@link #ALL}.
      *
-     * @param  methodList a comma separated list of HTTP method names.
-     * @return            a {@link Set} of {@link Method}s
+     * @param  methodList               a comma separated list of HTTP method names.
+     * @return                          a {@link Set} of {@link Method}s
+     * @throws IllegalArgumentException if {@code methodList} is blank, has only empty entries, or has a name that is
+     *                                  not a {@link Method}
      */
     public static Set<Method> parseList(String methodList) {
-        if (methodList == null) {
+        List<String> names = HttpMethodRestrictHelper.parse(methodList);
+        if (names == null) {
             return ALL;
         }
-        methodList = methodList.toUpperCase(Locale.ROOT);
-        String[] methods = methodList.split(",");
-        if (methods.length == 0) {
+        Set<Method> result = EnumSet.noneOf(Method.class);
+        for (String name : names) {
+            result.add(Method.valueOf(name));
+        }
+        if (ALL.equals(result)) {
             return ALL;
-        } else if (methods.length == 1) {
-            return Collections.singleton(Method.valueOf(methods[0]));
+        } else if (result.size() == 1) {
+            return Collections.singleton(result.iterator().next());
         } else {
-            Set<Method> result = EnumSet.noneOf(Method.class);
-            for (String method : methods) {
-                result.add(Method.valueOf(method.trim()));
-            }
-            return ALL.equals(result) ? ALL : Collections.unmodifiableSet(result);
+            return Collections.unmodifiableSet(result);
         }
     }
 }
