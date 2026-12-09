@@ -18,6 +18,7 @@ package org.apache.camel.component.google.drive;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.google.api.client.auth.oauth2.BearerToken;
@@ -38,6 +39,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The client sends the OAuth access token in the Authorization header; the request URL does not carry it.
@@ -71,6 +73,21 @@ class GoogleDriveRequestCredentialTest {
                 assertFalse(url.contains("access_token"), header + " -> " + url);
                 assertFalse(url.contains("htoken"), header + " -> " + url);
             }
+        }
+    }
+
+    @Test
+    void shouldNotSetTheOAuthTokenKeyQuotaUserUserIpOrCallbackFromHeaders() throws Exception {
+        try (CamelContext context = createContext()) {
+            context.createProducerTemplate().requestBodyAndHeaders("google-drive://drive-files/list?" + OAUTH, null,
+                    Map.of("CamelGoogleDrive.oauthToken", "hvalue", "CamelGoogleDrive.Key", "hvalue",
+                            "CamelGoogleDrive.quotaUser", "hvalue", "CamelGoogleDrive.UserIp", "hvalue",
+                            "CamelGoogleDrive.callback", "hvalue", "CamelGoogleDrive.fields", "kind"));
+
+            MockLowLevelHttpRequest request = transport.requests.get(0);
+            assertFalse(request.getUrl().contains("hvalue"), request.getUrl());
+            assertTrue(request.getUrl().contains("fields=kind"), request.getUrl());
+            assertEquals("Bearer atoken", request.getFirstHeaderValue("Authorization"));
         }
     }
 

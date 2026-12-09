@@ -18,6 +18,7 @@ package org.apache.camel.component.google.calendar;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.google.api.client.auth.oauth2.BearerToken;
@@ -38,6 +39,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The client sends the OAuth access token in the Authorization header; the request URL does not carry it.
@@ -56,6 +58,22 @@ class GoogleCalendarRequestCredentialTest {
 
             assertNotNull(body);
             assertSentWithTheTokenInTheHeaderOnly(transport.requests.get(0));
+        }
+    }
+
+    @Test
+    void shouldNotSetTheOAuthTokenKeyQuotaUserUserIpOrCallbackFromHeaders() throws Exception {
+        try (CamelContext context = createContext()) {
+            context.createProducerTemplate().requestBodyAndHeaders(
+                    "google-calendar://calendars/get?calendarId=primary&" + OAUTH, null,
+                    Map.of("CamelGoogleCalendar.oauthToken", "hvalue", "CamelGoogleCalendar.Key", "hvalue",
+                            "CamelGoogleCalendar.quotaUser", "hvalue", "CamelGoogleCalendar.UserIp", "hvalue",
+                            "CamelGoogleCalendar.callback", "hvalue", "CamelGoogleCalendar.fields", "kind"));
+
+            MockLowLevelHttpRequest request = transport.requests.get(0);
+            assertFalse(request.getUrl().contains("hvalue"), request.getUrl());
+            assertTrue(request.getUrl().contains("fields=kind"), request.getUrl());
+            assertEquals("Bearer atoken", request.getFirstHeaderValue("Authorization"));
         }
     }
 
