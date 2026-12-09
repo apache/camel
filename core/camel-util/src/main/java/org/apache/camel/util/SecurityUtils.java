@@ -179,6 +179,7 @@ public final class SecurityUtils {
         owners.put("allowsharedstatefulkey", Set.of(
                 "component:pqc"));
         owners.put("allowtemplatefromheader", Set.of(
+                "component:freemarker",
                 "component:sqlstored"));
         owners.put("allowurlbody", Set.of(
                 "component:ldif"));

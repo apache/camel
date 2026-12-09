@@ -84,52 +84,6 @@ public interface FreemarkerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer reads the CamelFreemarkerResourceUri,
-         * CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If
-         * false, the producer ignores all three headers. A template from a
-         * header can do all that FreeMarker allows, such as calling the methods
-         * of the objects in the data model and, with the default settings of
-         * FreeMarker, running commands with the ?new built-in, and the
-         * CamelFreemarkerResourceUri header can name any resource, such as a
-         * file or an http URL. Enable it only when the route sets these
-         * headers, not a message sender.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
-         */
-        default FreemarkerEndpointBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
-            doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
-            return this;
-        }
-        /**
-         * Whether the producer reads the CamelFreemarkerResourceUri,
-         * CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If
-         * false, the producer ignores all three headers. A template from a
-         * header can do all that FreeMarker allows, such as calling the methods
-         * of the objects in the data model and, with the default settings of
-         * FreeMarker, running commands with the ?new built-in, and the
-         * CamelFreemarkerResourceUri header can name any resource, such as a
-         * file or an http URL. Enable it only when the route sets these
-         * headers, not a message sender.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
-         */
-        default FreemarkerEndpointBuilder allowTemplateFromHeader(String allowTemplateFromHeader) {
-            doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
-            return this;
-        }
-        /**
          * The freemarker.template.Configuration that the endpoint uses, in
          * place of the copy of the Configuration of the component. FreeMarker
          * uses it as it is: the templateUpdateDelay and localizedLookup
@@ -259,6 +213,56 @@ public interface FreemarkerEndpointBuilderFactory {
          */
         default FreemarkerEndpointBuilder templateUpdateDelay(String templateUpdateDelay) {
             doSetProperty("templateUpdateDelay", templateUpdateDelay);
+            return this;
+        }
+        /**
+         * Whether the producer reads the CamelFreemarkerResourceUri,
+         * CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If
+         * false, the producer ignores all three headers. A template from a
+         * header uses the SAFER class resolver of FreeMarker for the ?new
+         * built-in, unless the Configuration has a class resolver other than
+         * the default, and can do all else that FreeMarker allows, such as
+         * calling the methods of the objects in the data model and including
+         * other templates. The CamelFreemarkerResourceUri header can name any
+         * resource, such as a file or an http URL, and selects only the
+         * template: the options of the endpoint stay as they are. Enable it
+         * only when the route sets these headers, not a message sender.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowTemplateFromHeader the value to set
+         * @return the dsl builder
+         */
+        default FreemarkerEndpointBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
+            doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
+            return this;
+        }
+        /**
+         * Whether the producer reads the CamelFreemarkerResourceUri,
+         * CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If
+         * false, the producer ignores all three headers. A template from a
+         * header uses the SAFER class resolver of FreeMarker for the ?new
+         * built-in, unless the Configuration has a class resolver other than
+         * the default, and can do all else that FreeMarker allows, such as
+         * calling the methods of the objects in the data model and including
+         * other templates. The CamelFreemarkerResourceUri header can name any
+         * resource, such as a file or an http URL, and selects only the
+         * template: the options of the endpoint stay as they are. Enable it
+         * only when the route sets these headers, not a message sender.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowTemplateFromHeader the value to set
+         * @return the dsl builder
+         */
+        default FreemarkerEndpointBuilder allowTemplateFromHeader(String allowTemplateFromHeader) {
+            doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
             return this;
         }
     }
@@ -409,9 +413,11 @@ public interface FreemarkerEndpointBuilderFactory {
          * template of resourceUri, in the same form as resourceUri (a path on
          * the classpath, or a URI with a scheme such as file: or http:). Only
          * used when allowTemplateFromHeader is true. The producer removes the
-         * header and hands the exchange to the freemarker endpoint of that URI,
-         * with the same options as this endpoint, which renders the text of a
-         * CamelFreemarkerTemplate header instead if one is set.
+         * header and renders that template with the options of this endpoint:
+         * the whole value is the name of the template, so it cannot set
+         * endpoint options. A URI with a scheme is read on each exchange,
+         * without the content cache. The text of a CamelFreemarkerTemplate
+         * header is rendered instead if one is set.
          * 
          * The option is a: {@code String} type.
          * 
