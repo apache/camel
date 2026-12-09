@@ -104,9 +104,9 @@ final class KeyValueExchangeCodec {
             }
             json.put("body", encoded);
         }
-        putValues(json, "headers", message.getHeaders(), false, allowSerializedHeaders);
-        putValues(json, "properties", exchange.getAllProperties(), true, allowSerializedHeaders);
-        putValues(json, "variables", exchange.getVariables(), true, allowSerializedHeaders);
+        putValues(exchange, json, "headers", message.getHeaders(), false, allowSerializedHeaders);
+        putValues(exchange, json, "properties", exchange.getAllProperties(), true, allowSerializedHeaders);
+        putValues(exchange, json, "variables", exchange.getVariables(), true, allowSerializedHeaders);
         if (exchange.getException() != null) {
             json.put(EXCEPTION, encodeException(exchange.getException()));
         }
@@ -196,7 +196,7 @@ final class KeyValueExchangeCodec {
     }
 
     private static void putValues(
-            JsonObject json, String name, Map<String, Object> values, boolean exchangeValues,
+            Exchange exchange, JsonObject json, String name, Map<String, Object> values, boolean exchangeValues,
             boolean allowSerializedHeaders) {
         if (values == null || values.isEmpty()) {
             return;
@@ -211,6 +211,9 @@ final class KeyValueExchangeCodec {
                             allowSerializedHeaders)
                     : DefaultExchangeHolder.getValidHeaderValue(entry.getKey(), entry.getValue(), allowSerializedHeaders);
             if (valid == null) {
+                failIfGroupedExchange(exchange, entry.getKey(), entry.getValue(), "is not accepted by the filter of"
+                                                                                  + " DefaultExchangeHolder"
+                                                                                  + " (see allowSerializedHeaders)");
                 // rejected by the filter, logged at DEBUG as DefaultExchangeHolder does
                 LOG.debug("Exchange {} containing key: {} of type: {} is not a valid type, it will be skipped"
                           + " (allowSerializedHeaders accepts more types).",
@@ -221,11 +224,24 @@ final class KeyValueExchangeCodec {
             if (value != null) {
                 encoded.put(entry.getKey(), value);
             } else {
+                failIfGroupedExchange(exchange, entry.getKey(), valid, "has no JSON form");
                 logSkipped(name, entry.getKey(), valid);
             }
         }
         if (!encoded.isEmpty()) {
             json.put(name, encoded);
+        }
+    }
+
+    // the grouped exchanges of an aggregation strategy are the aggregate itself: skipping them loses the group
+    private static void failIfGroupedExchange(Exchange exchange, String key, Object value, String reason) {
+        if (ExchangePropertyKey.GROUPED_EXCHANGE.getName().equals(key)) {
+            throw new RuntimeExchangeException(
+                    "The exchange property " + key + " of type " + unsupportedType(value) + " " + reason
+                                               + " and cannot be stored by KeyValueAggregationRepository: the group of the"
+                                               + " aggregation strategy would be lost. Use a strategy that keeps the"
+                                               + " aggregate in the message body, or use a MemoryKeyValueRepository",
+                    exchange);
         }
     }
 

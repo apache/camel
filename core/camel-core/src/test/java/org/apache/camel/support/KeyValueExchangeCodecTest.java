@@ -228,13 +228,35 @@ class KeyValueExchangeCodecTest {
 
         Exchange allowed
                 = KeyValueExchangeCodec.decode(context, KeyValueExchangeCodec.encode(exchange, true), "key");
-        Exchange notAllowed
-                = KeyValueExchangeCodec.decode(context, KeyValueExchangeCodec.encode(exchange, false), "key");
 
         assertThat(allowed.getProperty(Exchange.GROUPED_EXCHANGE)).isEqualTo(List.of("A", "B"));
         assertThat(allowed.getProperty("order")).isNull();
-        assertThat(notAllowed.getProperty(Exchange.GROUPED_EXCHANGE)).isNull();
-        assertThat(notAllowed.getProperty("order")).isNull();
+    }
+
+    @Test
+    void testGroupedExchangeRejectedByTheFilterFailsInsteadOfLosingTheGroup() {
+        // the property is the aggregate itself: skipping it would start a new group at the next message
+        Exchange exchange = new DefaultExchange(context);
+        exchange.setProperty(Exchange.GROUPED_EXCHANGE, new ArrayList<>(List.of("A", "B")));
+
+        assertThatThrownBy(() -> KeyValueExchangeCodec.encode(exchange, false))
+                .isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining(Exchange.GROUPED_EXCHANGE)
+                .hasMessageContaining("allowSerializedHeaders")
+                .hasMessageContaining("the group of the aggregation strategy would be lost");
+    }
+
+    @Test
+    void testGroupedExchangeWithoutJsonFormFailsInsteadOfLosingTheGroup() {
+        // GroupedExchangeAggregationStrategy keeps a List<Exchange>, which has no JSON form
+        Exchange exchange = new DefaultExchange(context);
+        exchange.setProperty(Exchange.GROUPED_EXCHANGE, new ArrayList<>(List.of(new DefaultExchange(context))));
+
+        assertThatThrownBy(() -> KeyValueExchangeCodec.encode(exchange, true))
+                .isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining(Exchange.GROUPED_EXCHANGE)
+                .hasMessageContaining("has no JSON form")
+                .hasMessageContaining(DefaultExchange.class.getCanonicalName());
     }
 
     @Test

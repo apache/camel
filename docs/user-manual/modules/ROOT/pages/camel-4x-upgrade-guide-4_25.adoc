@@ -218,8 +218,11 @@ of your application, now fails the exchange with a `RuntimeExchangeException`, s
 strategy. Headers, exchange properties and variables are filtered as before, and `allowSerializedHeaders` still keeps
 a `byte[]`, a collection or a map of these, but no longer a class of your application. The exception of the exchange is
 read back as a `RuntimeCamelException` with the class name and message of the original. An entry that the store
-returns but that is not such JSON text is ignored with a WARN. See
-xref:key-value-repository.adoc#_value_types[Value types].
+returns but that is not such JSON text is ignored with a WARN. An aggregation strategy that keeps its aggregate in the
+`CamelGroupedExchange` exchange property (such as `GroupedBodyAggregationStrategy`) now fails the exchange with a
+`RuntimeExchangeException` when that property cannot be stored (the filter drops it, or it has no JSON form, as the
+`List<Exchange>` of `GroupedExchangeAggregationStrategy`), instead of silently starting a new group at the next message.
+See xref:key-value-repository.adoc#_value_types[Value types].
 
 The Java serialization methods of `KeyValueRepositoryHelper` (`serialize`, `serializeToByteBuffer` and the
 `deserialize` methods) are removed, as neither a `KeyValueRepository` nor `KeyValueAggregationRepository` uses Java
