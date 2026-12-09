@@ -30,11 +30,16 @@ import org.apache.camel.component.kafka.MockConsumerInterceptor;
 import org.apache.camel.component.kafka.integration.common.KafkaTestUtil;
 import org.apache.camel.health.HealthCheck;
 import org.apache.camel.health.HealthCheckHelper;
+import org.apache.camel.test.infra.core.CamelContextExtension;
+import org.apache.camel.test.infra.core.DefaultCamelContextExtension;
+import org.apache.camel.test.infra.kafka.services.KafkaService;
+import org.apache.camel.test.infra.kafka.services.KafkaServiceFactory;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.header.internals.RecordHeader;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -45,6 +50,7 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -62,6 +68,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
              architectures = { "amd64", "aarch64", "s390x" },
              disabledReason = "This test does not run reliably on ppc64le")
 public class KafkaConsumerHealthCheckIT extends KafkaHealthCheckTestSupport {
+
     public static final String TOPIC = "test-health";
     public static final String SKIPPED_HEADER_KEY = "CamelSkippedHeader";
     public static final String PROPAGATED_CUSTOM_HEADER = "PropagatedCustomHeader";
@@ -70,6 +77,29 @@ public class KafkaConsumerHealthCheckIT extends KafkaHealthCheckTestSupport {
     protected static AdminClient kafkaAdminClient;
 
     private static final Logger LOG = LoggerFactory.getLogger(KafkaConsumerHealthCheckIT.class);
+
+    // A broker of its own, not the shared singleton: the tests call service.shutdown() to make the readiness check
+    // report DOWN. Each class gets a new instance, a stopped container is not started again.
+    @Order(1)
+    @RegisterExtension
+    static KafkaService service = KafkaServiceFactory.createService();
+
+    @Order(2)
+    @RegisterExtension
+    static CamelContextExtension contextExtension = new DefaultCamelContextExtension();
+
+    @BeforeAll
+    static void beforeClass() {
+        service.initialize();
+
+        KafkaTestUtil.setServiceProperties(service);
+        System.setProperty("brokers", service.getBootstrapServers());
+    }
+
+    @Override
+    protected KafkaService kafkaService() {
+        return service;
+    }
 
     @Override
     protected RouteBuilder createRouteBuilder() {
