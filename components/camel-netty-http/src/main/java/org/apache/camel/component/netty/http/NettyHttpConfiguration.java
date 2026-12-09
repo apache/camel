@@ -17,9 +17,11 @@
 package org.apache.camel.component.netty.http;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.netty.NettyConfiguration;
+import org.apache.camel.component.netty.NettyServerBootstrapConfiguration;
 import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
@@ -103,6 +105,53 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         } catch (CloneNotSupportedException e) {
             throw new RuntimeCamelException(e);
         }
+    }
+
+    /**
+     * Checks if the other configuration is compatible with this, as the consumers bound on the same port share the same
+     * Netty HTTP pipeline, which is created from the options of the first consumer. Besides the options of
+     * {@link NettyServerBootstrapConfiguration}, the options of the HTTP pipeline must be identical.
+     */
+    @Override
+    public boolean compatible(NettyServerBootstrapConfiguration other) {
+        if (!super.compatible(other)) {
+            return false;
+        }
+        if (other instanceof NettyHttpConfiguration http) {
+            return compression == http.compression
+                    && maxHeaderSize == http.maxHeaderSize
+                    && maxInitialLineLength == http.maxInitialLineLength
+                    && maxChunkSize == http.maxChunkSize
+                    && chunkedMaxContentLength == http.chunkedMaxContentLength
+                    && disableStreamCache == http.disableStreamCache
+                    && sameCodecs(http);
+        }
+        return true;
+    }
+
+    private boolean sameCodecs(NettyHttpConfiguration other) {
+        if (isDefaultStringCodec() && other.isDefaultStringCodec()) {
+            // each endpoint creates its own instances of the default codec
+            return true;
+        }
+        return isDefaultStringCodec() == other.isDefaultStringCodec()
+                && Objects.equals(getDecodersAsList(), other.getDecodersAsList())
+                && Objects.equals(getEncodersAsList(), other.getEncodersAsList());
+    }
+
+    @Override
+    public String toStringBootstrapConfiguration() {
+        return super.toStringBootstrapConfiguration()
+               + ", NettyHttpConfiguration{"
+               + "compression=" + compression
+               + ", maxHeaderSize=" + maxHeaderSize
+               + ", maxInitialLineLength=" + maxInitialLineLength
+               + ", maxChunkSize=" + maxChunkSize
+               + ", chunkedMaxContentLength=" + chunkedMaxContentLength
+               + ", disableStreamCache=" + disableStreamCache
+               + ", decoders=" + (isDefaultStringCodec() ? "default" : getDecodersAsList())
+               + ", encoders=" + (isDefaultStringCodec() ? "default" : getEncodersAsList())
+               + '}';
     }
 
     @Override
