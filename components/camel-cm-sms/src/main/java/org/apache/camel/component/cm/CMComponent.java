@@ -48,6 +48,9 @@ public class CMComponent extends DefaultComponent {
     @Override
     protected Endpoint createEndpoint(final String uri, final String remaining, final Map<String, Object> parameters)
             throws Exception {
+        if (remaining.contains("://")) {
+            throw new ResolveEndpointFailedException(uri, "The host must not contain a scheme");
+        }
         CMEndpoint endpoint = new CMEndpoint(uri, this);
         endpoint.setHost(remaining);
         setProperties(endpoint, parameters);
