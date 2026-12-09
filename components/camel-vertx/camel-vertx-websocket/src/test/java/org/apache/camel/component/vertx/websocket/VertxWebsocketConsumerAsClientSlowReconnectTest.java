@@ -20,17 +20,21 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServer;
 import io.vertx.core.http.ServerWebSocket;
 import io.vertx.core.http.ServerWebSocketHandshake;
+import io.vertx.core.http.WebSocketClientOptions;
+import org.apache.camel.BindToRegistry;
 import org.apache.camel.Consumer;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.StatefulService;
@@ -42,10 +46,14 @@ import org.junit.jupiter.api.Timeout;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 
 /**
- * Reconnects of the client consumer against a server whose answer takes longer than the reconnect interval, or that
- * rejects the handshake. The server is a plain Vert.x HTTP server that counts the handshakes and the open WebSockets.
+ * Reconnects of the client consumer against a server whose answer takes longer than the reconnect interval, that
+ * rejects the handshake, or that does not answer until the test says so. The server is a plain Vert.x HTTP server that
+ * counts the handshakes and the open WebSockets.
  */
 @Timeout(90)
 class VertxWebsocketConsumerAsClientSlowReconnectTest extends VertxWebSocketTestSupport {
@@ -53,6 +61,10 @@ class VertxWebsocketConsumerAsClientSlowReconnectTest extends VertxWebSocketTest
     private static final int RECONNECT_INTERVAL = 50;
     // several reconnect intervals
     private static final int HANDSHAKE_DELAY = 1000;
+    // the default of Vert.x, set here as the tests of a stop compare with it
+    private static final int CONNECT_TIMEOUT = 60_000;
+    // well below the connect timeout, and above the shutdown timeout of the test (10 seconds)
+    private static final Duration STOP_BOUND = Duration.ofSeconds(20);
 
     private enum Mode {
         ACCEPT,
@@ -71,6 +83,9 @@ class VertxWebsocketConsumerAsClientSlowReconnectTest extends VertxWebSocketTest
     private volatile Mode mode = Mode.ACCEPT;
 
     private Vertx serverVertx;
+
+    @BindToRegistry("clientOptions")
+    private final WebSocketClientOptions clientOptions = new WebSocketClientOptions().setConnectTimeout(CONNECT_TIMEOUT);
 
     @Override
     protected void setupResources() throws Exception {
@@ -164,6 +179,66 @@ class VertxWebsocketConsumerAsClientSlowReconnectTest extends VertxWebSocketTest
     }
 
     @Test
+    void stopWhileReconnectIsPendingDoesNotWaitForTheConnectTimeout() throws Exception {
+        awaitOpenWebSockets(1);
+
+        // the connection is lost, and the server does not answer the handshake of the reconnect
+        mode = Mode.HOLD;
+        int openedBefore = opened.get();
+        closeOpenWebSockets();
+        await().atMost(30, TimeUnit.SECONDS).until(() -> !held.isEmpty());
+
+        // the reconnect attempt waits for its handshake up to the connect timeout (60 seconds): the stop ends that wait
+        // instead of waiting for it
+        assertTimeout(STOP_BOUND, () -> context.getRouteController().stopRoute("client"),
+                "stopping the route while a reconnect waits for its handshake");
+
+        // the server answers now: the WebSocket of the cancelled attempt is closed
+        mode = Mode.ACCEPT;
+        for (ServerWebSocketHandshake handshake = held.poll(); handshake != null; handshake = held.poll()) {
+            handshake.accept();
+        }
+        await().atMost(30, TimeUnit.SECONDS).untilAsserted(
+                () -> assertAll(
+                        () -> assertEquals(1, opened.get() - openedBefore, "WebSockets opened by the late answer"),
+                        () -> assertEquals(0, open.size(), "WebSockets open after the consumer was stopped")));
+
+        // the cancelled attempt left the endpoint usable: the route starts and connects again
+        context.getRouteController().startRoute("client");
+        awaitOpenWebSockets(1);
+    }
+
+    @Test
+    void cancelledConnectEndsTheWaitAndClosesTheLateWebSocket() throws Exception {
+        awaitOpenWebSockets(1);
+
+        // another endpoint, connected while the server holds the handshake
+        mode = Mode.HOLD;
+        int openedBefore = opened.get();
+        VertxWebsocketEndpoint endpoint = context.getEndpoint(
+                String.format("vertx-websocket:localhost:%d/other?clientOptions=#clientOptions", port.getPort()),
+                VertxWebsocketEndpoint.class);
+        AtomicBoolean setUp = new AtomicBoolean();
+
+        // cancelled as soon as it is pending, as a reconnect attempt does when it finds that its consumer was stopped
+        assertTimeout(STOP_BOUND, () -> assertThrows(CancellationException.class,
+                () -> endpoint.getWebSocket((webSocket, alreadyOpen) -> setUp.set(true), future -> future.cancel(false))),
+                "a cancelled connect does not wait for the connect timeout");
+
+        // the server answers now: the late WebSocket is closed without the handlers of the caller
+        await().atMost(30, TimeUnit.SECONDS).until(() -> !held.isEmpty());
+        mode = Mode.ACCEPT;
+        for (ServerWebSocketHandshake handshake = held.poll(); handshake != null; handshake = held.poll()) {
+            handshake.accept();
+        }
+        await().atMost(30, TimeUnit.SECONDS).untilAsserted(
+                () -> assertAll(
+                        () -> assertEquals(1, opened.get() - openedBefore, "WebSockets opened by the late answer"),
+                        () -> assertEquals(1, open.size(), "WebSockets open: only the one of the consumer")));
+        assertFalse(setUp.get(), "the late WebSocket was set up for a caller that gave up");
+    }
+
+    @Test
     void restartWhileReconnectIsPendingOpensOneWebSocket() throws Exception {
         awaitOpenWebSockets(1);
 
@@ -174,7 +249,8 @@ class VertxWebsocketConsumerAsClientSlowReconnectTest extends VertxWebSocketTest
         closeOpenWebSockets();
         await().atMost(30, TimeUnit.SECONDS).until(() -> !held.isEmpty());
 
-        // the route is stopped and started again (with a new consumer) while that attempt waits for the answer
+        // the route is stopped (which cancels that attempt) and started again with a new consumer, whose handshake the
+        // server also holds
         Consumer stopped = context.getRoute("client").getConsumer();
         context.getRouteController().stopRoute("client");
         CompletableFuture<Void> restart = CompletableFuture.runAsync(() -> {
@@ -202,8 +278,8 @@ class VertxWebsocketConsumerAsClientSlowReconnectTest extends VertxWebSocketTest
             }
         }
 
-        // The pending attempt belongs to the stopped consumer: it closes its WebSocket, and the start of the new
-        // consumer, which waited for that attempt, connects. Two handshakes, one WebSocket left.
+        // The pending attempt belongs to the stopped consumer: the stop cancelled it, so the WebSocket of its late
+        // answer is closed, and the start of the new consumer connects. Two handshakes, one WebSocket left.
         await().atMost(30, TimeUnit.SECONDS).untilAsserted(
                 () -> assertAll(
                         () -> assertEquals(2, handshakes.get() - handshakesBefore,
@@ -240,7 +316,8 @@ class VertxWebsocketConsumerAsClientSlowReconnectTest extends VertxWebSocketTest
         return new RouteBuilder() {
             @Override
             public void configure() {
-                fromF("vertx-websocket:localhost:%d/feed?consumeAsClient=true&reconnectInterval=%d", port.getPort(),
+                fromF("vertx-websocket:localhost:%d/feed?consumeAsClient=true&reconnectInterval=%d&clientOptions=#clientOptions",
+                        port.getPort(),
                         RECONNECT_INTERVAL)
                         .routeId("client")
                         .to("mock:result");
