@@ -152,7 +152,8 @@ public class DockerConfiguration implements Cloneable {
     }
 
     /**
-     * Use HTTPS communication
+     * Whether to connect to the Docker daemon with TLS (HTTPS), using the certificates in certPath, which is then
+     * required. Creating the client fails when certPath is not a directory with the files ca.pem, cert.pem and key.pem.
      */
     public void setSecure(boolean secure) {
         this.secure = secure;
@@ -163,7 +164,8 @@ public class DockerConfiguration implements Cloneable {
     }
 
     /**
-     * Location containing the SSL certificate chain
+     * The directory with the CA certificate, and the certificate and the key of the client (ca.pem, cert.pem and
+     * key.pem), used when secure or tlsVerify is enabled.
      */
     public void setCertPath(String certPath) {
         this.certPath = certPath;
@@ -240,7 +242,9 @@ public class DockerConfiguration implements Cloneable {
     }
 
     /**
-     * Check TLS
+     * Whether to connect to the Docker daemon with TLS (HTTPS), as the DOCKER_TLS_VERIFY environment variable does for
+     * the Docker CLI. The same as secure: the certificates in certPath are then required, and the daemon is verified
+     * with the CA certificate in ca.pem.
      */
     public void setTlsVerify(boolean tlsVerify) {
         this.tlsVerify = tlsVerify;
