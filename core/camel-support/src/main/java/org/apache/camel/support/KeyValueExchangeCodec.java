@@ -422,8 +422,7 @@ final class KeyValueExchangeCodec {
     }
 
     private static void logSkipped(String type, String key, Object value) {
-        // the grouped exchanges of an aggregation strategy are the aggregate itself: losing them must be visible
-        if (StringHelper.startsWithIgnoreCase(key, "Camel") && !ExchangePropertyKey.GROUPED_EXCHANGE.getName().equals(key)) {
+        if (StringHelper.startsWithIgnoreCase(key, "Camel")) {
             LOG.debug("Exchange {} containing key: {} of type: {} cannot be stored as JSON, it will be skipped.",
                     type, key, unsupportedType(value));
         } else {

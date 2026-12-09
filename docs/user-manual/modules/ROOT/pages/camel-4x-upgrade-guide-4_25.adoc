@@ -217,7 +217,9 @@ aggregated exchange must be a `String`, a `byte[]`, a number such as an `Integer
 of your application, now fails the exchange with a `RuntimeExchangeException`, so convert it in the aggregation
 strategy. Headers, exchange properties and variables are filtered as before, and `allowSerializedHeaders` still keeps
 a `byte[]`, a collection or a map of these, but no longer a class of your application, nor a JDK class that has no
-JSON form here, such as a `UUID`, a `java.time` type, an enum or an `AtomicLong`. The exception of the exchange is
+JSON form here, such as a `UUID`, a `java.time` type or an enum. A `Number` other than the boxed JDK types and
+`BigInteger`/`BigDecimal`, such as an `AtomicLong`, is now skipped with a WARN also without `allowSerializedHeaders`.
+The exception of the exchange is
 read back as a `RuntimeCamelException` with the class name and message of the original. An entry that the store
 returns but that is not such JSON text is ignored with a WARN. An aggregation strategy that keeps its aggregate in the
 `CamelGroupedExchange` exchange property (such as `GroupedBodyAggregationStrategy`) now fails the exchange with a
