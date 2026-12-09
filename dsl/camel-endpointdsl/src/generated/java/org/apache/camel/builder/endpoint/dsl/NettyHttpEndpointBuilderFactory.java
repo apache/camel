@@ -6005,8 +6005,11 @@ public interface NettyHttpEndpointBuilderFactory {
         public static final NettyHttpHeaderNameBuilder INSTANCE = new NettyHttpHeaderNameBuilder();
 
         /**
-         * If the user was authenticated using HTTP Basic then this header is
-         * added with the value Basic.
+         * Set by the consumer to the value Basic when Camel checked the HTTP
+         * Basic login of the request (the endpoint has a securityConfiguration
+         * with the Basic constraint and the resource is restricted). It is not
+         * set when Camel did not check the login, also when the request has an
+         * Authorization header.
          * 
          * The option is a: {@code String} type.
          * 
