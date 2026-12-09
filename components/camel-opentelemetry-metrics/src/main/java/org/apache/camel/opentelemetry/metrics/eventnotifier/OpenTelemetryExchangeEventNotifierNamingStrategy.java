@@ -23,6 +23,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.spi.CamelEvent.ExchangeEvent;
+import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.util.StringHelper;
 
 import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.CAMEL_CONTEXT_ATTRIBUTE;
@@ -31,6 +32,7 @@ import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.DEFA
 import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.DEFAULT_CAMEL_EXCHANGE_SENT_TIMER;
 import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.DEFAULT_CAMEL_ROUTES_EXCHANGES_INFLIGHT;
 import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.ENDPOINT_NAME_ATTRIBUTE;
+import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.ERROR_TYPE_ATTRIBUTE;
 import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.EVENT_TYPE_ATTRIBUTE;
 import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.FAILED_ATTRIBUTE;
 import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.KIND_ATTRIBUTE;
@@ -92,7 +94,23 @@ public interface OpenTelemetryExchangeEventNotifierNamingStrategy {
         if (routeId != null) {
             builder.put(AttributeKey.stringKey(ROUTE_ID_ATTRIBUTE), routeId);
         }
+        // only set on failure, as the OpenTelemetry error.type convention
+        Exception cause = exchange.getException();
+        if (cause != null) {
+            builder.put(AttributeKey.stringKey(ERROR_TYPE_ATTRIBUTE), getErrorType(cause));
+        }
         return builder.build();
+    }
+
+    /**
+     * The value of the error type attribute, as the OpenTelemetry <tt>error.type</tt> convention defines it: the HTTP
+     * status code when the exception has an HTTP response (such as <tt>503</tt>), otherwise the fully qualified class
+     * name of the exception (such as <tt>java.net.SocketTimeoutException</tt>), without the Camel wrapper exceptions,
+     * see {@link ExceptionHelper#unwrapCamelWrapperException(Throwable)}.
+     */
+    default String getErrorType(Exception cause) {
+        Integer code = ExceptionHelper.getHttpResponseCode(cause);
+        return code != null ? code.toString() : ExceptionHelper.unwrapCamelWrapperException(cause).getClass().getName();
     }
 
     default Attributes getInflightExchangesAttributes(CamelContext camelContext, String routeId) {
