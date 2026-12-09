@@ -27,8 +27,6 @@ import org.apache.camel.component.jira.JiraEndpoint;
 import org.apache.camel.support.DefaultProducer;
 import org.joda.time.DateTime;
 
-import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
-
 public class AddCommentProducer extends DefaultProducer {
 
     public AddCommentProducer(JiraEndpoint endpoint) {
@@ -37,12 +35,9 @@ public class AddCommentProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) {
-        String issueKey = exchange.getIn().getHeader(ISSUE_KEY, String.class);
+        String issueKey = JiraIssueKeys.requireIssueKey(exchange,
+                "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to add the comment to.");
         String commentStr = exchange.getIn().getBody(String.class);
-        if (issueKey == null) {
-            throw new IllegalArgumentException(
-                    "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to add the comment to.");
-        }
         if (commentStr == null) {
             throw new IllegalArgumentException("Missing exchange body, it should specify the string comment.");
         }

@@ -27,7 +27,6 @@ import org.apache.camel.Exchange;
 import org.apache.camel.component.jira.JiraEndpoint;
 import org.apache.camel.support.DefaultProducer;
 
-import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_TRANSITION_ID;
 
 public class TransitionIssueProducer extends DefaultProducer {
@@ -38,14 +37,11 @@ public class TransitionIssueProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) {
-        String issueKey = exchange.getIn().getHeader(ISSUE_KEY, String.class);
+        String issueKey = JiraIssueKeys.requireIssueKey(exchange,
+                "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to add the comment to.");
         String commentStr = exchange.getIn().getBody(String.class);
         // the list of transitions is available in /rest/api/2/issue/{issueIdOrKey}/transitions
         Integer transitionId = exchange.getIn().getHeader(ISSUE_TRANSITION_ID, Integer.class);
-        if (issueKey == null) {
-            throw new IllegalArgumentException(
-                    "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to add the comment to.");
-        }
         if (transitionId == null) {
             throw new IllegalArgumentException(
                     "Missing exchange input header named 'CamelJiraIssueTransitionId', it should specify the transition id.");
