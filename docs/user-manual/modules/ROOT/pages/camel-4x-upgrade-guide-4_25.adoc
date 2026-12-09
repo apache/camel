@@ -46,6 +46,28 @@ If a route relied on such a header on the message to authenticate to the remote 
 credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are
 not added to the request.
 
+=== camel-a2a - historyLength option, streaming with returnImmediately, push config id and task list paging
+
+The `historyLength` endpoint option was not used. The producer now sends it as the history length of `TASK_GET` and
+`TASK_LIST` when the `CamelA2AHistoryLength` header (`TASK_GET`) or the `CamelA2AListHistoryLength` header
+(`TASK_LIST`) is not set. With `protocolBinding` `HTTP+JSON`, `TASK_GET` now sends the history length of the header
+or the option as the `historyLength` query parameter; before, it was not sent. Remove the option from an endpoint that
+should keep getting the history that the remote agent returns by default.
+
+The consumer no longer rejects a `SendStreamingMessage` request with `HTTP+JSON` when `returnImmediately` is set on
+the endpoint or in the configuration of the request: as with `JSONRPC`, the request is streamed. The A2A specification
+says that `returnImmediately` has no effect on streaming operations.
+
+With `HTTP+JSON`, `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE` now use the `CamelA2APushConfigId` header, and call the
+path of that config. Before, a `CamelA2ATaskId` header without a colon sent the request to the path of the list of
+configs. A `CamelA2ATaskId` header written as `taskId:configId` works as before.
+
+`TASK_LIST` sets the new `CamelA2AListNextPageToken` header to the `nextPageToken` of the response, and removes it on
+the last page. Send it as `CamelA2AListPageToken` to read the next page.
+
+The `CamelA2AReturnImmediately` header is deprecated. It was never read: the consumer removes the `Camel*` headers of
+the HTTP request.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an
