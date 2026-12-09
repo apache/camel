@@ -330,7 +330,25 @@ Camel logs a warning for each undeclared argument. Reserved names starting with 
 (case-insensitive) are excluded from both the body and argument headers. Missing required arguments still reject
 an invocation before the tool route runs. Required arguments are checked after reserved names are removed,
 so a required argument with a reserved name rejects the call even if the model supplied it.
-Rename such arguments to use names outside the reserved namespace. This option does not add full JSON Schema validation.
+Rename such arguments to use names outside the reserved namespace.
+
+=== JSON Schema Validation
+
+When `schemaValidationEnabled` is true (the default), Camel validates every tool call against the declared input schema
+before invoking the route, including nested object and array values, types, enums, and formats. A rejected argument is
+reported to the model with its JSON path (for example, `$.address.zip: ...`) so the model can correct the call.
+
+When an `outputSchema` or `outputParameter.*` schema is declared, Camel validates the parsed structured result before
+returning it. A result that does not match the declared schema fails as a tool error; detailed validation paths are
+written to the Camel log, not returned to the model.
+
+Schemas are checked against their JSON Schema meta-schema when the route starts. Draft 2020-12 is the default when
+`$schema` is omitted; a supported dialect declared by `$schema` is used otherwise. JSON Schema `format` assertions
+are enabled.
+
+Set `schemaValidationEnabled=false` on the component or endpoint to retain the previous permissive behavior. This
+opt-out is intended for routes that need time to correct arguments or results that do not conform to their advertised
+schemas.
 
 === Invocation Identifiers
 

@@ -233,6 +233,14 @@ public final class AiToolExecutor {
                 return new AiToolResult.ArgumentError(cause.getMessage(), cause);
             }
         }
+        AiToolSchemaValidator schemaValidator = spec.getSchemaValidator();
+        if (schemaValidator != null) {
+            String validationError = schemaValidator.validateInput(argsCopy);
+            if (validationError != null) {
+                return new AiToolResult.ArgumentError(validationError, new IllegalArgumentException(validationError));
+            }
+        }
+
         // Set declared arguments as headers for route expressions and SQL bindings.
         argsCopy.forEach(exchange.getMessage()::setHeader);
         setInvocationHeader(exchange, AiToolConstants.TOOL_CALL_ID, toolCallId);
@@ -330,6 +338,16 @@ public final class AiToolExecutor {
         Object body = exchange.getMessage().getBody();
         try {
             Object structured = AiToolParameterHelper.parseStructuredOutput(body);
+            AiToolSchemaValidator schemaValidator = spec.getSchemaValidator();
+            if (schemaValidator != null) {
+                String validationError = schemaValidator.validateOutput(structured);
+                if (validationError != null) {
+                    LOG.error("Structured result from tool '{}' violates its output schema: {}",
+                            spec.getName(), validationError);
+                    String message = "Tool result does not conform to the declared output schema";
+                    return new AiToolResult.ExecutionError(message, new IllegalArgumentException(message));
+                }
+            }
             String text = AiToolParameterHelper.structuredContentToText(structured, body);
             return new AiToolResult.Success(text, structured);
         } catch (IllegalArgumentException e) {
