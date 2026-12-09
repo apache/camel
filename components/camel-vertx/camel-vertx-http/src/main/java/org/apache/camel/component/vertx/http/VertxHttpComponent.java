@@ -94,6 +94,9 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
 
         URI uriHttpUriAddress = new URI(UnsafeUriCharactersEncoder.encodeHttpURI(remaining));
 
+        // the configuration starts with a default header filter strategy, so remember whether the endpoint sets one
+        boolean endpointHeaderFilterStrategy = parameters.containsKey("headerFilterStrategy");
+
         VertxHttpEndpoint endpoint = new VertxHttpEndpoint(uri, this, configuration);
         setProperties(endpoint, parameters);
 
@@ -130,7 +133,7 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         if (configuration.getVertxHttpBinding() == null) {
             configuration.setVertxHttpBinding(getVertxHttpBinding());
         }
-        if (configuration.getHeaderFilterStrategy() == null) {
+        if (!endpointHeaderFilterStrategy && getHeaderFilterStrategy() != null) {
             configuration.setHeaderFilterStrategy(getHeaderFilterStrategy());
         }
         if (configuration.getWebClientOptions() == null) {
