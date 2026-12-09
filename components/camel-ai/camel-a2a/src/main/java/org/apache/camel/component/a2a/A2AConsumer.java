@@ -1067,12 +1067,7 @@ public class A2AConsumer extends DefaultConsumer {
             return;
         }
 
-        if (resolveReturnImmediately(request, exchange)) {
-            writeRestError(exchange, 400, "UnsupportedOperationError",
-                    "returnImmediately is not supported for streaming operations per A2A spec");
-            return;
-        }
-
+        // returnImmediately has no effect on streaming operations (A2A spec 3.2.2), as with JSONRPC
         try {
             Task existing = existingTaskForSend(request, exchange);
             if (!tryAcquirePermit()) {
@@ -1252,7 +1247,7 @@ public class A2AConsumer extends DefaultConsumer {
 
         setTaskContext(processorExchange, taskId, contextId, A2AOperations.MESSAGE_SEND.getMethodName());
 
-        if (resolveReturnImmediately(request, exchange)) {
+        if (resolveReturnImmediately(request)) {
             return applySendResponseConfiguration(processSendMessageAsync(processorExchange, taskId, contextId,
                     request.getMessage(), createdTask), request.getConfiguration());
         }
@@ -1536,17 +1531,13 @@ public class A2AConsumer extends DefaultConsumer {
         }
     }
 
-    private boolean resolveReturnImmediately(SendMessageRequest request, Exchange exchange) {
+    private boolean resolveReturnImmediately(SendMessageRequest request) {
         SendMessageConfiguration configuration = request.getConfiguration();
         if (configuration != null && configuration.getReturnImmediately() != null) {
             return configuration.getReturnImmediately();
         }
         if (configuration != null && configuration.getBlocking() != null) {
             return !configuration.getBlocking();
-        }
-        Boolean header = exchange.getMessage().getHeader(A2AConstants.RETURN_IMMEDIATELY, Boolean.class);
-        if (header != null) {
-            return header;
         }
         return getEndpoint().getConfiguration().isReturnImmediately();
     }

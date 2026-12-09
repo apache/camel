@@ -26,29 +26,19 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Properties;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
-import org.apache.camel.util.CastUtils;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.StopWatch;
+import org.apache.maven.RepositoryUtils;
 import org.apache.maven.artifact.Artifact;
-import org.apache.maven.artifact.factory.ArtifactFactory;
-import org.apache.maven.artifact.metadata.ArtifactMetadataSource;
-import org.apache.maven.artifact.repository.ArtifactRepository;
-import org.apache.maven.artifact.resolver.ArtifactResolutionRequest;
-import org.apache.maven.artifact.resolver.ArtifactResolutionResult;
-import org.apache.maven.artifact.resolver.ArtifactResolver;
-import org.apache.maven.artifact.resolver.filter.ArtifactFilter;
-import org.apache.maven.artifact.resolver.filter.ExcludesArtifactFilter;
-import org.apache.maven.artifact.resolver.filter.ScopeArtifactFilter;
-import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
-import org.apache.maven.artifact.versioning.VersionRange;
 import org.apache.maven.model.Dependency;
-import org.apache.maven.model.Exclusion;
 import org.apache.maven.model.Resource;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -57,14 +47,19 @@ import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
-import org.apache.maven.project.MavenProject;
-import org.apache.maven.project.MavenProjectBuilder;
-import org.apache.maven.project.artifact.MavenMetadataSource;
 import org.apache.maven.project.artifact.ProjectArtifact;
 import org.codehaus.mojo.exec.AbstractExecMojo;
 import org.codehaus.mojo.exec.ExecutableDependency;
 import org.codehaus.mojo.exec.Property;
 import org.eclipse.aether.RepositorySystem;
+import org.eclipse.aether.artifact.ArtifactTypeRegistry;
+import org.eclipse.aether.collection.CollectRequest;
+import org.eclipse.aether.resolution.ArtifactResult;
+import org.eclipse.aether.resolution.DependencyRequest;
+import org.eclipse.aether.resolution.DependencyResolutionException;
+import org.eclipse.aether.resolution.DependencyResult;
+import org.eclipse.aether.util.artifact.JavaScopes;
+import org.eclipse.aether.util.filter.DependencyFilterUtils;
 
 /**
  * Runs a CamelContext using any Spring configuration files found in <code>META-INF/spring/*.xml</code>, and
@@ -90,15 +85,6 @@ public class RunMojo extends AbstractExecMojo {
     // If we could avoid the mega-cut-n-paste it would really really help!
     // ideally all I wanna do is auto-default 2 values!
     // namely the main and the command line arguments..
-
-    @Inject
-    protected ArtifactResolver artifactResolver;
-    @Inject
-    protected ArtifactFactory artifactFactory;
-    @Inject
-    protected ArtifactMetadataSource metadataSource;
-    @Inject
-    protected MavenProjectBuilder projectBuilder;
 
     /**
      * Sets the time duration (seconds) that the application will run for before terminating. A value <= 0 will run
@@ -150,12 +136,6 @@ public class RunMojo extends AbstractExecMojo {
     protected String profile;
 
     protected String extendedPluginDependencyArtifactId;
-
-    @Parameter(property = "localRepository")
-    private ArtifactRepository localRepository;
-
-    @Parameter(property = "project.remoteArtifactRepositories")
-    private List<ArtifactRepository> remoteRepositories;
 
     @Parameter(property = "plugin.artifacts")
     private List<Artifact> pluginDependencies;
@@ -731,14 +711,11 @@ public class RunMojo extends AbstractExecMojo {
                                + " to classpath");
                 classpath.add(artifact);
 
-                // add the transient dependencies of this artifact
-                Set<Artifact> deps = resolveExecutableDependencies(artifact, true);
-                if (deps != null) {
-                    for (Artifact dep : deps) {
-                        getLog().debug("Adding extra plugin dependency artifact: " + dep.getArtifactId()
-                                       + " to classpath");
-                        classpath.add(dep);
-                    }
+                // add the transitive runtime dependencies of this artifact
+                for (Artifact dep : resolveExecutableDependencies(artifact, true)) {
+                    getLog().debug("Adding extra plugin dependency artifact: " + dep.getArtifactId()
+                                   + " to classpath");
+                    classpath.add(dep);
                 }
             }
         }
@@ -785,13 +762,7 @@ public class RunMojo extends AbstractExecMojo {
                         }
                     });
 
-            Set<Artifact> dependencies = CastUtils.cast(project.getArtifacts());
-
-            // system scope dependencies are not returned by maven 2.0. See
-            // MEXEC-17
-            dependencies.addAll(getAllNonTestScopedDependencies());
-
-            for (Artifact classPathElement : dependencies) {
+            for (Artifact classPathElement : project.getArtifacts()) {
                 getLog().debug("Adding project dependency artifact: " + classPathElement.getArtifactId()
                                + " to classpath");
                 classpath.add(classPathElement);
@@ -801,70 +772,10 @@ public class RunMojo extends AbstractExecMojo {
         }
     }
 
-    private Collection<Artifact> getAllNonTestScopedDependencies() throws MojoExecutionException {
-        List<Artifact> answer = new ArrayList<>();
-
-        for (Artifact artifact : getAllDependencies()) {
-
-            // do not add test artifacts
-            if (!artifact.getScope().equals(Artifact.SCOPE_TEST)) {
-                answer.add(artifact);
-            }
-        }
-        return answer;
-    }
-
-    // generic method to retrieve all the transitive dependencies
-    private Collection<Artifact> getAllDependencies() throws MojoExecutionException {
-        List<Artifact> artifacts = new ArrayList<>();
-
-        for (Dependency dependency : project.getDependencies()) {
-            String groupId = dependency.getGroupId();
-            String artifactId = dependency.getArtifactId();
-
-            VersionRange versionRange;
-            try {
-                versionRange = VersionRange.createFromVersionSpec(dependency.getVersion());
-            } catch (InvalidVersionSpecificationException e) {
-                throw new MojoExecutionException("unable to parse version", e);
-            }
-
-            String type = dependency.getType();
-            if (type == null) {
-                type = "jar";
-            }
-            String classifier = dependency.getClassifier();
-            boolean optional = dependency.isOptional();
-            String scope = dependency.getScope();
-            if (scope == null) {
-                scope = Artifact.SCOPE_COMPILE;
-            }
-
-            Artifact art = this.artifactFactory.createDependencyArtifact(groupId, artifactId, versionRange,
-                    type, classifier, scope, null, optional);
-
-            if (scope.equalsIgnoreCase(Artifact.SCOPE_SYSTEM)) {
-                art.setFile(new File(dependency.getSystemPath()));
-            }
-
-            List<String> exclusions = new ArrayList<>();
-            for (Exclusion exclusion : dependency.getExclusions()) {
-                exclusions.add(exclusion.getGroupId() + ":" + exclusion.getArtifactId());
-            }
-
-            ArtifactFilter newFilter = new ExcludesArtifactFilter(exclusions);
-
-            art.setDependencyFilter(newFilter);
-
-            artifacts.add(art);
-        }
-
-        return artifacts;
-    }
-
     /**
-     * Determine all plugin dependencies relevant to the executable. Takes includePlugins, and the executableDependency
-     * into consideration.
+     * Determine all plugin dependencies relevant to the executable. Takes includePluginDependencies and
+     * executableDependency into consideration. When includePluginDependencies is false, the dependencies declared on
+     * the plugin in the project POM are resolved transitively.
      *
      * @return                        a set of Artifact objects. (Empty set is returned if there are no relevant plugin
      *                                dependencies.)
@@ -880,27 +791,23 @@ public class RunMojo extends AbstractExecMojo {
             } else {
                 getLog().debug("Selected plugin Dependencies will be included.");
                 Artifact executableArtifact = this.findExecutableArtifact();
-                Artifact executablePomArtifact = this.getExecutablePomArtifact(executableArtifact);
-                relevantDependencies = this.resolveExecutableDependencies(executablePomArtifact, false);
+                relevantDependencies = this.resolveExecutableDependencies(executableArtifact, false);
             }
         } else {
-            getLog().debug("Only Direct Plugin Dependencies will be included.");
+            getLog().debug("Only the dependencies declared on the plugin, and their dependencies, will be included.");
             PluginDescriptor descriptor = (PluginDescriptor) getPluginContext().get("pluginDescriptor");
+            List<Dependency> pluginDependencies = descriptor.getPlugin().getDependencies();
+            if (pluginDependencies.isEmpty()) {
+                return Collections.emptySet();
+            }
+            ArtifactTypeRegistry typeRegistry = getSession().getRepositorySession().getArtifactTypeRegistry();
+            CollectRequest request = new CollectRequest();
+            for (Dependency dependency : pluginDependencies) {
+                request.addDependency(RepositoryUtils.toDependency(dependency, typeRegistry));
+            }
             try {
-                relevantDependencies = artifactResolver
-                        .resolveTransitively(MavenMetadataSource
-                                .createArtifacts(this.artifactFactory,
-                                        descriptor.getPlugin().getDependencies(),
-                                        null, null, null),
-                                this.project.getArtifact(),
-                                Collections.emptyMap(),
-                                this.localRepository,
-                                this.remoteRepositories,
-                                metadataSource,
-                                new ScopeArtifactFilter(Artifact.SCOPE_RUNTIME),
-                                Collections.emptyList())
-                        .getArtifacts();
-            } catch (Exception ex) {
+                relevantDependencies = resolveRuntimeDependencies(request);
+            } catch (DependencyResolutionException ex) {
                 throw new MojoExecutionException(
                         "Encountered problems resolving dependencies of the plugin "
                                                  + "in preparation for its execution.",
@@ -911,14 +818,39 @@ public class RunMojo extends AbstractExecMojo {
     }
 
     /**
-     * Get the artifact which refers to the POM of the executable artifact.
+     * Resolves the given request transitively, keeping the compile and runtime scoped dependencies. Like Maven does for
+     * the dependencies of a plugin, they are resolved from the plugin repositories of the project.
      *
-     * @param  executableArtifact this artifact refers to the actual assembly.
-     * @return                    an artifact which refers to the POM of the executable artifact.
+     * @param  request the request to resolve, its repositories are replaced
+     * @return         the resolved artifacts, with their files, in resolution order
      */
-    private Artifact getExecutablePomArtifact(Artifact executableArtifact) {
-        return this.artifactFactory.createBuildArtifact(executableArtifact.getGroupId(), executableArtifact
-                .getArtifactId(), executableArtifact.getVersion(), "pom");
+    protected Set<Artifact> resolveRuntimeDependencies(CollectRequest request) throws DependencyResolutionException {
+        request.setRepositories(project.getRemotePluginRepositories());
+        DependencyRequest dependencyRequest
+                = new DependencyRequest(request, DependencyFilterUtils.classpathFilter(JavaScopes.RUNTIME));
+        return toArtifacts(
+                repositorySystem.resolveDependencies(getSession().getRepositorySession(), dependencyRequest));
+    }
+
+    /**
+     * The artifacts that could be resolved, in resolution order (the classpath order).
+     */
+    private static Set<Artifact> toArtifacts(DependencyResult result) {
+        if (result == null) {
+            return Collections.emptySet();
+        }
+        return result.getArtifactResults().stream()
+                .filter(ArtifactResult::isResolved)
+                .map(ArtifactResult::getArtifact)
+                .map(RepositoryUtils::toArtifact)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    /**
+     * Creates a request to resolve the given artifact and its dependencies.
+     */
+    protected static CollectRequest collectRequestFor(org.eclipse.aether.artifact.Artifact artifact) {
+        return new CollectRequest(new org.eclipse.aether.graph.Dependency(artifact, JavaScopes.RUNTIME), null);
     }
 
     /**
@@ -950,51 +882,31 @@ public class RunMojo extends AbstractExecMojo {
         return executableTool;
     }
 
-    private Set<Artifact> resolveExecutableDependencies(Artifact executablePomArtifact, boolean ignoreFailures)
+    /**
+     * Resolves the given artifact and its runtime dependencies transitively.
+     *
+     * @param  executableArtifact the artifact to resolve
+     * @param  ignoreFailures     whether to log a warning and continue with the artifacts that could be resolved,
+     *                            instead of failing
+     * @return                    the artifact itself and its runtime dependencies
+     */
+    private Set<Artifact> resolveExecutableDependencies(Artifact executableArtifact, boolean ignoreFailures)
             throws MojoExecutionException {
 
-        Set<Artifact> executableDependencies = null;
         try {
-            MavenProject executableProject = this.projectBuilder.buildFromRepository(executablePomArtifact,
-                    this.remoteRepositories,
-                    this.localRepository);
-
-            // get all the dependencies for the executable project
-            List<Dependency> dependencies = executableProject.getDependencies();
-
-            // make Artifacts of all the dependencies
-            Set<Artifact> dependencyArtifacts
-                    = MavenMetadataSource.createArtifacts(this.artifactFactory, dependencies,
-                            null, null, null);
-
-            // not forgetting the Artifact of the project itself
-            dependencyArtifacts.add(executableProject.getArtifact());
-
-            // resolve runtime dependencies transitively to obtain a comprehensive list of assemblies
-            ArtifactResolutionRequest request = new ArtifactResolutionRequest()
-                    .setArtifact(executablePomArtifact)
-                    .setResolveRoot(false)
-                    .setArtifactDependencies(dependencyArtifacts)
-                    .setManagedVersionMap(Collections.emptyMap())
-                    .setLocalRepository(localRepository)
-                    .setRemoteRepositories(remoteRepositories)
-                    .setCollectionFilter(new ScopeArtifactFilter(Artifact.SCOPE_RUNTIME))
-                    .setListeners(Collections.emptyList());
-            ArtifactResolutionResult result = artifactResolver.resolve(request);
-            executableDependencies = CastUtils.cast(result.getArtifacts());
-
-        } catch (Exception ex) {
+            return resolveRuntimeDependencies(collectRequestFor(RepositoryUtils.toArtifact(executableArtifact)));
+        } catch (DependencyResolutionException ex) {
             if (ignoreFailures) {
-                getLog().debug("Ignoring maven resolving dependencies failure " + ex.getMessage());
-            } else {
-                throw new MojoExecutionException(
-                        "Encountered problems resolving dependencies of the executable "
-                                                 + "in preparation for its execution.",
+                getLog().warn("Could not resolve all the dependencies of " + executableArtifact
+                              + ", continuing with the ones that were resolved",
                         ex);
+                return toArtifacts(ex.getResult());
             }
+            throw new MojoExecutionException(
+                    "Encountered problems resolving dependencies of the executable "
+                                             + "in preparation for its execution.",
+                    ex);
         }
-
-        return executableDependencies;
     }
 
     /**

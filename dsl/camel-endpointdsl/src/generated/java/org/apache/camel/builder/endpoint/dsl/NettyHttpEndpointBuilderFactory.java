@@ -1168,9 +1168,11 @@ public interface NettyHttpEndpointBuilderFactory {
         }
         /**
          * The HTTP methods that the consumer accepts, separated by comma, such
-         * as GET,POST. Other methods are answered with HTTP status code 405
-         * (Method Not Allowed), and OPTIONS with the methods that are allowed.
-         * By default all methods are accepted.
+         * as GET,POST. Each method is trimmed and compared ignoring case. Other
+         * methods are answered with HTTP status code 405 (Method Not Allowed),
+         * and OPTIONS with the methods that are allowed. Use all, or leave the
+         * option unset, to accept all methods. A blank value fails the consumer
+         * at startup.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6003,8 +6005,11 @@ public interface NettyHttpEndpointBuilderFactory {
         public static final NettyHttpHeaderNameBuilder INSTANCE = new NettyHttpHeaderNameBuilder();
 
         /**
-         * If the user was authenticated using HTTP Basic then this header is
-         * added with the value Basic.
+         * Set by the consumer to the value Basic when Camel checked the HTTP
+         * Basic login of the request (the endpoint has a securityConfiguration
+         * with the Basic constraint and the resource is restricted). It is not
+         * set when Camel did not check the login, also when the request has an
+         * Authorization header.
          * 
          * The option is a: {@code String} type.
          * 

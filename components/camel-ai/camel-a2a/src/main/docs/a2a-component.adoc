@@ -216,7 +216,7 @@ steps:
 
 | `CamelA2APushConfigId`
 | `String`
-| Push notification config ID for get/delete operations.
+| Push notification config ID for get/delete operations. With `HTTP+JSON`, a `CamelA2ATaskId` written as `taskId:configId` is also accepted.
 
 | `CamelA2AContextId`
 | `String`
@@ -260,11 +260,11 @@ steps:
 
 | `CamelA2AReturnImmediately`
 | `Boolean`
-| Override `returnImmediately` per-request. Takes precedence over endpoint-level config.
+| Deprecated and not used. A client sets `returnImmediately` in the configuration of its `SendMessage` request; the consumer also has the `returnImmediately` option.
 
 | `CamelA2AHistoryLength`
 | `Integer`
-| Producer request field for `GetTask` and `SubscribeToTask`.
+| Producer request field for `GetTask`. Replaces the `historyLength` option. Also sent with `SubscribeToTask`, for remote agents that read it: `SubscribeToTask` of A2A 1.0 has no history length.
 
 | `CamelA2AUserProfile`
 | `Map<String, Object>`
@@ -280,7 +280,11 @@ steps:
 
 | `CamelA2AListPageToken`
 | `String`
-| Pagination token for `ListTasks`.
+| Pagination token for `ListTasks`: the `CamelA2AListNextPageToken` of the previous page.
+
+| `CamelA2AListNextPageToken`
+| `String`
+| `nextPageToken` of a `ListTasks` response of the producer. Not set on the last page.
 
 | `CamelA2AListStatus`
 | `String`
@@ -292,7 +296,7 @@ steps:
 
 | `CamelA2AListHistoryLength`
 | `Integer`
-| Maximum history messages to include per task in `ListTasks` responses.
+| Maximum history messages to include per task in `ListTasks` responses. Replaces the `historyLength` option.
 
 | `CamelA2AListStatusTimestampAfter`
 | `String`

@@ -71,18 +71,19 @@ public class AiGuardrailComponent extends DefaultComponent {
     }
 
     /**
-     * Sets the component configuration. The options already set on the component are kept, and win over the values of
-     * the given configuration, so the result does not depend on the order they are bound in. The given configuration is
-     * copied, so a shared bean is never modified.
+     * Sets the component configuration. It merges, it does not replace: the options already set on the component, and a
+     * configuration set before, win over the values of the given configuration (the first bean wins, as in
+     * camel-ai-tool), so the result does not depend on the order they are bound in. The given configuration is copied,
+     * so a shared bean is never modified. A {@code null} configuration changes nothing.
      */
     public void setConfiguration(AiGuardrailConfiguration configuration) {
-        if (configuration != null) {
-            AiGuardrailConfiguration copy = configuration.copy();
-            if (this.configuration != null) {
-                copy.overrideWith(this.configuration);
-            }
-            configuration = copy;
+        if (configuration == null) {
+            return;
         }
-        this.configuration = configuration;
+        AiGuardrailConfiguration copy = configuration.copy();
+        if (this.configuration != null) {
+            copy.overrideWith(this.configuration);
+        }
+        this.configuration = copy;
     }
 }

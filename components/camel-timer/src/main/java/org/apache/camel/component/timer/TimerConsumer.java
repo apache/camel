@@ -105,7 +105,13 @@ public class TimerConsumer extends DefaultConsumer implements StartupListener, S
 
     @ManagedAttribute(description = "The consumer logs a start/complete log line when it polls. This option allows you to configure the logging level for that.")
     public String getRunLoggingLevel() {
-        return getEndpoint().getRunLoggingLevel().name();
+        return runLoggingLevel().name();
+    }
+
+    // only Java code can set a null level, which keeps the TRACE default
+    private LoggingLevel runLoggingLevel() {
+        LoggingLevel level = getEndpoint().getRunLoggingLevel();
+        return level != null ? level : LoggingLevel.TRACE;
     }
 
     @Override
@@ -121,10 +127,7 @@ public class TimerConsumer extends DefaultConsumer implements StartupListener, S
                     }
 
                     // log starting
-                    LoggingLevel runLoggingLevel = getEndpoint().getRunLoggingLevel();
-                    if (runLoggingLevel == null) {
-                        runLoggingLevel = LoggingLevel.TRACE;
-                    }
+                    LoggingLevel runLoggingLevel = runLoggingLevel();
                     if (CamelLogger.shouldLog(LOG, runLoggingLevel)) {
                         CamelLogger.log(LOG, runLoggingLevel, "Timer task started on:   " + getEndpoint());
                     }

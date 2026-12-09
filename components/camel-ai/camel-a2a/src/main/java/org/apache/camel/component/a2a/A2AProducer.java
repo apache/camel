@@ -36,6 +36,7 @@ import org.apache.camel.component.a2a.model.Message;
 import org.apache.camel.component.a2a.model.SendMessageResponse;
 import org.apache.camel.component.a2a.model.SupportedInterface;
 import org.apache.camel.component.a2a.model.Task;
+import org.apache.camel.component.a2a.model.TaskGetRequest;
 import org.apache.camel.component.a2a.model.TaskListRequest;
 import org.apache.camel.component.a2a.model.TaskPushNotificationConfig;
 import org.apache.camel.component.a2a.operation.A2AOperation;
@@ -91,6 +92,7 @@ public class A2AProducer extends DefaultProducer {
         A2AProtocol protocol = endpoint.getProtocol();
 
         Object requestPayload = operation.buildRequest(exchange);
+        applyDefaultHistoryLength(requestPayload);
         byte[] requestBody = protocol.wrapRequest(operationType.getMethodName(), requestPayload);
 
         String baseUrl = resolveBaseUrl();
@@ -98,7 +100,7 @@ public class A2AProducer extends DefaultProducer {
                 = endpoint.getAuthHandler().resolveProducerAuth(exchange, endpoint.getCamelContext(),
                         endpoint.getResolvedCard());
         String taskId = exchange.getMessage().getHeader(A2AConstants.TASK_ID, String.class);
-        String path = protocol.resolvePath(operationType, taskId);
+        String path = protocol.resolvePath(operationType, resolveResourceId(exchange, operationType, taskId));
         String httpMethod = protocol.resolveHttpMethod(operationType);
 
         if (("GET".equals(httpMethod) || "DELETE".equals(httpMethod)) && requestPayload != null) {
@@ -133,7 +135,10 @@ public class A2AProducer extends DefaultProducer {
         long timeoutMs = streaming
                 ? endpoint.getConfiguration().getAsyncTimeout()
                 : 60000L;
-        requestBuilder.timeout(Duration.ofMillis(timeoutMs));
+        // asyncTimeout 0 means no timeout, and HttpRequest.Builder.timeout() rejects a zero duration
+        if (timeoutMs > 0) {
+            requestBuilder.timeout(Duration.ofMillis(timeoutMs));
+        }
 
         for (Map.Entry<String, String> header : authHeaders.entrySet()) {
             requestBuilder.header(header.getKey(), header.getValue());
@@ -417,7 +422,43 @@ public class A2AProducer extends DefaultProducer {
         return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 
+    /**
+     * The task id of PUSH_CONFIG_GET and PUSH_CONFIG_DELETE is written as taskId:configId for the REST path, from the
+     * CamelA2APushConfigId header. A CamelA2ATaskId header that is already written as taskId:configId is kept.
+     */
+    private static String resolveResourceId(Exchange exchange, A2AOperations operationType, String taskId) {
+        if ((operationType == A2AOperations.PUSH_CONFIG_GET || operationType == A2AOperations.PUSH_CONFIG_DELETE)
+                && taskId != null && !taskId.contains(":")) {
+            String configId = exchange.getMessage().getHeader(A2AConstants.PUSH_CONFIG_ID, String.class);
+            if (configId != null && !configId.isEmpty()) {
+                return taskId + ":" + configId;
+            }
+        }
+        return taskId;
+    }
+
+    /**
+     * The historyLength option is the history length of TASK_GET and TASK_LIST when the header of the operation does
+     * not set one.
+     */
+    private void applyDefaultHistoryLength(Object payload) {
+        Integer historyLength = endpoint.getConfiguration().getHistoryLength();
+        if (historyLength == null) {
+            return;
+        }
+        if (payload instanceof TaskGetRequest request && request.getHistoryLength() == null) {
+            request.setHistoryLength(historyLength);
+        } else if (payload instanceof TaskListRequest request && request.getHistoryLength() == null) {
+            request.setHistoryLength(historyLength);
+        }
+    }
+
     private String buildQueryString(Object payload) {
+        if (payload instanceof TaskGetRequest request) {
+            StringBuilder query = new StringBuilder();
+            appendParam(query, "historyLength", request.getHistoryLength());
+            return query.length() > 0 ? query.toString() : null;
+        }
         if (payload instanceof TaskListRequest request) {
             StringBuilder query = new StringBuilder();
             appendParam(query, "contextId", request.getContextId());

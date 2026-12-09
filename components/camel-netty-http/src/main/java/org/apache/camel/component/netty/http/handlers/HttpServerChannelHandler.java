@@ -65,6 +65,7 @@ import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.ObjectHelper;
 import org.apache.camel.support.SynchronizationAdapter;
 import org.apache.camel.support.TlsPeerCertificateSupport;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
@@ -91,6 +92,7 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
 
     // whether the basic auth credential of the request being read has been checked by Camel, so that beforeProcess
     // (called by channelRead0 of the super class on the same thread) removes the Authorization header from the message
+    // and sets the CamelHttpAuthentication header
     private static final AttributeKey<Boolean> BASIC_AUTH_CHECKED
             = AttributeKey.valueOf(HttpServerChannelHandler.class.getName() + ".basicAuthChecked");
     private final NettyHttpConsumer consumer;
@@ -141,8 +143,8 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
             return;
         }
 
-        if (consumer.getEndpoint().getHttpMethodRestrict() != null
-                && !consumer.getEndpoint().getHttpMethodRestrict().contains(request.method().name())) {
+        if (!HttpMethodRestrictHelper.isMethodAllowed(consumer.getEndpoint().getHttpMethodRestrict(),
+                request.method().name())) {
             HttpResponse response = new DefaultHttpResponse(HTTP_1_1, METHOD_NOT_ALLOWED);
             response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
             response.headers().set(Exchange.CONTENT_LENGTH, 0);
@@ -466,8 +468,13 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
 
         final Message in = exchange.getIn();
         if (Boolean.TRUE.equals(ctx.channel().attr(BASIC_AUTH_CHECKED).getAndSet(null))) {
-            // the credential has been checked by Camel, so it is not passed on to the route
+            // the credential has been checked by Camel, so it is not passed on to the route, and the route is told
+            // that the user logged in with HTTP Basic
             OAuthHttpSecuritySupport.removeAuthorizationHeader(in);
+            in.setHeader(NettyHttpConstants.HTTP_AUTHENTICATION, "Basic");
+        } else {
+            // only Camel sets this header, after it checked the login
+            in.removeHeader(NettyHttpConstants.HTTP_AUTHENTICATION);
         }
         OAuthHttpSecuritySupport security = consumer.getEndpoint().getOauthHttpSecurity();
         if (security != null) {

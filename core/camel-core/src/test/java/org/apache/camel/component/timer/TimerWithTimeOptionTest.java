@@ -117,6 +117,7 @@ public class TimerWithTimeOptionTest extends ContextTestSupport {
 
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
+        mock.setAssertPeriod(200);
 
         context.start();
 

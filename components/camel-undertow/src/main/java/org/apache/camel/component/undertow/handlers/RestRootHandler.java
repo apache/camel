@@ -19,7 +19,6 @@ package org.apache.camel.component.undertow.handlers;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,6 +30,7 @@ import io.undertow.server.HttpServerExchange;
 import io.undertow.util.Headers;
 import org.apache.camel.component.undertow.UndertowConsumer;
 import org.apache.camel.support.RestConsumerContextPathMatcher;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.UnsafeUriCharactersEncoder;
 
@@ -214,7 +214,7 @@ public class RestRootHandler implements HttpHandler {
     }
 
     private static boolean matchRestMethod(String method, String restrict) {
-        return restrict == null || restrict.toLowerCase(Locale.ENGLISH).contains(method.toLowerCase(Locale.ENGLISH));
+        return HttpMethodRestrictHelper.isMethodAllowed(restrict, method);
     }
 
     private boolean isHttpMethodAllowed(HttpServerExchange httpServerExchange, String method) {

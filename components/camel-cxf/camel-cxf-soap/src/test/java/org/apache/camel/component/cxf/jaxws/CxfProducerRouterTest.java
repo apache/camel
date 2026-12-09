@@ -39,6 +39,8 @@ import org.apache.cxf.message.MessageContentsList;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.Timeout.ThreadMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,18 +48,29 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+// CAMEL-28155: testCannotSendRequest used to hang on CI, which killed the whole fork (camel.surefire.forkTimeout).
+// The timeout fails only the stuck test, and junit-platform.properties prints a thread dump to show where it hangs.
+@Timeout(value = 30, threadMode = ThreadMode.SEPARATE_THREAD)
 public class CxfProducerRouterTest extends CamelTestSupport {
     private static AvailablePortFinder.Port PORT;
+    // Keep the port reference to prevent its reuse: nothing must listen on this address
+    private static AvailablePortFinder.Port WRONG_PORT;
+    private static String WRONG_SERVER_ADDRESS;
 
     private static void allocatePorts() {
         PORT = AvailablePortFinder.find();
         SIMPLE_SERVER_ADDRESS = "http://localhost:" + PORT.getPort() + "/CxfProducerRouterTest/test";
+        WRONG_PORT = AvailablePortFinder.find();
+        WRONG_SERVER_ADDRESS = "http://localhost:" + WRONG_PORT.getPort() + "/CxfProducerRouterTest/false";
     }
 
     @AfterAll
     static void releasePorts() {
         if (PORT != null) {
             PORT.release();
+        }
+        if (WRONG_PORT != null) {
+            WRONG_PORT.release();
         }
     }
 
@@ -95,7 +108,10 @@ public class CxfProducerRouterTest extends CamelTestSupport {
                 // This route is for checking camel-cxf producer throwing exception
                 from("direct:start")
                         .doTry()
-                        .to("cxf://http://localhost:10000/false?serviceClass=org.apache.camel.component.cxf.jaxws.HelloService")
+                        // CAMEL-28155: synchronous=true, as with the CXF async client the callback sometimes never
+                        // completes when the connection is refused (CXF-9272), leaving the exchange waiting forever
+                        .to("cxf://" + WRONG_SERVER_ADDRESS
+                            + "?serviceClass=org.apache.camel.component.cxf.jaxws.HelloService&synchronous=true")
                         .doCatch(ConnectException.class)
                         .to("mock:error");
             }

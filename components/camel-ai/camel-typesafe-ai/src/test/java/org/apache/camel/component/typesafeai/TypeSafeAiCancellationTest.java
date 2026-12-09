@@ -20,6 +20,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.InetAddress;
 import java.net.ServerSocket;
+import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.concurrent.CancellationException;
@@ -70,7 +71,12 @@ class TypeSafeAiCancellationTest extends TypeSafeAiTestSupport {
                             .getBytes(StandardCharsets.UTF_8));
                     socket.getOutputStream().flush();
                     headersSent.countDown();
-                    return reader.read();
+                    try {
+                        return reader.read();
+                    } catch (SocketException e) {
+                        // the client aborting the connection may be seen as a reset instead of an end of stream
+                        return -1;
+                    }
                 }
             });
             TypeSafeAiEndpoint endpoint = context.getEndpoint("typesafe-ai:cancel?baseUrl=http://127.0.0.1:"

@@ -40,6 +40,7 @@ import software.amazon.awssdk.services.s3vectors.model.QueryVectorsRequest;
 import software.amazon.awssdk.services.s3vectors.model.QueryVectorsResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 /**
  * With deleteAfterRead the consumer keeps the vectors whose exchanges are in flight: such a vector is not consumed
@@ -134,7 +135,9 @@ class AWS2S3VectorsConsumerInProgressTest extends CamelTestSupport {
                 .as("v1 was consumed again by a later poll while its first exchange was still in flight")
                 .isEqualTo(1);
         mock.assertIsSatisfied();
-        assertThat(vectors).as("v1 should be deleted after its exchange completed").isEmpty();
+        // the vector is deleted by the on completion of the first exchange, which runs after the mock got the message
+        await().atMost(20, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertThat(vectors).as("v1 should be deleted after its exchange completed").isEmpty());
     }
 
     @Test

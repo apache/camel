@@ -123,9 +123,10 @@ public interface UndertowEndpointBuilderFactory {
         }
         /**
          * A comma-separated list of the HTTP methods that the consumer accepts,
-         * in upper case and without spaces, such as GET,POST. A request with
-         * another method gets 405 Method Not Allowed. By default, all methods
-         * are accepted.
+         * such as GET,POST. Each method is trimmed and compared ignoring case.
+         * A request with another method gets 405 Method Not Allowed. Use all,
+         * or leave the option unset, to accept all methods. A blank value fails
+         * the consumer at startup.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -597,8 +598,11 @@ public interface UndertowEndpointBuilderFactory {
          * with a next handler, for example to add security. The consumer wraps
          * its handler with them: the last one in the list is the outermost, so
          * it handles a request first. On a WebSocket endpoint, they handle the
-         * upgrade request. Each endpoint needs its own handler beans, as the
-         * consumer sets the next handler on them.
+         * upgrade request. A handler bean can be shared by several endpoints,
+         * such as all the rest-dsl consumers when it is set with
+         * endpointProperty of the rest configuration: a request then continues
+         * with the handlers, the options and the route of the endpoint it was
+         * sent to.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

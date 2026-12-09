@@ -17,6 +17,7 @@
 package org.apache.camel.component.docling;
 
 import java.io.IOException;
+import java.util.Locale;
 
 import ai.docling.serve.api.convert.response.ConvertDocumentResponse;
 import ai.docling.serve.api.convert.response.DocumentResponse;
@@ -40,7 +41,16 @@ final class DoclingContentExtractor {
     private DoclingContentExtractor() {
     }
 
+    /**
+     * Extracts the content of the document in the given output format.
+     * <p>
+     * It does not look at the status of the document: {@link DoclingDocumentStatus#verify(boolean)} tells first whether
+     * the content can be used.
+     *
+     * @throws IllegalArgumentException if the output format is not one that docling-serve returns in the response
+     */
     static String extract(ConvertDocumentResponse response, String outputFormat) throws IOException {
+        String format = mapOutputFormat(outputFormat);
         try {
             if (response instanceof InBodyConvertDocumentResponse inBodyResponse) {
                 DocumentResponse document = inBodyResponse.getDocument();
@@ -48,8 +58,6 @@ final class DoclingContentExtractor {
                 if (document == null) {
                     throw new IOException("No document in response");
                 }
-
-                String format = mapOutputFormat(outputFormat);
 
                 switch (format) {
                     case "md":
@@ -72,9 +80,7 @@ final class DoclingContentExtractor {
                         }
                         return "{}";
                     default:
-                        // Default to markdown
-                        String defaultMarkdown = document.getMarkdownContent();
-                        return defaultMarkdown != null ? defaultMarkdown : "";
+                        throw new IllegalStateException("Unexpected output format: " + format);
                 }
             } else {
                 throw new IOException("Unsupported response type: cannot extract converted content");
@@ -86,11 +92,11 @@ final class DoclingContentExtractor {
     }
 
     private static String mapOutputFormat(String outputFormat) {
-        if (outputFormat == null) {
+        if (outputFormat == null || outputFormat.isEmpty()) {
             return "md";
         }
 
-        switch (outputFormat.toLowerCase()) {
+        switch (outputFormat.toLowerCase(Locale.ROOT)) {
             case "markdown":
             case "md":
                 return "md";
@@ -104,7 +110,8 @@ final class DoclingContentExtractor {
             case "doctags":
                 return "doctags";
             default:
-                return "md";
+                // the producer rejects such a format before the conversion is submitted
+                throw new IllegalArgumentException("outputFormat " + outputFormat + " is not supported");
         }
     }
 }

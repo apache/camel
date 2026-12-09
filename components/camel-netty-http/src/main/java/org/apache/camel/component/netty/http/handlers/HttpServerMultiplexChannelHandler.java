@@ -20,7 +20,6 @@ import java.nio.channels.ClosedChannelException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.stream.Collectors;
@@ -43,6 +42,7 @@ import org.apache.camel.component.netty.http.NettyHttpConfiguration;
 import org.apache.camel.component.netty.http.NettyHttpConstants;
 import org.apache.camel.component.netty.http.NettyHttpConsumer;
 import org.apache.camel.support.RestConsumerContextPathMatcher;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.UnsafeUriCharactersEncoder;
 import org.slf4j.Logger;
@@ -163,8 +163,8 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
         if (handler != null) {
 
             // special if its an OPTIONS request
-            boolean isRestrictedToOptions = handler.getConsumer().getEndpoint().getHttpMethodRestrict() != null
-                    && handler.getConsumer().getEndpoint().getHttpMethodRestrict().contains("OPTIONS");
+            boolean isRestrictedToOptions
+                    = HttpMethodRestrictHelper.isListed(handler.getConsumer().getEndpoint().getHttpMethodRestrict(), "OPTIONS");
             if ("OPTIONS".equals(request.method().name()) && !isRestrictedToOptions) {
                 String allowedMethods
                         = METHODS.stream().filter(m -> isHttpMethodAllowed(request, m)).collect(Collectors.joining(","));
@@ -323,7 +323,7 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
     }
 
     private static boolean matchRestMethod(String method, String restrict) {
-        return restrict == null || restrict.toLowerCase(Locale.ENGLISH).contains(method.toLowerCase(Locale.ENGLISH));
+        return HttpMethodRestrictHelper.isMethodAllowed(restrict, method);
     }
 
 }
