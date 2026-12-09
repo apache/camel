@@ -67,6 +67,7 @@ import ai.docling.serve.api.chunk.request.options.HybridChunkerOptions;
 import ai.docling.serve.api.chunk.response.ChunkDocumentResponse;
 import ai.docling.serve.api.convert.request.ConvertDocumentRequest;
 import ai.docling.serve.api.convert.request.options.ConvertDocumentOptions;
+import ai.docling.serve.api.convert.request.options.HeadingHierarchyOptions;
 import ai.docling.serve.api.convert.request.options.ImageRefMode;
 import ai.docling.serve.api.convert.request.options.OcrEngine;
 import ai.docling.serve.api.convert.request.options.OutputFormat;
@@ -199,6 +200,11 @@ public class DoclingProducer extends DefaultProducer {
     protected void doStart() throws Exception {
         super.doStart();
         if (configuration.isUseDoclingServe()) {
+            if (ObjectHelper.isNotEmpty(configuration.getPageRange())) {
+                // fail at start instead of on every message
+                parsePageRange(configuration.getPageRange());
+            }
+
             String baseUrl = configuration.getDoclingServeUrl();
             if (baseUrl.endsWith("/")) {
                 baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
@@ -1612,9 +1618,7 @@ public class DoclingProducer extends DefaultProducer {
         if (configuration.getForceOcr() != null) {
             optionsBuilder.forceOcr(configuration.getForceOcr());
         }
-        if (configuration.getOcrEngine() != null) {
-            optionsBuilder.ocrEngine(OcrEngine.valueOf(configuration.getOcrEngine()));
-        }
+        applyOcrPreset(optionsBuilder);
         if (configuration.getPdfBackend() != null) {
             optionsBuilder.pdfBackend(PdfBackend.valueOf(configuration.getPdfBackend()));
         }
@@ -1626,6 +1630,17 @@ public class DoclingProducer extends DefaultProducer {
         }
         if (configuration.getDoTableStructure() != null) {
             optionsBuilder.doTableStructure(configuration.getDoTableStructure());
+        }
+        if (ObjectHelper.isNotEmpty(configuration.getTableStructurePreset())) {
+            optionsBuilder.tableStructurePreset(configuration.getTableStructurePreset());
+        }
+        if (ObjectHelper.isNotEmpty(configuration.getLayoutPreset())) {
+            optionsBuilder.layoutPreset(configuration.getLayoutPreset());
+        }
+        if (configuration.isDoPdfHeadingHierarchy()) {
+            // docling-java sends do_pdf_heading_hierarchy=true when the options are set; empty options keep the server
+            // defaults of each setting
+            optionsBuilder.headingHierarchyOptions(HeadingHierarchyOptions.builder().build());
         }
         if (configuration.getPipeline() != null) {
             optionsBuilder.pipeline(ProcessingPipeline.valueOf(configuration.getPipeline()));
@@ -1640,14 +1655,32 @@ public class DoclingProducer extends DefaultProducer {
         if (configuration.getDoFormulaEnrichment() != null) {
             optionsBuilder.doFormulaEnrichment(configuration.getDoFormulaEnrichment());
         }
+        if (ObjectHelper.isNotEmpty(configuration.getCodeFormulaPreset())) {
+            optionsBuilder.codeFormulaPreset(configuration.getCodeFormulaPreset());
+        }
         if (configuration.getDoPictureClassification() != null) {
             optionsBuilder.doPictureClassification(configuration.getDoPictureClassification());
+        }
+        if (ObjectHelper.isNotEmpty(configuration.getPictureClassificationPreset())) {
+            optionsBuilder.pictureClassificationPreset(configuration.getPictureClassificationPreset());
         }
         if (configuration.getDoPictureDescription() != null) {
             optionsBuilder.doPictureDescription(configuration.getDoPictureDescription());
         }
+        if (ObjectHelper.isNotEmpty(configuration.getPictureDescriptionPreset())) {
+            optionsBuilder.pictureDescriptionPreset(configuration.getPictureDescriptionPreset());
+        }
+        if (configuration.getDoChartExtraction() != null) {
+            optionsBuilder.doChartExtraction(configuration.getDoChartExtraction());
+        }
+        if (ObjectHelper.isNotEmpty(configuration.getChartExtractionPreset())) {
+            optionsBuilder.chartExtractionPreset(configuration.getChartExtractionPreset());
+        }
         if (configuration.getIncludeImages() != null) {
             optionsBuilder.includeImages(configuration.getIncludeImages());
+        }
+        if (configuration.getIncludePageImages() != null) {
+            optionsBuilder.includePageImages(configuration.getIncludePageImages());
         }
         if (configuration.getImageExportMode() != null) {
             optionsBuilder.imageExportMode(ImageRefMode.valueOf(configuration.getImageExportMode()));
@@ -1664,6 +1697,57 @@ public class DoclingProducer extends DefaultProducer {
         if (configuration.getMdPageBreakPlaceholder() != null) {
             optionsBuilder.mdPageBreakPlaceholder(configuration.getMdPageBreakPlaceholder());
         }
+        if (configuration.getMdCompactTables() != null) {
+            optionsBuilder.mdCompactTables(configuration.getMdCompactTables());
+        }
+        if (ObjectHelper.isNotEmpty(configuration.getPageRange())) {
+            optionsBuilder.pageRange(parsePageRange(configuration.getPageRange()));
+        }
+    }
+
+    /**
+     * Sends {@code ocrPreset}, or else the deprecated {@code ocrEngine}. docling-serve copies {@code ocr_engine} to
+     * {@code ocr_preset} only when no preset is sent, so the preset wins anyway: {@code ocr_engine} is then not sent at
+     * all.
+     */
+    @SuppressWarnings("deprecation")
+    private void applyOcrPreset(ConvertDocumentOptions.Builder optionsBuilder) {
+        if (ObjectHelper.isNotEmpty(configuration.getOcrPreset())) {
+            optionsBuilder.ocrPreset(configuration.getOcrPreset());
+        } else if (configuration.getOcrEngine() != null) {
+            optionsBuilder.ocrEngine(OcrEngine.valueOf(configuration.getOcrEngine()));
+        }
+    }
+
+    /**
+     * Parses the {@code pageRange} option the way the docling CLI parses {@code --page-range}: FIRST-LAST or a single
+     * page, the first page being 1, and LAST not before FIRST.
+     *
+     * @return the first and the last page, as {@code page_range} of docling-serve expects them
+     */
+    static List<Integer> parsePageRange(String pageRange) {
+        String text = pageRange.trim();
+        int dash = text.indexOf('-');
+        int first;
+        int last;
+        try {
+            if (dash >= 0) {
+                first = Integer.parseInt(text.substring(0, dash).trim());
+                last = Integer.parseInt(text.substring(dash + 1).trim());
+            } else {
+                first = Integer.parseInt(text);
+                last = first;
+            }
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "Invalid pageRange " + pageRange + ": use FIRST-LAST, such as 1-4, or a single page", e);
+        }
+        if (first < 1 || last < first) {
+            throw new IllegalArgumentException(
+                    "Invalid pageRange " + pageRange + ": the first page is 1, and the last page must not be before"
+                                               + " the first one");
+        }
+        return List.of(first, last);
     }
 
     /**

@@ -379,6 +379,62 @@ public interface DoclingComponentBuilderFactory {
         }
     
         /**
+         * The preset of the chart extraction model of docling-serve
+         * (chart_extraction_preset), with doChartExtraction, such as
+         * granite_vision_v4, or default for the default preset of the server.
+         * The server must allow the preset. When not set, the server default
+         * applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param chartExtractionPreset the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder chartExtractionPreset(java.lang.String chartExtractionPreset) {
+            doSetProperty("chartExtractionPreset", chartExtractionPreset);
+            return this;
+        }
+    
+        /**
+         * The preset of the model of docling-serve that recognizes code and
+         * formulas (code_formula_preset), with doCodeEnrichment or
+         * doFormulaEnrichment: default for the default preset of the server, or
+         * another preset that the server allows. When not set, the server
+         * default applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param codeFormulaPreset the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder codeFormulaPreset(java.lang.String codeFormulaPreset) {
+            doSetProperty("codeFormulaPreset", codeFormulaPreset);
+            return this;
+        }
+    
+        /**
+         * Whether docling-serve extracts the data of the bar, pie and line
+         * charts with a vision-language model (do_chart_extraction). When not
+         * set, the server default (false) applies. Used by the docling-serve
+         * conversions only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param doChartExtraction the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder doChartExtraction(java.lang.Boolean doChartExtraction) {
+            doSetProperty("doChartExtraction", doChartExtraction);
+            return this;
+        }
+    
+        /**
          * The docling CLI command to run: a name found on the PATH, or the path
          * of the executable. Not used with useDoclingServe.
          * 
@@ -460,6 +516,27 @@ public interface DoclingComponentBuilderFactory {
          */
         default DoclingComponentBuilder doOcr(java.lang.Boolean doOcr) {
             doSetProperty("doOcr", doOcr);
+            return this;
+        }
+    
+        
+        /**
+         * Whether docling-serve infers the levels of the section headers of PDF
+         * and image documents from the bookmarks, the numbering and the font
+         * style of the headings (do_pdf_heading_hierarchy), with the default
+         * settings of the server. When false, every heading has level 1.
+         * Standard pipeline only. Used by the docling-serve conversions only.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param doPdfHeadingHierarchy the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder doPdfHeadingHierarchy(boolean doPdfHeadingHierarchy) {
+            doSetProperty("doPdfHeadingHierarchy", doPdfHeadingHierarchy);
             return this;
         }
     
@@ -610,6 +687,61 @@ public interface DoclingComponentBuilderFactory {
         }
     
         /**
+         * Whether docling-serve generates an image of each whole page and
+         * includes it in the output (include_page_images), independently of
+         * includeImages, which covers the pictures only. When not set, the
+         * server default (false) applies. Used by the docling-serve conversions
+         * only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param includePageImages the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder includePageImages(java.lang.Boolean includePageImages) {
+            doSetProperty("includePageImages", includePageImages);
+            return this;
+        }
+    
+        /**
+         * The preset of the layout model of docling-serve (layout_preset):
+         * default for the default preset of the server, or another preset that
+         * the server allows. When not set, the server default applies. Used by
+         * the docling-serve conversions only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param layoutPreset the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder layoutPreset(java.lang.String layoutPreset) {
+            doSetProperty("layoutPreset", layoutPreset);
+            return this;
+        }
+    
+        /**
+         * Whether the tables of the Markdown output of docling-serve are
+         * compact, without padding in the columns (md_compact_tables), which
+         * suits large tables and further processing. When not set, the server
+         * default (false) applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param mdCompactTables the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder mdCompactTables(java.lang.Boolean mdCompactTables) {
+            doSetProperty("mdCompactTables", mdCompactTables);
+            return this;
+        }
+    
+        /**
          * Text that docling-serve puts between the pages of the Markdown
          * output. Used by the docling-serve conversions only.
          * 
@@ -626,8 +758,12 @@ public interface DoclingComponentBuilderFactory {
         }
     
         /**
-         * The OCR engine of docling-serve. When not set, the server default
-         * applies. Used by the docling-serve conversions only.
+         * The OCR engine of docling-serve (ocr_engine). When not set, the
+         * server default applies. Used by the docling-serve conversions only.
+         * Deprecation note: docling-serve deprecates ocr_engine in favour of
+         * ocr_preset: use ocrPreset, with the engine in lower case, such as
+         * ocrPreset=tesseract. ocrPreset wins when both are set. The
+         * --ocr-engine flag of the docling CLI is not deprecated.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -636,8 +772,47 @@ public interface DoclingComponentBuilderFactory {
          * @param ocrEngine the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default DoclingComponentBuilder ocrEngine(java.lang.String ocrEngine) {
             doSetProperty("ocrEngine", ocrEngine);
+            return this;
+        }
+    
+        /**
+         * The OCR preset of docling-serve (ocr_preset): an OCR engine such as
+         * auto, easyocr, rapidocr, tesserocr, tesseract or ocrmac, or a custom
+         * OCR preset of the server (docling-serve 1.37.0 or later). Unlike the
+         * other presets, there is no built-in default preset: docling-serve
+         * rejects default unless a custom OCR preset has that name. It replaces
+         * ocrEngine, and wins over it when both are set. When not set, the
+         * server default applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param ocrPreset the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder ocrPreset(java.lang.String ocrPreset) {
+            doSetProperty("ocrPreset", ocrPreset);
+            return this;
+        }
+    
+        /**
+         * The pages that docling-serve converts (page_range): FIRST-LAST, such
+         * as 2-5, or a single page. The first page is 1. When not set, all the
+         * pages are converted. Used by the docling-serve conversions only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param pageRange the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder pageRange(java.lang.String pageRange) {
+            doSetProperty("pageRange", pageRange);
             return this;
         }
     
@@ -654,6 +829,45 @@ public interface DoclingComponentBuilderFactory {
          */
         default DoclingComponentBuilder pdfBackend(java.lang.String pdfBackend) {
             doSetProperty("pdfBackend", pdfBackend);
+            return this;
+        }
+    
+        /**
+         * The preset of the picture classification model of docling-serve
+         * (picture_classification_preset), with doPictureClassification:
+         * default for the default preset of the server, or another preset that
+         * the server allows. When not set, the server default applies. Used by
+         * the docling-serve conversions only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param pictureClassificationPreset the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder pictureClassificationPreset(java.lang.String pictureClassificationPreset) {
+            doSetProperty("pictureClassificationPreset", pictureClassificationPreset);
+            return this;
+        }
+    
+        /**
+         * The preset of the vision-language model that describes the pictures
+         * in docling-serve (picture_description_preset), with
+         * doPictureDescription, such as smolvlm or granite_vision, or default
+         * for the default preset of the server. The server must allow the
+         * preset. When not set, the server default applies. Used by the
+         * docling-serve conversions only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param pictureDescriptionPreset the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder pictureDescriptionPreset(java.lang.String pictureDescriptionPreset) {
+            doSetProperty("pictureDescriptionPreset", pictureDescriptionPreset);
             return this;
         }
     
@@ -727,6 +941,27 @@ public interface DoclingComponentBuilderFactory {
          */
         default DoclingComponentBuilder tableMode(java.lang.String tableMode) {
             doSetProperty("tableMode", tableMode);
+            return this;
+        }
+    
+        /**
+         * The preset of the table structure model of docling-serve
+         * (table_structure_preset), such as tableformer_v1_accurate,
+         * tableformer_v1_fast, tableformer_v2, or default for the default
+         * preset of the server. The server must allow the preset. When set,
+         * docling-serve ignores tableMode and tableCellMatching. When not set,
+         * the server default applies. Used by the docling-serve conversions
+         * only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param tableStructurePreset the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder tableStructurePreset(java.lang.String tableStructurePreset) {
+            doSetProperty("tableStructurePreset", tableStructurePreset);
             return this;
         }
     
@@ -1226,11 +1461,15 @@ public interface DoclingComponentBuilderFactory {
             case "asyncTaskTtl": getOrCreateConfiguration((DoclingComponent) component).setAsyncTaskTtl((long) value); return true;
             case "asyncTimeout": getOrCreateConfiguration((DoclingComponent) component).setAsyncTimeout((long) value); return true;
             case "autowiredEnabled": ((DoclingComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "chartExtractionPreset": getOrCreateConfiguration((DoclingComponent) component).setChartExtractionPreset((java.lang.String) value); return true;
+            case "codeFormulaPreset": getOrCreateConfiguration((DoclingComponent) component).setCodeFormulaPreset((java.lang.String) value); return true;
+            case "doChartExtraction": getOrCreateConfiguration((DoclingComponent) component).setDoChartExtraction((java.lang.Boolean) value); return true;
             case "doclingCommand": getOrCreateConfiguration((DoclingComponent) component).setDoclingCommand((java.lang.String) value); return true;
             case "doCodeEnrichment": getOrCreateConfiguration((DoclingComponent) component).setDoCodeEnrichment((java.lang.Boolean) value); return true;
             case "documentTimeout": getOrCreateConfiguration((DoclingComponent) component).setDocumentTimeout((java.lang.Long) value); return true;
             case "doFormulaEnrichment": getOrCreateConfiguration((DoclingComponent) component).setDoFormulaEnrichment((java.lang.Boolean) value); return true;
             case "doOcr": getOrCreateConfiguration((DoclingComponent) component).setDoOcr((java.lang.Boolean) value); return true;
+            case "doPdfHeadingHierarchy": getOrCreateConfiguration((DoclingComponent) component).setDoPdfHeadingHierarchy((boolean) value); return true;
             case "doPictureClassification": getOrCreateConfiguration((DoclingComponent) component).setDoPictureClassification((java.lang.Boolean) value); return true;
             case "doPictureDescription": getOrCreateConfiguration((DoclingComponent) component).setDoPictureDescription((java.lang.Boolean) value); return true;
             case "doTableStructure": getOrCreateConfiguration((DoclingComponent) component).setDoTableStructure((java.lang.Boolean) value); return true;
@@ -1239,13 +1478,21 @@ public interface DoclingComponentBuilderFactory {
             case "imageExportMode": getOrCreateConfiguration((DoclingComponent) component).setImageExportMode((java.lang.String) value); return true;
             case "imagesScale": getOrCreateConfiguration((DoclingComponent) component).setImagesScale((java.lang.Double) value); return true;
             case "includeImages": getOrCreateConfiguration((DoclingComponent) component).setIncludeImages((java.lang.Boolean) value); return true;
+            case "includePageImages": getOrCreateConfiguration((DoclingComponent) component).setIncludePageImages((java.lang.Boolean) value); return true;
+            case "layoutPreset": getOrCreateConfiguration((DoclingComponent) component).setLayoutPreset((java.lang.String) value); return true;
+            case "mdCompactTables": getOrCreateConfiguration((DoclingComponent) component).setMdCompactTables((java.lang.Boolean) value); return true;
             case "mdPageBreakPlaceholder": getOrCreateConfiguration((DoclingComponent) component).setMdPageBreakPlaceholder((java.lang.String) value); return true;
             case "ocrEngine": getOrCreateConfiguration((DoclingComponent) component).setOcrEngine((java.lang.String) value); return true;
+            case "ocrPreset": getOrCreateConfiguration((DoclingComponent) component).setOcrPreset((java.lang.String) value); return true;
+            case "pageRange": getOrCreateConfiguration((DoclingComponent) component).setPageRange((java.lang.String) value); return true;
             case "pdfBackend": getOrCreateConfiguration((DoclingComponent) component).setPdfBackend((java.lang.String) value); return true;
+            case "pictureClassificationPreset": getOrCreateConfiguration((DoclingComponent) component).setPictureClassificationPreset((java.lang.String) value); return true;
+            case "pictureDescriptionPreset": getOrCreateConfiguration((DoclingComponent) component).setPictureDescriptionPreset((java.lang.String) value); return true;
             case "pipeline": getOrCreateConfiguration((DoclingComponent) component).setPipeline((java.lang.String) value); return true;
             case "processTimeout": getOrCreateConfiguration((DoclingComponent) component).setProcessTimeout((long) value); return true;
             case "tableCellMatching": getOrCreateConfiguration((DoclingComponent) component).setTableCellMatching((java.lang.Boolean) value); return true;
             case "tableMode": getOrCreateConfiguration((DoclingComponent) component).setTableMode((java.lang.String) value); return true;
+            case "tableStructurePreset": getOrCreateConfiguration((DoclingComponent) component).setTableStructurePreset((java.lang.String) value); return true;
             case "useAsyncMode": getOrCreateConfiguration((DoclingComponent) component).setUseAsyncMode((boolean) value); return true;
             case "vlmPipelinePreset": getOrCreateConfiguration((DoclingComponent) component).setVlmPipelinePreset((java.lang.String) value); return true;
             case "workingDirectory": getOrCreateConfiguration((DoclingComponent) component).setWorkingDirectory((java.lang.String) value); return true;

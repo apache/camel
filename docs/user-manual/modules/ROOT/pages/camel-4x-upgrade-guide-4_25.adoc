@@ -703,6 +703,13 @@ had a value that the component does not know, such as a typo. Such a value now f
 `html`, `json`, `text`, `txt`, `doctags` and `doclang`. An empty `CamelDoclingOutputFormat` header now leaves the `outputFormat`
 option in effect, instead of converting to Markdown.
 
+=== camel-docling - ocrEngine is deprecated in favour of ocrPreset
+
+The `ocrEngine` option is deprecated. It sends `ocr_engine` to docling-serve, which deprecates this field in favour of
+`ocr_preset`. Use the new `ocrPreset` option instead, with the engine in lower case: `ocrEngine=TESSERACT` becomes
+`ocrPreset=tesseract`. When both options are set, `ocrPreset` wins and `ocr_engine` is not sent. The `--ocr-engine` flag
+of the docling CLI, passed in the `CamelDoclingCustomArguments` header, is not deprecated.
+
 === Camel CLI - the Azure Storage Queue dev service runs on Floci AZ
 
 `camel infra run azure storage-queue` now starts the Queue service of https://github.com/floci-io/floci-az[Floci AZ]

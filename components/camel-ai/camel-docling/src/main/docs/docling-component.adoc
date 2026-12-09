@@ -1039,9 +1039,17 @@ When using docling-serve API mode (`useDoclingServe=true`), the component expose
 | _not set_
 | Force OCR processing even for digital documents (documents with selectable text).
 
+| `ocrPreset`
+| _not set_
+| OCR preset, sent as `ocr_preset`: an OCR engine such as `auto`, `easyocr`, `rapidocr`, `tesserocr`, `tesseract` or
+`ocrmac`, or a custom OCR preset of the server (docling-serve 1.37.0 or later). Unlike the other presets, there is no
+built-in `default` preset: docling-serve rejects `default` unless a custom OCR preset has that name. It wins over
+`ocrEngine` when both are set.
+
 | `ocrEngine`
 | _not set_
-| OCR engine to use. Supported values: `AUTO`, `EASYOCR`, `OCRMAC`, `RAPIDOCR`, `TESSEROCR`, `TESSERACT`.
+| *Deprecated*: use `ocrPreset`, with the engine in lower case. OCR engine to use, sent as `ocr_engine`, which
+docling-serve deprecates. Supported values: `AUTO`, `EASYOCR`, `OCRMAC`, `RAPIDOCR`, `TESSEROCR`, `TESSERACT`.
 
 |===
 
@@ -1065,6 +1073,21 @@ NOTE: In API mode, use `doOcr` to explicitly control OCR behavior. When `doOcr` 
 | _not set_
 | Enable table cell matching post-processing for better cell boundary detection.
 
+| `tableStructurePreset`
+| _not set_
+| Preset of the table structure model, such as `tableformer_v1_accurate`, `tableformer_v1_fast`, `tableformer_v2` or
+`default`. When it is set, docling-serve ignores `tableMode` and `tableCellMatching`.
+
+| `layoutPreset`
+| _not set_
+| Preset of the layout model: `default`, or another preset that the server allows.
+
+| `doPdfHeadingHierarchy`
+| `false`
+| Infer the levels of the section headers of PDF and image documents from the bookmarks, the numbering and the font
+style of the headings, with the default settings of the server. Otherwise every heading has level 1. Standard pipeline
+only.
+
 |===
 
 === Enrichment Options
@@ -1081,15 +1104,39 @@ NOTE: In API mode, use `doOcr` to explicitly control OCR behavior. When `doOcr` 
 | _not set_
 | Enable formula enrichment in document processing. Detects and processes mathematical formulas.
 
+| `codeFormulaPreset`
+| _not set_
+| Preset of the model that recognizes code and formulas, with `doCodeEnrichment` or `doFormulaEnrichment`.
+
 | `doPictureClassification`
 | _not set_
 | Enable picture classification (e.g., chart, photo, diagram). May require additional ML models on the server.
+
+| `pictureClassificationPreset`
+| _not set_
+| Preset of the picture classification model, with `doPictureClassification`.
 
 | `doPictureDescription`
 | _not set_
 | Enable picture description generation. May require a Vision Language Model (VLM) on the server.
 
+| `pictureDescriptionPreset`
+| _not set_
+| Preset of the model that describes the pictures, with `doPictureDescription`, such as `smolvlm` or `granite_vision`.
+
+| `doChartExtraction`
+| _not set_
+| Extract the data of the bar, pie and line charts. Requires a Vision Language Model (VLM) on the server.
+
+| `chartExtractionPreset`
+| _not set_
+| Preset of the chart extraction model, with `doChartExtraction`, such as `granite_vision_v4`.
+
 |===
+
+The presets are sent to docling-serve as they are configured. docling-serve accepts only the presets that it allows,
+and `default` selects the preset that its administrator chose for the stage (except for `ocrPreset`). When a preset is
+not set, the server default applies.
 
 === Pipeline and Output Options
 
@@ -1110,9 +1157,17 @@ as `granite_docling_v2_500m` or `granite_docling_v2_2b`. See the note below.
 | _not set_
 | PDF parsing backend. Supported values: `DLPARSE_V1`, `DLPARSE_V2`, `DLPARSE_V4`, `PYPDFIUM2`.
 
+| `pageRange`
+| _not set_
+| The pages to convert: `FIRST-LAST`, such as `2-5`, or a single page. The first page is `1`.
+
 | `includeImages`
 | _not set_
 | Include images in the conversion output.
+
+| `includePageImages`
+| _not set_
+| Include an image of each whole page in the output, independently of `includeImages`, which covers the pictures only.
 
 | `imageExportMode`
 | _not set_
@@ -1125,6 +1180,10 @@ as `granite_docling_v2_500m` or `granite_docling_v2_2b`. See the note below.
 | `mdPageBreakPlaceholder`
 | _not set_
 | Placeholder string for page breaks in markdown output.
+
+| `mdCompactTables`
+| _not set_
+| Write the Markdown tables without padding in the columns, which suits large tables and further processing.
 
 | `abortOnError`
 | _not set_
@@ -1155,7 +1214,7 @@ from("file:///data/documents?include=.*\\.pdf")
     .to("docling:EXTRACT_STRUCTURED_DATA?" +
         "useDoclingServe=true&" +
         "doOcr=true&" +
-        "ocrEngine=TESSERACT&" +
+        "ocrPreset=tesseract&" +
         "doTableStructure=true&" +
         "tableMode=ACCURATE&" +
         "doCodeEnrichment=true&" +
@@ -1183,7 +1242,7 @@ YAML::
             parameters:
               useDoclingServe: true
               doOcr: true
-              ocrEngine: "TESSERACT"
+              ocrPreset: "tesseract"
               doTableStructure: true
               tableMode: "ACCURATE"
               doCodeEnrichment: true
