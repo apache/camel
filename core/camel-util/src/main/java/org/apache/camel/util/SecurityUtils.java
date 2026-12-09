@@ -68,6 +68,7 @@ public final class SecurityUtils {
         map.put("allowexternalentities", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowfilepathsource", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowjavaserializedobject", new SecurityOption(INSECURE_SERIALIZATION, "true"));
+        map.put("allowlocalpathfromheader", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowlocalwebhookurls", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowoperationheader", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowpredicatefrommessage", new SecurityOption(INSECURE_DEV, "true"));
@@ -79,6 +80,7 @@ public final class SecurityUtils {
         map.put("allowurlbody", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowurlcopysource", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowurlsource", new SecurityOption(INSECURE_DEV, "true"));
+        map.put("allowzipfilefromheader", new SecurityOption(INSECURE_DEV, "true"));
         map.put("devconsoleenabled", new SecurityOption(INSECURE_DEV, "true"));
         map.put("downloadenabled", new SecurityOption(INSECURE_DEV, "true"));
         map.put("failonunknownhost", new SecurityOption(INSECURE_SSL, VALUE_FALSE));
@@ -154,6 +156,8 @@ public final class SecurityUtils {
                 "component:pulsar",
                 "component:servlet",
                 "component:vertxhttp"));
+        owners.put("allowlocalpathfromheader", Set.of(
+                "component:dropbox"));
         owners.put("allowlocalwebhookurls", Set.of(
                 "component:a2a"));
         owners.put("allowoperationheader", Set.of(
@@ -182,6 +186,8 @@ public final class SecurityUtils {
                 "component:duckdb"));
         owners.put("allowurlsource", Set.of(
                 "component:docling"));
+        owners.put("allowzipfilefromheader", Set.of(
+                "component:aws2lambda"));
         owners.put("failonunknownhost", Set.of(
                 "component:ssh"));
         owners.put("failopen", Set.of(

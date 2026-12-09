@@ -356,11 +356,19 @@ public class Lambda2Producer extends DefaultProducer {
 
     /**
      * The code of createFunction and updateFunction: the zip file of the CamelAwsLambdaZipFile header, or the S3
-     * location of the S3 headers, or else the body as the zip.
+     * location of the S3 headers, or else the body as the zip. The zip file header is used only when
+     * allowZipFileFromHeader is enabled.
      */
-    private static FunctionCodeSource determineFunctionCode(Exchange exchange) throws IOException {
+    private static FunctionCodeSource determineFunctionCode(Exchange exchange, boolean allowZipFileFromHeader)
+            throws IOException {
         Message in = exchange.getIn();
         String zipFile = in.getHeader(Lambda2Constants.ZIP_FILE, String.class);
+        if (ObjectHelper.isNotEmpty(zipFile) && !allowZipFileFromHeader) {
+            throw new IllegalArgumentException(
+                    "The " + Lambda2Constants.ZIP_FILE + " header is set, but the endpoint does not allow it: set the"
+                                               + " allowZipFileFromHeader option to true, or set the zip file as the"
+                                               + " message body");
+        }
         String s3Bucket = in.getHeader(Lambda2Constants.S3_BUCKET, String.class);
         String s3Key = in.getHeader(Lambda2Constants.S3_KEY, String.class);
         String s3ObjectVersion = in.getHeader(Lambda2Constants.S3_OBJECT_VERSION, String.class);
@@ -420,7 +428,7 @@ public class Lambda2Producer extends DefaultProducer {
             CreateFunctionRequest.Builder builder = CreateFunctionRequest.builder();
             builder.functionName(getEndpoint().getFunction());
 
-            FunctionCodeSource code = determineFunctionCode(exchange);
+            FunctionCodeSource code = determineFunctionCode(exchange, getConfiguration().isAllowZipFileFromHeader());
             builder.code(FunctionCode.builder().zipFile(code.zipFile()).s3Bucket(code.s3Bucket()).s3Key(code.s3Key())
                     .s3ObjectVersion(code.s3ObjectVersion()).build());
 
@@ -525,7 +533,7 @@ public class Lambda2Producer extends DefaultProducer {
             UpdateFunctionCodeRequest.Builder builder = UpdateFunctionCodeRequest.builder();
             builder.functionName(getEndpoint().getFunction());
 
-            FunctionCodeSource code = determineFunctionCode(exchange);
+            FunctionCodeSource code = determineFunctionCode(exchange, getConfiguration().isAllowZipFileFromHeader());
             builder.zipFile(code.zipFile()).s3Bucket(code.s3Bucket()).s3Key(code.s3Key())
                     .s3ObjectVersion(code.s3ObjectVersion());
 
