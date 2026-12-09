@@ -1270,7 +1270,10 @@ public interface NatsEndpointBuilderFactory {
         }
         /**
          * To use a custom HeaderFilterStrategy to filter the headers that are
-         * sent to and received from NATS.
+         * sent to and received from NATS. The default strategy keeps the Camel
+         * headers (names starting with Camel or camel, in any case) out of NATS
+         * in both directions: they are not sent as NATS headers and are not
+         * taken from incoming NATS messages; all other headers are mapped.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1286,7 +1289,10 @@ public interface NatsEndpointBuilderFactory {
         }
         /**
          * To use a custom HeaderFilterStrategy to filter the headers that are
-         * sent to and received from NATS.
+         * sent to and received from NATS. The default strategy keeps the Camel
+         * headers (names starting with Camel or camel, in any case) out of NATS
+         * in both directions: they are not sent as NATS headers and are not
+         * taken from incoming NATS messages; all other headers are mapped.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -2145,7 +2151,10 @@ public interface NatsEndpointBuilderFactory {
         }
         /**
          * To use a custom HeaderFilterStrategy to filter the headers that are
-         * sent to and received from NATS.
+         * sent to and received from NATS. The default strategy keeps the Camel
+         * headers (names starting with Camel or camel, in any case) out of NATS
+         * in both directions: they are not sent as NATS headers and are not
+         * taken from incoming NATS messages; all other headers are mapped.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -2161,7 +2170,10 @@ public interface NatsEndpointBuilderFactory {
         }
         /**
          * To use a custom HeaderFilterStrategy to filter the headers that are
-         * sent to and received from NATS.
+         * sent to and received from NATS. The default strategy keeps the Camel
+         * headers (names starting with Camel or camel, in any case) out of NATS
+         * in both directions: they are not sent as NATS headers and are not
+         * taken from incoming NATS messages; all other headers are mapped.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -2916,7 +2928,10 @@ public interface NatsEndpointBuilderFactory {
         }
         /**
          * To use a custom HeaderFilterStrategy to filter the headers that are
-         * sent to and received from NATS.
+         * sent to and received from NATS. The default strategy keeps the Camel
+         * headers (names starting with Camel or camel, in any case) out of NATS
+         * in both directions: they are not sent as NATS headers and are not
+         * taken from incoming NATS messages; all other headers are mapped.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -2932,7 +2947,10 @@ public interface NatsEndpointBuilderFactory {
         }
         /**
          * To use a custom HeaderFilterStrategy to filter the headers that are
-         * sent to and received from NATS.
+         * sent to and received from NATS. The default strategy keeps the Camel
+         * headers (names starting with Camel or camel, in any case) out of NATS
+         * in both directions: they are not sent as NATS headers and are not
+         * taken from incoming NATS messages; all other headers are mapped.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
