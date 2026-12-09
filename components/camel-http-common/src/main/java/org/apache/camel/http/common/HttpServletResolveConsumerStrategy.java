@@ -18,13 +18,13 @@ package org.apache.camel.http.common;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.camel.support.RestConsumerContextPathMatcher;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 
 /**
  * A default implementation of {@link org.apache.camel.http.common.ServletResolveConsumerStrategy}.
@@ -78,7 +78,7 @@ public class HttpServletResolveConsumerStrategy implements ServletResolveConsume
     }
 
     private static boolean matchRestMethod(String method, String restrict) {
-        return restrict == null || restrict.toLowerCase(Locale.ENGLISH).contains(method.toLowerCase(Locale.ENGLISH));
+        return HttpMethodRestrictHelper.isMethodAllowed(restrict, method);
     }
 
 }

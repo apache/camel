@@ -80,6 +80,7 @@ public final class SecurityUtils {
         map.put("allowurlbody", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowurlcopysource", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowurlsource", new SecurityOption(INSECURE_DEV, "true"));
+        map.put("allowzipfilefromheader", new SecurityOption(INSECURE_DEV, "true"));
         map.put("devconsoleenabled", new SecurityOption(INSECURE_DEV, "true"));
         map.put("downloadenabled", new SecurityOption(INSECURE_DEV, "true"));
         map.put("failonunknownhost", new SecurityOption(INSECURE_SSL, VALUE_FALSE));
@@ -178,6 +179,7 @@ public final class SecurityUtils {
         owners.put("allowsharedstatefulkey", Set.of(
                 "component:pqc"));
         owners.put("allowtemplatefromheader", Set.of(
+                "component:freemarker",
                 "component:sqlstored"));
         owners.put("allowurlbody", Set.of(
                 "component:ldif"));
@@ -185,6 +187,8 @@ public final class SecurityUtils {
                 "component:duckdb"));
         owners.put("allowurlsource", Set.of(
                 "component:docling"));
+        owners.put("allowzipfilefromheader", Set.of(
+                "component:aws2lambda"));
         owners.put("failonunknownhost", Set.of(
                 "component:ssh"));
         owners.put("failopen", Set.of(

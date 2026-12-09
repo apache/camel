@@ -35,7 +35,6 @@ import org.apache.camel.component.jcache.JCacheHelper;
 import org.apache.camel.component.jcache.JCacheManager;
 import org.apache.camel.component.jcache.support.HazelcastTest;
 import org.apache.camel.support.KeyValueIdempotentRepository;
-import org.apache.camel.support.KeyValueTtlValue;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +51,7 @@ class JCacheKeyValueRepositoryConcurrentPutIfAbsentTest extends CamelTestSupport
 
     @Test
     void testConcurrentAddOfTheSameKeyAddsItOnce() throws Exception {
-        JCacheManager<String, KeyValueTtlValue> cacheManager
+        JCacheManager<String, String> cacheManager
                 = JCacheHelper.createManager(context, new JCacheConfiguration("kvrepo-concurrent"));
         ExecutorService executor = Executors.newFixedThreadPool(2);
         JCacheKeyValueRepository repository = new JCacheKeyValueRepository();
@@ -78,8 +77,8 @@ class JCacheKeyValueRepositoryConcurrentPutIfAbsentTest extends CamelTestSupport
      * two check-then-put sequences both check before either puts.
      */
     @SuppressWarnings("unchecked")
-    private Cache<String, KeyValueTtlValue> readersMeetCache(Cache<String, KeyValueTtlValue> delegate) {
-        return (Cache<String, KeyValueTtlValue>) Proxy.newProxyInstance(getClass().getClassLoader(),
+    private Cache<String, String> readersMeetCache(Cache<String, String> delegate) {
+        return (Cache<String, String>) Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[] { Cache.class },
                 (proxy, method, args) -> {
                     Object answer = invoke(delegate, method, args);

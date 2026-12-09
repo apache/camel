@@ -38,7 +38,8 @@ import org.apache.camel.StreamCache;
  * A {@code KeyValueRepository} stores a {@link String}, a {@code byte[]} or {@code null}, and nothing else. The
  * repositories that keep their data outside the JVM store a {@code String} as its UTF-8 text and a {@code byte[]} as it
  * is, never with Java serialization, and keep the type of the value next to it (a column, a Redis hash field or the
- * first byte of a Kafka record), or store the {@code String} or {@code byte[]} natively (the data grids), so that the
+ * first byte of a Kafka record) or in front of it (the text that {@link KeyValueTtlValue#encode()} writes, in the
+ * Ehcache and JCache caches), or store the {@code String} or {@code byte[]} natively (the data grids), so that the
  * value is read back with the type it was stored with. {@link #valueType(Object)} rejects any other type, and
  * {@link #toBytes(Object)} and {@link #fromBytes(ValueType, byte[])} convert a value to the bytes to store and back.
  *

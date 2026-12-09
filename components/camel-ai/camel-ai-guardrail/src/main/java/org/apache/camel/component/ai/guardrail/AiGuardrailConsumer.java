@@ -34,6 +34,7 @@ import org.apache.camel.Processor;
 import org.apache.camel.ShutdownRunningTask;
 import org.apache.camel.StartupListener;
 import org.apache.camel.api.management.ManagedAttribute;
+import org.apache.camel.api.management.ManagedOperation;
 import org.apache.camel.api.management.ManagedResource;
 import org.apache.camel.component.ai.guardrail.AiGuardrailEvent.Reason;
 import org.apache.camel.spi.ShutdownAware;
@@ -166,6 +167,17 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
     @ManagedAttribute(description = "Number of calls rejected because the route was saturated")
     public long getRejectedCount() {
         return rejections.sum();
+    }
+
+    @ManagedOperation(description = "Resets the counters")
+    public void resetCounters() {
+        calls.reset();
+        successes.reset();
+        rewrites.reset();
+        failures.reset();
+        fatals.reset();
+        timeouts.reset();
+        rejections.reset();
     }
 
     /**

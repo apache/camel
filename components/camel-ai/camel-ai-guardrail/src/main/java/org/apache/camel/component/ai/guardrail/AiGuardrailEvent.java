@@ -17,6 +17,9 @@
 package org.apache.camel.component.ai.guardrail;
 
 import java.io.Serial;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.EventObject;
 import java.util.List;
 
@@ -80,11 +83,12 @@ public final class AiGuardrailEvent extends EventObject implements AiEvent {
     private final Reason reason;
     private long timestamp;
 
-    public AiGuardrailEvent(String guardrailName, List<String> tags, AiGuardrailType guardrailType, String outcome,
+    public AiGuardrailEvent(String guardrailName, Collection<String> tags, AiGuardrailType guardrailType, String outcome,
                             Reason reason) {
         super(guardrailName != null ? guardrailName : AiGuardrail.SCHEME);
         this.guardrailName = guardrailName;
-        this.tags = List.copyOf(tags);
+        // a tag of the call may be null (NO_ROUTE): List.copyOf would throw
+        this.tags = Collections.unmodifiableList(new ArrayList<>(tags));
         this.guardrailType = guardrailType;
         this.outcome = outcome;
         this.reason = reason;

@@ -45,6 +45,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.MimeTypeHelper;
 import org.apache.camel.util.ObjectHelper;
 
@@ -133,7 +134,9 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
                             + " camel-platform-http-vertx)")
     private boolean stripUriPrefix;
     @UriParam(label = "consumer", description = "A comma separated list of the HTTP methods that this endpoint serves,"
-                                                + " such as GET,POST. When not set, all methods are served.")
+                                                + " such as GET,POST. Each method is trimmed and compared ignoring case."
+                                                + " Use all, or leave the option unset, to serve all methods. A blank"
+                                                + " value fails the consumer at startup.")
     private String httpMethodRestrict;
     @UriParam(label = "consumer",
               description = "A comma separated list of the content types that this endpoint accepts in the Content-Type"
@@ -274,6 +277,7 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
 
     @Override
     public DefaultPlatformHttpConsumer createConsumer(Processor processor) throws Exception {
+        HttpMethodRestrictHelper.validate(httpMethodRestrict);
         PlatformHttpSecurityHandler securityHandler = createSecurityHandler();
         DefaultPlatformHttpConsumer consumer = new DefaultPlatformHttpConsumer(this, processor, securityHandler);
         configureConsumer(consumer);
