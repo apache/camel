@@ -209,8 +209,9 @@ public class UndertowEndpoint extends DefaultEndpoint
                             + " CamelUndertowHttpHandler, an io.undertow.server.HttpHandler with a next handler, for example"
                             + " to add security. The consumer wraps its handler with them: the last one in the list is the"
                             + " outermost, so it handles a request first. On a WebSocket endpoint, they handle the upgrade"
-                            + " request. Each endpoint needs its own handler beans, as the consumer sets the next handler on"
-                            + " them.")
+                            + " request. A handler bean can be shared by several endpoints, such as all the rest-dsl"
+                            + " consumers when it is set with endpointProperty of the rest configuration: a request then"
+                            + " continues with the handlers, the options and the route of the endpoint it was sent to.")
     private String handlers;
     @UriParam(label = "producer", defaultValue = "true",
               description = "Whether the producer sends the Host header of the message as the Host header of the request,"

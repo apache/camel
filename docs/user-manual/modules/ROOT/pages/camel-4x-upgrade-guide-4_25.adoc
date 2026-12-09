@@ -954,6 +954,26 @@ of an endpoint option, no endpoint is created for each value of the header, and 
 warning by default, and fails the startup with `camel.main.profile = prod` unless you relax
 `camel.security.insecureDevPolicy`.
 
+=== camel-undertow - https and wss endpoints need an SSL configuration, shared handler beans, rest-dsl binding options
+
+A consumer, or a WebSocket producer, with an `https` or `wss` URI now fails to start when it has no SSL
+configuration (`sslContextParameters` on the endpoint or the component, or `useGlobalSslContextParameters=true`). Before,
+it started an Undertow server without TLS. This also applies to rest-dsl with `restConfiguration().scheme("https")`. The
+endpoints on the same host and port must now all use TLS, or none: an endpoint that does not match the server that
+already runs on its port fails to start. An `http` or `ws` endpoint that gets an SSL configuration, for example from
+the component, still starts the server with TLS, and now logs a warning.
+
+A handler bean of the `handlers` option can now be shared by several endpoints, for example with
+`restConfiguration().endpointProperty("handlers", "#myHandler")`: each request continues with the handlers, options
+and route of the endpoint it was sent to. Before, the endpoint that started last set the next handler of the bean, so
+the requests to the other endpoints that use the bean continued with the handlers, options and route of that endpoint.
+A handler bean now always gets an internal handler as its next handler, which continues with the chain of the
+endpoint of the request; a bean that keeps the next handler should call it as before.
+
+The rest-dsl consumers now apply the `headerFilterStrategy` and `transferException` options of the endpoint, for
+example set with `restConfiguration().endpointProperty(...)`. Before, only `muteException` was applied, and the
+default header filter strategy and `transferException=false` were used.
+
 === camel-whatsapp - a rejected webhook verification request no longer reaches the route
 
 In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and
