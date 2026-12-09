@@ -27,9 +27,13 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-/*
+/**
  * An interface used to represent a trace in a given format.
+ *
+ * @deprecated use camel-opentelemetry2 instead: <tt>camel run --observe</tt> keeps the spans in memory, and
+ *             <tt>camel cmd span</tt> shows them.
  */
+@Deprecated(since = "4.25")
 public interface DevTraceFormat {
 
     String format(DevTrace trace);
