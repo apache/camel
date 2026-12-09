@@ -53,6 +53,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -155,16 +156,8 @@ class DependencyResolutionTest {
         });
 
         DebugMojo mojo = configure(new DebugMojo(repositorySystem));
-        MavenProject project = (MavenProject) getField(mojo, AbstractExecMojo.class, "project");
-        when(project.getGroupId()).thenReturn("com.example");
-        when(project.getArtifactId()).thenReturn("app");
-        when(project.getVersion()).thenReturn("1.0");
-        Build build = new Build();
-        build.setOutputDirectory(new File("target/classes").getPath());
-        when(project.getBuild()).thenReturn(build);
         // the project uses another Camel version than the plugin
-        when(project.getArtifacts()).thenReturn(Set.of(mavenArtifact("camel-core-engine", PROJECT_CAMEL_VERSION)));
-        setField(mojo, RunMojo.class, "includeProjectDependencies", true);
+        withProjectArtifacts(mojo, mavenArtifact("camel-core-engine", PROJECT_CAMEL_VERSION));
 
         mojo.getClasspath();
 
@@ -172,6 +165,46 @@ class DependencyResolutionTest {
         assertThat(requests).extracting(request -> request.getCollectRequest().getRoot().getArtifact().toString())
                 .containsExactly("org.apache.camel:camel-debug:jar:" + PROJECT_CAMEL_VERSION,
                         "org.apache.camel:camel-dsl-modeline:jar:" + PROJECT_CAMEL_VERSION);
+    }
+
+    @Test
+    void devAddsModelineWhenTheProjectHasCamelDebug() throws Exception {
+        when(repositorySystem.resolveDependencies(any(), any())).thenAnswer(invocation -> {
+            DependencyRequest request = invocation.getArgument(1);
+            requests.add(request);
+            return result(request);
+        });
+
+        DevMojo mojo = configure(new DevMojo(repositorySystem));
+        withProjectArtifacts(mojo, mavenArtifact("camel-core-engine", PROJECT_CAMEL_VERSION),
+                mavenArtifact("camel-debug", PROJECT_CAMEL_VERSION));
+
+        mojo.getClasspath();
+
+        // camel-debug in the project must not stop camel:dev from adding camel-dsl-modeline
+        assertThat(requests).extracting(request -> request.getCollectRequest().getRoot().getArtifact().toString())
+                .containsExactly("org.apache.camel:camel-dsl-modeline:jar:" + PROJECT_CAMEL_VERSION);
+        // camel:dev never adds camel-debug, so it must not announce it
+        verify(log, never()).info(contains("camel-debug"));
+    }
+
+    @Test
+    void debugDoesNotAddCamelDebugWhenTheProjectHasIt() throws Exception {
+        when(repositorySystem.resolveDependencies(any(), any())).thenAnswer(invocation -> {
+            DependencyRequest request = invocation.getArgument(1);
+            requests.add(request);
+            return result(request);
+        });
+
+        DebugMojo mojo = configure(new DebugMojo(repositorySystem));
+        withProjectArtifacts(mojo, mavenArtifact("camel-core-engine", PROJECT_CAMEL_VERSION),
+                mavenArtifact("camel-debug", PROJECT_CAMEL_VERSION));
+
+        mojo.getClasspath();
+
+        // the camel-debug of the project is kept, only camel-dsl-modeline is added
+        assertThat(requests).extracting(request -> request.getCollectRequest().getRoot().getArtifact().toString())
+                .containsExactly("org.apache.camel:camel-dsl-modeline:jar:" + PROJECT_CAMEL_VERSION);
     }
 
     @Test
@@ -214,6 +247,18 @@ class DependencyResolutionTest {
         mojo.setPluginContext(pluginContext);
         mojo.setLog(log);
         return mojo;
+    }
+
+    private static void withProjectArtifacts(RunMojo mojo, Artifact... artifacts) throws Exception {
+        MavenProject project = (MavenProject) getField(mojo, AbstractExecMojo.class, "project");
+        when(project.getGroupId()).thenReturn("com.example");
+        when(project.getArtifactId()).thenReturn("app");
+        when(project.getVersion()).thenReturn("1.0");
+        Build build = new Build();
+        build.setOutputDirectory(new File("target/classes").getPath());
+        when(project.getBuild()).thenReturn(build);
+        when(project.getArtifacts()).thenReturn(Set.of(artifacts));
+        setField(mojo, RunMojo.class, "includeProjectDependencies", true);
     }
 
     private static DependencyResult result(DependencyRequest request, String... artifactIds) {
