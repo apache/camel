@@ -70,7 +70,7 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         config.setFilters(resolveAndRemoveReferenceListParameter(parameters, "filters", IoFilter.class));
 
         // an exchangePattern in the uri takes precedence over the one that sync implies
-        boolean exchangePatternInUri = parameters.containsKey("exchangePattern");
+        boolean exchangePatternInUri = parameters.keySet().stream().anyMatch("exchangePattern"::equalsIgnoreCase);
         MinaEndpoint endpoint = createEndpoint(uri, config);
         setProperties(endpoint, parameters);
         if (!exchangePatternInUri) {

@@ -18,12 +18,11 @@ package org.apache.camel.component.mina;
 
 import org.apache.camel.Consumer;
 import org.apache.camel.ExchangePattern;
-import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class MinaExchangePatternTest extends CamelTestSupport {
+class MinaExchangePatternTest extends BaseMinaTest {
 
     @Test
     void syncTrueGivesInOut() {
@@ -39,6 +38,7 @@ class MinaExchangePatternTest extends CamelTestSupport {
     void exchangePatternInTheUriTakesPrecedenceOverSync() {
         assertEquals(ExchangePattern.InOut, endpoint("sync=false&exchangePattern=InOut").getExchangePattern());
         assertEquals(ExchangePattern.InOnly, endpoint("sync=true&exchangePattern=InOnly").getExchangePattern());
+        assertEquals(ExchangePattern.InOnly, endpoint("sync=true&exchangepattern=InOnly").getExchangePattern());
     }
 
     @Test
@@ -54,7 +54,6 @@ class MinaExchangePatternTest extends CamelTestSupport {
     }
 
     private MinaEndpoint endpoint(String options) {
-        // the endpoints are only created, never started, so the port is not bound
-        return context.getEndpoint("mina:tcp://localhost:12345?" + options, MinaEndpoint.class);
+        return context.getEndpoint("mina:tcp://localhost:" + getPort() + "?" + options, MinaEndpoint.class);
     }
 }
