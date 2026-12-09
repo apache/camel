@@ -2639,7 +2639,7 @@ public interface ComponentsBuilderFactory {
      * Recognize celebrities and tag the objects, scenes and concepts in images
      * with Huawei Cloud Image Recognition.
      * 
-     * Category: cloud,messaging
+     * Category: cloud,ai
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-imagerecognition
      * 

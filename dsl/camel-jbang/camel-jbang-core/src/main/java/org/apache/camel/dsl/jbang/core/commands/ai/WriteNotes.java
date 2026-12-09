@@ -486,6 +486,135 @@ final class WriteNotes {
         return notes;
     }
 
+    /** A simple function in a log message, such as ${body[lines]}. */
+    private static final Pattern SIMPLE_FUNCTION = Pattern.compile("\\$\\{[^{}]*}");
+
+    /**
+     * A log message whose simple function logged a list of maps, as the lines of the reload output show it: [{sku=MUG,
+     * qty=3}, {sku=CAP, qty=1}]. A list of maps in a log line is the text of Java's toString, seldom what a person
+     * reads; most often a count or one field was meant. Local-model benchmark, route-filter-and-multicast step 2 ("logs
+     * Warehouse: pick &lt;n&gt; line(s)"): qwen4 wrote ${body[lines]} in 30 of 50 runs (Dec 2026), and took the line
+     * "Warehouse: pick [{sku=CAMEL-MUG, qty=3, price=9.5}] line(s)" for right. Matched by the literal text around the
+     * functions, so a line is only taken for this message when it has all of it. Each note is "Line N: ..." for the
+     * line of the log, once per message.
+     */
+    static List<String> listInLogNotes(String content, List<String> output) {
+        List<String> notes = new ArrayList<>();
+        if (content == null || output == null || output.isEmpty() || !content.contains("${")) {
+            return notes;
+        }
+        Object doc;
+        try {
+            doc = new Yaml(new SafeConstructor(new LoaderOptions())).load(content);
+        } catch (RuntimeException e) {
+            return notes;
+        }
+        try {
+            Map<String, String> messages = new LinkedHashMap<>();
+            logMessages(doc, "", messages);
+            Node root = null;
+            for (Map.Entry<String, String> m : messages.entrySet()) {
+                String note = listInLog(m.getValue(), output);
+                if (note != null) {
+                    root = root != null ? root : YamlPointerLines.root(content);
+                    int line = YamlPointerLines.line(root, m.getKey(), null);
+                    notes.add((line > 0 ? "Line " + line + ": " : "") + note);
+                }
+            }
+        } catch (RuntimeException e) {
+            // a shape the walk does not know: a note must never fail the write
+        }
+        return notes;
+    }
+
+    /** The note for one log message, when a line of the output is this message with a list of maps in a function. */
+    private static String listInLog(String message, List<String> output) {
+        List<String> functions = new ArrayList<>();
+        StringBuilder regex = new StringBuilder();
+        Matcher m = SIMPLE_FUNCTION.matcher(message);
+        int last = 0;
+        while (m.find()) {
+            regex.append(Pattern.quote(message.substring(last, m.start()))).append("(.*?)");
+            functions.add(m.group());
+            last = m.end();
+        }
+        if (functions.isEmpty()) {
+            return null;
+        }
+        regex.append(Pattern.quote(message.substring(last)));
+        Pattern line = Pattern.compile(regex.toString(), Pattern.DOTALL);
+        for (String out : output) {
+            Matcher lm = line.matcher(out);
+            if (!lm.matches()) {
+                continue;
+            }
+            for (int g = 1; g <= lm.groupCount(); g++) {
+                int items = mapsInList(lm.group(g).trim());
+                if (items > 0) {
+                    String function = functions.get(g - 1);
+                    String inner = function.substring(2, function.length() - 1);
+                    String shown = lm.group(g).trim();
+                    return "this log message logs " + function + " as a list of " + items + (items == 1 ? " map" : " maps")
+                           + " (\"" + (shown.length() > 80 ? shown.substring(0, 77) + "..." : shown) + "\")."
+                           + " For the number of items write ${" + inner + ".size()}; for a field of the first,"
+                           + " ${" + inner + "[0][name]}; to log each one, split on ${" + inner + "}.";
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The number of maps when the text is the toString of a list of maps, [{a=1}, {b=2}], otherwise 0. Commas and
+     * braces inside a map do not count.
+     */
+    static int mapsInList(String text) {
+        if (text.length() < 4 || !text.startsWith("[{") || !text.endsWith("}]") || !text.contains("=")) {
+            return 0;
+        }
+        int depth = 0;
+        int maps = 0;
+        for (int i = 1; i < text.length() - 1; i++) {
+            char c = text.charAt(i);
+            if (c == '{' || c == '[') {
+                if (depth == 0 && c == '{') {
+                    maps++;
+                } else if (depth == 0) {
+                    return 0;
+                }
+                depth++;
+            } else if (c == '}' || c == ']') {
+                depth--;
+                if (depth < 0) {
+                    return 0;
+                }
+            } else if (depth == 0 && c != ',' && c != ' ') {
+                return 0;
+            }
+        }
+        return depth == 0 ? maps : 0;
+    }
+
+    /** Adds the pointer and message of each log step under the node: - log: "text", or - log: with message:. */
+    private static void logMessages(Object node, String at, Map<String, String> messages) {
+        if (node instanceof List<?> list) {
+            for (int i = 0; i < list.size(); i++) {
+                logMessages(list.get(i), at + "/" + i, messages);
+            }
+        } else if (node instanceof Map<?, ?> map) {
+            if (map.size() == 1 && map.containsKey("log")) {
+                Object log = map.get("log");
+                Object message = log instanceof Map<?, ?> eip ? eip.get("message") : log;
+                if (message instanceof String text && text.contains("${")) {
+                    messages.put(at, text);
+                }
+            }
+            for (Map.Entry<?, ?> e : map.entrySet()) {
+                logMessages(e.getValue(), at + "/" + e.getKey(), messages);
+            }
+        }
+    }
+
     /**
      * Adds the pointer of each idempotentConsumer step under the node that skips duplicates and whose steps check
      * CamelDuplicateMessage, with whether they check it with == false. Any list or map is walked: an idempotentConsumer

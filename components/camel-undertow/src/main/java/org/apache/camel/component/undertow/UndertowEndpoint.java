@@ -52,6 +52,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
@@ -133,9 +134,10 @@ public class UndertowEndpoint extends DefaultEndpoint
                             + " that a consumer or a WebSocket producer uses, and of the connections of an https producer.")
     private SSLContextParameters sslContextParameters;
     @UriParam(label = "consumer",
-              description = "A comma-separated list of the HTTP methods that the consumer accepts, in upper case and"
-                            + " without spaces, such as GET,POST. A request with another method gets 405 Method Not Allowed."
-                            + " By default, all methods are accepted.")
+              description = "A comma-separated list of the HTTP methods that the consumer accepts, such as GET,POST."
+                            + " Each method is trimmed and compared ignoring case. A request with another method gets 405"
+                            + " Method Not Allowed. Use all, or leave the option unset, to accept all methods. A blank value"
+                            + " fails the consumer at startup.")
     private String httpMethodRestrict;
     @UriParam(label = "consumer", defaultValue = "false",
               description = "Whether the consumer also serves the requests to the paths below its path, such as /foo/bar"
@@ -292,6 +294,7 @@ public class UndertowEndpoint extends DefaultEndpoint
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
+        HttpMethodRestrictHelper.validate(httpMethodRestrict);
         return new UndertowConsumer(this, processor);
     }
 

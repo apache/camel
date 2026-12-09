@@ -67,12 +67,11 @@ public final class A2AConstants {
                             + " it: to continue a task, send a Message whose taskId is set.",
               javaType = "String")
     public static final String TASK_ID = "CamelA2ATaskId";
-    @Metadata(label = "common",
+    @Metadata(label = "producer",
               description = "The id of the push notification config for the producer operations PUSH_CONFIG_GET and"
                             + " PUSH_CONFIG_DELETE, which the producer sets from the response of PUSH_CONFIG_CREATE"
-                            + " and PUSH_CONFIG_GET. With protocolBinding HTTP+JSON, these two operations do not read"
-                            + " it, and take the task id and the config id from the CamelA2ATaskId header written as"
-                            + " taskId:configId.",
+                            + " and PUSH_CONFIG_GET. With protocolBinding HTTP+JSON, a CamelA2ATaskId header written as"
+                            + " taskId:configId is also accepted, and then this header is not read.",
               javaType = "String")
     public static final String PUSH_CONFIG_ID = "CamelA2APushConfigId";
     @Metadata(label = "producer",
@@ -102,15 +101,24 @@ public final class A2AConstants {
                             + " consumer instead.",
               javaType = "String")
     public static final String RESPONSE_TYPE = "CamelA2AResponseType";
+    /**
+     * @deprecated not used: the consumer removes every header whose name starts with Camel from the HTTP request, and
+     *             the producer does not send it.
+     */
+    @Deprecated
     @Metadata(label = "common",
-              description = "Not used: the consumer looks for it in the HTTP request after it removed every header"
-                            + " whose name starts with Camel, so the configuration of the request and the"
-                            + " returnImmediately option apply. The producer does not send it.",
+              description = "Not used: the consumer removes every header whose name starts with Camel from the HTTP"
+                            + " request, so the configuration of the request and the returnImmediately option apply."
+                            + " The producer does not send it.",
+              deprecationNote = "Not used. A client sets returnImmediately in the configuration of its SendMessage"
+                                + " request; the consumer also has the returnImmediately option.",
               javaType = "Boolean")
     public static final String RETURN_IMMEDIATELY = "CamelA2AReturnImmediately";
-    @Metadata(label = "common",
+    @Metadata(label = "producer",
               description = "The maximum number of the latest messages of the task history that the remote agent"
-                            + " returns, for the producer operations TASK_GET and TASK_SUBSCRIBE.",
+                            + " returns, for the producer operation TASK_GET. It replaces the historyLength option. The"
+                            + " producer also sends it with TASK_SUBSCRIBE, for remote agents that read it:"
+                            + " SubscribeToTask of A2A 1.0 has no history length.",
               javaType = "Integer")
     public static final String HISTORY_LENGTH = "CamelA2AHistoryLength";
     @Metadata(label = "consumer",
@@ -122,36 +130,43 @@ public final class A2AConstants {
     public static final String USER_PROFILE = "CamelA2AUserProfile";
     public static final String OAUTH_TOKEN_VALIDATION_RESULT = "CamelOAuthTokenValidationResult";
     public static final String RESPONSE_TASK = "CamelA2AResponseTask";
-    @Metadata(label = "common",
+    @Metadata(label = "producer",
               description = "Only list the tasks of this context id, for the producer operation TASK_LIST.",
               javaType = "String")
     public static final String LIST_CONTEXT_ID = "CamelA2AListContextId";
-    @Metadata(label = "common",
+    @Metadata(label = "producer",
               description = "The maximum number of tasks of the page that the remote agent returns, for the producer"
                             + " operation TASK_LIST.",
               javaType = "Integer")
     public static final String LIST_PAGE_SIZE = "CamelA2AListPageSize";
-    @Metadata(label = "common",
+    @Metadata(label = "producer",
               description = "The token of the page of tasks to return, for the producer operation TASK_LIST: the"
-                            + " nextPageToken of the previous response, which only dataFormat RAW gives.",
+                            + " CamelA2AListNextPageToken header of the previous response.",
               javaType = "String")
     public static final String LIST_PAGE_TOKEN = "CamelA2AListPageToken";
-    @Metadata(label = "common",
+    @Metadata(label = "producer",
+              description = "The nextPageToken of the response of the producer operation TASK_LIST, to send as the"
+                            + " CamelA2AListPageToken header for the next page. Not set when the response gives no"
+                            + " token, nor with dataFormat RAW.",
+              javaType = "String")
+    public static final String LIST_NEXT_PAGE_TOKEN = "CamelA2AListNextPageToken";
+    @Metadata(label = "producer",
               description = "Whether the remote agent includes the artifacts of the tasks, for the producer operation"
                             + " TASK_LIST.",
               javaType = "Boolean")
     public static final String LIST_INCLUDE_ARTIFACTS = "CamelA2AListIncludeArtifacts";
-    @Metadata(label = "common",
+    @Metadata(label = "producer",
               description = "The maximum number of the latest messages of the history of each task that the remote"
-                            + " agent returns, for the producer operation TASK_LIST.",
+                            + " agent returns, for the producer operation TASK_LIST. It replaces the historyLength"
+                            + " option.",
               javaType = "Integer")
     public static final String LIST_HISTORY_LENGTH = "CamelA2AListHistoryLength";
-    @Metadata(label = "common",
+    @Metadata(label = "producer",
               description = "Only list the tasks whose status changed after this time, an ISO-8601 date-time with an"
                             + " offset, for the producer operation TASK_LIST.",
               javaType = "String")
     public static final String LIST_STATUS_TIMESTAMP_AFTER = "CamelA2AListStatusTimestampAfter";
-    @Metadata(label = "common",
+    @Metadata(label = "producer",
               description = "Only list the tasks in these states, a comma-separated list such as"
                             + " TASK_STATE_WORKING,TASK_STATE_COMPLETED, for the producer operation TASK_LIST.",
               javaType = "String")

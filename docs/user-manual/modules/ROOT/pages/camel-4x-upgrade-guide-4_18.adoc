@@ -144,6 +144,23 @@ documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized,
 option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set
 `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
 
+=== camel-aws2-lambda - the CamelAwsLambdaZipFile header needs allowZipFileFromHeader
+
+The `createFunction` and `updateFunction` operations now use the local file named by the `CamelAwsLambdaZipFile` header
+only when the new endpoint option `allowZipFileFromHeader` is `true`. It defaults to `false`, and a message with this
+header then fails the exchange with an `IllegalArgumentException` that names the option. A route that sets this header
+must either set `allowZipFileFromHeader=true` on the endpoint, or set the content of the zip file as the message body
+instead, for example as a `byte[]`. With the option enabled, a message body still takes precedence over the header,
+as before. The S3 headers work as before.
+
+=== camel-dropbox - the CamelDropboxLocalPath header needs allowLocalPathFromHeader
+
+The `put` operation now uses the local file or folder named by the `CamelDropboxLocalPath` header only when the new
+endpoint option `allowLocalPathFromHeader` is `true`. It defaults to `false`, and a message with this header then fails
+the exchange with an `IllegalArgumentException` that names the option. A route that sets this header must either set
+`allowLocalPathFromHeader=true` on the endpoint, or use the `localPath` option instead. Without the header, `localPath`
+and the message body work as before.
+
 === camel-jira - the producers check the CamelJiraIssueKey header
 
 The producers that work on an existing issue (`addComment`, `addWorkLog`, `attach`, `deleteIssue`, `fetchComments`,
@@ -164,6 +181,14 @@ route, with the `hub.challenge` as the body.
 
 An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it
 matched an empty `hub.verify_token`.
+
+=== camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - oauthToken, key, quotaUser, userIp and callback are not set on the request
+
+The producers no longer set the standard Google API parameters `oauthToken`, `key`, `quotaUser`, `userIp` and
+`callback` on the request from headers such as `CamelGoogleDrive.quotaUser` (the names are matched ignoring case).
+These headers are now ignored: the client always calls the API with the credential configured on the endpoint, and
+the quota is charged to that credential. Other standard parameters, such as `fields` and `alt`, are still set from
+headers.
 
 === camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 

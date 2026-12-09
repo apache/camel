@@ -47,7 +47,7 @@ class EhcacheKeyValueRepositoryTest {
                 .withCache(CACHE_NAME,
                         CacheConfigurationBuilder.newCacheConfigurationBuilder(
                                 String.class,
-                                KeyValueTtlValue.class,
+                                String.class,
                                 ResourcePoolsBuilder.heap(100)))
                 .build(true);
 
@@ -314,7 +314,8 @@ class EhcacheKeyValueRepositoryTest {
         repository.put("key1", "value1", Duration.ofMillis(100));
         // wait on the cache itself, as reading through the repository would remove the expired entry
         await().atMost(2, TimeUnit.SECONDS)
-                .until(() -> cacheManager.getCache(CACHE_NAME, String.class, KeyValueTtlValue.class).get("key1").isExpired());
+                .until(() -> KeyValueTtlValue
+                        .decode(cacheManager.getCache(CACHE_NAME, String.class, String.class).get("key1"), "key1").isExpired());
 
         assertThat(repository.putIfAbsent("key1", "value2", null)).isNull();
         assertThat(repository.get("key1")).isEqualTo("value2");

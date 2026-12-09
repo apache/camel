@@ -152,7 +152,8 @@ public class DefaultSqlPrepareStatementStrategy implements SqlPrepareStatementSt
             final String query, final String preparedQuery, final int expectedParams, final Exchange exchange,
             final Object value)
             throws SQLException {
-        if (hasNamedParameters(query)) {
+        // the :?name text is a named parameter only when prepareQuery replaced it (so not with allowNamedParameters=false)
+        if (hasNamedParameters(query) && !hasNamedParameters(preparedQuery)) {
             // create an iterator that returns the value in the named order
             return new PopulateIterator(query, exchange, value);
         } else {
