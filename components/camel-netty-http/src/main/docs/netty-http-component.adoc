@@ -129,8 +129,13 @@ specified (`_someRealm_` in the example above) and use the JAAS realm and the
 `JAAS \{\{LoginModule}}s` of this realm for authentication.
 
 Once the credential of a request has been checked, the `Authorization` header is removed from the message, so it is
-not passed on to the route. The `CamelHttpAuthentication` header is still set to `Basic`. A request to a resource
-that the security constraint does not restrict keeps the header as sent.
+not passed on to the route, and the `CamelHttpAuthentication` header is set to `Basic`. A request to a resource
+that the security constraint does not restrict keeps the `Authorization` header as sent.
+
+The `CamelHttpAuthentication` header is only set when Camel checked the login, so a route can use it to know that
+the user logged in with HTTP Basic. When the endpoint has no `securityConfiguration`, or the resource is not
+restricted, the header is not set, even if the request has an `Authorization` header. In that case the consumer also
+removes a `CamelHttpAuthentication` header that a custom `nettyHttpBinding` set.
 
 ==== Specifying ACL on web resources
 
@@ -258,6 +263,20 @@ configuration class. If you have configured another route with different
 options, Camel will throw an exception on startup, indicating the
 options are not identical. To mitigate this ensure all options are
 identical.
+
+The options that must be identical are:
+
+* the server bootstrap options, such as `workerCount`, `bossCount`, `backlog`, `keepAlive`, `reuseAddress`,
+  `tcpNoDelay`, `options`, `networkInterface`, `bossGroup` and `workerGroup`
+* the SSL options: `ssl`, `sslHandler`, `sslContextParameters`, `needClientAuth`, `enabledProtocols`,
+  `keyStoreResource`, `trustStoreResource`, `keyStoreFormat`, `securityProvider` and `passphrase`. An option that
+  is set on only one of the routes is also a difference, for example a `trustStoreResource` on the second route only.
+* the options of the HTTP pipeline: `compression`, `maxHeaderSize`, `maxInitialLineLength`, `maxChunkSize`,
+  `chunkedMaxContentLength`, `disableStreamCache`, `decoders` and `encoders`
+
+The options that only apply to the route, such as `securityConfiguration`, `httpMethodRestrict`,
+`matchOnUriPrefix` or `mapHeaders`, can be different. The `nettySharedHttpServer` option does not
+check the options, as the shared server has its own configuration.
 
 Here is an example with two routes that share the same port.
 
