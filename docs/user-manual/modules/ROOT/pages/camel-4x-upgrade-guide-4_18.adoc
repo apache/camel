@@ -222,6 +222,26 @@ now read with the `CAMEL_VAULT_AWS_` prefix, like all the other AWS vault enviro
 `CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION` and `CAMEL_AWS_VAULT_SQS_QUEUE_URL`. The old names still work when the new
 name is not set, but they are deprecated, so rename them in your environment.
 
+=== camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
+
+The `httpMethodRestrict` option of the HTTP consumers is a comma-separated list of HTTP method names. These
+consumers now all check it the same way: each entry is trimmed, and the method of a request must equal one of the
+entries, ignoring case. Before, `camel-netty-http`, `camel-servlet` and the Rest DSL lookup of the consumer for a
+request (in `camel-netty-http`, `camel-servlet`, `camel-jetty` and `camel-undertow`) checked whether the method name
+was contained in the configured text, so a method name that was only a part of a configured name was accepted.
+`camel-netty-http` and `camel-servlet` compared case-sensitively, so `httpMethodRestrict=post` did not accept `POST`,
+and `camel-undertow` did not trim the entries, so `GET, POST` did not accept `POST`.
+
+- `camel-atmosphere-websocket` now accepts several methods, such as `GET,POST`, and compares them ignoring case.
+  Before, it accepted a single method, compared case-sensitively, and a value with more than one method answered
+  every request with 405 (Method Not Allowed).
+- The new value `all` (ignoring case) accepts every method, the same as leaving the option unset.
+- A blank value, or a list with only empty entries such as `,`, now fails the consumer at startup with a message
+  that says to use `all` or to leave the option unset. Before, such a value was accepted, and depending on the
+  component every request was answered with 405 (Method Not Allowed), or every method was accepted.
+- `camel-platform-http` still accepts only the standard HTTP method names in the list, and now also trims a single
+  entry such as ` GET`.
+
 === camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
 
 With `enableSniffer=true`, the nodes that the sniffer finds now get the scheme of the configured hosts. When the hosts
