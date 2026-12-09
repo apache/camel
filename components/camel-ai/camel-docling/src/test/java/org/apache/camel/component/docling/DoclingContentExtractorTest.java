@@ -22,6 +22,7 @@ import ai.docling.serve.api.convert.response.InBodyConvertDocumentResponse;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Tests that {@link DoclingContentExtractor} returns the content matching the requested output format.
@@ -69,6 +70,23 @@ class DoclingContentExtractorTest {
         assertThat(DoclingContentExtractor.extract(everything, "html")).isEqualTo("<h1>html</h1>");
         assertThat(DoclingContentExtractor.extract(everything, "text")).isEqualTo("plain");
         assertThat(DoclingContentExtractor.extract(everything, "txt")).isEqualTo("plain");
+    }
+
+    @Test
+    void anUnknownFormatIsRejectedInsteadOfReturningTheMarkdown() {
+        // CAMEL-28209: an unknown format used to fall back to the markdown content
+        ConvertDocumentResponse response = responseWith(document().markdownContent("# md").build());
+
+        assertThatThrownBy(() -> DoclingContentExtractor.extract(response, "doclang"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("doclang");
+    }
+
+    @Test
+    void noFormatReturnsTheMarkdown() throws Exception {
+        ConvertDocumentResponse response = responseWith(document().markdownContent("# md").build());
+
+        assertThat(DoclingContentExtractor.extract(response, null)).isEqualTo("# md");
     }
 
     private static DocumentResponse.Builder document() {

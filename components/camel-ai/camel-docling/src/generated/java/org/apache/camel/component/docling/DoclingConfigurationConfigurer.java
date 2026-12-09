@@ -82,6 +82,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "documentTimeout": target.setDocumentTimeout(property(camelContext, java.lang.Long.class, value)); return true;
         case "enableocr":
         case "enableOCR": target.setEnableOCR(property(camelContext, boolean.class, value)); return true;
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": target.setFailOnPartialSuccess(property(camelContext, boolean.class, value)); return true;
         case "forceocr":
         case "forceOcr": target.setForceOcr(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "imageexportmode":
@@ -195,6 +197,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "documentTimeout": return java.lang.Long.class;
         case "enableocr":
         case "enableOCR": return boolean.class;
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": return boolean.class;
         case "forceocr":
         case "forceOcr": return java.lang.Boolean.class;
         case "imageexportmode":
@@ -309,6 +313,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "documentTimeout": return target.getDocumentTimeout();
         case "enableocr":
         case "enableOCR": return target.isEnableOCR();
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": return target.isFailOnPartialSuccess();
         case "forceocr":
         case "forceOcr": return target.getForceOcr();
         case "imageexportmode":

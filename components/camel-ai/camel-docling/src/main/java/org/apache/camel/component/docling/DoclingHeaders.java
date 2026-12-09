@@ -155,6 +155,20 @@ public final class DoclingHeaders {
     @Metadata(description = "The error message of a failed async conversion task", javaType = "String")
     public static final String TASK_ERROR_MESSAGE = "CamelDoclingErrorMessage";
 
+    @Metadata(description = "The status that docling-serve reports for the document: success, or partial_success when it"
+                            + " converted only part of it, for example when the documentTimeout ran out. Set by the"
+                            + " operations that convert or chunk a document with docling-serve, by"
+                            + " CHECK_CONVERSION_STATUS for a completed task, and by the consumer. A document whose status"
+                            + " is failure or skipped fails the exchange instead. The batch operations give the status of"
+                            + " each document in its BatchConversionResult",
+              javaType = "String")
+    public static final String DOCUMENT_STATUS = "CamelDoclingDocumentStatus";
+
+    @Metadata(description = "The errors that docling-serve reports for the document, such as the reason why it converted"
+                            + " only part of it. Set with CamelDoclingDocumentStatus when the server reports errors",
+              javaType = "List<String>")
+    public static final String DOCUMENT_ERRORS = "CamelDoclingDocumentErrors";
+
     private DoclingHeaders() {
     }
 

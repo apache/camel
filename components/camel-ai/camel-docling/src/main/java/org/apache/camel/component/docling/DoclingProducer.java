@@ -85,6 +85,7 @@ import ai.docling.serve.client.DoclingServeClientBuilderFactory;
 import ai.docling.serve.client.DoclingServeClientException;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
+import org.apache.camel.Message;
 import org.apache.camel.StreamCache;
 import org.apache.camel.WrappedFile;
 import org.apache.camel.spi.ThreadPoolProfile;
@@ -455,7 +456,7 @@ public class DoclingProducer extends DefaultProducer {
         LOG.debug("Checking status for task ID: {}", taskId);
 
         // Check conversion status using docling-java Task API
-        ConversionStatus status = checkConversionStatusInternal(taskId);
+        ConversionStatus status = checkConversionStatusInternal(taskId, exchange.getIn());
 
         // Set status object in body
         exchange.getIn().setBody(status);
@@ -477,13 +478,13 @@ public class DoclingProducer extends DefaultProducer {
         }
     }
 
-    private ConversionStatus checkConversionStatusInternal(String taskId) {
+    private ConversionStatus checkConversionStatusInternal(String taskId, Message message) {
         LOG.debug("Checking status for task: {}", taskId);
 
         // Check the local pending tasks map first (tasks submitted via SUBMIT_ASYNC_CONVERSION)
         AsyncTaskEntry taskEntry = pendingAsyncTasks.get(taskId);
         if (taskEntry != null) {
-            return checkLocalAsyncTask(taskEntry);
+            return checkLocalAsyncTask(taskEntry, message);
         }
 
         // Fall back to server-side task polling
@@ -521,7 +522,7 @@ public class DoclingProducer extends DefaultProducer {
         }
     }
 
-    private ConversionStatus checkLocalAsyncTask(AsyncTaskEntry taskEntry) {
+    private ConversionStatus checkLocalAsyncTask(AsyncTaskEntry taskEntry, Message message) {
         String taskId = taskEntry.getTaskId();
         CompletableFuture<ConvertDocumentResponse> future = taskEntry.getFuture();
         if (!future.isDone()) {
@@ -544,10 +545,11 @@ public class DoclingProducer extends DefaultProducer {
         // Completed successfully — extract the result and remove from map
         pendingAsyncTasks.remove(taskId);
         try {
-            ConvertDocumentResponse response = future.join();
-            String result = extractConvertedContent(response, taskEntry.getOutputFormat());
-            return new ConversionStatus(taskId, ConversionStatus.Status.COMPLETED, result, null, null);
+            ConvertedDocument converted = toConvertedDocument(future.join(), taskEntry.getOutputFormat());
+            converted.status().applyTo(message);
+            return new ConversionStatus(taskId, ConversionStatus.Status.COMPLETED, converted.content(), null, null);
         } catch (Exception e) {
+            // a document that docling-serve could not convert is a failed task, with the errors of the server
             return new ConversionStatus(taskId, ConversionStatus.Status.FAILED, null, e.getMessage(), null);
         }
     }
@@ -628,6 +630,8 @@ public class DoclingProducer extends DefaultProducer {
 
         HybridChunkDocumentRequest request = requestBuilder.build();
         ChunkDocumentResponse response = doclingServeApi.chunkSourceWithHybridChunker(request);
+        // docling-serve chunks only the documents that it converted, and answers 200 with no chunks for the others
+        DoclingDocumentStatus.of(response).verify(configuration.isFailOnPartialSuccess()).applyTo(exchange.getIn());
 
         if (configuration.isContentInBody()) {
             exchange.getIn().setBody(response.getChunks());
@@ -665,6 +669,8 @@ public class DoclingProducer extends DefaultProducer {
 
         HierarchicalChunkDocumentRequest request = requestBuilder.build();
         ChunkDocumentResponse response = doclingServeApi.chunkSourceWithHierarchicalChunker(request);
+        // docling-serve chunks only the documents that it converted, and answers 200 with no chunks for the others
+        DoclingDocumentStatus.of(response).verify(configuration.isFailOnPartialSuccess()).applyTo(exchange.getIn());
 
         if (configuration.isContentInBody()) {
             exchange.getIn().setBody(response.getChunks());
@@ -713,7 +719,7 @@ public class DoclingProducer extends DefaultProducer {
             throw syncConversionFailed("Failed to convert document for metadata extraction", e);
         }
 
-        DoclingDocument doclingDocument = extractDoclingDocument(response);
+        DoclingDocument doclingDocument = extractDoclingDocument(response, exchange);
 
         // Parse the JSON to extract metadata
         DocumentMetadata metadata = new DocumentMetadata();
@@ -1059,11 +1065,18 @@ public class DoclingProducer extends DefaultProducer {
         result.setBatchIndex(index);
         long start = System.nanoTime();
         try {
-            result.setResult(converter.convert(inputSource));
+            ConvertedDocument converted = converter.convert(inputSource);
+            result.setResult(converted.content());
+            result.setDocumentStatus(converted.status().getStatus());
+            result.setDocumentErrors(converted.status().getErrors());
             result.setSuccess(true);
         } catch (Exception e) {
             result.setSuccess(false);
             result.setErrorMessage(e.getMessage());
+            if (e instanceof DoclingConversionException conversionException) {
+                result.setDocumentStatus(conversionException.getDocumentStatus());
+                result.setDocumentErrors(conversionException.getDocumentErrors());
+            }
             LOG.error("Failed to process document {} (index {}): {}", result.getDocumentId(), index, e.getMessage(), e);
         }
         result.setProcessingTimeMs(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start));
@@ -1072,7 +1085,13 @@ public class DoclingProducer extends DefaultProducer {
 
     @FunctionalInterface
     private interface BatchDocumentConverter {
-        String convert(String inputSource) throws Exception;
+        ConvertedDocument convert(String inputSource) throws Exception;
+    }
+
+    /**
+     * The content of a document that docling-serve converted, with the status that it reports for it.
+     */
+    private record ConvertedDocument(String content, DoclingDocumentStatus status) {
     }
 
     private List<String> extractDocumentList(Exchange exchange) throws IOException {
@@ -1197,13 +1216,18 @@ public class DoclingProducer extends DefaultProducer {
         }
 
         OcrSettings ocrSettings = resolveOcrSettings(exchange);
+        ConvertedDocument converted;
         if (useAsync) {
             LOG.debug("Using async mode for conversion");
-            return convertDocumentAsyncAndWait(inputPath, outputFormat, ocrSettings);
+            converted = convertDocumentAsyncAndWait(inputPath, outputFormat, ocrSettings);
         } else {
             LOG.debug("Using sync mode for conversion");
-            return convertDocumentSync(inputPath, outputFormat, ocrSettings);
+            converted = convertDocumentSync(inputPath, outputFormat, ocrSettings);
         }
+        if (exchange != null) {
+            converted.status().applyTo(exchange.getIn());
+        }
+        return converted.content();
     }
 
     private DoclingDocument convertToDoclingDocument(
@@ -1249,10 +1273,13 @@ public class DoclingProducer extends DefaultProducer {
             }
         }
 
-        return extractDoclingDocument(response);
+        return extractDoclingDocument(response, exchange);
     }
 
-    private DoclingDocument extractDoclingDocument(ConvertDocumentResponse response) throws IOException {
+    private DoclingDocument extractDoclingDocument(ConvertDocumentResponse response, Exchange exchange)
+            throws IOException {
+        // a document that docling-serve could not convert has no JSON content: fail with the reason of the server
+        DoclingDocumentStatus status = verifyDocumentStatus(response);
         if (response instanceof InBodyConvertDocumentResponse inBodyResponse) {
             DocumentResponse document = inBodyResponse.getDocument();
             if (document == null) {
@@ -1261,6 +1288,9 @@ public class DoclingProducer extends DefaultProducer {
             DoclingDocument result = document.getJsonContent();
             if (result == null) {
                 throw new IOException("No JSON content in document response");
+            }
+            if (exchange != null) {
+                status.applyTo(exchange.getIn());
             }
             return result;
         } else {
@@ -1341,7 +1371,8 @@ public class DoclingProducer extends DefaultProducer {
         return processBatch(inputSources, batchSize, parallelism, failOnFirstError, batchTimeout,
                 "Batch structured data extraction", inputSource -> {
                     ConvertDocumentRequest request = buildStructuredDataRequest(inputSource, ocrSettings);
-                    return useAsync ? convertDocumentAsyncAndWait(request) : convertDocumentSync(request);
+                    return useAsync
+                            ? convertDocumentAsyncAndWait(request, "json") : convertDocumentSync(request, "json");
                 });
     }
 
@@ -1370,59 +1401,37 @@ public class DoclingProducer extends DefaultProducer {
                 && clientException.getResponseBody().contains(TASK_RESULT_NOT_FOUND);
     }
 
-    private String convertDocumentSync(String inputSource, String outputFormat, OcrSettings ocrSettings)
+    private ConvertedDocument convertDocumentSync(String inputSource, String outputFormat, OcrSettings ocrSettings)
             throws IOException {
         LOG.debug("Converting document using docling-java (sync): {}", inputSource);
 
         ConvertDocumentRequest request = buildConvertRequest(inputSource, outputFormat, ocrSettings);
-
-        try {
-            ConvertDocumentResponse response = doclingServeApi.convertSource(request);
-            return extractConvertedContent(response, outputFormat);
-        } catch (Exception e) {
-            throw syncConversionFailed("Failed to convert document", e);
-        }
+        return convertDocumentSync(request, outputFormat);
     }
 
-    private String convertDocumentSync(ConvertDocumentRequest request) throws IOException {
+    private ConvertedDocument convertDocumentSync(ConvertDocumentRequest request, String outputFormat) throws IOException {
         LOG.debug("Converting document using docling-java (sync)");
 
+        ConvertDocumentResponse response;
         try {
-            ConvertDocumentResponse response = doclingServeApi.convertSource(request);
-            return extractConvertedContent(response, "json");
+            response = doclingServeApi.convertSource(request);
         } catch (Exception e) {
             throw syncConversionFailed("Failed to convert document", e);
         }
+        return toConvertedDocument(response, outputFormat);
     }
 
-    private String convertDocumentAsyncAndWait(String inputSource, String outputFormat, OcrSettings ocrSettings)
+    private ConvertedDocument convertDocumentAsyncAndWait(
+            String inputSource, String outputFormat, OcrSettings ocrSettings)
             throws IOException {
         LOG.debug("Converting document using docling-java (async): {}", inputSource);
 
         ConvertDocumentRequest request = buildConvertRequest(inputSource, outputFormat, ocrSettings);
-
-        try {
-            CompletionStage<ConvertDocumentResponse> asyncResult = doclingServeApi.convertSourceAsync(request);
-
-            ConvertDocumentResponse response = asyncResult.toCompletableFuture()
-                    .get(configuration.getAsyncTimeout(), TimeUnit.MILLISECONDS);
-
-            return extractConvertedContent(response, outputFormat);
-        } catch (TimeoutException e) {
-            throw new IOException("Async conversion timed out after " + configuration.getAsyncTimeout() + "ms", e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Async conversion was interrupted", e);
-        } catch (ExecutionException e) {
-            Throwable cause = e.getCause();
-            if (cause instanceof IOException ioException) {
-                throw ioException;
-            }
-            throw new IOException("Async conversion failed: " + cause.getMessage(), cause);
-        }
+        return convertDocumentAsyncAndWait(request, outputFormat);
     }
 
-    private String convertDocumentAsyncAndWait(ConvertDocumentRequest request) throws IOException {
+    private ConvertedDocument convertDocumentAsyncAndWait(ConvertDocumentRequest request, String outputFormat)
+            throws IOException {
         LOG.debug("Converting document using docling-java (async)");
 
         try {
@@ -1431,7 +1440,7 @@ public class DoclingProducer extends DefaultProducer {
             ConvertDocumentResponse response = asyncResult.toCompletableFuture()
                     .get(configuration.getAsyncTimeout(), TimeUnit.MILLISECONDS);
 
-            return extractConvertedContent(response, "json");
+            return toConvertedDocument(response, outputFormat);
         } catch (TimeoutException e) {
             throw new IOException("Async conversion timed out after " + configuration.getAsyncTimeout() + "ms", e);
         } catch (InterruptedException e) {
@@ -1628,8 +1637,22 @@ public class DoclingProducer extends DefaultProducer {
         }
     }
 
-    private String extractConvertedContent(ConvertDocumentResponse response, String outputFormat) throws IOException {
-        return DoclingContentExtractor.extract(response, outputFormat);
+    /**
+     * The content of the document in the response, once docling-serve reported that it converted it.
+     */
+    private ConvertedDocument toConvertedDocument(ConvertDocumentResponse response, String outputFormat)
+            throws IOException {
+        DoclingDocumentStatus status = verifyDocumentStatus(response);
+        return new ConvertedDocument(DoclingContentExtractor.extract(response, outputFormat), status);
+    }
+
+    /**
+     * Fails when docling-serve answered that it could not convert the document: it answers HTTP 200 also then, with the
+     * status and the errors of the document and no content.
+     */
+    private DoclingDocumentStatus verifyDocumentStatus(ConvertDocumentResponse response)
+            throws DoclingConversionException {
+        return DoclingDocumentStatus.of(response).verify(configuration.isFailOnPartialSuccess());
     }
 
     /**
@@ -1639,7 +1662,8 @@ public class DoclingProducer extends DefaultProducer {
      * pages: {@code DocumentResponse} carries {@code doctagsContent}, {@code htmlContent}, {@code jsonContent},
      * {@code markdownContent} and {@code textContent}, and the html one is filled only when HTML is requested. Asking
      * it for {@code html_split_page} therefore returns a response whose content fields are all null, and the exchange
-     * body comes out empty, so it fails with the reason instead.
+     * body comes out empty, so it fails with the reason instead. An unknown value, such as a typo, fails too, rather
+     * than converting to Markdown.
      */
     OutputFormat mapToOutputFormat(String outputFormat) {
         if (outputFormat == null) {
@@ -1666,7 +1690,9 @@ public class DoclingProducer extends DefaultProducer {
                                                    + " empty. Use outputFormat=html to get the HTML of the whole"
                                                    + " document");
             default:
-                return OutputFormat.MARKDOWN;
+                throw new IllegalArgumentException(
+                        "outputFormat " + outputFormat + " is not supported. Use one of markdown, md, html, json, text,"
+                                                   + " txt or doctags");
         }
     }
 

@@ -94,6 +94,8 @@ public class DoclingComponentConfigurer extends PropertyConfigurerSupport implem
         case "documentTimeout": getOrCreateConfiguration(target).setDocumentTimeout(property(camelContext, java.lang.Long.class, value)); return true;
         case "enableocr":
         case "enableOCR": getOrCreateConfiguration(target).setEnableOCR(property(camelContext, boolean.class, value)); return true;
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": getOrCreateConfiguration(target).setFailOnPartialSuccess(property(camelContext, boolean.class, value)); return true;
         case "forceocr":
         case "forceOcr": getOrCreateConfiguration(target).setForceOcr(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "imageexportmode":
@@ -214,6 +216,8 @@ public class DoclingComponentConfigurer extends PropertyConfigurerSupport implem
         case "documentTimeout": return java.lang.Long.class;
         case "enableocr":
         case "enableOCR": return boolean.class;
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": return boolean.class;
         case "forceocr":
         case "forceOcr": return java.lang.Boolean.class;
         case "imageexportmode":
@@ -335,6 +339,8 @@ public class DoclingComponentConfigurer extends PropertyConfigurerSupport implem
         case "documentTimeout": return getOrCreateConfiguration(target).getDocumentTimeout();
         case "enableocr":
         case "enableOCR": return getOrCreateConfiguration(target).isEnableOCR();
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": return getOrCreateConfiguration(target).isFailOnPartialSuccess();
         case "forceocr":
         case "forceOcr": return getOrCreateConfiguration(target).getForceOcr();
         case "imageexportmode":
