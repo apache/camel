@@ -63,10 +63,21 @@ path of that config. Before, a `CamelA2ATaskId` header without a colon sent the 
 configs. A `CamelA2ATaskId` header written as `taskId:configId` works as before.
 
 `TASK_LIST` sets the new `CamelA2AListNextPageToken` header to the `nextPageToken` of the response, and removes it on
-the last page. Send it as `CamelA2AListPageToken` to read the next page.
+the last page and with `dataFormat` `RAW`, where the response is not read. Send it as `CamelA2AListPageToken` to read
+the next page.
 
 The `CamelA2AReturnImmediately` header is deprecated. It was never read: the consumer removes the `Camel*` headers of
 the HTTP request.
+
+=== camel-a2a - the producer percent-encodes the task id and the push config id in the HTTP+JSON path
+
+With `protocolBinding` `HTTP+JSON`, the producer now percent-encodes the `CamelA2ATaskId` and `CamelA2APushConfigId`
+headers as path segments: every character other than letters, digits, `-`, `.`, `_` and `~` is sent as `%XX` of its
+UTF-8 bytes. Before, the ids were put into the path as they were, so an id with a `/`, `:`, `?` or `#` was sent to
+another path or read by the remote agent as another id, and an id with a space failed the exchange. Ids made only of
+those characters, such as the UUIDs that the camel-a2a consumer creates, are sent as before. A `CamelA2ATaskId` header
+written as `taskId:configId` is still split at its first colon, and each of the two ids is encoded. If a route
+percent-encoded the ids itself, remove that encoding, as the `%` is now encoded again.
 
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
