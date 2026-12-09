@@ -18,6 +18,7 @@ package org.apache.camel.component.ai.guardrail;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -205,6 +206,18 @@ class AiGuardrailEventTest extends CamelTestSupport {
     }
 
     @Test
+    void nullTagIsFatal() {
+        AiGuardrailResult result = AiGuardrailExecutor.execute(context, Arrays.asList("pass", null), AiGuardrailType.input,
+                new AiGuardrailRequest(SECRET, null, null, null));
+
+        assertThat(result).isInstanceOf(AiGuardrailResult.Fatal.class);
+        assertThat(events).singleElement().satisfies(e -> {
+            assertThat(e.getTags()).containsExactly("pass", null);
+            assertThat(e.getReason()).isEqualTo(Reason.NO_ROUTE);
+        });
+    }
+
+    @Test
     void unexpectedErrorIsCountedAndFiresAnEvent() throws Exception {
         assertThat(run("unreadable", AiGuardrailType.input)).isInstanceOf(AiGuardrailResult.Fatal.class);
 
@@ -246,6 +259,21 @@ class AiGuardrailEventTest extends CamelTestSupport {
 
         assertCounters("busy", 3, 2, 0, 0, 1, 0, 1);
         assertThat(events).singleElement().extracting(AiGuardrailEvent::getReason).isEqualTo(Reason.REJECTED);
+    }
+
+    @Test
+    void resetCountersZeroesTheCounters() throws Exception {
+        run("pass", AiGuardrailType.input);
+        run("stop", AiGuardrailType.output);
+        run("slow", AiGuardrailType.input);
+
+        guardrailConsumer("pass").resetCounters();
+        guardrailConsumer("stop").resetCounters();
+        guardrailConsumer("slow").resetCounters();
+
+        assertCounters("pass", 0, 0, 0, 0, 0, 0, 0);
+        assertCounters("stop", 0, 0, 0, 0, 0, 0, 0);
+        assertCounters("slow", 0, 0, 0, 0, 0, 0, 0);
     }
 
     private AiGuardrailConsumer guardrailConsumer(String routeId) {
