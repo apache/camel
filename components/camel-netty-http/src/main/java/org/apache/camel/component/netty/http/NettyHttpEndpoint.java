@@ -33,6 +33,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.SynchronousDelegateProducer;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
@@ -91,6 +92,7 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
+        HttpMethodRestrictHelper.validate(httpMethodRestrict);
         NettyHttpConsumer answer = new NettyHttpConsumer(this, processor, getConfiguration());
         configureConsumer(answer);
 
@@ -186,7 +188,9 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
     }
 
     /**
-     * To disable HTTP methods on the Netty HTTP consumer. You can specify multiple separated by comma.
+     * The HTTP methods that the consumer accepts, separated by comma, such as GET,POST. Each method is trimmed and
+     * compared ignoring case. Other methods are answered with HTTP status code 405 (Method Not Allowed). Use all, or
+     * leave the option unset, to accept all methods. A blank value fails the consumer at startup.
      */
     public void setHttpMethodRestrict(String httpMethodRestrict) {
         this.httpMethodRestrict = httpMethodRestrict;

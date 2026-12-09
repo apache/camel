@@ -39,6 +39,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.MimeTypeHelper;
 
 /**
@@ -100,8 +101,10 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
               description = "Whether or not the consumer should try to find a target consumer "
                             + "by matching the URI prefix if no exact match is found.")
     private boolean matchOnUriPrefix;
-    @UriParam(label = "consumer", description = "A comma separated list of HTTP methods to serve, e.g. GET,POST ."
-                                                + " If no methods are specified, all methods will be served.")
+    @UriParam(label = "consumer", description = "A comma separated list of the HTTP methods that this endpoint serves,"
+                                                + " such as GET,POST. Each method is trimmed and compared ignoring case."
+                                                + " Use all, or leave the option unset, to serve all methods. A blank"
+                                                + " value fails the consumer at startup.")
     private String httpMethodRestrict;
     @UriParam(label = "consumer", description = "The content type this endpoint accepts as an input, such as"
                                                 + " application/xml or application/json. <code>null</code> or <code>&#42;/&#42;</code> mean no restriction.")
@@ -183,6 +186,7 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
 
     @Override
     public DefaultPlatformHttpConsumer createConsumer(Processor processor) throws Exception {
+        HttpMethodRestrictHelper.validate(httpMethodRestrict);
         DefaultPlatformHttpConsumer consumer = new DefaultPlatformHttpConsumer(this, processor);
         configureConsumer(consumer);
         return consumer;

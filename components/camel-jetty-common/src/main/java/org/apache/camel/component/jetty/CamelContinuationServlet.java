@@ -17,7 +17,6 @@
 package org.apache.camel.component.jetty;
 
 import java.io.IOException;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -41,7 +40,7 @@ import org.apache.camel.http.common.HttpConstants;
 import org.apache.camel.http.common.HttpConsumer;
 import org.apache.camel.http.common.HttpMessage;
 import org.apache.camel.spi.UnitOfWork;
-import org.apache.camel.support.ObjectHelper;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.UnsafeUriCharactersEncoder;
 
@@ -143,20 +142,9 @@ public class CamelContinuationServlet extends CamelServlet {
             return;
         }
 
-        if (consumer.getEndpoint().getHttpMethodRestrict() != null) {
-            Iterator<?> it = ObjectHelper.createIterable(consumer.getEndpoint().getHttpMethodRestrict()).iterator();
-            boolean match = false;
-            while (it.hasNext()) {
-                String method = it.next().toString();
-                if (method.equalsIgnoreCase(request.getMethod())) {
-                    match = true;
-                    break;
-                }
-            }
-            if (!match) {
-                sendError(response, HttpServletResponse.SC_METHOD_NOT_ALLOWED);
-                return;
-            }
+        if (!HttpMethodRestrictHelper.isMethodAllowed(consumer.getEndpoint().getHttpMethodRestrict(), request.getMethod())) {
+            sendError(response, HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+            return;
         }
 
         if ("TRACE".equals(request.getMethod()) && !consumer.isTraceEnabled()) {
