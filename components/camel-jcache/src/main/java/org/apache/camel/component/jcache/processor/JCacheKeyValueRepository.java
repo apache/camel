@@ -45,8 +45,10 @@ import org.apache.camel.util.ObjectHelper;
  * A {@link KeyValueRepository} implementation backed by a JCache (JSR-107) {@link Cache}.
  * <p/>
  * JCache does not support per-entry TTL natively (expiry is configured at the cache level via
- * {@link javax.cache.expiry.ExpiryPolicy}). This implementation wraps each value in a {@link KeyValueTtlValue} that
- * records the entry's expiration timestamp. Expired entries are removed lazily on access and during key scans.
+ * {@link javax.cache.expiry.ExpiryPolicy}). This implementation stores each value with its expiration timestamp as the
+ * text that {@link KeyValueTtlValue#encode()} writes, so the cache holds only {@link String} values: whatever copier
+ * the provider uses, it never serializes or deserializes an object of another class. Expired entries are removed lazily
+ * on access and during key scans.
  * <p/>
  * This single implementation can serve as idempotent repository, aggregation repository, and state store via the
  * adapters in {@code camel-support} ({@code KeyValueIdempotentRepository} and {@code KeyValueAggregationRepository}).
@@ -63,8 +65,8 @@ public class JCacheKeyValueRepository extends ServiceSupport
         implements CamelContextAware, KeyValueRepository, InMemoryStrategy {
 
     private CamelContext camelContext;
-    private Cache<String, KeyValueTtlValue> cache;
-    private JCacheManager<String, KeyValueTtlValue> cacheManager;
+    private Cache<String, String> cache;
+    private JCacheManager<String, String> cacheManager;
 
     @Metadata(description = "The JCache settings: the name of the cache (cacheName), the CachingProvider and its configuration"
                             + " URI, the cache configuration, and whether to create the cache when it does not exist.")
@@ -95,11 +97,11 @@ public class JCacheKeyValueRepository extends ServiceSupport
         this.configuration = configuration;
     }
 
-    public Cache<String, KeyValueTtlValue> getCache() {
+    public Cache<String, String> getCache() {
         return cache;
     }
 
-    public void setCache(Cache<String, KeyValueTtlValue> cache) {
+    public void setCache(Cache<String, String> cache) {
         this.cache = cache;
     }
 
@@ -115,13 +117,14 @@ public class JCacheKeyValueRepository extends ServiceSupport
     @Override
     @ManagedOperation(description = "Get value by key")
     public Object get(String key) {
-        KeyValueTtlValue entry = cache.get(key);
-        if (entry == null) {
+        Object stored = entries().get(key);
+        if (stored == null) {
             return null;
         }
+        KeyValueTtlValue entry = KeyValueTtlValue.decode(stored, key);
         if (entry.isExpired()) {
             // remove only the expired entry, not a new entry stored for the key in the meantime
-            cache.remove(key, entry);
+            entries().remove(key, stored);
             return null;
         }
         return entry.value();
@@ -139,9 +142,10 @@ public class JCacheKeyValueRepository extends ServiceSupport
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public Object put(String key, Object value, Duration ttl) {
         KeyValueRepositoryHelper.valueType(value);
-        KeyValueTtlValue entry = newEntry(value, ttl);
-        KeyValueTtlValue previous = cache.get(key);
-        cache.put(key, entry);
+        String entry = newEntry(value, ttl);
+        // an entry that cannot be read (such as one of Camel 4.23 or 4.24) is replaced, and returned as null
+        KeyValueTtlValue previous = KeyValueTtlValue.tryDecode(entries().get(key));
+        entries().put(key, entry);
         if (previous == null || previous.isExpired()) {
             return null;
         }
@@ -151,8 +155,9 @@ public class JCacheKeyValueRepository extends ServiceSupport
     @Override
     @ManagedOperation(description = "Delete a key")
     public Object delete(String key) {
-        KeyValueTtlValue entry = cache.get(key);
-        cache.remove(key);
+        // an entry that cannot be read (such as one of Camel 4.23 or 4.24) is removed, and returned as null
+        KeyValueTtlValue entry = KeyValueTtlValue.tryDecode(entries().get(key));
+        entries().remove(key);
         if (entry == null || entry.isExpired()) {
             return null;
         }
@@ -162,28 +167,32 @@ public class JCacheKeyValueRepository extends ServiceSupport
     @Override
     @ManagedOperation(description = "Check if key exists")
     public boolean contains(String key) {
-        KeyValueTtlValue entry = cache.get(key);
-        if (entry == null) {
+        Object stored = entries().get(key);
+        if (stored == null) {
             return false;
         }
-        if (entry.isExpired()) {
+        KeyValueTtlValue entry = KeyValueTtlValue.tryDecode(stored);
+        if (entry != null && entry.isExpired()) {
             // remove only the expired entry, not a new entry stored for the key in the meantime
-            cache.remove(key, entry);
+            entries().remove(key, stored);
             return false;
         }
+        // an entry that cannot be read (such as one of Camel 4.23 or 4.24) exists as well: get reports it
         return true;
     }
 
     @Override
     public Set<String> keys() {
         Set<String> keys = new HashSet<>();
-        Iterator<Cache.Entry<String, KeyValueTtlValue>> it = cache.iterator();
+        Iterator<Cache.Entry<String, Object>> it = entries().iterator();
         while (it.hasNext()) {
-            Cache.Entry<String, KeyValueTtlValue> entry = it.next();
-            if (!entry.getValue().isExpired()) {
-                keys.add(entry.getKey());
+            Cache.Entry<String, Object> stored = it.next();
+            KeyValueTtlValue entry = KeyValueTtlValue.tryDecode(stored.getValue());
+            if (entry == null || !entry.isExpired()) {
+                // an entry that cannot be read (such as one of Camel 4.23 or 4.24) is listed: get reports it
+                keys.add(stored.getKey());
             } else {
-                cache.remove(entry.getKey(), entry.getValue());
+                entries().remove(stored.getKey(), stored.getValue());
             }
         }
         return Set.copyOf(keys);
@@ -192,19 +201,25 @@ public class JCacheKeyValueRepository extends ServiceSupport
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
         KeyValueRepositoryHelper.valueType(value);
-        KeyValueTtlValue entry = newEntry(value, ttl);
+        String entry = newEntry(value, ttl);
         while (true) {
-            if (cache.putIfAbsent(key, entry)) {
+            if (entries().putIfAbsent(key, entry)) {
                 return null;
             }
-            KeyValueTtlValue existing = cache.get(key);
-            if (existing != null && !existing.isExpired()) {
+            Object stored = entries().get(key);
+            if (stored == null) {
+                // removed in the meantime: try to add again
+                continue;
+            }
+            KeyValueTtlValue existing = KeyValueTtlValue.decode(stored, key);
+            if (!existing.isExpired()) {
                 return existing.value();
             }
-            // an expired entry counts as absent: replace it, unless it was changed in the meantime. KeyValueTtlValue
-            // equality is per write, so the swap matches the stored entry also when the cache stores copies, and it
-            // fails only if another thread wrote or removed the key: the loop ends when no other thread does
-            if (existing != null && cache.replace(key, existing, entry)) {
+            // an expired entry counts as absent: replace it, unless it was changed in the meantime. The cache compares
+            // the stored text, so the swap matches the stored entry also when the cache stores copies, and it fails only
+            // if the text changed (another thread wrote another value or expiry, or removed the key): the loop ends when
+            // no other thread does
+            if (entries().replace(key, stored, entry)) {
                 return null;
             }
         }
@@ -213,14 +228,16 @@ public class JCacheKeyValueRepository extends ServiceSupport
     @Override
     public boolean replace(String key, Object expectedOldValue, Object newValue, Duration ttl) {
         KeyValueRepositoryHelper.valueType(newValue);
-        KeyValueTtlValue entry = newEntry(newValue, ttl);
+        String entry = newEntry(newValue, ttl);
         while (true) {
-            KeyValueTtlValue current = cache.get(key);
+            Object stored = entries().get(key);
+            // an entry that cannot be read (such as one of Camel 4.23 or 4.24) does not match
+            KeyValueTtlValue current = KeyValueTtlValue.tryDecode(stored);
             if (current == null || current.isExpired() || !Objects.deepEquals(current.value(), expectedOldValue)) {
                 return false;
             }
-            // compare-and-swap, so a concurrent update of the key is not overwritten
-            if (cache.replace(key, current, entry)) {
+            // compare-and-swap, so a concurrent update of the key to another value or expiry is not overwritten
+            if (entries().replace(key, stored, entry)) {
                 return true;
             }
         }
@@ -229,12 +246,14 @@ public class JCacheKeyValueRepository extends ServiceSupport
     @Override
     public boolean delete(String key, Object expectedValue) {
         while (true) {
-            KeyValueTtlValue current = cache.get(key);
+            Object stored = entries().get(key);
+            // an entry that cannot be read (such as one of Camel 4.23 or 4.24) does not match
+            KeyValueTtlValue current = KeyValueTtlValue.tryDecode(stored);
             if (current == null || current.isExpired() || !Objects.deepEquals(current.value(), expectedValue)) {
                 return false;
             }
-            // compare-and-remove, so a concurrent update of the key is not removed
-            if (cache.remove(key, current)) {
+            // compare-and-remove, so a concurrent update of the key to another value or expiry is not removed
+            if (entries().remove(key, stored)) {
                 return true;
             }
         }
@@ -261,9 +280,20 @@ public class JCacheKeyValueRepository extends ServiceSupport
         return keys().size();
     }
 
-    private static KeyValueTtlValue newEntry(Object value, Duration ttl) {
+    private static String newEntry(Object value, Duration ttl) {
         long expiresAt = hasPositiveTtl(ttl) ? KeyValueRepositoryHelper.expiresAt(ttl) : Long.MAX_VALUE;
-        return new KeyValueTtlValue(value, expiresAt);
+        return new KeyValueTtlValue(value, expiresAt).encode();
+    }
+
+    /**
+     * The cache as a cache of objects: this repository stores only encoded texts, but reads each entry as an object, so
+     * that an entry of another type (such as the {@code KeyValueTtlValue} that Camel 4.23 and 4.24 stored) reaches
+     * {@link KeyValueTtlValue#decode(Object, String)}, which reports it, instead of failing with a
+     * {@link ClassCastException}.
+     */
+    @SuppressWarnings("unchecked")
+    private Cache<String, Object> entries() {
+        return (Cache<String, Object>) (Cache<String, ?>) cache;
     }
 
     private static boolean hasPositiveTtl(Duration ttl) {
