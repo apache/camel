@@ -16,8 +16,12 @@
  */
 package org.apache.camel.component.langchain4j.core.guardrails;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
+import dev.langchain4j.guardrail.GuardrailRequestParams;
 import dev.langchain4j.guardrail.OutputGuardrail;
 import dev.langchain4j.guardrail.OutputGuardrailRequest;
 import dev.langchain4j.guardrail.OutputGuardrailResult;
@@ -29,7 +33,8 @@ import org.apache.camel.component.ai.guardrail.AiGuardrailType;
 
 /**
  * A LangChain4j output guardrail that runs the {@code ai-guardrail} routes of type {@code output} under its tags. Needs
- * {@code camel-ai-guardrail}.
+ * {@code camel-ai-guardrail}. A route {@code retry} or {@code reprompt} maps to LangChain4j {@code retry} or
+ * {@code reprompt}: LangChain4j calls the model again, up to the {@code maxRetries} of its output guardrails config.
  *
  * @since 4.25
  */
@@ -37,6 +42,10 @@ public class CamelRouteOutputGuardrail implements OutputGuardrail {
 
     private final CamelContext camelContext;
     private final List<String> tags;
+    // the user message of a call that returned retry or reprompt, by the request params of the call: they stay the same
+    // over the attempts, while the chat request of the next attempt ends with the reprompt. Weak, so no entry leaks.
+    private final Map<GuardrailRequestParams, String> retriedUserMessages
+            = Collections.synchronizedMap(new WeakHashMap<>());
 
     public CamelRouteOutputGuardrail(CamelContext camelContext, List<String> tags) {
         this.camelContext = camelContext;
@@ -49,19 +58,28 @@ public class CamelRouteOutputGuardrail implements OutputGuardrail {
         if (text == null) {
             return fatal("Route guardrails check text only");
         }
-        String userMessage = request.chatRequest() != null
-                ? CamelRouteGuardrailSupport.lastUserMessage(request.chatRequest().messages())
-                : null;
+        GuardrailRequestParams params = request.requestParams();
+        String userMessage = params != null ? retriedUserMessages.remove(params) : null;
+        if (userMessage == null && request.chatRequest() != null) {
+            userMessage = CamelRouteGuardrailSupport.lastUserMessage(request.chatRequest().messages());
+        }
         AiGuardrailRequest guardrailRequest = new AiGuardrailRequest(
                 text, CamelRouteGuardrailSupport.memoryId(request.requestParams()), userMessage,
                 CamelRouteGuardrailSupport.invocationParameters(request.requestParams()));
         AiGuardrailResult result
                 = AiGuardrailExecutor.execute(camelContext, tags, AiGuardrailType.output, guardrailRequest);
+        if (result instanceof AiGuardrailResult.Retry && params != null && userMessage != null) {
+            // the next attempt checks the answer to the same question, not to the reprompt
+            retriedUserMessages.put(params, userMessage);
+        }
         return switch (result) {
             case AiGuardrailResult.Success success -> success();
             case AiGuardrailResult.Rewrite rewrite -> successWith(rewrite.text());
             case AiGuardrailResult.Failure failure -> failure(failure.message());
             case AiGuardrailResult.Fatal fatal -> fatal(CamelRouteGuardrailSupport.fatalMessage(fatal));
+            case AiGuardrailResult.Retry retry -> retry.reprompt() != null
+                    ? reprompt(retry.message(), retry.reprompt())
+                    : retry(retry.message());
         };
     }
 

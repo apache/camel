@@ -166,6 +166,31 @@ public interface Langchain4jAgentComponentBuilderFactory {
         }
     
         /**
+         * The maximum number of times the output guardrails check an answer of
+         * the model, the first one included: a retry or reprompt outcome calls
+         * the model again at most this value minus one times. 0 or 1 disable
+         * retries. When not set, the max retries of the agentConfiguration
+         * (aiServicesCustomizer) apply, else the default of the AI framework: 2
+         * (one retry) in LangChain4j,
+         * quarkus.langchain4j.guardrails.max-retries (3) on Quarkus. When set,
+         * it wins over both. Only works when Camel creates the agent, from
+         * agentConfiguration or provider: with agent, agentFactory or an Agent
+         * bean from the registry, the producer fails to start. A negative value
+         * is rejected.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * @param guardrailMaxRetries the value to set
+         * @return the dsl builder
+         */
+        default Langchain4jAgentComponentBuilder guardrailMaxRetries(java.lang.Integer guardrailMaxRetries) {
+            doSetProperty("guardrailMaxRetries", guardrailMaxRetries);
+            return this;
+        }
+    
+        /**
          * A comma-separated list of guardrail tags. The agent checks each
          * message with the routes that start from an ai-guardrail endpoint with
          * one of these tags: the input routes before the model is called, the
@@ -611,6 +636,7 @@ public interface Langchain4jAgentComponentBuilderFactory {
             case "compensateOnToolErrors": getOrCreateConfiguration((LangChain4jAgentComponent) component).setCompensateOnToolErrors((java.lang.Boolean) value); return true;
             case "configuration": ((LangChain4jAgentComponent) component).setConfiguration((org.apache.camel.component.langchain4j.agent.LangChain4jAgentConfiguration) value); return true;
             case "executeToolsConcurrently": getOrCreateConfiguration((LangChain4jAgentComponent) component).setExecuteToolsConcurrently((java.lang.Boolean) value); return true;
+            case "guardrailMaxRetries": getOrCreateConfiguration((LangChain4jAgentComponent) component).setGuardrailMaxRetries((java.lang.Integer) value); return true;
             case "guardrailTags": getOrCreateConfiguration((LangChain4jAgentComponent) component).setGuardrailTags((java.lang.String) value); return true;
             case "jsonSchema": getOrCreateConfiguration((LangChain4jAgentComponent) component).setJsonSchema((java.lang.String) value); return true;
             case "lazyStartProducer": ((LangChain4jAgentComponent) component).setLazyStartProducer((boolean) value); return true;
