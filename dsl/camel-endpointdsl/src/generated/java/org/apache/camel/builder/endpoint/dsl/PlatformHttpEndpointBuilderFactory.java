@@ -218,8 +218,10 @@ public interface PlatformHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A comma separated list of HTTP methods to serve, e.g. GET,POST . If
-         * no methods are specified, all methods will be served.
+         * A comma separated list of the HTTP methods that this endpoint serves,
+         * such as GET,POST. Each method is trimmed and compared ignoring case.
+         * Use all, or leave the option unset, to serve all methods. A blank
+         * value fails the consumer at startup.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

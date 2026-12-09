@@ -118,9 +118,11 @@ public interface UndertowEndpointBuilderFactory {
             return this;
         }
         /**
-         * Used to only allow consuming if the HttpMethod matches, such as
-         * GET/POST/PUT etc. Multiple methods can be specified separated by
-         * comma.
+         * A comma-separated list of the HTTP methods that the consumer accepts,
+         * such as GET,POST. Each method is trimmed and compared ignoring case.
+         * A request with another method gets 405 Method Not Allowed. Use all,
+         * or leave the option unset, to accept all methods. A blank value fails
+         * the consumer at startup.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

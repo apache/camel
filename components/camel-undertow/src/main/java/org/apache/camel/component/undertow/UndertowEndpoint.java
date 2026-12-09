@@ -51,6 +51,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.util.CollectionHelper;
 import org.slf4j.Logger;
@@ -185,6 +186,7 @@ public class UndertowEndpoint extends DefaultEndpoint
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
+        HttpMethodRestrictHelper.validate(httpMethodRestrict);
         return new UndertowConsumer(this, processor);
     }
 
@@ -230,8 +232,9 @@ public class UndertowEndpoint extends DefaultEndpoint
     }
 
     /**
-     * Used to only allow consuming if the HttpMethod matches, such as GET/POST/PUT etc. Multiple methods can be
-     * specified separated by comma.
+     * A comma-separated list of the HTTP methods that the consumer accepts, such as GET,POST. Each method is trimmed
+     * and compared ignoring case. A request with another method gets 405 Method Not Allowed. Use all, or leave the
+     * option unset, to accept all methods. A blank value fails the consumer at startup.
      */
     public void setHttpMethodRestrict(String httpMethodRestrict) {
         this.httpMethodRestrict = httpMethodRestrict;
