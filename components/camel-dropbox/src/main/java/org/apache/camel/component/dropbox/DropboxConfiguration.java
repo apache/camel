@@ -54,6 +54,12 @@ public class DropboxConfiguration {
     //local path to put files
     @UriParam(label = "producer")
     private String localPath;
+    @UriParam(label = "producer,security", defaultValue = "false",
+              description = "Whether the put operation may take the local file or folder to upload from the"
+                            + " CamelDropboxLocalPath header, instead of the localPath option. Disabled by default, and"
+                            + " then a put with this header fails. Enable it only when the source of the header is"
+                            + " trusted, since it lets a message choose the local file or folder that is uploaded.")
+    private boolean allowLocalPathFromHeader;
     //where to put files on dropbox
     @UriParam(label = "common")
     private String remotePath;
@@ -158,6 +164,14 @@ public class DropboxConfiguration {
      */
     public void setLocalPath(String localPath) {
         this.localPath = localPath;
+    }
+
+    public boolean isAllowLocalPathFromHeader() {
+        return allowLocalPathFromHeader;
+    }
+
+    public void setAllowLocalPathFromHeader(boolean allowLocalPathFromHeader) {
+        this.allowLocalPathFromHeader = allowLocalPathFromHeader;
     }
 
     public String getRemotePath() {
