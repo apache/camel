@@ -1178,8 +1178,10 @@ YAML DSL::
 ----
 ====
 
-NOTE: `KeyValueAggregationRepository` stores the entire `Exchange` as a `byte[]` in the backing
-store, encoded with Java serialization, and reads it back through its `deserializationFilter`
+NOTE: `KeyValueAggregationRepository` stores the exchange (its id, body, headers, properties and
+variables) as JSON text in the backing store, without Java serialization. The body must be a `String`,
+a `byte[]`, a number, a `Boolean`, a `Character`, a `Date`, or a collection or a map with `String` keys
+of these; another body fails the exchange
 (see xref:manual::key-value-repository.adoc#_value_types[Value types]).
 For backends without native TTL (JDBC, JPA, Kafka), aggregation-in-progress entries
 persist until completion. Use a backend with durable storage (JDBC, JPA, Infinispan) when

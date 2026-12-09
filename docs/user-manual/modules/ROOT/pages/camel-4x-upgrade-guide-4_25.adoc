@@ -209,12 +209,28 @@ it. The `KeyValueEntry` entity has a new `valueType` property, and its construct
   `tryDecode(Object)` methods.
 
 The `deserializationFilter` option of the stores outside the JVM (not Ehcache and JCache, which never had one) is removed, as they no longer deserialize anything.
-`KeyValueAggregationRepository` now encodes each exchange to a `byte[]` itself, with Java serialization as before,
-for any store other than `MemoryKeyValueRepository` (its default, which keeps the exchanges as objects), and has a
-`deserializationFilter` option instead: set it there when you had widened the filter of a store for the classes of
-your exchanges. With an in-memory store other than `MemoryKeyValueRepository` (Caffeine, Ehcache, JCache), such as a
-single repository bean that the aggregator discovers, the exchanges are now serialized as well: set
-`deserializationFilter` when they carry instances of your own classes.
+`KeyValueAggregationRepository` now stores each exchange as JSON text, without Java serialization, in any store other
+than `MemoryKeyValueRepository` (its default, which keeps the exchanges as objects), also in an in-memory store such
+as Caffeine, Ehcache or JCache, for example a single repository bean that the aggregator discovers. The body of the
+aggregated exchange must be a `String`, a `byte[]`, a number such as an `Integer`, a `Long` or a `BigDecimal`, a
+`Boolean`, a `Character`, a `Date`, or a collection or a map with `String` keys of these: another body, such as a class
+of your application, now fails the exchange with a `RuntimeExchangeException`, so convert it in the aggregation
+strategy. Headers, exchange properties and variables are filtered as before, and `allowSerializedHeaders` still keeps
+a `byte[]`, a collection or a map of these, but no longer a class of your application, nor a JDK class that has no
+JSON form here, such as a `UUID`, a `java.time` type or an enum. A `Number` other than the boxed JDK types and
+`BigInteger`/`BigDecimal`, such as an `AtomicLong`, is now skipped with a WARN also without `allowSerializedHeaders`.
+The exception of the exchange is
+read back as a `RuntimeCamelException` with the class name and message of the original. An entry that the store
+returns but that is not such JSON text is ignored with a WARN. An aggregation strategy that keeps its aggregate in the
+`CamelGroupedExchange` exchange property (such as `GroupedBodyAggregationStrategy`) now fails the exchange with a
+`RuntimeExchangeException` when that property cannot be stored (the filter drops it, or it has no JSON form, as the
+`List<Exchange>` of `GroupedExchangeAggregationStrategy`), instead of silently starting a new group at the next message.
+See xref:key-value-repository.adoc#_value_types[Value types].
+
+The Java serialization methods of `KeyValueRepositoryHelper` (`serialize`, `serializeToByteBuffer` and the
+`deserialize` methods) are removed, as neither a `KeyValueRepository` nor `KeyValueAggregationRepository` uses Java
+serialization anymore. A custom store keeps working with the bytes of `KeyValueRepositoryHelper.toBytes` and
+`KeyValueRepositoryHelper.fromBytes`.
 
 `KeyValueIdempotentRepository` now stores the text `1` as the value of a key, instead of `Boolean.TRUE`.
 
