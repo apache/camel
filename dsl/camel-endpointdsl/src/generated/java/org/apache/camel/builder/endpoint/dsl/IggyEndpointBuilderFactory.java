@@ -644,10 +644,10 @@ public interface IggyEndpointBuilderFactory {
             return this;
         }
         /**
-         * SSL configuration using an
-         * org.apache.camel.support.jsse.SSLContextParameters instance. This
-         * takes precedence over tlsEnabled and tlsCertificatePath when
-         * configured.
+         * Not supported: the Iggy Java client has no option for the TLS
+         * settings of an SSLContextParameters (trust store, key store,
+         * protocols and cipher suites), so the endpoint fails to start when
+         * this option is set. Use tlsEnabled and tlsCertificatePath instead.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -662,10 +662,10 @@ public interface IggyEndpointBuilderFactory {
             return this;
         }
         /**
-         * SSL configuration using an
-         * org.apache.camel.support.jsse.SSLContextParameters instance. This
-         * takes precedence over tlsEnabled and tlsCertificatePath when
-         * configured.
+         * Not supported: the Iggy Java client has no option for the TLS
+         * settings of an SSLContextParameters (trust store, key store,
+         * protocols and cipher suites), so the endpoint fails to start when
+         * this option is set. Use tlsEnabled and tlsCertificatePath instead.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1324,10 +1324,10 @@ public interface IggyEndpointBuilderFactory {
             return this;
         }
         /**
-         * SSL configuration using an
-         * org.apache.camel.support.jsse.SSLContextParameters instance. This
-         * takes precedence over tlsEnabled and tlsCertificatePath when
-         * configured.
+         * Not supported: the Iggy Java client has no option for the TLS
+         * settings of an SSLContextParameters (trust store, key store,
+         * protocols and cipher suites), so the endpoint fails to start when
+         * this option is set. Use tlsEnabled and tlsCertificatePath instead.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1342,10 +1342,10 @@ public interface IggyEndpointBuilderFactory {
             return this;
         }
         /**
-         * SSL configuration using an
-         * org.apache.camel.support.jsse.SSLContextParameters instance. This
-         * takes precedence over tlsEnabled and tlsCertificatePath when
-         * configured.
+         * Not supported: the Iggy Java client has no option for the TLS
+         * settings of an SSLContextParameters (trust store, key store,
+         * protocols and cipher suites), so the endpoint fails to start when
+         * this option is set. Use tlsEnabled and tlsCertificatePath instead.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1891,10 +1891,10 @@ public interface IggyEndpointBuilderFactory {
             return this;
         }
         /**
-         * SSL configuration using an
-         * org.apache.camel.support.jsse.SSLContextParameters instance. This
-         * takes precedence over tlsEnabled and tlsCertificatePath when
-         * configured.
+         * Not supported: the Iggy Java client has no option for the TLS
+         * settings of an SSLContextParameters (trust store, key store,
+         * protocols and cipher suites), so the endpoint fails to start when
+         * this option is set. Use tlsEnabled and tlsCertificatePath instead.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1909,10 +1909,10 @@ public interface IggyEndpointBuilderFactory {
             return this;
         }
         /**
-         * SSL configuration using an
-         * org.apache.camel.support.jsse.SSLContextParameters instance. This
-         * takes precedence over tlsEnabled and tlsCertificatePath when
-         * configured.
+         * Not supported: the Iggy Java client has no option for the TLS
+         * settings of an SSLContextParameters (trust store, key store,
+         * protocols and cipher suites), so the endpoint fails to start when
+         * this option is set. Use tlsEnabled and tlsCertificatePath instead.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.

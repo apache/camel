@@ -41,7 +41,7 @@ The xref:camel-jbang-mcp.adoc[Camel CLI MCP Server] exposes the full Camel catal
 and the xref:camel-jbang-tui.adoc[Camel TUI] provides a visual dashboard in the terminal
 -- useful over SSH, in containers, in CI, or in any environment where a browser is not available.
 
-*300+ connectors, one CLI.*
+*350+ connectors, one CLI.*
 The entire Apache Camel ecosystem -- Kafka, AWS, databases, REST, messaging, files,
 and hundreds more -- is available through a single `camel run` command.
 No dependency management required.

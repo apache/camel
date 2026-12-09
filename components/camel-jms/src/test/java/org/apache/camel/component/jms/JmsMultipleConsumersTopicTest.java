@@ -23,7 +23,6 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.infra.core.CamelContextExtension;
 import org.apache.camel.test.infra.core.TransientCamelContextExtension;
-import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -89,8 +88,6 @@ public class JmsMultipleConsumersTopicTest extends AbstractJMSTest {
     }
 
     private void waitForConnections() {
-        Awaitility.await().until(() -> context.getRoute("route-1").getUptimeMillis() > 500);
-        Awaitility.await().until(() -> context.getRoute("route-2").getUptimeMillis() > 500);
-        Awaitility.await().until(() -> context.getRoute("route-3").getUptimeMillis() > 500);
+        JmsTestHelper.waitForJmsConsumersRegisteredWithDestination(context, "route-1", "route-2", "route-3");
     }
 }
