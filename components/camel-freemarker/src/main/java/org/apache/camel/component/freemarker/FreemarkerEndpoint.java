@@ -21,6 +21,8 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
 
+import freemarker.core.Environment;
+import freemarker.core.TemplateClassResolver;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
 import org.apache.camel.Category;
@@ -42,7 +44,15 @@ import org.apache.camel.util.ObjectHelper;
              headersClass = FreemarkerConstants.class)
 public class FreemarkerEndpoint extends ResourceEndpoint {
 
-    @UriParam(defaultValue = "false")
+    @UriParam(defaultValue = "false",
+              description = "Whether the producer reads the CamelFreemarkerResourceUri, CamelFreemarkerTemplate and"
+                            + " CamelFreemarkerDataModel headers. If false, the producer ignores all three headers. A template"
+                            + " from a header uses the SAFER class resolver of FreeMarker for the ?new built-in, unless the"
+                            + " Configuration has a class resolver other than the default, and can do all else that FreeMarker"
+                            + " allows, such as calling the methods of the objects in the data model and including other"
+                            + " templates. The CamelFreemarkerResourceUri header can name any resource, such as a file or an"
+                            + " http URL, and selects only the template: the options of the endpoint stay as they are. Enable"
+                            + " it only when the route sets these headers, not a message sender.")
     private boolean allowTemplateFromHeader;
     @UriParam
     private String encoding;
@@ -120,6 +130,11 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
         this.configuration = configuration;
     }
 
+    /**
+     * @deprecated no longer used: the endpoint renders the template that the CamelFreemarkerResourceUri header names
+     *             itself, with its own options.
+     */
+    @Deprecated(since = "4.18.7")
     public FreemarkerEndpoint findOrCreateEndpoint(String uri, String newResourceUri) {
         String newUri = uri.replace(getResourceUri(), newResourceUri);
         log.debug("Getting endpoint with URI: {}", newUri);
@@ -137,16 +152,16 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
         ObjectHelper.notNull(configuration, "configuration");
         ObjectHelper.notNull(path, "resourceUri");
 
+        // whether the template comes from a header instead of the resourceUri of the endpoint
+        boolean templateFromHeader = false;
         if (allowTemplateFromHeader) {
             String newResourceUri = exchange.getIn().getHeader(FreemarkerConstants.FREEMARKER_RESOURCE_URI, String.class);
             if (newResourceUri != null) {
                 exchange.getIn().removeHeader(FreemarkerConstants.FREEMARKER_RESOURCE_URI);
-
-                log.debug("{} set to {} creating new endpoint to handle exchange", FreemarkerConstants.FREEMARKER_RESOURCE_URI,
-                        newResourceUri);
-                FreemarkerEndpoint newEndpoint = findOrCreateEndpoint(getEndpointUri(), newResourceUri);
-                newEndpoint.onExchange(exchange);
-                return;
+                log.debug("{} set to {} using this template instead of the template of the endpoint",
+                        FreemarkerConstants.FREEMARKER_RESOURCE_URI, newResourceUri);
+                path = newResourceUri;
+                templateFromHeader = true;
             }
         }
 
@@ -158,6 +173,7 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
         if (content != null) {
             // use content from header
             reader = new StringReader(content);
+            templateFromHeader = true;
             // remove the header to avoid it being propagated in the routing
             exchange.getIn().removeHeader(FreemarkerConstants.FREEMARKER_TEMPLATE);
         }
@@ -173,12 +189,16 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
         Template template;
         if (reader == null && ResourceHelper.hasScheme(path)) {
             // favour to use Camel to load via resource loader
-            reader = new InputStreamReader(getResourceAsInputStream());
+            if (templateFromHeader) {
+                reader = new InputStreamReader(ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), path));
+            } else {
+                reader = new InputStreamReader(getResourceAsInputStream());
+            }
         }
 
         if (reader != null) {
-            log.debug("Freemarker is evaluating template read from header {} using context: {}",
-                    FreemarkerConstants.FREEMARKER_TEMPLATE, dataModel);
+            log.debug("Freemarker is evaluating template read from {} using context: {}",
+                    content != null ? FreemarkerConstants.FREEMARKER_TEMPLATE : path, dataModel);
             template = new Template("temp", reader, configuration);
         } else {
             log.debug("Freemarker is evaluating {} using context: {}", path, dataModel);
@@ -189,7 +209,14 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
             }
         }
         StringWriter buffer = new StringWriter();
-        template.process(dataModel, buffer);
+        Environment env = template.createProcessingEnvironment(dataModel, buffer);
+        if (templateFromHeader
+                && env.getNewBuiltinClassResolver() == TemplateClassResolver.UNRESTRICTED_RESOLVER) {
+            // a template from a header uses the safer class resolver for the ?new built-in, unless a class
+            // resolver is configured; set on the environment to keep the shared template and configuration as is
+            env.setNewBuiltinClassResolver(TemplateClassResolver.SAFER_RESOLVER);
+        }
+        env.process();
         buffer.flush();
 
         // now lets store the result
