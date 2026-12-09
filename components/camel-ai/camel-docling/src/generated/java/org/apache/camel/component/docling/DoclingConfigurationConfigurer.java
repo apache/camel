@@ -130,6 +130,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "useAsyncMode": target.setUseAsyncMode(property(camelContext, boolean.class, value)); return true;
         case "usedoclingserve":
         case "useDoclingServe": target.setUseDoclingServe(property(camelContext, boolean.class, value)); return true;
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": target.setVlmPipelinePreset(property(camelContext, java.lang.String.class, value)); return true;
         case "workingdirectory":
         case "workingDirectory": target.setWorkingDirectory(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
@@ -245,6 +247,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "useAsyncMode": return boolean.class;
         case "usedoclingserve":
         case "useDoclingServe": return boolean.class;
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": return java.lang.String.class;
         case "workingdirectory":
         case "workingDirectory": return java.lang.String.class;
         default: return null;
@@ -361,6 +365,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "useAsyncMode": return target.isUseAsyncMode();
         case "usedoclingserve":
         case "useDoclingServe": return target.isUseDoclingServe();
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": return target.getVlmPipelinePreset();
         case "workingdirectory":
         case "workingDirectory": return target.getWorkingDirectory();
         default: return null;

@@ -169,6 +169,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "useDoclingServe": target.getConfiguration().setUseDoclingServe(property(camelContext, boolean.class, value)); return true;
         case "usefixeddelay":
         case "useFixedDelay": target.setUseFixedDelay(property(camelContext, boolean.class, value)); return true;
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": target.getConfiguration().setVlmPipelinePreset(property(camelContext, java.lang.String.class, value)); return true;
         case "workingdirectory":
         case "workingDirectory": target.getConfiguration().setWorkingDirectory(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
@@ -323,6 +325,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "useDoclingServe": return boolean.class;
         case "usefixeddelay":
         case "useFixedDelay": return boolean.class;
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": return java.lang.String.class;
         case "workingdirectory":
         case "workingDirectory": return java.lang.String.class;
         default: return null;
@@ -478,6 +482,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "useDoclingServe": return target.getConfiguration().isUseDoclingServe();
         case "usefixeddelay":
         case "useFixedDelay": return target.isUseFixedDelay();
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": return target.getConfiguration().getVlmPipelinePreset();
         case "workingdirectory":
         case "workingDirectory": return target.getConfiguration().getWorkingDirectory();
         default: return null;

@@ -2342,6 +2342,27 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * The preset of the VLM pipeline of docling-serve
+         * (vlm_pipeline_preset), sent as it is: default for the default preset
+         * of the server (Granite-Docling v2 granite_docling_v2_500m since
+         * docling-serve 1.41.0), or the ID of a preset such as
+         * granite_docling_v2_2b. The server must allow the preset. When not
+         * set, docling-serve runs the VLM pipeline with the legacy
+         * Granite-Docling model, not with its default preset. Used by the
+         * docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param vlmPipelinePreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder vlmPipelinePreset(String vlmPipelinePreset) {
+            doSetProperty("vlmPipelinePreset", vlmPipelinePreset);
+            return this;
+        }
+        /**
          * Working directory of the docling CLI process. When not set, the
          * process runs in the working directory of the JVM. Not used with
          * useDoclingServe.
@@ -4027,6 +4048,27 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * The preset of the VLM pipeline of docling-serve
+         * (vlm_pipeline_preset), sent as it is: default for the default preset
+         * of the server (Granite-Docling v2 granite_docling_v2_500m since
+         * docling-serve 1.41.0), or the ID of a preset such as
+         * granite_docling_v2_2b. The server must allow the preset. When not
+         * set, docling-serve runs the VLM pipeline with the legacy
+         * Granite-Docling model, not with its default preset. Used by the
+         * docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param vlmPipelinePreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder vlmPipelinePreset(String vlmPipelinePreset) {
+            doSetProperty("vlmPipelinePreset", vlmPipelinePreset);
+            return this;
+        }
+        /**
          * Working directory of the docling CLI process. When not set, the
          * process runs in the working directory of the JVM. Not used with
          * useDoclingServe.
@@ -5667,6 +5709,27 @@ public interface DoclingEndpointBuilderFactory {
          */
         default AdvancedDoclingEndpointBuilder useAsyncMode(String useAsyncMode) {
             doSetProperty("useAsyncMode", useAsyncMode);
+            return this;
+        }
+        /**
+         * The preset of the VLM pipeline of docling-serve
+         * (vlm_pipeline_preset), sent as it is: default for the default preset
+         * of the server (Granite-Docling v2 granite_docling_v2_500m since
+         * docling-serve 1.41.0), or the ID of a preset such as
+         * granite_docling_v2_2b. The server must allow the preset. When not
+         * set, docling-serve runs the VLM pipeline with the legacy
+         * Granite-Docling model, not with its default preset. Used by the
+         * docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param vlmPipelinePreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder vlmPipelinePreset(String vlmPipelinePreset) {
+            doSetProperty("vlmPipelinePreset", vlmPipelinePreset);
             return this;
         }
         /**

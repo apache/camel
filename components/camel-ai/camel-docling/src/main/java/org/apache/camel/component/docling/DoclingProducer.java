@@ -1630,6 +1630,10 @@ public class DoclingProducer extends DefaultProducer {
         if (configuration.getPipeline() != null) {
             optionsBuilder.pipeline(ProcessingPipeline.valueOf(configuration.getPipeline()));
         }
+        if (ObjectHelper.isNotEmpty(configuration.getVlmPipelinePreset())) {
+            // without a preset, docling-serve falls back to the legacy Granite-Docling model, not to its default preset
+            optionsBuilder.vlmPipelinePreset(configuration.getVlmPipelinePreset());
+        }
         if (configuration.getDoCodeEnrichment() != null) {
             optionsBuilder.doCodeEnrichment(configuration.getDoCodeEnrichment());
         }

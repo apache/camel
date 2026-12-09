@@ -144,6 +144,8 @@ public class DoclingComponentConfigurer extends PropertyConfigurerSupport implem
         case "useAsyncMode": getOrCreateConfiguration(target).setUseAsyncMode(property(camelContext, boolean.class, value)); return true;
         case "usedoclingserve":
         case "useDoclingServe": getOrCreateConfiguration(target).setUseDoclingServe(property(camelContext, boolean.class, value)); return true;
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": getOrCreateConfiguration(target).setVlmPipelinePreset(property(camelContext, java.lang.String.class, value)); return true;
         case "workingdirectory":
         case "workingDirectory": getOrCreateConfiguration(target).setWorkingDirectory(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
@@ -266,6 +268,8 @@ public class DoclingComponentConfigurer extends PropertyConfigurerSupport implem
         case "useAsyncMode": return boolean.class;
         case "usedoclingserve":
         case "useDoclingServe": return boolean.class;
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": return java.lang.String.class;
         case "workingdirectory":
         case "workingDirectory": return java.lang.String.class;
         default: return null;
@@ -389,6 +393,8 @@ public class DoclingComponentConfigurer extends PropertyConfigurerSupport implem
         case "useAsyncMode": return getOrCreateConfiguration(target).isUseAsyncMode();
         case "usedoclingserve":
         case "useDoclingServe": return getOrCreateConfiguration(target).isUseDoclingServe();
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": return getOrCreateConfiguration(target).getVlmPipelinePreset();
         case "workingdirectory":
         case "workingDirectory": return getOrCreateConfiguration(target).getWorkingDirectory();
         default: return null;

@@ -288,6 +288,15 @@ public class DoclingConfiguration implements Cloneable {
     private String pipeline;
 
     @UriParam(label = "advanced")
+    @Metadata(description = "The preset of the VLM pipeline of docling-serve (vlm_pipeline_preset), sent as it is: default"
+                            + " for the default preset of the server (Granite-Docling v2 granite_docling_v2_500m since"
+                            + " docling-serve 1.41.0), or the ID of a preset such as granite_docling_v2_2b. The server must"
+                            + " allow the preset. When not set, docling-serve runs the VLM pipeline with the legacy"
+                            + " Granite-Docling model, not with its default preset. Used by the docling-serve conversions"
+                            + " only.")
+    private String vlmPipelinePreset;
+
+    @UriParam(label = "advanced")
     @Metadata(description = "Whether docling-serve runs the code enrichment model on the code blocks. When not set, the"
                             + " server default applies. Used by the docling-serve conversions only.")
     private Boolean doCodeEnrichment;
@@ -693,6 +702,14 @@ public class DoclingConfiguration implements Cloneable {
 
     public void setPipeline(String pipeline) {
         this.pipeline = pipeline;
+    }
+
+    public String getVlmPipelinePreset() {
+        return vlmPipelinePreset;
+    }
+
+    public void setVlmPipelinePreset(String vlmPipelinePreset) {
+        this.vlmPipelinePreset = vlmPipelinePreset;
     }
 
     public Boolean getDoCodeEnrichment() {

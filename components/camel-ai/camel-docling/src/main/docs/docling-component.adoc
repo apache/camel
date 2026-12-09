@@ -1101,6 +1101,11 @@ NOTE: In API mode, use `doOcr` to explicitly control OCR behavior. When `doOcr` 
 | _not set_
 | Processing pipeline to use. Supported values: `ASR`, `STANDARD`, `VLM`.
 
+| `vlmPipelinePreset`
+| _not set_
+| Preset of the VLM pipeline, sent as it is: `default` for the default preset of the server, or the ID of a preset such
+as `granite_docling_v2_500m` or `granite_docling_v2_2b`. See the note below.
+
 | `pdfBackend`
 | _not set_
 | PDF parsing backend. Supported values: `DLPARSE_V1`, `DLPARSE_V2`, `DLPARSE_V4`, `PYPDFIUM2`.
@@ -1130,6 +1135,13 @@ NOTE: In API mode, use `doOcr` to explicitly control OCR behavior. When `doOcr` 
 | Document processing timeout in seconds (server-side timeout).
 
 |===
+
+NOTE: With `pipeline=VLM` and no `vlmPipelinePreset`, docling-serve does not use its default VLM preset: it falls back to
+the legacy Granite-Docling model. Set `vlmPipelinePreset=default` to use the default preset of the server, which is
+Granite-Docling v2 (`granite_docling_v2_500m`) since docling-serve 1.41.0, or name a preset. docling-serve accepts the
+presets of docling that it allows (`allowed_vlm_presets`, all of them when it is not set) and the presets of its
+administrator. A custom VLM configuration, which this component does not send, also needs `allow_custom_vlm_config` on
+the server.
 
 === Example: Advanced Processing Configuration
 

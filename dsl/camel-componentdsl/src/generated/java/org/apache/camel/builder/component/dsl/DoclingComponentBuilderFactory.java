@@ -753,6 +753,28 @@ public interface DoclingComponentBuilderFactory {
         }
     
         /**
+         * The preset of the VLM pipeline of docling-serve
+         * (vlm_pipeline_preset), sent as it is: default for the default preset
+         * of the server (Granite-Docling v2 granite_docling_v2_500m since
+         * docling-serve 1.41.0), or the ID of a preset such as
+         * granite_docling_v2_2b. The server must allow the preset. When not
+         * set, docling-serve runs the VLM pipeline with the legacy
+         * Granite-Docling model, not with its default preset. Used by the
+         * docling-serve conversions only.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param vlmPipelinePreset the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder vlmPipelinePreset(java.lang.String vlmPipelinePreset) {
+            doSetProperty("vlmPipelinePreset", vlmPipelinePreset);
+            return this;
+        }
+    
+        /**
          * Working directory of the docling CLI process. When not set, the
          * process runs in the working directory of the JVM. Not used with
          * useDoclingServe.
@@ -1225,6 +1247,7 @@ public interface DoclingComponentBuilderFactory {
             case "tableCellMatching": getOrCreateConfiguration((DoclingComponent) component).setTableCellMatching((java.lang.Boolean) value); return true;
             case "tableMode": getOrCreateConfiguration((DoclingComponent) component).setTableMode((java.lang.String) value); return true;
             case "useAsyncMode": getOrCreateConfiguration((DoclingComponent) component).setUseAsyncMode((boolean) value); return true;
+            case "vlmPipelinePreset": getOrCreateConfiguration((DoclingComponent) component).setVlmPipelinePreset((java.lang.String) value); return true;
             case "workingDirectory": getOrCreateConfiguration((DoclingComponent) component).setWorkingDirectory((java.lang.String) value); return true;
             case "batchFailOnFirstError": getOrCreateConfiguration((DoclingComponent) component).setBatchFailOnFirstError((boolean) value); return true;
             case "batchParallelism": getOrCreateConfiguration((DoclingComponent) component).setBatchParallelism((int) value); return true;
