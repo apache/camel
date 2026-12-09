@@ -163,6 +163,15 @@ closed that client for every other endpoint.
 Camel now closes only the clients it created. A client set with `amazonKinesisClient` or `amazonKinesisAsyncClient`, on
 the component or on an endpoint, is no longer closed when Camel stops: close it yourself when you no longer need it.
 
+=== camel-jira - the producers check the CamelJiraIssueKey header
+
+The producers that work on an existing issue (`addComment`, `addWorkLog`, `attach`, `deleteIssue`, `fetchComments`,
+`fetchIssue`, `transitionIssue`, `updateIssue` and `watchers`) now check the value of the `CamelJiraIssueKey` header
+before they call Jira. The value must be an issue key, such as `CAMEL-123` (a project key that starts with a letter and
+has letters, digits or underscores, a dash and a number), or a numeric issue id, such as `10001`. Any other value, for
+example one with spaces, slashes or other separators, now fails the exchange with an `IllegalArgumentException`, and no
+request is sent to Jira. Before, the producers passed the value to the Jira client as given.
+
 === camel-ibm-watsonx-data - the OAuth token of oauthProfile is sent as a Bearer token
 
 With `oauthProfile`, the endpoint used to obtain an access token once at startup and use it as `apiKey`, so the token
