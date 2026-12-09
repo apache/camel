@@ -1,4 +1,5 @@
 = Reference Documentation
+:description: Reference documentation of Apache Camel: components, data formats, languages, EIP and AI patterns, examples, and the API documentation.
 
 * *Reference*
 * xref:components::index.adoc[Components]
