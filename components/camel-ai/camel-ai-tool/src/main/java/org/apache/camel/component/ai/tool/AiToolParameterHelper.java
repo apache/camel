@@ -33,6 +33,7 @@ import java.util.Set;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.support.ResourceHelper;
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.DeserializationException;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -55,15 +56,10 @@ public final class AiToolParameterHelper {
     }
 
     /**
-     * Splits a comma-separated tag list into individual tags.
+     * Splits a comma-separated tag list into trimmed, non-blank and distinct tags, keeping their order.
      */
     public static String[] splitTags(String tagList) {
-        if (tagList == null || tagList.isBlank()) {
-            return new String[0];
-        }
-        return Arrays.stream(tagList.trim().split("\\s*,\\s*"))
-                .filter(s -> !s.isEmpty())
-                .toArray(String[]::new);
+        return StringHelper.splitCommaSeparatedDistinct(tagList).toArray(String[]::new);
     }
 
     /**

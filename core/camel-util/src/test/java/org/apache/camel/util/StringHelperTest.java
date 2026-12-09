@@ -751,4 +751,14 @@ public class StringHelperTest {
         assertEquals("Hello Big World", StringHelper.normalizeWhitespace(" Hello   Big   World "));
     }
 
+    @Test
+    public void testSplitCommaSeparatedDistinct() {
+        assertEquals(List.of(), splitCommaSeparatedDistinct(null));
+        assertEquals(List.of(), splitCommaSeparatedDistinct(""));
+        assertEquals(List.of(), splitCommaSeparatedDistinct(" , ,"));
+        assertEquals(List.of("a"), splitCommaSeparatedDistinct("a"));
+        assertEquals(List.of("b", "a", "c"), splitCommaSeparatedDistinct(" b , a ,,c, "));
+        assertEquals(List.of("b", "a", "c"), splitCommaSeparatedDistinct("b,a, b ,a,c"));
+    }
+
 }
