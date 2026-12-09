@@ -22,8 +22,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * A repository that stores a copy of the exchange turns a {@link StringBuffer} into a {@link String}; it has to be
- * possible to convert it back, or the aggregate is lost.
+ * A persistent aggregation repository turns a {@link StringBuffer} property into a {@link String}; reading it back as a
+ * {@link StringBuffer} or {@link StringBuilder} should work.
  */
 public class StringBufferConverterTest extends ContextTestSupport {
 
