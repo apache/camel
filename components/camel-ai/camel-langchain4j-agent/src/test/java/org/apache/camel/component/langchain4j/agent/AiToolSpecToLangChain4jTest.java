@@ -132,8 +132,7 @@ class AiToolSpecToLangChain4jTest {
         rawParams.put("active", "boolean");
         rawParams.put("active.enum", "true,false");
 
-        Map<String, AiToolParameterHelper.ParameterDef> defs =
-                AiToolParameterHelper.parseParameterMetadata(rawParams);
+        Map<String, AiToolParameterHelper.ParameterDef> defs = AiToolParameterHelper.parseParameterMetadata(rawParams);
         AiToolSpec spec = new AiToolSpec(
                 "typedEnums", "Tool with typed enums", defs, null, Map.of(), null, null, null);
 
