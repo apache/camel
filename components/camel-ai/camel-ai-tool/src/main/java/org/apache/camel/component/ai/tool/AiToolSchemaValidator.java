@@ -82,9 +82,7 @@ final class AiToolSchemaValidator {
                 if (!declaredDialect.isString()) {
                     throw new IllegalArgumentException("$schema must be a string containing a supported dialect URI");
                 }
-                version = SpecificationVersion.fromDialectId(declaredDialect.asString())
-                        .orElseThrow(() -> new IllegalArgumentException(
-                                "unsupported JSON Schema dialect in $schema: " + declaredDialect.asString()));
+                version = resolveDialectVersion(declaredDialect.asString());
             }
 
             SchemaRegistryConfig config = SchemaRegistryConfig.builder()
@@ -116,6 +114,22 @@ final class AiToolSchemaValidator {
             }
             throw new IllegalArgumentException("Invalid ai-tool " + kind + " JSON Schema: " + e.getMessage(), e);
         }
+    }
+
+    private static SpecificationVersion resolveDialectVersion(String dialectId) {
+        SpecificationVersion version = SpecificationVersion.fromDialectId(dialectId).orElse(null);
+        if (version != null) {
+            return version;
+        }
+
+        // An empty URI fragment is equivalent to omitting the fragment.
+        String alternateDialectId = dialectId.endsWith("#")
+                ? dialectId.substring(0, dialectId.length() - 1)
+                : dialectId + "#";
+
+        return SpecificationVersion.fromDialectId(alternateDialectId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "unsupported JSON Schema dialect in $schema: " + dialectId));
     }
 
     private static String validate(Schema schema, Object value) {

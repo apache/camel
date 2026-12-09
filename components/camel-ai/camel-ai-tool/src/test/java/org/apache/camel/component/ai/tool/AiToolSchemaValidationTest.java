@@ -161,9 +161,29 @@ class AiToolSchemaValidationTest extends CamelTestSupport {
 
     @Test
     void honorsDraft7DeclaredByTheSchema() {
-        AiToolResult result = execute("draft7Input", Map.of("code", "CAMEL"), new DefaultExchange(context));
+        AiToolResult valid = execute(
+                "draft7Input", Map.of("codes", List.of("CAMEL")), new DefaultExchange(context));
+        assertThat(valid).isInstanceOf(AiToolResult.Success.class);
 
-        assertThat(result).isInstanceOf(AiToolResult.Success.class);
+        AiToolResult invalid = execute(
+                "draft7Input", Map.of("codes", List.of("CAMEL", "TOO_MANY")), new DefaultExchange(context));
+        assertThat(invalid).isInstanceOf(AiToolResult.ArgumentError.class);
+    }
+
+    @Test
+    void acceptsDraft2020DialectUriWithEmptyFragment() {
+        AiToolSchemaValidator validator = AiToolSchemaValidator.create("""
+                {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema#",
+                  "type": "object",
+                  "properties": {
+                    "value": { "type": "string" }
+                  }
+                }
+                """, null);
+
+        assertThat(validator).isNotNull();
+        assertThat(validator.validateInput(Map.of("value", "CAMEL"))).isNull();
     }
 
     @Test

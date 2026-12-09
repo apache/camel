@@ -23,9 +23,15 @@ Draft 2020-12 schemas: values that do not match formats such as `email` or `date
 formats, such as `currency`, remain annotations and are not rejected by the default validator. A structured result that
 violates its output schema now fails as a tool error; validation details are written to the log.
 
-Routes that intentionally rely on arguments or structured results that do not conform to their declared schemas can
-temporarily restore the previous behavior by setting `schemaValidationEnabled=false` on the `ai-tool` component or
-endpoint. Correct the schema or route data before removing this opt-out.
+With validation enabled, an `argSchema` or `outputSchema` that is not valid for its declared JSON Schema
+dialect, or an unsupported `$schema` dialect, now fails route startup and can prevent the `CamelContext` from
+starting. Values in typed `parameter.*.enum` declarations must also be convertible to their declared type; an
+invalid value is a route configuration error. Invalid JSON itself still fails parsing regardless of the opt-out.
+
+Setting `schemaValidationEnabled=false` on the `ai-tool` component or endpoint skips startup JSON Schema
+meta-schema validation and per-call argument/result validation. It does not skip JSON parsing or typed enum
+conversion. With this opt-out, an MCP server can refuse to publish a tool with an invalid schema while its
+Camel route continues running. Correct the schema or route data before removing the opt-out.
 
 === camel-a2a - generated agent cards advertise the consumer interface
 

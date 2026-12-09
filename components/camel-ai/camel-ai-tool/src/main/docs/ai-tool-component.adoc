@@ -342,13 +342,13 @@ When an `outputSchema` or `outputParameter.*` schema is declared, Camel validate
 returning it. A result that does not match the declared schema fails as a tool error; detailed validation paths are
 written to the Camel log, not returned to the model.
 
-Schemas are checked against their JSON Schema meta-schema when the route starts. Draft 2020-12 is the default when
-`$schema` is omitted; a supported dialect declared by `$schema` is used otherwise. JSON Schema `format` assertions
-are enabled.
+When `schemaValidationEnabled` is true (the default), schemas are checked against their JSON Schema meta-schema
+when the route starts. Draft 2020-12 is the default when `$schema` is omitted; a supported dialect declared by
+`$schema` is used otherwise. JSON Schema `format` assertions are enabled.
 
-Set `schemaValidationEnabled=false` on the component or endpoint to retain the previous permissive behavior. This
-opt-out is intended for routes that need time to correct arguments or results that do not conform to their advertised
-schemas.
+Set `schemaValidationEnabled=false` on the component or endpoint to skip the startup JSON Schema meta-schema check
+as well as per-call argument/result validation. JSON parsing and typed enum conversion still apply. When used with
+an MCP server, the MCP server can refuse to publish an invalid tool while its Camel route continues running.
 
 === Invocation Identifiers
 

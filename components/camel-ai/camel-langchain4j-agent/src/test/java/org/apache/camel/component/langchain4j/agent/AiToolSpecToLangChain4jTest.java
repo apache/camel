@@ -123,6 +123,28 @@ class AiToolSpecToLangChain4jTest {
     }
 
     @Test
+    void testTypedEnumParametersPreserveDeclaredSchemaType() {
+        Map<String, String> rawParams = new LinkedHashMap<>();
+        rawParams.put("level", "integer");
+        rawParams.put("level.enum", "1,2,3");
+        rawParams.put("ratio", "number");
+        rawParams.put("ratio.enum", "1.5,2.5");
+        rawParams.put("active", "boolean");
+        rawParams.put("active.enum", "true,false");
+
+        Map<String, AiToolParameterHelper.ParameterDef> defs =
+                AiToolParameterHelper.parseParameterMetadata(rawParams);
+        AiToolSpec spec = new AiToolSpec(
+                "typedEnums", "Tool with typed enums", defs, null, Map.of(), null, null, null);
+
+        ToolSpecification result = AiToolSpecToLangChain4j.toToolSpecification(spec);
+
+        assertInstanceOf(JsonIntegerSchema.class, result.parameters().properties().get("level"));
+        assertInstanceOf(JsonNumberSchema.class, result.parameters().properties().get("ratio"));
+        assertInstanceOf(JsonBooleanSchema.class, result.parameters().properties().get("active"));
+    }
+
+    @Test
     void testRequiredParameter() {
         Map<String, String> rawParams = new LinkedHashMap<>();
         rawParams.put("userId", "string");

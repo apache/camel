@@ -51,10 +51,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * An {@code ai-tool} route whose input or output schema is a JSON object but not a valid JSON Schema 2020-12 document
- * is refused by every protocol era, whether its route starts after the MCP server or before it: the engine refuses the
- * tool before adding it to the server of any era, so it is not served to any client, its route keeps running, and the
- * other tools are served.
+ * An {@code ai-tool} route with {@code schemaValidationEnabled=false} whose input or output schema is a JSON object
+ * but not a valid JSON Schema 2020-12 document is refused by the MCP server in every protocol era, whether its route
+ * starts after the MCP server or before it. The engine refuses the tool before adding it to the server of any era,
+ * so it is not served to any client. Because ai-tool startup validation is disabled for these routes, they keep
+ * running and the other tools are served.
  */
 class VertxMcpServerInvalidToolSchemaTest {
 
