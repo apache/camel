@@ -306,18 +306,38 @@ cache with `String` keys and `String` values.
 
 `KeyValueIdempotentRepository` stores the text `1` as the value of each key. `KeyValueAggregationRepository`
 keeps each exchange as a `DefaultExchangeHolder` object in a `MemoryKeyValueRepository` (its default). In any
-other store, it encodes the holder itself to a `byte[]` with Java serialization, and reads it back through a
-JEP-290 `java.io.ObjectInputFilter` that only allows standard Java and Apache Camel types by default. Widen it with its `deserializationFilter` option when the
-exchanges carry your own classes:
+other store, it stores the exchange as JSON text, without Java serialization: the exchange id, the body,
+the headers, the exchange properties and the variables, each value with its Java type, so that it is read
+back with the type it was stored with:
 
-[source,java]
+[source,json]
 ----
-KeyValueAggregationRepository repo = new KeyValueAggregationRepository(kvRepo);
-repo.setDeserializationFilter("com.mycompany.model.**;java.**;javax.**;org.apache.camel.**;!*");
+{"version":1,"exchangeId":"...","body":{"type":"list","value":[{"type":"string","value":"A"}]},
+ "headers":{"orderId":{"type":"long","value":"42"}},"properties":{"CamelAggregatedSize":{"type":"int","value":"1"}}}
 ----
 
-The pattern uses the same syntax as `jdk.serialFilter`. Keep it as narrow as possible: a permissive
-pattern such as `*` re-opens the repository to arbitrary gadget classes.
+The body must be `null`, a `String` (or another `CharSequence`, stored as a `String`), a `byte[]`, a number
+(`Integer`, `Long`, `Short`, `Byte`, `Double`, `Float`, `BigInteger` or `BigDecimal`), a `Boolean`, a
+`Character`, a `Date` (a subclass such as `java.sql.Timestamp` is read back as a `Date`), or a collection
+(a `Set` is read back as a `LinkedHashSet`, another collection as an `ArrayList`) or a map with `String` keys
+(read back as a `LinkedHashMap`) of these. A stream body is stored as its text (a `Reader`) or its bytes,
+which become the body of the exchange as well. A body of another type, such as a class of your application
+or a `File`, fails the exchange with a `RuntimeExchangeException` that names its type: convert it in the
+aggregation strategy, for example to JSON text with a data format, or use a `MemoryKeyValueRepository`,
+which keeps any `Serializable` body.
+
+A header, an exchange property or a variable is kept when it is a `String`, a number, a `Character`, a
+`Boolean` or a `Date`, or an exception for a property or a variable. With `allowSerializedHeaders`, a
+`byte[]`, a collection or a map of these is kept as well: set it with an aggregation strategy that keeps its
+group in an exchange property, such as `GroupedBodyAggregationStrategy` (its `CamelGroupedExchange`
+property). Any other value is skipped: with a DEBUG log when its type is not accepted, as for the other
+aggregation repositories, and with a WARN when it is accepted but has no JSON form (DEBUG for a key that
+starts with `Camel`, except `CamelGroupedExchange`). An exception is stored as its class name and message,
+without its stack trace or cause, and read back as a `RuntimeCamelException` with the message
+`<class name>: <message>`.
+
+An entry that the store returns but that is not such JSON text (for example a `byte[]`) is ignored with a
+WARN. The entries written by Camel 4.23 or 4.24 must be cleared, as described in the upgrade guide.
 
 == Usage with Camel Patterns
 
