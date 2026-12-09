@@ -163,6 +163,11 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
     @Metadata(required = false)
     private int tagLimit = ImageRecognitionConstants.DEFAULT_TAG_LIMIT;
 
+    @UriParam(description = "An existing ImageClient for the producer to use, usually a reference to a bean in the registry."
+                            + " When it is set, the producer does not create a client, so the endpoint, region, proxy and"
+                            + " ignoreSslVerification options do not configure one, and the accessKey, secretKey and"
+                            + " serviceKeys options are not needed.",
+              displayName = "Image client", label = "advanced")
     private ImageClient imageClient;
 
     public ImageRecognitionEndpoint() {
