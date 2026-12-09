@@ -310,6 +310,30 @@ and `camel-undertow` did not trim the entries, so `GET, POST` did not accept `PO
 - `camel-platform-http` still accepts only the standard HTTP method names in the list, and now also trims a single
   entry such as ` GET`.
 
+=== camel-netty-http - CamelHttpAuthentication is set only after Camel checked the login
+
+The `CamelHttpAuthentication` header is now set to `Basic` only when the consumer checked the HTTP Basic login of the
+request, that is when the endpoint has a `securityConfiguration` with the Basic constraint and the resource is
+restricted. Before, the header was set for any request with a Basic `Authorization` header, also when the endpoint
+had no `securityConfiguration` or the resource was not restricted. In the other cases the consumer removes the
+header, also when a custom `nettyHttpBinding` set it.
+
+=== camel-netty-http - routes on the same port must use the same options
+
+Several routes can use the same host and port, and share the Netty pipeline that the first route creates. A route
+whose options differ from the route that already uses the port now fails to start, with a message that lists the
+options of both routes. Before, the following options were not compared, and the second route started with the
+values of the first route:
+
+* `compression`, `maxHeaderSize`, `maxInitialLineLength`, `maxChunkSize`, `chunkedMaxContentLength`,
+  `disableStreamCache`, `decoders` and `encoders`
+* `enabledProtocols`
+* `keyStoreResource`, `trustStoreResource`, `keyStoreFormat`, `securityProvider`, `passphrase` and
+  `networkInterface` when only the second route sets them (a value set on only one of the routes is now a difference)
+
+Set these options to the same values on all routes that use the same port. Routes that use the `nettySharedHttpServer`
+option are not checked.
+
 === camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
 
 With `enableSniffer=true`, the nodes that the sniffer finds now get the scheme of the configured hosts. When the hosts
