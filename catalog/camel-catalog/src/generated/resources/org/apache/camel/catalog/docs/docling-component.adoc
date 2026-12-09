@@ -842,6 +842,10 @@ When `contentInBody=true`, the exchange body is set to a `List<Chunk>` (`ai.docl
 
 When `contentInBody=false`, the full `ChunkDocumentResponse` is returned.
 
+docling-serve chunks only the documents that it converted completely. A document that it could not convert fails the
+exchange, and one that it converted only in part gives no chunks, with the `CamelDoclingDocumentStatus` header set to
+`partial_success` (see <<_document_status,Document status>>).
+
 === Basic Chunking
 
 [tabs]
@@ -1257,7 +1261,8 @@ each task completes:
   was *submitted* with (the `CamelDoclingOutputFormat` header, or the submitting endpoint's `outputFormat`), because
   docling-serve returns only the requested format — and the task id in the `CamelDoclingTaskId` header;
 - a failed conversion completes the exchange with the underlying exception, so the route's `onException` machinery
-  applies.
+  applies. A document that docling-serve could not convert fails the exchange with a `DoclingConversionException`, and
+  one that it converted only in part carries its content and the document status headers (see <<_document_status,Document status>>).
 
 It is a scheduled polling consumer, so the poll interval and the other scheduler options (`delay`, `initialDelay`,
 `useFixedDelay`, ...) are configured on the endpoint as usual.
@@ -1286,6 +1291,45 @@ The component handles various error scenarios:
 - **Docling not found**: Missing Docling installation causes startup failures (CLI mode)
 - **Connection errors**: When using docling-serve API mode, connection failures to the API endpoint will result in errors
 - **Authentication errors**: Invalid or missing authentication credentials will result in 401 Unauthorized errors from the docling-serve API
+- **Documents that docling-serve could not convert**: see <<_document_status,Document status>>
+
+=== Document status
+
+docling-serve answers with HTTP 200 also when it could not convert the document, and gives the status of the document
+and the errors in the response:
+
+- `success`: the content is returned. The `CamelDoclingDocumentStatus` header is not set.
+- `partial_success`: docling-serve converted only part of the document, for example because the `documentTimeout` ran
+  out. The content that was converted is returned, and the `CamelDoclingDocumentStatus` header is set to
+  `partial_success`. The errors that docling-serve reports, such as the reason, are in the `CamelDoclingDocumentErrors`
+  header (a `List<String>`), which is not set when it reports none. With `failOnPartialSuccess=true`, such a document
+  fails like a document that could not be converted.
+- `failure` or `skipped`: the exchange fails with a `DoclingConversionException`, whose message gives the errors of the
+  server. Its `getDocumentStatus()` and `getDocumentErrors()` methods return them too, so a route can handle such a
+  document apart from a failure to reach the server.
+
+This applies to the docling-serve conversion, `EXTRACT_METADATA` and chunking operations, and to the consumer. The
+headers describe the document of the last docling operation: an operation removes those that an earlier one set.
+`CHECK_CONVERSION_STATUS` reports a task of `SUBMIT_ASYNC_CONVERSION` whose document could not be converted as a
+`FAILED` task, with the errors of the server in its error message. The batch operations count such a document as a
+failure, and give the status and the errors of each document in the `documentStatus` and `documentErrors` of its
+`BatchConversionResult`; with `batchFailOnFirstError=true`, the exception that stops the batch has the
+`DoclingConversionException` as its cause.
+
+[source,java]
+----
+from("direct:convert")
+    .onException(DoclingConversionException.class)
+        .handled(true)
+        .log("docling-serve could not convert the document: ${exception.message}")
+        .to("direct:not-converted")
+    .end()
+    .to("docling:convert?operation=CONVERT_TO_MARKDOWN&useDoclingServe=true&documentTimeout=120")
+    .filter(header("CamelDoclingDocumentStatus").isEqualTo("partial_success"))
+        .log("Only part of the document was converted: ${header.CamelDoclingDocumentErrors}")
+    .end()
+    .to("direct:converted");
+----
 
 == Performance Considerations
 

@@ -193,7 +193,7 @@ public interface DoclingComponentBuilderFactory {
          * Output format of the SUBMIT_ASYNC_CONVERSION operation; the other
          * operations always use their own format. The html_split_page value is
          * rejected, as docling-serve does not return the split pages; use html
-         * instead.
+         * instead. An unknown value, such as a typo, is rejected as well.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -511,6 +511,32 @@ public interface DoclingComponentBuilderFactory {
          */
         default DoclingComponentBuilder doTableStructure(java.lang.Boolean doTableStructure) {
             doSetProperty("doTableStructure", doTableStructure);
+            return this;
+        }
+    
+        
+        /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default DoclingComponentBuilder failOnPartialSuccess(boolean failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
             return this;
         }
     
@@ -1185,6 +1211,7 @@ public interface DoclingComponentBuilderFactory {
             case "doPictureClassification": getOrCreateConfiguration((DoclingComponent) component).setDoPictureClassification((java.lang.Boolean) value); return true;
             case "doPictureDescription": getOrCreateConfiguration((DoclingComponent) component).setDoPictureDescription((java.lang.Boolean) value); return true;
             case "doTableStructure": getOrCreateConfiguration((DoclingComponent) component).setDoTableStructure((java.lang.Boolean) value); return true;
+            case "failOnPartialSuccess": getOrCreateConfiguration((DoclingComponent) component).setFailOnPartialSuccess((boolean) value); return true;
             case "forceOcr": getOrCreateConfiguration((DoclingComponent) component).setForceOcr((java.lang.Boolean) value); return true;
             case "imageExportMode": getOrCreateConfiguration((DoclingComponent) component).setImageExportMode((java.lang.String) value); return true;
             case "imagesScale": getOrCreateConfiguration((DoclingComponent) component).setImagesScale((java.lang.Double) value); return true;

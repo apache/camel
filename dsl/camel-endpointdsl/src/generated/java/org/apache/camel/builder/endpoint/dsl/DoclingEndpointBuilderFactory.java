@@ -233,7 +233,7 @@ public interface DoclingEndpointBuilderFactory {
          * Output format of the SUBMIT_ASYNC_CONVERSION operation; the other
          * operations always use their own format. The html_split_page value is
          * rejected, as docling-serve does not return the split pages; use html
-         * instead.
+         * instead. An unknown value, such as a typo, is rejected as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1990,6 +1990,54 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder failOnPartialSuccess(boolean failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
+            return this;
+        }
+        /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder failOnPartialSuccess(String failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
+            return this;
+        }
+        /**
          * Whether docling-serve replaces the existing text of the documents
          * with the text from OCR (force_ocr). When not set, the server default
          * applies. Used by the docling-serve conversions only.
@@ -2508,7 +2556,7 @@ public interface DoclingEndpointBuilderFactory {
          * Output format of the SUBMIT_ASYNC_CONVERSION operation; the other
          * operations always use their own format. The html_split_page value is
          * rejected, as docling-serve does not return the split pages; use html
-         * instead.
+         * instead. An unknown value, such as a typo, is rejected as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3626,6 +3674,54 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder failOnPartialSuccess(boolean failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
+            return this;
+        }
+        /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder failOnPartialSuccess(String failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
+            return this;
+        }
+        /**
          * Whether docling-serve replaces the existing text of the documents
          * with the text from OCR (force_ocr). When not set, the server default
          * applies. Used by the docling-serve conversions only.
@@ -4145,7 +4241,7 @@ public interface DoclingEndpointBuilderFactory {
          * Output format of the SUBMIT_ASYNC_CONVERSION operation; the other
          * operations always use their own format. The html_split_page value is
          * rejected, as docling-serve does not return the split pages; use html
-         * instead.
+         * instead. An unknown value, such as a typo, is rejected as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5220,6 +5316,54 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder failOnPartialSuccess(boolean failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
+            return this;
+        }
+        /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder failOnPartialSuccess(String failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
+            return this;
+        }
+        /**
          * Whether docling-serve replaces the existing text of the documents
          * with the text from OCR (force_ocr). When not set, the server default
          * applies. Used by the docling-serve conversions only.
@@ -6067,6 +6211,39 @@ public interface DoclingEndpointBuilderFactory {
          */
         public String doclingErrorMessage() {
             return "CamelDoclingErrorMessage";
+        }
+        /**
+         * The status that docling-serve reports for the document, when it is
+         * not success: partial_success when it converted only part of it, for
+         * example when the documentTimeout ran out. Set by the operations that
+         * convert or chunk a document with docling-serve, by
+         * CHECK_CONVERSION_STATUS for a completed task, and by the consumer. A
+         * document whose status is failure or skipped fails the exchange
+         * instead. The batch operations give the status of each document in its
+         * BatchConversionResult.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code DoclingDocumentStatus}.
+         */
+        public String doclingDocumentStatus() {
+            return "CamelDoclingDocumentStatus";
+        }
+        /**
+         * The errors that docling-serve reports for the document, such as the
+         * reason why it converted only part of it. Set when the server reports
+         * errors.
+         * 
+         * The option is a: {@code List<String>} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code DoclingDocumentErrors}.
+         */
+        public String doclingDocumentErrors() {
+            return "CamelDoclingDocumentErrors";
         }
     }
     static DoclingEndpointBuilder endpointBuilder(String componentName, String path) {

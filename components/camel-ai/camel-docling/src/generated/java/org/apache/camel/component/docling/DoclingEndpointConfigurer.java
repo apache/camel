@@ -95,6 +95,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "exceptionHandler": target.setExceptionHandler(property(camelContext, org.apache.camel.spi.ExceptionHandler.class, value)); return true;
         case "exchangepattern":
         case "exchangePattern": target.setExchangePattern(property(camelContext, org.apache.camel.ExchangePattern.class, value)); return true;
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": target.getConfiguration().setFailOnPartialSuccess(property(camelContext, boolean.class, value)); return true;
         case "forceocr":
         case "forceOcr": target.getConfiguration().setForceOcr(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "greedy": target.setGreedy(property(camelContext, boolean.class, value)); return true;
@@ -247,6 +249,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "exceptionHandler": return org.apache.camel.spi.ExceptionHandler.class;
         case "exchangepattern":
         case "exchangePattern": return org.apache.camel.ExchangePattern.class;
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": return boolean.class;
         case "forceocr":
         case "forceOcr": return java.lang.Boolean.class;
         case "greedy": return boolean.class;
@@ -400,6 +404,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "exceptionHandler": return target.getExceptionHandler();
         case "exchangepattern":
         case "exchangePattern": return target.getExchangePattern();
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": return target.getConfiguration().isFailOnPartialSuccess();
         case "forceocr":
         case "forceOcr": return target.getConfiguration().getForceOcr();
         case "greedy": return target.isGreedy();

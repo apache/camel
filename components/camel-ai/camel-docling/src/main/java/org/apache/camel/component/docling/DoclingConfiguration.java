@@ -61,7 +61,7 @@ public class DoclingConfiguration implements Cloneable {
     private String ocrLanguage;
 
     @UriParam
-    @Metadata(description = "Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead",
+    @Metadata(description = "Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead. An unknown value, such as a typo, is rejected as well",
               defaultValue = "markdown",
               enums = "markdown,md,json,html,html_split_page,text,doctags")
     private String outputFormat = "markdown";
@@ -327,6 +327,18 @@ public class DoclingConfiguration implements Cloneable {
     @Metadata(description = "Timeout in seconds for docling-serve to process each document. When not set, the server"
                             + " default applies. Used by the docling-serve conversions only.")
     private Long documentTimeout;
+
+    @UriParam(label = "advanced")
+    @Metadata(description = "Whether a document that docling-serve converted only in part (status partial_success), for"
+                            + " example because the documentTimeout ran out, fails like a document that it could not"
+                            + " convert. When false, the content that was converted is returned, and the"
+                            + " CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers tell that it is partial."
+                            + " docling-serve chunks only the documents that it converted completely, so the chunking"
+                            + " operations return no chunks for such a document. Used with docling-serve by the"
+                            + " conversion, chunking and batch operations, by CHECK_CONVERSION_STATUS and by the"
+                            + " consumer.",
+              defaultValue = "false")
+    private boolean failOnPartialSuccess;
 
     @UriParam(label = "advanced")
     @Metadata(description = "Scale factor of the images that docling-serve exports. When not set, the server default"
@@ -745,6 +757,14 @@ public class DoclingConfiguration implements Cloneable {
 
     public void setDocumentTimeout(Long documentTimeout) {
         this.documentTimeout = documentTimeout;
+    }
+
+    public boolean isFailOnPartialSuccess() {
+        return failOnPartialSuccess;
+    }
+
+    public void setFailOnPartialSuccess(boolean failOnPartialSuccess) {
+        this.failOnPartialSuccess = failOnPartialSuccess;
     }
 
     public Double getImagesScale() {

@@ -626,6 +626,35 @@ the OAuth token was resolved once at startup and also sent as `X-Api-Key`. Both 
 are configured; use `oauthProfile` alone (without `authenticationScheme` or `authenticationToken`) to send
 only the Bearer token.
 
+=== camel-docling - a document that docling-serve could not convert fails the exchange
+
+docling-serve answers HTTP 200 also when it could not convert a document, with the status `failure` or `skipped` and
+the errors in the response. The component did not read that status: the Markdown, HTML and text operations returned an
+empty body, the JSON, structured data and metadata operations failed with `No JSON content in document response`, the
+chunking operations returned no chunks, and the batch operations counted the document as a success. Such a document
+now fails the exchange with a `DoclingConversionException` whose message gives the errors of the server. This applies
+to the consumer too. `CHECK_CONVERSION_STATUS` reports it as a `FAILED` task, and the batch operations count it as a
+failure, which stops the batch with `batchFailOnFirstError=true`, the default.
+
+A document that docling-serve converted only in part (status `partial_success`), for example because the
+`documentTimeout` ran out, still returns the content that was converted, and now sets the `CamelDoclingDocumentStatus`
+header to `partial_success`, and the `CamelDoclingDocumentErrors` header to the errors that docling-serve reports, if
+any. Set `failOnPartialSuccess=true` to fail on such a document instead. The batch
+operations give the status and the errors of each document in the new `documentStatus` and `documentErrors` of its
+`BatchConversionResult` instead.
+
+`CHECK_CONVERSION_STATUS` now removes the `CamelDoclingResult`, `CamelDoclingErrorMessage` and
+`CamelDoclingTaskProgress` headers that an earlier check left on the exchange, so that they always describe the task
+that was checked last.
+
+=== camel-docling - an unknown outputFormat is rejected
+
+`SUBMIT_ASYNC_CONVERSION` converted to Markdown when the `outputFormat` option or the `CamelDoclingOutputFormat` header
+had a value that the component does not know, such as a typo. Such a value now fails the exchange with an
+`IllegalArgumentException` before the conversion is submitted. The supported values are `markdown` (the default), `md`,
+`html`, `json`, `text`, `txt` and `doctags`. An empty `CamelDoclingOutputFormat` header now leaves the `outputFormat`
+option in effect, instead of converting to Markdown.
+
 === Camel CLI - the Azure Storage Queue dev service runs on Floci AZ
 
 `camel infra run azure storage-queue` now starts the Queue service of https://github.com/floci-io/floci-az[Floci AZ]
