@@ -76,6 +76,7 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
 
     // whether the basic auth credential of the request being read has been checked by Camel, so that beforeProcess
     // (called by channelRead0 of the super class on the same thread) removes the Authorization header from the message
+    // and sets the CamelHttpAuthentication header
     private static final AttributeKey<Boolean> BASIC_AUTH_CHECKED
             = AttributeKey.valueOf(HttpServerChannelHandler.class.getName() + ".basicAuthChecked");
     private final NettyHttpConsumer consumer;
@@ -347,8 +348,13 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
 
         final Message in = exchange.getIn();
         if (Boolean.TRUE.equals(ctx.channel().attr(BASIC_AUTH_CHECKED).getAndSet(null))) {
-            // the credential has been checked by Camel, so it is not passed on to the route
+            // the credential has been checked by Camel, so it is not passed on to the route, and the route is told
+            // that the user logged in with HTTP Basic
             OAuthHttpSecuritySupport.removeAuthorizationHeader(in);
+            in.setHeader(NettyHttpConstants.HTTP_AUTHENTICATION, "Basic");
+        } else {
+            // only Camel sets this header, after it checked the login
+            in.removeHeader(NettyHttpConstants.HTTP_AUTHENTICATION);
         }
         OAuthHttpSecuritySupport security = consumer.getEndpoint().getOauthHttpSecurity();
         if (security != null) {
