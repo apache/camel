@@ -281,6 +281,17 @@ with `tlsCertificatePath` or the default trust store of the JVM. An endpoint wit
 use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the
 default trust store of the JVM, which the `javax.net.ssl.*` system properties configure.
 
+=== camel-docker - secure needs a complete certPath, and tlsVerify enables TLS
+
+With `secure=true`, creating the Docker client now fails with an `IllegalArgumentException` when `certPath` is not a
+directory with the files `ca.pem`, `cert.pem` and `key.pem`. Before, the client was created without TLS when one of
+these files was missing, and connected to the daemon over plain HTTP. With the default `NettyDockerCmdExecFactory`,
+which reads the files for each new connection, a connection now fails when one of them is no longer there.
+
+`tlsVerify=true` now connects with TLS, as `secure=true` does, and as `DOCKER_TLS_VERIFY=1` does for the Docker CLI.
+Before, the option had no effect. An endpoint that sets `tlsVerify=true` without `secure=true` now needs `certPath`
+with the three files, or must remove `tlsVerify`.
+
 === camel-main - an explicit useGlobalSslContextParameters=false is honoured
 
 When global SSL is enabled (`camel.ssl.enabled=true`), the HTTP server and the HTTP management server use it
