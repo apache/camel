@@ -118,8 +118,9 @@ public class StreamEndpoint extends DefaultEndpoint {
               description = "The delay in milliseconds before the producer writes each message.")
     private long delay;
     @UriParam(description = "The name of the charset of text, for example UTF-8. The consumer uses it to read lines"
-                            + " with kind in, file or http, and does not use it with readLine=false. The producer uses it to write a body that is a String"
-                            + " or that cannot be converted to byte[]. If not set, the JVM default charset is used.")
+                            + " with kind in, file or http, and does not use it with readLine=false. The producer uses"
+                            + " it to write a body that is a String or that cannot be converted to byte[]. If not set,"
+                            + " the JVM default charset is used.")
     private String encoding;
     @UriParam(label = "consumer",
               description = "The text that the consumer prints to System.out before it reads each line from"

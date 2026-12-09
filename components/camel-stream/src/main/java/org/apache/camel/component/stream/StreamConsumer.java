@@ -511,7 +511,7 @@ public class StreamConsumer extends DefaultConsumer implements Runnable {
                 Thread.currentThread().interrupt();
             }
         }
-        if (inputStream == System.in) {
+        if (inputStream == systemIn()) {
             System.out.print(endpoint.getPromptMessage());
         }
     }

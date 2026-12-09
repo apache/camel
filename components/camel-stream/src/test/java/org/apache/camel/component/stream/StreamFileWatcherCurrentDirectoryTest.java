@@ -42,6 +42,10 @@ public class StreamFileWatcherCurrentDirectoryTest extends CamelTestSupport {
 
     @AfterEach
     public void deleteFile() throws Exception {
+        // stop the consumer first, so the file is closed: Windows cannot delete a file that is open
+        if (context != null) {
+            context.stop();
+        }
         Files.deleteIfExists(Path.of(fileName));
     }
 

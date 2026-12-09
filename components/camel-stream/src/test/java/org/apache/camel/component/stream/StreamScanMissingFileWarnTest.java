@@ -26,6 +26,7 @@ import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.LoggerContext;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.Test;
@@ -47,31 +48,38 @@ public class StreamScanMissingFileWarnTest extends CamelTestSupport {
 
     @Test
     public void testWarnWithoutRetry() throws Exception {
-        List<LogEvent> warnings = warningsOf("target/stream/missing/without-retry.txt", "");
-        assertEquals(1, warnings.size(), warnings.toString());
-        assertTrue(warnings.get(0).getMessage().getFormattedMessage().contains("retry"));
+        try (WarnCapture capture = new WarnCapture()) {
+            startRoute("target/stream/missing/without-retry.txt", "");
+            // the consumer thread opens the file after the start, so wait for the WARN
+            await().atMost(10, TimeUnit.SECONDS).until(() -> !capture.events.isEmpty());
+            context.stop();
+            // without retry the file is opened only once, so there cannot be a second WARN
+            assertEquals(1, capture.events.size(), capture.events.toString());
+            assertTrue(capture.events.get(0).getMessage().getFormattedMessage().contains("retry"));
+        }
     }
 
     @Test
     public void testNoWarnWithRetry() throws Exception {
-        assertEquals(List.of(), warningsOf("target/stream/missing/with-retry.txt", "&retry=true"));
-    }
-
-    private List<LogEvent> warningsOf(String fileName, String options) throws Exception {
         try (WarnCapture capture = new WarnCapture()) {
-            context.addRoutes(new RouteBuilder() {
-                @Override
-                public void configure() {
-                    from("stream:file?fileName=" + fileName + "&scanStream=true&scanStreamDelay=50" + options)
-                            .to("mock:result");
-                }
-            });
-            context.start();
-            // several scans of the missing file
+            startRoute("target/stream/missing/with-retry.txt", "&retry=true");
+            // there is no event to wait for when the check passes, so let the consumer scan the missing file several
+            // times (scanStreamDelay=50) before it stops: a WARN of any of these scans would fail the test
             await().pollDelay(500, TimeUnit.MILLISECONDS).atMost(5, TimeUnit.SECONDS).until(() -> true);
             context.stop();
-            return capture.events;
+            assertEquals(List.of(), capture.events);
         }
+    }
+
+    private void startRoute(String fileName, String options) throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("stream:file?fileName=" + fileName + "&scanStream=true&scanStreamDelay=50" + options)
+                        .to("mock:result");
+            }
+        });
+        context.start();
     }
 
     /**
@@ -83,8 +91,15 @@ public class StreamScanMissingFileWarnTest extends CamelTestSupport {
 
         WarnCapture() {
             super("WarnCapture-StreamConsumer", null, null, true, Property.EMPTY_ARRAY);
+            // if test classes run in parallel in the same fork, log4j may still be starting: an appender attached
+            // to the default configuration is lost when log4j reads log4j2.properties (CAMEL-27281), so attach it
+            // once log4j has started
+            LoggerContext logging = logger.getContext();
+            await().atMost(30, TimeUnit.SECONDS).until(logging::isStarted);
             start();
             logger.addAppender(this);
+            // addAppender creates a non-additive logger config, which would hide this logger from the root appenders
+            logger.setAdditive(true);
         }
 
         @Override
