@@ -38,8 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class AS2ClientConnectionPortResolutionTest {
 
     /**
-     * ThreadLocal holding the stub ServerSocket port to use in createTestConnection. This avoids the "field not yet
-     * set when super() calls overridden method" problem: the port is registered before the constructor runs, so the
+     * ThreadLocal holding the stub ServerSocket port to use in createTestConnection. This avoids the "field not yet set
+     * when super() calls overridden method" problem: the port is registered before the constructor runs, so the
      * overridden method can read it even before the subclass field initializers execute.
      */
     private static final ThreadLocal<Integer> STUB_PORT = new ThreadLocal<>();
@@ -55,15 +55,15 @@ class AS2ClientConnectionPortResolutionTest {
     private static class PortResolutionTestConnection extends AS2ClientConnection {
 
         PortResolutionTestConnection(
-                String as2Version, String userAgent, String clientFqdn,
-                String targetHostName, Integer targetPortNumber,
-                Duration socketTimeout, Duration connectionTimeout,
-                Integer connectionPoolMaxSize, Duration connectionPoolTtl,
-                SSLContext sslContext)
-                throws IOException {
+                                     String as2Version, String userAgent, String clientFqdn,
+                                     String targetHostName, Integer targetPortNumber,
+                                     Duration socketTimeout, Duration connectionTimeout,
+                                     Integer connectionPoolMaxSize, Duration connectionPoolTtl,
+                                     SSLContext sslContext)
+                                                            throws IOException {
             super(as2Version, userAgent, clientFqdn, targetHostName, targetPortNumber,
-                    socketTimeout, connectionTimeout, connectionPoolMaxSize, connectionPoolTtl,
-                    sslContext, null, false, null, null, null, null);
+                  socketTimeout, connectionTimeout, connectionPoolMaxSize, connectionPoolTtl,
+                  sslContext, null, false, null, null, null, null);
         }
 
         @Override
