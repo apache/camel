@@ -425,7 +425,7 @@ public class RoutesConfigurationTransactedSagaTest extends ContextTestSupport {
         context.addRoutes(new RouteConfigurationBuilder() {
             @Override
             public void configuration() {
-                // without an id, so it applies to the rest route too
+                // without an id, so it applies to the direct route (and is skipped for the rest route)
                 routeConfiguration().transacted("configPolicy");
             }
         });
@@ -446,6 +446,118 @@ public class RoutesConfigurationTransactedSagaTest extends ContextTestSupport {
         // the direct route is inlined into the rest route, which is wrapped once, by the transacted of the direct route
         assertEquals(1, context.getRoutes().size());
         assertEquals(1, configPolicy.wraps.get());
+    }
+
+    @Test
+    public void testAdviceWithWeaveByIdWithTransacted() throws Exception {
+        context.addRoutes(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration("tx").transacted("configPolicy");
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").routeConfigurationId("tx")
+                        .to("mock:a").id("x");
+            }
+        });
+
+        // adviceWith finds the step by the parent it was moved into (the transacted), not the route it was written in
+        AdviceWith.adviceWith(context, "a", a -> a.weaveById("x").replace().to("mock:y"));
+        context.start();
+
+        getMockEndpoint("mock:a").expectedMessageCount(0);
+        getMockEndpoint("mock:y").expectedHeaderReceived("policy", "config");
+        template.sendBody("direct:a", "x");
+        assertMockEndpointsSatisfied();
+
+        TransactedDefinition transacted = assertSingleTransacted("a");
+        assertEquals(1, transacted.getOutputs().size());
+        assertSame(transacted, transacted.getOutputs().get(0).getParent());
+    }
+
+    @Test
+    public void testDuplicateIdsInTransactedOfTheRouteAreDetected() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").transacted("otherPolicy")
+                        .to("mock:a").id("dup")
+                        .to("mock:b").id("dup");
+            }
+        });
+
+        // a transacted of the route itself, without route configuration: its steps were not checked before
+        Exception e = assertThrows(Exception.class, () -> context.start());
+        assertTrue(e.getMessage().contains("Duplicate id detected: dup"), e.getMessage());
+    }
+
+    @Test
+    public void testDuplicateIdsInSagaOfTheRouteAreDetected() throws Exception {
+        context.addService(new InMemorySagaService());
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").saga()
+                        .to("mock:a").id("dup")
+                        .to("mock:b").id("dup");
+            }
+        });
+
+        Exception e = assertThrows(Exception.class, () -> context.start());
+        assertTrue(e.getMessage().contains("Duplicate id detected: dup"), e.getMessage());
+    }
+
+    @Test
+    public void testCustomIdOfTransactedOfTheRouteIsNotChecked() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").transacted("otherPolicy").id("tx").to("mock:a");
+                from("direct:b").routeId("b").transacted("otherPolicy").id("tx").to("mock:b");
+            }
+        });
+
+        // only the steps inside a transacted are checked, not the id of the transacted itself, as before
+        context.start();
+
+        getMockEndpoint("mock:a").expectedHeaderReceived("policy", "other");
+        template.sendBody("direct:a", "x");
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testRestRouteIsNotWrappedWhenNotInlined() throws Exception {
+        context.addRoutes(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                // without an id, so it is selected for both routes, and skipped for the rest route
+                routeConfiguration().transacted("configPolicy");
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                restConfiguration().host("localhost").inlineRoutes(false);
+                rest("/say/hello").get().to("direct:hello");
+                from("direct:hello").routeId("hello").to("mock:hello");
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:hello").expectedHeaderReceived("policy", "config");
+        template.requestBody("seda:get-say-hello", "x");
+        assertMockEndpointsSatisfied();
+
+        // only the direct route is wrapped, so the exchange gets one transaction, not one per route
+        assertEquals(2, context.getRoutes().size());
+        assertEquals(1, configPolicy.wraps.get());
+        assertSingleTransacted("hello");
+        RouteDefinition rest = context.getRouteDefinitions().stream()
+                .filter(r -> Boolean.TRUE.equals(r.isRest())).findFirst().orElseThrow();
+        assertTrue(rest.getOutputs().stream().noneMatch(TransactedDefinition.class::isInstance), rest.toString());
     }
 
     private TransactedDefinition assertSingleTransacted(String routeId) {

@@ -24,6 +24,7 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.java.in.JavaParseResult;
 import org.apache.camel.java.in.LwJavaParser;
 import org.apache.camel.java.out.JavaDslModelWriter;
+import org.apache.camel.model.InterceptSendToEndpointDefinition;
 import org.apache.camel.model.Model;
 import org.apache.camel.model.RouteConfigurationDefinition;
 import org.apache.camel.model.RouteDefinition;
@@ -113,6 +114,53 @@ public class LwModelToJavaDumperTest {
     }
 
     @Test
+    public void testDumpRouteConfigurationWithCrossCuttingDefinitions() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.addRoutes(new RouteConfigurationBuilder() {
+                @Override
+                public void configuration() {
+                    RouteConfigurationDefinition config = routeConfiguration("crossCutting");
+                    config.errorHandler(deadLetterChannel("log:dead"));
+                    config.precondition("true");
+                    config.onException(IOException.class, IllegalStateException.class).handled(true).to("log:io");
+                    config.onException(Exception.class).to("log:other");
+                    config.onCompletion().to("log:done");
+                    config.interceptSendToEndpoint("mock:*").skipSendToOriginalEndpoint().afterUri("log:after")
+                            .when(simple("${header.foo} == 'bar'")).to("log:send");
+                    config.interceptFrom("direct:*").to("log:from");
+                    config.intercept().when(simple("${body} != null")).to("log:step");
+                    config.transacted("myPolicy");
+                }
+            });
+            RouteConfigurationDefinition config
+                    = context.getCamelContextExtension().getContextPlugin(Model.class).getRouteConfigurationDefinitions()
+                            .get(0);
+
+            // each definition is a statement of its own, and the dump reads back with all of their options
+            String java = new LwModelToJavaDumper().dumpModelAsJava(context, config);
+            JavaParseResult parsed = new LwJavaParser().parse(java);
+            assertThat(parsed.unresolved()).as(java).isEmpty();
+            RouteConfigurationDefinition back = parsed.routeConfigurations().getRouteConfigurations().get(0);
+            assertThat(back.getPrecondition()).as(java).isEqualTo("true");
+            assertThat(back.getErrorHandler()).as(java).isNotNull();
+            assertThat(back.getOnExceptions()).as(java).hasSize(2);
+            assertThat(back.getOnExceptions().get(0).getExceptions())
+                    .containsExactly("java.io.IOException", "java.lang.IllegalStateException");
+            assertThat(back.getOnExceptions().get(0).getHandled()).as(java).isNotNull();
+            assertThat(back.getOnExceptions().get(1).getExceptions()).containsExactly("java.lang.Exception");
+            assertThat(back.getOnCompletions()).as(java).hasSize(1);
+            InterceptSendToEndpointDefinition send = back.getInterceptSendTos().get(0);
+            assertThat(send.getUri()).isEqualTo("mock:*");
+            assertThat(send.getSkipSendToOriginalEndpoint()).as(java).isEqualTo("true");
+            assertThat(send.getAfterUri()).as(java).isEqualTo("log:after");
+            assertThat(send.getOnWhen()).as(java).isNotNull();
+            assertThat(back.getInterceptFroms().get(0).getUri()).isEqualTo("direct:*");
+            assertThat(back.getIntercepts().get(0).getOnWhen()).as(java).isNotNull();
+            assertThat(back.getTransacted().getRef()).isEqualTo("myPolicy");
+        }
+    }
+
+    @Test
     public void testDumpPreconditionOfRouteIsStringAndOfChoiceIsBoolean() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             context.addRoutes(new RouteBuilder() {
@@ -129,7 +177,14 @@ public class LwModelToJavaDumperTest {
 
             // precondition(String) of the route: precondition(true) would not compile
             String java = new LwModelToJavaDumper().dumpModelAsJava(context, route);
-            assertThat(java).contains(".precondition(\"true\")").contains(".precondition(true)");
+            assertThat(java).isEqualTo("""
+                    from("direct:start")
+                        .precondition("true")
+                        .choice()
+                            .precondition(true)
+                            .when(header("a"))
+                                .to("mock:a")
+                        .end();""");
             assertThat(new LwJavaParser().parse(java).unresolved()).isEmpty();
         }
     }

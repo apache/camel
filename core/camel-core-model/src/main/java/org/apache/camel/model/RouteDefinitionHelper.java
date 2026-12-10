@@ -876,8 +876,9 @@ public final class RouteDefinitionHelper {
      * <p>
      * Routes created from the Rest DSL and from Kamelets are skipped: they are called from other routes (a rest route
      * calls its direct route, which gets the transacted or saga, a Kamelet route is called by the route that uses the
-     * Kamelet), so the transacted or saga would otherwise be applied twice to one exchange. A rest route that is
-     * wrapped is also not inlined, and the routes that use the same Kamelet share one Kamelet route.
+     * Kamelet), so the transacted or saga would otherwise be applied twice to one exchange. A rest route that inlines
+     * its direct route (the default) gets it with the steps of that route, and the routes that use the same Kamelet can
+     * share one Kamelet route.
      */
     private static void addRouteConfigurationPolicy(
             RouteDefinition route, ProcessorDefinition<?> definition, Class<? extends ProcessorDefinition<?>> type) {

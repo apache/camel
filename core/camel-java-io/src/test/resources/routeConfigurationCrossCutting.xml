@@ -19,6 +19,9 @@
 -->
 <routeConfigurations xmlns="http://camel.apache.org/schema/xml-io">
     <routeConfiguration id="crossCutting" precondition="true">
+        <errorHandler>
+            <deadLetterChannel deadLetterUri="log:dead"/>
+        </errorHandler>
         <onException>
             <exception>java.io.IOException</exception>
             <exception>java.lang.IllegalStateException</exception>
@@ -34,13 +37,19 @@
         <onCompletion>
             <to uri="log:done"/>
         </onCompletion>
-        <interceptSendToEndpoint uri="mock:*">
+        <interceptSendToEndpoint uri="mock:*" skipSendToOriginalEndpoint="true" afterUri="log:after">
+            <onWhen>
+                <simple>${header.foo} == 'bar'</simple>
+            </onWhen>
             <to uri="log:send"/>
         </interceptSendToEndpoint>
         <interceptFrom uri="direct:*">
             <to uri="log:from"/>
         </interceptFrom>
         <intercept>
+            <onWhen>
+                <simple>${body} != null</simple>
+            </onWhen>
             <to uri="log:step"/>
         </intercept>
         <transacted ref="myPolicy"/>

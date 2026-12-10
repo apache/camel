@@ -455,7 +455,7 @@ public abstract class JavaDslModelWriterSupport {
         String local = "configuration" + ++routeConfigurationLocals;
         String chain = sb.substring(chainStart);
         StringBuilder answer = new StringBuilder();
-        answer.append("var ").append(local).append(" = ").append(sb, 0, chainStart).append(";");
+        answer.append("var ").append(local).append(" = ").append(reindent(sb.substring(0, chainStart))).append(";");
         for (String statement : statements) {
             answer.append(NL).append(local).append(statement).append(";");
         }
@@ -472,37 +472,25 @@ public abstract class JavaDslModelWriterSupport {
 
     /**
      * {@code .onException(...)...}: a definition of a route configuration, to follow the local variable of the route
-     * configuration, without its end(), as it ends the statement
+     * configuration. It is written as a step of a route (a new line, the margin, then the dot of the call), without the
+     * end() of a block, as the statement ends there.
      */
     private String writeRouteConfigurationChild(ProcessorDefinition<?> definition) {
         StringBuilder step = new StringBuilder();
-        String text;
-        if (isInterceptDefinition(definition)) {
-            // written as for the route builder: interceptFrom("uri").to("log:x");
-            if (definition instanceof InterceptFromDefinition ifd) {
-                writeInterceptFrom(step, ifd);
-            } else if (definition instanceof InterceptSendToEndpointDefinition iste) {
-                writeInterceptSendToEndpoint(step, iste);
-            } else {
-                writeIntercept(step, (InterceptDefinition) definition);
-            }
-            text = "." + step.toString().strip();
-            text = text.substring(0, text.length() - 1);
-        } else {
-            // written as a step of a route: a new line, the margin, then the dot of the call, and the end() of a block
-            doWriteProcessorDefinitionRef(step, definition);
-            text = step.toString().substring(NL.length());
-            String margin = text.substring(0, text.indexOf('.'));
-            String end = NL + margin + ".end()";
-            if (text.endsWith(end)) {
-                text = text.substring(0, text.length() - end.length());
-            }
-            text = text.substring(margin.length());
+        doWriteProcessorDefinitionRef(step, definition);
+        String text = step.substring(NL.length());
+        String margin = text.substring(0, text.indexOf('.'));
+        String end = NL + margin + ".end()";
+        if (text.endsWith(end)) {
+            text = text.substring(0, text.length() - end.length());
         }
-        return reindent(text);
+        return reindent(text.substring(margin.length()));
     }
 
-    /** Indents the lines after the first by 4 spaces, as the least indented, keeping the indentation between them. */
+    /**
+     * Re-indents the lines after the first, so the least indented one starts with 4 spaces, keeping their relative
+     * indentation; blank lines are emptied.
+     */
     private static String reindent(String text) {
         String[] lines = text.split(NL, -1);
         int margin = Integer.MAX_VALUE;

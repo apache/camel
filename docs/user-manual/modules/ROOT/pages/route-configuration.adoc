@@ -283,19 +283,22 @@ wrap the steps of the routes they apply to. The rules are:
 - When several route configurations of a route have a `transacted` (or `saga`), the last one is used, as for the
   error handler.
 - When a route gets both a `transacted` and a `saga`, the saga runs inside the transaction.
-- Each route gets its own copy of the `transacted` and `saga`, without the id that is set on the route configuration,
-  so the node ids stay unique.
+- Each route gets its own copy of the `transacted` and `saga`, without the id set on the `transacted` or `saga` of the
+  route configuration, so the node ids stay unique.
 - Routes from the Rest DSL and routes of a Kamelet do not get the `transacted` or `saga`. The route that the Rest DSL
-  calls (for example `to("direct:hello")`) gets it, and so does the route that uses the Kamelet.
+  calls (for example `to("direct:hello")`) gets it, and so does the route that uses the Kamelet. When the Rest DSL
+  inlines that route (the default), the rest route gets it with the inlined steps. For a route that starts from a
+  Kamelet (`from("kamelet:...")`), the steps of the Kamelet itself are not wrapped.
 
 Each route with a `saga` enlists its compensation and completion in the saga. When an exchange passes through
 several routes that get the same `saga` (for example a route that calls another with `direct`), the inner route joins
-the saga of the outer route, and the compensation and completion are enlisted once per route: they run as many times.
+the saga of the outer route (with the default propagation, `REQUIRED`), and the compensation and completion are
+enlisted once per route: they may run as many times.
 Select the route configuration only on the route that starts the saga, or make the compensation idempotent.
 
 IMPORTANT: A route configuration without an id applies to every route that does not select a route configuration of
 its own. With a `transacted` or `saga`, that includes the compensation and completion routes of a saga, and the routes
-that the routes of the Rest DSL and of Kamelets call. Give such a route configuration an id, and select it with
+that the Rest DSL calls (or inlines), and the routes that use a Kamelet. Give such a route configuration an id, and select it with
 `routeConfigurationId` on the routes that need it.
 
 In XML:
