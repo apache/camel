@@ -28,6 +28,7 @@ import org.apache.camel.health.HealthCheck;
 import org.apache.camel.health.HealthCheckHelper;
 import org.apache.camel.test.infra.core.annotations.ContextFixture;
 import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.common.Uuid;
 import org.apache.kafka.common.header.internals.RecordHeader;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -46,8 +47,8 @@ import static org.awaitility.Awaitility.await;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @DisabledIfSystemProperty(named = "kafka.instance.type", matches = "local-strimzi-container",
                           disabledReason = "Test infra Kafka runs the Strimzi containers in a way that conflicts with multiple concurrent images")
-public class KafkaConsumerBadPortHealthCheckIT extends KafkaHealthCheckTestSupport {
-    public static final String TOPIC = "test-health";
+public class KafkaConsumerBadPortHealthCheckIT extends KafkaSharedBrokerHealthCheckTestSupport {
+    public static final String TOPIC = "test-health-bad-port-" + Uuid.randomUuid();
 
     private static final Logger LOG = LoggerFactory.getLogger(KafkaConsumerBadPortHealthCheckIT.class);
 

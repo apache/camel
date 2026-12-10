@@ -45,14 +45,14 @@ public class A2AConfiguration {
               defaultValue = "HTTP+JSON")
     private String protocolBinding = A2AConstants.PROTOCOL_REST;
 
-    @UriParam
+    @UriParam(label = "producer")
     @Metadata(description = "The host of the remote agent that the producer calls, in place of the URL of the agent card"
                             + " and of agentCardSource, for example for tests. Without an http:// or https:// prefix,"
                             + " https is used. The port and basePath options are added to it. The consumer does not use"
                             + " it.")
     private String host;
 
-    @UriParam
+    @UriParam(label = "producer")
     @Metadata(description = "The port of the remote agent that the producer calls. Only used with the host option. The"
                             + " consumer does not use it.")
     private Integer port;
@@ -118,7 +118,7 @@ public class A2AConfiguration {
               security = "secret")
     private String bearerToken;
 
-    @UriParam(defaultValue = "true", security = "insecure:dev", insecureValue = "false")
+    @UriParam(label = "consumer,security", defaultValue = "true", security = "insecure:dev", insecureValue = "false")
     @Metadata(description = "Whether the consumer checks the credentials of each request, except the request for the"
                             + " agent card, against the security requirements of its agent card, with the apiKey,"
                             + " bearerToken or oauthProfile option. If true, the card must declare securitySchemes, or"
@@ -127,35 +127,42 @@ public class A2AConfiguration {
               defaultValue = "true")
     private boolean validateAuth = true;
 
-    @UriParam(label = "advanced", defaultValue = "3600000")
+    @UriParam(label = "consumer,advanced", defaultValue = "3600000")
     @Metadata(description = "The time in milliseconds that the in-memory task store of the consumer keeps a task after"
                             + " it reached a final state: completed, failed, canceled or rejected. Not used when the"
                             + " registry holds an A2ATaskStore, which the endpoint then uses as its task store.",
               defaultValue = "3600000")
     private long completedTaskTtl = 3600000L;
 
-    @UriParam(defaultValue = "false")
+    @UriParam(label = "consumer,advanced", defaultValue = "100")
+    @Metadata(description = "Maximum number of recent client and agent messages the consumer retains per task."
+                            + " Set to zero to disable task history.",
+              defaultValue = "100")
+    private int maxTaskHistory = 100;
+
+    @UriParam(label = "consumer", defaultValue = "false")
     @Metadata(description = "Whether the consumer answers SendMessage at once with a task in state"
                             + " TASK_STATE_SUBMITTED and runs the route in the background, so that the client polls the"
                             + " task with GetTask. The returnImmediately and blocking fields of the configuration of the"
-                            + " request take precedence. With protocolBinding HTTP+JSON, a SendStreamingMessage request"
-                            + " for which it is true is rejected. The producer does not use it.",
+                            + " request take precedence. It does not apply to SendStreamingMessage, which streams the"
+                            + " updates of the task. The producer does not use it.",
               defaultValue = "false")
     private boolean returnImmediately = false;
 
-    @UriParam
-    @Metadata(description = "Not used: the endpoint only checks when it starts that the value is not negative. The"
-                            + " producer takes the history length of TASK_GET and TASK_SUBSCRIBE from the"
-                            + " CamelA2AHistoryLength header, and that of TASK_LIST from the CamelA2AListHistoryLength"
-                            + " header.")
+    @UriParam(label = "producer")
+    @Metadata(description = "The maximum number of the latest messages of the task history that the remote agent"
+                            + " returns, for the producer operation TASK_GET, and of the history of each task for"
+                            + " TASK_LIST. The CamelA2AHistoryLength header (TASK_GET) and the CamelA2AListHistoryLength"
+                            + " header (TASK_LIST) replace it for a message. If not set, the producer sends no history"
+                            + " length, and the remote agent decides. The consumer does not use it.")
     private Integer historyLength;
 
     @UriParam(label = "advanced", defaultValue = "300000")
     @Metadata(description = "The timeout in milliseconds of the route that the consumer runs in the background, for"
                             + " SendMessage with returnImmediately and for SendStreamingMessage: the consumer then cancels"
-                            + " it and marks the task as failed. Use 0 for no timeout on the consumer. The producer uses it"
-                            + " as the timeout of the response to its MESSAGE_STREAM and TASK_SUBSCRIBE requests, where it"
-                            + " must be greater than 0, and a fixed timeout of 60 seconds for the other operations.",
+                            + " it and marks the task as failed. The producer uses it as the timeout of the response to"
+                            + " its MESSAGE_STREAM and TASK_SUBSCRIBE requests, and a fixed timeout of 60 seconds for the"
+                            + " other operations. Use 0 for no timeout.",
               defaultValue = "300000")
     private long asyncTimeout = 300000L;
 
@@ -173,7 +180,7 @@ public class A2AConfiguration {
               defaultValue = "false")
     private boolean followRedirects;
 
-    @UriParam(label = "producer,advanced", defaultValue = "30000")
+    @UriParam(label = "advanced", defaultValue = "30000")
     @Metadata(description = "The connect timeout in milliseconds of the HTTP connections of the endpoint: the requests of"
                             + " the producer, the push notifications that the consumer sends, and the download of the"
                             + " agent card from an HTTP URL when the endpoint starts. It is also the timeout of the whole"
@@ -181,7 +188,7 @@ public class A2AConfiguration {
               defaultValue = "30000")
     private long connectTimeout = 30000L;
 
-    @UriParam(label = "advanced", defaultValue = "3")
+    @UriParam(label = "consumer,advanced", defaultValue = "3")
     @Metadata(description = "The number of times that the consumer retries a push notification after a network error or"
                             + " a webhook response with a status other than 2xx and 4xx. A 4xx status is not retried,"
                             + " and 410 Gone also removes the push notification config. Between 0 and 30, where 0 sends"
@@ -189,7 +196,7 @@ public class A2AConfiguration {
               defaultValue = "3")
     private int pushRetryAttempts = 3;
 
-    @UriParam(label = "advanced", defaultValue = "1000")
+    @UriParam(label = "consumer,advanced", defaultValue = "1000")
     @Metadata(description = "The delay in milliseconds before the first retry of a push notification, doubled for each"
                             + " further retry and capped at one hour. At most 3600000, and greater than 0 when"
                             + " pushRetryAttempts is greater than 0.",
@@ -400,6 +407,14 @@ public class A2AConfiguration {
         this.validateAuth = validateAuth;
     }
 
+    public int getMaxTaskHistory() {
+        return maxTaskHistory;
+    }
+
+    public void setMaxTaskHistory(int maxTaskHistory) {
+        this.maxTaskHistory = maxTaskHistory;
+    }
+
     public long getCompletedTaskTtl() {
         return completedTaskTtl;
     }
@@ -539,6 +554,9 @@ public class A2AConfiguration {
     void validate() {
         if (port != null && (port < 1 || port > 65535)) {
             throw new IllegalArgumentException("port must be between 1 and 65535");
+        }
+        if (maxTaskHistory < 0) {
+            throw new IllegalArgumentException("maxTaskHistory must be greater than or equal to zero");
         }
         if (historyLength != null && historyLength < 0) {
             throw new IllegalArgumentException("historyLength must be greater than or equal to zero");

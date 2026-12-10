@@ -9428,7 +9428,7 @@ public class StaticEndpointBuilders {
      * Recognize celebrities and tag the objects, scenes and concepts in images
      * with Huawei Cloud Image Recognition.
      * 
-     * Category: cloud,messaging
+     * Category: cloud,ai
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-imagerecognition
      * 
@@ -9438,6 +9438,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: celebrityRecognition to
      * recognize the celebrities in the image, or tagRecognition to return tags
      * for the objects, scenes and concepts in the image.
+     * There are 2 enums and the value can be one of: celebrityRecognition,
+     * tagRecognition
      * 
      * @param path operation
      * @return the dsl builder
@@ -9450,7 +9452,7 @@ public class StaticEndpointBuilders {
      * Recognize celebrities and tag the objects, scenes and concepts in images
      * with Huawei Cloud Image Recognition.
      * 
-     * Category: cloud,messaging
+     * Category: cloud,ai
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-imagerecognition
      * 
@@ -9460,6 +9462,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: celebrityRecognition to
      * recognize the celebrities in the image, or tagRecognition to return tags
      * for the objects, scenes and concepts in the image.
+     * There are 2 enums and the value can be one of: celebrityRecognition,
+     * tagRecognition
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -13533,9 +13537,10 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>metrics:metricsType:metricsName</code>
      * 
-     * Path parameter: metricsType (required)
+     * Path parameter: metricsType
      * The type of the metric. If the URI gives only a name, as in
      * metrics:myName, the type is meter.
+     * Default value: meter
      * There are 5 enums and the value can be one of: gauge, counter, histogram,
      * meter, timer
      * 
@@ -13560,9 +13565,10 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>metrics:metricsType:metricsName</code>
      * 
-     * Path parameter: metricsType (required)
+     * Path parameter: metricsType
      * The type of the metric. If the URI gives only a name, as in
      * metrics:myName, the type is meter.
+     * Default value: meter
      * There are 5 enums and the value can be one of: gauge, counter, histogram,
      * meter, timer
      * 
@@ -13835,6 +13841,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: protocol (required)
      * The transport protocol: tcp, udp or vm (a pipe within the same JVM).
+     * There are 3 enums and the value can be one of: tcp, udp, vm
      * 
      * Path parameter: host (required)
      * The host name or IP address. A consumer listens on this address (use
@@ -13865,6 +13872,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: protocol (required)
      * The transport protocol: tcp, udp or vm (a pipe within the same JVM).
+     * There are 3 enums and the value can be one of: tcp, udp, vm
      * 
      * Path parameter: host (required)
      * The host name or IP address. A consumer listens on this address (use
@@ -18171,7 +18179,7 @@ public class StaticEndpointBuilders {
      * Solr (camel-solr)
      * Index, search and delete documents in Apache Solr.
      * 
-     * Category: search,monitoring
+     * Category: search
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-solr
      * 
@@ -18202,7 +18210,7 @@ public class StaticEndpointBuilders {
      * Solr (camel-solr)
      * Index, search and delete documents in Apache Solr.
      * 
-     * Category: search,monitoring
+     * Category: search
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-solr
      * 

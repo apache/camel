@@ -18,6 +18,8 @@ package org.apache.camel.component.ai.tool;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -117,6 +119,11 @@ public final class AiToolParameterHelper {
     /**
      * Builds a JSON Schema object string from pre-parsed parameter definitions. Use this method when
      * {@link #parseParameterMetadata(Map)} has already been called to avoid re-parsing.
+     * <p>
+     * Enum values are written in the declared type of the parameter, so that {@code level=integer} with
+     * {@code level.enum=1,2,3} gives {@code "enum":[1,2,3]}.
+     *
+     * @throws IllegalArgumentException if an enum value cannot be converted to the declared type of its parameter
      */
     public static String buildJsonSchemaFromDefs(Map<String, ParameterDef> defs) {
         JsonObject schema = new JsonObject();
@@ -130,14 +137,17 @@ public final class AiToolParameterHelper {
             ParameterDef def = entry.getValue();
 
             JsonObject prop = new JsonObject();
-            prop.put("type", mapType(def.getType()));
+            String type = mapType(def.getType());
+            prop.put("type", type);
 
             if (def.getDescription() != null) {
                 prop.put("description", def.getDescription());
             }
             if (def.getEnumValues() != null && !def.getEnumValues().isEmpty()) {
                 JsonArray enumArray = new JsonArray();
-                enumArray.addAll(def.getEnumValues());
+                for (String value : def.getEnumValues()) {
+                    enumArray.add(convertEnumValue(name, type, value));
+                }
                 prop.put("enum", enumArray);
             }
             if (def.isRequired()) {
@@ -407,6 +417,30 @@ public final class AiToolParameterHelper {
             // not a resolvable resource URI — fall through and treat as inline JSON content
         }
         return null;
+    }
+
+    private static Object convertEnumValue(String name, String type, String value) {
+        try {
+            return switch (type) {
+                case "integer" -> new BigInteger(value);
+                case "number" -> new BigDecimal(value);
+                case "boolean" -> parseBoolean(value);
+                default -> value;
+            };
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Enum value '" + value + "' of parameter '" + name + "' is not a valid " + type, e);
+        }
+    }
+
+    private static Boolean parseBoolean(String value) {
+        if ("true".equalsIgnoreCase(value)) {
+            return Boolean.TRUE;
+        }
+        if ("false".equalsIgnoreCase(value)) {
+            return Boolean.FALSE;
+        }
+        throw new IllegalArgumentException("Not a boolean: " + value);
     }
 
     private static String mapType(String type) {

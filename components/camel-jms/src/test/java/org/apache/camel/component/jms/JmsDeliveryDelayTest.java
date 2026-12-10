@@ -22,7 +22,6 @@ import java.util.concurrent.TimeUnit;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.util.StopWatch;
-import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -54,8 +53,7 @@ public class JmsDeliveryDelayTest extends AbstractPersistentJMSTest {
 
     @BeforeEach
     void waitForConnections() {
-        Awaitility.await().until(() -> context.getRoute("route-1").getUptimeMillis() > 100);
-        Awaitility.await().until(() -> context.getRoute("route-2").getUptimeMillis() > 100);
+        JmsTestHelper.waitForJmsConsumersRegisteredWithDestination(context, "route-1", "route-2");
     }
 
     @Order(1)

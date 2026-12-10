@@ -52,7 +52,13 @@ public interface PlatformHttpEndpointBuilderFactory {
          * component (the default), the HTTP server answers a request with
          * another content type with HTTP status 415 (Unsupported Media Type)
          * before the route is called. When not set, or set to
-         * &amp;#42;/&amp;#42;, any content type is accepted.
+         * &amp;#42;/&amp;#42;, any content type is accepted. With
+         * camel-platform-http-vertx it also decides whether a form body
+         * (application/x-www-form-urlencoded or multipart/form-data) is decoded
+         * into form fields, whether or not serverRequestValidation is enabled:
+         * only when consumes is not set, or contains a form content type or a
+         * wildcard (such as application/&amp;#42;). Otherwise the body is not
+         * decoded, so the limits of the form decoder do not apply.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -241,7 +247,9 @@ public interface PlatformHttpEndpointBuilderFactory {
         }
         /**
          * A comma separated list of the HTTP methods that this endpoint serves,
-         * such as GET,POST. When not set, all methods are served.
+         * such as GET,POST. Each method is trimmed and compared ignoring case.
+         * Use all, or leave the option unset, to serve all methods. A blank
+         * value fails the consumer at startup.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -467,7 +475,9 @@ public interface PlatformHttpEndpointBuilderFactory {
          * Whether to set the message body to a Map of the form fields of an
          * application/x-www-form-urlencoded or multipart/form-data request. The
          * form fields become message headers whether or not this is set. Has no
-         * effect when useBodyHandler is false.
+         * effect when useBodyHandler is false, or with
+         * camel-platform-http-vertx when consumes accepts no form content type,
+         * as the form is then not decoded.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -485,7 +495,9 @@ public interface PlatformHttpEndpointBuilderFactory {
          * Whether to set the message body to a Map of the form fields of an
          * application/x-www-form-urlencoded or multipart/form-data request. The
          * form fields become message headers whether or not this is set. Has no
-         * effect when useBodyHandler is false.
+         * effect when useBodyHandler is false, or with
+         * camel-platform-http-vertx when consumes accepts no form content type,
+         * as the form is then not decoded.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -708,9 +720,11 @@ public interface PlatformHttpEndpointBuilderFactory {
          * held in memory as one buffer: the body is copied into a stream cache
          * as it arrives (spooled to disk when stream caching spooling is
          * enabled), and the message body is an InputStream. A
-         * multipart/form-data request then fails. A response body that is an
-         * InputStream is streamed whether or not this is set. (currently only
-         * supported by camel-platform-http-vertx).
+         * multipart/form-data request then fails, unless consumes accepts no
+         * form content type: a form body is then streamed as it is, not
+         * decoded. A response body that is an InputStream is streamed whether
+         * or not this is set. (currently only supported by
+         * camel-platform-http-vertx).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -729,9 +743,11 @@ public interface PlatformHttpEndpointBuilderFactory {
          * held in memory as one buffer: the body is copied into a stream cache
          * as it arrives (spooled to disk when stream caching spooling is
          * enabled), and the message body is an InputStream. A
-         * multipart/form-data request then fails. A response body that is an
-         * InputStream is streamed whether or not this is set. (currently only
-         * supported by camel-platform-http-vertx).
+         * multipart/form-data request then fails, unless consumes accepts no
+         * form content type: a form body is then streamed as it is, not
+         * decoded. A response body that is an InputStream is streamed whether
+         * or not this is set. (currently only supported by
+         * camel-platform-http-vertx).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

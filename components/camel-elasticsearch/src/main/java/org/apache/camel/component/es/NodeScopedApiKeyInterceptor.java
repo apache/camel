@@ -19,6 +19,7 @@ package org.apache.camel.component.es;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Collection;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import org.apache.http.HttpHeaders;
@@ -39,17 +40,26 @@ import org.apache.http.protocol.HttpCoreContext;
 final class NodeScopedApiKeyInterceptor implements HttpRequestInterceptor {
 
     private final String authorization;
+    private final Set<String> schemes;
     private final Supplier<? extends Collection<HttpHost>> nodes;
 
-    NodeScopedApiKeyInterceptor(String apiKey, Supplier<? extends Collection<HttpHost>> nodes) {
+    /**
+     * @param apiKey  the configured API key
+     * @param schemes the schemes of the configured hosts, in lower case (see
+     *                {@link NodeScopedCredentialsProvider#schemesOf(Collection)}): a node with another scheme does not
+     *                get the key
+     * @param nodes   the current nodes of the client
+     */
+    NodeScopedApiKeyInterceptor(String apiKey, Set<String> schemes, Supplier<? extends Collection<HttpHost>> nodes) {
         this.authorization = "ApiKey " + encode(apiKey);
+        this.schemes = schemes;
         this.nodes = nodes;
     }
 
     @Override
     public void process(HttpRequest request, HttpContext context) {
         HttpHost target = HttpCoreContext.adapt(context).getTargetHost();
-        if (NodeScopedCredentialsProvider.isNode(nodes.get(), target)) {
+        if (NodeScopedCredentialsProvider.isNode(schemes, nodes.get(), target)) {
             request.setHeader(HttpHeaders.AUTHORIZATION, authorization);
         }
     }

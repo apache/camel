@@ -24,15 +24,15 @@ import ai.docling.serve.client.DoclingServeClient;
 import ai.docling.serve.client.JsonReadException;
 import ai.docling.serve.client.operations.RequestContext;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * A {@link DoclingServeClient} that sends the access token in the {@code Authorization: Bearer} header.
  * <p>
- * The docling-serve client only supports API key authentication, which it always sends in the {@code X-Api-Key} header,
- * and it offers no way to configure any other header. A bearer token - for example one resolved from the
- * {@code oauthProfile} option, or one issued by an OAuth proxy sitting in front of docling-serve - therefore never
- * reaches the server, and every request fails with a 401 even though the endpoint is configured with credentials.
+ * Since docling-java 0.7.4, the docling-serve client can send a bearer token, but only a static one, set once on the
+ * builder. A token resolved from the {@code oauthProfile} option must be resolved again on every request, so that it is
+ * renewed when it expires, so this subclass sends the header itself, for the static {@code authenticationToken} too.
  * <p>
  * The client leaves {@link #createRequestBuilder(RequestContext)} open for subclasses, which is where the header is
  * added here. Everything else, including the JSON codec, mirrors the client the builder itself would have created.
@@ -41,13 +41,15 @@ import tools.jackson.databind.json.JsonMapper;
  * when they expire (camel-oauth caches them until expiry). Passing a constant-returning supplier is equivalent to the
  * old single-token behaviour.
  * <p>
- * Upstream support for a bearer token is proposed in
- * <a href="https://github.com/docling-project/docling-java/pull/785">docling-java#785</a>; this subclass can be
- * replaced by the client option once it lands.
+ * The {@code bearerToken} option of the upstream builder is not set, so the header is sent once.
  */
 final class BearerTokenDoclingServeClient extends DoclingServeClient {
 
-    private final JsonMapper jsonMapper = JsonMapper.builder().build();
+    // as the client of the builder, read a value of an enum that a newer docling-serve added, such as the category of a
+    // failure, as the @JsonEnumDefaultValue constant (UNKNOWN) instead of failing
+    private final JsonMapper jsonMapper = JsonMapper.builder()
+            .enable(EnumFeature.READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE)
+            .build();
     private final Supplier<String> tokenSupplier;
 
     BearerTokenDoclingServeClient(DoclingServeClientBuilder<?, ?> builder, Supplier<String> tokenSupplier) {

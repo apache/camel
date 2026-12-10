@@ -124,8 +124,8 @@ class KeyValueIdempotentRepositoryTest {
     void testStoresMarkerValueInUnderlyingRepository() {
         idempotentRepository.add("msg-001");
 
-        // The underlying KV repository should have the prefixed key with Boolean.TRUE as value
-        assertThat(kvRepository.get("idempotent:msg-001")).isEqualTo(Boolean.TRUE);
+        // the marker is text, so a store outside the JVM keeps it without Java serialization
+        assertThat(kvRepository.get("idempotent:msg-001")).isEqualTo("1");
     }
 
     @Test
@@ -172,7 +172,7 @@ class KeyValueIdempotentRepositoryTest {
         assertThat(idempotentRepository.contains("order-1")).isTrue();
 
         // And the underlying store has both entries under distinct prefixed keys
-        assertThat(kvRepository.get("idempotent:order-1")).isEqualTo(Boolean.TRUE);
+        assertThat(kvRepository.get("idempotent:order-1")).isEqualTo("1");
         assertThat(kvRepository.get("aggregate:order-1")).isEqualTo("exchange-data");
     }
 }

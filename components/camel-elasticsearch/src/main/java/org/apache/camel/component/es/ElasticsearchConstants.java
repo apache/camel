@@ -31,8 +31,9 @@ public interface ElasticsearchConstants {
     @Metadata(description = "The name of the index that the operation acts on. It replaces the indexName option.",
               javaType = "String")
     String PARAM_INDEX_NAME = "CamelElasticsearchIndexName";
-    @Metadata(description = "The class to which the documents in the responses of GetById, MultiGet, Search and MultiSearch"
-                            + " are deserialized. It replaces the documentClass option.",
+    @Metadata(description = "The class to which the documents in the responses of GetById, Update, MultiGet, Search and"
+                            + " MultiSearch are deserialized. It replaces the documentClass option. It is used only when the"
+                            + " allowDocumentClassFromHeader option is enabled, otherwise it is ignored.",
               javaType = "Class", defaultValue = "ObjectNode")
     String PARAM_DOCUMENT_CLASS = "CamelElasticsearchDocumentClass";
     @Metadata(description = "The number of active shard copies that Index and Update wait for before they write. It replaces"

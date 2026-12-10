@@ -265,8 +265,8 @@ public interface WhatsAppEndpointBuilderFactory {
         }
         /**
          * The version of the Graph API, put in the request URI after baseUri,
-         * for example v13.0. If not set, the apiVersion of the component is
-         * used (v13.0 by default).
+         * for example v27.0. If not set, the apiVersion of the component is
+         * used (v27.0 by default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -398,6 +398,42 @@ public interface WhatsAppEndpointBuilderFactory {
             return (AdvancedWhatsAppEndpointProducerBuilder) this;
         }
 
+        /**
+         * The time in milliseconds to wait for the response headers of the
+         * WhatsApp Cloud API to a request. When it expires, the exchange fails
+         * with a java.net.http.HttpTimeoutException. 0 or less waits without a
+         * timeout. The connect timeout is set on the httpClient.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 30000
+         * Group: producer
+         * 
+         * @param requestTimeout the value to set
+         * @return the dsl builder
+         */
+        default WhatsAppEndpointProducerBuilder requestTimeout(long requestTimeout) {
+            doSetProperty("requestTimeout", requestTimeout);
+            return this;
+        }
+        /**
+         * The time in milliseconds to wait for the response headers of the
+         * WhatsApp Cloud API to a request. When it expires, the exchange fails
+         * with a java.net.http.HttpTimeoutException. 0 or less waits without a
+         * timeout. The connect timeout is set on the httpClient.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 30000
+         * Group: producer
+         * 
+         * @param requestTimeout the value to set
+         * @return the dsl builder
+         */
+        default WhatsAppEndpointProducerBuilder requestTimeout(String requestTimeout) {
+            doSetProperty("requestTimeout", requestTimeout);
+            return this;
+        }
         /**
          * The access token from the Meta for Developers app dashboard, sent as
          * a Bearer token with every request to the WhatsApp Cloud API. If not
@@ -548,8 +584,8 @@ public interface WhatsAppEndpointBuilderFactory {
         }
         /**
          * The version of the Graph API, put in the request URI after baseUri,
-         * for example v13.0. If not set, the apiVersion of the component is
-         * used (v13.0 by default).
+         * for example v27.0. If not set, the apiVersion of the component is
+         * used (v27.0 by default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -789,8 +825,8 @@ public interface WhatsAppEndpointBuilderFactory {
 
         /**
          * The version of the Graph API, put in the request URI after baseUri,
-         * for example v13.0. If not set, the apiVersion of the component is
-         * used (v13.0 by default).
+         * for example v27.0. If not set, the apiVersion of the component is
+         * used (v27.0 by default).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

@@ -24,6 +24,7 @@ camel catalog [options]
 | xref:jbang-commands/camel-jbang-catalog-kamelet.adoc[kamelet] | List Kamelets from the Kamelet Catalog
 | xref:jbang-commands/camel-jbang-catalog-language.adoc[language] | List expression languages from the Camel Catalog
 | xref:jbang-commands/camel-jbang-catalog-other.adoc[other] | List miscellaneous components from the Camel Catalog
+| xref:jbang-commands/camel-jbang-catalog-recipe.adoc[recipe] | Search and display curated Camel integration-pattern recipes
 | xref:jbang-commands/camel-jbang-catalog-transformer.adoc[transformer] | List data type transformers from the Camel Catalog
 |===
 

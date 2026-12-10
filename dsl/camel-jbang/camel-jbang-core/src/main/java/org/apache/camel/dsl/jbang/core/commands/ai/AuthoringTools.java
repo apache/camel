@@ -84,6 +84,7 @@ public final class AuthoringTools {
               + " half done, e.g. a to: direct:x and the route from direct:x:"
               + " [{\"find\": \"...\", \"replace\": \"...\"}, {\"find\": \"...\", \"replace\": \"...\"}]";
     static final String DIRECTORY_DESC = "Project directory with the source files (default: the selected integration's)";
+    static final String DEFAULT_SOURCE_FILE = "routes.camel.yaml";
     // the arguments of camel_eval_expression for the message it is evaluated against, and how (CAMEL-26400)
     public static final String EVAL_HEADERS_DESC = "Message headers: a JSON object, or key=value lines";
     public static final String EVAL_VARIABLES_DESC = "Exchange variables: a JSON object, or key=value lines";
@@ -180,14 +181,13 @@ public final class AuthoringTools {
                 }));
 
         registry.accept(tool("camel_catalog_sample",
-                "A validated YAML DSL sample of an EIP or file entry (onException, aggregate, split, rest, beans), a "
-                                                     + "component (kafka, file), a data format (csv) or a language (jq) from the "
-                                                     + "docs, with where it goes (a top-level entry, a step, an endpoint uri, a "
-                                                     + "marshal step, an expression). Use before writing one the first time or "
-                                                     + "after a 'not defined in the schema' error.")
+                "Get a sample before writing a building block for the first time or after a 'not defined in the schema' error. "
+                                                     + "For multi-step outcomes, omit name for the recipe index, then use name=recipe:<id> for the complete recipe. "
+                                                     + "Use named EIP, component, data format or language samples only for explicit building-block requests. "
+                                                     + "With no kind, exact recipe IDs take precedence.")
                 .param("name", "string",
-                        "EIP, component, data format or language name, or what to do (read file, call service, retry, batch)",
-                        true)
+                        "Omit for recipe index; use recipe:<id> for detail, or a name for an explicit building-block request.",
+                        false)
                 .param("kind", "string", "eip, component, dataformat or language; needed only when a name is in several "
                                          + "(avro, file)",
                         false)
@@ -207,14 +207,41 @@ public final class AuthoringTools {
                           + " the file, and its answer says what to change (for a Citrus test: which actions it takes).")
                 .executor((ctx, args) -> {
                     applyVersion(ctx, args);
-                    // the samples come from the doc pages
+                    JsonObject answer;
                     if (!hasDocPages(ctx, ctx.catalog())) {
-                        return withVersionNote(CatalogSamples.sample(new DefaultCamelCatalog(), args.get("kind"),
+                        answer = withVersionNote(CatalogSamples.sample(new DefaultCamelCatalog(), args.get("kind"),
                                 args.get("name"), integer(args, "limit", CatalogSamples.DEFAULT_LIMIT)),
                                 noDocPagesNote(ctx));
+                    } else {
+                        answer = CatalogSamples.sample(ctx.catalog(), args.get("kind"), args.get("name"),
+                                integer(args, "limit", CatalogSamples.DEFAULT_LIMIT));
                     }
-                    return CatalogSamples.sample(ctx.catalog(), args.get("kind"), args.get("name"),
-                            integer(args, "limit", CatalogSamples.DEFAULT_LIMIT));
+                    if (answer.get("error") != null) {
+                        return answer.toJson();
+                    }
+                    Object markdown = answer.get("markdown");
+                    if (markdown instanceof String text) {
+                        Object noteValue = answer.get("camelVersionNote");
+                        String versionNote = noteValue instanceof String && !((String) noteValue).isBlank()
+                                ? "\n\n" + noteValue : "";
+                        // Keep the shared renderer independent of CLI, TUI and MCP tool names. Add the next-call
+                        // instructions here, where the AI authoring tool knows the available tool names.
+                        if (answer.get("format") instanceof String) {
+                            if (answer.get("id") instanceof String) {
+                                return text + versionNote
+                                       + "\n\nCheck options with camel_catalog_doc for the components and EIPs above, "
+                                       + "then validate the completed route with camel_validate_source using file=routes.camel.yaml "
+                                       + "before writing or running it.";
+                            }
+                            if (answer.get("hint") != null) {
+                                return text + versionNote
+                                       + "\n\nTo retrieve a complete recipe, call camel_catalog_sample with "
+                                       + "name=recipe:<id> for the recipe whose problem best matches.";
+                            }
+                        }
+                        return text + versionNote;
+                    }
+                    return answer.toJson();
                 }));
 
         registry.accept(tool("camel_validate_source",
@@ -1911,6 +1938,7 @@ public final class AuthoringTools {
         boolean replyReplaces = false;
         boolean appends = false;
         boolean duplicateNeverSeen = false;
+        boolean listInLog = false;
         List<WriteNotes.UnusedProperty> unusedProperties = List.of();
         if (validate && !citrusTest) {
             putFileNotes(result, file, content);
@@ -1951,6 +1979,18 @@ public final class AuthoringTools {
                 // the result of the change, so the agent sees what its route now does (CAMEL-25513)
                 JsonArray output = ReloadOutcome.awaitOutput(watchPid, processName, OUTPUT_WAIT_MILLIS);
                 reload.put("output", output);
+                String lower = file.toLowerCase(Locale.ROOT);
+                if (validate && !citrusTest && (lower.endsWith(".yaml") || lower.endsWith(".yml"))) {
+                    // what the route logged shows a list of maps where a count or a field was meant
+                    List<String> listNotes = WriteNotes.listInLogNotes(content,
+                            output.stream().map(String::valueOf).toList());
+                    if (!listNotes.isEmpty()) {
+                        JsonArray notes = result.get("notes") instanceof JsonArray existing ? existing : new JsonArray();
+                        listNotes.forEach(notes::add);
+                        result.put("notes", notes);
+                        listInLog = true;
+                    }
+                }
                 logged = output.isEmpty()
                         ? " It logged nothing within " + OUTPUT_WAIT_MILLIS / 1000 + "s after the reload (camel_get_log"
                           + " shows what it logs later)."
@@ -2006,6 +2046,9 @@ public final class AuthoringTools {
             notesFirst.add("Note: an idempotentConsumer skips duplicates, so a"
                            + " check of CamelDuplicateMessage in its steps is never true; skipDuplicate: false"
                            + " lets a duplicate reach them (see notes).");
+        }
+        if (listInLog) {
+            notesFirst.add("Note: a log message logs a list of maps, as the reload output shows (see notes).");
         }
         if (!notesFirst.isEmpty()) {
             result.put("message", String.join(" ", notesFirst) + " " + result.getString("message"));
@@ -2724,7 +2767,8 @@ public final class AuthoringTools {
         }
         if (file.indexOf('\n') >= 0) {
             throw new ToolExecutionException(
-                    "file has several lines, so it is not a file name: file names the file, e.g. routes.camel.yaml"
+                    "file has several lines, so it is not a file name: file names the file, e.g. "
+                                             + DEFAULT_SOURCE_FILE
                                              + (access.sourceArgument != null
                                                      ? ", and the source goes in " + access.sourceArgument : ""));
         }

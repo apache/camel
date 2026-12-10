@@ -26,7 +26,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
+import org.apache.camel.dsl.jbang.core.common.CitrusCatalogVersion;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import tools.jackson.databind.JsonNode;
@@ -53,7 +55,8 @@ public final class CitrusTestDocs {
     public static final String HINT = "A Citrus test (test/<name>.citrus.it.yaml, run with camel test run) is written in the"
                                       + " Citrus YAML test DSL, not with the citrus component: camel_catalog_doc"
                                       + " name=citrus-test describes it with a sample test, docPage=<action> (http,"
-                                      + " http:sendRequest, camel:cli:run) gives the keys of an action, and"
+                                      + " http:sendRequest, camel:cli:run) gives the keys of an action,"
+                                      + " docPage=endpoints:<type> (kafka, http:client) those of an endpoint, and"
                                       + " camel_catalog_sample name=citrus-test returns the sample test";
 
     private static final String SAMPLE_RESOURCE = "citrus-test-sample.yaml";
@@ -68,10 +71,78 @@ public final class CitrusTestDocs {
     private static final Set<String> ACTION_REFS = Set.of("#/definitions/TestActions", "#/definitions/TestActionBuilder");
 
     private static final String ACTION_CATALOG = "citrus-catalog-aggregate-test-actions.json";
+    /** The endpoint catalog of Citrus: the description and the Citrus module of each endpoint type, by its group. */
+    private static final String ENDPOINT_CATALOG = "citrus-catalog-aggregate-endpoints.json";
+    /** The keys of an item of endpoints: that every endpoint type has; the other keys are the endpoint types. */
+    private static final Set<String> ENDPOINT_KEYS
+            = Set.of("autoClose", "autoRemove", "name", "properties", "type", "uri");
+    /** The words of a docPage that ask for the endpoints of a test (docPage=endpoints:kafka, kafka endpoint). */
+    private static final Set<String> ENDPOINT_WORDS = Set.of("endpoints", "endpoint");
+    /** An item of endpoints: and an action that uses it, checked against the test schema by the tests. */
+    static final String ENDPOINT_EXAMPLE = """
+            endpoints:
+              - kafka:
+                  name: ordersTopic
+                  topic: orders
+                  server: localhost:9092
+            actions:
+              - send:
+                  endpoint: ordersTopic
+                  message:
+                    body:
+                      data: '{"orderId": "ORD-1001"}'
+            """;
+    /** The words of a docPage that ask for the configuration of a test: its beans (docPage=configuration, beans). */
+    private static final Set<String> CONFIGURATION_WORDS = Set.of("configuration", "beans", "bean");
+    /**
+     * The clients of the brokers Citrus has none of, by the package of their classes: a bean of such a class needs its
+     * Maven artifact on a # deps: line of the test, or camel test run fails with a ClassNotFoundException.
+     */
+    static final Map<String, String> BEAN_CLIENTS = Map.of(
+            "org.apache.activemq.artemis.", "org.apache.artemis:artemis-jakarta-client:"
+                                            + CitrusCatalogVersion.ARTEMIS_VERSION);
+    /** What connectionFactory of a jms endpoint is, for the endpoint pages and the checks. */
+    static final String CONNECTION_FACTORY_NOTE
+            = "connectionFactory is the name of a bean of the test, not a class or a URL: declare the bean under"
+              + " configuration: beans: with its class and properties (camel_catalog_doc name=citrus-test"
+              + " docPage=configuration), such as the ActiveMQConnectionFactory of an Artemis broker. Citrus has no JMS"
+              + " client of its own: the test names the client of the broker with a line at its top, # deps: "
+              + BEAN_CLIENTS.get("org.apache.activemq.artemis.");
+    /** A test with the beans of a jms endpoint, checked against the test schema by the tests. */
+    static final String CONFIGURATION_EXAMPLE = """
+            # deps: %s
+            name: stock-service-test
+            configuration:
+              beans:
+                - name: artemisCF
+                  type: org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory
+                  properties:
+                    brokerURL: tcp://localhost:61616
+                    user: artemis
+                    password: artemis
+            endpoints:
+              - jms:
+                  synchronous:
+                    name: stockService
+                    destination: stock
+                    connectionFactory: artemisCF
+            actions:
+              - send:
+                  endpoint: stockService
+                  message:
+                    body:
+                      data: '{"orderId": "ORD-1001"}'
+              - receive:
+                  endpoint: stockService
+                  message:
+                    body:
+                      data: reserved
+            """.formatted(BEAN_CLIENTS.get("org.apache.activemq.artemis."));
     private static final ObjectMapper JSON = JsonMapper.builderWithJackson2Defaults().build();
 
     private static volatile String sample;
     private static volatile Set<String> actionNames;
+    private static volatile JsonNode endpointCatalog;
 
     private CitrusTestDocs() {
     }
@@ -131,20 +202,316 @@ public final class CitrusTestDocs {
         if (action == null || action.isBlank() || isCitrusTest(action) || "main".equalsIgnoreCase(action.trim())) {
             return overview();
         }
+        if (isConfigurationPage(action)) {
+            return configuration();
+        }
+        List<String> endpoint = endpointPath(action);
+        if (endpoint != null) {
+            return endpoint.isEmpty() ? endpoints() : endpoint(endpoint, all);
+        }
         List<String> path = actionPath(action);
         if (path == null) {
-            JsonObject err = CatalogDocs.error("Citrus " + CitrusTestChecks.version() + " has no test action '"
-                                               + action.trim() + "'");
+            JsonObject err = CatalogDocs.error("Citrus " + CitrusTestChecks.version() + " has no test action or"
+                                               + " endpoint type '" + action.trim() + "'");
             err.put("actions", actionNames());
-            err.put("hint", "docPage=<action>, with its group as http:sendRequest or camel:cli:run");
+            err.put("endpoints", new JsonArray(endpointTypes()));
+            err.put("hint", "docPage=<action>, with its group as http:sendRequest or camel:cli:run; docPage=endpoints"
+                            + " lists the endpoint types, docPage=endpoints:<type> gives the keys of one, and"
+                            + " docPage=configuration the beans of a test");
             return err;
         }
-        return action(path, all);
+        JsonObject answer = action(path, all);
+        if (path.size() == 1 && endpointTypes().contains(path.get(0))) {
+            // http, soap, camel...: an action group and an endpoint type of the same name
+            answer.put("endpointHint", "docPage=endpoints:" + path.get(0) + " gives the keys of a " + path.get(0)
+                                       + " endpoint of the test (an item of endpoints:)");
+        }
+        return answer;
     }
 
-    /** Whether the text names an action of a Citrus test (http, http:sendRequest, camel cli run). */
+    /**
+     * Whether the text names an action of a Citrus test (http, http:sendRequest, camel cli run), or its endpoints
+     * (endpoints, endpoints:kafka, kafka endpoint).
+     */
     public static boolean isAction(String text) {
-        return text != null && !text.isBlank() && CitrusTestChecks.hasSchema() && actionPath(text) != null;
+        return text != null && !text.isBlank() && CitrusTestChecks.hasSchema()
+                && (actionPath(text) != null || endpointPath(text) != null || isConfigurationPage(text));
+    }
+
+    /** The Maven artifact of the client a bean of the class needs (# deps:), or null for a class of no such client. */
+    static String clientOf(String type) {
+        if (type == null) {
+            return null;
+        }
+        for (Map.Entry<String, String> e : BEAN_CLIENTS.entrySet()) {
+            if (type.trim().startsWith(e.getKey())) {
+                return e.getValue();
+            }
+        }
+        return null;
+    }
+
+    /** Whether a docPage asks for the configuration of a test: configuration, beans, configuration:beans. */
+    static boolean isConfigurationPage(String text) {
+        List<String> words = List.of(text.trim().toLowerCase(Locale.ROOT).split("[\\s:./]+"));
+        return !words.isEmpty() && CONFIGURATION_WORDS.containsAll(words);
+    }
+
+    /**
+     * The configuration of a test: the beans it declares, which an endpoint uses by name, as the connection factory of
+     * a jms endpoint. A model that wrote a JMS test put the class and the broker URL of the connection factory in the
+     * endpoint (connectionFactory.brokerURL: ..., Camel's way), and its docPage=configuration found no page
+     * (connect-service-jms-request-reply step 6 of the local-model benchmark, qwen4, Dec 2026: no test written in 25
+     * calls).
+     */
+    private static JsonObject configuration() {
+        JsonNode node = deref(CitrusTestChecks.schema().model().at("/properties/configuration"));
+        List<String> lines = new ArrayList<>();
+        lines.add("configuration:" + comment(description(node), null));
+        for (Map.Entry<String, JsonNode> e : properties(node).entrySet()) {
+            lines.add("  " + e.getKey() + ":" + comment(description(e.getValue()), null));
+            JsonNode item = items(e.getValue());
+            String indent = "    - ";
+            for (Map.Entry<String, JsonNode> k : properties(item).entrySet()) {
+                lines.add(indent + k.getKey() + ": <" + type(k.getValue()) + ">"
+                          + comment(describe(k.getValue()), null));
+                indent = "      ";
+            }
+        }
+        JsonObject answer = new JsonObject();
+        answer.put("kind", NAME);
+        answer.put("page", "configuration");
+        answer.put("description", "A key of the test next to endpoints: and actions:. Each bean is made from its class"
+                                  + " with the properties set by its setters, and is used by its name, such as"
+                                  + " connectionFactory: artemisCF of a jms endpoint.");
+        answer.put("yaml", String.join("\n", lines) + "\n");
+        answer.put("example", CONFIGURATION_EXAMPLE);
+        answer.put("classpathNote", "The class of a bean must be on the classpath of camel test run. The Citrus"
+                                    + " module of an endpoint comes by itself, other classes do not: name their Maven"
+                                    + " artifact on a line at the top of the test, # deps:"
+                                    + " <groupId>:<artifactId>:<version> (several separated by commas). Citrus has no"
+                                    + " JMS client of its own: a test of an Artemis broker needs # deps: "
+                                    + BEAN_CLIENTS.get("org.apache.activemq.artemis."));
+        return answer;
+    }
+
+    /**
+     * The path of an endpoint type in the endpoints of a test, from a docPage as a model writes it: endpoints:kafka,
+     * endpoints http client, kafka endpoint, or kafka alone when no action has that name. Empty for the endpoints
+     * themselves (docPage=endpoints); null when the text is not about endpoints.
+     */
+    static List<String> endpointPath(String text) {
+        List<String> words = new ArrayList<>();
+        boolean named = false;
+        for (String w : text.trim().split("[\\s:./]+")) {
+            if (ENDPOINT_WORDS.contains(w.toLowerCase(Locale.ROOT))) {
+                named = true;
+            } else if (!w.isEmpty() && !w.equals("-")) {
+                words.add(w);
+            }
+        }
+        if (!named && (words.isEmpty() || actionPath(text) != null)) {
+            return null;
+        }
+        JsonNode node = endpointItem();
+        List<String> path = new ArrayList<>();
+        for (String w : words) {
+            String found = null;
+            for (Map.Entry<String, JsonNode> e : properties(node).entrySet()) {
+                if (e.getKey().equalsIgnoreCase(w) && (!path.isEmpty() || !ENDPOINT_KEYS.contains(e.getKey()))
+                        && !properties(e.getValue()).isEmpty()) {
+                    found = e.getKey();
+                    break;
+                }
+            }
+            if (found == null) {
+                return null;
+            }
+            path.add(found);
+            node = properties(node).get(found);
+        }
+        return path;
+    }
+
+    /** The schema of an item of endpoints: in a test. */
+    private static JsonNode endpointItem() {
+        return CitrusTestChecks.schema().model().at("/properties/endpoints/items");
+    }
+
+    /** The endpoint types of the test schema: kafka, http, jms... */
+    static List<String> endpointTypes() {
+        if (!CitrusTestChecks.hasSchema()) {
+            return List.of();
+        }
+        List<String> answer = new ArrayList<>();
+        for (Map.Entry<String, JsonNode> e : properties(endpointItem()).entrySet()) {
+            if (!ENDPOINT_KEYS.contains(e.getKey()) && !properties(e.getValue()).isEmpty()) {
+                answer.add(e.getKey());
+            }
+        }
+        return answer;
+    }
+
+    /** The endpoint type of a name, as the test schema writes it (kafka, webSocket), any case; null when none. */
+    static String endpointType(String name) {
+        for (String type : endpointTypes()) {
+            if (type.equalsIgnoreCase(name)) {
+                return type;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The keys an endpoint of the type takes, those of its variants (client, server, synchronous...) included: the
+     * options of an endpoint URI of that type (kafka:orders?server=localhost:9092), sorted.
+     */
+    static List<String> endpointKeys(String type) {
+        Set<String> keys = new TreeSet<>();
+        JsonNode node = properties(endpointItem()).get(type);
+        for (Map.Entry<String, JsonNode> e : properties(node).entrySet()) {
+            Map<String, JsonNode> variant = properties(e.getValue());
+            if (variant.isEmpty()) {
+                keys.add(e.getKey());
+            } else {
+                keys.addAll(variant.keySet());
+            }
+        }
+        return new ArrayList<>(keys);
+    }
+
+    /** The endpoints of a test: how they are declared and used, and the endpoint types with their Citrus module. */
+    private static JsonObject endpoints() {
+        JsonObject answer = new JsonObject();
+        answer.put("kind", NAME);
+        answer.put("page", "endpoints");
+        answer.put("description", "The endpoints: list of a test declares named endpoints: each item has one endpoint"
+                                  + " type with its keys. An action uses one by its name: endpoint: <name> in send and"
+                                  + " receive, client: <name> or server: <name> in http. An action may take an endpoint"
+                                  + " URI instead, such as http://localhost:8080 or kafka:<topic>.");
+        answer.put("yaml", ENDPOINT_EXAMPLE);
+        JsonArray types = new JsonArray();
+        for (String type : endpointTypes()) {
+            JsonNode node = properties(endpointItem()).get(type);
+            JsonObject o = new JsonObject();
+            o.put("name", type);
+            String d = description(node);
+            JsonNode entry = catalogEntry(type);
+            if (d.isEmpty() && entry != null) {
+                d = entry.path("description").asString("");
+            }
+            if (!d.isEmpty()) {
+                o.put("description", d);
+            }
+            if (entry != null) {
+                o.put("module", entry.path("module").asString(""));
+            }
+            List<String> variants = variants(node);
+            if (!variants.isEmpty()) {
+                o.put("variants", new JsonArray(variants));
+            }
+            types.add(o);
+        }
+        answer.put("endpoints", types);
+        answer.put("endpointHint", "docPage=endpoints:<type> gives the keys of one, such as endpoints:kafka or"
+                                   + " endpoints:http:client");
+        answer.put("moduleNote", "camel test run adds the Citrus module of an endpoint itself; a Maven project needs"
+                                 + " org.citrusframework:<module>");
+        return answer;
+    }
+
+    /**
+     * The keys of an endpoint type (endpoints:kafka) or of one of its variants (endpoints:http:client) as the YAML of
+     * an item of endpoints:, each key with its type and description. A variant, such as the client and the server of
+     * http, is named with {...} and asked for on its own.
+     */
+    private static JsonObject endpoint(List<String> path, boolean all) {
+        List<String> lines = new ArrayList<>();
+        List<String> advanced = new ArrayList<>();
+        lines.add("endpoints:");
+        JsonNode node = endpointItem();
+        String indent = "  - ";
+        for (String step : path) {
+            node = properties(node).get(step);
+            lines.add(indent + step + ":" + comment(description(node), null));
+            indent = " ".repeat(indent.length() + 2);
+        }
+        List<String> variants = variants(node);
+        Map<String, JsonNode> props = properties(node);
+        for (Map.Entry<String, JsonNode> e : props.entrySet()) {
+            if (variants.contains(e.getKey())) {
+                lines.add(indent + e.getKey() + ": {...}" + comment(description(e.getValue()), null));
+            } else if (all || !isAdvanced(e.getValue())) {
+                lines.add(indent + e.getKey() + ": <" + type(e.getValue()) + ">"
+                          + comment(describe(e.getValue()), null));
+            } else {
+                advanced.add("endpoints." + String.join(".", path) + "." + e.getKey());
+            }
+        }
+        JsonObject answer = new JsonObject();
+        answer.put("kind", NAME);
+        answer.put("endpoint", String.join(":", path));
+        String d = description(node);
+        JsonNode entry = catalogEntry(path.get(0));
+        if (d.isEmpty() && entry != null) {
+            d = entry.path("description").asString("");
+        }
+        if (!d.isEmpty()) {
+            answer.put("description", d);
+        }
+        answer.put("yaml", String.join("\n", lines) + "\n");
+        answer.put("note", "An item of endpoints:, a key of the test next to actions:. Each key with its type and"
+                           + " description; write the values, not the <type>. An action uses the endpoint by its name"
+                           + " (endpoint: <name>, or client: <name> in http).");
+        if (entry != null) {
+            answer.put("module", entry.path("module").asString(""));
+        }
+        if (endpointKeys(path.get(0)).contains("connectionFactory")) {
+            answer.put("connectionFactoryNote", CONNECTION_FACTORY_NOTE);
+        }
+        if (!advanced.isEmpty()) {
+            answer.put("advancedKeys", new JsonArray(advanced));
+            answer.put("advancedHint", "includeOptions=all shows the advanced keys too");
+        }
+        if (!variants.isEmpty()) {
+            answer.put("variants", new JsonArray(variants));
+            answer.put("variantHint", "docPage=endpoints:" + String.join(":", path) + ":" + variants.get(0)
+                                      + " gives the keys of one");
+        }
+        return answer;
+    }
+
+    /**
+     * The keys of an endpoint type that are endpoints of their own: client and server, synchronous and asynchronous.
+     */
+    private static List<String> variants(JsonNode node) {
+        List<String> answer = new ArrayList<>();
+        for (Map.Entry<String, JsonNode> e : properties(node).entrySet()) {
+            if (!properties(e.getValue()).isEmpty()) {
+                answer.add(e.getKey());
+            }
+        }
+        return answer;
+    }
+
+    /** The first entry of the endpoint catalog of Citrus for an endpoint type (its group, any case), or null. */
+    private static JsonNode catalogEntry(String type) {
+        JsonNode catalog = endpointCatalog;
+        if (catalog == null) {
+            try {
+                catalog = JSON.readTree(CitrusTestChecks.read(CitrusTestChecks.version(), ENDPOINT_CATALOG));
+            } catch (Exception e) {
+                // without it, an endpoint type is shown without its description and module
+                catalog = JSON.createObjectNode();
+            }
+            endpointCatalog = catalog;
+        }
+        for (JsonNode entry : catalog) {
+            if (type.equalsIgnoreCase(entry.path("group").asString(""))) {
+                return entry;
+            }
+        }
+        return null;
     }
 
     /** The sample test, which the tests check against the test schema. */
@@ -222,6 +589,11 @@ public final class CitrusTestDocs {
         answer.put("sample", sample());
         answer.put("actionHint", "camel_catalog_doc name=citrus-test docPage=<action> gives the keys of an action as"
                                  + " YAML: http:sendRequest, http:receiveResponse, camel:cli:run, camel:cli:verify");
+        answer.put("endpointsHint", "camel_catalog_doc name=citrus-test docPage=endpoints lists the endpoint types a"
+                                    + " test can declare (kafka, jms, http...); docPage=endpoints:kafka gives the keys"
+                                    + " of one");
+        answer.put("configurationHint", "camel_catalog_doc name=citrus-test docPage=configuration gives the beans of a"
+                                        + " test, such as the connection factory of a jms endpoint");
         answer.put("examplesHint", "camel_catalog_examples filter=citrus lists the example projects with a Citrus test"
                                    + " (test/ has it)");
         return answer;

@@ -25,7 +25,9 @@ import org.aesh.command.option.Option;
 import org.apache.camel.dsl.jbang.core.commands.CamelCommand;
 import org.apache.camel.dsl.jbang.core.common.CommandTree;
 
-@CommandDefinition(name = "tui", description = "Camel TUI (use --help to see sub commands)", generateHelp = true,
+@CommandDefinition(name = "tui",
+                   description = "Terminal UI to monitor and manage running Camel integrations (use --help to see sub commands)",
+                   generateHelp = true,
                    sortOptions = true)
 public class TuiCommand extends CamelCommand {
 

@@ -39,6 +39,24 @@ public interface A2ATaskStore
     void updateStatusAndNotify(String taskId, TaskStatus status);
 
     /**
+     * Store the snapshot unless the current task is terminal. The default reads the current task and then calls
+     * {@link #put(String, Task)}. Camel serializes these operations for callers sharing its store lock. Stores with
+     * writers outside that lock must override this method and perform the check and write atomically in the backing
+     * store.
+     *
+     * @return true if the snapshot was stored, false if a terminal task already exists
+     * @since  4.25
+     */
+    default boolean putIfNotTerminal(String taskId, Task task) {
+        Task current = get(taskId);
+        if (Task.isTerminal(current)) {
+            return false;
+        }
+        put(taskId, task);
+        return true;
+    }
+
+    /**
      * Cancel a task if it is not in a terminal state. The default implementation is NOT atomic; implementors should
      * ensure atomicity in concurrent environments (e.g., using {@code ConcurrentHashMap.computeIfPresent}).
      *
@@ -51,8 +69,7 @@ public interface A2ATaskStore
         if (task == null) {
             return null;
         }
-        if (task.status() != null && task.status().state() != null
-                && task.status().state().isTerminal()) {
+        if (Task.isTerminal(task)) {
             throw new IllegalStateException(
                     "Task is in terminal state: " + task.status().state());
         }

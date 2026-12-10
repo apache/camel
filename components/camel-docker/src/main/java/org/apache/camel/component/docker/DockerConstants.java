@@ -49,7 +49,7 @@ public final class DockerConstants {
                             + " also to wait for data of a response, as the requestTimeout option",
               javaType = "Integer")
     public static final String DOCKER_API_REQUEST_TIMEOUT = "CamelDockerRequestTimeout";
-    @Metadata(description = "The directory with the certificates and the key of the client, used when secure is enabled."
+    @Metadata(description = "The directory with the certificates and the key of the client, used when secure or tlsVerify is enabled."
                             + " This header is ignored unless the endpoint"
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
               javaType = "String")
@@ -80,7 +80,7 @@ public final class DockerConstants {
      */
     @Deprecated
     public static final String DOCKER_LOGGING_FILTER = "CamelDockerLoggingFilter";
-    @Metadata(description = "Check TLS. This header is ignored unless the endpoint"
+    @Metadata(description = "Whether to connect with TLS, the same as the secure option. This header is ignored unless the endpoint"
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
               javaType = "Boolean", defaultValue = "false")
     public static final String DOCKER_TLSVERIFY = "CamelDockerTlsVerify";

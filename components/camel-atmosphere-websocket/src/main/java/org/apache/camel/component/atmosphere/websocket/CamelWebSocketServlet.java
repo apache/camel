@@ -26,6 +26,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.camel.component.servlet.CamelHttpTransportServlet;
 import org.apache.camel.http.common.HttpConsumer;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 
 /**
  * This servlet is used to add some websocket specific handling at the moment.
@@ -82,8 +83,7 @@ public class CamelWebSocketServlet extends CamelHttpTransportServlet {
             return;
         }
 
-        if (consumer.getEndpoint().getHttpMethodRestrict() != null
-                && !consumer.getEndpoint().getHttpMethodRestrict().equals(request.getMethod())) {
+        if (!HttpMethodRestrictHelper.isMethodAllowed(consumer.getEndpoint().getHttpMethodRestrict(), request.getMethod())) {
             response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
             return;
         }

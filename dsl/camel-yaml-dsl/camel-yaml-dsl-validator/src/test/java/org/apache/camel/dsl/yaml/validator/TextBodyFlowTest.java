@@ -453,6 +453,199 @@ public class TextBodyFlowTest {
                 """)).isEmpty();
     }
 
+    /**
+     * The q4h night of the local-model benchmark (qwen4, Dec 2026), route-batch-file step 3: the lines are counted in a
+     * variable in the steps of the split and logged after it, where the variable is as it was before the split.
+     */
+    @Test
+    public void testAVariableOfTheSplitPartsReadAfterTheSplit() throws Exception {
+        String yaml = """
+                - route:
+                    id: settlement
+                    from:
+                      uri: file:inbox
+                      steps:
+                        - setVariable:
+                            name: lineCount
+                            constant: "0"
+                        - split:
+                            tokenize:
+                              token: "\\n"
+                            streaming: true
+                            steps:
+                              - setVariable:
+                                  name: lineCount
+                                  simple: ${exchangeProperty.CamelSplitIndex}
+                              - log:
+                                  message: "Line ${variable.lineCount}"
+                        - log:
+                            message: "Settlement ${file:name} done: ${variable.lineCount} lines"
+                """;
+        assertThat(validator.validateRoutes(yaml)).singleElement().satisfies(e -> {
+            assertThat(e.getInstanceLocation().toString()).endsWith("/route/from/steps/2/log");
+            assertThat(e.getMessage()).startsWith("route settlement: ${variable.lineCount} is read after the split, but"
+                                                  + " the variable lineCount is set in the steps of the split")
+                    .contains("${exchangeProperty.CamelSplitComplete}", "aggregationStrategy");
+        });
+        // with an aggregationStrategy the split hands its result on; a variable set again after the split; and the
+        // log in the split on the last part, as the split page shows
+        assertThat(validator.validateRoutes(yaml.replace("    streaming: true\n",
+                "    streaming: true\n                    aggregationStrategy: \"#myStrategy\"\n"))).isEmpty();
+        assertThat(validator.validateRoutes(yaml.replace("""
+                        - log:
+                            message: "Settlement ${file:name} done: ${variable.lineCount} lines"
+                """, """
+                        - setVariable:
+                            name: lineCount
+                            simple: ${header.total}
+                        - log:
+                            message: "Settlement ${file:name} done: ${variable.lineCount} lines"
+                """))).isEmpty();
+        assertThat(validator.validateRoutes(yaml.replace("""
+                        - log:
+                            message: "Settlement ${file:name} done: ${variable.lineCount} lines"
+                """, ""))).isEmpty();
+    }
+
+    /**
+     * The q4i night (qwen4, Dec 2026), route-batch-file step 3, after the check above: the lines counted in an exchange
+     * property in the steps of the split ("done: 1 lines"), and CamelSplitSize read after the split, also as a header
+     * ("done: lines").
+     */
+    @Test
+    public void testCountingInTheSplitPartsAndTheSplitPropertiesAfterTheSplit() throws Exception {
+        String counter = """
+                - route:
+                    id: settlement
+                    from:
+                      uri: file:inbox
+                      steps:
+                        - setProperty:
+                            name: lines
+                            constant: "0"
+                        - split:
+                            tokenize:
+                              token: "\\n"
+                            streaming: true
+                            steps:
+                              - setProperty:
+                                  name: lines
+                                  simple: ${exchangeProperty.lines}++
+                              - filter:
+                                  simple: ${exchangeProperty.CamelSplitComplete}
+                                  steps:
+                                    - log:
+                                        message: "Settlement ${file:name} done: ${exchangeProperty.lines} lines"
+                """;
+        assertThat(validator.validateRoutes(counter)).singleElement().satisfies(e -> {
+            assertThat(e.getInstanceLocation().toString()).endsWith("/steps/1/split/steps/0/setProperty");
+            assertThat(e.getMessage()).startsWith("route settlement: the exchange property lines is set from its own value"
+                                                  + " in the steps of the split")
+                    .contains("every part starts from the value lines had before the split",
+                            "${exchangeProperty.CamelSplitIndex}", "${exchangeProperty.CamelSplitSize}");
+        });
+        // the same in a variable, read after the split: one report, of the count
+        String variable = counter.replace("setProperty", "setVariable").replace("exchangeProperty.lines", "variable.lines")
+                .replace("""
+                                      - filter:
+                                          simple: ${exchangeProperty.CamelSplitComplete}
+                                          steps:
+                                            - log:
+                                                message: "Settlement ${file:name} done: ${variable.lines} lines"
+                        """, "") + """
+                                - log:
+                                    message: "done: ${variable.lines} lines"
+                        """;
+        assertThat(validator.validateRoutes(variable)).singleElement()
+                .satisfies(e -> assertThat(e.getMessage()).contains("the variable lines is set from its own value"));
+        // a copy of the value to itself is no count
+        assertThat(validator.validateRoutes(counter.replace("simple: ${exchangeProperty.lines}++",
+                "simple: ${exchangeProperty.lines}"))).isEmpty();
+        // a count of the part itself: it is set in the part first, or counts in a loop of the part
+        assertThat(validator.validateRoutes(counter.replace("""
+                              - setProperty:
+                                  name: lines
+                                  simple: ${exchangeProperty.lines}++
+                """, """
+                              - setProperty:
+                                  name: lines
+                                  constant: "0"
+                              - setProperty:
+                                  name: lines
+                                  simple: ${exchangeProperty.lines}++
+                """))).isEmpty();
+        assertThat(validator.validateRoutes(counter.replace("""
+                              - setProperty:
+                                  name: lines
+                                  simple: ${exchangeProperty.lines}++
+                """, """
+                              - loop:
+                                  constant: "3"
+                                  steps:
+                                    - setProperty:
+                                        name: lines
+                                        simple: ${exchangeProperty.lines}++
+                """))).isEmpty();
+
+        String size = """
+                - route:
+                    id: settlement
+                    from:
+                      uri: file:inbox
+                      steps:
+                        - split:
+                            tokenize:
+                              token: "\\n"
+                            streaming: true
+                            steps:
+                              - log:
+                                  message: "Line ${exchangeProperty.CamelSplitIndex}"
+                        - log:
+                            message: "Settlement ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"
+                """;
+        assertThat(validator.validateRoutes(size)).singleElement().satisfies(e -> {
+            assertThat(e.getInstanceLocation().toString()).endsWith("/route/from/steps/1/log");
+            assertThat(e.getMessage()).startsWith("route settlement: CamelSplitSize is read after the split, but the split"
+                                                  + " sets the exchange property CamelSplitSize on its parts only")
+                    .contains("${exchangeProperty.CamelSplitComplete}");
+        });
+        // also as a header, which falls back to the exchange property: it works in the split, not after it
+        assertThat(validator.validateRoutes(size.replace("exchangeProperty.CamelSplitSize", "header.CamelSplitSize")))
+                .singleElement().satisfies(e -> {
+                    assertThat(e.getInstanceLocation().toString()).endsWith("/route/from/steps/1/log");
+                    assertThat(e.getMessage()).startsWith("route settlement: CamelSplitSize is read after the split");
+                });
+        assertThat(validator.validateRoutes(size.replace("exchangeProperty.CamelSplitIndex", "header.CamelSplitIndex")
+                .replace("""
+                                - log:
+                                    message: "Settlement ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"
+                        """, ""))).isEmpty();
+        // the right way: on the last part, in the split
+        assertThat(validator.validateRoutes(size.replace("""
+                              - log:
+                                  message: "Line ${exchangeProperty.CamelSplitIndex}"
+                        - log:
+                            message: "Settlement ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"
+                """, """
+                              - filter:
+                                  simple: ${exchangeProperty.CamelSplitComplete}
+                                  steps:
+                                    - log:
+                                        message: "Settlement ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"
+                """))).isEmpty();
+        // a later split sets its own
+        assertThat(validator.validateRoutes(size.replace("""
+                        - log:
+                            message: "Settlement ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"
+                """, """
+                        - split:
+                            simple: ${body}
+                            steps:
+                              - log:
+                                  message: "Part ${exchangeProperty.CamelSplitIndex} of ${exchangeProperty.CamelSplitSize}"
+                """))).isEmpty();
+    }
+
     @Test
     public void testJavaTextOfParsedData() throws Exception {
         // a conversion to String of a Map is Java's text of it, not JSON

@@ -68,18 +68,36 @@ With Camel JBang, enable it with the `--observe` flag:
 camel run my-route.yaml --observe
 ----
 
-The captured spans are available through the dev console at `/q/dev/opentelemetry`:
+Use the `camel cmd span` command to see the captured spans:
 
 [source,bash]
 ----
+# One line for each trace: route, number of spans, status and duration
+camel cmd span my-route
+
+# The spans of one trace as a waterfall (the start of the trace id is enough)
+camel cmd span my-route --trace 6a264d21
+
+# Each span on its own line, or as JSON
+camel cmd span my-route --flat
+camel cmd span my-route --json
+----
+
+The spans are also available over HTTP from the `opentelemetry` dev console. This needs the `--console` flag as well.
+With `--observe`, the dev console is on the management port (9876 by default):
+
+[source,bash]
+----
+camel run my-route.yaml --observe --console
+
 # Summary (span count, capacity)
-curl http://localhost:8080/q/dev/opentelemetry
+curl http://localhost:9876/q/dev/opentelemetry
 
 # Full span data as JSON
-curl http://localhost:8080/q/dev/opentelemetry?dump=true
+curl http://localhost:9876/q/dev/opentelemetry?dump=true
 
 # Limit the number of returned spans
-curl http://localhost:8080/q/dev/opentelemetry?dump=true&limit=50
+curl "http://localhost:9876/q/dev/opentelemetry?dump=true&limit=50"
 ----
 
 The in-memory exporter holds up to 500 spans with oldest-first eviction. When the buffer is full,
@@ -183,6 +201,21 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
 === Collect OpenTelemetry Traces
 
 A popular open-source choice is https://www.jaegertracing.io/[Jaeger], an end-to-end distributed tracing system. For setup instructions, see the https://www.jaegertracing.io/docs/latest/getting-started/[Jaeger Getting Started guide].
+
+=== Errors on spans
+
+When an exchange fails, Camel sets the span status to `ERROR` and adds these details:
+
+* the span attribute `error.type`: the HTTP status code (such as `503`) when the error has an HTTP response,
+otherwise the fully qualified class name of the exception (such as `java.net.SocketTimeoutException`).
+This follows the OpenTelemetry semantic conventions.
+* a span event `error` with the attributes `exception.type` (the fully qualified class name of the exception)
+and `exception.message`.
+
+The HTTP status code is also found when the HTTP error is the cause of another exception. The Camel wrapper exceptions `RuntimeCamelException` and `CamelExecutionException` are skipped, so a timeout wrapped in a `RuntimeCamelException` gives `java.net.SocketTimeoutException`.
+
+The `error.type` attribute has few different values, so it works well as a dimension when you turn spans into
+metrics, for example with the `spanmetrics` connector of the OpenTelemetry Collector.
 
 === MDC Logging
 

@@ -38,9 +38,17 @@ import org.slf4j.LoggerFactory;
 /**
  * An adapter that implements {@link RecoverableAggregationRepository} by delegating to a {@link KeyValueRepository}.
  * <p>
- * Exchanges are serialized and deserialized using {@link DefaultExchangeHolder}. Active (in-progress) aggregates are
- * stored under the correlation key. Completed-but-unconfirmed aggregates (for recovery) are stored under a separate key
- * derived from the exchange ID.
+ * Exchanges are stored as JSON text, without Java serialization: the exchange id, the body, the headers, the exchange
+ * properties and the variables, each with its type, and the exception as its class name and message. The body must be a
+ * {@link String}, a {@code byte[]}, a number, a {@link Boolean}, a {@link Character}, a {@link java.util.Date}, or a
+ * collection or a map with {@link String} keys of these, otherwise storing the exchange fails. A header, property or
+ * variable is kept when it is a {@link String}, a number, a {@link Character}, a {@link Boolean} or a
+ * {@link java.util.Date} (or an exception, for a property or variable), and also a {@code byte[]}, a collection or a
+ * map of these with {@link #setAllowSerializedHeaders(boolean)}; any other is skipped. With a
+ * {@link MemoryKeyValueRepository} (the default), the exchanges are kept as {@link DefaultExchangeHolder} objects,
+ * which keep any {@link java.io.Serializable} body. Active (in-progress) aggregates are stored under the correlation
+ * key. Completed-but-unconfirmed aggregates (for recovery) are stored under a separate key derived from the exchange
+ * ID.
  * <p>
  * This allows any {@link KeyValueRepository} implementation to be used as an aggregation repository without
  * implementing the {@link org.apache.camel.spi.AggregationRepository} interface directly.
@@ -136,27 +144,29 @@ public class KeyValueAggregationRepository extends ServiceSupport
     @Override
     public Exchange add(CamelContext camelContext, String key, Exchange exchange) {
         LOG.trace("Adding an Exchange with ID {} for key {}", exchange.getExchangeId(), key);
-        DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders);
-        Object oldHolder = repository.put(AGGREGATE_PREFIX + key, newHolder);
-        return unmarshallExchange(camelContext, oldHolder);
+        String storeKey = AGGREGATE_PREFIX + key;
+        Object oldHolder = put(storeKey, storableValue(exchange));
+        return unmarshallExchange(camelContext, storeKey, oldHolder);
     }
 
     @Override
     public Exchange get(CamelContext camelContext, String key) {
-        return unmarshallExchange(camelContext, repository.get(AGGREGATE_PREFIX + key));
+        String storeKey = AGGREGATE_PREFIX + key;
+        return unmarshallExchange(camelContext, storeKey, repository.get(storeKey));
     }
 
     @Override
     public void remove(CamelContext camelContext, String key, Exchange exchange) {
         LOG.trace("Removing an Exchange with ID {} for key {}", exchange.getExchangeId(), key);
+        // encoded before the aggregate is deleted: when the exchange cannot be stored, the aggregate stays in place
+        Object completed = useRecovery ? storableValue(exchange) : null;
         Object holder = repository.delete(AGGREGATE_PREFIX + key);
-        if (useRecovery && holder instanceof DefaultExchangeHolder) {
+        if (completed != null && (holder instanceof String || holder instanceof DefaultExchangeHolder)) {
             // Store the given exchange under the exchangeId for potential recovery. The removed holder is not used as
             // it can be older than the exchange: when a group is completed by an incoming exchange, the last
             // aggregated exchange is not added to the repository before it is removed.
             LOG.trace("Moving Exchange with ID {} to completed (pending confirmation)", exchange.getExchangeId());
-            repository.put(completedPrefix + exchange.getExchangeId(),
-                    DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders));
+            put(completedPrefix + exchange.getExchangeId(), completed);
         }
     }
 
@@ -192,7 +202,8 @@ public class KeyValueAggregationRepository extends ServiceSupport
         if (!useRecovery) {
             return null;
         }
-        return unmarshallExchange(camelContext, repository.get(completedPrefix + exchangeId));
+        String storeKey = completedPrefix + exchangeId;
+        return unmarshallExchange(camelContext, storeKey, repository.get(storeKey));
     }
 
     @Override
@@ -297,17 +308,42 @@ public class KeyValueAggregationRepository extends ServiceSupport
         ServiceHelper.stopService(repository);
     }
 
-    private Exchange unmarshallExchange(CamelContext camelContext, Object holder) {
-        if (holder == null) {
+    // a KeyValueRepository stores only text and bytes: the exchange is stored as JSON text, also in a store that keeps
+    // its data in memory. Only a MemoryKeyValueRepository accepts any object (putObject), so it keeps the holder
+    private Object storableValue(Exchange exchange) {
+        if (repository instanceof MemoryKeyValueRepository) {
+            return DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders);
+        }
+        return KeyValueExchangeCodec.encode(exchange, allowSerializedHeaders);
+    }
+
+    private Object put(String key, Object value) {
+        if (repository instanceof MemoryKeyValueRepository memory) {
+            return memory.putObject(key, value, null);
+        }
+        return repository.put(key, value);
+    }
+
+    private Exchange unmarshallExchange(CamelContext camelContext, String key, Object value) {
+        if (value == null) {
             return null;
         }
-        if (!(holder instanceof DefaultExchangeHolder exchangeHolder)) {
-            LOG.warn("Ignoring entry of type {} in KeyValueAggregationRepository as it is not a DefaultExchangeHolder",
-                    holder.getClass().getName());
+        if (value instanceof DefaultExchangeHolder holder) {
+            Exchange exchange = new DefaultExchange(camelContext);
+            DefaultExchangeHolder.unmarshal(exchange, holder);
+            return exchange;
+        }
+        try {
+            if (value instanceof String json) {
+                return KeyValueExchangeCodec.decode(camelContext, json, key);
+            }
+            // a value that is not JSON text, such as a byte[], is not an exchange written by the codec
+            throw KeyValueExchangeCodec.invalidEntry(key, null);
+        } catch (IllegalStateException e) {
+            // an entry the codec did not write (another format, or a store shared by mistake) is not an aggregate
+            LOG.warn("Ignoring entry {} of type {}: {}", key, value.getClass().getName(), e.getMessage());
+            LOG.debug("Cause of the ignored entry {}", key, e);
             return null;
         }
-        Exchange exchange = new DefaultExchange(camelContext);
-        DefaultExchangeHolder.unmarshal(exchange, exchangeHolder);
-        return exchange;
     }
 }

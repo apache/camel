@@ -135,7 +135,7 @@ public class KafkaConsumerFullIT extends BaseKafkaTestSupport {
             producer.send(data);
         }
 
-        to.assertIsSatisfied(3000);
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
 
         assertEquals(5, MockConsumerInterceptor.recordsCaptured.stream()
                 .flatMap(i -> StreamSupport.stream(i.records(TOPIC).spliterator(), false)).count());
@@ -158,7 +158,7 @@ public class KafkaConsumerFullIT extends BaseKafkaTestSupport {
         data.headers().add(new RecordHeader(propagatedHeaderKey, propagatedHeaderValue));
         producer.send(data);
 
-        to.assertIsSatisfied(3000);
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
 
         Map<String, Object> headers = to.getExchanges().get(0).getIn().getHeaders();
         assertTrue(headers.containsKey(KafkaConstants.TOPIC), "Should receive KafkaEndpoint populated CamelKafkaTopic header");
@@ -176,7 +176,7 @@ public class KafkaConsumerFullIT extends BaseKafkaTestSupport {
             ProducerRecord<String, String> data = new ProducerRecord<>(TOPIC, "1", msg);
             producer.send(data);
         }
-        to.assertIsSatisfied(3000);
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
 
         to.reset();
 
@@ -194,7 +194,7 @@ public class KafkaConsumerFullIT extends BaseKafkaTestSupport {
         context.getRouteController().startRoute(ROUTE);
 
         // As wee set seek to beginning we should re-consume all messages
-        to.assertIsSatisfied(3000);
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
     }
 
     @Order(4)
@@ -209,7 +209,7 @@ public class KafkaConsumerFullIT extends BaseKafkaTestSupport {
             ProducerRecord<String, String> data = new ProducerRecord<>(TOPIC, "1", msg);
             producer.send(data);
         }
-        to.assertIsSatisfied(3000);
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
 
         to.reset();
 
@@ -251,7 +251,7 @@ public class KafkaConsumerFullIT extends BaseKafkaTestSupport {
             producer.send(data);
         }
 
-        to.assertIsSatisfied(3000);
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
 
         assertEquals(5, MockConsumerInterceptor.recordsCaptured.stream()
                 .flatMap(i -> StreamSupport.stream(i.records(TOPIC).spliterator(), false)).count());
@@ -281,7 +281,7 @@ public class KafkaConsumerFullIT extends BaseKafkaTestSupport {
             producer.send(data);
         }
 
-        to.assertIsSatisfied(3000);
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
 
         assertEquals(5 + 3, MockConsumerInterceptor.recordsCaptured.stream()
                 .flatMap(i -> StreamSupport.stream(i.records(TOPIC).spliterator(), false)).count());

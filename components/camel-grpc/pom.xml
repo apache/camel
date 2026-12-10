@@ -158,7 +158,9 @@
                 <artifactId>protobuf-maven-plugin</artifactId>
                 <version>${protobuf-maven-plugin-version}</version>
                 <configuration>
-                    <protocVersion>${protoc-version}</protocVersion>
+                    <protoc kind="binary-maven">
+                        <version>${protoc-version}</version>
+                    </protoc>
                     <sourceDirectories>
                         <sourceDirectory>${project.basedir}/src/test/proto</sourceDirectory>
                     </sourceDirectories>
