@@ -65,7 +65,9 @@ public final class KeycloakConstants {
     @Metadata(description = "The group name", javaType = "String")
     public static final String GROUP_NAME = "CamelKeycloakGroupName";
 
-    @Metadata(description = "The client ID of the client that createClient creates.", javaType = "String")
+    @Metadata(description = "The client ID of the client that createClient creates."
+                            + " Also required by executeActionsEmail when a redirect URI is provided.",
+              javaType = "String")
     public static final String CLIENT_ID = "CamelKeycloakClientId";
 
     @Metadata(description = "The internal ID (a UUID) of the client, which the client, client role, client secret and"

@@ -162,15 +162,14 @@ public class KeycloakConfiguration implements Cloneable {
               defaultValue = "false")
     private boolean useTokenIntrospection = false;
 
-    @UriParam(description = "Whether introspectToken caches the introspection results. Set on KeycloakSecurityPolicy for route"
-                            + " token introspection.",
+    @UriParam(description = "Deprecated. Not used. The introspector is recreated per exchange.",
               defaultValue = "true")
+    @Deprecated
     private boolean introspectionCacheEnabled = true;
 
-    @UriParam(description = "The time-to-live of the cached introspection results in seconds, used when"
-                            + " introspectionCacheEnabled is true. Set on KeycloakSecurityPolicy for route token"
-                            + " introspection.",
+    @UriParam(description = "Deprecated. Not used. The introspector is recreated per exchange.",
               defaultValue = "60")
+    @Deprecated
     private long introspectionCacheTtl = 60;
 
     public String getLabel() {
@@ -422,18 +421,22 @@ public class KeycloakConfiguration implements Cloneable {
         this.useTokenIntrospection = useTokenIntrospection;
     }
 
+    @Deprecated
     public boolean isIntrospectionCacheEnabled() {
         return introspectionCacheEnabled;
     }
 
+    @Deprecated
     public void setIntrospectionCacheEnabled(boolean introspectionCacheEnabled) {
         this.introspectionCacheEnabled = introspectionCacheEnabled;
     }
 
+    @Deprecated
     public long getIntrospectionCacheTtl() {
         return introspectionCacheTtl;
     }
 
+    @Deprecated
     public void setIntrospectionCacheTtl(long introspectionCacheTtl) {
         this.introspectionCacheTtl = introspectionCacheTtl;
     }

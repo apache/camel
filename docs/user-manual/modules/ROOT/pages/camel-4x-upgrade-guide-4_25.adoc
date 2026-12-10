@@ -820,3 +820,16 @@ As a result, reloading a file with a global route configuration now replaces the
 generated id, and still applied to routes with `routeConfigurationId="*"` or a pattern.
 `getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
 returns the first global route configuration.
+
+=== camel-keycloak
+
+==== executeActionsEmail requires clientId with a redirect URI
+
+The `executeActionsEmail` operation now requires the `CamelKeycloakClientId` header when a redirect URI is provided,
+matching the Keycloak API signature `executeActionsEmail(clientId, redirectUri, lifespan, actions)`.
+
+==== Bulk operations count unmatched usernames in total
+
+`bulkDeleteUsers` and `bulkAssignRoleToUsers` now correctly track all unmatched usernames in the `not_found` count
+and the `total`, instead of only the last one. With two or more unknown usernames, `not_found` and `total` were
+previously too low.

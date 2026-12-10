@@ -32,6 +32,7 @@ import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.resource.RealmResource;
 import org.keycloak.admin.client.resource.RealmsResource;
 import org.keycloak.admin.client.resource.RoleMappingResource;
+import org.keycloak.admin.client.resource.RoleResource;
 import org.keycloak.admin.client.resource.RoleScopeResource;
 import org.keycloak.admin.client.resource.RolesResource;
 import org.keycloak.admin.client.resource.UserResource;
@@ -103,6 +104,7 @@ public class KeycloakBugFixesTest extends CamelTestSupport {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void testExecuteActionsEmailWithCorrectParameterOrder() throws Exception {
         // Test that executeActionsEmail sends clientId, redirectUri, lifespan, actions in the correct order
         MockEndpoint mock = getMockEndpoint("mock:result");
@@ -139,6 +141,7 @@ public class KeycloakBugFixesTest extends CamelTestSupport {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void testExecuteActionsEmailWithLifespanOnly() throws Exception {
         // Test that executeActionsEmail with only lifespan (no redirect URI) uses the correct overload
         MockEndpoint mock = getMockEndpoint("mock:result");
@@ -165,6 +168,7 @@ public class KeycloakBugFixesTest extends CamelTestSupport {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void testBulkDeleteUsersTracksNotFoundUsernames() throws Exception {
         // Test that bulkDeleteUsers tracks usernames without a match and reports them as not_found
         MockEndpoint mock = getMockEndpoint("mock:result");
@@ -210,6 +214,7 @@ public class KeycloakBugFixesTest extends CamelTestSupport {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void testBulkAssignRoleToUsersTracksNotFoundUsernames() throws Exception {
         // Test that bulkAssignRoleToUsers tracks usernames without a match and reports them as not_found
         MockEndpoint mock = getMockEndpoint("mock:result");
@@ -226,7 +231,7 @@ public class KeycloakBugFixesTest extends CamelTestSupport {
         // existingUser exists, nonExistentUser does not
         when(usersResource.searchByUsername("existingUser", true)).thenReturn(Arrays.asList(user1));
         when(usersResource.searchByUsername("nonExistentUser", true)).thenReturn(Arrays.asList());
-        when(rolesResource.get("test-role")).thenReturn(Mockito.mock(org.keycloak.admin.client.resource.RoleResource.class));
+        when(rolesResource.get("test-role")).thenReturn(Mockito.mock(RoleResource.class));
         when(rolesResource.get("test-role").toRepresentation()).thenReturn(role);
 
         template.sendBodyAndHeaders("direct:bulkAssignRoleToUsersWithUsernames", null, Map.of(
@@ -259,6 +264,106 @@ public class KeycloakBugFixesTest extends CamelTestSupport {
         assertEquals("success", successResult.get("status"));
         assertEquals("existingUser", successResult.get("username"));
         assertEquals("user-id-1", successResult.get("userId"));
+
+        // Verify role was assigned
+        verify(roleScopeResource).add(anyList());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testBulkDeleteUsersTwoUnknownUsernames() throws Exception {
+        // Test that bulkDeleteUsers correctly tracks two unknown usernames (regression for null-key bug)
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        UserRepresentation user1 = new UserRepresentation();
+        user1.setId("user-id-1");
+        user1.setUsername("existingUser");
+
+        // existingUser exists, unknownUser1 and unknownUser2 do not
+        when(usersResource.searchByUsername("existingUser", true)).thenReturn(Arrays.asList(user1));
+        when(usersResource.searchByUsername("unknownUser1", true)).thenReturn(Arrays.asList());
+        when(usersResource.searchByUsername("unknownUser2", true)).thenReturn(Arrays.asList());
+        when(usersResource.delete("user-id-1")).thenReturn(response);
+
+        template.sendBodyAndHeaders("direct:bulkDeleteUsersWithUsernames", null, Map.of(
+                KeycloakConstants.REALM_NAME, "test-realm",
+                KeycloakConstants.USERNAMES, Arrays.asList("existingUser", "unknownUser1", "unknownUser2"),
+                KeycloakConstants.CONTINUE_ON_ERROR, true));
+
+        mock.assertIsSatisfied();
+
+        Map<String, Object> body = mock.getReceivedExchanges().get(0).getIn().getBody(Map.class);
+        assertNotNull(body);
+        assertEquals(3, body.get("total")); // All three users are counted
+        assertEquals(1, body.get("success")); // Only one was successfully deleted
+        assertEquals(0, body.get("failed"));
+        assertEquals(2, body.get("not_found")); // Both unknown usernames tracked
+
+        List<Map<String, Object>> results = (List<Map<String, Object>>) body.get("results");
+        assertEquals(3, results.size());
+
+        // First two results should be not_found
+        assertEquals("not_found", results.get(0).get("status"));
+        assertEquals("unknownUser1", results.get(0).get("username"));
+        assertEquals("not_found", results.get(1).get("status"));
+        assertEquals("unknownUser2", results.get(1).get("username"));
+
+        // Third result should be the successful deletion
+        assertEquals("success", results.get(2).get("status"));
+        assertEquals("existingUser", results.get(2).get("username"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testBulkAssignRoleToUsersTwoUnknownUsernames() throws Exception {
+        // Test that bulkAssignRoleToUsers correctly tracks two unknown usernames (regression for null-key bug)
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        UserRepresentation user1 = new UserRepresentation();
+        user1.setId("user-id-1");
+        user1.setUsername("existingUser");
+
+        RoleRepresentation role = new RoleRepresentation();
+        role.setName("test-role");
+        role.setId("role-id-1");
+
+        // existingUser exists, unknownUser1 and unknownUser2 do not
+        when(usersResource.searchByUsername("existingUser", true)).thenReturn(Arrays.asList(user1));
+        when(usersResource.searchByUsername("unknownUser1", true)).thenReturn(Arrays.asList());
+        when(usersResource.searchByUsername("unknownUser2", true)).thenReturn(Arrays.asList());
+        when(rolesResource.get("test-role")).thenReturn(Mockito.mock(RoleResource.class));
+        when(rolesResource.get("test-role").toRepresentation()).thenReturn(role);
+
+        template.sendBodyAndHeaders("direct:bulkAssignRoleToUsersWithUsernames", null, Map.of(
+                KeycloakConstants.REALM_NAME, "test-realm",
+                KeycloakConstants.ROLE_NAME, "test-role",
+                KeycloakConstants.USERNAMES, Arrays.asList("existingUser", "unknownUser1", "unknownUser2"),
+                KeycloakConstants.CONTINUE_ON_ERROR, true));
+
+        mock.assertIsSatisfied();
+
+        Map<String, Object> body = mock.getReceivedExchanges().get(0).getIn().getBody(Map.class);
+        assertNotNull(body);
+        assertEquals(3, body.get("total")); // All three users are counted
+        assertEquals(1, body.get("success")); // Only one was successfully assigned
+        assertEquals(0, body.get("failed"));
+        assertEquals(2, body.get("not_found")); // Both unknown usernames tracked
+        assertEquals("test-role", body.get("roleName"));
+
+        List<Map<String, Object>> results = (List<Map<String, Object>>) body.get("results");
+        assertEquals(3, results.size());
+
+        // First two results should be not_found
+        assertEquals("not_found", results.get(0).get("status"));
+        assertEquals("unknownUser1", results.get(0).get("username"));
+        assertEquals("not_found", results.get(1).get("status"));
+        assertEquals("unknownUser2", results.get(1).get("username"));
+
+        // Third result should be the successful assignment
+        assertEquals("success", results.get(2).get("status"));
+        assertEquals("existingUser", results.get(2).get("username"));
 
         // Verify role was assigned
         verify(roleScopeResource).add(anyList());
