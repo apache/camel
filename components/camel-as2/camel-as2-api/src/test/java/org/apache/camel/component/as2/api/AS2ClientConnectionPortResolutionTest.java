@@ -128,8 +128,8 @@ class AS2ClientConnectionPortResolutionTest {
 
     /**
      * Tests that httpConnectionPoolSize above the default of 5 is effective: both setMaxTotal() and
-     * setDefaultMaxPerRoute() must be set, otherwise the per-route cap of 2 (the HttpClient default) limits concurrency
-     * regardless of the total pool size.
+     * setDefaultMaxPerRoute() must be set, otherwise the per-route cap of 5 (the HttpClient 5 pool default) limits
+     * concurrency regardless of the total pool size.
      */
     @Test
     void testConnectionPoolSizeAboveFiveIsEffective() throws Exception {
