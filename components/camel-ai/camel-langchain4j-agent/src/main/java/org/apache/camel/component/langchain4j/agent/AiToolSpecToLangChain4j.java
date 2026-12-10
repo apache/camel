@@ -60,10 +60,10 @@ public final class AiToolSpecToLangChain4j {
                 .name(spec.getName())
                 .description(spec.getDescription());
 
-        if (spec.getParameterDefs() != null && !spec.getParameterDefs().isEmpty()) {
-            builder.parameters(buildSchema(spec.getParameterDefs()));
-        } else if (spec.getParametersJsonSchema() != null && !spec.getParametersJsonSchema().isBlank()) {
+        if (spec.getParametersJsonSchema() != null && !spec.getParametersJsonSchema().isBlank()) {
             builder.parameters(buildSchemaFromJson(spec.getParametersJsonSchema()));
+        } else if (spec.getParameterDefs() != null && !spec.getParameterDefs().isEmpty()) {
+            builder.parameters(buildSchema(spec.getParameterDefs()));
         }
         if (toolSearch) {
             builder.addMetadata(ToolSpecification.METADATA_SEARCH_BEHAVIOR,

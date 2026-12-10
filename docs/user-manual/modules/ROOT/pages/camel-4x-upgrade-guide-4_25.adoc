@@ -25,8 +25,7 @@ violates its output schema now fails as a tool error; validation details are wri
 
 With validation enabled, an `argSchema` or `outputSchema` that is not valid for its declared JSON Schema
 dialect, or an unsupported `$schema` dialect, now fails route startup and can prevent the `CamelContext` from
-starting. Values in typed `parameter.*.enum` declarations must also be convertible to their declared type; an
-invalid value is a route configuration error. Invalid JSON itself still fails parsing regardless of the opt-out.
+starting. Invalid JSON itself still fails parsing regardless of the opt-out.
 
 Setting `schemaValidationEnabled=false` on the `ai-tool` component or endpoint skips startup JSON Schema
 meta-schema validation and per-call argument/result validation. It does not skip JSON parsing or typed enum
