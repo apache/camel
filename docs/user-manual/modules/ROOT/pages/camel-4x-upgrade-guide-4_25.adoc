@@ -2069,3 +2069,28 @@ set before the uri options were applied, so it followed only the `sync` of the c
 As a result, the exchanges of a consumer with `sync=false` are now `InOnly`. A route that relies on them being `InOut`,
 for example to wait for the reply of a request-reply endpoint such as `jms`, must set `exchangePattern=InOut` on the
 consumer. Whether the consumer replies still depends only on `sync`, as before.
+
+=== camel-platform-http-vertx - a form body is not decoded when consumes accepts no form
+
+A platform-http consumer on the Vert.x engine no longer decodes an `application/x-www-form-urlencoded` or
+`multipart/form-data` body as a form when its `consumes` accepts no form content type, such as a REST operation that
+consumes only `application/json`, also when `consumes` is derived from the binding mode and the `type` of the
+operation. Before, the form decoder of Vert.x failed such a request beyond one of its limits, such as a body of
+more than 1024 bytes without `=` and `&` (for example JSON), more than 256 fields or a field value of more than 8192
+bytes, with a plain `400 Bad Request` before the route was called. So with `serverRequestValidation=false` on the
+component, the REST client request validation answered 415 to a small form body and 400 to a large one; now it
+answers 415 for every size.
+
+The route now gets such a body as it is: the form fields no longer become message headers, and the body is not a
+`Map` of them with `populateBodyWithForm`. A `multipart/form-data` body has no form fields and no attachments, and
+as Vert.x does not keep the raw body of a multipart request, the message body is empty, or `null` when the
+`preallocateBodyBuffer` option of the body handler is `false`; on Camel Quarkus it is `null`. With
+`useStreaming=true` the body of such a request is streamed as it is, and a `multipart/form-data` request no longer
+fails.
+
+Unchanged: a consumer whose `consumes` is not set (and not derived from the binding mode), contains a form content
+type or contains a wildcard (such as `application/*` or `*/*`) still decodes a form body with these limits, also
+when `consumes` names only the other form content type than the one of the request. With
+`serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes`
+accepts no form with 415 before the body is read, as before; a contract-first API with
+`unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
