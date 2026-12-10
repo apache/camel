@@ -235,7 +235,7 @@ class AiToolSchemaValidationTest extends CamelTestSupport {
     void invalidTypedEnumPreventsRouteStartup() throws Exception {
         assertRouteStartupFails(
                 "ai-tool:invalidNumericEnum?tags=startup&parameter.level=integer&parameter.level.enum=one,two",
-                "Invalid enum value 'one' for parameter 'level' of type 'integer'");
+                "Enum value 'one' of parameter 'level' is not a valid integer");
     }
 
     private AiToolResult execute(String name, Map<String, Object> arguments, Exchange exchange) {
