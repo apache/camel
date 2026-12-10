@@ -83,6 +83,14 @@ public class AS2ClientSendTest extends AbstractAS2ITSupport {
         });
     }
 
+    /**
+     * The folder of the files route: a subfolder of its own, as other tests write their files to the inbox, and JUnit
+     * can run them first.
+     */
+    private static Path folder() {
+        return inbox.resolve("folder");
+    }
+
     private String asText(Object ediMessage) {
         return context.getTypeConverter().convertTo(String.class, ediMessage);
     }
@@ -129,7 +137,7 @@ public class AS2ClientSendTest extends AbstractAS2ITSupport {
         MockEndpoint sent = getMockEndpoint("mock:sent");
         sent.expectedMessageCount(1);
 
-        Files.writeString(inbox.resolve("order.edi"), EDI_MESSAGE);
+        Files.writeString(Files.createDirectories(folder()).resolve("order.edi"), EDI_MESSAGE);
         context.getRouteController().startRoute("files");
 
         sent.assertIsSatisfied();
@@ -229,7 +237,7 @@ public class AS2ClientSendTest extends AbstractAS2ITSupport {
                 from("direct://SEND_EDI_MESSAGE_TYPE")
                         .to("as2://client/send?inBody=ediMessage&ediMessageType=application/edifact");
 
-                from("file:" + inbox + "?include=.*\\.edi&noop=true&initialDelay=0&delay=10").routeId("files")
+                from("file:" + folder() + "?include=.*\\.edi&noop=true&initialDelay=0&delay=10").routeId("files")
                         .autoStartup(false)
                         .setHeader("CamelAs2.requestUri", constant("/"))
                         .setHeader("CamelAs2.subject", constant("Test Case"))

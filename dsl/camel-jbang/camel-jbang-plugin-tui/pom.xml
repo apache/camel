@@ -24,7 +24,7 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-jbang-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -123,6 +123,12 @@
             <!-- the eval of the chaos requests answers the check tool with camel-chaos itself -->
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-chaos</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-test-infra-ollama</artifactId>
             <version>${project.version}</version>
             <scope>test</scope>
         </dependency>

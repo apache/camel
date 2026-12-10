@@ -333,7 +333,9 @@ class CliParseGoldenTest extends CamelCommandBaseTestSupport {
                 }
                 String name = prefix + field.getName();
                 if (group && value != null) {
-                    readFields(value, name + ".", fields);
+                    // the options of camel export were fields of the commands before they became a mixin
+                    // (CAMEL-27560): they keep their names
+                    readFields(value, value instanceof ExportOptions ? prefix : name + ".", fields);
                 } else {
                     fields.put(name, format(value));
                 }

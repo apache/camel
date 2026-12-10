@@ -27,7 +27,7 @@ public interface PQCConstants {
               javaType = "org.apache.camel.component.pqc.PQCOperations")
     String OPERATION = "CamelPQCOperation";
 
-    @Metadata(description = "The signature of the message body: set by sign, read by verify.", javaType = "String")
+    @Metadata(description = "The signature of the message body: set by sign, read by verify.", javaType = "byte[]")
     String SIGNATURE = "CamelPQCSignature";
 
     @Metadata(description = "Whether the signature matches the message body: set by verify and hybridVerify.",
@@ -51,7 +51,9 @@ public interface PQCConstants {
 
     @Metadata(description = "The ID of the key in the keyLifecycleManager. Required by generateKeyPair, rotateKey (the key"
                             + " to rotate), getKeyMetadata, expireKey, revokeKey and deleteKeyState. With the signing"
-                            + " operations it names the key whose usage is recorded.",
+                            + " operations it names the key whose usage is recorded. With exportKey it names the key to"
+                            + " export; without it the endpoint key pair is exported, so it is required when the"
+                            + " endpoint has none. It selects a stored key, so never set it from untrusted input.",
               javaType = "String")
     String KEY_ID = "CamelPQCKeyId";
 
@@ -68,8 +70,9 @@ public interface PQCConstants {
               javaType = "String")
     String KEY_FORMAT = "CamelPQCKeyFormat";
 
-    @Metadata(description = "The key exported by exportKey: the public key of the endpoint key pair, also with its private"
-                            + " key when CamelPQCIncludePrivate is true.",
+    @Metadata(description = "The key exported by exportKey: the public key of the key named in CamelPQCKeyId, or of the"
+                            + " endpoint key pair when that header is not set, also with its private key when"
+                            + " CamelPQCIncludePrivate is true.",
               javaType = "byte[]")
     String EXPORTED_KEY = "CamelPQCExportedKey";
 
@@ -86,7 +89,9 @@ public interface PQCConstants {
               javaType = "String")
     String ALGORITHM = "CamelPQCAlgorithm";
 
-    @Metadata(description = "Whether exportKey exports the private key too. Defaults to false.", javaType = "Boolean")
+    @Metadata(description = "Whether exportKey exports the private key too. Defaults to false. Never set it from"
+                            + " untrusted input.",
+              javaType = "Boolean")
     String INCLUDE_PRIVATE = "CamelPQCIncludePrivate";
 
     @Metadata(description = "The reason that revokeKey records with the revoked key.", javaType = "String")

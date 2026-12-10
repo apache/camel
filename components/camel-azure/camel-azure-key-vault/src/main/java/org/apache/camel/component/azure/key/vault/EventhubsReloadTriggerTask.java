@@ -190,7 +190,11 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     protected boolean matchSecret(String name) {
         Set<String> set = new HashSet<>();
         if (secrets != null) {
-            Collections.addAll(set, secrets.split(","));
+            for (String entry : secrets.split(",")) {
+                if (!entry.isBlank()) {
+                    set.add(entry.trim());
+                }
+            }
         }
         if (propertiesFunction != null) {
             set.addAll(propertiesFunction.getSecrets());
@@ -242,6 +246,9 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
                 reload.onReload(this);
             }
         }
+        // Checkpoint after processing so that after a restart the processor resumes
+        // from the next event rather than from EventPosition.latest() (the default when no checkpoint exists)
+        eventContext.updateCheckpoint();
     }
 
     private static JsonNode retrieveEventData(EventContext eventContext) {

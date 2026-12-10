@@ -55,6 +55,8 @@ import org.apache.pulsar.client.api.PulsarClient;
 public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
     private PulsarClient pulsarClient;
+    // whether doStart created the client, so that the endpoint closes it, and not a client that was given to it
+    private boolean pulsarClientCreated;
 
     @UriPath(enums = "persistent,non-persistent",
              description = "Whether the topic is persistent (its messages are stored by the broker) or non-persistent"
@@ -110,6 +112,8 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
      */
     public void setPulsarClient(PulsarClient pulsarClient) {
         this.pulsarClient = pulsarClient;
+        // a client that is set belongs to whoever created it, and is not closed when the endpoint stops
+        this.pulsarClientCreated = false;
     }
 
     public String getPersistence() {
@@ -184,6 +188,21 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
             // the Pulsar client does not check the host name in the certificate of the broker by default
             builder = builder.enableTlsHostnameVerification(pulsarConfiguration.isHostnameVerification());
             pulsarClient = builder.build();
+            pulsarClientCreated = true;
+        }
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        // close the client this endpoint created, with its threads and broker connections; a new one is created if
+        // the endpoint starts again. A client given to the endpoint or the component belongs to whoever created it.
+        if (pulsarClientCreated && pulsarClient != null) {
+            try {
+                pulsarClient.close();
+            } finally {
+                pulsarClient = null;
+                pulsarClientCreated = false;
+            }
         }
     }
 

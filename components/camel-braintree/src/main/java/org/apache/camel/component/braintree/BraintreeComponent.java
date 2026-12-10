@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.braintree;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -24,7 +25,6 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.component.braintree.internal.BraintreeApiCollection;
 import org.apache.camel.component.braintree.internal.BraintreeApiName;
-import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.component.AbstractApiComponent;
 
@@ -34,10 +34,7 @@ import org.apache.camel.support.component.AbstractApiComponent;
 @Component("braintree")
 public class BraintreeComponent extends AbstractApiComponent<BraintreeApiName, BraintreeConfiguration, BraintreeApiCollection> {
 
-    @Metadata
-    private BraintreeConfiguration configuration;
-
-    private final Map<String, BraintreeGateway> gateways;
+    private final Map<GatewayKey, BraintreeGateway> gateways;
 
     public BraintreeComponent() {
         super(BraintreeApiName.class, BraintreeApiCollection.getCollection());
@@ -59,22 +56,49 @@ public class BraintreeComponent extends AbstractApiComponent<BraintreeApiName, B
             String uri, String methodName, BraintreeApiName apiName, BraintreeConfiguration endpointConfiguration) {
         endpointConfiguration.setApiName(apiName);
         endpointConfiguration.setMethodName(methodName);
-        this.configuration = endpointConfiguration;
         return new BraintreeEndpoint(uri, this, apiName, methodName, endpointConfiguration);
     }
 
+    /**
+     * Returns the gateway for the given configuration. Endpoints share a gateway only when all the options the gateway
+     * is created from are the same.
+     */
     public BraintreeGateway getGateway(BraintreeConfiguration configuration) {
-        BraintreeGateway gateway;
-        if (configuration.getAccessToken() != null) {
-            gateway = gateways.computeIfAbsent(configuration.getAccessToken(), k -> configuration.newBraintreeGateway());
-        } else {
-            String merchantId = configuration.getMerchantId();
-            if (merchantId == null) {
-                throw new IllegalStateException(
-                        "Braintree configuration requires either accessToken or merchantId (with publicKey and privateKey)");
-            }
-            gateway = gateways.computeIfAbsent(merchantId, k -> configuration.newBraintreeGateway());
+        return gateways.computeIfAbsent(GatewayKey.of(configuration), k -> configuration.newBraintreeGateway());
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+        gateways.clear();
+    }
+
+    /**
+     * The options a {@link BraintreeGateway} is created from, see {@link BraintreeConfiguration#newBraintreeGateway()}.
+     */
+    private record GatewayKey(
+            String accessToken, String environment, String merchantId, String publicKey, String privateKey,
+            String proxyHost, Integer proxyPort, Integer httpReadTimeout, String httpLogName, String httpLogLevel,
+            boolean logHandlerEnabled) {
+
+        static GatewayKey of(BraintreeConfiguration configuration) {
+            String token = configuration.getAccessToken();
+            // with an access token, the environment and merchant come from the token
+            String environment = token == null && configuration.getEnvironment() != null
+                    ? configuration.getEnvironment().toLowerCase(Locale.ROOT) : null;
+            return new GatewayKey(
+                    token, environment,
+                    token == null ? configuration.getMerchantId() : null,
+                    token == null ? configuration.getPublicKey() : null,
+                    token == null ? configuration.getPrivateKey() : null,
+                    configuration.getProxyHost(), configuration.getProxyPort(), configuration.getHttpReadTimeout(),
+                    configuration.getHttpLogName(), configuration.getHttpLogLevel(), configuration.isLogHandlerEnabled());
         }
-        return gateway;
+
+        @Override
+        public String toString() {
+            // do not expose the keys and the token
+            return "GatewayKey[merchantId=" + merchantId + ", environment=" + environment + "]";
+        }
     }
 }

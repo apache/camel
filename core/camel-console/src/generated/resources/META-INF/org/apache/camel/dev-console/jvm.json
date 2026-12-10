@@ -10,7 +10,7 @@
     "javaType": "org.apache.camel.impl.console.JvmDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
@@ -44,14 +44,14 @@
         "items": {
           "type": "string"
         },
-        "description": "The boot classpath entries (only present when supported)"
+        "description": "The boot classpath entries (only present when supported and showClasspath is enabled)"
       },
       "classpath": {
         "type": "array",
         "items": {
           "type": "string"
         },
-        "description": "The classpath entries"
+        "description": "The classpath entries (only present when showClasspath is enabled)"
       }
     }
   }

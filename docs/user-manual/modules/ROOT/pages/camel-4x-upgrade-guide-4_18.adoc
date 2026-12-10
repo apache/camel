@@ -20,6 +20,53 @@ When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCre
 and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials,
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 
+=== camel-as2 - the sslContextParameters of the component are used
+
+The `sslContextParameters` of the AS2 component, and the global SSL configuration with
+`useGlobalSslContextParameters`, were turned into an `SSLContext` only after the endpoint had created its connection.
+So they were not used: `as2://client/send` connected over http, and `as2://server/listen` and
+`as2://receipt/receive` listened without TLS. They are now used, so an endpoint of a component with
+`sslContextParameters` (or with `useGlobalSslContextParameters=true`) connects and listens with TLS, and its partners
+must use https. An `sslContext` set on the endpoint takes precedence.
+
+=== camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
+
+Some components evaluate an endpoint option as an expression for each message, for example the meter name and the
+`tags.` options of `camel-micrometer` and `camel-opentelemetry-metrics`, the `keyName` of `camel-aws2-s3`, the
+`parameters.` of `camel-jpa`, or the `fileName`, `move` and `filterFile` options of the file components. With a dynamic
+uri (`toD`, `enrich` and `pollEnrich` with an expression, and `wireTap` with a dynamic uri), these options now keep the
+text that is written in the uri, and the component evaluates that text once for each message, as with a static `to`.
+Before, the text that the dynamic uri computed from the message became the option value, and the component then
+evaluated that text as an expression of its own. A header value with `${...}` in it is now used as it is. Routes that
+put an expression into a header for such an option need to write the expression in the uri instead.
+
+* Such an option that is not written in the uri, and only comes up in the computed uri (for example because a header
+  value contains `&`), now fails with a `ResolveEndpointFailedException`.
+* With `pollEnrich` from a file component, the consumer evaluates `move`, `moveFailed`, `preMove` and `sortBy` against
+  the polled file, as with a static uri, so a `${header.name}` in them refers to the headers of the polled file and not
+  to the message being enriched. The `fileName`, `filterFile`, `filterDirectory` and `idempotentKey` options still see
+  the headers of the message being enriched.
+* On this release line, the options are a fixed list of the components above, kept in `camel-core`. Other
+  components, and `recipientList`, `routingSlip` and `dynamicRouter`, are not changed.
+
+=== camel-sql - a dynamic uri keeps the expression parameters of the query
+
+With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters
+of a `sql` query (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) now keep the text that is written in the uri, and
+the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and
+their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")`
+looked up a parameter named after the value of the header.
+
+* An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for
+  example with `toD("sql:${header.myQuery}")` where the header holds `:#${...}`), now fails with a
+  `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`)
+  in the computed uri work as before.
+* A computed query that loads the SQL from a resource (`file:`, `classpath:`, `http:`, `ref:` or `bean:`) is rejected
+  as well, unless the uri as written in the route starts with that resource, such as
+  `toD("sql:classpath:sql/${header.name}.sql")`.
+* With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
+* This change comes with `camel-sql` itself, in addition to the components listed in the `camel-core` note above.
+
 === camel-ftp, camel-mina-sftp, camel-jsch, camel-azure-files - the starting directory check resolves a name as a server does
 
 The check that a file is in the starting directory (`jailStartingDirectory=true`, the default, for a producer, and the
@@ -60,6 +107,135 @@ in such a header resolves it before the `fop` endpoint, for example with the Sim
 and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a
 custom `FopFactory`.
 
+=== camel-freemarker - templates from headers
+
+With `allowTemplateFromHeader=true`, these changes apply to the `CamelFreemarkerTemplate` and
+`CamelFreemarkerResourceUri` headers:
+
+* A template from one of these headers uses the `SAFER_RESOLVER` class resolver of FreeMarker for the `?new`
+built-in, so it can no longer instantiate the `ObjectConstructor`, `Execute` and `JythonRuntime` classes of
+FreeMarker. When the FreeMarker `Configuration` has a class resolver other than the default one, that class resolver
+is used as before. Templates of the `resourceUri` of the endpoint are not affected.
+* The endpoint renders the template that `CamelFreemarkerResourceUri` names itself, with its own options. Before, it
+created another `freemarker` endpoint for the value of the header, with the URI of the endpoint in which the resource
+name was replaced by that value. A `?name=value` text in the header is now part of the name of the template instead
+of an endpoint option, no endpoint is created for each value of the header, and a resource with a scheme, such as
+`file:` or `http:`, is read on each exchange instead of being cached. The public `findOrCreateEndpoint` method of
+`FreemarkerEndpoint` is deprecated and no longer used.
+
+=== camel-salesforce - REST and raw request URLs must stay on the configured instance
+
+The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they
+build before sending it. The `nextRecordsUrl` passed to `queryMore` and the `path` passed to `makeRequest` must be an
+absolute path (they have to begin with a single `/`), and the fully resolved URL must keep the scheme, host and port of
+the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a
+`SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths
+that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`,
+`updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations
+that already encode their path values.
+
+=== camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
+
+Each `braintree` endpoint now uses a Braintree gateway created from its own `environment`, `merchantId`, `publicKey`,
+`privateKey` (or `accessToken`), proxy, read timeout and logging options. Endpoints share a gateway only when all
+these options are the same. Before, the endpoints with the same `merchantId` (or the same `accessToken`) reused the
+gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are
+also created again when the component is restarted, so changed keys are used after a restart.
+
+=== camel-aws2-kinesis - each endpoint uses its own client
+
+Each `aws2-kinesis` endpoint now uses the Kinesis client of its own configuration (`region`, credentials,
+`uriEndpointOverride`, or `amazonKinesisClient` / `amazonKinesisAsyncClient`). Before, all endpoints of the component
+used the client of the endpoint that started first, and stopping one endpoint (for example by removing its route)
+closed that client for every other endpoint.
+
+Camel now closes only the clients it created. A client set with `amazonKinesisClient` or `amazonKinesisAsyncClient`, on
+the component or on an endpoint, is no longer closed when Camel stops: close it yourself when you no longer need it.
+
+=== camel-vertx-http - the sslContextParameters of an endpoint no longer change a shared webClientOptions
+
+An endpoint with `sslContextParameters` applied its SSL settings (key and trust options, enabled protocols and cipher
+suites) to the `webClientOptions` it was given, and that object may be shared: the `webClientOptions` of the component
+is used by every endpoint that does not set its own, and one `webClientOptions` bean can be set on several endpoints.
+The endpoints that started after it then used those SSL settings too. Each endpoint now applies its SSL settings to its
+own copy of the `webClientOptions`, so a shared `webClientOptions` is no longer changed. If you relied on one endpoint's
+`sslContextParameters` being used by other endpoints, set `sslContextParameters` on each of them, or on the component.
+
+=== camel-vertx-http - the component headerFilterStrategy is used
+
+The `headerFilterStrategy` option of the vertx-http component was ignored: the endpoints always used the default
+`VertxHttpHeaderFilterStrategy`. It is now used by the endpoints that do not set their own `headerFilterStrategy`. An
+endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as
+before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
+
+=== camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
+
+The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the
+documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new
+`allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass`
+option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set
+`allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
+
+=== camel-aws2-lambda - the CamelAwsLambdaZipFile header needs allowZipFileFromHeader
+
+The `createFunction` and `updateFunction` operations now use the local file named by the `CamelAwsLambdaZipFile` header
+only when the new endpoint option `allowZipFileFromHeader` is `true`. It defaults to `false`, and a message with this
+header then fails the exchange with an `IllegalArgumentException` that names the option. A route that sets this header
+must either set `allowZipFileFromHeader=true` on the endpoint, or set the content of the zip file as the message body
+instead, for example as a `byte[]`. With the option enabled, a message body still takes precedence over the header,
+as before. The S3 headers work as before.
+
+=== camel-dropbox - the CamelDropboxLocalPath header needs allowLocalPathFromHeader
+
+The `put` operation now uses the local file or folder named by the `CamelDropboxLocalPath` header only when the new
+endpoint option `allowLocalPathFromHeader` is `true`. It defaults to `false`, and a message with this header then fails
+the exchange with an `IllegalArgumentException` that names the option. A route that sets this header must either set
+`allowLocalPathFromHeader=true` on the endpoint, or use the `localPath` option instead. Without the header, `localPath`
+and the message body work as before.
+
+=== camel-jira - the producers check the CamelJiraIssueKey header
+
+The producers that work on an existing issue (`addComment`, `addWorkLog`, `attach`, `deleteIssue`, `fetchComments`,
+`fetchIssue`, `transitionIssue`, `updateIssue` and `watchers`) now check the value of the `CamelJiraIssueKey` header
+before they call Jira. The value must be an issue key, such as `CAMEL-123` (a project key that starts with a letter and
+has letters, digits or underscores, a dash and a number), or a numeric issue id, such as `10001`. Any other value, for
+example one with spaces, slashes or other separators, now fails the exchange with an `IllegalArgumentException`, and no
+request is sent to Jira. Before, the producers passed the value to the Jira client as given.
+
+=== camel-whatsapp - a rejected webhook verification request no longer reaches the route
+
+In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and
+`hub.challenge`) that is rejected is now answered without calling the route: with `403` when `hub.mode` is not
+`subscribe` or `hub.verify_token` does not match `webhookVerifyToken`, and with `400` when a parameter is missing.
+Before, the route was called with no body. This is the same as an event without a valid `X-Hub-Signature-256`, which
+is already answered with `403` without reaching the route. Only a verification request that succeeds reaches the
+route, with the `hub.challenge` as the body.
+
+An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it
+matched an empty `hub.verify_token`.
+
+=== camel-xmlsecurity - the CamelXmlSignatureSchemaResourceUri header is used only when allowSchemaFromHeader is enabled
+
+The `xmlsecurity-sign` and `xmlsecurity-verify` endpoints now ignore the `CamelXmlSignatureSchemaResourceUri` header
+unless the new option `allowSchemaFromHeader` is set to `true` (on the endpoint or the component), as the templating
+components do with `allowTemplateFromHeader`. The schema of the `schemaResourceUri` option is then used. When the
+option is enabled, the header value is loaded from the classpath when it has no scheme, and may use only the
+`classpath:`, `file:`, `http:` and `https:` schemes; another scheme fails the exchange with an `XmlSignatureException`.
+
+An empty header value now counts as not set, so the schema of the `schemaResourceUri` option applies. Before, an empty
+value turned off the schema validation of the endpoint. `XmlSignatureChecker.Input.isXmlSchemaValidationExecuted()`
+now returns `true` only when a schema was used.
+
+A route that sets the header to choose the schema for each message must enable `allowSchemaFromHeader`.
+
+=== camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - oauthToken, key, quotaUser, userIp and callback are not set on the request
+
+The producers no longer set the standard Google API parameters `oauthToken`, `key`, `quotaUser`, `userIp` and
+`callback` on the request from headers such as `CamelGoogleDrive.quotaUser` (the names are matched ignoring case).
+These headers are now ignored: the client always calls the API with the credential configured on the endpoint, and
+the quota is charged to that credential. Other standard parameters, such as `fields` and `alt`, are still set from
+headers.
+
 === camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 
 With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a
@@ -71,6 +247,142 @@ built a new `DefaultAzureCredential` with the default settings, so a credential 
 and camel-azure-eventhubs on 4.18.x, the components still choose the `credentialType` from `tokenCredential` when it
 is set, also over an explicit `credentialType`: `AZURE_IDENTITY` for a `DefaultAzureCredential` and
 `TOKEN_CREDENTIAL` for any other credential. Both use the `tokenCredential` instance.
+
+=== camel-pinecone - the tls option now defaults to true, as documented
+
+The `tls` endpoint option of `camel-pinecone` now defaults to `true`, as its documentation says, so the data plane
+(gRPC) connection to the index uses TLS, matching the default of the Pinecone client. Before, the option was `false`
+when it was not set, although it was documented with the default `true`.
+
+A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false`
+explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
+unaffected: it still uses the scheme of the `host` option.
+
+=== camel-aws-secrets-manager, camel-aws-parameter-store - the environment variables use the CAMEL_VAULT_AWS_ prefix
+
+The environment variables for the profile name, the endpoint override and the SQS notification of the AWS vault are
+now read with the `CAMEL_VAULT_AWS_` prefix, like all the other AWS vault environment variables:
+`CAMEL_VAULT_AWS_PROFILE_NAME`, `CAMEL_VAULT_AWS_IS_OVERRIDE_ENDPOINT`, `CAMEL_VAULT_AWS_URI_ENDPOINT_OVERRIDE`,
+`CAMEL_VAULT_AWS_USE_SQS_NOTIFICATION` and `CAMEL_VAULT_AWS_SQS_QUEUE_URL`. Before, Camel read them only as
+`CAMEL_AWS_VAULT_PROFILE_NAME`, `CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT`, `CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE`,
+`CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION` and `CAMEL_AWS_VAULT_SQS_QUEUE_URL`. The old names still work when the new
+name is not set, but they are deprecated, so rename them in your environment.
+
+=== camel-docker - secure needs a complete certPath, and tlsVerify enables TLS
+
+With `secure=true`, creating the Docker client now fails with an `IllegalArgumentException` when `certPath` is not a
+directory with the files `ca.pem`, `cert.pem` and `key.pem`. Before, the client was created without TLS when one of
+these files was missing, and connected to the daemon over plain HTTP. With the default `NettyDockerCmdExecFactory`,
+which reads the files for each new connection, a connection now fails when one of them is no longer there.
+
+`tlsVerify=true` now connects with TLS, as `secure=true` does, and as `DOCKER_TLS_VERIFY=1` does for the Docker CLI.
+Before, the option had no effect. An endpoint that sets `tlsVerify=true` without `secure=true` now needs `certPath`
+with the three files, or must remove `tlsVerify`.
+
+=== camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
+
+The `httpMethodRestrict` option of the HTTP consumers is a comma-separated list of HTTP method names. These
+consumers now all check it the same way: each entry is trimmed, and the method of a request must equal one of the
+entries, ignoring case. Before, `camel-netty-http`, `camel-servlet` and the Rest DSL lookup of the consumer for a
+request (in `camel-netty-http`, `camel-servlet`, `camel-jetty` and `camel-undertow`) checked whether the method name
+was contained in the configured text, so a method name that was only a part of a configured name was accepted.
+`camel-netty-http` and `camel-servlet` compared case-sensitively, so `httpMethodRestrict=post` did not accept `POST`,
+and `camel-undertow` did not trim the entries, so `GET, POST` did not accept `POST`.
+
+- `camel-atmosphere-websocket` now accepts several methods, such as `GET,POST`, and compares them ignoring case.
+  Before, it accepted a single method, compared case-sensitively, and a value with more than one method answered
+  every request with 405 (Method Not Allowed).
+- The new value `all` (ignoring case) accepts every method, the same as leaving the option unset.
+- A blank value, or a list with only empty entries such as `,`, now fails the consumer at startup with a message
+  that says to use `all` or to leave the option unset. Before, such a value was accepted, and depending on the
+  component every request was answered with 405 (Method Not Allowed), or every method was accepted.
+- `camel-platform-http` still accepts only the standard HTTP method names in the list, and now also trims a single
+  entry such as ` GET`.
+
+=== camel-netty-http - CamelHttpAuthentication is set only after Camel checked the login
+
+The `CamelHttpAuthentication` header is now set to `Basic` only when the consumer checked the HTTP Basic login of the
+request, that is when the endpoint has a `securityConfiguration` with the Basic constraint and the resource is
+restricted. Before, the header was set for any request with a Basic `Authorization` header, also when the endpoint
+had no `securityConfiguration` or the resource was not restricted. In the other cases the consumer removes the
+header, also when a custom `nettyHttpBinding` set it.
+
+=== camel-netty-http - routes on the same port must use the same options
+
+Several routes can use the same host and port, and share the Netty pipeline that the first route creates. A route
+whose options differ from the route that already uses the port now fails to start, with a message that lists the
+options of both routes. Before, the following options were not compared, and the second route started with the
+values of the first route:
+
+* `compression`, `maxHeaderSize`, `maxInitialLineLength`, `maxChunkSize`, `chunkedMaxContentLength`,
+  `disableStreamCache`, `decoders` and `encoders`
+* `enabledProtocols`
+* `keyStoreResource`, `trustStoreResource`, `keyStoreFormat`, `securityProvider`, `passphrase` and
+  `networkInterface` when only the second route sets them (a value set on only one of the routes is now a difference)
+
+Set these options to the same values on all routes that use the same port. Routes that use the `nettySharedHttpServer`
+option are not checked.
+
+=== camel-undertow - https and wss endpoints need an SSL configuration, shared handler beans, rest-dsl binding options
+
+A consumer, or a WebSocket producer, with an `https` or `wss` URI now fails to start when it has no SSL
+configuration (`sslContextParameters` on the endpoint or the component, or `useGlobalSslContextParameters=true`). Before,
+it started an Undertow server without TLS. This also applies to rest-dsl with `restConfiguration().scheme("https")`. The
+endpoints on the same host and port must now all use TLS, or none: an endpoint that does not match the server that
+already runs on its port fails to start. An `http` or `ws` endpoint that gets an SSL configuration, for example from
+the component, still starts the server with TLS, and now logs a warning.
+
+A handler bean of the `handlers` option can now be shared by several endpoints, for example with
+`restConfiguration().endpointProperty("handlers", "#myHandler")`: each request continues with the handlers, options
+and route of the endpoint it was sent to. Before, the endpoint that started last set the next handler of the bean, so
+the requests to the other endpoints that use the bean continued with the handlers, options and route of that endpoint.
+A handler bean now always gets an internal handler as its next handler, which continues with the chain of the
+endpoint of the request; a bean that keeps the next handler should call it as before.
+
+The rest-dsl consumers now apply the `headerFilterStrategy` and `transferException` options of the endpoint, for
+example set with `restConfiguration().endpointProperty(...)`. Before, only `muteException` was applied, and the
+default header filter strategy and `transferException=false` were used.
+
+=== camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
+
+With `enableSniffer=true`, the nodes that the sniffer finds now get the scheme of the configured hosts. When the hosts
+use https (`enableSSL=true` on `elasticsearch` and `opensearch`, or `https://` hosts in the `hostAddressesList` of
+`elasticsearch-rest-client`), the client now sends its requests to these nodes over https. Before, the sniffer always
+gave them http, so after its first read of the nodes the client sent its requests over http.
+
+With `enableSniffer=true`, the `hostAddressesList` of `elasticsearch-rest-client` can no longer mix `http://` and
+`https://` hosts: the producer then fails to start with an `IllegalArgumentException`, as the sniffer gives the same
+scheme to every node.
+
+The `user` and `password` are now only offered to the nodes whose scheme is one of the schemes of the configured hosts.
+
+=== camel-keycloak - JWKS public key resolution rate limiting
+
+`KeycloakSecurityPolicy` now rate limits the refresh of the public keys from the JWKS endpoint of Keycloak
+(`/protocol/openid-connect/certs`), so that a burst of tokens with unknown `kid` headers, or a key rotation, no longer
+contacts the endpoint once per request.
+
+The new option `minJwksRefreshInterval` is the minimum interval in seconds between two refresh attempts, `10` by
+default. A token with an unknown `kid` triggers a refresh only when no attempt was made within that interval. Otherwise
+the token is rejected, because its key is not in the cache, and the endpoint is contacted again only once the interval
+has elapsed. A failed attempt counts as an attempt.
+
+The cached keys are refreshed on a request once they are older than the new option `jwksRefreshInterval`, in seconds
+and `300` by default. There is no background refresh.
+
+=== camel-xmpp - one endpoint per participant and user, and one connection per account
+
+XMPP URIs that differ only in the participant or the user are now separate endpoints. Before, the component could
+return an endpoint that was created for another participant or user, and messages went to the wrong participant.
+
+All the consumers and producers of one account (the same host, port, service name, user, password, resource and login
+settings) now share one XMPP connection, also across endpoints. So an account has one session on the server instead
+of one per endpoint, and the server no longer closes one of them with a `conflict` error. The connection is closed when
+the last route that uses the account stops. With the `connectionConfig` option, endpoints share a connection only when
+they refer to the same `ConnectionConfiguration` instance (for example the same bean in the registry).
+
+`XmppEndpoint.createConnection()` now creates a new connection on every call, instead of returning the connection of
+the endpoint, and an endpoint no longer disconnects a connection when it stops.
 
 == Upgrading from 4.18.5 to 4.18.6
 

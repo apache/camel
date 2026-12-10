@@ -22,8 +22,6 @@ import org.apache.camel.Exchange;
 import org.apache.camel.component.jira.JiraEndpoint;
 import org.apache.camel.support.DefaultProducer;
 
-import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
-
 public class DeleteIssueProducer extends DefaultProducer {
 
     public DeleteIssueProducer(JiraEndpoint endpoint) {
@@ -32,11 +30,8 @@ public class DeleteIssueProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) {
-        String issueKey = exchange.getIn().getHeader(ISSUE_KEY, String.class);
-        if (issueKey == null) {
-            throw new IllegalArgumentException(
-                    "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to remove it.");
-        }
+        String issueKey = JiraIssueKeys.requireIssueKey(exchange,
+                "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to remove it.");
         JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
         IssueRestClient issueClient = client.getIssueClient();
         // wait for the result, so that a request that Jira rejects fails the exchange

@@ -65,10 +65,17 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         map.put("AccessToken", java.lang.String.class);
         map.put("AsyncMdnAllowedHosts", java.lang.String.class);
         map.put("AsyncMdnRequireHttps", boolean.class);
+        map.put("DecryptingKeyAlias", java.lang.String.class);
         map.put("DecryptingPrivateKey", java.security.PrivateKey.class);
         map.put("EncryptingAlgorithm", org.apache.camel.component.as2.api.AS2EncryptionAlgorithm.class);
+        map.put("EncryptingCertificateAlias", java.lang.String.class);
         map.put("EncryptingCertificateChain", java.security.cert.Certificate[].class);
+        map.put("EncryptingCertificateResource", java.lang.String.class);
         map.put("HostnameVerifier", javax.net.ssl.HostnameVerifier.class);
+        map.put("KeyPassword", java.lang.String.class);
+        map.put("KeyStore", java.lang.String.class);
+        map.put("KeyStorePassword", java.lang.String.class);
+        map.put("KeyStoreType", java.lang.String.class);
         map.put("MdnAccessToken", java.lang.String.class);
         map.put("MdnPassword", java.lang.String.class);
         map.put("MdnUserName", java.lang.String.class);
@@ -77,10 +84,17 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         map.put("SignedReceiptMicAlgorithms", java.lang.String.class);
         map.put("SigningAlgorithm", org.apache.camel.component.as2.api.AS2SignatureAlgorithm.class);
         map.put("SigningCertificateChain", java.security.cert.Certificate[].class);
+        map.put("SigningKeyAlias", java.lang.String.class);
         map.put("SigningPrivateKey", java.security.PrivateKey.class);
         map.put("SslContext", javax.net.ssl.SSLContext.class);
+        map.put("SslContextParameters", org.apache.camel.support.jsse.SSLContextParameters.class);
+        map.put("TrustStore", java.lang.String.class);
+        map.put("TrustStorePassword", java.lang.String.class);
+        map.put("TrustStoreType", java.lang.String.class);
         map.put("UserName", java.lang.String.class);
+        map.put("ValidateSigningCertificateAlias", java.lang.String.class);
         map.put("ValidateSigningCertificateChain", java.security.cert.Certificate[].class);
+        map.put("ValidateSigningCertificateResource", java.lang.String.class);
         ALL_OPTIONS = map;
     }
 
@@ -110,6 +124,8 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "clientFqdn": target.getConfiguration().setClientFqdn(property(camelContext, java.lang.String.class, value)); return true;
         case "compressionalgorithm":
         case "compressionAlgorithm": target.getConfiguration().setCompressionAlgorithm(property(camelContext, org.apache.camel.component.as2.api.AS2CompressionAlgorithm.class, value)); return true;
+        case "decryptingkeyalias":
+        case "decryptingKeyAlias": target.getConfiguration().setDecryptingKeyAlias(property(camelContext, java.lang.String.class, value)); return true;
         case "decryptingprivatekey":
         case "decryptingPrivateKey": target.getConfiguration().setDecryptingPrivateKey(property(camelContext, java.security.PrivateKey.class, value)); return true;
         case "dispositionnotificationto":
@@ -122,8 +138,12 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "ediMessageType": target.getConfiguration().setEdiMessageType(property(camelContext, java.lang.String.class, value)); return true;
         case "encryptingalgorithm":
         case "encryptingAlgorithm": target.getConfiguration().setEncryptingAlgorithm(property(camelContext, org.apache.camel.component.as2.api.AS2EncryptionAlgorithm.class, value)); return true;
+        case "encryptingcertificatealias":
+        case "encryptingCertificateAlias": target.getConfiguration().setEncryptingCertificateAlias(property(camelContext, java.lang.String.class, value)); return true;
         case "encryptingcertificatechain":
         case "encryptingCertificateChain": target.getConfiguration().setEncryptingCertificateChain(property(camelContext, java.security.cert.Certificate[].class, value)); return true;
+        case "encryptingcertificateresource":
+        case "encryptingCertificateResource": target.getConfiguration().setEncryptingCertificateResource(property(camelContext, java.lang.String.class, value)); return true;
         case "exceptionhandler":
         case "exceptionHandler": target.setExceptionHandler(property(camelContext, org.apache.camel.spi.ExceptionHandler.class, value)); return true;
         case "exchangepattern":
@@ -143,6 +163,14 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "httpSocketTimeout": target.getConfiguration().setHttpSocketTimeout(property(camelContext, java.time.Duration.class, value)); return true;
         case "inbody":
         case "inBody": target.setInBody(property(camelContext, java.lang.String.class, value)); return true;
+        case "keypassword":
+        case "keyPassword": target.getConfiguration().setKeyPassword(property(camelContext, java.lang.String.class, value)); return true;
+        case "keystore":
+        case "keyStore": target.getConfiguration().setKeyStore(property(camelContext, java.lang.String.class, value)); return true;
+        case "keystorepassword":
+        case "keyStorePassword": target.getConfiguration().setKeyStorePassword(property(camelContext, java.lang.String.class, value)); return true;
+        case "keystoretype":
+        case "keyStoreType": target.getConfiguration().setKeyStoreType(property(camelContext, java.lang.String.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
         case "mdnaccesstoken":
@@ -181,21 +209,35 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "signingAlgorithm": target.getConfiguration().setSigningAlgorithm(property(camelContext, org.apache.camel.component.as2.api.AS2SignatureAlgorithm.class, value)); return true;
         case "signingcertificatechain":
         case "signingCertificateChain": target.getConfiguration().setSigningCertificateChain(property(camelContext, java.security.cert.Certificate[].class, value)); return true;
+        case "signingkeyalias":
+        case "signingKeyAlias": target.getConfiguration().setSigningKeyAlias(property(camelContext, java.lang.String.class, value)); return true;
         case "signingprivatekey":
         case "signingPrivateKey": target.getConfiguration().setSigningPrivateKey(property(camelContext, java.security.PrivateKey.class, value)); return true;
         case "sslcontext":
         case "sslContext": target.getConfiguration().setSslContext(property(camelContext, javax.net.ssl.SSLContext.class, value)); return true;
+        case "sslcontextparameters":
+        case "sslContextParameters": target.getConfiguration().setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
         case "subject": target.getConfiguration().setSubject(property(camelContext, java.lang.String.class, value)); return true;
         case "targethostname":
         case "targetHostname": target.getConfiguration().setTargetHostname(property(camelContext, java.lang.String.class, value)); return true;
         case "targetportnumber":
         case "targetPortNumber": target.getConfiguration().setTargetPortNumber(property(camelContext, java.lang.Integer.class, value)); return true;
+        case "truststore":
+        case "trustStore": target.getConfiguration().setTrustStore(property(camelContext, java.lang.String.class, value)); return true;
+        case "truststorepassword":
+        case "trustStorePassword": target.getConfiguration().setTrustStorePassword(property(camelContext, java.lang.String.class, value)); return true;
+        case "truststoretype":
+        case "trustStoreType": target.getConfiguration().setTrustStoreType(property(camelContext, java.lang.String.class, value)); return true;
         case "useragent":
         case "userAgent": target.getConfiguration().setUserAgent(property(camelContext, java.lang.String.class, value)); return true;
         case "username":
         case "userName": target.getConfiguration().setUserName(property(camelContext, java.lang.String.class, value)); return true;
+        case "validatesigningcertificatealias":
+        case "validateSigningCertificateAlias": target.getConfiguration().setValidateSigningCertificateAlias(property(camelContext, java.lang.String.class, value)); return true;
         case "validatesigningcertificatechain":
         case "validateSigningCertificateChain": target.getConfiguration().setValidateSigningCertificateChain(property(camelContext, java.security.cert.Certificate[].class, value)); return true;
+        case "validatesigningcertificateresource":
+        case "validateSigningCertificateResource": target.getConfiguration().setValidateSigningCertificateResource(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
         }
     }
@@ -230,6 +272,8 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "clientFqdn": return java.lang.String.class;
         case "compressionalgorithm":
         case "compressionAlgorithm": return org.apache.camel.component.as2.api.AS2CompressionAlgorithm.class;
+        case "decryptingkeyalias":
+        case "decryptingKeyAlias": return java.lang.String.class;
         case "decryptingprivatekey":
         case "decryptingPrivateKey": return java.security.PrivateKey.class;
         case "dispositionnotificationto":
@@ -242,8 +286,12 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "ediMessageType": return java.lang.String.class;
         case "encryptingalgorithm":
         case "encryptingAlgorithm": return org.apache.camel.component.as2.api.AS2EncryptionAlgorithm.class;
+        case "encryptingcertificatealias":
+        case "encryptingCertificateAlias": return java.lang.String.class;
         case "encryptingcertificatechain":
         case "encryptingCertificateChain": return java.security.cert.Certificate[].class;
+        case "encryptingcertificateresource":
+        case "encryptingCertificateResource": return java.lang.String.class;
         case "exceptionhandler":
         case "exceptionHandler": return org.apache.camel.spi.ExceptionHandler.class;
         case "exchangepattern":
@@ -263,6 +311,14 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "httpSocketTimeout": return java.time.Duration.class;
         case "inbody":
         case "inBody": return java.lang.String.class;
+        case "keypassword":
+        case "keyPassword": return java.lang.String.class;
+        case "keystore":
+        case "keyStore": return java.lang.String.class;
+        case "keystorepassword":
+        case "keyStorePassword": return java.lang.String.class;
+        case "keystoretype":
+        case "keyStoreType": return java.lang.String.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
         case "mdnaccesstoken":
@@ -301,21 +357,35 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "signingAlgorithm": return org.apache.camel.component.as2.api.AS2SignatureAlgorithm.class;
         case "signingcertificatechain":
         case "signingCertificateChain": return java.security.cert.Certificate[].class;
+        case "signingkeyalias":
+        case "signingKeyAlias": return java.lang.String.class;
         case "signingprivatekey":
         case "signingPrivateKey": return java.security.PrivateKey.class;
         case "sslcontext":
         case "sslContext": return javax.net.ssl.SSLContext.class;
+        case "sslcontextparameters":
+        case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
         case "subject": return java.lang.String.class;
         case "targethostname":
         case "targetHostname": return java.lang.String.class;
         case "targetportnumber":
         case "targetPortNumber": return java.lang.Integer.class;
+        case "truststore":
+        case "trustStore": return java.lang.String.class;
+        case "truststorepassword":
+        case "trustStorePassword": return java.lang.String.class;
+        case "truststoretype":
+        case "trustStoreType": return java.lang.String.class;
         case "useragent":
         case "userAgent": return java.lang.String.class;
         case "username":
         case "userName": return java.lang.String.class;
+        case "validatesigningcertificatealias":
+        case "validateSigningCertificateAlias": return java.lang.String.class;
         case "validatesigningcertificatechain":
         case "validateSigningCertificateChain": return java.security.cert.Certificate[].class;
+        case "validatesigningcertificateresource":
+        case "validateSigningCertificateResource": return java.lang.String.class;
         default: return null;
         }
     }
@@ -346,6 +416,8 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "clientFqdn": return target.getConfiguration().getClientFqdn();
         case "compressionalgorithm":
         case "compressionAlgorithm": return target.getConfiguration().getCompressionAlgorithm();
+        case "decryptingkeyalias":
+        case "decryptingKeyAlias": return target.getConfiguration().getDecryptingKeyAlias();
         case "decryptingprivatekey":
         case "decryptingPrivateKey": return target.getConfiguration().getDecryptingPrivateKey();
         case "dispositionnotificationto":
@@ -358,8 +430,12 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "ediMessageType": return target.getConfiguration().getEdiMessageType();
         case "encryptingalgorithm":
         case "encryptingAlgorithm": return target.getConfiguration().getEncryptingAlgorithm();
+        case "encryptingcertificatealias":
+        case "encryptingCertificateAlias": return target.getConfiguration().getEncryptingCertificateAlias();
         case "encryptingcertificatechain":
         case "encryptingCertificateChain": return target.getConfiguration().getEncryptingCertificateChain();
+        case "encryptingcertificateresource":
+        case "encryptingCertificateResource": return target.getConfiguration().getEncryptingCertificateResource();
         case "exceptionhandler":
         case "exceptionHandler": return target.getExceptionHandler();
         case "exchangepattern":
@@ -379,6 +455,14 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "httpSocketTimeout": return target.getConfiguration().getHttpSocketTimeout();
         case "inbody":
         case "inBody": return target.getInBody();
+        case "keypassword":
+        case "keyPassword": return target.getConfiguration().getKeyPassword();
+        case "keystore":
+        case "keyStore": return target.getConfiguration().getKeyStore();
+        case "keystorepassword":
+        case "keyStorePassword": return target.getConfiguration().getKeyStorePassword();
+        case "keystoretype":
+        case "keyStoreType": return target.getConfiguration().getKeyStoreType();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
         case "mdnaccesstoken":
@@ -417,21 +501,35 @@ public class AS2EndpointConfigurer extends PropertyConfigurerSupport implements 
         case "signingAlgorithm": return target.getConfiguration().getSigningAlgorithm();
         case "signingcertificatechain":
         case "signingCertificateChain": return target.getConfiguration().getSigningCertificateChain();
+        case "signingkeyalias":
+        case "signingKeyAlias": return target.getConfiguration().getSigningKeyAlias();
         case "signingprivatekey":
         case "signingPrivateKey": return target.getConfiguration().getSigningPrivateKey();
         case "sslcontext":
         case "sslContext": return target.getConfiguration().getSslContext();
+        case "sslcontextparameters":
+        case "sslContextParameters": return target.getConfiguration().getSslContextParameters();
         case "subject": return target.getConfiguration().getSubject();
         case "targethostname":
         case "targetHostname": return target.getConfiguration().getTargetHostname();
         case "targetportnumber":
         case "targetPortNumber": return target.getConfiguration().getTargetPortNumber();
+        case "truststore":
+        case "trustStore": return target.getConfiguration().getTrustStore();
+        case "truststorepassword":
+        case "trustStorePassword": return target.getConfiguration().getTrustStorePassword();
+        case "truststoretype":
+        case "trustStoreType": return target.getConfiguration().getTrustStoreType();
         case "useragent":
         case "userAgent": return target.getConfiguration().getUserAgent();
         case "username":
         case "userName": return target.getConfiguration().getUserName();
+        case "validatesigningcertificatealias":
+        case "validateSigningCertificateAlias": return target.getConfiguration().getValidateSigningCertificateAlias();
         case "validatesigningcertificatechain":
         case "validateSigningCertificateChain": return target.getConfiguration().getValidateSigningCertificateChain();
+        case "validatesigningcertificateresource":
+        case "validateSigningCertificateResource": return target.getConfiguration().getValidateSigningCertificateResource();
         default: return null;
         }
     }

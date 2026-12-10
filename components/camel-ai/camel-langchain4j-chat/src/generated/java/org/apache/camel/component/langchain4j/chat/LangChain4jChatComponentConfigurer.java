@@ -44,6 +44,8 @@ public class LangChain4jChatComponentConfigurer extends PropertyConfigurerSuppor
         case "configuration": target.setConfiguration(property(camelContext, org.apache.camel.component.langchain4j.chat.LangChain4jChatConfiguration.class, value)); return true;
         case "customprovider":
         case "customProvider": getOrCreateConfiguration(target).setCustomProvider(property(camelContext, java.lang.String.class, value)); return true;
+        case "jsonschema":
+        case "jsonSchema": getOrCreateConfiguration(target).setJsonSchema(property(camelContext, java.lang.String.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
         case "modelname":
@@ -51,6 +53,8 @@ public class LangChain4jChatComponentConfigurer extends PropertyConfigurerSuppor
         case "modelproperties":
         case "modelProperties": getOrCreateConfiguration(target).setModelProperties(property(camelContext, java.util.Map.class, value)); return true;
         case "provider": getOrCreateConfiguration(target).setProvider(property(camelContext, java.lang.String.class, value)); return true;
+        case "responseformat":
+        case "responseFormat": getOrCreateConfiguration(target).setResponseFormat(property(camelContext, dev.langchain4j.model.chat.request.ResponseFormat.class, value)); return true;
         case "temperature": getOrCreateConfiguration(target).setTemperature(property(camelContext, java.lang.Double.class, value)); return true;
         case "timeout": getOrCreateConfiguration(target).setTimeout(property(camelContext, java.time.Duration.class, value)); return true;
         default: return false;
@@ -78,6 +82,8 @@ public class LangChain4jChatComponentConfigurer extends PropertyConfigurerSuppor
         case "configuration": return org.apache.camel.component.langchain4j.chat.LangChain4jChatConfiguration.class;
         case "customprovider":
         case "customProvider": return java.lang.String.class;
+        case "jsonschema":
+        case "jsonSchema": return java.lang.String.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
         case "modelname":
@@ -85,6 +91,8 @@ public class LangChain4jChatComponentConfigurer extends PropertyConfigurerSuppor
         case "modelproperties":
         case "modelProperties": return java.util.Map.class;
         case "provider": return java.lang.String.class;
+        case "responseformat":
+        case "responseFormat": return dev.langchain4j.model.chat.request.ResponseFormat.class;
         case "temperature": return java.lang.Double.class;
         case "timeout": return java.time.Duration.class;
         default: return null;
@@ -108,6 +116,8 @@ public class LangChain4jChatComponentConfigurer extends PropertyConfigurerSuppor
         case "configuration": return target.getConfiguration();
         case "customprovider":
         case "customProvider": return getOrCreateConfiguration(target).getCustomProvider();
+        case "jsonschema":
+        case "jsonSchema": return getOrCreateConfiguration(target).getJsonSchema();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
         case "modelname":
@@ -115,6 +125,8 @@ public class LangChain4jChatComponentConfigurer extends PropertyConfigurerSuppor
         case "modelproperties":
         case "modelProperties": return getOrCreateConfiguration(target).getModelProperties();
         case "provider": return getOrCreateConfiguration(target).getProvider();
+        case "responseformat":
+        case "responseFormat": return getOrCreateConfiguration(target).getResponseFormat();
         case "temperature": return getOrCreateConfiguration(target).getTemperature();
         case "timeout": return getOrCreateConfiguration(target).getTimeout();
         default: return null;

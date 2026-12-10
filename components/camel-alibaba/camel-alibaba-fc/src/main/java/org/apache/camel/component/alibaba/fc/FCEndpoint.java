@@ -115,6 +115,12 @@ public class FCEndpoint extends DefaultEndpoint {
               displayName = "Qualifier")
     private String qualifier;
 
+    @UriParam(description = "The time in milliseconds that the client waits for the response of Function Compute. 0 sets no"
+                            + " limit, and without this option the client waits 10 seconds. Not used when the fcClient option"
+                            + " is set or autowired.",
+              displayName = "Read Timeout", label = "advanced")
+    private Integer readTimeout;
+
     @UriParam(description = "To use a custom com.aliyun.fc_open20210406.Client. The producer sends its requests with this"
                             + " client, and the endpoint, accessKey, secretKey and serviceKeys options are not used. If"
                             + " no client is set or autowired, the Camel endpoint creates a client from these options. It"
@@ -255,6 +261,14 @@ public class FCEndpoint extends DefaultEndpoint {
 
     public void setQualifier(String qualifier) {
         this.qualifier = qualifier;
+    }
+
+    public Integer getReadTimeout() {
+        return readTimeout;
+    }
+
+    public void setReadTimeout(Integer readTimeout) {
+        this.readTimeout = readTimeout;
     }
 
     public Client getFcClient() {

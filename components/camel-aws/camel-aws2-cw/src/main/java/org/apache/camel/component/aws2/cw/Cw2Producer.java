@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -56,6 +57,9 @@ import software.amazon.awssdk.services.cloudwatch.model.StandardUnit;
 public class Cw2Producer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(Cw2Producer.class);
+
+    /** The maximum number of MetricDatum that Amazon CloudWatch accepts in one PutMetricData request. */
+    private static final int MAX_METRIC_DATA_PER_REQUEST = 1000;
 
     private HealthCheck producerHealthCheck;
     private WritableHealthCheckRepository healthCheckRepository;
@@ -98,6 +102,13 @@ public class Cw2Producer extends DefaultProducer {
 
     private void putMetricData(CloudWatchClient client, Exchange exchange) {
         List<MetricDatum> metricData = getMetricData(exchange);
+        if (metricData.size() > MAX_METRIC_DATA_PER_REQUEST) {
+            // fail here, as Amazon CloudWatch rejects the whole request after a full round trip
+            throw new IllegalArgumentException(
+                    "The body has " + metricData.size() + " MetricDatum, but Amazon CloudWatch accepts at most "
+                                               + MAX_METRIC_DATA_PER_REQUEST
+                                               + " in one putMetricData: split the body, for example with the split EIP.");
+        }
 
         PutMetricDataRequest.Builder builder = PutMetricDataRequest.builder();
         builder.metricData(metricData).namespace(determineNameSpace(exchange));
@@ -127,10 +138,9 @@ public class Cw2Producer extends DefaultProducer {
             builder.nextToken(nextToken);
         }
 
-        // Handle dimensions filter
-        @SuppressWarnings("unchecked")
-        Map<String, String> dimensions = exchange.getIn().getHeader(Cw2Constants.METRIC_DIMENSIONS, Map.class);
-        if (ObjectHelper.isNotEmpty(dimensions)) {
+        // Handle dimensions filter: a null value matches any value of the dimension
+        Map<String, String> dimensions = determineDimensions(exchange, true);
+        if (!dimensions.isEmpty()) {
             List<DimensionFilter> dimensionFilters = new ArrayList<>();
             for (Map.Entry<String, String> entry : dimensions.entrySet()) {
                 dimensionFilters.add(DimensionFilter.builder()
@@ -192,9 +202,8 @@ public class Cw2Producer extends DefaultProducer {
         builder.metricName(metricName);
 
         // Handle dimensions
-        @SuppressWarnings("unchecked")
-        Map<String, String> dimensions = exchange.getIn().getHeader(Cw2Constants.METRIC_DIMENSIONS, Map.class);
-        if (ObjectHelper.isNotEmpty(dimensions)) {
+        Map<String, String> dimensions = determineDimensions(exchange, false);
+        if (!dimensions.isEmpty()) {
             List<Dimension> dimensionList = new ArrayList<>();
             for (Map.Entry<String, String> entry : dimensions.entrySet()) {
                 dimensionList.add(Dimension.builder()
@@ -256,9 +265,8 @@ public class Cw2Producer extends DefaultProducer {
         if (ObjectHelper.isNotEmpty(name) && ObjectHelper.isNotEmpty(value)) {
             metricDatum.dimensions(Dimension.builder().name(name).value(value).build());
         } else {
-            @SuppressWarnings("unchecked")
-            Map<String, String> dimensions = exchange.getIn().getHeader(Cw2Constants.METRIC_DIMENSIONS, Map.class);
-            if (ObjectHelper.isNotEmpty(dimensions)) {
+            Map<String, String> dimensions = determineDimensions(exchange, false);
+            if (!dimensions.isEmpty()) {
                 Collection<Dimension> dimensionCollection = new ArrayList<>();
                 for (Map.Entry<String, String> dimensionEntry : dimensions.entrySet()) {
                     Dimension dimension
@@ -268,6 +276,39 @@ public class Cw2Producer extends DefaultProducer {
                 metricDatum.dimensions(dimensionCollection);
             }
         }
+    }
+
+    /**
+     * Reads the dimensions header as a map of strings. The entries are converted, so that a map built with a Simple
+     * expression, which often holds numbers, does not fail with a ClassCastException inside the producer. A null value
+     * is kept when {@code nullValueMatchesAny} is set: listMetrics sends a DimensionFilter without a value, which
+     * matches any value of the dimension; the other operations build a Dimension, which needs both parts, so a null
+     * value fails them.
+     */
+    private Map<String, String> determineDimensions(Exchange exchange, boolean nullValueMatchesAny) {
+        Map<?, ?> dimensions = exchange.getIn().getHeader(Cw2Constants.METRIC_DIMENSIONS, Map.class);
+        if (ObjectHelper.isEmpty(dimensions)) {
+            return Map.of();
+        }
+        Map<String, String> converted = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : dimensions.entrySet()) {
+            String name = convertDimensionPart(exchange, entry.getKey(), "name");
+            String value = entry.getValue() == null && nullValueMatchesAny
+                    ? null : convertDimensionPart(exchange, entry.getValue(), "value");
+            converted.put(name, value);
+        }
+        return converted;
+    }
+
+    private String convertDimensionPart(Exchange exchange, Object part, String kind) {
+        String converted = exchange.getContext().getTypeConverter().tryConvertTo(String.class, exchange, part);
+        if (converted == null) {
+            throw new IllegalArgumentException(
+                    "The " + Cw2Constants.METRIC_DIMENSIONS + " header has an entry whose " + kind
+                                               + " cannot be converted to a String: "
+                                               + (part == null ? "null" : part.getClass().getName()));
+        }
+        return converted;
     }
 
     private Instant determineTimestamp(Exchange exchange) {

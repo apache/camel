@@ -136,6 +136,7 @@ public class GoogleCloudStorageConfiguration implements Cloneable, GoogleCommonC
                             + " directory of the file must exist. An object name that is absolute or has a .. segment is"
                             + " rejected, as is a file outside the directory before the first ${...} (the working directory"
                             + " when there is none). Used only when includeBody is enabled.")
+    @Metadata(supportSimpleExpression = true)
     private String downloadFileName;
 
     @UriParam(description = "The Storage client to use. When not set, a single Storage in the registry is used, or else"

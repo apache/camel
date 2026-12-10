@@ -10,7 +10,7 @@
     "javaType": "org.apache.camel.impl.console.HealthDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "exposureLevel": {
@@ -108,7 +108,7 @@
             "liveness"
           ]
         },
-        "description": "The readiness checks followed by the liveness checks, as the exposure level selects them"
+        "description": "The readiness checks followed by the liveness checks, as the exposure level selects them; a check that is both is listed once, with its result that is not UP when they differ"
       }
     },
     "required": [

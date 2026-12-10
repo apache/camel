@@ -96,16 +96,47 @@ class CatalogLookupsTest {
     }
 
     @Test
+    void findMatchesTheDescriptionOfAKameletByWholeWords() {
+        // a catalog of its own, so that what the real Kamelets say in a new release does not change the answer
+        String version = "0.0.0-catalog-lookups-test";
+        Map<String, KameletDefinitions.Definition> kamelets = new HashMap<>();
+        kamelets.put("log-sink", kamelet("log-sink", "Log the messages"));
+        kamelets.put("jira-sink", kamelet("jira-sink", "Add a comment with the account the Kamelet logs in with"));
+        kamelets.put("aws-s3-sink", kamelet("aws-s3-sink", "Upload a file; the CamelAwsS3Key header names the object"));
+        KameletDefinitions.setTestCatalog(version, kamelets);
+        try {
+            CamelCatalog catalog = new DefaultCamelCatalog();
+            // kamelet log is a word of a Kamelet, not the start of "the Kamelet logs in"
+            JsonObject log = CatalogDocs.find(catalog, "kamelet log", null, 10, version);
+            assertThat(names(log, "matches")).containsExactly("log-sink");
+            // a header by its name comes first, then the Kamelet whose description names it
+            JsonObject key = CatalogDocs.find(catalog, "CamelAwsS3Key", null, 10, version);
+            assertThat(names(key, "matches")).containsExactly("CamelAwsS3Key", "aws-s3-sink");
+            assertThat(first(key, "matches").getString("kind")).isEqualTo("header");
+            assertThat(key.getString("message")).contains("${header.CamelAwsS3Key}");
+        } finally {
+            KameletDefinitions.setTestCatalog(version, null);
+        }
+    }
+
+    private static KameletDefinitions.Definition kamelet(String name, String description) {
+        return new KameletDefinitions.Definition(
+                name, name.substring(name.lastIndexOf('-') + 1), name, description, null, List.of(), null);
+    }
+
+    @Test
     void findFindsAHeaderByItsNameOrConstant() {
         CamelCatalog catalog = new DefaultCamelCatalog();
         // a model sent such finds in one step, and each was answered "Nothing in the catalog matches"
         for (String term : List.of("CamelAwsS3Key", "camelawss3key", "AWS2S3Constants KEY", "AWS2S3Constants.KEY")) {
             JsonObject result = CatalogDocs.find(catalog, term, null, 10);
-            assertThat(result.getInteger("count")).as(term).isEqualTo(1);
+            // the header comes first, before the Kamelets whose description names it (aws-s3-sink)
             JsonObject header = first(result, "matches");
-            assertThat(header.getString("kind")).isEqualTo("header");
+            assertThat(header.getString("kind")).as(term).isEqualTo("header");
+            assertThat(names(result, "matches")).as(term).containsOnlyOnce("CamelAwsS3Key");
             assertThat(header.getString("name")).isEqualTo("CamelAwsS3Key");
-            assertThat(strings(header, "components")).containsExactly("aws2-s3");
+            // other components read it too (ibm-watsonx-ai takes the name of a document from it)
+            assertThat(strings(header, "components")).contains("aws2-s3");
             assertThat(header.getString("constantName"))
                     .isEqualTo("org.apache.camel.component.aws2.s3.AWS2S3Constants#KEY");
             assertThat(result.getString("message")).contains("${header.CamelAwsS3Key}");
@@ -157,7 +188,7 @@ class CatalogLookupsTest {
                                                          + " optionsFilter=forcePathStyle shows it");
         // a message header of another component
         JsonObject header = catalogDoc(Map.of("name", "aws2-sqs", "optionsFilter", "CamelAwsS3Key"));
-        assertThat(header.getString("elsewhere")).startsWith("CamelAwsS3Key is a message header of aws2-s3:");
+        assertThat(header.getString("elsewhere")).startsWith("CamelAwsS3Key is a message header of aws2-s3");
 
         // an EIP and a language say it too
         JsonObject eip = catalogDoc(Map.of("name", "restConfiguration", "kind", "eip", "optionsFilter", "componentName"));

@@ -233,7 +233,8 @@ The body is the text to embed: a `String` or a LangChain4j `TextSegment`. Bytes,
 body of a `file` consumer) are read as text, so a `from("file:...")` route needs no `convertBodyTo(String.class)`.
 So is any other value Camel converts to its text, such as a `char[]`, a `ByteBuffer`, a Netty `ByteBuf`, a number, or a
 type with its own type converter to `String`. A `UUID`, a `URI`, a `URL`, a `java.time` value or a `Date` is also
-embedded, as its `toString()` is its text. A non-empty `List` of them is embedded in one batch.
+embedded, as its `toString()` is its text. A non-empty `List` of them is embedded in one batch. A `Chunk` of
+xref:docling-component.adoc[Docling] is embedded with its metadata, see <<_docling_chunks,Docling chunks>>.
 
 Any other body, or element of a `List` body, such as a `Map` or a POJO, fails the exchange with an
 `InvalidPayloadException` instead of being embedded as its `toString()`, since that is all Camel reads of it. The rule
@@ -245,6 +246,100 @@ The body is kept. A single text sets the `CamelLangChain4jEmbeddingsEmbedding`, 
 and `CamelLangChain4jEmbeddingsTextSegment` headers, and a `List` the `CamelLangChain4jEmbeddingsEmbeddings` and
 `CamelLangChain4jEmbeddingsTextSegments` headers. Each call removes the headers of an earlier call on the same
 exchange, so a single text after a batch is not stored as the old batch by a later embedding store `ADD`.
+The exchange fails if the model returns a different number of embeddings than the number of input segments.
+
+=== Docling chunks
+
+The `CHUNK_HYBRID` and `CHUNK_HIERARCHICAL` operations of the xref:docling-component.adoc[Docling] component split a
+document into chunks (`ai.docling.serve.api.chunk.response.Chunk`): a `ChunkDocumentResponse` body, or the `List` of
+its chunks with `contentInBody=true`. This component maps a chunk to a LangChain4j `TextSegment`, so that the file
+name, the page numbers and the headings of each chunk go with its text into the embedding store:
+
+* A `Chunk` body, or a `List` of `Chunk` body, is embedded as is: a type converter maps each chunk.
+* The `langchain4j-embeddings:docling-chunks` data type transformer maps the chunks of a `ChunkDocumentResponse` or of
+a `List` of `Chunk` to a `List` of `TextSegment`, in their order, and a `Chunk` to a `TextSegment`. Use it for the
+default body of the chunking operations, or to give the segments to another step, such as an `ADD` of the
+xref:langchain4j-embeddingstore-component.adoc[LangChain4j Embedding Store] component that embeds them itself.
+
+The text of a segment is the text of the chunk as Docling gives it (`Chunk.getText()`), not its raw text. Its metadata
+has these keys, without the ones whose value is absent:
+
+[width="100%",cols="1,1,3",options="header"]
+|===
+| Key | Type | Value
+
+| `filename` | `String` | The file name of the source document.
+| `chunk_index` | `Integer` | The zero-based index of the chunk in the document.
+| `page_numbers` | `String` | The pages the chunk is on, as a JSON array in the order of the chunk, such as `[1,2]`.
+| `headings` | `String` | The headings the chunk is under, as a JSON array in the order of the chunk, such as `["Report","Intro"]`.
+|===
+
+LangChain4j metadata takes no `List`, so the page numbers and the headings are JSON text. The captions, the number of
+tokens, the document items and the metadata map of the chunk are not mapped. A chunk without text fails the exchange,
+unless it is sent straight to this component and the application has its own type converter from `Chunk` to `String`:
+the chunk is then embedded as that text, without metadata. Use the transformer when such a chunk must fail.
+
+The mapping uses the Docling API (`ai.docling:docling-serve-api`), which `camel-docling` brings: it is an optional
+dependency of this component, so a route without Docling does not get it. The type converter is loaded with this
+component when the Docling API is there. Camel JBang downloads the JARs of a route as it needs them: when it downloads
+`camel-docling` after this component, such as when a reload adds it, use the transformer, or start the integration
+again.
+
+A document that docling-serve converted only in part gives no chunks (see the
+xref:docling-component.adoc#_document_status[document status] of the Docling component), and this component fails on
+an empty `List`: skip the embedding then, as below, or set `failOnPartialSuccess=true` on the Docling endpoint to fail
+such a document instead.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:///data/documents?include=.*\\.pdf")
+    .setHeader("CamelDoclingInputFilePath", simple("${file:absolute.path}"))
+    .to("docling:CHUNK_HYBRID?useDoclingServe=true")
+    .transformDataType(new DataType("langchain4j-embeddings:docling-chunks"))
+    .filter(simple("${size()} > 0"))
+        .to("langchain4j-embeddings:embed")
+        .to("langchain4j-embeddingstore:myStore?action=ADD")
+    .end();
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:///data/documents
+      parameters:
+        include: ".*\\.pdf"
+      steps:
+        - setHeader:
+            name: CamelDoclingInputFilePath
+            expression:
+              simple:
+                expression: "${file:absolute.path}"
+        - to:
+            uri: docling:CHUNK_HYBRID
+            parameters:
+              useDoclingServe: true
+        - transformDataType:
+            toType: "langchain4j-embeddings:docling-chunks"
+        - filter:
+            expression:
+              simple:
+                expression: "${size()} > 0"
+            steps:
+              - to:
+                  uri: langchain4j-embeddings:embed
+              - to:
+                  uri: langchain4j-embeddingstore:myStore
+                  parameters:
+                    action: ADD
+----
+====
 
 === Integration with Vector Stores
 

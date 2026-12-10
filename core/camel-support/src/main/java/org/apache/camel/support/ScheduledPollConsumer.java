@@ -36,7 +36,6 @@ import org.apache.camel.Processor;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.Suspendable;
 import org.apache.camel.health.HealthCheck;
-import org.apache.camel.spi.HttpResponseAware;
 import org.apache.camel.spi.PollingConsumerPollStrategy;
 import org.apache.camel.spi.ScheduledPollConsumerScheduler;
 import org.apache.camel.support.service.ServiceHelper;
@@ -390,11 +389,9 @@ public abstract class ScheduledPollConsumer extends DefaultConsumer
                 // the details are for this error only
                 lastErrorDetails = null;
                 // enrich last error with http response code if possible
-                if (cause instanceof HttpResponseAware httpResponseAware) {
-                    int code = httpResponseAware.getHttpResponseCode();
-                    if (code > 0) {
-                        addLastErrorDetail(HealthCheck.HTTP_RESPONSE_CODE, code);
-                    }
+                Integer code = ExceptionHelper.getHttpResponseCode(cause);
+                if (code != null) {
+                    addLastErrorDetail(HealthCheck.HTTP_RESPONSE_CODE, code);
                 }
             } else {
                 if (polledMessages == 0) {

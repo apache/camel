@@ -115,6 +115,67 @@ public class ApiJavaSourceComponentGeneratorMojoTest extends AbstractGeneratorMo
         assertTrue(config.contains("methodName = \"greetList\", description=\"The names of the descriptions file\""), config);
     }
 
+    @Test
+    public void testOptionalPerMethodInGeneratedConfiguration() throws Exception {
+        final String config = generateConfiguration(createGeneratorMojo());
+
+        // name is optional for sayHi (sayHi() and sayHi(boolean) lack it) but required for greetMe and greetTimes,
+        // so the field is not optional for every method
+        assertTrue(config
+                .contains(
+                        "@ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = \"greetMe\", description=\"Your name\"), "
+                          + "@ApiMethod(methodName = \"greetTimes\"), @ApiMethod(methodName = \"sayHi\", description=\"Your name\", optional = true)})"),
+                config);
+        // hello is only in sayHi(boolean), so it is optional for its only method and for the field
+        assertTrue(config.contains(
+                "@ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = \"sayHi\", description=\"Should we say hello or hi\", optional = true)})"),
+                config);
+    }
+
+    @Test
+    public void testRequiredOptionsInheritedFromTheCommonConfiguration() throws Exception {
+        final ApiComponentGeneratorMojo mojo = createGeneratorMojo();
+        // set for all the apis, as the api sets no required options of its own
+        mojo.requiredOptions = new String[] { "hello" };
+
+        final String config = generateConfiguration(mojo);
+
+        assertTrue(config.contains(
+                "@ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = \"sayHi\", description=\"Should we say hello or hi\")})"),
+                config);
+        assertTrue(config
+                .contains(
+                        "@ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = \"greetMe\", description=\"Your name\"), "
+                          + "@ApiMethod(methodName = \"greetTimes\"), @ApiMethod(methodName = \"sayHi\", description=\"Your name\", optional = true)})"),
+                config);
+    }
+
+    @Test
+    public void testRequiredOptionsOfTheApiReplaceTheCommonOnes() throws Exception {
+        final ApiComponentGeneratorMojo mojo = createGeneratorMojo();
+        mojo.requiredOptions = new String[] { "hello" };
+        // the api has its own list, which replaces the common one (it is not merged with it)
+        mojo.apis[0].setRequiredOptions(new String[] { "name" });
+
+        final String config = generateConfiguration(mojo);
+
+        assertTrue(config.contains(
+                "@ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = \"sayHi\", description=\"Should we say hello or hi\", optional = true)})"),
+                config);
+        assertTrue(config
+                .contains(
+                        "@ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = \"greetMe\", description=\"Your name\"), "
+                          + "@ApiMethod(methodName = \"greetTimes\"), @ApiMethod(methodName = \"sayHi\", description=\"Your name\")})"),
+                config);
+    }
+
+    private static String generateConfiguration(ApiComponentGeneratorMojo mojo) throws Exception {
+        final File configFile = new File(OUT_DIR, COMPONENT_PACKAGE_PATH + "TestProxyEndpointConfiguration.java");
+        configFile.delete();
+        mojo.execute();
+        return Files.readString(configFile.toPath());
+    }
+
     @Override
     protected ApiComponentGeneratorMojo createGeneratorMojo() {
         final ApiComponentGeneratorMojo mojo = new ApiComponentGeneratorMojo();

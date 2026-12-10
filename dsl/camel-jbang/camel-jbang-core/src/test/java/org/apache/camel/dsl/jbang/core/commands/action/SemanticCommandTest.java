@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.core.commands.action;
 import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -551,7 +552,7 @@ class SemanticCommandTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "4.23.0", "4.24.0-SNAPSHOT", "4.23.0.redhat-00001", "4.24.0", "5.0.0", "unknown" })
+    @ValueSource(strings = { "4.23.0", "4.25.0-SNAPSHOT", "4.23.0.redhat-00001", "4.24.0", "5.0.0", "unknown" })
     void acceptsSupportedOrUnknownRuntimeVersions(String version) throws Exception {
         writeVersion(version);
         assertEquals(0,
@@ -900,15 +901,20 @@ class SemanticCommandTest {
         var completed = new AtomicBoolean();
         var responder = CompletableFuture.runAsync(() -> {
             try {
+                // plays the integration, which polls for actions: by default Awaitility waits 100 millis before it
+                // looks the first time, which three times per request was most of the time of this test
                 while (!completed.get()) {
-                    await().atMost(5, TimeUnit.SECONDS).until(() -> completed.get() || !actionFiles().isEmpty());
+                    await().pollInterval(Duration.ofMillis(10)).atMost(5, TimeUnit.SECONDS)
+                            .until(() -> completed.get() || !actionFiles().isEmpty());
                     if (completed.get()) {
                         break;
                     }
                     Path request = actionFiles().get(0);
-                    await().atMost(5, TimeUnit.SECONDS).until(() -> Files.size(request) > 0);
+                    await().pollInterval(Duration.ofMillis(10)).atMost(5, TimeUnit.SECONDS)
+                            .until(() -> Files.size(request) > 0);
                     reply(request, response.apply(json(Files.readString(request))));
-                    await().atMost(5, TimeUnit.SECONDS).until(() -> !Files.exists(request));
+                    await().pollInterval(Duration.ofMillis(10)).atMost(5, TimeUnit.SECONDS)
+                            .until(() -> !Files.exists(request));
                 }
             } catch (Exception e) {
                 throw new RuntimeException(e);

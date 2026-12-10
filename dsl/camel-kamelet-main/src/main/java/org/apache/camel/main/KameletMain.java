@@ -25,11 +25,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-
-import org.w3c.dom.Document;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.ExtendedCamelContext;
@@ -88,8 +85,6 @@ import org.apache.camel.main.stub.StubEipReifier;
 import org.apache.camel.main.util.ClipboardReloadStrategy;
 import org.apache.camel.main.util.ExtraClassesClassLoader;
 import org.apache.camel.main.util.ExtraFilesClassLoader;
-import org.apache.camel.main.xml.blueprint.BlueprintXmlBeansHandler;
-import org.apache.camel.main.xml.spring.SpringXmlBeansHandler;
 import org.apache.camel.model.OnExceptionDefinition;
 import org.apache.camel.reifier.OnExceptionReifier;
 import org.apache.camel.reifier.ProcessorReifier;
@@ -146,9 +141,6 @@ public class KameletMain extends MainCommandLineSupport {
     private boolean silent;
     private DownloadListener downloadListener;
     private DependencyDownloaderClassLoader classLoader;
-
-    private final SpringXmlBeansHandler springXmlBeansHandler = new SpringXmlBeansHandler();
-    private final BlueprintXmlBeansHandler blueprintXmlBeansHandler = new BlueprintXmlBeansHandler();
 
     /**
      * Deprecated constructor - to tightly bound to Camel CLI. Do not use.
@@ -462,8 +454,6 @@ public class KameletMain extends MainCommandLineSupport {
         if (getCamelContext() != null) {
             getCamelContext().stop();
         }
-        springXmlBeansHandler.stop();
-        blueprintXmlBeansHandler.stop();
     }
 
     @Override
@@ -540,7 +530,6 @@ public class KameletMain extends MainCommandLineSupport {
             this.stubPattern = "*";
             // turn off inlining routes
             configure().rest().withInlineRoutes(false);
-            blueprintXmlBeansHandler.setTransform(true);
             // stub EIPs
             StubEipReifier.registerStubEipReifiers(answer);
         }
@@ -891,6 +880,10 @@ public class KameletMain extends MainCommandLineSupport {
         // turn of validator in onException during export
         ProcessorReifier.registerReifier(OnExceptionDefinition.class,
                 (route, def) -> new OnExceptionReifier(route, (OnExceptionDefinition) def, false));
+
+        if (export) {
+            answer.getGlobalOptions().put(TransactedDownloader.EXPORT_MODE, "true");
+        }
     }
 
     private String getInstanceType() {
@@ -1068,37 +1061,6 @@ public class KameletMain extends MainCommandLineSupport {
         infos.add(sb.toString());
 
         return infos.stream();
-    }
-
-    @Override
-    protected void preProcessCamelRegistry(CamelContext camelContext, MainConfigurationProperties config) {
-        final Map<String, Document> springXmls = new TreeMap<>();
-        final Map<String, Document> blueprintXmls = new TreeMap<>();
-
-        Map<String, Document> xmlDocs = registry.findByTypeWithName(Document.class);
-        if (xmlDocs != null) {
-            xmlDocs.forEach((id, doc) -> {
-                if (id.startsWith("camel-xml-io-dsl-spring-xml:")) {
-                    springXmls.put(id, doc);
-                } else if (id.startsWith("camel-xml-io-dsl-blueprint-xml:")) {
-                    blueprintXmls.put(id, doc);
-                }
-            });
-        }
-        if (!springXmls.isEmpty()) {
-            // camel-kamelet-main has access to Spring libraries, so we can grab XML documents representing
-            // actual Spring Beans and read them using Spring's BeanFactory to populate Camel registry
-            springXmlBeansHandler.processSpringBeans(camelContext, config, springXmls);
-        }
-        if (!blueprintXmls.isEmpty()) {
-            blueprintXmlBeansHandler.processBlueprintBeans(camelContext, config, blueprintXmls);
-        }
-    }
-
-    @Override
-    protected void postProcessCamelRegistry(CamelContext camelContext, MainConfigurationProperties config) {
-        springXmlBeansHandler.createAndRegisterBeans(camelContext);
-        blueprintXmlBeansHandler.createAndRegisterBeans(camelContext);
     }
 
     private boolean isConfigured(String key) {

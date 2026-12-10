@@ -232,6 +232,80 @@ public interface LangChain4jAgentEndpointBuilderFactory {
             return this;
         }
         /**
+         * The maximum number of times the output guardrails check an answer of
+         * the model, the first one included: a retry or reprompt outcome calls
+         * the model again at most this value minus one times. 0 or 1 disable
+         * retries. When not set, the max retries of the agentConfiguration
+         * (aiServicesCustomizer) apply, else the default of the AI framework: 2
+         * (one retry) in LangChain4j,
+         * quarkus.langchain4j.guardrails.max-retries (3) on Quarkus. When set,
+         * it wins over both. Only works when Camel creates the agent, from
+         * agentConfiguration or provider: with agent, agentFactory or an Agent
+         * bean from the registry, the producer fails to start. A negative value
+         * is rejected.
+         * 
+         * The option is a: <code>java.lang.Integer</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param guardrailMaxRetries the value to set
+         * @return the dsl builder
+         */
+        default LangChain4jAgentEndpointBuilder guardrailMaxRetries(Integer guardrailMaxRetries) {
+            doSetProperty("guardrailMaxRetries", guardrailMaxRetries);
+            return this;
+        }
+        /**
+         * The maximum number of times the output guardrails check an answer of
+         * the model, the first one included: a retry or reprompt outcome calls
+         * the model again at most this value minus one times. 0 or 1 disable
+         * retries. When not set, the max retries of the agentConfiguration
+         * (aiServicesCustomizer) apply, else the default of the AI framework: 2
+         * (one retry) in LangChain4j,
+         * quarkus.langchain4j.guardrails.max-retries (3) on Quarkus. When set,
+         * it wins over both. Only works when Camel creates the agent, from
+         * agentConfiguration or provider: with agent, agentFactory or an Agent
+         * bean from the registry, the producer fails to start. A negative value
+         * is rejected.
+         * 
+         * The option will be converted to a <code>java.lang.Integer</code>
+         * type.
+         * 
+         * Group: producer
+         * 
+         * @param guardrailMaxRetries the value to set
+         * @return the dsl builder
+         */
+        default LangChain4jAgentEndpointBuilder guardrailMaxRetries(String guardrailMaxRetries) {
+            doSetProperty("guardrailMaxRetries", guardrailMaxRetries);
+            return this;
+        }
+        /**
+         * A comma-separated list of guardrail tags. The agent checks each
+         * message with the routes that start from an ai-guardrail endpoint with
+         * one of these tags: the input routes before the model is called, the
+         * output routes on its answer. A tag may have input routes, output
+         * routes or both. A tag without any route fails the startup when the
+         * agent starts with the context; for an agent route added later, its
+         * calls fail until the tag has a route. Requires camel-ai-guardrail on
+         * the classpath. Only works when Camel creates the agent, from
+         * agentConfiguration or provider: an endpoint with agent or
+         * agentFactory, or with an Agent bean from the registry (autowired or
+         * looked up by the agent id), fails to start, also when the option is
+         * set on the component.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param guardrailTags the value to set
+         * @return the dsl builder
+         */
+        default LangChain4jAgentEndpointBuilder guardrailTags(String guardrailTags) {
+            doSetProperty("guardrailTags", guardrailTags);
+            return this;
+        }
+        /**
          * The JSON schema that the answer of the model must follow, inline or
          * as a resource (classpath:, file:, ...). Camel sends it to the model
          * as the response format, and the body is the answer as JSON text. Only

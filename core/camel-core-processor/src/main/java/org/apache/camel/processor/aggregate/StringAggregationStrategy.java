@@ -106,19 +106,22 @@ public class StringAggregationStrategy implements AggregationStrategy {
     @Override
     public void onCompletion(Exchange exchange) {
         if (exchange != null) {
-            StringBuffer stringBuffer = (StringBuffer) exchange.removeProperty(ExchangePropertyKey.GROUPED_EXCHANGE);
-            if (stringBuffer != null) {
-                exchange.getIn().setBody(stringBuffer.toString());
+            // a String when the group comes from an aggregation repository, such as on a completion timeout
+            Object text = exchange.removeProperty(ExchangePropertyKey.GROUPED_EXCHANGE);
+            if (text != null) {
+                exchange.getIn().setBody(text.toString());
             }
         }
     }
 
     private static StringBuffer getStringBuffer(Exchange exchange) {
-        StringBuffer stringBuffer = exchange.getProperty(ExchangePropertyKey.GROUPED_EXCHANGE, StringBuffer.class);
-        if (stringBuffer == null) {
-            stringBuffer = new StringBuffer();
-            exchange.setProperty(ExchangePropertyKey.GROUPED_EXCHANGE, stringBuffer);
+        Object text = exchange.getProperty(ExchangePropertyKey.GROUPED_EXCHANGE);
+        if (text instanceof StringBuffer stringBuffer) {
+            return stringBuffer;
         }
+        // an aggregation repository that stores a copy of the exchange gives the text back as a String: continue from it
+        StringBuffer stringBuffer = text instanceof CharSequence chars ? new StringBuffer(chars) : new StringBuffer();
+        exchange.setProperty(ExchangePropertyKey.GROUPED_EXCHANGE, stringBuffer);
         return stringBuffer;
     }
 

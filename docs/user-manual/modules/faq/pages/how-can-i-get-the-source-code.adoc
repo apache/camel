@@ -8,4 +8,4 @@ other projects hosted on GitHub.
 
 == Building the code
 
-To then build the code see xref:ROOT:building.adoc[Building].
+To then build the code see xref:camel-core:contributing:building.adoc[Building].

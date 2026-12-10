@@ -121,13 +121,15 @@ public class BoxConfiguration {
     private String authenticationType = APP_USER_AUTHENTICATION;
 
     @UriParam(label = "advanced",
-              description = "The proxy of STANDARD_AUTHENTICATION: the entry http.route.default-proxy (an HttpHost of"
-                            + " Apache HttpComponents 5) is the proxy of the requests to the Box login page, and the entry"
-                            + " http.route.socks-proxy set to true makes it a SOCKS proxy. The calls to the Box API do not"
-                            + " use this proxy.")
+              description = "The proxy for Box connections: the entry http.route.default-proxy (an HttpHost of Apache"
+                            + " HttpComponents 5 or a host:port String) is the proxy of the Box API connections and of"
+                            + " the requests to the Box login page of STANDARD_AUTHENTICATION, and the entry"
+                            + " http.route.socks-proxy set to true makes it a SOCKS proxy.")
     private Map<String, Object> httpParams;
     @UriParam(label = "security",
-              description = "To configure security using SSLContextParameters.")
+              description = "To configure TLS using SSLContextParameters, for example a trust store with the certificate"
+                            + " authority of a proxy in between. The Box API connections use its trust managers, and the"
+                            + " login page requests of STANDARD_AUTHENTICATION use the whole SSLContext.")
     private SSLContextParameters sslContextParameters;
 
     public BoxApiName getApiName() {

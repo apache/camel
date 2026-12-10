@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "kubernetes-configmaps",
     "title": "Kubernetes Config Maps",
-    "description": "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps watched for updates",
+    "description": "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps that configmap: and configmap-binary: placeholders looked up through the API server",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.kubernetes.config_maps.vault.ConfigmapsDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-kubernetes",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
@@ -38,11 +38,11 @@
           "properties": {
             "name": {
               "type": "string",
-              "description": "A config map name or pattern to watch for updates"
+              "description": "The config map name"
             }
           }
         },
-        "description": "The config map names or patterns to watch for updates, from the Kubernetes config map vault configuration, sorted"
+        "description": "The names of the config maps that configmap: and configmap-binary: placeholders looked up through the Kubernetes API server (not the ones read from a mount path), sorted"
       }
     }
   }

@@ -29,9 +29,6 @@ import org.junit.jupiter.api.Test;
  */
 public class MultipleMessagesSameTopicIT extends AbstractPersistentJMSTest {
 
-    // topic subscriptions take a little longer to register than queue consumers, so keep the longer 200ms threshold
-    private static final long TOPIC_ROUTE_UPTIME_MILLIS = 200;
-
     @Test
     public void testMultipleMessagesOnSameTopic() throws Exception {
         getMockEndpoint("mock:a").expectedBodiesReceived("Hello Camel 1", "Hello Camel 2", "Hello Camel 3",
@@ -49,7 +46,7 @@ public class MultipleMessagesSameTopicIT extends AbstractPersistentJMSTest {
 
     @BeforeEach
     void waitForConnections() {
-        JmsTestHelper.waitForJmsConsumerRoutes(context, TOPIC_ROUTE_UPTIME_MILLIS, "a", "b");
+        JmsTestHelper.waitForJmsConsumersRegisteredWithDestination(context, "a", "b");
     }
 
     @Override

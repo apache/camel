@@ -54,14 +54,19 @@ import org.apache.camel.support.DefaultEndpoint;
                                           @BodyType.When(option = "action", value = "CREATE_TABLE", carriers = Carrier.ANY),
                                           @BodyType.When(option = "action", value = "CREATE_INDEX", carriers = Carrier.ANY),
                                           @BodyType.When(option = "action", value = "DROP_TABLE", carriers = Carrier.ANY),
-                                          @BodyType.When(option = "action", value = "DELETE", carriers = Carrier.ANY) },
+                                          @BodyType.When(option = "action", value = "DELETE", carriers = Carrier.ANY),
+                                          @BodyType.When(option = "action", value = "DELETE_BY_FILTER",
+                                                         carriers = Carrier.ANY) },
                                   description = "By the action in the action option or the CamelPgVectorAction header: the vector as a"
                                                 + " List of numbers, such as the List of Double a JSON array unmarshals to, or a float or"
                                                 + " double array for UPSERT and SIMILARITY_SEARCH, with the id, text and metadata of UPSERT"
-                                                + " in headers. CREATE_TABLE, CREATE_INDEX, DROP_TABLE and DELETE do not read the body,"
-                                                + " DELETE takes the id from the CamelPgVectorRecordId header. Another body fails: the"
-                                                + " pgvector:embeddings data type transformer builds the vector from the output of"
-                                                + " langchain4j-embeddings"),
+                                                + " in headers. UPSERT also takes a batch, a List of such vectors, such as a List of List of"
+                                                + " Float or a List of float[], with the ids, texts and metadata of its rows in List headers."
+                                                + " CREATE_TABLE, CREATE_INDEX, DROP_TABLE, DELETE and DELETE_BY_FILTER do not read the"
+                                                + " body, DELETE takes the id from the CamelPgVectorRecordId header and DELETE_BY_FILTER the"
+                                                + " SQL predicate from the deleteFilter option. Another body fails: the"
+                                                + " pgvector:embeddings and pgvector:batch-embeddings data type transformers build the body"
+                                                + " from the output of langchain4j-embeddings"),
            producerOut = @BodyType(value = { Carrier.VALUE, Carrier.TEXT, Carrier.LIST },
                                    byOption = {
                                            @BodyType.When(option = "action", value = "CREATE_TABLE", carriers = Carrier.VALUE,
@@ -72,14 +77,18 @@ import org.apache.camel.support.DefaultEndpoint;
                                                           javaType = "java.lang.Boolean"),
                                            @BodyType.When(option = "action", value = "DELETE", carriers = Carrier.VALUE,
                                                           javaType = "java.lang.Boolean"),
-                                           @BodyType.When(option = "action", value = "UPSERT", carriers = Carrier.TEXT,
-                                                          javaType = "java.lang.String"),
+                                           @BodyType.When(option = "action", value = "DELETE_BY_FILTER",
+                                                          carriers = Carrier.VALUE, javaType = "java.lang.Integer"),
+                                           @BodyType.When(option = "action", value = "UPSERT",
+                                                          carriers = { Carrier.TEXT, Carrier.LIST }),
                                            @BodyType.When(option = "action", value = "SIMILARITY_SEARCH",
                                                           carriers = Carrier.LIST,
                                                           javaType = "java.util.List<java.util.Map<java.lang.String, java.lang.Object>>") },
                                    description = "By the action: a Boolean for CREATE_TABLE, CREATE_INDEX, DROP_TABLE and DELETE (false"
-                                                 + " when no record had the id), the record id as a String for UPSERT, and a List of Map with"
-                                                 + " the keys id, text_content, metadata and distance for SIMILARITY_SEARCH"))
+                                                 + " when no record had the id), the number of deleted rows as an Integer for"
+                                                 + " DELETE_BY_FILTER, the record id as a String for UPSERT of a single vector, or the"
+                                                 + " List of String of the ids of a batch, in the order of its vectors, and a List of Map"
+                                                 + " with the keys id, text_content, metadata and distance for SIMILARITY_SEARCH"))
 public class PgVectorEndpoint extends DefaultEndpoint {
 
     @Metadata(required = true)
@@ -90,6 +99,18 @@ public class PgVectorEndpoint extends DefaultEndpoint {
 
     @UriParam
     private PgVectorConfiguration configuration;
+
+    @UriParam(label = "producer",
+              description = "The SQL predicate of the rows that DELETE_BY_FILTER deletes, as the WHERE clause of its DELETE,"
+                            + " such as metadata::jsonb->>'source' = ?, with the values of its ? placeholders in the"
+                            + " CamelPgVectorFilterParams header. It is route configuration, which no header can set:"
+                            + " DELETE_BY_FILTER fails when it is missing or blank, and when the CamelPgVectorFilter header"
+                            + " is set. In an endpoint uri, write it on one line as RAW(...), which keeps its spaces, quotes"
+                            + " and ? as they are. The other actions do not use it. WARNING: the producer appends the predicate to the SQL"
+                            + " as it is: never build it from the data of a message, such as with toD, and pass such a value"
+                            + " only in the CamelPgVectorFilterParams header, as this could lead to SQL injection and to the"
+                            + " deletion of any row of the table.")
+    private String deleteFilter;
 
     public PgVectorEndpoint(
                             String endpointUri,
@@ -109,6 +130,14 @@ public class PgVectorEndpoint extends DefaultEndpoint {
 
     public String getCollection() {
         return collection;
+    }
+
+    public String getDeleteFilter() {
+        return deleteFilter;
+    }
+
+    public void setDeleteFilter(String deleteFilter) {
+        this.deleteFilter = deleteFilter;
     }
 
     public DataSource getDataSource() {
@@ -131,6 +160,12 @@ public class PgVectorEndpoint extends DefaultEndpoint {
 
         if (configuration.getDataSource() == null) {
             throw new IllegalArgumentException("DataSource must be configured on the pgvector component or endpoint");
+        }
+        // when the action comes from the CamelPgVectorAction header, the producer checks it for each message
+        if (configuration.getAction() == PgVectorAction.DELETE_BY_FILTER && (deleteFilter == null || deleteFilter.isBlank())) {
+            throw new IllegalArgumentException(
+                    "The deleteFilter option of the endpoint is required with the DELETE_BY_FILTER action: it is the SQL"
+                                               + " predicate of the rows to delete");
         }
     }
 }

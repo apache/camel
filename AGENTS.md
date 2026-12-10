@@ -77,11 +77,21 @@ These rules apply to ALL AI agents working on this codebase.
   "Issue Investigation") so a "fix" does not revert a deliberate decision without justification.
 - For Dependabot PRs, either do not review them or do a real review: check for deprecated APIs, removed features, or
   breaking changes in the changelog.
+- Submit the verdict as a **GitHub review**, so it shows up in the review state of the PR. Never post a plain PR comment
+  such as "LGTM", "no concerns" or "this looks good":
+  - no concerns: approve (`gh pr review <PR> --approve --body "..."`).
+  - blocking issues: request changes (`gh pr review <PR> --request-changes`), with each finding as an inline review
+    comment on the line it is about, not as a list in one general comment.
+  - only questions or suggestions: a comment review (`gh pr review <PR> --comment`).
+- Do not post an extra comment that only repeats the verdict. The review body carries the AI attribution (see
+  "Attribution").
 
 ### Merging
 
 - An agent MUST NOT merge a PR with **unresolved review conversations**, or without at least **one human approval**
-  (exception: straight-cherry-pick backport PRs, see above).
+  (exception: straight-cherry-pick backport PRs, see above). A committer reviews together with an agent, and an approval
+  that the agent submits on behalf of that committer, from the committer's own account, is the committer's approval and
+  counts as the human approval.
 - An agent MUST NOT approve its own PRs.
 - Follow the merge procedure in [`.oss-ai-helper-rules/project-guidelines.md`](.oss-ai-helper-rules/project-guidelines.md)
   (milestone, assignee, label, squash-merge, resolve JIRA, delete branch).
@@ -179,6 +189,7 @@ Camel is a large, long-lived project — code often looks "wrong" but exists for
    [`kamelets-in-camel.adoc`](design/kamelets-in-camel.adoc) (proposed move of `camel-kamelets` into Camel, released
    with Camel),
    [`good-to-know.adoc`](design/good-to-know.adoc) (proposed hint rules in the catalog, facts per component),
+   [`verify.adoc`](design/verify.adoc) (proposed `camel verify`, a model check of routes for loss and duplicates),
    [`cli-short-commands.adoc`](design/cli-short-commands.adoc) (proposed resident daemon for the short commands of
    the Camel CLI, and why not a native front),
    [`cedar.adoc`](design/cedar.adoc) (proposed `camel-cedar`, embedded Cedar authorization),
@@ -286,7 +297,7 @@ Imports:
 
 Javadoc `@since` tags:
 - New public classes, interfaces, enums and annotations in `core/camel-api`, and new public methods added to existing
-  ones, MUST have a `@since X.Y` tag with the upcoming minor version (e.g. `@since 4.24` for 4.24.0-SNAPSHOT), placed
+  ones, MUST have a `@since X.Y` tag with the upcoming minor version (e.g. `@since 4.24` for 4.25.0-SNAPSHOT), placed
   as the last Javadoc tag.
 
 Commits: `CAMEL-XXXX: Brief description`, referencing JIRA when applicable.

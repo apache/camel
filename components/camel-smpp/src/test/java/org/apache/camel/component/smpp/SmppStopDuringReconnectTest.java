@@ -17,6 +17,7 @@
 package org.apache.camel.component.smpp;
 
 import java.io.IOException;
+import java.net.ServerSocket;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
@@ -26,15 +27,16 @@ import org.apache.camel.RoutesBuilder;
 import org.apache.camel.Service;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.support.PluginHelper;
-import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.jsmpp.session.BindRequest;
 import org.jsmpp.session.SMPPServerSession;
 import org.jsmpp.session.SMPPServerSessionListener;
+import org.jsmpp.session.connection.ServerConnection;
+import org.jsmpp.session.connection.socket.ServerSocketConnection;
+import org.jsmpp.session.connection.socket.ServerSocketConnectionFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.awaitility.Awaitility.await;
 
@@ -44,16 +46,24 @@ import static org.awaitility.Awaitility.await;
  */
 class SmppStopDuringReconnectTest extends CamelTestSupport {
 
-    @RegisterExtension
-    static AvailablePortFinder.Port port = AvailablePortFinder.find();
-
     private final List<SMPPServerSession> serverSessions = new CopyOnWriteArrayList<>();
     private SMPPServerSessionListener smsc;
+    // the port that the SMSC of the current test is bound to
+    private volatile int smscPort;
     private Thread acceptor;
 
     @BeforeEach
     void startSmsc() throws IOException {
-        smsc = new SMPPServerSessionListener(port.getPort());
+        // port 0: the OS picks a free port and binds it at once, whereas a port found beforehand can be taken by another
+        // process before the SMSC binds it
+        smsc = new SMPPServerSessionListener(0, new ServerSocketConnectionFactory() {
+            @Override
+            public ServerConnection listen(int port) throws IOException {
+                ServerSocket serverSocket = new ServerSocket(port);
+                smscPort = serverSocket.getLocalPort();
+                return new ServerSocketConnection(serverSocket);
+            }
+        });
         acceptor = new Thread(this::acceptBinds, "smsc-acceptor");
         acceptor.setDaemon(true);
         acceptor.start();
@@ -98,9 +108,9 @@ class SmppStopDuringReconnectTest extends CamelTestSupport {
         }, SmppProducer.class);
     }
 
-    private static String uri() {
+    private String uri() {
         // the stop comes while the reconnect waits for its next attempt (5 s by default)
-        return "smpp://smppclient@localhost:" + port.getPort()
+        return "smpp://smppclient@localhost:" + smscPort
                + "?password=password&initialReconnectDelay=60000&reconnectDelay=60000";
     }
 
@@ -135,8 +145,8 @@ class SmppStopDuringReconnectTest extends CamelTestSupport {
         reconnectsAfterRestartInPlace(endpoint.createProducer());
     }
 
-    private static String fastReconnectUri() {
-        return "smpp://smppclient@localhost:" + port.getPort()
+    private String fastReconnectUri() {
+        return "smpp://smppclient@localhost:" + smscPort
                + "?password=password&initialReconnectDelay=100&reconnectDelay=100";
     }
 

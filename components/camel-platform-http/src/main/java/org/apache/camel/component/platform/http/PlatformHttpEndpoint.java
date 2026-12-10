@@ -45,6 +45,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.MimeTypeHelper;
 import org.apache.camel.util.ObjectHelper;
 
@@ -133,14 +134,21 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
                             + " camel-platform-http-vertx)")
     private boolean stripUriPrefix;
     @UriParam(label = "consumer", description = "A comma separated list of the HTTP methods that this endpoint serves,"
-                                                + " such as GET,POST. When not set, all methods are served.")
+                                                + " such as GET,POST. Each method is trimmed and compared ignoring case."
+                                                + " Use all, or leave the option unset, to serve all methods. A blank"
+                                                + " value fails the consumer at startup.")
     private String httpMethodRestrict;
     @UriParam(label = "consumer",
               description = "A comma separated list of the content types that this endpoint accepts in the Content-Type"
                             + " header of the request, such as application/json. With serverRequestValidation enabled on"
                             + " the component (the default), the HTTP server answers a request with another content type"
                             + " with HTTP status 415 (Unsupported Media Type) before the route is called. When not set, or"
-                            + " set to <code>&#42;/&#42;</code>, any content type is accepted.")
+                            + " set to <code>&#42;/&#42;</code>, any content type is accepted. With camel-platform-http-vertx"
+                            + " it also decides whether a form body (application/x-www-form-urlencoded or"
+                            + " multipart/form-data) is decoded into form fields, whether or not serverRequestValidation is"
+                            + " enabled: only when consumes is not set, or contains a form content type or a wildcard (such as"
+                            + " <code>application/&#42;</code>). Otherwise the body is not decoded, so the limits of the form"
+                            + " decoder do not apply.")
     private String consumes;
     @UriParam(label = "consumer",
               description = "A comma separated list of the content types that this endpoint produces, such as"
@@ -172,7 +180,8 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
               description = "Whether to read the request body as a stream, so a large body is not held in memory as one"
                             + " buffer: the body is copied into a stream cache as it arrives (spooled to disk when stream"
                             + " caching spooling is enabled), and the message body is an InputStream. A"
-                            + " multipart/form-data request then fails. A response body that is an InputStream is"
+                            + " multipart/form-data request then fails, unless consumes accepts no form content type: a form"
+                            + " body is then streamed as it is, not decoded. A response body that is an InputStream is"
                             + " streamed whether or not this is set. (currently only supported by"
                             + " camel-platform-http-vertx)")
     private boolean useStreaming;
@@ -201,7 +210,9 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
     @UriParam(label = "advanced,consumer", defaultValue = "true",
               description = "Whether to set the message body to a Map of the form fields of an"
                             + " application/x-www-form-urlencoded or multipart/form-data request. The form fields become"
-                            + " message headers whether or not this is set. Has no effect when useBodyHandler is false.")
+                            + " message headers whether or not this is set. Has no effect when useBodyHandler is false, or"
+                            + " with camel-platform-http-vertx when consumes accepts no form content type, as the form is"
+                            + " then not decoded.")
     private boolean populateBodyWithForm = true;
 
     @UriParam(label = "advanced,consumer", defaultValue = "true",
@@ -274,6 +285,7 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
 
     @Override
     public DefaultPlatformHttpConsumer createConsumer(Processor processor) throws Exception {
+        HttpMethodRestrictHelper.validate(httpMethodRestrict);
         PlatformHttpSecurityHandler securityHandler = createSecurityHandler();
         DefaultPlatformHttpConsumer consumer = new DefaultPlatformHttpConsumer(this, processor, securityHandler);
         configureConsumer(consumer);

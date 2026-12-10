@@ -17,7 +17,10 @@
 package org.apache.camel.component.a2a.streaming;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.component.a2a.model.Artifact;
 import org.apache.camel.component.a2a.model.Message;
@@ -93,6 +96,32 @@ class QueueStreamEmitterTest {
         String eof = queue.poll();
         assertThat(eof).isEqualTo(SseQueueInputStream.EOF_MARKER);
         assertThat(emitter.isClosed()).isTrue();
+    }
+
+    @Test
+    void terminalFrameAndEofStayLastWhenProgressIsStillEncoding() throws Exception {
+        var queue = new LinkedBlockingQueue<String>();
+        var encoding = new CompletableFuture<Void>();
+        var resume = new CompletableFuture<Void>();
+        QueueStreamEmitter emitter = new QueueStreamEmitter("task-1", "ctx-1", queue, event -> {
+            if (event.getMessage() != null) {
+                encoding.complete(null);
+                resume.orTimeout(10, TimeUnit.SECONDS).join();
+                return "progress";
+            }
+            return event.getStatusUpdate().status().state().name();
+        });
+        try (var executor = Executors.newSingleThreadExecutor()) {
+            var progress = executor.submit(() -> emitter.emitMessage(Message.builder().build()));
+            try {
+                encoding.get(10, TimeUnit.SECONDS);
+                emitter.emitStatus(TaskState.COMPLETED, null);
+            } finally {
+                resume.complete(null);
+            }
+            progress.get(10, TimeUnit.SECONDS);
+        }
+        assertThat(queue).containsExactly("COMPLETED", SseQueueInputStream.EOF_MARKER);
     }
 
     @Test

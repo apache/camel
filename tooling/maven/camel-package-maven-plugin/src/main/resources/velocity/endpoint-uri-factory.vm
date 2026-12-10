@@ -39,9 +39,27 @@ public class ${className} extends ${psn} implements EndpointUriFactory {
     private static final String[] SCHEMES = new String[]{#foreach($s in $alt)"$s"#if($foreach.hasNext), #end#end};
 #end
 
+#set( $expressionProps = $mojo.newTreeSet() )
+#set( $expressionPath = false )
+## an Expression or Predicate option is a reference to a bean, and not text that is evaluated
+#foreach( $opt in $model.endpointOptions )
+    #if ( $opt.supportSimpleExpression && $opt.javaType != "org.apache.camel.Expression" && $opt.javaType != "org.apache.camel.Predicate" )
+        #if ( $opt.multiValue )
+            #set( $foo = $expressionProps.add( $opt.prefix ) )
+        #else
+            #set( $foo = $expressionProps.add( $opt.name ) )
+        #end
+        #if ( $opt.kind == "path" )
+            #set( $expressionPath = true )
+        #end
+    #end
+#end
     private static final Set<String> PROPERTY_NAMES;
     private static final Set<String> SECRET_PROPERTY_NAMES;
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
+#if ( !$expressionProps.empty )
+    private static final Set<String> EXPRESSION_PROPERTY_NAMES;
+#end
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
 #set( $props = $mojo.newTreeSet() )
@@ -102,6 +120,13 @@ public class ${className} extends ${psn} implements EndpointUriFactory {
         identityProps.add("${prop}");
     #end
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.unmodifiableSet(identityProps);
+#end
+#if ( !$expressionProps.empty )
+        Set<String> expressionProps = new HashSet<>(${expressionProps.size()});
+    #foreach ( $prop in $expressionProps )
+        expressionProps.add("${prop}");
+    #end
+        EXPRESSION_PROPERTY_NAMES = Collections.unmodifiableSet(expressionProps);
 #end
 #if ( $prefixes.isEmpty() )
         MULTI_VALUE_PREFIXES = Collections.emptyMap();
@@ -166,6 +191,20 @@ public class ${className} extends ${psn} implements EndpointUriFactory {
         return ENDPOINT_IDENTITY_PROPERTY_NAMES;
     }
 
+#if ( !$expressionProps.empty )
+    @Override
+    public Set<String> expressionPropertyNames() {
+        return EXPRESSION_PROPERTY_NAMES;
+    }
+
+#end
+#if ( $expressionPath )
+    @Override
+    public String expressionPathSyntax() {
+        return BASE;
+    }
+
+#end
     @Override
     public Map<String, String> multiValuePrefixes() {
         return MULTI_VALUE_PREFIXES;

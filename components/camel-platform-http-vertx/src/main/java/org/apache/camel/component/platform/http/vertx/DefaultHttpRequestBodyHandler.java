@@ -18,13 +18,11 @@ package org.apache.camel.component.platform.http.vertx;
 
 import io.vertx.core.Future;
 import io.vertx.core.Handler;
+import io.vertx.core.http.HttpServerRequest;
 import io.vertx.ext.web.RequestBody;
 import io.vertx.ext.web.Route;
 import io.vertx.ext.web.RoutingContext;
 import org.apache.camel.Message;
-
-import static org.apache.camel.component.platform.http.vertx.VertxPlatformHttpSupport.isFormUrlEncoded;
-import static org.apache.camel.component.platform.http.vertx.VertxPlatformHttpSupport.isMultiPartFormData;
 
 /**
  * Default {@link HttpRequestBodyHandler} that will read the entire HTTP request body into memory if useBodyHandler is
@@ -36,13 +34,33 @@ class DefaultHttpRequestBodyHandler extends HttpRequestBodyHandler {
     }
 
     @Override
-    void configureRoute(Route route) {
-        route.handler(delegate);
+    void configureRoute(Route route, String consumes) {
+        if (consumesForm(consumes)) {
+            route.handler(delegate);
+        } else {
+            route.handler(this::handleWithoutFormDecoding);
+        }
+    }
+
+    /**
+     * Reads the body with the body handler, but does not decode a form body: the body handler switches the form decoder
+     * of the request on for a form content type and resumes the request, and the decoder is switched off again before
+     * the body arrives, so the body is read as it is, like a body of any other content type. This relies on the body
+     * handler switching the decoder on before it returns, as it does on the event loop.
+     */
+    private void handleWithoutFormDecoding(RoutingContext routingContext) {
+        delegate.handle(routingContext);
+        HttpServerRequest request = routingContext.request();
+        // an ended request was read before (by another body handler), and its decoder cannot be changed any more
+        if (request.isExpectMultipart() && !request.isEnded()) {
+            request.setExpectMultipart(false);
+        }
     }
 
     @Override
     Future<Void> handle(RoutingContext routingContext, Message message) {
-        if (!isMultiPartFormData(routingContext) && !isFormUrlEncoded(routingContext)) {
+        // the form fields of a decoded form are set by the consumer
+        if (!routingContext.request().isExpectMultipart()) {
             final RequestBody requestBody = routingContext.body();
             message.setBody(requestBody.buffer());
         }

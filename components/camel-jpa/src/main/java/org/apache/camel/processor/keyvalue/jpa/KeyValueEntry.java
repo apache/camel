@@ -28,8 +28,10 @@ import jakarta.persistence.Table;
 /**
  * JPA entity representing a single key-value entry in the {@code CAMEL_KEYVALUE} table.
  * <p/>
- * The primary key is the {@link #getItemKey() itemKey} (a logical string key). The value is stored as a serialized byte
- * array and an optional expiration timestamp controls TTL semantics.
+ * The primary key is the {@link #getItemKey() itemKey} (a logical string key). The value is stored as it is: a
+ * {@code String} as its UTF-8 text and a {@code byte[]} as it is, never with Java serialization, with its
+ * {@link #getValueType() type} ({@code TEXT}, {@code BINARY} or {@code NULL}). An optional expiration timestamp
+ * controls TTL semantics.
  *
  * @since 4.23
  */
@@ -45,8 +47,11 @@ public class KeyValueEntry implements Serializable {
     private String itemKey;
 
     @Lob
-    @Column(name = "ITEM_VALUE", nullable = false)
+    @Column(name = "ITEM_VALUE")
     private byte[] itemValue;
+
+    @Column(name = "VALUE_TYPE", length = 16, nullable = false)
+    private String valueType;
 
     @Column(name = "EXPIRES_AT", nullable = false)
     private long expiresAt;
@@ -61,12 +66,15 @@ public class KeyValueEntry implements Serializable {
      * Creates a new key-value entry.
      *
      * @param itemKey   the logical key
-     * @param itemValue the serialized value
+     * @param itemValue the stored bytes of the value
+     * @param valueType the type of the value: {@code TEXT}, {@code BINARY} or {@code NULL}
      * @param expiresAt the expiration timestamp in epoch milliseconds; {@code 0} means the entry never expires
+     * @since           4.25
      */
-    public KeyValueEntry(String itemKey, byte[] itemValue, long expiresAt) {
+    public KeyValueEntry(String itemKey, byte[] itemValue, String valueType, long expiresAt) {
         this.itemKey = itemKey;
         this.itemValue = itemValue;
+        this.valueType = valueType;
         this.expiresAt = expiresAt;
     }
 
@@ -84,6 +92,14 @@ public class KeyValueEntry implements Serializable {
 
     public void setItemValue(byte[] itemValue) {
         this.itemValue = itemValue;
+    }
+
+    public String getValueType() {
+        return valueType;
+    }
+
+    public void setValueType(String valueType) {
+        this.valueType = valueType;
     }
 
     public long getExpiresAt() {

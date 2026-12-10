@@ -16,14 +16,17 @@
  */
 package org.apache.camel.component.jetty;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 
 import org.apache.camel.Exchange;
+import org.apache.camel.FailedToStartRouteException;
 import org.apache.camel.Message;
 import org.apache.camel.Processor;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
@@ -32,6 +35,9 @@ import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class HttpMethodRestrictTest extends BaseJettyTest {
 
@@ -62,6 +68,60 @@ public class HttpMethodRestrictTest extends BaseJettyTest {
         }
     }
 
+    @Test
+    public void testMethodNameThatIsPartOfAllowedMethodIsNotAllowed() throws Exception {
+        assertEquals(405, send("OST", "/methodRestrictList"));
+        assertEquals(405, send("ET", "/methodRestrictList"));
+        assertEquals(405, send("OST", "/methodRestrict"));
+    }
+
+    @Test
+    public void testAllowedMethodsWithSpaces() throws Exception {
+        assertEquals(200, send("GET", "/methodRestrictList"));
+        assertEquals(200, send("POST", "/methodRestrictList"));
+        assertEquals(405, send("PUT", "/methodRestrictList"));
+    }
+
+    @Test
+    public void testAllowedMethodInLowerCase() throws Exception {
+        assertEquals(200, send("POST", "/methodRestrictLowerCase"));
+        assertEquals(200, send("post", "/methodRestrictLowerCase"));
+        assertEquals(405, send("GET", "/methodRestrictLowerCase"));
+    }
+
+    @Test
+    public void testAllAllowsAllMethods() throws Exception {
+        assertEquals(200, send("DELETE", "/methodRestrictAll"));
+        assertEquals(200, send("PATCH", "/methodRestrictAll"));
+    }
+
+    @Test
+    public void testBlankValueFailsToStart() {
+        Exception e = assertThrows(Exception.class, () -> context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("jetty://http://localhost:{{port}}/methodRestrictBlank?httpMethodRestrict=,")
+                        .setBody(constant("Bye"));
+            }
+        }));
+        assertInstanceOf(FailedToStartRouteException.class, e);
+        Throwable cause = e;
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        assertInstanceOf(IllegalArgumentException.class, cause);
+        assertTrue(cause.getMessage().contains("all"), cause.getMessage());
+    }
+
+    private int send(String method, String path) throws Exception {
+        HttpUriRequestBase request = new HttpUriRequestBase(method, URI.create("http://localhost:" + getPort() + path));
+        request.setEntity(new StringEntity("Hello"));
+        try (CloseableHttpClient client = HttpClients.createDefault();
+             CloseableHttpResponse response = client.execute(request)) {
+            return response.getCode();
+        }
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -74,6 +134,13 @@ public class HttpMethodRestrictTest extends BaseJettyTest {
                         exchange.getMessage().setBody(request + " response");
                     }
                 });
+
+                from("jetty://http://localhost:{{port}}/methodRestrictList?httpMethodRestrict=GET, POST")
+                        .setBody(constant("list"));
+                from("jetty://http://localhost:{{port}}/methodRestrictLowerCase?httpMethodRestrict=post")
+                        .setBody(constant("lower"));
+                from("jetty://http://localhost:{{port}}/methodRestrictAll?httpMethodRestrict=all")
+                        .setBody(constant("all"));
             }
         };
     }

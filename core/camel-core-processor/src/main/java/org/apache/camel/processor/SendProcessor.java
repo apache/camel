@@ -200,16 +200,19 @@ public class SendProcessor extends BaseProcessorSupport
                 (producer, ex, cb) -> producer.process(ex, doneSync -> {
                     // restore previous MEP
                     exchange.setPattern(existingPattern);
-                    // result should be stored in variable instead of message body/headers
-                    if (ExchangeHelper.shouldSetVariableResult(exchange, variableReceive)) {
-                        ExchangeHelper.setVariableFromMessageBodyAndHeaders(exchange, variableReceive,
-                                exchange.getMessage());
-                        exchange.getMessage().setBody(originalBody);
-                        exchange.getMessage().setHeaders(originalHeaders);
-                    }
+                    storeVariableResult(exchange, variableReceive, originalBody, originalHeaders);
                     // signal we are done
                     cb.done(doneSync);
                 }));
+    }
+
+    static void storeVariableResult(
+            Exchange exchange, String variableReceive, Object originalBody, Map<String, Object> originalHeaders) {
+        try {
+            ProcessorHelper.storeVariableResult(exchange, exchange, variableReceive, originalBody, originalHeaders);
+        } catch (Exception e) {
+            exchange.setException(e);
+        }
     }
 
     private boolean sendUsingProducer(
@@ -315,13 +318,7 @@ public class SendProcessor extends BaseProcessorSupport
         private void complete(boolean doneSync) {
             this.doneSync = doneSync;
             try {
-                // result should be stored in variable instead of message body/headers
-                if (ExchangeHelper.shouldSetVariableResult(target, variableReceive)) {
-                    ExchangeHelper.setVariableFromMessageBodyAndHeaders(target, variableReceive,
-                            target.getMessage());
-                    target.getMessage().setBody(originalBody);
-                    target.getMessage().setHeaders(originalHeaders);
-                }
+                storeVariableResult(target, variableReceive, originalBody, originalHeaders);
                 // restore previous MEP
                 target.setPattern(existingPattern);
                 // emit event that the exchange was sent to the endpoint

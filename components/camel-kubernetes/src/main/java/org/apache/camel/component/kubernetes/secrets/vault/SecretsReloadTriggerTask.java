@@ -17,15 +17,16 @@
 package org.apache.camel.component.kubernetes.secrets.vault;
 
 import java.time.Instant;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.TreeSet;
 
 import io.fabric8.kubernetes.api.model.Secret;
 import io.fabric8.kubernetes.client.KubernetesClient;
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.component.kubernetes.KubernetesInformerLoop;
+import org.apache.camel.component.kubernetes.properties.SecretBinaryPropertiesFunction;
 import org.apache.camel.component.kubernetes.properties.SecretPropertiesFunction;
 import org.apache.camel.spi.ContextReloadStrategy;
 import org.apache.camel.spi.Metadata;
@@ -82,7 +83,8 @@ public class SecretsReloadTriggerTask extends ServiceSupport implements CamelCon
     protected void doStart() throws Exception {
         super.doStart();
 
-        // auto-detect secrets in-use
+        // the secret properties function, whose Kubernetes client watches the secrets (matchSecret reads the secrets in
+        // use when a secret is updated)
         PropertiesComponent pc = camelContext.getPropertiesComponent();
         PropertiesFunction pf = pc.getPropertiesFunction("secret");
         if (pf instanceof SecretPropertiesFunction secretpropertiesfunction) {
@@ -150,9 +152,19 @@ public class SecretsReloadTriggerTask extends ServiceSupport implements CamelCon
     }
 
     protected boolean matchSecret(String name) {
+        // a secret that a placeholder looked up is matched by its name, not as a pattern that other names contain
+        if (secretsInUse(camelContext).contains(name)) {
+            LOG.trace("Matching secret id: {} in use -> true", name);
+            return true;
+        }
+
         Set<String> set = new HashSet<>();
         if (secrets != null) {
-            Collections.addAll(set, secrets.split(","));
+            for (String entry : secrets.split(",")) {
+                if (!entry.isBlank()) {
+                    set.add(entry.trim());
+                }
+            }
         }
 
         for (String part : set) {
@@ -164,5 +176,24 @@ public class SecretsReloadTriggerTask extends ServiceSupport implements CamelCon
         }
 
         return false;
+    }
+
+    /**
+     * The names of the secrets in use, sorted: the ones that the secret and secret-binary properties functions looked
+     * up with the Kubernetes client
+     */
+    static Set<String> secretsInUse(CamelContext camelContext) {
+        Set<String> answer = new TreeSet<>();
+        PropertiesComponent pc = camelContext.getPropertiesComponent();
+        // only a function that is there already, as getPropertiesFunction creates a missing one
+        if (pc.hasPropertiesFunction("secret")
+                && pc.getPropertiesFunction("secret") instanceof SecretPropertiesFunction function) {
+            answer.addAll(function.getSecrets());
+        }
+        if (pc.hasPropertiesFunction("secret-binary")
+                && pc.getPropertiesFunction("secret-binary") instanceof SecretBinaryPropertiesFunction function) {
+            answer.addAll(function.getSecrets());
+        }
+        return answer;
     }
 }

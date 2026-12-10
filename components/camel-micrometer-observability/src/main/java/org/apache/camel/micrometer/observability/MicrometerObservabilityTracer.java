@@ -106,10 +106,12 @@ public class MicrometerObservabilityTracer extends org.apache.camel.telemetry.Tr
                      "This can be useful for development only, avoid this in a production environment.");
         }
 
-        InterceptStrategy interceptStrategy = new TraceProcessorsMicrometerObsInterceptStrategy(tracer);
-        getCamelContext().getCamelContextExtension().addInterceptStrategy(interceptStrategy);
-
         this.setSpanLifecycleManager(new MicrometerObservabilitySpanLifecycleManager());
+    }
+
+    @Override
+    protected InterceptStrategy createTraceProcessorsInterceptStrategy() {
+        return new TraceProcessorsMicrometerObsInterceptStrategy(this, tracer);
     }
 
     @Override

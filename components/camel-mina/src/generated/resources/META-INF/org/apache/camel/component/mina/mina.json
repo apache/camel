@@ -11,7 +11,7 @@
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-mina",
-    "version": "4.24.0-SNAPSHOT",
+    "version": "4.25.0-SNAPSHOT",
     "scheme": "mina",
     "extendsScheme": "",
     "syntax": "mina:protocol:host:port",
@@ -68,7 +68,7 @@
     "producerOut": { "carriers": [ "text", "null" ], "javaType": "java.lang.String", "dependsOn": [ "codec", "objectCodecPattern", "transferExchange" ], "byOption": [ { "option": "sync", "value": "false", "carriers": [ "unchanged" ] }, { "option": "protocol", "value": "udp", "carriers": [ "bytes", "null" ], "javaType": "byte[]" }, { "option": "allowDefaultCodec", "value": "false", "carriers": [ "pojo", "null" ], "javaType": "org.apache.mina.core.buffer.IoBuffer" } ], "description": "With sync=true (the default) the reply of the server as a String, or a byte array over UDP. The object codec accepts another reply only when objectCodecPattern lists its class (a byte array needs [B). No body is not sent and stays null. With sync=false the message is unchanged" }
   },
   "properties": {
-    "protocol": { "index": 0, "kind": "path", "displayName": "Protocol", "group": "common", "label": "", "required": true, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "configurationClass": "org.apache.camel.component.mina.MinaConfiguration", "configurationField": "configuration", "description": "The transport protocol: tcp, udp or vm (a pipe within the same JVM)." },
+    "protocol": { "index": 0, "kind": "path", "displayName": "Protocol", "group": "common", "label": "", "required": true, "type": "enum", "javaType": "java.lang.String", "enum": [ "tcp", "udp", "vm" ], "deprecated": false, "autowired": false, "secret": false, "configurationClass": "org.apache.camel.component.mina.MinaConfiguration", "configurationField": "configuration", "description": "The transport protocol: tcp, udp or vm (a pipe within the same JVM)." },
     "host": { "index": 1, "kind": "path", "displayName": "Host", "group": "common", "label": "", "required": true, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "configurationClass": "org.apache.camel.component.mina.MinaConfiguration", "configurationField": "configuration", "description": "The host name or IP address. A consumer listens on this address (use 0.0.0.0 for all network interfaces); a producer, or a consumer in client mode, connects to the server at this address. Not used by the vm protocol." },
     "port": { "index": 2, "kind": "path", "displayName": "Port", "group": "common", "label": "", "required": true, "type": "integer", "javaType": "int", "deprecated": false, "autowired": false, "secret": false, "configurationClass": "org.apache.camel.component.mina.MinaConfiguration", "configurationField": "configuration", "description": "The port number. With the vm protocol the port identifies the pipe within the JVM." },
     "disconnect": { "index": 3, "kind": "parameter", "displayName": "Disconnect", "group": "common", "label": "", "required": false, "type": "boolean", "javaType": "boolean", "deprecated": false, "autowired": false, "secret": false, "defaultValue": false, "configurationClass": "org.apache.camel.component.mina.MinaConfiguration", "configurationField": "configuration", "description": "Whether to close the session after each message: the consumer closes it after it writes the reply, and the producer after the exchange is done. The CamelMinaCloseSessionWhenComplete header overrides it." },

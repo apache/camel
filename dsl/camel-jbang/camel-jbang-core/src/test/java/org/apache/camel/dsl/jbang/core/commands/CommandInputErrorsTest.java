@@ -275,12 +275,12 @@ class CommandInputErrorsTest {
 
     @Test
     void exportDoesNotCleanTheCurrentDirectory() {
-        assertThat(ExportBaseCommand.isCurrentDirOrParent(".")).isTrue();
-        assertThat(ExportBaseCommand.isCurrentDirOrParent("./")).isTrue();
-        assertThat(ExportBaseCommand.isCurrentDirOrParent(Path.of("").toAbsolutePath().toString())).isTrue();
-        assertThat(ExportBaseCommand.isCurrentDirOrParent("..")).isTrue();
-        assertThat(ExportBaseCommand.isCurrentDirOrParent("out")).isFalse();
-        assertThat(ExportBaseCommand.isCurrentDirOrParent(dir.resolve("out").toString())).isFalse();
+        assertThat(Export.isCurrentDirOrParent(".")).isTrue();
+        assertThat(Export.isCurrentDirOrParent("./")).isTrue();
+        assertThat(Export.isCurrentDirOrParent(Path.of("").toAbsolutePath().toString())).isTrue();
+        assertThat(Export.isCurrentDirOrParent("..")).isTrue();
+        assertThat(Export.isCurrentDirOrParent("out")).isFalse();
+        assertThat(Export.isCurrentDirOrParent(dir.resolve("out").toString())).isFalse();
     }
 
     @Test

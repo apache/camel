@@ -1,0 +1,30 @@
+{
+  "transformer": {
+    "kind": "transformer",
+    "name": "spring-ai-vector-store:docling-chunks",
+    "title": "Spring Ai Vector Store (Docling Chunks)",
+    "description": "Turns the chunks of the Docling CHUNK_HYBRID and CHUNK_HIERARCHICAL operations into Spring AI Documents, for the ADD operation of spring-ai-vector-store, which adds a List of them with one VectorStore.add call. The text of a document is the text of its chunk, and its metadata has the filename (String), chunk_index (Integer), page_numbers and headings (JSON arrays as String) of the chunk, without the absent ones",
+    "deprecated": false,
+    "javaType": "org.apache.camel.component.springai.vectorstore.transform.SpringAiVectorStoreDoclingChunksDataTypeTransformer",
+    "groupId": "org.apache.camel",
+    "artifactId": "camel-spring-ai-vector-store",
+    "version": "4.25.0-SNAPSHOT"
+  },
+  "bodyTypes": {
+    "transformerIn": {
+      "carriers": [
+        "pojo",
+        "list"
+      ],
+      "description": "A ChunkDocumentResponse (contentInBody=false) or a List of Chunk (contentInBody=true) of camel-docling, or a Chunk. Another body, or a chunk without text, fails"
+    },
+    "transformerOut": {
+      "carriers": [
+        "list",
+        "pojo"
+      ],
+      "description": "A List of Document, one per chunk in their order, which is empty when Docling gave no chunks: skip ADD then, as a vector store such as SimpleVectorStore fails to add an empty List; a Document for a Chunk"
+    }
+  }
+}
+

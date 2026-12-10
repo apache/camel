@@ -20,10 +20,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ObjectInputStream;
 import java.net.URI;
 import java.security.KeyPair;
-import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
 import java.security.PublicKey;
-import java.security.spec.AlgorithmParameterSpec;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -33,7 +31,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.camel.component.pqc.PQCKeyEncapsulationAlgorithms;
 import org.apache.camel.component.pqc.PQCSignatureAlgorithms;
-import org.apache.camel.util.SecureRandomHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -170,33 +167,7 @@ public class AwsSecretsManagerKeyLifecycleManager implements KeyLifecycleManager
     public KeyPair generateKeyPair(String algorithm, String keyId, Object parameterSpec) throws Exception {
         LOG.info("Generating key pair for algorithm: {}, keyId: {}", algorithm, keyId);
 
-        KeyPairGenerator generator;
-        String provider = determineProvider(algorithm);
-
-        if (provider != null) {
-            generator = KeyPairGenerator.getInstance(getAlgorithmName(algorithm), provider);
-        } else {
-            generator = KeyPairGenerator.getInstance(getAlgorithmName(algorithm));
-        }
-
-        // Initialize with parameter spec if provided
-        if (parameterSpec != null) {
-            if (parameterSpec instanceof AlgorithmParameterSpec algorithmParamSpec) {
-                generator.initialize(algorithmParamSpec, SecureRandomHelper.getSecureRandom());
-            } else if (parameterSpec instanceof Integer keySize) {
-                generator.initialize(keySize, SecureRandomHelper.getSecureRandom());
-            }
-        } else {
-            // Use default parameter spec for the algorithm
-            AlgorithmParameterSpec defaultSpec = getDefaultParameterSpec(algorithm);
-            if (defaultSpec != null) {
-                generator.initialize(defaultSpec, SecureRandomHelper.getSecureRandom());
-            } else {
-                generator.initialize(getDefaultKeySize(algorithm), SecureRandomHelper.getSecureRandom());
-            }
-        }
-
-        KeyPair keyPair = generator.generateKeyPair();
+        KeyPair keyPair = KeyAlgorithmSupport.generateKeyPair(algorithm, parameterSpec);
 
         // Create metadata
         KeyMetadata metadata = new KeyMetadata(keyId, algorithm);
@@ -236,6 +207,7 @@ public class AwsSecretsManagerKeyLifecycleManager implements KeyLifecycleManager
     @Override
     public KeyPair rotateKey(String oldKeyId, String newKeyId, String algorithm) throws Exception {
         LOG.info("Rotating key from {} to {}", oldKeyId, newKeyId);
+        KeyAlgorithmSupport.validateRotationKeyIds(oldKeyId, newKeyId);
 
         // Get old key metadata
         KeyMetadata oldMetadata = getKeyMetadata(oldKeyId);
@@ -243,12 +215,12 @@ public class AwsSecretsManagerKeyLifecycleManager implements KeyLifecycleManager
             throw new IllegalArgumentException("Old key not found: " + oldKeyId);
         }
 
+        // Generate new key before deprecating the old one so a failed generation leaves the old key active
+        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
+
         // Mark old key as deprecated
         oldMetadata.setStatus(KeyMetadata.KeyStatus.DEPRECATED);
         updateKeyMetadata(oldKeyId, oldMetadata);
-
-        // Generate new key
-        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
 
         LOG.info("Key rotation completed in AWS Secrets Manager: {} -> {}", oldKeyId, newKeyId);
         return newKeyPair;
@@ -435,7 +407,7 @@ public class AwsSecretsManagerKeyLifecycleManager implements KeyLifecycleManager
             return true;
         }
 
-        if (maxAge != null && metadata.getAgeInDays() > maxAge.toDays()) {
+        if (maxAge != null && metadata.getAge().compareTo(maxAge) > 0) {
             return true;
         }
 
@@ -545,20 +517,6 @@ public class AwsSecretsManagerKeyLifecycleManager implements KeyLifecycleManager
         }
     }
 
-    private String determineProvider(String algorithm) {
-        try {
-            PQCSignatureAlgorithms sigAlg = PQCSignatureAlgorithms.valueOf(algorithm);
-            return sigAlg.getBcProvider("KeyPairGenerator");
-        } catch (IllegalArgumentException e1) {
-            try {
-                PQCKeyEncapsulationAlgorithms kemAlg = PQCKeyEncapsulationAlgorithms.valueOf(algorithm);
-                return kemAlg.getBcProvider("KeyPairGenerator");
-            } catch (IllegalArgumentException e2) {
-                return null;
-            }
-        }
-    }
-
     private String getAlgorithmName(String algorithm) {
         try {
             return PQCSignatureAlgorithms.valueOf(algorithm).getAlgorithm();
@@ -569,16 +527,6 @@ public class AwsSecretsManagerKeyLifecycleManager implements KeyLifecycleManager
                 return algorithm;
             }
         }
-    }
-
-    private AlgorithmParameterSpec getDefaultParameterSpec(String algorithm) {
-        return KeyAlgorithmSupport.getDefaultParameterSpec(algorithm);
-    }
-
-    private int getDefaultKeySize(String algorithm) {
-        // Default key sizes for different algorithms
-        // For PQC algorithms, key size is usually determined by parameter specs
-        return 256;
     }
 
     /**

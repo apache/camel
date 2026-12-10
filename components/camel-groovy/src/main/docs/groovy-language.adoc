@@ -62,6 +62,11 @@ a `Map`). The `Exchange` is transferred as:
 |`log` | Can be used for logging purposes such as `log.info('Using body: {}', body)`.
 |=======================================================================
 
+NOTE: `exchangeProperty` holds all the exchange properties, also those Camel sets itself, such as `CamelSplitIndex` or the
+`CamelSlipEndpoint` of a Dynamic Router: `exchangeProperty.CamelSlipEndpoint`. The `Map` of `exchange.properties`
+(`exchange.getProperties()`) holds only the properties that the routes set, so a Camel property is `null` there;
+`exchange.getProperty('CamelSlipEndpoint')` reads it as well.
+
 
 === How to get the result from multiple statements script
 

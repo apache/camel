@@ -2,7 +2,7 @@
 	"openapi": "3.0.3",
 	"info": {
 		"title": "Camel Dev Console API",
-		"version": "4.24.0-SNAPSHOT"
+		"version": "4.25.0-SNAPSHOT"
 	},
 	"paths": {
 		"\/q\/dev\/api": {
@@ -177,7 +177,7 @@
 									"properties": {
 										"login": {
 											"type": "string",
-											"description": "The login method the Azure Key Vault properties function reports, currently always Client Id\/Client Secret, also when Azure Identity is used (only present when the function is active)"
+											"description": "The login method the Azure Key Vault properties function uses: 'Azure Identity' when azureIdentityEnabled is set, otherwise 'Client Id\/Client Secret' (only present when the function is active)"
 										},
 										"refreshEnabled": {
 											"type": "boolean",
@@ -697,7 +697,7 @@
 					{
 						"name": "tail",
 						"in": "query",
-						"description": "Returns only the last N of the browsed messages. Without freshSize only the first limit messages are browsed, so the last N are taken from those",
+						"description": "Returns only the last N messages of the endpoint, and no more than limit of them. All the messages of the endpoint are browsed to find them, as with freshSize",
 						"required": false,
 						"schema": {
 							"type": "integer"
@@ -723,7 +723,7 @@
 													},
 													"queueSize": {
 														"type": "integer",
-														"description": "Number of messages on the endpoint (when messages are dumped without freshSize, it is at most the limit)"
+														"description": "Number of messages on the endpoint (when messages are dumped without freshSize or tail, it is at most the limit)"
 													},
 													"limit": {
 														"type": "integer",
@@ -3154,7 +3154,7 @@
 													"liveness"
 												]
 											},
-											"description": "The readiness checks followed by the liveness checks, as the exposure level selects them"
+											"description": "The readiness checks followed by the liveness checks, as the exposure level selects them; a check that is both is listed once, with its result that is not UP when they differ"
 										}
 									},
 									"required": [
@@ -3530,7 +3530,7 @@
 													},
 													"error": {
 														"type": "string",
-														"description": "The message of the exception the task failed with, empty when none"
+														"description": "The message of the exception the task failed with (only present when the task failed)"
 													}
 												},
 												"required": [
@@ -3993,7 +3993,7 @@
 									"limit": {
 										"type": "integer",
 										"default": 100,
-										"description": "For the stop command: maximum number of sample groups to keep from the recording; 0 keeps all. A recording that stops on its own keeps 100"
+										"description": "Maximum number of sample groups to return, the largest sampled size first (for compare: the comparisons with the highest growth first); 0 returns all"
 									},
 									"minSize": {
 										"type": "integer",
@@ -4159,7 +4159,7 @@
 													"sampledSize"
 												]
 											},
-											"description": "The sample groups, one per class and allocation site (only present when results are available)"
+											"description": "The sample groups, one per class and allocation site, the largest sampled size first (only present when results are available)"
 										},
 										"baseline": {
 											"type": "object",
@@ -4351,14 +4351,14 @@
 											"items": {
 												"type": "string"
 											},
-											"description": "The boot classpath entries (only present when supported)"
+											"description": "The boot classpath entries (only present when supported and showClasspath is enabled)"
 										},
 										"classpath": {
 											"type": "array",
 											"items": {
 												"type": "string"
 											},
-											"description": "The classpath entries"
+											"description": "The classpath entries (only present when showClasspath is enabled)"
 										}
 									}
 								}
@@ -4500,7 +4500,7 @@
 		"\/q\/dev\/kubernetes-configmaps": {
 			"get": {
 				"summary": "Kubernetes Config Maps",
-				"description": "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps watched for updates",
+				"description": "Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps that configmap: and configmap-binary: placeholders looked up through the API server",
 				"operationId": "kubernetes-configmaps",
 				"responses": {
 					"200": {
@@ -4533,11 +4533,11 @@
 												"properties": {
 													"name": {
 														"type": "string",
-														"description": "A config map name or pattern to watch for updates"
+														"description": "The config map name"
 													}
 												}
 											},
-											"description": "The config map names or patterns to watch for updates, from the Kubernetes config map vault configuration, sorted"
+											"description": "The names of the config maps that configmap: and configmap-binary: placeholders looked up through the Kubernetes API server (not the ones read from a mount path), sorted"
 										}
 									}
 								}
@@ -4550,7 +4550,7 @@
 		"\/q\/dev\/kubernetes-secrets": {
 			"get": {
 				"summary": "Kubernetes Secrets",
-				"description": "Shows the Kubernetes secret properties function: the master URL, whether Camel reloads on secret updates, and the secrets watched for updates",
+				"description": "Shows the Kubernetes secret properties function: the master URL, whether Camel reloads on secret updates, and the secrets that secret: and secret-binary: placeholders looked up through the API server",
 				"operationId": "kubernetes-secrets",
 				"responses": {
 					"200": {
@@ -4583,11 +4583,11 @@
 												"properties": {
 													"name": {
 														"type": "string",
-														"description": "A secret name or pattern to watch for updates"
+														"description": "The secret name"
 													}
 												}
 											},
-											"description": "The secret names or patterns to watch for updates, from the Kubernetes vault configuration, sorted"
+											"description": "The names of the secrets that secret: and secret-binary: placeholders looked up through the Kubernetes API server (not the ones read from a mount path), sorted"
 										}
 									}
 								}
@@ -5230,14 +5230,11 @@
 					{
 						"name": "dump",
 						"in": "query",
-						"description": "Set to list the latest finished spans instead of the span count and capacity; any value, also false, lists them",
+						"description": "Whether to list the latest finished spans instead of the span count and capacity",
 						"required": false,
 						"schema": {
-							"type": "string",
-							"enum": [
-								"true",
-								"false"
-							]
+							"type": "boolean",
+							"default": false
 						}
 					},
 					{
@@ -5364,7 +5361,11 @@
 									"properties": {
 										"server": {
 											"type": "string",
-											"description": "The base URL of the endpoints: always http:\/\/0.0.0.0, with the port of the server when known (only present when the platform-http component exists)"
+											"description": "The base URL of the endpoints: scheme, bind host, port and context path of the server when known, otherwise http:\/\/0.0.0.0 with the port of the engine (only present when the platform-http component exists)"
+										},
+										"managementServer": {
+											"type": "string",
+											"description": "The base URL of the server of the management endpoints, which can differ from the server when they have their own port (only present when there are management endpoints)"
 										},
 										"endpoints": {
 											"type": "array",
@@ -6056,7 +6057,7 @@
 													},
 													"uri": {
 														"type": "string",
-														"description": "The endpoint URI (only present when a cron expression is set)"
+														"description": "The endpoint URI (only present for a quartz endpoint, not for a consumer with scheduler=quartz)"
 													},
 													"prevFireTime": {
 														"type": "integer",

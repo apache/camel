@@ -39,10 +39,11 @@ public class VertxWebsocketConsumerAsClientReconnectTest extends VertxWebSocketT
         template.sendBody(uri, "Hello World");
         mockEndpoint.assertIsSatisfied();
 
-        // Stop server
+        // No expectation is set here: a reset waits for the latch of a pending expectation (10 seconds by default), and
+        // the reconnect loop below resets the mock on each attempt
         mockEndpoint.reset();
-        mockEndpoint.expectedBodiesReceived("Hello World Again");
 
+        // Stop server
         context.getRouteController().stopRoute("server");
 
         // Verify that the server is fully down by waiting until sends fail.

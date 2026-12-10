@@ -2303,6 +2303,40 @@ public interface OpenFgaEndpointBuilderFactory {
         }
 
         /**
+         * Complete OpenFGA operations from SDK futures rather than blocking a
+         * routing thread while waiting for the server. The exchange still waits
+         * for the result.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: producer (advanced)
+         * 
+         * @param asyncProcessing the value to set
+         * @return the dsl builder
+         */
+        default AdvancedOpenFgaEndpointProducerBuilder asyncProcessing(boolean asyncProcessing) {
+            doSetProperty("asyncProcessing", asyncProcessing);
+            return this;
+        }
+        /**
+         * Complete OpenFGA operations from SDK futures rather than blocking a
+         * routing thread while waiting for the server. The exchange still waits
+         * for the result.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: producer (advanced)
+         * 
+         * @param asyncProcessing the value to set
+         * @return the dsl builder
+         */
+        default AdvancedOpenFgaEndpointProducerBuilder asyncProcessing(String asyncProcessing) {
+            doSetProperty("asyncProcessing", asyncProcessing);
+            return this;
+        }
+        /**
          * Whether the producer should be started lazy (on the first message).
          * By starting lazy you can use this to allow CamelContext and routes to
          * startup in situations where a producer may otherwise fail during

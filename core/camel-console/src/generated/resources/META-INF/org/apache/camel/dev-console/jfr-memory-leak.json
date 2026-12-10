@@ -10,7 +10,7 @@
     "javaType": "org.apache.camel.impl.console.JfrMemoryLeakDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "command": {
@@ -63,7 +63,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 100,
-      "description": "For the stop command: maximum number of sample groups to keep from the recording; 0 keeps all. A recording that stops on its own keeps 100"
+      "description": "Maximum number of sample groups to return, the largest sampled size first (for compare: the comparisons with the highest growth first); 0 returns all"
     },
     "minSize": {
       "index": 3,
@@ -240,7 +240,7 @@
             "sampledSize"
           ]
         },
-        "description": "The sample groups, one per class and allocation site (only present when results are available)"
+        "description": "The sample groups, one per class and allocation site, the largest sampled size first (only present when results are available)"
       },
       "baseline": {
         "type": "object",

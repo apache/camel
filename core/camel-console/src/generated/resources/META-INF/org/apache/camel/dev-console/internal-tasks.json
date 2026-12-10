@@ -10,7 +10,7 @@
     "javaType": "org.apache.camel.impl.console.TaskRegistryDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
@@ -58,7 +58,7 @@
             },
             "error": {
               "type": "string",
-              "description": "The message of the exception the task failed with, empty when none"
+              "description": "The message of the exception the task failed with (only present when the task failed)"
             }
           },
           "required": [
