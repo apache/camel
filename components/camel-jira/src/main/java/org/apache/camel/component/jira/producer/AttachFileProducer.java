@@ -22,7 +22,6 @@ import java.net.URI;
 
 import com.atlassian.jira.rest.client.api.IssueRestClient;
 import com.atlassian.jira.rest.client.api.JiraRestClient;
-import com.atlassian.jira.rest.client.api.domain.Issue;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.WrappedFile;
@@ -59,10 +58,12 @@ public class AttachFileProducer extends DefaultProducer {
             name = exchange.getIn().getHeader(FILE_NAME, exchange.getMessage().getMessageId(), String.class);
         }
 
-        JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
+        JiraEndpoint endpoint = (JiraEndpoint) getEndpoint();
+        JiraRestClient client = endpoint.getClient();
         IssueRestClient issueClient = client.getIssueClient();
-        Issue issue = issueClient.getIssue(issueKey).claim();
-        URI attachmentsUri = issue.getAttachmentsUri();
+        // read the issue first, so that an issue that does not exist fails the exchange
+        issueClient.getIssue(issueKey).claim();
+        URI attachmentsUri = JiraIssueUris.attachmentsUri(endpoint.getConfiguration().getJiraUrl(), issueKey);
         // wait for the result, so that the body is read before the exchange continues (it may be closed or deleted
         // when the exchange is done), and a request that Jira rejects fails the exchange
         if (file != null) {

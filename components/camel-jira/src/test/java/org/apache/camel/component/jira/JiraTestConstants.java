@@ -20,6 +20,9 @@ public interface JiraTestConstants {
 
     String KEY = "TST";
     String TEST_JIRA_URL = "https://somerepo.atlassian.net";
+    // the base URL in the links of the issues that Jira returns, when the base URL setting of Jira differs from the
+    // jiraUrl of the endpoint (another scheme, host, port and context path)
+    String JIRA_LINKS_BASE_URL = "http://jira.example.org:8080/jira";
     String PROJECT = "TST";
     String USERNAME = "someguy";
     String PASSWORD = "my_password";
