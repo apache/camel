@@ -16,27 +16,21 @@
  */
 package org.apache.camel.dsl.jbang.core.commands;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
 import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Option;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
-import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
-import org.apache.camel.dsl.jbang.run.common.CamelJBangConstants;
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
-import org.apache.camel.dsl.jbang.run.common.RuntimeType;
-import org.apache.camel.dsl.jbang.run.common.RuntimeUtil;
-import org.apache.camel.util.CamelCaseOrderedProperties;
+import org.apache.camel.dsl.jbang.run.export.ExportRequest;
+import org.apache.camel.dsl.jbang.run.export.ProjectDependencies;
+import org.apache.camel.dsl.jbang.run.export.ProjectExporter;
 import org.apache.camel.util.FileUtil;
-
-import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.*;
 
 @CommandDefinition(name = "sbom", description = "Generate a CycloneDX or SPDX SBOM for a specific project", generateHelp = true,
                    footer = {
@@ -45,10 +39,6 @@ import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.*;
                            "  camel sbom hello.java --sbom-format=spdx",
                            "  camel sbom hello.java --sbom-output-format=xml" })
 public class SBOMGenerator extends ExportCommandBase {
-
-    protected static String tempExportDir() {
-        return CommandLineHelper.getWorkDir().resolve("export").toString();
-    }
 
     protected static final String CYCLONEDX_FORMAT = "cyclonedx";
     protected static final String SPDX_FORMAT = "spdx";
@@ -89,21 +79,17 @@ public class SBOMGenerator extends ExportCommandBase {
 
     @Override
     protected Integer export() throws Exception {
-        exportBaseDir = Path.of(".");
-
-        // special if user type: camel run . or camel run dirName
-        if (files != null && files.size() == 1) {
-            String name = FileUtil.stripTrailingSeparator(files.get(0));
-            Path first = Path.of(name);
-            if (Files.isDirectory(first)) {
-                exportBaseDir = first;
-                RunHelper.dirToFiles(name, files);
-            }
+        // the same temporary project as camel dependency list, with a GAV of its own
+        ExportRequest request = toRequest();
+        Path baseDir = new ProjectDependencies(exportContext()).prepare(request);
+        applySystemProperties(request);
+        if (request.gav == null) {
+            request.gav = "org.example.project:camel-jbang-run:1.0";
         }
+        Path buildDir = Path.of(request.exportDir);
 
-        Integer answer = doExport();
+        int answer = new ProjectExporter(exportContext()).export(baseDir, request);
         if (answer == 0) {
-            Path buildDir = Paths.get(tempExportDir());
             List<String> mvnProgramCall;
             if (FileUtil.isWindows()) {
                 mvnProgramCall = List.of("cmd", "/c", "mvn");
@@ -171,38 +157,5 @@ public class SBOMGenerator extends ExportCommandBase {
             PathUtils.deleteDirectory(buildDir);
         }
         return answer;
-    }
-
-    protected Integer doExport() throws Exception {
-        // read runtime and gav from properties if not configured
-        Path profile = exportBaseDir.resolve("application.properties");
-        if (Files.exists(profile)) {
-            Properties prop = new CamelCaseOrderedProperties();
-            RuntimeUtil.loadProperties(prop, profile);
-            if (this.runtime == null && prop.containsKey(CamelJBangConstants.RUNTIME)) {
-                this.runtime = RuntimeType.fromValue(prop.getProperty(CamelJBangConstants.RUNTIME)).exportRuntime();
-            }
-            if (this.gav == null) {
-                this.gav = prop.getProperty(GAV);
-            }
-            // allow configuring versions from profile
-            this.javaVersion = prop.getProperty(JAVA_VERSION, this.javaVersion);
-            this.camelVersion = prop.getProperty(CAMEL_VERSION, this.camelVersion);
-            this.kameletsVersion = prop.getProperty(KAMELETS_VERSION, this.kameletsVersion);
-            this.localKameletDir = prop.getProperty(LOCAL_KAMELET_DIR, this.localKameletDir);
-            this.quarkusPlatform = QuarkusPlatformMixin.of(prop, quarkusPlatform);
-            this.springBootVersion = prop.getProperty(SPRING_BOOT_VERSION, this.springBootVersion);
-        }
-
-        // use temporary export dir
-        exportDir = tempExportDir();
-        if (gav == null) {
-            gav = "org.example.project:camel-jbang-run:1.0";
-        }
-        if (runtime == null) {
-            runtime = RuntimeType.main;
-        }
-
-        return exportRuntime(exportBaseDir);
     }
 }
