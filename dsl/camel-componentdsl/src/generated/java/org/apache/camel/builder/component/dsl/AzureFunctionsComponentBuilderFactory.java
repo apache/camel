@@ -205,7 +205,7 @@ public interface AzureFunctionsComponentBuilderFactory {
         
         /**
          * The runtime version of the function app that createFunctionApp
-         * creates, such as '~4' or '~3'. Defaults to '~4'.
+         * creates, such as '4' or '3'. Defaults to '4'.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -411,7 +411,8 @@ public interface AzureFunctionsComponentBuilderFactory {
         /**
          * The ID of the Azure subscription of the function app, used by the
          * management operations. Required when the operation of the endpoint is
-         * a management operation (any operation other than invokeFunction).
+         * a management operation (any operation other than invokeFunction),
+         * unless appServiceManager is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

@@ -721,8 +721,8 @@ public class FunctionsProducer extends DefaultProducer {
      * <p>
      * The expected format is: {@code DefaultEndpointsProtocol=...;AccountName=NAME;AccountKey=...}
      *
-     * @param  connectionString the Azure storage connection string
-     * @return                  the account name
+     * @param  connectionString         the Azure storage connection string
+     * @return                          the account name
      * @throws IllegalArgumentException if the connection string does not contain an {@code AccountName} segment
      */
     static String parseAccountNameFromConnectionString(String connectionString) {
