@@ -1871,6 +1871,17 @@ The `headerFilterStrategy` option of the vertx-http component was ignored: the e
 endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as
 before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
 
+=== camel-cxfrs - response headers named after CXF request properties keep their names
+
+When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request
+properties `org.apache.cxf.request.uri`, `org.apache.cxf.request.method`, `org.apache.cxf.message.Message.PATH_INFO`
+and `org.apache.cxf.message.Message.QUERY_STRING` was set as `CamelHttpUri`, `CamelHttpMethod`, `CamelHttpPath` or
+`CamelHttpQuery`. Such a header now keeps its own name. The header filter strategy now also applies to the Camel header
+name that a response header is mapped to: with the default `CxfRsHeaderFilterStrategy`, a response header named
+`org.apache.cxf.message.Message.ENCODING` or `org.apache.cxf.message.Message.RESPONSE_CODE` no longer sets
+`CamelHttpCharacterEncoding` or `CamelHttpResponseCode`. `Content-Type` is mapped as before, and the producer still
+sets `CamelHttpResponseCode` from the status of the response.
+
 === Vault refresh - the configured secret names are trimmed
 
 The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secrets`, `camel.vault.gcp.secrets`,
