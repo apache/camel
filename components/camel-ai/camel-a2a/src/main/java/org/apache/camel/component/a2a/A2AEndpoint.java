@@ -16,13 +16,23 @@
  */
 package org.apache.camel.component.a2a;
 
+import java.io.IOException;
 import java.net.http.HttpClient;
+import java.security.GeneralSecurityException;
+import java.security.Provider;
+import java.security.Security;
+import java.security.cert.X509Certificate;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledExecutorService;
+
+import javax.net.ssl.KeyManager;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.X509KeyManager;
 
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
@@ -54,6 +64,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.async.CloseableHttpAsyncClient;
@@ -171,6 +182,8 @@ public class A2AEndpoint extends DefaultEndpoint {
     private ScheduledExecutorService pushDispatcherExecutor;
     private ExecutorService httpClientExecutor;
     private HttpClient httpClient;
+    private boolean clientKeyManagersConfigured;
+    private boolean clientKeyAvailable;
     private CloseableHttpAsyncClient pushWebhookHttpClient;
     private Map<String, A2AExtensionHandler> extensionHandlers = Map.of();
     private boolean producerCreated;
@@ -209,9 +222,13 @@ public class A2AEndpoint extends DefaultEndpoint {
             httpClientExecutor = getCamelContext().getExecutorServiceManager()
                     .newThreadPool(this, "A2AHttpClient", 1, 4);
 
+            SSLContextParameters parameters = configuration.getSslContextParameters();
+            SSLContext sslContext = parameters != null ? parameters.createSSLContext(getCamelContext()) : null;
+            clientKeyManagersConfigured = parameters != null && parameters.getKeyManagers() != null;
+
             // 1. Load card from file/classpath/URL
             AgentCardLoader loader = new AgentCardLoader(
-                    createHttpClient(HttpClient.Redirect.NEVER),
+                    createHttpClient(HttpClient.Redirect.NEVER, sslContext),
                     Duration.ofMillis(configuration.getConnectTimeout()));
             AgentCard fileCard = loader.load(agentCardSource);
 
@@ -220,6 +237,10 @@ public class A2AEndpoint extends DefaultEndpoint {
                     configuration.getName(), configuration.getDescription(), configuration.getVersion());
             resolvedCard = AgentCardResolver.withDefaultInterface(declared, A2AConstants.PROTOCOL_REST);
             consumerCard = AgentCardResolver.withDefaultInterface(declared, configuration.getProtocolBinding());
+            clientKeyAvailable = clientKeyManagersConfigured && resolvedCard.getSecuritySchemes() != null
+                    && resolvedCard.getSecuritySchemes().values().stream()
+                            .anyMatch(scheme -> scheme != null && scheme.getMtlsSecurityScheme() != null)
+                    && hasClientKey(parameters);
 
             // 3. Create protocol
             // TODO: Consider a registry-based ProtocolFactory when a third protocol binding is added.
@@ -255,7 +276,7 @@ public class A2AEndpoint extends DefaultEndpoint {
             HttpClient.Redirect redirectPolicy = configuration.isFollowRedirects()
                     ? HttpClient.Redirect.NORMAL
                     : HttpClient.Redirect.NEVER;
-            httpClient = createHttpClient(redirectPolicy);
+            httpClient = createHttpClient(redirectPolicy, sslContext);
 
             // 6. Create push notification dispatcher and wire to store for consumers
             if (initializeConsumerServices) {
@@ -332,12 +353,46 @@ public class A2AEndpoint extends DefaultEndpoint {
         return extensionHandlers;
     }
 
-    private HttpClient createHttpClient(HttpClient.Redirect redirectPolicy) {
-        return HttpClient.newBuilder()
+    boolean hasClientKeyManagers() {
+        // An engine-aware key manager can select an identity during the handshake. Pin its destination even before then.
+        return clientKeyManagersConfigured;
+    }
+
+    boolean isClientKeyAvailable() {
+        return clientKeyAvailable;
+    }
+
+    private boolean hasClientKey(SSLContextParameters parameters) throws GeneralSecurityException, IOException {
+        String configuredAlias = getCamelContext().resolvePropertyPlaceholders(parameters.getCertAlias());
+        for (KeyManager manager : parameters.getKeyManagers().createKeyManagers()) {
+            if (manager instanceof X509KeyManager keys) {
+                String alias = configuredAlias != null ? configuredAlias : keys.chooseClientAlias(clientKeyTypes(), null, null);
+                if (alias == null || keys.getPrivateKey(alias) == null) {
+                    return false;
+                }
+                X509Certificate[] chain = keys.getCertificateChain(alias);
+                return chain != null && chain.length > 0;
+            }
+        }
+        return false;
+    }
+
+    private static String[] clientKeyTypes() {
+        // Preserve the provider's algorithm spelling for JSSE, including mixed case such as EdDSA.
+        return Arrays.stream(Security.getProviders()).flatMap(provider -> provider.getServices().stream())
+                .filter(service -> "KeyFactory".equals(service.getType())).map(Provider.Service::getAlgorithm)
+                .distinct().toArray(String[]::new);
+    }
+
+    private HttpClient createHttpClient(HttpClient.Redirect redirectPolicy, SSLContext sslContext) {
+        HttpClient.Builder builder = HttpClient.newBuilder()
                 .executor(httpClientExecutor)
                 .followRedirects(redirectPolicy)
-                .connectTimeout(Duration.ofMillis(configuration.getConnectTimeout()))
-                .build();
+                .connectTimeout(Duration.ofMillis(configuration.getConnectTimeout()));
+        if (sslContext != null) {
+            builder.sslContext(sslContext);
+        }
+        return builder.build();
     }
 
     /**

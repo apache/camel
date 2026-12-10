@@ -19,6 +19,8 @@ package org.apache.camel.component.a2a;
 import java.util.Map;
 
 import org.apache.camel.Endpoint;
+import org.apache.camel.SSLContextParametersAware;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 
@@ -26,7 +28,21 @@ import org.apache.camel.support.DefaultComponent;
  * A2A component for agent-to-agent communication.
  */
 @Component(A2AConstants.SCHEME)
-public class A2AComponent extends DefaultComponent {
+public class A2AComponent extends DefaultComponent implements SSLContextParametersAware {
+
+    @Metadata(label = "producer,security", defaultValue = "false",
+              description = "Whether to use the CamelContext SSL configuration for producer requests when the endpoint has no sslContextParameters.")
+    private boolean useGlobalSslContextParameters;
+
+    @Override
+    public boolean isUseGlobalSslContextParameters() {
+        return useGlobalSslContextParameters;
+    }
+
+    @Override
+    public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
+        this.useGlobalSslContextParameters = useGlobalSslContextParameters;
+    }
 
     @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
@@ -34,6 +50,9 @@ public class A2AComponent extends DefaultComponent {
         A2AEndpoint endpoint = new A2AEndpoint(uri, this, configuration);
         endpoint.setAgentCardSource(remaining);
         setProperties(endpoint, parameters);
+        if (configuration.getSslContextParameters() == null) {
+            configuration.setSslContextParameters(retrieveGlobalSslContextParameters());
+        }
         return endpoint;
     }
 }

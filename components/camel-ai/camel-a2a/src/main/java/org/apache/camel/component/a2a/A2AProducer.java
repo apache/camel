@@ -96,9 +96,10 @@ public class A2AProducer extends DefaultProducer {
         byte[] requestBody = protocol.wrapRequest(operationType.getMethodName(), requestPayload);
 
         String baseUrl = resolveBaseUrl();
+        boolean mutualTls = endpoint.isClientKeyAvailable() && "https".equalsIgnoreCase(URI.create(baseUrl).getScheme());
         A2AAuthHandler.ProducerAuth producerAuth
                 = endpoint.getAuthHandler().resolveProducerAuth(exchange, endpoint.getCamelContext(),
-                        endpoint.getResolvedCard());
+                        endpoint.getResolvedCard(), mutualTls);
         String taskId = exchange.getMessage().getHeader(A2AConstants.TASK_ID, String.class);
         String path = protocol.resolvePath(operationType, resolveResourceId(exchange, operationType, taskId));
         String httpMethod = protocol.resolveHttpMethod(operationType);
@@ -357,7 +358,8 @@ public class A2AProducer extends DefaultProducer {
 
     private boolean hasConfiguredProducerCredentials() {
         A2AConfiguration config = endpoint.getConfiguration();
-        return config.getApiKey() != null || config.getBearerToken() != null || config.getOauthProfile() != null;
+        return config.getApiKey() != null || config.getBearerToken() != null || config.getOauthProfile() != null
+                || endpoint.hasClientKeyManagers();
     }
 
     private static String buildUrlFromConfig(String host, Integer port, String basePath) {

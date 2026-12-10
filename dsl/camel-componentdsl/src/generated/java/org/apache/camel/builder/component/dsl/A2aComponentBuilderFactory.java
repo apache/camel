@@ -126,6 +126,24 @@ public interface A2aComponentBuilderFactory {
             doSetProperty("autowiredEnabled", autowiredEnabled);
             return this;
         }
+    
+        
+        /**
+         * Whether to use the CamelContext SSL configuration for producer
+         * requests when the endpoint has no sslContextParameters.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useGlobalSslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default A2aComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
+            doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
+            return this;
+        }
     }
 
     class A2aComponentBuilderImpl
@@ -144,6 +162,7 @@ public interface A2aComponentBuilderFactory {
             case "bridgeErrorHandler": ((A2AComponent) component).setBridgeErrorHandler((boolean) value); return true;
             case "lazyStartProducer": ((A2AComponent) component).setLazyStartProducer((boolean) value); return true;
             case "autowiredEnabled": ((A2AComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "useGlobalSslContextParameters": ((A2AComponent) component).setUseGlobalSslContextParameters((boolean) value); return true;
             default: return false;
             }
         }
