@@ -22,6 +22,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.Response;
+
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -32,6 +35,12 @@ import org.apache.camel.support.ExchangeHelper;
 import org.apache.cxf.message.MessageImpl;
 import org.junit.jupiter.api.Test;
 
+import static org.apache.cxf.message.Message.ENCODING;
+import static org.apache.cxf.message.Message.HTTP_REQUEST_METHOD;
+import static org.apache.cxf.message.Message.PATH_INFO;
+import static org.apache.cxf.message.Message.QUERY_STRING;
+import static org.apache.cxf.message.Message.REQUEST_URI;
+import static org.apache.cxf.message.Message.RESPONSE_CODE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -69,6 +78,49 @@ public class DefaultCxfRsBindingTest {
         cxfRsBinding.copyProtocolHeader(cxfMessage, camelMessage, exchange);
         assertNull(camelMessage.getHeader("emptyList"), "We should get nothing here");
         assertNull(camelMessage.getHeader("zeroSizeList"), "We should get nothing here");
+    }
+
+    @Test
+    public void testResponseHeadersNamedAfterCxfPropertiesSetNoCamelHeaders() throws Exception {
+        DefaultCxfRsBinding binding = new DefaultCxfRsBinding();
+        binding.setHeaderFilterStrategy(new CxfRsHeaderFilterStrategy());
+        Response response = Response.ok()
+                .header(REQUEST_URI, "http://localhost/other")
+                .header(HTTP_REQUEST_METHOD, "DELETE")
+                .header(PATH_INFO, "/other")
+                .header(QUERY_STRING, "other=true")
+                .header(ENCODING, "ISO-8859-1")
+                .header(RESPONSE_CODE, "500")
+                .build();
+
+        Map<String, Object> headers = binding.bindResponseHeadersToCamelHeaders(response, new DefaultExchange(context));
+
+        assertNull(headers.get(Exchange.HTTP_URI));
+        assertNull(headers.get(Exchange.HTTP_METHOD));
+        assertNull(headers.get(Exchange.HTTP_PATH));
+        assertNull(headers.get(Exchange.HTTP_QUERY));
+        assertNull(headers.get(Exchange.HTTP_CHARACTER_ENCODING));
+        assertNull(headers.get(Exchange.HTTP_RESPONSE_CODE));
+        // the headers named after the request properties keep their names
+        assertEquals("http://localhost/other", headers.get(REQUEST_URI));
+        assertEquals("DELETE", headers.get(HTTP_REQUEST_METHOD));
+        assertEquals("/other", headers.get(PATH_INFO));
+        assertEquals("other=true", headers.get(QUERY_STRING));
+    }
+
+    @Test
+    public void testResponseContentTypeAndOtherHeadersAreMapped() throws Exception {
+        DefaultCxfRsBinding binding = new DefaultCxfRsBinding();
+        binding.setHeaderFilterStrategy(new CxfRsHeaderFilterStrategy());
+        Response response = Response.ok()
+                .header(HttpHeaders.CONTENT_TYPE, "text/plain")
+                .header("CustomerCount", "2")
+                .build();
+
+        Map<String, Object> headers = binding.bindResponseHeadersToCamelHeaders(response, new DefaultExchange(context));
+
+        assertEquals("text/plain", headers.get(Exchange.CONTENT_TYPE));
+        assertEquals("2", headers.get("CustomerCount"));
     }
 
 }
