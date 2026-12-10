@@ -119,7 +119,8 @@ public final class CitrusTestDocs {
               + " itself: the path, query and header parameters of the operation come from test variables of the same"
               + " name (variables: - name: id, value: ORD-1002 for /orders/{id}), and a request body is generated from"
               + " the schema of the operation. receiveResponse checks the answer against the schema of the operation,"
-              + " with status the expected status code.";
+              + " with status the expected status code. Each openapi action names its specification and its client"
+              + " (server for receiveRequest and sendResponse): Citrus cannot load a receiveResponse without client.";
     /**
      * How a receive selects a Kafka record: by key or header, within a window back in time. A model wrote an XPath
      * expression there, and Citrus failed with an ArrayIndexOutOfBoundsException (connect-service-kafka-orders step 5
@@ -129,8 +130,11 @@ public final class CitrusTestDocs {
             = "select of a receive from a Kafka endpoint picks a record by its key or by a header, within a window back"
               + " in time, which it needs: select: \"citrus_kafka_messageKey = 'ORD-1001' AND event-lookback-window ="
               + " 'PT1M'\", or \"header-filter-key = '<header>' AND header-filter-value = '<value>' AND"
-              + " event-lookback-window = 'PT1M'\". Without select, a Kafka receive takes the first record its consumer"
-              + " group reads, from the start of the topic, which may be a record of an earlier run.";
+              + " event-lookback-window = 'PT1M'\". It looks only at the records the topic has when the receive"
+              + " starts, and does not wait for one: let the test wait until the record is published, such as with"
+              + " camel: cli: verify of the log line the route writes for it, before the receive. Without select, a"
+              + " Kafka receive takes the first record its consumer group reads, from the start of the topic, which"
+              + " may be a record of an earlier run.";
     /** Where the resources of camel cli run are: the folder of the integration, not of the test. */
     static final String RESOURCES_NOTE
             = "file of the integration and of systemProperties is relative to the test (../orders.camel.yaml), but each"

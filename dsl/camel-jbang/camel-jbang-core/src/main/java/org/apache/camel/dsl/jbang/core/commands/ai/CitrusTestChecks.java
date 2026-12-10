@@ -543,6 +543,9 @@ public final class CitrusTestChecks {
                 checkLogMessage(at);
                 checkRunResources(at);
             }
+            if ("openapi".equals(name)) {
+                checkOpenApiEndpoint(keys.get(0));
+            }
             if ("send".equals(name) || "receive".equals(name)) {
                 checkEndpoint(keys.get(0).getValueNode(), "send".equals(name));
             }
@@ -678,6 +681,27 @@ public final class CitrusTestChecks {
                 }
             }
             return false;
+        }
+
+        /**
+         * An openapi action that sends a request or receives a response as a client names its client, and one of a
+         * server its server: the schema has both as optional, and Citrus cannot load the test without them ("Cannot
+         * create property=receiveResponse", qwen4 in the local-model benchmark, Dec 2026).
+         */
+        private void checkOpenApiEndpoint(NodeTuple action) {
+            if (!(action.getValueNode() instanceof MappingNode map)) {
+                return;
+            }
+            for (NodeTuple t : map.getValue()) {
+                String key = scalar(t.getKeyNode());
+                String needs = "sendRequest".equals(key) || "receiveResponse".equals(key) ? "client"
+                        : "receiveRequest".equals(key) || "sendResponse".equals(key) ? "server" : null;
+                if (needs != null && valueOf(map, needs) == null) {
+                    add(line(t.getKeyNode()), "an openapi action with " + key + " needs " + needs + ": next to"
+                                              + " specification, as each openapi action names its own; Citrus cannot"
+                                              + " load the test without it");
+                }
+            }
         }
 
         /**
