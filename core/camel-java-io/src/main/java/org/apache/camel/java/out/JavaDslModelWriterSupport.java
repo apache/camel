@@ -189,7 +189,7 @@ public abstract class JavaDslModelWriterSupport {
             "eager", "enableCORS", "enableNoContentResponse",
             "failIfNoTaskContext",
             "inheritErrorHandler", "intermittent",
-            "parallelProcessing", "precondition",
+            "parallelProcessing",
             "removeOnFailure", "skipBindingOnErrorCode", "skipDuplicate",
             "validate");
 
@@ -711,8 +711,7 @@ public abstract class JavaDslModelWriterSupport {
             }
             return;
         }
-        if (BOOLEAN_ATTRIBUTES.contains(key) && ("true".equals(value) || "false".equals(value))
-                && !takesStringOnly(optionOwner, methodName)) {
+        if (BOOLEAN_ATTRIBUTES.contains(key) && ("true".equals(value) || "false".equals(value))) {
             // a placeholder ({{enabled}}) is quoted below, for the String variant of the option
             sb.append(NL).append(indent()).append("    .").append(methodName).append("(").append(value).append(")");
             return;
@@ -1011,27 +1010,6 @@ public abstract class JavaDslModelWriterSupport {
             }
         }
         return null;
-    }
-
-    /**
-     * Whether the fluent method of the option takes a String and no boolean: precondition(boolean) of choice, but
-     * precondition(String) of a route and a route configuration.
-     */
-    private static boolean takesStringOnly(Object owner, String name) {
-        if (owner == null) {
-            return false;
-        }
-        boolean string = false;
-        for (Method m : owner.getClass().getMethods()) {
-            if (m.getName().equals(name) && m.getParameterCount() == 1) {
-                Class<?> p = m.getParameterTypes()[0];
-                if (p == boolean.class || p == Boolean.class) {
-                    return false;
-                }
-                string |= p == String.class;
-            }
-        }
-        return string;
     }
 
     /** A whole number, or a duration such as 2s or 1m30s in millis; null for anything else. */

@@ -923,6 +923,16 @@ public final class RouteDefinitionHelper {
         return false;
     }
 
+    /** Moves the steps into the saga or transacted, which becomes the single step. */
+    private static List<ProcessorDefinition<?>> wrapSteps(OutputDefinition<?> wrapper, List<ProcessorDefinition<?>> steps) {
+        wrapper.getOutputs().clear();
+        wrapper.getOutputs().addAll(steps);
+        for (ProcessorDefinition<?> step : steps) {
+            step.setParent(wrapper);
+        }
+        return List.of(wrapper);
+    }
+
     private static void initSagaAndTransacted(
             List<ProcessorDefinition<?>> outputs, List<ProcessorDefinition<?>> abstracts,
             List<ProcessorDefinition<?>> lower) {
@@ -965,20 +975,10 @@ public final class RouteDefinitionHelper {
         // the saga is inside the transacted policy (and the moved steps get their new parent, as adviceWith follows
         // the parent of a step to find the outputs it belongs to)
         if (saga != null) {
-            saga.getOutputs().clear();
-            saga.getOutputs().addAll(steps);
-            for (ProcessorDefinition<?> step : steps) {
-                step.setParent(saga);
-            }
-            steps = List.of(saga);
+            steps = wrapSteps(saga, steps);
         }
         if (transacted != null) {
-            transacted.getOutputs().clear();
-            transacted.getOutputs().addAll(steps);
-            for (ProcessorDefinition<?> step : steps) {
-                step.setParent(transacted);
-            }
-            steps = List.of(transacted);
+            steps = wrapSteps(transacted, steps);
         }
 
         // and add it as the single output
@@ -1065,7 +1065,8 @@ public final class RouteDefinitionHelper {
             RouteDefinition route, AtomicReference<ErrorHandlerDefinition> gcErrorHandler, List<OnExceptionDefinition> oe,
             List<InterceptDefinition> icp, List<InterceptFromDefinition> ifrom, List<InterceptSendToEndpointDefinition> ito,
             List<OnCompletionDefinition> oc) {
-        return getRouteConfigurationDefinitionConsumer(route, gcErrorHandler, oe, icp, ifrom, ito, oc, null, null);
+        return getRouteConfigurationDefinitionConsumer(route, gcErrorHandler, oe, icp, ifrom, ito, oc, new AtomicReference<>(),
+                new AtomicReference<>());
     }
 
     public static Consumer<RouteConfigurationDefinition> getRouteConfigurationDefinitionConsumer(
@@ -1080,11 +1081,11 @@ public final class RouteDefinitionHelper {
                 gcErrorHandler.set(g.getErrorHandler());
             }
             // the same for the transacted and the saga: the last one takes precedence
-            if (transacted != null && g.getTransacted() != null) {
+            if (g.getTransacted() != null) {
                 linkRouteConfiguration(g, List.of(g.getTransacted()));
                 transacted.set(g.getTransacted());
             }
-            if (saga != null && g.getSaga() != null) {
+            if (g.getSaga() != null) {
                 linkRouteConfiguration(g, List.of(g.getSaga()));
                 saga.set(g.getSaga());
             }

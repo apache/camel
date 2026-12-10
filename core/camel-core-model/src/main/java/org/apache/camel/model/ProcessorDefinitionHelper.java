@@ -195,7 +195,7 @@ public final class ProcessorDefinitionHelper {
         // skip abstract nodes, but still look into the steps of a transacted or saga (not its own id), as it wraps the
         // steps of the route
         boolean skipSelf = node.isAbstract() && !includeAbstract;
-        if (skipSelf && !(node instanceof TransactedDefinition || node instanceof SagaDefinition)) {
+        if (skipSelf && !node.isWrappingEntireOutput()) {
             return set;
         }
 
