@@ -738,6 +738,16 @@ Queue service of the `devstoreaccount1` account under `/devstoreaccount1-queue`.
 `http://localhost:4577/devstoreaccount1-queue` instead of `http://localhost:10001/devstoreaccount1`. The account name and
 key do not change. The Blob dev service still runs on Azurite.
 
+=== Camel CLI - Kamelets 4.24 by default
+
+`camel run` and the other Camel CLI commands now use the Kamelet catalog 4.24.0 (Camel 4.24 used 4.23.0). This release
+removes Kamelets such as `mqtt-source`, `mqtt-sink`, `minio-source`, `dropbox-source`, `twitter-search-source` and the
+demo Kamelets `chuck-norris-source` and `wttrin-source`, and an integration that uses one fails to start with a Kamelet
+not found error. The
+xref:camel-4x-upgrade-guide-4_24.adoc#_kamelets_removed_kamelets[Kamelets entries of the 4.24 upgrade guide] list the
+removed Kamelets and what to use instead. To keep the old catalog, run with `--kamelets-version=4.23.0`, or set
+`camel.jbang.kameletsVersion=4.23.0` in `application.properties`.
+
 === camel-alibaba-eventbridge - the producer checks the values that it reads, and names the host of a network error
 
 For a `putEvents` request, the SDK can throw a `TeaUnretryableException` without a message and without a cause. The
