@@ -83,99 +83,23 @@ This is done by the `SilentRunDependencyResolver` of the module, which `camel ex
 
 *Since Camel 4.25*
 
-`camel kubernetes export` is built on the same API, in the `camel-jbang-plugin-kubernetes` module.
-Unlike `camel-jbang-run`, this module depends on `camel-jbang-core`, the command line of the Camel CLI:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jbang-plugin-kubernetes</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-A `KubernetesExportRequest` is an `ExportRequest` with the options of `camel kubernetes export`, and a `KubernetesExporter` exports it.
-The exporter adds the Kubernetes configuration to the request, exports the project with a `ProjectExporter`, and writes the Kubernetes manifests of the traits to `src/main/jkube` of the project:
+`camel kubernetes export` is built on the same API, with `KubernetesExportRequest` and `KubernetesExporter` in the `camel-jbang-plugin-kubernetes` module (which depends on `camel-jbang-core`).
+The request is an `ExportRequest` with the options of `camel kubernetes export` as public fields (the image, the cluster type, the traits, ...):
 
 [source,java]
 ----
 KubernetesExportRequest request = new KubernetesExportRequest();
 request.files.add("hello.camel.yaml");
-request.runtime = RuntimeType.quarkus; // the default of a Kubernetes export
 request.exportDir = "target/hello";
-request.image = "quay.io/acme/hello:1.0";
+request.image = "quay.io/acme/hello:1.0"; // also names the project, when there is no GAV
 request.clusterType = "minikube";
-request.traits = new String[] { "container.port=8088", "service.type=NodePort" };
-request.labels = new String[] { "app.kubernetes.io/part-of=acme" };
+request.traits = new String[] { "container.port=8088" };
 
 int exit = new KubernetesExporter(context).export(request);
 ----
 
-The options of the request are the options of `camel kubernetes export`, as public fields:
-
-[cols="1,3",options="header"]
-|===
-| Field | What it is
-
-| `image`
-| The name of the image to build, such as `quay.io/acme/hello:1.0`.
-Without a GAV, the project is named after the image (`hello`), and its version is the tag of the image (`1.0`).
-
-| `imageRegistry`, `imageGroup`
-| The registry and the group to push the image to, when `image` does not name them.
-
-| `imageBuilder`
-| What builds the image: `jib` (the default), `docker` or `s2i`.
-
-| `imagePush`
-| Whether the image is pushed to the registry (default `true`).
-
-| `imagePlatforms`
-| The platforms of the image, such as `linux/amd64`.
-
-| `baseImage`, `registryMirror`
-| The base image of the image, and a registry mirror to pull images from.
-
-| `clusterType`
-| The cluster to deploy to: `kubernetes`, `openshift`, `kind`, `k3s` or `minikube`.
-Each has settings of its own, such as the registry of Minikube, or the OpenShift Maven plugin.
-
-| `traits`
-| The traits of the integration, as `trait.option=value` (see xref:camel-jbang-kubernetes.adoc[Camel CLI on Kubernetes]).
-
-| `labels`, `annotations`
-| The labels and annotations of the resources, as `key=value`.
-
-| `envVars`, `volumes`
-| The environment variables (`NAME=value`) and the volumes (`pvc:/path`) of the container.
-
-| `configs`, `resources`
-| The configuration and the files of the integration from a ConfigMap or a Secret (`configmap:name`, `secret:name/key`).
-
-| `connects`
-| The services the integration binds to.
-
-| `serviceAccount`
-| The service account the integration runs with.
-|===
-
-The traits are also taken from the `camel.jbang.trait.*` properties of `application.properties` (and those of the profile over them), as with the command.
-The export copies the lists of the request that it completes, such as `dependencies` and `buildProperties`, so the lists of the caller are left as they are and a request can be exported again.
-
-The exported project uses the https://eclipse.dev/jkube/[Eclipse JKube] Maven plugin: its `package` phase builds the image and generates the manifest, and `k8s:deploy` deploys it (`oc:deploy` on OpenShift), as with a project that `camel kubernetes export` writes (see xref:camel-jbang-kubernetes.adoc#_export_a_maven_project[Export a Maven project]).
-Building and deploying the project is not part of the API.
-
-As with `ProjectExporter`, the export can be done in two steps, to complete the request once it is prepared with the options of `application.properties`, before it is exported (`camel kubernetes export` sets what its system properties configure here):
-
-[source,java]
-----
-KubernetesExporter.Prepared prepared = new KubernetesExporter(context).prepare(request);
-if (prepared.getExitCode() != 0) {
-    return prepared.getExitCode(); // such as an unsupported packaging, which has been printed
-}
-int exit = prepared.export();
-----
+The project is a Quarkus project unless the request has another runtime, and it builds and deploys with the Eclipse JKube Maven plugin, as one that `camel kubernetes export` writes (see xref:camel-jbang-kubernetes.adoc[Camel CLI on Kubernetes]).
+As with `ProjectExporter`, `prepare` and `Prepared.export()` do the export in two steps.
 
 == Running an integration
 
