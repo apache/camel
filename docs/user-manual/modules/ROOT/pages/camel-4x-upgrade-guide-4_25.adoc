@@ -2370,3 +2370,15 @@ instead, and the parameter is no longer sent to the server.
 The `rss` data format now writes the XML in the encoding of the feed (`SyndFeed.getEncoding()`), or in UTF-8 when the
 feed has no encoding. Before, it used the default charset of the JVM, so a feed with another encoding got an XML prolog
 that did not match its bytes.
+
+=== camel-route-parser - the Java DSL parser is deprecated
+
+The Java DSL parser of `camel-route-parser` (`RouteBuilderParser`, `RestDslParser`, `CamelJavaParserHelper`,
+`CamelJavaRestDslParserHelper`, `CamelJavaTreeParserHelper`, `ParserCommon` and the classes of the
+`org.apache.camel.parser.roaster` package) is deprecated, and will be removed in a future release. It is built on
+Roaster, and Camel itself no longer uses it: the Camel CLI and the `validate` and `route-coverage` goals of
+`camel-report-maven-plugin` read Java routes with `LwJavaParser` of `camel-java-io`. To read the routes of a Java
+source, use `org.apache.camel.java.in.LwJavaParser`: it reads them into the Camel model without compiling the source.
+
+The XML parsers (`XmlRouteParser`, `XmlRestDslParser`), their helpers and the `org.apache.camel.parser.model` classes
+are not deprecated.

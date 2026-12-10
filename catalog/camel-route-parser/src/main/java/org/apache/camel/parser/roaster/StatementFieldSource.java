@@ -28,6 +28,13 @@ import org.jboss.forge.roaster.model.source.FieldSource;
 import org.jboss.forge.roaster.model.source.JavaDocSource;
 import org.jboss.forge.roaster.model.source.JavaSource;
 
+/**
+ * @deprecated the Java DSL parser of camel-route-parser is built on Roaster, and is removed in a future release. Use
+ *             {@code org.apache.camel.java.in.LwJavaParser} of camel-java-io instead: it reads the routes of a Java
+ *             source into the Camel model without compiling it. The XML parsers ({@code XmlRouteParser}) are not
+ *             deprecated.
+ */
+@Deprecated(since = "4.25")
 public class StatementFieldSource<O extends JavaSource<O>> implements FieldSource<O> {
 
     // this implementation should only implement the needed logic to support the parser
