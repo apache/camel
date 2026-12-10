@@ -57,10 +57,10 @@ public final class DockerClientFactory {
                 String.class, dockerConfiguration.getHost());
 
         Integer maxTotalConnections = DockerHelper.getProperty(DockerConstants.DOCKER_MAX_TOTAL_CONNECTIONS,
-                dockerConfiguration, message, Integer.class,
+                dockerConfiguration, connectionHeaders, Integer.class,
                 dockerConfiguration.getMaxTotalConnections());
         Integer maxPerRouteConnections = DockerHelper.getProperty(DockerConstants.DOCKER_MAX_PER_ROUTE_CONNECTIONS,
-                dockerConfiguration, message, Integer.class,
+                dockerConfiguration, connectionHeaders, Integer.class,
                 dockerConfiguration.getMaxPerRouteConnections());
 
         String username = DockerHelper.getProperty(DockerConstants.DOCKER_USERNAME, dockerConfiguration, connectionHeaders,
@@ -70,7 +70,7 @@ public final class DockerClientFactory {
         String email = DockerHelper.getProperty(DockerConstants.DOCKER_EMAIL, dockerConfiguration, message, String.class,
                 dockerConfiguration.getEmail());
         Integer requestTimeout = DockerHelper.getProperty(DockerConstants.DOCKER_API_REQUEST_TIMEOUT, dockerConfiguration,
-                message, Integer.class,
+                connectionHeaders, Integer.class,
                 dockerConfiguration.getRequestTimeout());
         String serverAddress = DockerHelper.getProperty(DockerConstants.DOCKER_SERVER_ADDRESS, dockerConfiguration,
                 connectionHeaders, String.class, dockerConfiguration.getServerAddress());
