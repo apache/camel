@@ -85,30 +85,27 @@ public class DevMojo extends RunMojo {
     @Override
     protected List<Artifact> getClasspath() throws MojoExecutionException, MojoFailureException {
         List<Artifact> classpath = super.getClasspath();
-        if (classpath.stream().anyMatch(artifact -> "org.apache.camel".equals(artifact.getGroupId())
-                && "camel-debug".equals(artifact.getArtifactId()))) {
-            getLog().debug("The component camel-debug has been detected in the classpath so no need to add it");
-            return classpath;
-        }
-        getLog().info("The component camel-debug is not available in the classpath, it will be added automatically");
         Optional<String> camelCoreVersion = classpath.stream()
                 .filter(artifact -> "org.apache.camel".equals(artifact.getGroupId())
                         && Objects.nonNull(artifact.getArtifactId()) && artifact.getArtifactId().startsWith("camel-core"))
                 .map(Artifact::getBaseVersion)
                 .filter(Objects::nonNull)
                 .findAny();
-        if (camelCoreVersion.isEmpty()) {
+        String version = camelCoreVersion.orElseGet(() -> {
             getLog().info("The version of Camel could not be detected, the version of the plugin will be used instead");
-            if ("camel:debug".equals(goal())) {
-                addCamelDependency(classpath, "camel-debug", mojo.getVersion());
-            }
-            addCamelDependency(classpath, "camel-dsl-modeline", mojo.getVersion());
-            return classpath;
-        }
+            return mojo.getVersion();
+        });
         if ("camel:debug".equals(goal())) {
-            addCamelDependency(classpath, "camel-debug", mojo.getVersion());
+            if (classpath.stream().anyMatch(artifact -> "org.apache.camel".equals(artifact.getGroupId())
+                    && "camel-debug".equals(artifact.getArtifactId()))) {
+                getLog().debug("The component camel-debug has been detected in the classpath so no need to add it");
+            } else {
+                getLog().info(
+                        "The component camel-debug is not available in the classpath, it will be added automatically");
+                addCamelDependency(classpath, "camel-debug", version);
+            }
         }
-        addCamelDependency(classpath, "camel-dsl-modeline", mojo.getVersion());
+        addCamelDependency(classpath, "camel-dsl-modeline", version);
         return classpath;
     }
 

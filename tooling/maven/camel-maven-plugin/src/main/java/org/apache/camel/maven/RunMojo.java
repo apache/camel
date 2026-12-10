@@ -703,16 +703,16 @@ public class RunMojo extends AbstractExecMojo {
             return;
         }
 
-        final Set<Artifact> artifacts = new HashSet<>(this.pluginDependencies);
+        final Set<Artifact> artifacts = new LinkedHashSet<>(this.pluginDependencies);
         for (Artifact artifact : artifacts) {
             if (artifact.getArtifactId().equals(extraPluginDependencyArtifactId)
                     || artifact.getArtifactId().equals(extendedPluginDependencyArtifactId)) {
-                getLog().debug("Adding extra plugin dependency artifact: " + artifact.getArtifactId()
-                               + " to classpath");
-                classpath.add(artifact);
-
-                // add the transitive runtime dependencies of this artifact
-                for (Artifact dep : resolveExecutableDependencies(artifact, true)) {
+                // the artifact itself, also when it is missing from a partial resolution result,
+                // then its transitive runtime dependencies (the result contains the artifact again)
+                Set<Artifact> extra = new LinkedHashSet<>();
+                extra.add(artifact);
+                extra.addAll(resolveExecutableDependencies(artifact, true));
+                for (Artifact dep : extra) {
                     getLog().debug("Adding extra plugin dependency artifact: " + dep.getArtifactId()
                                    + " to classpath");
                     classpath.add(dep);
@@ -725,7 +725,7 @@ public class RunMojo extends AbstractExecMojo {
      * Adds the JARs needed for using the built-in logging to console
      */
     private void addConsoleLogDependenciesToClasspath(List<Artifact> classpath) {
-        Set<Artifact> artifacts = new HashSet<>(this.pluginDependencies);
+        Set<Artifact> artifacts = new LinkedHashSet<>(this.pluginDependencies);
         for (Artifact artifact : artifacts) {
             // add these loggers in the beginning so they are first
             if (artifact.getArtifactId().equals("jansi")) {
@@ -787,7 +787,7 @@ public class RunMojo extends AbstractExecMojo {
         if (this.includePluginDependencies) {
             if (this.executableDependency == null) {
                 getLog().debug("All Plugin Dependencies will be included.");
-                relevantDependencies = new HashSet<>(this.pluginDependencies);
+                relevantDependencies = new LinkedHashSet<>(this.pluginDependencies);
             } else {
                 getLog().debug("Selected plugin Dependencies will be included.");
                 Artifact executableArtifact = this.findExecutableArtifact();
