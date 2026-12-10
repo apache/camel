@@ -50,6 +50,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
 import org.apache.camel.dsl.jbang.run.common.LogFileReader;
 import org.apache.camel.dsl.jbang.run.common.PreviousRun;
@@ -75,12 +76,15 @@ import static org.apache.camel.dsl.jbang.core.commands.ai.ToolDescriptor.tool;
 public final class AuthoringTools {
 
     static final String NAME_DESC = "Integration name or pid (default: the selected one, or the only one running)";
-    static final String VERSION_DESC = "Camel version to answer for (default: the CLI's own, or the selected integration's)";
+    static final String VERSION_DESC
+            = "Camel version to answer for; leave it out for the CLI's own or the selected integration's, unless the"
+              + " project runs another Camel version";
     public static final String EDITS_DESC
             = "Several changes to the file in one call, applied in order and written once, so it is never reloaded"
               + " half done, e.g. a to: direct:x and the route from direct:x:"
               + " [{\"find\": \"...\", \"replace\": \"...\"}, {\"find\": \"...\", \"replace\": \"...\"}]";
     static final String DIRECTORY_DESC = "Project directory with the source files (default: the selected integration's)";
+    static final String DEFAULT_SOURCE_FILE = "routes.camel.yaml";
     // the arguments of camel_eval_expression for the message it is evaluated against, and how (CAMEL-26400)
     public static final String EVAL_HEADERS_DESC = "Message headers: a JSON object, or key=value lines";
     public static final String EVAL_VARIABLES_DESC = "Exchange variables: a JSON object, or key=value lines";
@@ -114,9 +118,9 @@ public final class AuthoringTools {
     /** Registers the authoring tools; called once by the {@link ToolRegistry}. */
     static void register(Consumer<ToolDescriptor> registry) {
         registry.accept(tool("camel_catalog_doc",
-                "Catalog documentation of a component, data format, language, EIP, Kamelet, built-in bean or the Java API: description, options, Maven coordinates, the URI rules of a component; for simple its functions and operators (optionsFilter narrows them). endpoint validates a URI. A full key such as camel.server.port lists its application.properties group.")
+                "Catalog documentation of a component, data format, language, EIP, Kamelet, built-in bean or the Java API: description, options, Maven coordinates, the URI rules of a component; for simple its functions and operators (optionsFilter narrows them). endpoint validates a URI. A full key such as camel.server.port lists its application.properties group. name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its actions; name=rest-dsl the Rest DSL pages of the user manual.")
                 .param("name", "string",
-                        "Name, e.g. kafka, json (a data format by its YAML name or artifact), simple, timer, choice, split, Exchange",
+                        "Name, e.g. kafka, json (a data format by its YAML name or artifact), simple, timer, choice, split, Exchange, rest-dsl, citrus-test",
                         false)
                 .param("endpoint", "string", "Endpoint URI to check, e.g. kafka:orders?brokers=host:9092", false)
                 .param("kind", "string",
@@ -138,13 +142,20 @@ public final class AuthoringTools {
                             + " checks the options against the catalog. When that answer was cut, it named the sections"
                             + " it left out: docPage=<section title> returns one of them.")
                 .executor((ctx, args) -> {
-                    applyVersion(ctx, args);
+                    String versionNote = applyVersionWithNote(ctx, args);
+                    CamelCatalog catalog = ctx.catalog();
+                    String docPage = args.get("docPage");
+                    boolean readsDocs = (docPage != null && !docPage.isBlank()) || bool(args, "includeDoc", false);
+                    if (readsDocs && !hasDocPages(ctx, catalog)) {
+                        versionNote = noDocPagesNote(ctx);
+                        catalog = new DefaultCamelCatalog();
+                    }
                     // the Kamelets of the release the project runs with (CAMEL-27762)
-                    return CatalogDocs.catalogDoc(ctx.catalog(), args.get("name"), args.get("endpoint"),
+                    return withVersionNote(CatalogDocs.catalogDoc(catalog, args.get("name"), args.get("endpoint"),
                             args.get("kind"), args.get("optionsFilter"), args.get("includeOptions"),
                             bool(args, "includeHeaders", false), bool(args, "includeDoc", false),
                             args.get("docPage"), integer(args, "limit", -1),
-                            KameletDefinitions.projectVersion(ctx.projectDirectory())).toJson();
+                            KameletDefinitions.projectVersion(ctx.projectDirectory())), versionNote).toJson();
                 }));
 
         registry.accept(tool("camel_catalog_find",
@@ -163,21 +174,20 @@ public final class AuthoringTools {
                 .repeatHint("Use a match from the earlier answer, or ask with another term; then write the file with"
                             + " camel_write_file.")
                 .executor((ctx, args) -> {
-                    applyVersion(ctx, args);
-                    return CatalogDocs.find(ctx.catalog(), args.get("term"), args.get("kind"),
-                            integer(args, "limit", 10), KameletDefinitions.projectVersion(ctx.projectDirectory()))
-                            .toJson();
+                    String versionNote = applyVersionWithNote(ctx, args);
+                    return withVersionNote(CatalogDocs.find(ctx.catalog(), args.get("term"), args.get("kind"),
+                            integer(args, "limit", 10), KameletDefinitions.projectVersion(ctx.projectDirectory())),
+                            versionNote).toJson();
                 }));
 
         registry.accept(tool("camel_catalog_sample",
-                "A validated YAML DSL sample of an EIP or file entry (onException, aggregate, split, rest, beans), a "
-                                                     + "component (kafka, file), a data format (csv) or a language (jq) from the "
-                                                     + "docs, with where it goes (a top-level entry, a step, an endpoint uri, a "
-                                                     + "marshal step, an expression). Use before writing one the first time or "
-                                                     + "after a 'not defined in the schema' error.")
+                "Get a sample before writing a building block for the first time or after a 'not defined in the schema' error. "
+                                                     + "For multi-step outcomes, omit name for the recipe index, then use name=recipe:<id> for the complete recipe. "
+                                                     + "Use named EIP, component, data format or language samples only for explicit building-block requests. "
+                                                     + "With no kind, exact recipe IDs take precedence.")
                 .param("name", "string",
-                        "EIP, component, data format or language name, or what to do (read file, call service, retry, batch)",
-                        true)
+                        "Omit for recipe index; use recipe:<id> for detail, or a name for an explicit building-block request.",
+                        false)
                 .param("kind", "string", "eip, component, dataformat or language; needed only when a name is in several "
                                          + "(avro, file)",
                         false)
@@ -197,8 +207,41 @@ public final class AuthoringTools {
                           + " the file, and its answer says what to change (for a Citrus test: which actions it takes).")
                 .executor((ctx, args) -> {
                     applyVersion(ctx, args);
-                    return CatalogSamples.sample(ctx.catalog(), args.get("kind"), args.get("name"),
-                            integer(args, "limit", CatalogSamples.DEFAULT_LIMIT));
+                    JsonObject answer;
+                    if (!hasDocPages(ctx, ctx.catalog())) {
+                        answer = withVersionNote(CatalogSamples.sample(new DefaultCamelCatalog(), args.get("kind"),
+                                args.get("name"), integer(args, "limit", CatalogSamples.DEFAULT_LIMIT)),
+                                noDocPagesNote(ctx));
+                    } else {
+                        answer = CatalogSamples.sample(ctx.catalog(), args.get("kind"), args.get("name"),
+                                integer(args, "limit", CatalogSamples.DEFAULT_LIMIT));
+                    }
+                    if (answer.get("error") != null) {
+                        return answer.toJson();
+                    }
+                    Object markdown = answer.get("markdown");
+                    if (markdown instanceof String text) {
+                        Object noteValue = answer.get("camelVersionNote");
+                        String versionNote = noteValue instanceof String && !((String) noteValue).isBlank()
+                                ? "\n\n" + noteValue : "";
+                        // Keep the shared renderer independent of CLI, TUI and MCP tool names. Add the next-call
+                        // instructions here, where the AI authoring tool knows the available tool names.
+                        if (answer.get("format") instanceof String) {
+                            if (answer.get("id") instanceof String) {
+                                return text + versionNote
+                                       + "\n\nCheck options with camel_catalog_doc for the components and EIPs above, "
+                                       + "then validate the completed route with camel_validate_source using file=routes.camel.yaml "
+                                       + "before writing or running it.";
+                            }
+                            if (answer.get("hint") != null) {
+                                return text + versionNote
+                                       + "\n\nTo retrieve a complete recipe, call camel_catalog_sample with "
+                                       + "name=recipe:<id> for the recipe whose problem best matches.";
+                            }
+                        }
+                        return text + versionNote;
+                    }
+                    return answer.toJson();
                 }));
 
         registry.accept(tool("camel_validate_source",
@@ -1895,6 +1938,7 @@ public final class AuthoringTools {
         boolean replyReplaces = false;
         boolean appends = false;
         boolean duplicateNeverSeen = false;
+        boolean listInLog = false;
         List<WriteNotes.UnusedProperty> unusedProperties = List.of();
         if (validate && !citrusTest) {
             putFileNotes(result, file, content);
@@ -1935,6 +1979,18 @@ public final class AuthoringTools {
                 // the result of the change, so the agent sees what its route now does (CAMEL-25513)
                 JsonArray output = ReloadOutcome.awaitOutput(watchPid, processName, OUTPUT_WAIT_MILLIS);
                 reload.put("output", output);
+                String lower = file.toLowerCase(Locale.ROOT);
+                if (validate && !citrusTest && (lower.endsWith(".yaml") || lower.endsWith(".yml"))) {
+                    // what the route logged shows a list of maps where a count or a field was meant
+                    List<String> listNotes = WriteNotes.listInLogNotes(content,
+                            output.stream().map(String::valueOf).toList());
+                    if (!listNotes.isEmpty()) {
+                        JsonArray notes = result.get("notes") instanceof JsonArray existing ? existing : new JsonArray();
+                        listNotes.forEach(notes::add);
+                        result.put("notes", notes);
+                        listInLog = true;
+                    }
+                }
                 logged = output.isEmpty()
                         ? " It logged nothing within " + OUTPUT_WAIT_MILLIS / 1000 + "s after the reload (camel_get_log"
                           + " shows what it logs later)."
@@ -1961,31 +2017,41 @@ public final class AuthoringTools {
             result.put("message", "An integration running the file in dev mode reloads it now; otherwise restart the"
                                   + " integration for the change to take effect.");
         }
+        // the notes come before what the reload did: after "reloaded" a model takes the step for done. In the
+        // local-model benchmark (qwen4, Dec 2026) 9 of 15 runs of a jms step stopped there, with the note that
+        // variableReceive keeps the message at the end of the message; the 6 that acted on it passed
+        List<String> notesFirst = new ArrayList<>();
         if (waiting != null) {
-            result.put("message", result.getString("message") + " Note: " + waiting.summary() + " (see notes).");
+            notesFirst.add("Note: " + waiting.summary() + " (see notes).");
         }
         if (replyByHand) {
-            result.put("message", result.getString("message") + " Note: a JMS reply header is set by hand, and nothing"
-                                  + " is sent with pattern: InOut (see notes).");
+            notesFirst.add("Note: a JMS reply header is set by hand, and nothing"
+                           + " is sent with pattern: InOut (see notes).");
         }
         if (copies) {
-            result.put("message", result.getString("message") + " Note: a to: writes a copy of each file, while the file"
-                                  + " consumer still moves the file to .camel (see notes).");
+            notesFirst.add("Note: a to: writes a copy of each file, while the file"
+                           + " consumer still moves the file to .camel (see notes).");
         }
         if (replyReplaces) {
-            result.put("message", result.getString("message") + " Note: after a request-reply (InOut) the body is the"
-                                  + " reply, not the message that was sent; variableReceive on the to: keeps the"
-                                  + " message (see notes).");
+            notesFirst.add("Note: after a request-reply (InOut) the body is the"
+                           + " reply, not the message that was sent; variableReceive on the to: keeps the"
+                           + " message (see notes).");
         }
         if (appends) {
-            result.put("message", result.getString("message") + " Note: fileExist Append adds the messages to the file"
-                                  + " with nothing between them; appendChars on the to: adds a line break after each"
-                                  + " (see notes).");
+            notesFirst.add("Note: fileExist Append adds the messages to the file"
+                           + " with nothing between them; appendChars on the to: adds a line break after each"
+                           + " (see notes).");
         }
         if (duplicateNeverSeen) {
-            result.put("message", result.getString("message") + " Note: an idempotentConsumer skips duplicates, so a"
-                                  + " check of CamelDuplicateMessage in its steps is never true; skipDuplicate: false"
-                                  + " lets a duplicate reach them (see notes).");
+            notesFirst.add("Note: an idempotentConsumer skips duplicates, so a"
+                           + " check of CamelDuplicateMessage in its steps is never true; skipDuplicate: false"
+                           + " lets a duplicate reach them (see notes).");
+        }
+        if (listInLog) {
+            notesFirst.add("Note: a log message logs a list of maps, as the reload output shows (see notes).");
+        }
+        if (!notesFirst.isEmpty()) {
+            result.put("message", String.join(" ", notesFirst) + " " + result.getString("message"));
         }
         if (!repaired.isEmpty()) {
             result.put("repaired", new JsonArray(repaired));
@@ -2701,7 +2767,8 @@ public final class AuthoringTools {
         }
         if (file.indexOf('\n') >= 0) {
             throw new ToolExecutionException(
-                    "file has several lines, so it is not a file name: file names the file, e.g. routes.camel.yaml"
+                    "file has several lines, so it is not a file name: file names the file, e.g. "
+                                             + DEFAULT_SOURCE_FILE
                                              + (access.sourceArgument != null
                                                      ? ", and the source goes in " + access.sourceArgument : ""));
         }
@@ -2881,6 +2948,59 @@ public final class AuthoringTools {
     }
 
     // ---- argument helpers ----
+
+    /** The Camel version of the CLI's own catalog: the catalog tools answer for it when no version is set. */
+    private static final String OWN_VERSION = new DefaultCamelCatalog().getCatalogVersion();
+
+    /**
+     * As {@link #applyVersion(ToolContext, Map)}, and returns the note for the answer when the call asked for another
+     * version than the one the tools answer for without it, or null. A model can add a version nobody gave it: in the
+     * local-model benchmark (qwen4, Dec 2026) 192 doc calls asked for 4.10.0, 4.14.0 or 4.17.0 (the example in a tool
+     * description then), and got the options of a release more than a year old without a word that they were.
+     */
+    static String applyVersionWithNote(ToolContext ctx, Map<String, String> args) {
+        String asked = args.get("camelVersion");
+        if (asked == null || asked.isBlank()) {
+            return null;
+        }
+        asked = asked.trim();
+        // the version an MCP server applied for this call is not the integration's: without it the answer is the CLI's
+        boolean integration = ctx.camelVersion() != null && !ctx.isCamelVersionOfCall();
+        String own = integration ? ctx.camelVersion() : OWN_VERSION;
+        ctx.setCamelVersion(asked);
+        if (own == null || asked.equals(own)) {
+            return null;
+        }
+        return "This answer is for Camel " + asked + ", as this call asked. Without camelVersion it is for Camel " + own
+               + (integration ? ", the version of the integration" : ", the version of the Camel CLI")
+               + ". Leave camelVersion out unless the project runs another Camel version.";
+    }
+
+    /**
+     * Whether the catalog of the version the call answers for has the doc pages: the Camel catalog has them since Camel
+     * 4.22, so the catalog of an older version has the options, but no doc page, section or sample. In the local-model
+     * benchmark (qwen4, Dec 2026) a model asked 176 times for camelVersion 4.10.0, which nobody gave it, in 4 runs of
+     * one example: each section it asked for was not there, although the CLI's own catalog has it, and it asked again.
+     */
+    private static boolean hasDocPages(ToolContext ctx, CamelCatalog catalog) {
+        // the CLI's own catalog has them; every catalog that has the doc pages has the one of the log component
+        return ctx.camelVersion() == null || ctx.camelVersion().isBlank() || catalog.asciiDoc("log-component") != null;
+    }
+
+    /** The note of an answer from the CLI's own catalog, as the catalog of the version asked for has no doc pages. */
+    private static String noDocPagesNote(ToolContext ctx) {
+        return "The catalog of Camel " + ctx.camelVersion() + " has no doc pages (the catalog has them since Camel 4.22),"
+               + " so this answer is for Camel " + OWN_VERSION + ", the version of the Camel CLI. Leave camelVersion out"
+               + " unless the project runs another Camel version.";
+    }
+
+    /** The answer with the note of {@link #applyVersionWithNote(ToolContext, Map)}, when there is one. */
+    private static JsonObject withVersionNote(JsonObject answer, String note) {
+        if (note != null && answer != null) {
+            answer.put("camelVersionNote", note);
+        }
+        return answer;
+    }
 
     private static void applyVersion(ToolContext ctx, Map<String, String> args) {
         String version = args.get("camelVersion");

@@ -112,7 +112,7 @@ public class LambdaProducerCodeAndPayloadTest extends CamelTestSupport {
     public void createZipFileHeaderWinsOverBody() throws Exception {
         Map<String, Object> headers = createHeaders();
         headers.put(Lambda2Constants.ZIP_FILE, zipFilePath());
-        template.sendBodyAndHeaders("direct:createFunction", BODY_BYTES, headers);
+        template.sendBodyAndHeaders("direct:createFunctionZipFileHeader", BODY_BYTES, headers);
 
         FunctionCode code = clientMock.createFunctionRequest.code();
         assertArrayEquals(Files.readAllBytes(new File(zipFilePath()).toPath()), code.zipFile().asByteArray());
@@ -148,7 +148,7 @@ public class LambdaProducerCodeAndPayloadTest extends CamelTestSupport {
         headers.put(Lambda2Constants.S3_BUCKET, "mybucket");
         headers.put(Lambda2Constants.S3_KEY, "function.zip");
         IllegalArgumentException e
-                = assertFailsWith(() -> template.sendBodyAndHeaders("direct:createFunction", null, headers));
+                = assertFailsWith(() -> template.sendBodyAndHeaders("direct:createFunctionZipFileHeader", null, headers));
         assertTrue(e.getMessage().contains("not both"), e.getMessage());
     }
 
@@ -179,7 +179,8 @@ public class LambdaProducerCodeAndPayloadTest extends CamelTestSupport {
 
     @Test
     public void updateZipFileHeaderWinsOverBody() throws Exception {
-        template.sendBodyAndHeader("direct:updateFunction", BODY_BYTES, Lambda2Constants.ZIP_FILE, zipFilePath());
+        template.sendBodyAndHeader("direct:updateFunctionZipFileHeader", BODY_BYTES, Lambda2Constants.ZIP_FILE,
+                zipFilePath());
 
         UpdateFunctionCodeRequest request = clientMock.updateFunctionCodeRequest;
         assertArrayEquals(Files.readAllBytes(new File(zipFilePath()).toPath()), request.zipFile().asByteArray());
@@ -226,6 +227,12 @@ public class LambdaProducerCodeAndPayloadTest extends CamelTestSupport {
                         .to("aws2-lambda://GetHelloWithName?awsLambdaClient=#awsLambdaClient&operation=createFunction");
                 from("direct:updateFunction")
                         .to("aws2-lambda://GetHelloWithName?awsLambdaClient=#awsLambdaClient&operation=updateFunction");
+                from("direct:createFunctionZipFileHeader")
+                        .to("aws2-lambda://GetHelloWithName?awsLambdaClient=#awsLambdaClient&operation=createFunction"
+                            + "&allowZipFileFromHeader=true");
+                from("direct:updateFunctionZipFileHeader")
+                        .to("aws2-lambda://GetHelloWithName?awsLambdaClient=#awsLambdaClient&operation=updateFunction"
+                            + "&allowZipFileFromHeader=true");
             }
         };
     }

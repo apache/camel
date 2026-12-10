@@ -24,8 +24,6 @@ public class RedisKeyValueRepositoryConfigurer extends org.apache.camel.support.
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         org.apache.camel.component.redis.RedisKeyValueRepository target = (org.apache.camel.component.redis.RedisKeyValueRepository) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
-        case "deserializationfilter":
-        case "deserializationFilter": target.setDeserializationFilter(property(camelContext, java.lang.String.class, value)); return true;
         case "endpoint": target.setEndpoint(property(camelContext, java.lang.String.class, value)); return true;
         case "keyprefix":
         case "keyPrefix": target.setKeyPrefix(property(camelContext, java.lang.String.class, value)); return true;
@@ -37,8 +35,6 @@ public class RedisKeyValueRepositoryConfigurer extends org.apache.camel.support.
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
-        case "deserializationfilter":
-        case "deserializationFilter": return java.lang.String.class;
         case "endpoint": return java.lang.String.class;
         case "keyprefix":
         case "keyPrefix": return java.lang.String.class;
@@ -51,8 +47,6 @@ public class RedisKeyValueRepositoryConfigurer extends org.apache.camel.support.
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
         org.apache.camel.component.redis.RedisKeyValueRepository target = (org.apache.camel.component.redis.RedisKeyValueRepository) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
-        case "deserializationfilter":
-        case "deserializationFilter": return target.getDeserializationFilter();
         case "endpoint": return target.getEndpoint();
         case "keyprefix":
         case "keyPrefix": return target.getKeyPrefix();

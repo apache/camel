@@ -19,6 +19,8 @@ package org.apache.camel.telemetry;
 public class TagConstants {
 
     public static final String ERROR = "error";
+    // the type of error (OpenTelemetry semantic convention): HTTP status code or fully qualified exception class name
+    public static final String ERROR_TYPE = "error.type";
     public static final String COMPONENT = "component";
     public static final String EXCHANGE_ID = "exchangeId";
     public static final String ROUTE_ID = "camel.route.id";
@@ -56,5 +58,6 @@ public class TagConstants {
 
     // Exception attributes
     public static final String EXCEPTION_ESCAPED = "exception.escaped";
+    public static final String EXCEPTION_TYPE = "exception.type";
     public static final String EXCEPTION_MESSAGE = "exception.message";
 }

@@ -162,6 +162,18 @@ public class RestConsumerContextPathMatcherTest {
     }
 
     @Test
+    void restrictMethodMatchesWholeMethodNames() {
+        List<RestConsumerContextPathMatcher.ConsumerPath<MockConsumerPath>> consumerPaths = new ArrayList<>();
+        consumerPaths.add(new MockConsumerPath("GET, POST", "/camel/methods"));
+
+        assertNotNull(RestConsumerContextPathMatcher.matchBestPath("POST", "/camel/methods", consumerPaths));
+        assertNotNull(RestConsumerContextPathMatcher.matchBestPath("post", "/camel/methods", consumerPaths));
+        assertNull(RestConsumerContextPathMatcher.matchBestPath("OST", "/camel/methods", consumerPaths));
+        assertNull(RestConsumerContextPathMatcher.matchBestPath("ET", "/camel/methods", consumerPaths));
+        assertNull(RestConsumerContextPathMatcher.matchBestPath("PUT", "/camel/methods", consumerPaths));
+    }
+
+    @Test
     public void testRestConsumerContextPathMatcherOrder() {
         List<RestConsumerContextPathMatcher.ConsumerPath<MockConsumerPath>> consumerPaths = new ArrayList<>();
         consumerPaths.add(new MockConsumerPath("GET", "/camel/*"));

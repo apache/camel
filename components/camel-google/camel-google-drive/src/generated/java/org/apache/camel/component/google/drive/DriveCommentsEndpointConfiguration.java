@@ -32,16 +32,16 @@ public final class DriveCommentsEndpointConfiguration extends GoogleDriveConfigu
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The ID of the file"), @ApiMethod(methodName = "delete", description="The ID of the file"), @ApiMethod(methodName = "get", description="The ID of the file"), @ApiMethod(methodName = "list", description="The ID of the file"), @ApiMethod(methodName = "update", description="The ID of the file")})
     private String fileId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="Whether to return deleted comments"), @ApiMethod(methodName = "list", description="Whether to include deleted comments")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="Whether to return deleted comments", optional = true), @ApiMethod(methodName = "list", description="Whether to include deleted comments", optional = true)})
     private java.lang.Boolean includeDeleted;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of comments to return per page, default 20, at most 100")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of comments to return per page, default 20, at most 100", optional = true)})
     private java.lang.Integer pageSize;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The token for continuing a previous list request on the next page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The token for continuing a previous list request on the next page", optional = true)})
     private java.lang.String pageToken;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The minimum value of 'modifiedTime' for the result comments (RFC 3339 date-time)")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The minimum value of 'modifiedTime' for the result comments (RFC 3339 date-time)", optional = true)})
     private java.lang.String startModifiedTime;
 
     public String getCommentId() {

@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.alibaba.oss;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 import com.aliyun.sdk.service.oss2.OSSClient;
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
@@ -155,6 +158,14 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
 
     private boolean autowiredOssClient;
 
+    // the number of producers and consumers of this endpoint that are started and use its client, guarded by lock
+    private int clientUsers;
+
+    // the objects that the consumers of this endpoint took and have not released yet. A start of the route after a
+    // stop creates a new consumer, which does not take them again either. A stop of this endpoint keeps them while one
+    // of its producers or consumers runs, unless Camel stops
+    private final Set<String> inProgress = ConcurrentHashMap.newKeySet();
+
     public OSSEndpoint() {
     }
 
@@ -203,18 +214,62 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return OSSUtils.createClient(this);
     }
 
+    /**
+     * Counts a producer or consumer of this endpoint that starts and uses its client. A stop of this endpoint closes
+     * the client it created only when none of them runs, or when Camel stops.
+     */
+    void retainClient() {
+        lock.lock();
+        try {
+            clientUsers++;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Removes from the count a producer or consumer of this endpoint that stops. The last of them closes the client
+     * that this endpoint created, if this endpoint is stopping or stopped by then.
+     */
+    void releaseClient() throws Exception {
+        lock.lock();
+        try {
+            if (--clientUsers == 0 && isStoppingOrStopped()) {
+                closeClient();
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    Set<String> getInProgress() {
+        return inProgress;
+    }
+
     @Override
     protected void doStop() throws Exception {
         lock.lock();
         try {
-            if (ossClient != null && !autowiredOssClient) {
-                ossClient.close();
-                ossClient = null;
+            // removing a route that consumes from this endpoint stops it, also when other routes still use its client.
+            // Then this endpoint keeps the client and the objects in progress. The last producer or consumer that
+            // stops closes the client that this endpoint created. While Camel stops, this endpoint empties the set
+            // and closes that client also if a producer still uses it. Camel may stop that producer later, or never
+            if (clientUsers == 0 || getCamelContext().isStopping()) {
+                inProgress.clear();
+                closeClient();
             }
         } finally {
             lock.unlock();
         }
         super.doStop();
+    }
+
+    // called with the lock of this endpoint held
+    private void closeClient() throws Exception {
+        if (ossClient != null && !autowiredOssClient) {
+            ossClient.close();
+            ossClient = null;
+        }
     }
 
     public String getOperation() {

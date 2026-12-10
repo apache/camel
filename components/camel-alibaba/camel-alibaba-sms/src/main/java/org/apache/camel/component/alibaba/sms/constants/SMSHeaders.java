@@ -62,7 +62,7 @@ public final class SMSHeaders {
 
     @Metadata(label = "producer",
               description = "The request ID that Short Message Service returns in the response to the operation. The producer"
-                            + " sets it, unless the exchange fails.",
+                            + " removes it before a request, and sets it from a response with the Code OK.",
               javaType = "String")
     public static final String REQUEST_ID = SMSProperties.REQUEST_ID;
 

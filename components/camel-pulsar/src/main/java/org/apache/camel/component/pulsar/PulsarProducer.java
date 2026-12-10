@@ -131,13 +131,19 @@ public class PulsarProducer extends DefaultAsyncProducer {
                         .sendTimeout(configuration.getSendTimeoutMs(), TimeUnit.MILLISECONDS)
                         .blockIfQueueFull(configuration.isBlockIfQueueFull())
                         .maxPendingMessages(configuration.getMaxPendingMessages())
-                        .maxPendingMessagesAcrossPartitions(configuration.getMaxPendingMessagesAcrossPartitions())
-                        .batchingMaxPublishDelay(configuration.getBatchingMaxPublishDelayMicros(), TimeUnit.MICROSECONDS)
-                        .batchingMaxMessages(configuration.getMaxPendingMessages())
+                        // the Pulsar client rejects a value below maxPendingMessages, which may be raised alone
+                        .maxPendingMessagesAcrossPartitions(Math.max(configuration.getMaxPendingMessagesAcrossPartitions(),
+                                configuration.getMaxPendingMessages()))
+                        .batchingMaxMessages(configuration.getBatchingMaxMessages())
                         .enableBatching(configuration.isBatchingEnabled()).batcherBuilder(configuration.getBatcherBuilder())
                         .compressionType(configuration.getCompressionType())
                         .hashingScheme(HashingScheme.valueOf(configuration.getHashingScheme()))
                         .enableChunking(configuration.isChunkingEnabled());
+                if (configuration.isBatchingEnabled()) {
+                    // only used for batching, and the Pulsar client rejects a delay below 1 millisecond
+                    producerBuilder.batchingMaxPublishDelay(configuration.getBatchingMaxPublishDelayMicros(),
+                            TimeUnit.MICROSECONDS);
+                }
                 if (ObjectHelper.isNotEmpty(configuration.getMessageRouter())) {
                     producerBuilder.messageRouter(configuration.getMessageRouter());
                 } else {

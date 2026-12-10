@@ -24,6 +24,8 @@ import org.apache.camel.Exchange;
 
 final class A2AHttpPathSupport {
 
+    private static final char[] HEX_DIGITS = "0123456789ABCDEF".toCharArray();
+
     private A2AHttpPathSupport() {
     }
 
@@ -93,6 +95,29 @@ final class A2AHttpPathSupport {
             normalized = normalized.substring(basePath.length());
         }
         return normalized;
+    }
+
+    /**
+     * Percent-encodes a value as one segment of a path: every character other than the unreserved ones of RFC 3986
+     * (letters, digits, -, ., _ and ~) is written as %XX of its UTF-8 bytes, so that a / : ? # % or a space in an id
+     * stays inside the segment. {@link #decodePathSegment(String)} reads it back.
+     */
+    static String encodePathSegment(String value) {
+        if (value == null) {
+            return null;
+        }
+        byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
+        StringBuilder sb = new StringBuilder(bytes.length);
+        for (byte b : bytes) {
+            int c = b & 0xFF;
+            if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+                    || c == '-' || c == '.' || c == '_' || c == '~') {
+                sb.append((char) c);
+            } else {
+                sb.append('%').append(HEX_DIGITS[c >> 4]).append(HEX_DIGITS[c & 0xF]);
+            }
+        }
+        return sb.toString();
     }
 
     private static String decodePathSegment(String value) {

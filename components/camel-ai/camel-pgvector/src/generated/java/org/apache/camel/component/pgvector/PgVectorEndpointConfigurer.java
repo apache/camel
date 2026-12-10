@@ -27,6 +27,8 @@ public class PgVectorEndpointConfigurer extends PropertyConfigurerSupport implem
         case "action": target.getConfiguration().setAction(property(camelContext, org.apache.camel.component.pgvector.PgVectorAction.class, value)); return true;
         case "datasource":
         case "dataSource": target.getConfiguration().setDataSource(property(camelContext, javax.sql.DataSource.class, value)); return true;
+        case "deletefilter":
+        case "deleteFilter": target.setDeleteFilter(property(camelContext, java.lang.String.class, value)); return true;
         case "dimension": target.getConfiguration().setDimension(property(camelContext, int.class, value)); return true;
         case "distancetype":
         case "distanceType": target.getConfiguration().setDistanceType(property(camelContext, org.apache.camel.component.pgvector.PgVectorDistanceType.class, value)); return true;
@@ -47,6 +49,8 @@ public class PgVectorEndpointConfigurer extends PropertyConfigurerSupport implem
         case "action": return org.apache.camel.component.pgvector.PgVectorAction.class;
         case "datasource":
         case "dataSource": return javax.sql.DataSource.class;
+        case "deletefilter":
+        case "deleteFilter": return java.lang.String.class;
         case "dimension": return int.class;
         case "distancetype":
         case "distanceType": return org.apache.camel.component.pgvector.PgVectorDistanceType.class;
@@ -63,6 +67,8 @@ public class PgVectorEndpointConfigurer extends PropertyConfigurerSupport implem
         case "action": return target.getConfiguration().getAction();
         case "datasource":
         case "dataSource": return target.getConfiguration().getDataSource();
+        case "deletefilter":
+        case "deleteFilter": return target.getDeleteFilter();
         case "dimension": return target.getConfiguration().getDimension();
         case "distancetype":
         case "distanceType": return target.getConfiguration().getDistanceType();

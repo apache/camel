@@ -1024,8 +1024,7 @@ public interface SmbEndpointBuilderFactory {
          * for the read locks that retry (changed, fileLock and rename, and also
          * idempotent-changed and idempotent-rename of the file component). For
          * example, set a higher interval with readLock=changed to cater for
-         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
-         * components use 5000 by default. readLockTimeout must be higher than
+         * slow writes. readLockTimeout must be higher than
          * readLockCheckInterval; as a rule of thumb, make the timeout at least
          * 2 or 3 times the interval, so the read lock has enough time to be
          * acquired before the timeout.
@@ -1047,8 +1046,7 @@ public interface SmbEndpointBuilderFactory {
          * for the read locks that retry (changed, fileLock and rename, and also
          * idempotent-changed and idempotent-rename of the file component). For
          * example, set a higher interval with readLock=changed to cater for
-         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
-         * components use 5000 by default. readLockTimeout must be higher than
+         * slow writes. readLockTimeout must be higher than
          * readLockCheckInterval; as a rule of thumb, make the timeout at least
          * 2 or 3 times the interval, so the read lock has enough time to be
          * acquired before the timeout.
@@ -1100,42 +1098,6 @@ public interface SmbEndpointBuilderFactory {
          */
         default SmbEndpointConsumerBuilder readLockLoggingLevel(String readLockLoggingLevel) {
             doSetProperty("readLockLoggingLevel", readLockLoggingLevel);
-            return this;
-        }
-        /**
-         * Whether the changed, fileLock and rename read locks also create a
-         * marker file, to keep other processes from picking up the same files.
-         * Set it to false, for example, to not write marker files to the file
-         * system. Only used by the file component.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: lock
-         * 
-         * @param readLockMarkerFile the value to set
-         * @return the dsl builder
-         */
-        default SmbEndpointConsumerBuilder readLockMarkerFile(boolean readLockMarkerFile) {
-            doSetProperty("readLockMarkerFile", readLockMarkerFile);
-            return this;
-        }
-        /**
-         * Whether the changed, fileLock and rename read locks also create a
-         * marker file, to keep other processes from picking up the same files.
-         * Set it to false, for example, to not write marker files to the file
-         * system. Only used by the file component.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: lock
-         * 
-         * @param readLockMarkerFile the value to set
-         * @return the dsl builder
-         */
-        default SmbEndpointConsumerBuilder readLockMarkerFile(String readLockMarkerFile) {
-            doSetProperty("readLockMarkerFile", readLockMarkerFile);
             return this;
         }
         /**
@@ -1217,11 +1179,10 @@ public interface SmbEndpointBuilderFactory {
          * granted within the timeout, the file is skipped and tried again on
          * the next poll. 0 or lower waits forever. Used by the changed,
          * fileLock and rename read locks (and also idempotent-changed and
-         * idempotent-rename of the file component). The ftp, ftps, sftp,
-         * mina-sftp and azure-files components use 20000 by default.
-         * readLockTimeout must be higher than readLockCheckInterval; as a rule
-         * of thumb, make the timeout at least 2 or 3 times the interval, so the
-         * read lock has enough time to be acquired before the timeout.
+         * idempotent-rename of the file component). readLockTimeout must be
+         * higher than readLockCheckInterval; as a rule of thumb, make the
+         * timeout at least 2 or 3 times the interval, so the read lock has
+         * enough time to be acquired before the timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1240,11 +1201,10 @@ public interface SmbEndpointBuilderFactory {
          * granted within the timeout, the file is skipped and tried again on
          * the next poll. 0 or lower waits forever. Used by the changed,
          * fileLock and rename read locks (and also idempotent-changed and
-         * idempotent-rename of the file component). The ftp, ftps, sftp,
-         * mina-sftp and azure-files components use 20000 by default.
-         * readLockTimeout must be higher than readLockCheckInterval; as a rule
-         * of thumb, make the timeout at least 2 or 3 times the interval, so the
-         * read lock has enough time to be acquired before the timeout.
+         * idempotent-rename of the file component). readLockTimeout must be
+         * higher than readLockCheckInterval; as a rule of thumb, make the
+         * timeout at least 2 or 3 times the interval, so the read lock has
+         * enough time to be acquired before the timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1776,11 +1736,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1799,11 +1759,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3031,11 +2991,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3054,11 +3014,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3881,11 +3841,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3904,11 +3864,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

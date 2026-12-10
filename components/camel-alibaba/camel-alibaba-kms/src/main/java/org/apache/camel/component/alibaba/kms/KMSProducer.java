@@ -35,6 +35,8 @@ public class KMSProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
+        // the request ID of an earlier call must not stay, also when this one fails
+        exchange.getMessage().removeHeader(KMSHeaders.REQUEST_ID);
         KMSEndpoint endpoint = getEndpoint();
         ClientConfigurations configuration = KMSUtils.createClientConfigurations(endpoint, exchange);
 

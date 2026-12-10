@@ -941,8 +941,7 @@ public interface FileEndpointBuilderFactory {
          * for the read locks that retry (changed, fileLock and rename, and also
          * idempotent-changed and idempotent-rename of the file component). For
          * example, set a higher interval with readLock=changed to cater for
-         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
-         * components use 5000 by default. readLockTimeout must be higher than
+         * slow writes. readLockTimeout must be higher than
          * readLockCheckInterval; as a rule of thumb, make the timeout at least
          * 2 or 3 times the interval, so the read lock has enough time to be
          * acquired before the timeout.
@@ -964,8 +963,7 @@ public interface FileEndpointBuilderFactory {
          * for the read locks that retry (changed, fileLock and rename, and also
          * idempotent-changed and idempotent-rename of the file component). For
          * example, set a higher interval with readLock=changed to cater for
-         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
-         * components use 5000 by default. readLockTimeout must be higher than
+         * slow writes. readLockTimeout must be higher than
          * readLockCheckInterval; as a rule of thumb, make the timeout at least
          * 2 or 3 times the interval, so the read lock has enough time to be
          * acquired before the timeout.
@@ -1406,11 +1404,10 @@ public interface FileEndpointBuilderFactory {
          * granted within the timeout, the file is skipped and tried again on
          * the next poll. 0 or lower waits forever. Used by the changed,
          * fileLock and rename read locks (and also idempotent-changed and
-         * idempotent-rename of the file component). The ftp, ftps, sftp,
-         * mina-sftp and azure-files components use 20000 by default.
-         * readLockTimeout must be higher than readLockCheckInterval; as a rule
-         * of thumb, make the timeout at least 2 or 3 times the interval, so the
-         * read lock has enough time to be acquired before the timeout.
+         * idempotent-rename of the file component). readLockTimeout must be
+         * higher than readLockCheckInterval; as a rule of thumb, make the
+         * timeout at least 2 or 3 times the interval, so the read lock has
+         * enough time to be acquired before the timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1429,11 +1426,10 @@ public interface FileEndpointBuilderFactory {
          * granted within the timeout, the file is skipped and tried again on
          * the next poll. 0 or lower waits forever. Used by the changed,
          * fileLock and rename read locks (and also idempotent-changed and
-         * idempotent-rename of the file component). The ftp, ftps, sftp,
-         * mina-sftp and azure-files components use 20000 by default.
-         * readLockTimeout must be higher than readLockCheckInterval; as a rule
-         * of thumb, make the timeout at least 2 or 3 times the interval, so the
-         * read lock has enough time to be acquired before the timeout.
+         * idempotent-rename of the file component). readLockTimeout must be
+         * higher than readLockCheckInterval; as a rule of thumb, make the
+         * timeout at least 2 or 3 times the interval, so the read lock has
+         * enough time to be acquired before the timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 

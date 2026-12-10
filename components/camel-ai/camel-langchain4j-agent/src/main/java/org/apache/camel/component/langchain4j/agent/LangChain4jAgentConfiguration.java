@@ -84,6 +84,18 @@ public class LangChain4jAgentConfiguration implements Cloneable {
                             + " removes tags from this list for one message.")
     private String tags;
 
+    @UriParam(description = "A comma-separated list of guardrail tags. The agent checks each message with the routes that"
+                            + " start from an ai-guardrail endpoint with one of these tags: the input routes before the"
+                            + " model is called, the output routes on its answer. A tag may have input routes, output"
+                            + " routes or both. A tag without any route fails the startup when the agent starts"
+                            + " with the context; for an agent route added later, its calls fail until the tag has a"
+                            + " route. Requires"
+                            + " camel-ai-guardrail on the classpath."
+                            + " Only works when Camel creates the agent, from agentConfiguration or provider: an endpoint"
+                            + " with agent or agentFactory, or with an Agent bean from the registry (autowired or looked up"
+                            + " by the agent id), fails to start, also when the option is set on the component.")
+    private String guardrailTags;
+
     @UriParam(description = "The MCP (Model Context Protocol) clients, of type dev.langchain4j.mcp.client.McpClient, whose"
                             + " tools are offered to the model, as references to beans in the registry, for example"
                             + " #myMcpClient1,#myMcpClient2. The producer does not close them.",
@@ -177,6 +189,14 @@ public class LangChain4jAgentConfiguration implements Cloneable {
 
     public void setTags(String tags) {
         this.tags = tags;
+    }
+
+    public String getGuardrailTags() {
+        return guardrailTags;
+    }
+
+    public void setGuardrailTags(String guardrailTags) {
+        this.guardrailTags = guardrailTags;
     }
 
     public String getProvider() {

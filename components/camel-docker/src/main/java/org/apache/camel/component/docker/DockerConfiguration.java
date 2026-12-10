@@ -57,12 +57,13 @@ public class DockerConfiguration implements Cloneable {
                             + " the transport apply.")
     private Integer requestTimeout;
     @UriParam(label = "security",
-              description = "Whether to connect to the Docker daemon with HTTPS, using the certificates in certPath, which"
-                            + " is then required.")
+              description = "Whether to connect to the Docker daemon with TLS (HTTPS), using the certificates in certPath,"
+                            + " which is then required. Creating the client fails when certPath is not a directory with the"
+                            + " files ca.pem, cert.pem and key.pem.")
     private boolean secure;
     @UriParam(label = "security",
-              description = "The directory with the certificates and the key of the client (ca.pem, cert.pem and"
-                            + " key.pem), used when secure is enabled.")
+              description = "The directory with the CA certificate, and the certificate and the key of the client (ca.pem,"
+                            + " cert.pem and key.pem), used when secure or tlsVerify is enabled.")
     private String certPath;
     @UriParam(label = "advanced", defaultValue = "100",
               description = "Not used: the component does not pass this value to the DockerCmdExecFactory.")
@@ -78,7 +79,10 @@ public class DockerConfiguration implements Cloneable {
     @Metadata(deprecationNote = "Not used: nothing reads this option when the Docker client is built")
     @Deprecated
     private boolean followRedirectFilter;
-    @UriParam(label = "security", defaultValue = "false")
+    @UriParam(label = "security", defaultValue = "false",
+              description = "Whether to connect to the Docker daemon with TLS (HTTPS), as the DOCKER_TLS_VERIFY environment"
+                            + " variable does for the Docker CLI. The same as secure: the certificates in certPath are"
+                            + " then required, and the daemon is verified with the CA certificate in ca.pem.")
     private boolean tlsVerify;
     @UriParam(label = "producer,security", defaultValue = "false", security = "insecure:dev", insecureValue = "true")
     private boolean allowConnectionAndCredentialsFromHeaders;
@@ -259,7 +263,8 @@ public class DockerConfiguration implements Cloneable {
     }
 
     /**
-     * Check TLS
+     * Whether to connect to the Docker daemon with TLS (HTTPS), as the DOCKER_TLS_VERIFY environment variable does for
+     * the Docker CLI. The same as secure: the certificates in certPath are then required.
      */
     public void setTlsVerify(boolean tlsVerify) {
         this.tlsVerify = tlsVerify;

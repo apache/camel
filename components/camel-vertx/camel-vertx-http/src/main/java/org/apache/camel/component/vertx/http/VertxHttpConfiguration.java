@@ -93,7 +93,7 @@ public class VertxHttpConfiguration {
               description = "Whether to use a Vert.x WebClientSession, which keeps the cookies of the responses and"
                             + " sends them with the next requests. The cookies are kept in the cookieStore.")
     private boolean sessionManagement;
-    @UriParam(label = "producer", defaultValue = "InMemoryCookieStore",
+    @UriParam(label = "producer",
               description = "A custom CookieStore that holds the cookies when sessionManagement is enabled. When not"
                             + " set, an in-memory CookieStore is used.")
     private CookieStore cookieStore;
@@ -112,7 +112,9 @@ public class VertxHttpConfiguration {
     @UriParam(label = "security", security = "secret",
               description = "The bearer token to use for bearer token authentication.")
     private String bearerToken;
-    @UriParam(label = "security", description = "To configure security using SSLContextParameters.")
+    @UriParam(label = "security",
+              description = "To configure security using SSLContextParameters. Used for https:// addresses only: an"
+                            + " http:// address is called without TLS.")
     private SSLContextParameters sslContextParameters;
     @UriParam(label = "proxy",
               description = "The host name of the proxy server. The proxy options are not applied when"

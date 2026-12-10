@@ -43,6 +43,12 @@ public class NettyHttpTwoRoutesBootstrapConfigurationTest extends BaseNettyTestS
         return bootstrapConfiguration;
     }
 
+    @Override
+    protected boolean isUseSharedEventLoopGroups() {
+        // the server must use the workerCount of the bootstrap configuration
+        return false;
+    }
+
     @Test
     public void testTwoRoutes() throws Exception {
         getMockEndpoint("mock:foo").expectedBodiesReceived("Hello World");

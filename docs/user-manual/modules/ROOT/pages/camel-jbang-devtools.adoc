@@ -109,7 +109,7 @@ For complex components (Kafka, AWS, etc.), a Kamelet is often simpler:
 
 [source,bash]
 ----
-$ camel cmd send --body=file:payload.json --uri='kamelet:mqtt-sink?brokerUrl=tcp://mybroker:1883&topic=temperature'
+$ camel cmd send --body=file:payload.json --uri='kamelet:mqtt5-sink?brokerUrl=tcp://mybroker:1883&topic=temperature'
 ----
 
 Without a name, a message for an integration goes to the integration that runs: with no `--endpoint` (the first
