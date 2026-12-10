@@ -30,6 +30,7 @@ import com.azure.resourcemanager.appservice.models.AppSetting;
 import com.azure.resourcemanager.appservice.models.FunctionApp;
 import com.azure.resourcemanager.appservice.models.FunctionAppBasic;
 import com.azure.resourcemanager.appservice.models.FunctionEnvelope;
+import com.azure.resourcemanager.appservice.models.WebAppBase;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
@@ -324,7 +325,9 @@ public class FunctionsProducer extends DefaultProducer {
         // Build the function app - create with app settings to avoid creating an unused storage account
         String functionsRuntimeVersion = ObjectHelper.isNotEmpty(runtimeVersion) ? runtimeVersion : "~4";
 
-        FunctionApp.DefinitionStages.WithCreate definition = appServiceManager.functionApps()
+        // withAppSetting() returns WebAppBase.DefinitionStages.WithCreate<FunctionApp> (supertype of
+        // FunctionApp.DefinitionStages.WithCreate), so declare definition with the broader type.
+        WebAppBase.DefinitionStages.WithCreate<FunctionApp> definition = appServiceManager.functionApps()
                 .define(functionAppName)
                 .withRegion(location)
                 .withExistingResourceGroup(resourceGroup)
