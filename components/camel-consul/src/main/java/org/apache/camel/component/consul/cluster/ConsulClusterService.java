@@ -45,9 +45,10 @@ public final class ConsulClusterService extends AbstractCamelClusterService<Cons
                             + " key, named rootPath/namespace.",
               defaultValue = "/camel")
     private String rootPath;
-    @Metadata(description = "The datacenter passed to the blocking watch query that watches the lock key."
-                            + " Session operations (createSession, renewSession, destroySession, acquireLock,"
-                            + " releaseLock) always use the datacenter of the Consul agent.")
+    @Metadata(description = "The datacenter passed to all Consul operations: the blocking watch query that watches"
+                            + " the lock key, session operations (createSession, renewSession, destroySession),"
+                            + " and key-value operations (acquireLock, releaseLock). When not set, the datacenter"
+                            + " of the Consul agent is used.")
     private String datacenter;
     @Metadata(label = "security", description = "The SSL configuration of the HTTPS connection to the Consul agent.")
     private SSLContextParameters sslContextParameters;
@@ -92,8 +93,7 @@ public final class ConsulClusterService extends AbstractCamelClusterService<Cons
     private int sessionRefreshInterval;
     @Metadata(label = "advanced",
               description = "The wait time in seconds of the blocking query that watches the lock key. The session is"
-                            + " renewed after each answer; keep it well below sessionTtl. When set, blockSeconds"
-                            + " overrides sessionRefreshInterval for the blocking-query wait.",
+                            + " renewed after each answer; keep it well below sessionTtl.",
               defaultValue = "10")
     private int blockSeconds;
     @Metadata(label = "advanced",

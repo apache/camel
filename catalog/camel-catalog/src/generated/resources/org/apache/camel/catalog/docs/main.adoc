@@ -929,10 +929,10 @@ The camel.cluster.consul supports 17 options, which are listed below.
 |===
 | Name | Description | Default | Type
 | `camel.cluster.consul.aclToken` | The ACL token that the client sends with each request to Consul, in the X-Consul-Token header. |  | String
-| `camel.cluster.consul.blockSeconds` | The wait time in seconds of the blocking query that watches the lock key. The session is renewed after each answer; keep it well below sessionTtl. When set, blockSeconds overrides sessionRefreshInterval for the blocking-query wait. | 10 | int
+| `camel.cluster.consul.blockSeconds` | The wait time in seconds of the blocking query that watches the lock key. The session is renewed after each answer; keep it well below sessionTtl. | 10 | int
 | `camel.cluster.consul.configuration` | An existing configuration (ConsulClusterConfiguration). When set, the other options of this cluster service are not used. |  | ConsulClusterConfiguration
 | `camel.cluster.consul.connectTimeout` | The connect timeout in milliseconds of the HTTP client. When not set or 0, the default of the OkHttp client (10 seconds) applies. |  | int
-| `camel.cluster.consul.datacenter` | The datacenter passed to the blocking watch query that watches the lock key. Session operations (createSession, renewSession, destroySession, acquireLock, releaseLock) always use the datacenter of the Consul agent. |  | String
+| `camel.cluster.consul.datacenter` | The datacenter passed to all Consul operations: the blocking watch query that watches the lock key, session operations (createSession, renewSession, destroySession), and key-value operations (acquireLock, releaseLock). When not set, the datacenter of the Consul agent is used. |  | String
 | `camel.cluster.consul.enabled` | Whether to enable this cluster service. | true | boolean
 | `camel.cluster.consul.id` | The id of this cluster service. Consul identifies the cluster members and the leader by the ids of their Consul sessions, not by this id. |  | String
 | `camel.cluster.consul.password` | The password for HTTP basic authentication to the Consul agent. Used only together with userName. |  | String

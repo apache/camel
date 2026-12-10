@@ -516,10 +516,19 @@ class ConsulClusterViewRecoveryTest {
 
     @Test
     void usesBlockSecondsAndDatacenterInQueryOptions() throws Exception {
-        // The blockSeconds and datacenter options must be passed to the blocking query that watches the lock key.
-        // Start a service with custom blockSeconds and datacenter
+        // The blockSeconds and datacenter options must be passed to the blocking watch query and to all session
+        // operations (createSession, renewSession, destroySession, acquireLock, releaseLock).
         CamelContext otherContext = new DefaultCamelContext();
         try {
+            // stub the dc-aware variants that the production code now calls
+            when(sessionClient.createSession(any(Session.class), eq("dc2")))
+                    .thenAnswer(inv -> ImmutableSessionCreatedResponse.builder().id("session-dc2").build());
+            when(sessionClient.renewSession(eq("session-dc2"), eq("dc2")))
+                    .thenReturn(Optional.of(mock(SessionInfo.class)));
+            when(sessionClient.getSessionInfo(eq("session-dc2"), eq("dc2")))
+                    .thenReturn(Optional.of(mock(SessionInfo.class)));
+            when(keyValueClient.acquireLock(eq(PATH), eq("session-dc2"), eq("dc2"))).thenReturn(true);
+
             ConsulClusterConfiguration cfg = new ConsulClusterConfiguration() {
                 @Override
                 public Consul createConsulClient(CamelContext camelContext) {
@@ -539,7 +548,10 @@ class ConsulClusterViewRecoveryTest {
 
             svc.getView(NAMESPACE);
 
-            // capture the QueryOptions passed to the first watch
+            // verify createSession was called with the datacenter
+            verify(sessionClient, timeout(5000).atLeastOnce()).createSession(any(Session.class), eq("dc2"));
+
+            // capture the QueryOptions passed to the first watch and verify blockSeconds + datacenter
             ArgumentCaptor<QueryOptions> captor = ArgumentCaptor.forClass(QueryOptions.class);
             verify(keyValueClient, timeout(5000).atLeastOnce()).getValue(eq(PATH), captor.capture(), any());
 
@@ -549,8 +561,13 @@ class ConsulClusterViewRecoveryTest {
                     "Expected wait to start with '42' but got: " + opts.getWait());
             assertEquals(Optional.of("dc2"), opts.getDatacenter(),
                     "Expected datacenter 'dc2' but got: " + opts.getDatacenter());
+
+            // verify acquireLock was called with the datacenter
+            verify(keyValueClient, timeout(5000).atLeastOnce()).acquireLock(eq(PATH), anyString(), eq("dc2"));
         } finally {
             otherContext.stop();
+            // verify destroySession was called with the datacenter on shutdown
+            verify(sessionClient, timeout(5000).atLeastOnce()).destroySession(anyString(), eq("dc2"));
         }
     }
 
