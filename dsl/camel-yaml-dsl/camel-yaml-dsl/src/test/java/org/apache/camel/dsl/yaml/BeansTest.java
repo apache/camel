@@ -27,6 +27,9 @@ import org.apache.camel.dsl.yaml.support.model.MyCtrBean;
 import org.apache.camel.dsl.yaml.support.model.MyDestroyBean;
 import org.apache.camel.dsl.yaml.support.model.MyFacBean;
 import org.apache.camel.dsl.yaml.support.model.MyFacHelper;
+import org.apache.camel.dsl.yaml.support.model.MyFacInstanceHelper;
+import org.apache.camel.support.KeyValueIdempotentRepository;
+import org.apache.camel.support.MemoryKeyValueRepository;
 import org.apache.camel.support.processor.idempotent.FileIdempotentRepository;
 import org.junit.jupiter.api.Test;
 
@@ -201,6 +204,65 @@ class BeansTest extends YamlTestSupport {
         assertThat(fac.getField1()).isEqualTo("fac1");
         assertThat(fac.getField2()).isEqualTo("fac2");
         assertThat(fac.getAge()).isEqualTo(43);
+    }
+
+    @Test
+    void beansWithFactoryBeanInstance() throws Exception {
+        // the factory bean is a bean in the registry, and its factory methods are instance methods
+        loadRoutes("""
+                    - beans:
+                      - name: myHelper
+                        type: %s
+                        properties:
+                          prefix: 'x-'
+                      - name: myFac
+                        type: %s
+                        factoryBean: myHelper
+                        factoryMethod: createBean
+                        constructors:
+                          0: 'fac1'
+                          1: 'fac2'
+                        properties:
+                          age: 43
+                      - name: myDefault
+                        type: %s
+                        factoryBean: myHelper
+                        factoryMethod: createDefault
+                """.formatted(MyFacInstanceHelper.class.getName(), MyFacBean.class.getName(), MyFacBean.class.getName()));
+
+        MyFacBean fac = context.getRegistry().lookupByNameAndType("myFac", MyFacBean.class);
+        assertThat(fac.getField1()).isEqualTo("x-fac1");
+        assertThat(fac.getField2()).isEqualTo("x-fac2");
+        assertThat(fac.getAge()).isEqualTo(43);
+
+        MyFacBean def = context.getRegistry().lookupByNameAndType("myDefault", MyFacBean.class);
+        assertThat(def.getField1()).isEqualTo("x-default1");
+        assertThat(def.getField2()).isEqualTo("x-default2");
+    }
+
+    @Test
+    void beansWithConstructorReference() throws Exception {
+        // the example of the 4.23 upgrade guide: a constructor argument refers to another bean with #name
+        loadRoutes("""
+                    - beans:
+                      - name: kvStore
+                        type: org.apache.camel.support.MemoryKeyValueRepository
+                      - name: myRepo
+                        type: org.apache.camel.support.KeyValueIdempotentRepository
+                        constructors:
+                          0: '#kvStore'
+                      - name: myRepo2
+                        type: org.apache.camel.support.KeyValueIdempotentRepository
+                        constructors:
+                          0: '#bean:kvStore'
+                """);
+
+        Object kvStore = context.getRegistry().lookupByName("kvStore");
+        assertThat(kvStore).isInstanceOf(MemoryKeyValueRepository.class);
+        assertThat(context.getRegistry().lookupByNameAndType("myRepo", KeyValueIdempotentRepository.class).getRepository())
+                .isSameAs(kvStore);
+        assertThat(context.getRegistry().lookupByNameAndType("myRepo2", KeyValueIdempotentRepository.class).getRepository())
+                .isSameAs(kvStore);
     }
 
     @Test
