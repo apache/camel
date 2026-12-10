@@ -468,7 +468,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * enveloped and enveloping case. If set, then the XML document is
          * validated with the specified XML schema. The schema resource URI can
          * be overwritten by the header
-         * XmlSignatureConstants#HEADER_SCHEMA_RESOURCE_URI.
+         * XmlSignatureConstants#HEADER_SCHEMA_RESOURCE_URI when
+         * allowSchemaFromHeader is enabled.
          * 
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
@@ -566,6 +567,28 @@ public interface XmlsecuritySignComponentBuilderFactory {
          */
         default XmlsecuritySignComponentBuilder xpathsToIdAttributes(java.util.List<javax.xml.crypto.dsig.spec.XPathFilterParameterSpec> xpathsToIdAttributes) {
             doSetProperty("xpathsToIdAttributes", xpathsToIdAttributes);
+            return this;
+        }
+    
+        
+        /**
+         * Whether a message can replace the schema of the endpoint with the
+         * CamelXmlSignatureSchemaResourceUri header. The header value is loaded
+         * from the classpath when it has no scheme, and may use only the
+         * classpath:, file:, http: and https: schemes. An empty header value is
+         * ignored. Enable it only when the route sets this header, not when it
+         * is taken from incoming messages.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param allowSchemaFromHeader the value to set
+         * @return the dsl builder
+         */
+        default XmlsecuritySignComponentBuilder allowSchemaFromHeader(boolean allowSchemaFromHeader) {
+            doSetProperty("allowSchemaFromHeader", allowSchemaFromHeader);
             return this;
         }
     
@@ -674,6 +697,7 @@ public interface XmlsecuritySignComponentBuilderFactory {
             case "signatureId": getOrCreateConfiguration((XmlSignerComponent) component).setSignatureId((java.lang.String) value); return true;
             case "transformMethods": getOrCreateConfiguration((XmlSignerComponent) component).setTransformMethods((java.util.List) value); return true;
             case "xpathsToIdAttributes": getOrCreateConfiguration((XmlSignerComponent) component).setXpathsToIdAttributes((java.util.List) value); return true;
+            case "allowSchemaFromHeader": getOrCreateConfiguration((XmlSignerComponent) component).setAllowSchemaFromHeader((boolean) value); return true;
             case "autowiredEnabled": ((XmlSignerComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "signerConfiguration": ((XmlSignerComponent) component).setSignerConfiguration((org.apache.camel.component.xmlsecurity.processor.XmlSignerConfiguration) value); return true;
             case "uriDereferencer": getOrCreateConfiguration((XmlSignerComponent) component).setUriDereferencer((javax.xml.crypto.URIDereferencer) value); return true;

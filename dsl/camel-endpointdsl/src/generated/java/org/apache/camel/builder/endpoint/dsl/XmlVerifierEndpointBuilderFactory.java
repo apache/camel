@@ -352,7 +352,8 @@ public interface XmlVerifierEndpointBuilderFactory {
          * enveloped and enveloping case. If set, then the XML document is
          * validated with the specified XML schema. The schema resource URI can
          * be overwritten by the header
-         * XmlSignatureConstants#HEADER_SCHEMA_RESOURCE_URI.
+         * XmlSignatureConstants#HEADER_SCHEMA_RESOURCE_URI when
+         * allowSchemaFromHeader is enabled.
          * 
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
@@ -608,6 +609,46 @@ public interface XmlVerifierEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether a message can replace the schema of the endpoint with the
+         * CamelXmlSignatureSchemaResourceUri header. The header value is loaded
+         * from the classpath when it has no scheme, and may use only the
+         * classpath:, file:, http: and https: schemes. An empty header value is
+         * ignored. Enable it only when the route sets this header, not when it
+         * is taken from incoming messages.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param allowSchemaFromHeader the value to set
+         * @return the dsl builder
+         */
+        default AdvancedXmlVerifierEndpointBuilder allowSchemaFromHeader(boolean allowSchemaFromHeader) {
+            doSetProperty("allowSchemaFromHeader", allowSchemaFromHeader);
+            return this;
+        }
+        /**
+         * Whether a message can replace the schema of the endpoint with the
+         * CamelXmlSignatureSchemaResourceUri header. The header value is loaded
+         * from the classpath when it has no scheme, and may use only the
+         * classpath:, file:, http: and https: schemes. An empty header value is
+         * ignored. Enable it only when the route sets this header, not when it
+         * is taken from incoming messages.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param allowSchemaFromHeader the value to set
+         * @return the dsl builder
+         */
+        default AdvancedXmlVerifierEndpointBuilder allowSchemaFromHeader(String allowSchemaFromHeader) {
+            doSetProperty("allowSchemaFromHeader", allowSchemaFromHeader);
+            return this;
+        }
+        /**
          * If you want to restrict the remote access via reference URIs, you can
          * set an own dereferencer. Optional parameter. If not set the provider
          * default dereferencer is used which can resolve URI fragments, HTTP,
@@ -735,7 +776,8 @@ public interface XmlVerifierEndpointBuilderFactory {
             return "CamelXmlSignatureOmitXmlDeclaration";
         }
         /**
-         * The schema resource URI.
+         * The schema resource URI. Used only when the allowSchemaFromHeader
+         * option is enabled.
          * 
          * The option is a: {@code String} type.
          * 
