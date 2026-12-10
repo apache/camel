@@ -35,6 +35,7 @@ import org.w3c.dom.NodeList;
 import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Option;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
+import org.apache.camel.dsl.jbang.run.common.ExportHelper;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.util.FileUtil;
@@ -136,15 +137,15 @@ public class DependencyUpdate extends DependencyList {
             }
         }
 
-        if (maven && this.runtime == null) {
+        if (maven && exportOptions.runtime == null) {
             // Basic heuristic to determine if the project is a Quarkus or Spring Boot one.
             String pomContent = new String(Files.readAllBytes(firstTarget));
             if (pomContent.contains("quarkus")) {
-                runtime = RuntimeType.quarkus;
+                exportOptions.runtime = RuntimeType.quarkus;
             } else if (pomContent.contains("spring-boot")) {
-                runtime = RuntimeType.springBoot;
+                exportOptions.runtime = RuntimeType.springBoot;
             } else if (pomContent.contains("camel-main")) {
-                runtime = RuntimeType.main;
+                exportOptions.runtime = RuntimeType.main;
             } else {
                 // In case no specific word found, we keep the runtime type unset even if the fallback is currently on Main Runtime type
             }
@@ -454,7 +455,7 @@ public class DependencyUpdate extends DependencyList {
                 updates.add(target);
             }
             // sort the new JARs being added
-            updates.sort(mavenGavComparator());
+            updates.sort(ExportHelper.mavenGavComparator());
 
             if (scanRoutes) {
                 // in scan-routes mode, sync Camel deps: add missing, remove unused

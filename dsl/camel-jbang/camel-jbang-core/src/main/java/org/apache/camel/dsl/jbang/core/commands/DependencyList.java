@@ -24,9 +24,13 @@ import java.util.List;
 import java.util.Properties;
 
 import org.aesh.command.CommandDefinition;
+import org.aesh.command.option.Arguments;
+import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CompletionCandidates;
+import org.apache.camel.dsl.jbang.run.common.Printer;
+import org.apache.camel.dsl.jbang.run.export.ExportContext;
 import org.apache.camel.dsl.jbang.run.export.ExportRequest;
 import org.apache.camel.dsl.jbang.run.export.ProjectDependencies;
 import org.apache.camel.tooling.maven.MavenGav;
@@ -36,7 +40,14 @@ import org.apache.camel.tooling.maven.MavenGav;
                            "Examples:",
                            "  camel dependency list hello.java",
                            "  camel dependency list hello.java --output=gav" })
-public class DependencyList extends ExportCommandBase {
+public class DependencyList extends CamelCommand {
+
+    @Arguments(description = "The Camel file(s) to export. If no files is specified then what was last run will be exported.",
+               paramLabel = "files")
+    protected List<String> files = new ArrayList<>();
+
+    protected Path exportBaseDir;
+    private Printer quietPrinter;
 
     public static class OutputFormatCompletionCandidates extends CompletionCandidates {
 
@@ -53,38 +64,47 @@ public class DependencyList extends ExportCommandBase {
             completer = OutputFormatCompletionCandidates.class)
     protected String output;
 
+    // after the options of the command, which the help lists first
+    @Mixin
+    public ExportOptions exportOptions = new ExportOptions();
+
     @Override
-    public Integer doCall() throws Exception {
-        this.quiet = true; // be quiet and generate from fresh data to ensure the output is up-to-date
-        this.ignoreLoadingError = true; // also attempt to update for source files that are partly complete so ignore errors
-        this.lazyBean = true;
-        return super.doCall();
+    public boolean disarrangeLogging() {
+        return false; // export logs specially to a camel-export.log
     }
 
     @Override
+    public Integer doCall() throws Exception {
+        exportOptions.quiet = true; // be quiet and generate from fresh data to ensure the output is up-to-date
+        exportOptions.ignoreLoadingError = true; // also attempt to update for source files that are partly complete so ignore errors
+        exportOptions.lazyBean = true;
+        exportOptions.configureLogging();
+        return export();
+    }
+
     protected Integer export() throws Exception {
         if (!"gav".equals(output) && !"maven".equals(output) && !"jbang".equals(output)) {
             throw CliException.usage("--output must be gav, maven or jbang, was: " + output);
         }
 
-        ExportRequest request = toRequest();
+        ExportRequest request = exportOptions.toRequest(files, exportBaseDir);
         ProjectDependencies dependencies = new ProjectDependencies(exportContext());
         Path baseDir = dependencies.prepare(request);
         // the options that the preparation takes from application.properties, as subclasses read them
         this.exportBaseDir = baseDir;
         this.files = new ArrayList<>(request.files);
-        this.exportDir = request.exportDir;
-        this.runtime = request.runtime;
-        this.gav = request.gav;
-        this.javaVersion = request.javaVersion;
-        this.camelVersion = request.camelVersion;
-        this.kameletsVersion = request.kameletsVersion;
-        this.localKameletDir = request.localKameletDir;
-        this.springBootVersion = request.springBootVersion;
+        exportOptions.exportDir = request.exportDir;
+        exportOptions.runtime = request.runtime;
+        exportOptions.gav = request.gav;
+        exportOptions.javaVersion = request.javaVersion;
+        exportOptions.camelVersion = request.camelVersion;
+        exportOptions.kameletsVersion = request.kameletsVersion;
+        exportOptions.localKameletDir = request.localKameletDir;
+        exportOptions.springBootVersion = request.springBootVersion;
         if (Files.exists(baseDir.resolve("application.properties"))) {
-            this.quarkusPlatform = QuarkusPlatformMixin.of(new Properties(), request.quarkusPlatform);
+            exportOptions.quarkusPlatform = QuarkusPlatformMixin.of(new Properties(), request.quarkusPlatform);
         }
-        applySystemProperties(request);
+        ExportOptions.applySystemProperties(request);
 
         ProjectDependencies.Result result = dependencies.resolve(baseDir, request);
         if (result.getExitCode() == 0) {
@@ -119,6 +139,30 @@ public class DependencyList extends ExportCommandBase {
             }
             outPrinter().println("//DEPS " + gav);
         }
+    }
+
+    /**
+     * The context of the export: the dependencies are resolved by a silent camel run, the exporters are those of the
+     * active plugins.
+     */
+    protected ExportContext exportContext() {
+        return CliExportContext.create(getMain(), outPrinter(), exportOptions.yes);
+    }
+
+    protected Printer outPrinter() {
+        return super.printer();
+    }
+
+    @Override
+    protected Printer printer() {
+        if (exportOptions.quiet) {
+            if (quietPrinter == null) {
+                quietPrinter = new Printer.QuietPrinter(super.printer());
+            }
+            CommandHelper.setPrinter(quietPrinter);
+            return quietPrinter;
+        }
+        return super.printer();
     }
 
     protected boolean skipArtifact(String groupId, String artifactId, String version) {

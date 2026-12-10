@@ -132,7 +132,7 @@ public class DependencyCopy extends DependencyList {
     private List<MavenArtifact> resolveTogether(List<MavenGav> dependencies) throws MavenResolutionException {
         List<String> list = dependencies.stream().map(MavenGav::toString).toList();
         boolean snapshot = dependencies.stream().anyMatch(g -> g.getVersion() != null && g.getVersion().contains("SNAPSHOT"));
-        return mavenResolver.downloader().resolveArtifacts(list, Set.of(), true, snapshot);
+        return exportOptions.mavenResolver.downloader().resolveArtifacts(list, Set.of(), true, snapshot);
     }
 
     private void copy(List<MavenArtifact> artifacts) {
