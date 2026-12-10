@@ -16,8 +16,13 @@
  */
 package org.apache.camel.component.flowable;
 
+import java.util.Collections;
+
 import org.apache.camel.Endpoint;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.mock.MockEndpoint;
+import org.flowable.eventregistry.api.OutboundEventChannelAdapter;
+import org.flowable.eventregistry.model.CamelOutboundChannelModel;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -44,7 +49,7 @@ class FlowableOutboundEndpointReuseTest extends CamelFlowableTestCase {
     }
 
     @Test
-    void testOutboundChannelDeploymentReusesExistingEndpoint() {
+    void testOutboundChannelDeploymentReusesExistingEndpoint() throws Exception {
         // The user's route already holds a reference to the flowable endpoint at startup.
         Endpoint endpointBeforeDeploy = context.hasEndpoint("flowable:userOutboundReuseChannel");
         assertInstanceOf(FlowableEndpoint.class, endpointBeforeDeploy,
@@ -62,5 +67,23 @@ class FlowableOutboundEndpointReuseTest extends CamelFlowableTestCase {
         assertNotNull(endpointAfterDeploy, "Endpoint must still be registered after channel deployment");
         assertSame(endpointBeforeDeploy, endpointAfterDeploy,
                 "Outbound channel deployment must reuse the existing endpoint, not replace it");
+
+        // Verify that the reused endpoint can still deliver events to the channel's destination.
+        // The channel model's adapter routes events through the reused endpoint's consumer to mock:reuseTestQueue.
+        CamelOutboundChannelModel channelModel = (CamelOutboundChannelModel) eventRegistryEngineConfiguration
+                .getEventRepositoryService().getChannelModelByKey("userOutboundReuseChannel");
+        assertNotNull(channelModel, "Channel model must be retrievable after deployment");
+
+        @SuppressWarnings("unchecked")
+        OutboundEventChannelAdapter<String> adapter
+                = (OutboundEventChannelAdapter<String>) channelModel.getOutboundEventChannelAdapter();
+        assertNotNull(adapter, "Outbound adapter must be set on the channel model after deployment");
+
+        MockEndpoint mockReuseTestQueue = getMockEndpoint("mock:reuseTestQueue");
+        mockReuseTestQueue.expectedMessageCount(1);
+
+        adapter.sendEvent("{\"name\":\"Jane\",\"age\":30}", Collections.emptyMap());
+
+        mockReuseTestQueue.assertIsSatisfied();
     }
 }

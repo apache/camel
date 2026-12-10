@@ -73,14 +73,24 @@ public class CamelChannelModelProcessor implements ChannelModelProcessor {
     protected void processInboundDefinition(CamelInboundChannelModel channelModel, String tenantId) {
         EventRegistryEngineConfiguration eventRegistryEngineConfiguration = CommandContextUtil.getEventRegistryConfiguration();
         try {
-            FlowableEndpoint endpoint = new FlowableEndpoint(channelModel, eventRegistryEngineConfiguration);
-            camelContext.addEndpoint(endpoint.getEndpointUri(), endpoint);
+            // Reuse existing endpoint if one exists for this channel key, to avoid replacing an endpoint
+            // that a user-defined producer (to("flowable:<key>")) may already hold a reference to.
+            String endpointUri = "flowable:" + channelModel.getKey();
+            final FlowableEndpoint endpoint;
+            if (camelContext.hasEndpoint(endpointUri) instanceof FlowableEndpoint fe) {
+                fe.setCamelInboundChannel(channelModel);
+                fe.setEventRegistryEngineConfiguration(eventRegistryEngineConfiguration);
+                endpoint = fe;
+            } else {
+                endpoint = new FlowableEndpoint(channelModel, eventRegistryEngineConfiguration);
+                camelContext.addEndpoint(endpointUri, endpoint);
+            }
             if (StringUtils.isNotEmpty(channelModel.getSourceUri())) {
                 camelContext.addRoutes(new RouteBuilder() {
 
                     @Override
                     public void configure() throws Exception {
-                        from(channelModel.getSourceUri()).routeId(channelModel.getKey()).to(endpoint.getEndpointUri());
+                        from(channelModel.getSourceUri()).routeId(channelModel.getKey()).to(endpointUri);
                     }
                 });
             }
