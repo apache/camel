@@ -68,9 +68,9 @@ You may also provide a header with the key `CamelElasticsearchIndexSettings` whe
 |`DELETE_INDEX` | |Deletes the specified `indexName` and returns a `boolean` value as the message exchange body, indicating whether the operation was successful.
 You can set the name of the target index to delete from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`.
 
-|`SEARCH` |`Map` or JSON `String` (optional) |Search for content with either a `Map` of `String` keys and values, numbers, or booleans of query criteria in the body, a JSON string representation of the query in the body, or one in the `CamelElasticsearchSearchQuery` header, which wins over the body. With no body and no header, all documents match. Matching documents are returned as a JSON array string of their sources set on the message exchange body.
+|`SEARCH` |`Map` or JSON `String` (optional) |Search for content with either a `Map` with `String` keys and `String`, number or boolean values of query criteria in the body, a JSON string representation of the query in the body, or one in the `CamelElasticsearchSearchQuery` header, which wins over the body. With no body and no header, all documents match. Matching documents are returned as a JSON array string of their sources set on the message exchange body.
 You can set the JSON query String by providing a message header with the key `CamelElasticsearchSearchQuery`, or as the message body.
-You can set the message exchange body to a `Map` of `String` keys and values, numbers, or booleans for the query criteria.
+You can set the message exchange body to a `Map` with `String` keys and `String`, number or boolean values for the query criteria.
 
 |===
 

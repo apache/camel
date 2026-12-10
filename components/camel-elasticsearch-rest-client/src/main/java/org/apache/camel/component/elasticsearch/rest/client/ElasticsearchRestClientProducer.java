@@ -358,12 +358,13 @@ public class ElasticsearchRestClientProducer extends DefaultAsyncProducer {
         ArrayNode mustArray = objectMapper.createArrayNode();
 
         for (Map.Entry<String, Object> entry : queryParameters.entrySet()) {
+            Object value = entry.getValue();
+            if (value == null) {
+                continue;
+            }
             ObjectNode fieldObject = objectMapper.createObjectNode();
             ObjectNode matchNode = objectMapper.createObjectNode();
-            Object value = entry.getValue();
-            if (value != null) {
-                matchNode.set(entry.getKey(), objectMapper.valueToTree(value));
-            }
+            matchNode.set(entry.getKey(), objectMapper.valueToTree(value));
             fieldObject.set("match", matchNode);
             mustArray.add(fieldObject);
         }
