@@ -220,11 +220,10 @@ public class BoxFilesManager {
      *
      * @param  fileId      - the id of the file to upload a new version of.
      * @param  fileContent - a stream containing contents of the file to upload.
-     * @param  modified    - the content modified date that will be given to the new version; fileSize and listener are
-     *                     used only when it is set.
+     * @param  modified    - the content modified date that will be given to the new version.
      * @param  fileSize    - the size of the content in bytes, sent as the length of the content and used to report the
-     *                     progress to the listener; used only when modified is set.
-     * @param  listener    - a ProgressListener that is told the progress of the upload; used only when modified is set.
+     *                     progress to the listener.
+     * @param  listener    - a ProgressListener that is told the progress of the upload.
      * @return             The uploaded file.
      */
     public BoxFile uploadNewFileVersion(
@@ -236,16 +235,7 @@ public class BoxFilesManager {
             BoxHelper.notNull(fileContent, BoxHelper.FILE_CONTENT);
 
             BoxFile file = new BoxFile(boxConnection, fileId);
-
-            if (modified != null) {
-                if (fileSize != null) {
-                    file.uploadNewVersion(fileContent, modified, fileSize, listener);
-                } else {
-                    file.uploadNewVersion(fileContent, modified, 0, listener);
-                }
-            } else {
-                file.uploadNewVersion(fileContent);
-            }
+            file.uploadNewVersion(fileContent, modified, fileSize != null ? fileSize : 0, listener);
 
             return file;
         } catch (BoxAPIException e) {
@@ -391,7 +381,7 @@ public class BoxFilesManager {
                     fileId, destinationFolderId,
                     newName == null ? "" : " with new name '" + newName + "'");
             BoxHelper.notNull(fileId, BoxHelper.FILE_ID);
-            BoxHelper.notNull(destinationFolderId, BoxHelper.VERSION);
+            BoxHelper.notNull(destinationFolderId, BoxHelper.DESTINATION_FOLDER_ID);
             BoxFile fileToCopy = new BoxFile(boxConnection, fileId);
             BoxFolder destinationFolder = new BoxFolder(boxConnection, destinationFolderId);
             if (newName == null) {
@@ -419,7 +409,7 @@ public class BoxFilesManager {
                     fileId, destinationFolderId,
                     newName == null ? "" : " with new name '" + newName + "'");
             BoxHelper.notNull(fileId, BoxHelper.FILE_ID);
-            BoxHelper.notNull(destinationFolderId, BoxHelper.VERSION);
+            BoxHelper.notNull(destinationFolderId, BoxHelper.DESTINATION_FOLDER_ID);
             BoxFile fileToMove = new BoxFile(boxConnection, fileId);
             BoxFolder destinationFolder = new BoxFolder(boxConnection, destinationFolderId);
             if (newName == null) {
@@ -443,7 +433,7 @@ public class BoxFilesManager {
         try {
             LOG.debug("Renaming file(id={}) to '{}'", fileId, newFileName);
             BoxHelper.notNull(fileId, BoxHelper.FILE_ID);
-            BoxHelper.notNull(newFileName, BoxHelper.VERSION);
+            BoxHelper.notNull(newFileName, BoxHelper.NEW_FILE_NAME);
             BoxFile fileToRename = new BoxFile(boxConnection, fileId);
             fileToRename.rename(newFileName);
             return fileToRename;
@@ -496,28 +486,31 @@ public class BoxFilesManager {
      *
      * @param  fileId      - the id of the file to create shared link on.
      * @param  access      - the access level of the shared link: DEFAULT, OPEN, COMPANY or COLLABORATORS.
-     * @param  unshareDate - the date and time at which the shared link expires; the method fails when it is not set.
+     * @param  unshareDate - the date and time at which the shared link expires.
      * @param  permissions - the permissions of the shared link: whether it allows to download, preview and edit the
-     *                     file; the method fails when it is not set.
+     *                     file.
      * @return             The created shared link.
      */
     public BoxSharedLink createFileSharedLink(
             String fileId, BoxSharedLink.Access access, Date unshareDate,
             BoxSharedLink.Permissions permissions) {
         try {
-            LOG.debug("Creating shared link for file(id={}) with access={} {}",
-                    fileId, access, unshareDate == null
-                            ? ""
-                            : " unsharedDate=" + DateFormat.getDateTimeInstance().format(unshareDate)
-                              + " permissions=" + permissions);
+            LOG.debug("Creating shared link for file(id={}) with access={} {}{}",
+                    fileId, access,
+                    unshareDate == null ? "" : " unsharedDate=" + DateFormat.getDateTimeInstance().format(unshareDate),
+                    permissions == null ? "" : " permissions=" + permissions);
 
             BoxHelper.notNull(fileId, BoxHelper.FILE_ID);
             BoxHelper.notNull(access, "access");
 
             BoxFile file = new BoxFile(boxConnection, fileId);
-            BoxSharedLinkRequest request = new BoxSharedLinkRequest();
-            request.access(access).unsharedDate(unshareDate)
-                    .permissions(permissions.getCanDownload(), permissions.getCanPreview(), permissions.getCanEdit());
+            BoxSharedLinkRequest request = new BoxSharedLinkRequest().access(access);
+            if (unshareDate != null) {
+                request.unsharedDate(unshareDate);
+            }
+            if (permissions != null) {
+                request.permissions(permissions.getCanDownload(), permissions.getCanPreview(), permissions.getCanEdit());
+            }
             return file.createSharedLink(request);
         } catch (BoxAPIException e) {
             throw new RuntimeCamelException(BoxHelper.buildBoxApiErrorMessage(e), e);

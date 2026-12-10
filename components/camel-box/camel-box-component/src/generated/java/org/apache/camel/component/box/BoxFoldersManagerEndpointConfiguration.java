@@ -59,10 +59,10 @@ public final class BoxFoldersManagerEndpointConfiguration extends BoxConfigurati
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createFolder", description="The folder names of the path from the parent folder to the folder to return, used instead of folderName; the folders that do not exist yet are created", optional = true), @ApiMethod(methodName = "getFolder", description="Sequence of Box folder names from root folder to returned folder; if null or empty, the root folder is returned.")})
     private String[] path;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createFolderSharedLink", description="The permissions of the shared link: whether it allows to download and preview the files; the method fails when it is not set.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createFolderSharedLink", description="The permissions of the shared link: whether it allows to download and preview the files.", optional = true)})
     private com.box.sdk.BoxSharedLink.Permissions permissions;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createFolderSharedLink", description="The date and time at which the shared link expires; the method fails when it is not set.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createFolderSharedLink", description="The date and time at which the shared link expires", optional = true)})
     private java.util.Date unshareDate;
 
     public com.box.sdk.BoxSharedLink.Access getAccess() {

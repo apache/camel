@@ -1781,6 +1781,14 @@ whole `SSLContext`. If you set this option, its trust store must trust the certi
 between) presents. The Box SDK does not accept key managers, so a client certificate is only sent by the login page
 requests.
 
+=== camel-box - the httpParams proxy is used for Box API connections
+
+The `httpParams` option (`http.route.default-proxy` and `http.route.socks-proxy`) previously configured the proxy only
+for the login page requests of `STANDARD_AUTHENTICATION`. It is now also configured on the Box API connections for all
+authentication types (`STANDARD_AUTHENTICATION`, `APP_USER_AUTHENTICATION` and `APP_ENTERPRISE_AUTHENTICATION`),
+starting from the first token request. Routes that configure `httpParams` now send Box API calls through that proxy as
+well.
+
 === camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
 
 The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the

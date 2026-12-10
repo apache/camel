@@ -363,28 +363,30 @@ public class BoxFoldersManager {
      *
      * @param  folderId    - the id of folder to create shared link on.
      * @param  access      - the access level of the shared link: DEFAULT, OPEN, COMPANY or COLLABORATORS.
-     * @param  unshareDate - the date and time at which the shared link expires; the method fails when it is not set.
-     * @param  permissions - the permissions of the shared link: whether it allows to download and preview the files;
-     *                     the method fails when it is not set.
+     * @param  unshareDate - the date and time at which the shared link expires.
+     * @param  permissions - the permissions of the shared link: whether it allows to download and preview the files.
      * @return             The created shared link.
      */
     public BoxSharedLink createFolderSharedLink(
             String folderId, BoxSharedLink.Access access, Date unshareDate,
             BoxSharedLink.Permissions permissions) {
         try {
-            LOG.debug("Creating shared link for folder(id={}) with access={} {}",
-                    folderId, access, unshareDate == null
-                            ? ""
-                            : " unsharedDate=" + DateFormat.getDateTimeInstance().format(unshareDate)
-                              + " permissions=" + permissions);
+            LOG.debug("Creating shared link for folder(id={}) with access={} {}{}",
+                    folderId, access,
+                    unshareDate == null ? "" : " unsharedDate=" + DateFormat.getDateTimeInstance().format(unshareDate),
+                    permissions == null ? "" : " permissions=" + permissions);
 
             BoxHelper.notNull(folderId, FOLDER_ID);
             BoxHelper.notNull(access, BoxHelper.ACCESS);
 
             BoxFolder folder = new BoxFolder(boxConnection, folderId);
-            BoxSharedLinkRequest request = new BoxSharedLinkRequest();
-            request.access(access).unsharedDate(unshareDate)
-                    .permissions(permissions.getCanDownload(), permissions.getCanPreview(), permissions.getCanEdit());
+            BoxSharedLinkRequest request = new BoxSharedLinkRequest().access(access);
+            if (unshareDate != null) {
+                request.unsharedDate(unshareDate);
+            }
+            if (permissions != null) {
+                request.permissions(permissions.getCanDownload(), permissions.getCanPreview(), permissions.getCanEdit());
+            }
             return folder.createSharedLink(request);
         } catch (BoxAPIException e) {
             throw new RuntimeCamelException(

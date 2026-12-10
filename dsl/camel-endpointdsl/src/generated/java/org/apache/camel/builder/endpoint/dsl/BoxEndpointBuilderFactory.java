@@ -1104,11 +1104,11 @@ public interface BoxEndpointBuilderFactory {
         }
 
         /**
-         * The proxy of STANDARD_AUTHENTICATION: the entry
-         * http.route.default-proxy (an HttpHost of Apache HttpComponents 5) is
-         * the proxy of the requests to the Box login page, and the entry
-         * http.route.socks-proxy set to true makes it a SOCKS proxy. The calls
-         * to the Box API do not use this proxy.
+         * The proxy for Box connections: the entry http.route.default-proxy (an
+         * HttpHost of Apache HttpComponents 5) is the proxy of the Box API
+         * connections and of the requests to the Box login page of
+         * STANDARD_AUTHENTICATION, and the entry http.route.socks-proxy set to
+         * true makes it a SOCKS proxy.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1123,11 +1123,11 @@ public interface BoxEndpointBuilderFactory {
             return this;
         }
         /**
-         * The proxy of STANDARD_AUTHENTICATION: the entry
-         * http.route.default-proxy (an HttpHost of Apache HttpComponents 5) is
-         * the proxy of the requests to the Box login page, and the entry
-         * http.route.socks-proxy set to true makes it a SOCKS proxy. The calls
-         * to the Box API do not use this proxy.
+         * The proxy for Box connections: the entry http.route.default-proxy (an
+         * HttpHost of Apache HttpComponents 5) is the proxy of the Box API
+         * connections and of the requests to the Box login page of
+         * STANDARD_AUTHENTICATION, and the entry http.route.socks-proxy set to
+         * true makes it a SOCKS proxy.
          * 
          * The option will be converted to a
          * <code>java.util.Map&lt;java.lang.String, java.lang.Object&gt;</code>

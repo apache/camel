@@ -93,21 +93,7 @@ public final class BoxConnectionHelper {
         final Tls tls = createTls(camelContext, configuration);
         // authorize application on user's behalf
         try {
-            //prepare proxy parameter
-            final Proxy proxy;
-            final Map<String, Object> httpParams = configuration.getHttpParams();
-            if (httpParams != null && httpParams.get("http.route.default-proxy") != null) {
-                final HttpHost proxyHost = (HttpHost) httpParams.get("http.route.default-proxy");
-                final Boolean socksProxy = (Boolean) httpParams.get("http.route.socks-proxy");
-                SocketAddress proxyAddr = new InetSocketAddress(proxyHost.getHostName(), proxyHost.getPort());
-                if (socksProxy != null && socksProxy) {
-                    proxy = new Proxy(Proxy.Type.SOCKS, proxyAddr);
-                } else {
-                    proxy = new Proxy(Proxy.Type.HTTP, proxyAddr);
-                }
-            } else {
-                proxy = null;
-            }
+            final Proxy proxy = createProxy(configuration);
 
             // generate anti-forgery token to prevent/detect CSRF attack
             final String csrfToken = UUID.randomUUID().toString();
@@ -177,8 +163,8 @@ public final class BoxConnectionHelper {
 
                 final BoxAPIConnection connection
                         = new BoxAPIConnection(configuration.getClientId(), configuration.getClientSecret());
-                // configure TLS before the authorization code is exchanged for the first token
-                configure(connection, tls);
+                // configure TLS and proxy before the authorization code is exchanged for the first token
+                configure(connection, tls, proxy);
                 connection.authenticate(authorizationCode);
                 return connection;
             }
@@ -248,10 +234,38 @@ public final class BoxConnectionHelper {
      * a complete SSLContext, so key managers (a client certificate) are not used for them.
      */
     static void configure(BoxAPIConnection connection, Tls tls) {
+        configure(connection, tls, null);
+    }
+
+    /**
+     * Configures the TLS trust managers and proxy on a Box SDK connection.
+     */
+    static void configure(BoxAPIConnection connection, Tls tls, Proxy proxy) {
+        if (proxy != null) {
+            connection.setProxy(proxy);
+        }
         if (tls != null && tls.trustManager() != null) {
             // a null hostname verifier keeps the default verification
             connection.configureSslCertificatesValidation(tls.trustManager(), null);
         }
+    }
+
+    /**
+     * Creates a {@link Proxy} from the {@code httpParams} of the configuration, or {@code null} when not set.
+     */
+    static Proxy createProxy(BoxConfiguration configuration) {
+        final Map<String, Object> httpParams = configuration.getHttpParams();
+        if (httpParams != null && httpParams.get("http.route.default-proxy") != null) {
+            final HttpHost proxyHost = (HttpHost) httpParams.get("http.route.default-proxy");
+            final Boolean socksProxy = (Boolean) httpParams.get("http.route.socks-proxy");
+            SocketAddress proxyAddr = new InetSocketAddress(proxyHost.getHostName(), proxyHost.getPort());
+            if (socksProxy != null && socksProxy) {
+                return new Proxy(Proxy.Type.SOCKS, proxyAddr);
+            } else {
+                return new Proxy(Proxy.Type.HTTP, proxyAddr);
+            }
+        }
+        return null;
     }
 
     /**
@@ -326,11 +340,12 @@ public final class BoxConnectionHelper {
         }
 
         try {
-            // same as BoxDeveloperEditionAPIConnection.getUserConnection, with TLS configured before the first token
+            // same as BoxDeveloperEditionAPIConnection.getUserConnection, with TLS and proxy configured before the first
+            // token
             final BoxDeveloperEditionAPIConnection connection = new BoxDeveloperEditionAPIConnection(
                     configuration.getUserId(), DeveloperEditionEntityType.USER,
                     configuration.getClientId(), configuration.getClientSecret(), encryptionPref, accessTokenCache);
-            configure(connection, createTls(camelContext, configuration));
+            configure(connection, createTls(camelContext, configuration), createProxy(configuration));
             connection.tryRestoreUsingAccessTokenCache();
             return connection;
         } catch (BoxAPIException e) {
@@ -363,12 +378,12 @@ public final class BoxConnectionHelper {
         }
 
         try {
-            // same as BoxDeveloperEditionAPIConnection.getAppEnterpriseConnection, with TLS configured before the
-            // first token
+            // same as BoxDeveloperEditionAPIConnection.getAppEnterpriseConnection, with TLS and proxy configured before
+            // the first token
             final BoxDeveloperEditionAPIConnection connection = new BoxDeveloperEditionAPIConnection(
                     configuration.getEnterpriseId(), DeveloperEditionEntityType.ENTERPRISE,
                     configuration.getClientId(), configuration.getClientSecret(), encryptionPref, accessTokenCache);
-            configure(connection, createTls(camelContext, configuration));
+            configure(connection, createTls(camelContext, configuration), createProxy(configuration));
             connection.tryRestoreUsingAccessTokenCache();
             return connection;
         } catch (BoxAPIException e) {
