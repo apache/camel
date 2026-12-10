@@ -83,6 +83,17 @@ unchanged.
 The `intercept` is now also kept when a route is created again from its definition, such as when `CamelContext` is
 stopped and started again, or when a route definition is removed and added again. Before, the intercept was lost.
 
+=== camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
+
+The `maximumRedeliveries` option of a recoverable aggregation repository only applies when a `deadLetterUri` is set.
+Before, a recovered exchange that reached `maximumRedeliveries` without a `deadLetterUri` failed with a
+`NullPointerException` on every recovery scan, and stayed in the repository without being sent again. Now it is
+redelivered on each recovery scan until it succeeds. This was the default setup of the Caffeine, Ehcache, Hazelcast,
+Infinispan and Redis aggregation repositories and of `KeyValueAggregationRepository`, which default to
+`maximumRedeliveries=3`. Set a `deadLetterUri` to limit the number of redelivery attempts.
+
+The `CamelRedeliveryMaxCounter` header is now only set on a recovered exchange when a `deadLetterUri` is set.
+
 === camel-opentelemetry-metrics - a summary value that does not give a number fails the exchange
 
 A `summary` with the `value` option (such as `+value=${body}+` or `+value=${header.amount}+`)
