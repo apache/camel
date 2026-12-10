@@ -42,7 +42,8 @@ public class FunctionsConfiguration implements Cloneable {
     // Security parameters
     @UriParam(label = "security", security = "secret",
               description = "The ID of the Azure subscription of the function app, used by the management operations. Required when the"
-                            + " operation of the endpoint is a management operation (any operation other than invokeFunction).")
+                            + " operation of the endpoint is a management operation (any operation other than invokeFunction),"
+                            + " unless appServiceManager is set.")
     private String subscriptionId;
 
     @UriParam(label = "security",
@@ -134,8 +135,8 @@ public class FunctionsConfiguration implements Cloneable {
     private String runtime;
 
     @UriParam(label = "producer", defaultValue = "~4",
-              description = "The runtime version of the function app that createFunctionApp creates, such as ~4 or ~3. Defaults to ~4.")
-    private String runtimeVersion;
+              description = "The runtime version of the function app that createFunctionApp creates, such as '~4' or '~3'. Defaults to '~4'.")
+    private String runtimeVersion = "~4";
 
     @UriParam(label = "producer", security = "secret",
               description = "The connection string of the storage account of the function app that createFunctionApp creates, set as"

@@ -31,6 +31,7 @@ import com.azure.resourcemanager.appservice.models.FunctionApp;
 import com.azure.resourcemanager.appservice.models.FunctionAppBasic;
 import com.azure.resourcemanager.appservice.models.FunctionEnvelope;
 import com.azure.resourcemanager.appservice.models.WebAppBase;
+import com.azure.resourcemanager.storage.models.StorageAccount;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
@@ -323,7 +324,19 @@ public class FunctionsProducer extends DefaultProducer {
         }
 
         // Build the function app - create with app settings to avoid creating an unused storage account
-        String functionsRuntimeVersion = ObjectHelper.isNotEmpty(runtimeVersion) ? runtimeVersion : "~4";
+        String functionsRuntimeVersion = runtimeVersion;
+
+        // Parse the account name from the connection string to look up the existing storage account.
+        // The connection string format is: DefaultEndpointsProtocol=...;AccountName=NAME;AccountKey=...
+        // Using withExistingStorageAccount avoids the SDK creating a new STANDARD_LRS account.
+        String accountName = parseAccountNameFromConnectionString(storageConnectionString);
+        StorageAccount storageAccount = appServiceManager.storageManager()
+                .storageAccounts()
+                .getByResourceGroup(resourceGroup, accountName);
+        if (storageAccount == null) {
+            throw new IllegalArgumentException(
+                    String.format("Storage account '%s' not found in resource group '%s'", accountName, resourceGroup));
+        }
 
         // withAppSetting() returns WebAppBase.DefinitionStages.WithCreate<FunctionApp> (supertype of
         // FunctionApp.DefinitionStages.WithCreate), so declare definition with the broader type.
@@ -333,9 +346,9 @@ public class FunctionsProducer extends DefaultProducer {
                 .withExistingResourceGroup(resourceGroup)
                 .withNewConsumptionPlan()
                 .withRuntimeVersion(functionsRuntimeVersion)
-                .withAppSetting("AzureWebJobsStorage", storageConnectionString);
+                .withExistingStorageAccount(storageAccount);
 
-        // Set FUNCTIONS_WORKER_RUNTIME before creation to avoid an unused storage account
+        // Set FUNCTIONS_WORKER_RUNTIME when a language runtime is configured
         if ("java".equalsIgnoreCase(runtime)) {
             definition = definition.withAppSetting("FUNCTIONS_WORKER_RUNTIME", "java");
         } else if ("node".equalsIgnoreCase(runtime)) {
@@ -701,5 +714,24 @@ public class FunctionsProducer extends DefaultProducer {
 
     private FunctionsConfiguration getConfiguration() {
         return getEndpoint().getConfiguration();
+    }
+
+    /**
+     * Parses the storage account name from an Azure storage connection string.
+     * <p>
+     * The expected format is: {@code DefaultEndpointsProtocol=...;AccountName=NAME;AccountKey=...}
+     *
+     * @param  connectionString the Azure storage connection string
+     * @return                  the account name
+     * @throws IllegalArgumentException if the connection string does not contain an {@code AccountName} segment
+     */
+    static String parseAccountNameFromConnectionString(String connectionString) {
+        for (String segment : connectionString.split(";")) {
+            if (segment.startsWith("AccountName=")) {
+                return segment.substring("AccountName=".length());
+            }
+        }
+        throw new IllegalArgumentException(
+                "Cannot parse AccountName from storage connection string: " + connectionString);
     }
 }
