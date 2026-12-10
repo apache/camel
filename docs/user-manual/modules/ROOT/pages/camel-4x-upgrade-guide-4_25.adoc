@@ -209,6 +209,11 @@ digits are written as a string, is unaffected. Use a whole number or a Cedar `De
 
 `EventhubsReloadTriggerTask` now writes an Event Hubs checkpoint after each event.
 
+Previously no checkpoint was written, so after a restart the task started at `EventPosition.latest()` and ignored
+`SecretNewVersionCreated` events that arrived while the application was down (the application resolves the current
+secret values when it starts). Now a restart replays the `SecretNewVersionCreated` events since the last checkpoint,
+up to the retention of the hub, and a matching event triggers a context reload right after startup.
+
 === camel-azure-functions - runtimeVersion now defaults to '~4' and is sent to the SDK
 
 The `runtimeVersion` option and the `CamelAzureFunctionsRuntimeVersion` header of the `createFunctionApp` operation
@@ -222,11 +227,8 @@ default `~4` behaviour, or leave it and ensure the value is the one you want.
 The `createFunctionApp` operation now also requires the storage account named in the
 `storageAccountConnectionString` connection string to already exist in the same resource group as the function app.
 Previously the SDK silently created a new STANDARD_LRS storage account; that extra account is no longer created.
-
-Previously no checkpoint was written, so after a restart the task started at `EventPosition.latest()` and ignored
-`SecretNewVersionCreated` events that arrived while the application was down (the application resolves the current
-secret values when it starts). Now a restart replays the `SecretNewVersionCreated` events since the last checkpoint,
-up to the retention of the hub, and a matching event triggers a context reload right after startup.
+A storage account in a different resource group or subscription is not supported: `createFunctionApp` looks up the
+account by name within the function app's resource group via `storageAccounts().getByResourceGroup()`.
 
 === camel-pqc - default-material accessors and provider resolution
 
