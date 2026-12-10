@@ -39,6 +39,10 @@ import org.apache.camel.jandex.scan.meta.InheritedScanned;
 import org.apache.camel.jandex.scan.meta.InheritingBean;
 import org.apache.camel.jandex.scan.meta.Stereotype;
 import org.apache.camel.jandex.scan.meta.StereotypedBean;
+import org.apache.camel.jandex.scan.split.AbstractGreeter;
+import org.apache.camel.jandex.scan.split.ConcreteGreeter;
+import org.apache.camel.jandex.scan.split.LeafBean;
+import org.apache.camel.jandex.scan.split.MiddleBean;
 import org.apache.camel.support.scan.DefaultPackageScanClassResolver;
 import org.jboss.jandex.IndexWriter;
 import org.jboss.jandex.Indexer;
@@ -58,6 +62,7 @@ public class JandexPackageScanClassResolverTest {
 
     private static final String PACKAGE_A = "org.apache.camel.jandex.scan.a";
     private static final String PACKAGE_META = "org.apache.camel.jandex.scan.meta";
+    private static final String PACKAGE_SPLIT = "org.apache.camel.jandex.scan.split";
 
     @TempDir
     Path indexDir;
@@ -68,26 +73,34 @@ public class JandexPackageScanClassResolverTest {
 
     @BeforeEach
     public void setUp() throws Exception {
-        // index the fixture classes into a META-INF/jandex.idx that only this test sees
-        Indexer indexer = new Indexer();
-        for (Class<?> clazz : new Class<?>[] {
-                AlphaBean.class, SubBean.class, OtherBean.class, Stereotype.class, StereotypedBean.class,
-                InheritedScanned.class, InheritedBase.class, InheritingBean.class, BaseBean.class, ChildBean.class,
-                OtherChildBean.class }) {
-            indexer.indexClass(clazz);
-        }
-        Path file = Files.createDirectories(indexDir.resolve("META-INF")).resolve("jandex.idx");
-        try (OutputStream os = Files.newOutputStream(file)) {
-            new IndexWriter(os).write(indexer.complete());
-        }
+        // index the fixture classes into META-INF/jandex.idx files that only this test sees. The second index plays a
+        // user JAR whose classes extend classes of the first one, which only records their own direct supertypes
+        Path main = writeIndex("main", AlphaBean.class, SubBean.class, OtherBean.class, Stereotype.class,
+                StereotypedBean.class, InheritedScanned.class, InheritedBase.class, InheritingBean.class, BaseBean.class,
+                ChildBean.class, OtherChildBean.class, AbstractGreeter.class, MiddleBean.class);
+        Path user = writeIndex("user", ConcreteGreeter.class, LeafBean.class);
 
-        indexLoader = new URLClassLoader(new URL[] { indexDir.toUri().toURL() }, getClass().getClassLoader());
+        indexLoader = new URLClassLoader(
+                new URL[] { main.toUri().toURL(), user.toUri().toURL() }, getClass().getClassLoader());
         context = new DefaultCamelContext();
         context.setApplicationContextClassLoader(indexLoader);
 
         resolver = new JandexPackageScanClassResolver();
         resolver.setCamelContext(context);
         resolver.start();
+    }
+
+    private Path writeIndex(String name, Class<?>... classes) throws Exception {
+        Indexer indexer = new Indexer();
+        for (Class<?> clazz : classes) {
+            indexer.indexClass(clazz);
+        }
+        Path root = indexDir.resolve(name);
+        Path file = Files.createDirectories(root.resolve("META-INF")).resolve("jandex.idx");
+        try (OutputStream os = Files.newOutputStream(file)) {
+            new IndexWriter(os).write(indexer.complete());
+        }
+        return root;
     }
 
     @AfterEach
@@ -118,6 +131,22 @@ public class JandexPackageScanClassResolverTest {
     public void findSubclassesOnlyInPackage() {
         // a class parent is looked up as a subclass, not as an implementation; OtherChildBean is in the sibling scan.ab
         assertEquals(Set.of(ChildBean.class), resolver.findImplementations(BaseBean.class, PACKAGE_A));
+    }
+
+    @Test
+    public void findImplementationsAcrossIndexes() {
+        // ConcreteGreeter implements Greeter through AbstractGreeter, which is in the other index, like a user route
+        // extending RouteBuilder implements RoutesBuilder through camel-core-model
+        assertEquals(Set.of(ConcreteGreeter.class), resolver.findImplementations(Greeter.class, PACKAGE_SPLIT));
+    }
+
+    @Test
+    public void findPackageWithTrailingSeparator() {
+        // the classpath scan accepts a trailing separator, so the index must not turn it into a prefix that never matches
+        Set<Class<?>> expected = Set.of(AlphaBean.class, SubBean.class);
+
+        assertEquals(expected, resolver.findAnnotated(Scanned.class, PACKAGE_A + "."));
+        assertEquals(expected, resolver.findAnnotated(Scanned.class, PACKAGE_A.replace('.', '/') + "/"));
     }
 
     @Test
@@ -152,6 +181,16 @@ public class JandexPackageScanClassResolverTest {
         assertEquals(expected, classpathScan(InheritedScanned.class, PACKAGE_META),
                 "the classpath scan that the index replaces");
         assertEquals(expected, resolver.findAnnotated(InheritedScanned.class, PACKAGE_META));
+    }
+
+    @Test
+    public void findAnnotatedMatchesInheritedAnnotationsAcrossIndexes() throws Exception {
+        // InheritedBase and MiddleBean are in one index, LeafBean extends MiddleBean in the other
+        Set<Class<?>> expected = Set.of(MiddleBean.class, LeafBean.class);
+
+        assertEquals(expected, classpathScan(InheritedScanned.class, PACKAGE_SPLIT),
+                "the classpath scan that the index replaces");
+        assertEquals(expected, resolver.findAnnotated(InheritedScanned.class, PACKAGE_SPLIT));
     }
 
     private static Set<Class<?>> classpathScan(Class<? extends Annotation> annotation, String packageName)
