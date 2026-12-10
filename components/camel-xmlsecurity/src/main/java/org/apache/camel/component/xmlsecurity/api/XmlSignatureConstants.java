@@ -57,7 +57,8 @@ public final class XmlSignatureConstants {
     public static final String HEADER_CONTENT_REFERENCE_URI = "CamelXmlSignatureContentReferenceUri";
     @Metadata(description = "The content reference type", javaType = "String", applicableFor = SCHEME_SIGN)
     public static final String HEADER_CONTENT_REFERENCE_TYPE = "CamelXmlSignatureContentReferenceType";
-    @Metadata(description = "The schema resource URI", javaType = "String")
+    @Metadata(description = "The schema resource URI. Used only when the allowSchemaFromHeader option is enabled.",
+              javaType = "String")
     public static final String HEADER_SCHEMA_RESOURCE_URI = "CamelXmlSignatureSchemaResourceUri";
     @Metadata(description = "XPaths to id attributes", javaType = "String")
     public static final String HEADER_XPATHS_TO_ID_ATTRIBUTES = "CamelXmlSignatureXpathsToIdAttributes";
