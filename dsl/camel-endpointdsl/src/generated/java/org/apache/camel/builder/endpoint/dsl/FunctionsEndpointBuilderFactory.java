@@ -200,7 +200,7 @@ public interface FunctionsEndpointBuilderFactory {
         }
         /**
          * The runtime version of the function app that createFunctionApp
-         * creates, such as '~4' or '~3'. Defaults to '~4'.
+         * creates, such as '~4'. Defaults to '~4'.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -216,8 +216,10 @@ public interface FunctionsEndpointBuilderFactory {
         }
         /**
          * The connection string of the storage account of the function app that
-         * createFunctionApp creates, set as the AzureWebJobsStorage app
-         * setting. Required for createFunctionApp.
+         * createFunctionApp creates. The account name is parsed from the connection
+         * string and used to look up the storage account via the Azure SDK; the
+         * connection string is then set as the AzureWebJobsStorage app setting.
+         * Required for createFunctionApp.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

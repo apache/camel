@@ -208,7 +208,6 @@ digits are written as a string, is unaffected. Use a whole number or a Cedar `De
 === camel-azure-key-vault - EventhubsReloadTriggerTask now checkpoints after processing
 
 `EventhubsReloadTriggerTask` now writes an Event Hubs checkpoint after each event.
-
 Previously no checkpoint was written, so after a restart the task started at `EventPosition.latest()` and ignored
 `SecretNewVersionCreated` events that arrived while the application was down (the application resolves the current
 secret values when it starts). Now a restart replays the `SecretNewVersionCreated` events since the last checkpoint,
@@ -229,6 +228,8 @@ The `createFunctionApp` operation now also requires the storage account named in
 Previously the SDK silently created a new STANDARD_LRS storage account; that extra account is no longer created.
 A storage account in a different resource group or subscription is not supported: `createFunctionApp` looks up the
 account by name within the function app's resource group via `storageAccounts().getByResourceGroup()`.
+The credential used by the component must have read access to the storage account and permission to list its keys.
+The `storageAccountConnectionString` is still set as the `AzureWebJobsStorage` app setting on the created function app.
 
 === camel-pqc - default-material accessors and provider resolution
 

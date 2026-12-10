@@ -24,6 +24,8 @@ import com.azure.resourcemanager.storage.models.StorageAccount;
 import com.azure.resourcemanager.storage.models.StorageAccounts;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
+import org.apache.camel.component.azure.functions.client.FunctionsClientFactory;
+import org.apache.camel.component.azure.functions.client.FunctionsInvocationClient;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.AfterEach;
@@ -108,6 +110,8 @@ class FunctionsProducerCreateTest {
         when(withCreate.withNewConsumptionPlan()).thenReturn(withCreate);
         when(withCreate.withRuntimeVersion(anyString())).thenReturn(withCreate);
         when(withCreate.withExistingStorageAccount(eq(storageAccount))).thenReturn(withCreate);
+        when(withCreate.withAppSetting(eq("AzureWebJobsStorage"), eq(STORAGE_CONNECTION_STRING))).thenReturn(withCreate);
+        when(withCreate.withAppSetting(eq("FUNCTIONS_WORKER_RUNTIME"), anyString())).thenReturn(withCreate);
         when(withCreate.create()).thenReturn(createdApp);
 
         // Minimal stubs so functionAppToMap does not NPE
@@ -227,16 +231,16 @@ class FunctionsProducerCreateTest {
                 "azure-functions:" + FUNCTION_APP_NAME, camelContext.getComponent("azure-functions"), config);
 
         // Replace the client factory so doStart does not connect to Azure
-        endpoint.setClientFactory(new org.apache.camel.component.azure.functions.client.FunctionsClientFactory() {
+        endpoint.setClientFactory(new FunctionsClientFactory() {
             @Override
             public AppServiceManager createAppServiceManager(FunctionsConfiguration configuration) {
                 return appServiceManager;
             }
 
             @Override
-            public org.apache.camel.component.azure.functions.client.FunctionsInvocationClient createInvocationClient(
+            public FunctionsInvocationClient createInvocationClient(
                     FunctionsConfiguration configuration) {
-                return new org.apache.camel.component.azure.functions.client.FunctionsInvocationClient(
+                return new FunctionsInvocationClient(
                         null, null, 30000, 60000);
             }
         });

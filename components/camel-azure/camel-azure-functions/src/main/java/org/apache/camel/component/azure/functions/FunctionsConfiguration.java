@@ -135,12 +135,14 @@ public class FunctionsConfiguration implements Cloneable {
     private String runtime;
 
     @UriParam(label = "producer", defaultValue = "~4",
-              description = "The runtime version of the function app that createFunctionApp creates, such as '~4' or '~3'. Defaults to '~4'.")
+              description = "The runtime version of the function app that createFunctionApp creates, such as '~4'. Defaults to '~4'.")
     private String runtimeVersion = "~4";
 
     @UriParam(label = "producer", security = "secret",
-              description = "The connection string of the storage account of the function app that createFunctionApp creates, set as"
-                            + " the AzureWebJobsStorage app setting. Required for createFunctionApp.")
+              description = "The connection string of the storage account of the function app that createFunctionApp creates."
+                            + " The account name is parsed from the connection string and used to look up the storage account via"
+                            + " the Azure SDK; the connection string is then set as the AzureWebJobsStorage app setting."
+                            + " Required for createFunctionApp.")
     private String storageAccountConnectionString;
 
     // Advanced parameters

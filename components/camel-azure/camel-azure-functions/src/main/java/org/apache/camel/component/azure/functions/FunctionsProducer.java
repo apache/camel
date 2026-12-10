@@ -323,12 +323,9 @@ public class FunctionsProducer extends DefaultProducer {
             throw new IllegalArgumentException("Storage connection string is required for createFunctionApp operation");
         }
 
-        // Build the function app - create with app settings to avoid creating an unused storage account
-        String functionsRuntimeVersion = runtimeVersion;
-
+        // Build the function app using withExistingStorageAccount to avoid SDK creating a new STANDARD_LRS account.
         // Parse the account name from the connection string to look up the existing storage account.
         // The connection string format is: DefaultEndpointsProtocol=...;AccountName=NAME;AccountKey=...
-        // Using withExistingStorageAccount avoids the SDK creating a new STANDARD_LRS account.
         String accountName = parseAccountNameFromConnectionString(storageConnectionString);
         StorageAccount storageAccount = appServiceManager.storageManager()
                 .storageAccounts()
@@ -345,8 +342,11 @@ public class FunctionsProducer extends DefaultProducer {
                 .withRegion(location)
                 .withExistingResourceGroup(resourceGroup)
                 .withNewConsumptionPlan()
-                .withRuntimeVersion(functionsRuntimeVersion)
-                .withExistingStorageAccount(storageAccount);
+                .withRuntimeVersion(runtimeVersion)
+                .withExistingStorageAccount(storageAccount)
+                // Set AzureWebJobsStorage so the app uses the given connection string directly;
+                // the SDK would otherwise derive its own connection string from the storage account keys.
+                .withAppSetting("AzureWebJobsStorage", storageConnectionString);
 
         // Set FUNCTIONS_WORKER_RUNTIME when a language runtime is configured
         if ("java".equalsIgnoreCase(runtime)) {
@@ -727,11 +727,12 @@ public class FunctionsProducer extends DefaultProducer {
      */
     static String parseAccountNameFromConnectionString(String connectionString) {
         for (String segment : connectionString.split(";")) {
-            if (segment.startsWith("AccountName=")) {
-                return segment.substring("AccountName=".length());
+            String trimmed = segment.trim();
+            if (trimmed.regionMatches(true, 0, "AccountName=", 0, "AccountName=".length())) {
+                return trimmed.substring("AccountName=".length());
             }
         }
         throw new IllegalArgumentException(
-                "Cannot parse AccountName from storage connection string: " + connectionString);
+                "The storage connection string of createFunctionApp has no AccountName segment");
     }
 }
