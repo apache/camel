@@ -447,6 +447,44 @@ public interface ImageRecognitionEndpointBuilderFactory {
             doSetProperty("lazyStartProducer", lazyStartProducer);
             return this;
         }
+        /**
+         * An existing ImageClient for the producer to use, usually a reference
+         * to a bean in the registry. When it is set, the producer does not
+         * create a client, so the endpoint, region, proxy and
+         * ignoreSslVerification options do not configure one, and the
+         * accessKey, secretKey and serviceKeys options are not needed.
+         * 
+         * The option is a:
+         * <code>com.huaweicloud.sdk.image.v2.ImageClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param imageClient the value to set
+         * @return the dsl builder
+         */
+        default AdvancedImageRecognitionEndpointBuilder imageClient(com.huaweicloud.sdk.image.v2.ImageClient imageClient) {
+            doSetProperty("imageClient", imageClient);
+            return this;
+        }
+        /**
+         * An existing ImageClient for the producer to use, usually a reference
+         * to a bean in the registry. When it is set, the producer does not
+         * create a client, so the endpoint, region, proxy and
+         * ignoreSslVerification options do not configure one, and the
+         * accessKey, secretKey and serviceKeys options are not needed.
+         * 
+         * The option will be converted to a
+         * <code>com.huaweicloud.sdk.image.v2.ImageClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param imageClient the value to set
+         * @return the dsl builder
+         */
+        default AdvancedImageRecognitionEndpointBuilder imageClient(String imageClient) {
+            doSetProperty("imageClient", imageClient);
+            return this;
+        }
     }
 
     public interface ImageRecognitionBuilders {
