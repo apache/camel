@@ -270,9 +270,8 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Whether introspectToken caches the introspection results. Set on
+         * KeycloakSecurityPolicy for route token introspection.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -287,9 +286,8 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Whether introspectToken caches the introspection results. Set on
+         * KeycloakSecurityPolicy for route token introspection.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -304,7 +302,9 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * The time-to-live of the cached introspection results in seconds, used
+         * when introspectionCacheEnabled is true. Set on KeycloakSecurityPolicy
+         * for route token introspection.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -319,7 +319,9 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * The time-to-live of the cached introspection results in seconds, used
+         * when introspectionCacheEnabled is true. Set on KeycloakSecurityPolicy
+         * for route token introspection.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -619,8 +621,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option is a: <code>boolean</code> type.
@@ -637,8 +638,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -1586,9 +1586,8 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Whether introspectToken caches the introspection results. Set on
+         * KeycloakSecurityPolicy for route token introspection.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1603,9 +1602,8 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Whether introspectToken caches the introspection results. Set on
+         * KeycloakSecurityPolicy for route token introspection.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1620,7 +1618,9 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * The time-to-live of the cached introspection results in seconds, used
+         * when introspectionCacheEnabled is true. Set on KeycloakSecurityPolicy
+         * for route token introspection.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1635,7 +1635,9 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * The time-to-live of the cached introspection results in seconds, used
+         * when introspectionCacheEnabled is true. Set on KeycloakSecurityPolicy
+         * for route token introspection.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1935,8 +1937,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option is a: <code>boolean</code> type.
@@ -1953,8 +1954,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -2304,9 +2304,8 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Whether introspectToken caches the introspection results. Set on
+         * KeycloakSecurityPolicy for route token introspection.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2321,9 +2320,8 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Whether introspectToken caches the introspection results. Set on
+         * KeycloakSecurityPolicy for route token introspection.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2338,7 +2336,9 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * The time-to-live of the cached introspection results in seconds, used
+         * when introspectionCacheEnabled is true. Set on KeycloakSecurityPolicy
+         * for route token introspection.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -2353,7 +2353,9 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * The time-to-live of the cached introspection results in seconds, used
+         * when introspectionCacheEnabled is true. Set on KeycloakSecurityPolicy
+         * for route token introspection.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -2653,8 +2655,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option is a: <code>boolean</code> type.
@@ -2671,8 +2672,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option will be converted to a <code>boolean</code> type.
