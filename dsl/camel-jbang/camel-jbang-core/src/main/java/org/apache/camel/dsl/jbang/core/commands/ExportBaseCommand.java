@@ -370,7 +370,7 @@ public abstract class ExportBaseCommand extends CamelCommand {
      * none are configured. The extra default repositories of the camel.extra.repos system property are left to the
      * Maven downloader.
      */
-    static void applySystemProperties(ExportRequest request) {
+    protected static void applySystemProperties(ExportRequest request) {
         request.quarkusPlatform = QuarkusPlatform.of(System.getProperties(), request.quarkusPlatform);
         request.camelSpringBootVersion
                 = PropertyResolver.fromSystemProperty(CAMEL_SPRING_BOOT_VERSION, () -> request.camelSpringBootVersion);
