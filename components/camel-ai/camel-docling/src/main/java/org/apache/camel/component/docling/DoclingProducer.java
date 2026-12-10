@@ -226,7 +226,8 @@ public class DoclingProducer extends DefaultProducer {
             // or an OAuth profile that will supply one at request time.
             if (useBearerToken && (ObjectHelper.isNotEmpty(configuration.getOauthProfile())
                     || configuration.getAuthenticationToken() != null)) {
-                // the client has no bearer token option, so the Authorization header is added by this subclass.
+                // the client can only send a static bearer token, so the Authorization header is added by this
+                // subclass.
                 // When oauthProfile is set the token supplier re-resolves the token on every request so that
                 // short-lived OAuth tokens are refreshed automatically (camel-oauth caches them until expiry).
                 // Otherwise the configured static authenticationToken is used directly.
@@ -1683,11 +1684,11 @@ public class DoclingProducer extends DefaultProducer {
      * Maps the {@code outputFormat} of the exchange to the format asked of docling-serve.
      * <p>
      * docling-serve fills only the content fields of the formats it was asked for, and it has no field for the split
-     * pages: {@code DocumentResponse} carries {@code doctagsContent}, {@code htmlContent}, {@code jsonContent},
-     * {@code markdownContent} and {@code textContent}, and the html one is filled only when HTML is requested. Asking
-     * it for {@code html_split_page} therefore returns a response whose content fields are all null, and the exchange
-     * body comes out empty, so it fails with the reason instead. An unknown value, such as a typo, fails too, rather
-     * than converting to Markdown.
+     * pages: {@code DocumentResponse} carries {@code doclangContent}, {@code doctagsContent}, {@code htmlContent},
+     * {@code jsonContent}, {@code markdownContent} and {@code textContent}, and the html one is filled only when HTML
+     * is requested. Asking it for {@code html_split_page} therefore returns a response whose content fields are all
+     * null, and the exchange body comes out empty, so it fails with the reason instead. An unknown value, such as a
+     * typo, fails too, rather than converting to Markdown.
      */
     OutputFormat mapToOutputFormat(String outputFormat) {
         if (outputFormat == null) {
@@ -1707,6 +1708,8 @@ public class DoclingProducer extends DefaultProducer {
                 return OutputFormat.TEXT;
             case "doctags":
                 return OutputFormat.DOCTAGS;
+            case "doclang":
+                return OutputFormat.DOCLANG;
             case "html_split_page":
                 throw new IllegalArgumentException(
                         "outputFormat " + outputFormat + " is not supported: docling-serve does not return the split"
@@ -1716,7 +1719,7 @@ public class DoclingProducer extends DefaultProducer {
             default:
                 throw new IllegalArgumentException(
                         "outputFormat " + outputFormat + " is not supported. Use one of markdown, md, html, json, text,"
-                                                   + " txt or doctags");
+                                                   + " txt, doctags or doclang");
         }
     }
 

@@ -700,7 +700,7 @@ that was checked last.
 `SUBMIT_ASYNC_CONVERSION` converted to Markdown when the `outputFormat` option or the `CamelDoclingOutputFormat` header
 had a value that the component does not know, such as a typo. Such a value now fails the exchange with an
 `IllegalArgumentException` before the conversion is submitted. The supported values are `markdown` (the default), `md`,
-`html`, `json`, `text`, `txt` and `doctags`. An empty `CamelDoclingOutputFormat` header now leaves the `outputFormat`
+`html`, `json`, `text`, `txt`, `doctags` and `doclang`. An empty `CamelDoclingOutputFormat` header now leaves the `outputFormat`
 option in effect, instead of converting to Markdown.
 
 === Camel CLI - the Azure Storage Queue dev service runs on Floci AZ

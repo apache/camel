@@ -72,6 +72,9 @@ final class DoclingContentExtractor {
                     case "doctags":
                         String doctags = document.getDoctagsContent();
                         return doctags != null ? doctags : "";
+                    case "doclang":
+                        String doclang = document.getDoclangContent();
+                        return doclang != null ? doclang : "";
                     case "json":
                         // Return the document JSON content
                         var jsonDoc = document.getJsonContent();
@@ -109,6 +112,8 @@ final class DoclingContentExtractor {
                 return "text";
             case "doctags":
                 return "doctags";
+            case "doclang":
+                return "doclang";
             default:
                 // the producer rejects such a format before the conversion is submitted
                 throw new IllegalArgumentException("outputFormat " + outputFormat + " is not supported");

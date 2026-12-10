@@ -61,9 +61,9 @@ public class DoclingConfiguration implements Cloneable {
     private String ocrLanguage;
 
     @UriParam
-    @Metadata(description = "Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead. An unknown value, such as a typo, is rejected as well",
+    @Metadata(description = "Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead. doclang is DocLang, the native format of Granite-Docling v2. An unknown value, such as a typo, is rejected as well",
               defaultValue = "markdown",
-              enums = "markdown,md,json,html,html_split_page,text,doctags")
+              enums = "markdown,md,json,html,html_split_page,text,doctags,doclang")
     private String outputFormat = "markdown";
 
     @UriParam(label = "advanced")

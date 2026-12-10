@@ -93,7 +93,8 @@ The component supports the following operations:
 | Extract document metadata (title, page count, document type, MIME type, file name and size)
 
 | `SUBMIT_ASYNC_CONVERSION`
-| Submit an async conversion and return task ID (docling-serve only)
+| Submit an async conversion and return task ID (docling-serve only). The result is in the format of the `outputFormat`
+option or of the `CamelDoclingOutputFormat` header; `doclang` is DocLang, the native format of Granite-Docling v2
 
 | `CHECK_CONVERSION_STATUS`
 | Check the status of an async conversion task (docling-serve only)
