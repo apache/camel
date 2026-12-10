@@ -87,42 +87,20 @@ This is done by the `SilentRunDependencyResolver` of the module, which `camel ex
 
 *Since Camel 4.25*
 
-`ProjectDependencies` gives the Maven dependencies of an integration, the ones `camel dependency list` shows.
-A tool can use it to show what an integration needs, or to add the dependencies to a project of its own:
+`ProjectDependencies` gives the Maven dependencies of an integration, the ones `camel dependency list` shows:
 
 [source,java]
 ----
 ExportRequest request = new ExportRequest();
 request.files.add("hello.camel.yaml");
 request.runtime = RuntimeType.quarkus; // Camel Main when none is set
-request.camelVersion = "4.24.0";       // the Camel version of camel-jbang-run when none is set
 
 ProjectDependencies.Result result = new ProjectDependencies(context).resolve(request);
-if (result.getExitCode() == 0) {
-    for (MavenGav gav : result.getDependencies()) {
-        // such as org.apache.camel.quarkus:camel-quarkus-timer:3.22.2
-    }
-}
+List<MavenGav> dependencies = result.getDependencies(); // when result.getExitCode() is 0
 ----
 
-How the dependencies are found:
-
-* The integration is exported to a temporary Maven project, the `export` directory of the work directory of the request (`request.workDir`), whatever the `exportDir` of the request is.
-The dependencies are read from the `pom.xml` of that project, and the project is deleted once they are read.
-* The export finds the dependencies with the `DependencyResolver` of the context: by default it runs the integration silently in this JVM, so the dependencies are those the integration loads, such as its components, data formats and Kamelets.
-* The versions are those of the BOMs of the project, so they follow the runtime and its versions in the request (`camelVersion`, `springBootVersion`, `quarkusPlatform`).
-
-The `Result` has:
-
-* `getExitCode()`: 0, or the exit code `camel dependency list` exits with, such as 66 for a file that does not exist (the failure has been printed).
-* `getDependencies()`: the dependencies of the project, without the test dependencies and the logging framework (`ProjectDependencies.isSkipped`).
-They are sorted by group: Spring Boot or Quarkus first, then Camel (with its starter, core or main dependency first), then the Kamelets, then the others.
-These are the dependencies the project declares, not their transitive dependencies.
-
+The integration is exported to a temporary project in the work directory of the request (`request.workDir`), which is deleted once the dependencies are read from its `pom.xml`.
 As with `ProjectExporter`, `prepare` and `resolve(baseDir, request)` do this in two steps.
-The preparation takes the runtime, the GAV and the versions of the `application.properties` of the files, and expands a directory to its files; `camel dependency list` sets what its system properties configure in between.
-
-As the temporary project is in the work directory of the request, give each resolution that runs at the same time a work directory of its own (see <<_what_the_api_leaves_to_your_tool,What the API leaves to your tool>>).
 
 == Running an integration
 
