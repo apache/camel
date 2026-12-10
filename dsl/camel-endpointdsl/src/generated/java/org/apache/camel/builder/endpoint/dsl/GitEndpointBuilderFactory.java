@@ -799,7 +799,7 @@ public interface GitEndpointBuilderFactory {
         }
         /**
          * The git config file to read in place of the user git config
-         * (/.gitconfig), as a URI with the classpath:, file:, http: or https:
+         * (~/.gitconfig), as a URI with the classpath:, file:, http: or https:
          * scheme. When it is set, the system git config is not read.
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -1083,7 +1083,7 @@ public interface GitEndpointBuilderFactory {
         }
         /**
          * The git config file to read in place of the user git config
-         * (/.gitconfig), as a URI with the classpath:, file:, http: or https:
+         * (~/.gitconfig), as a URI with the classpath:, file:, http: or https:
          * scheme. When it is set, the system git config is not read.
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -1145,7 +1145,7 @@ public interface GitEndpointBuilderFactory {
 
         /**
          * The git config file to read in place of the user git config
-         * (/.gitconfig), as a URI with the classpath:, file:, http: or https:
+         * (~/.gitconfig), as a URI with the classpath:, file:, http: or https:
          * scheme. When it is set, the system git config is not read.
          * 
          * The option is a: <code>java.lang.String</code> type.
