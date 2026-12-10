@@ -692,6 +692,7 @@ The last REST endpoint is hardcoded to be disabled.
 
 For detailed documentation on specific topics, see the following sub-pages:
 
-* xref:rest-dsl-binding.adoc[Binding and Configuration] — POJO binding, Jackson JSON features, CORS, OAuth Bearer token validation
+* xref:rest-dsl-binding.adoc[Binding] — POJO binding, Jackson JSON features
+* xref:rest-dsl-configuration.adoc[Configuration] — Rest DSL configuration options, OAuth Bearer token validation, CORS
 * xref:rest-dsl-validation.adoc[Error Handling and Validation] — Custom error messages, request/response validation, parameter defaults
 * xref:rest-dsl-openapi.adoc[Contract First with OpenAPI] — Using vanilla OpenAPI specification files with Rest DSL

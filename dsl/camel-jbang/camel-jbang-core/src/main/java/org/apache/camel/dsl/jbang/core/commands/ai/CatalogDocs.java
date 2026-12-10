@@ -982,8 +982,21 @@ public final class CatalogDocs {
             JsonObject answer = eipDoc(em, lowerFilter, OptionScope.NONE, section.text());
             answer.put("section", section.title());
             if (restDsl) {
-                answer.put("source", restDslPage(section) + " (the user manual of Camel " + new DefaultCamelCatalog()
+                String source = restDslPage(section);
+                answer.put("source", source + " (the user manual of Camel " + new DefaultCamelCatalog()
                         .getCatalogVersion() + ")");
+                // the other sections of the page, as docPage values: the binding page is cut into short sections
+                // (binding modes, enabling binding, the POJO type of a verb), and a model that read one asks for
+                // the next
+                JsonArray others = new JsonArray();
+                for (DocSection s : sections) {
+                    if (s.level() == 2 && s != section && source.equals(restDslPage(s))) {
+                        others.add(s.title());
+                    }
+                }
+                if (!others.isEmpty()) {
+                    answer.put("pageSections", others);
+                }
             }
             return answer;
         }
@@ -1015,7 +1028,8 @@ public final class CatalogDocs {
 
     /** The pages of the user manual about the Rest DSL that camel-jbang-core carries, in the order they are read. */
     static final List<String> REST_DSL_PAGES
-            = List.of("rest-dsl.adoc", "rest-dsl-binding.adoc", "rest-dsl-validation.adoc", "rest-dsl-openapi.adoc");
+            = List.of("rest-dsl.adoc", "rest-dsl-binding.adoc", "rest-dsl-configuration.adoc",
+                    "rest-dsl-validation.adoc", "rest-dsl-openapi.adoc");
 
     private static volatile Map<DocSection, String> restDslSections;
 
