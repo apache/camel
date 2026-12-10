@@ -112,11 +112,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -130,11 +134,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -480,8 +488,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -496,8 +505,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -513,8 +523,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -529,8 +540,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -713,11 +725,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -731,11 +747,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1055,8 +1075,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1071,8 +1092,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1088,8 +1110,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1104,8 +1127,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1289,11 +1313,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1307,11 +1335,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1542,8 +1574,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1558,8 +1591,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1575,8 +1609,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1591,8 +1626,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -2709,9 +2745,10 @@ public interface DockerEndpointBuilderFactory {
             return "CamelDockerEntryPoint";
         }
         /**
-         * For containercreate: the host configuration of the container. It
-         * replaces the one that CamelDockerCapAdd, CamelDockerCapDrop,
-         * CamelDockerCpuShares and CamelDockerDns configure.
+         * For containercreate: the host configuration of the container. When
+         * set, it is applied first, then the CamelDockerCapAdd,
+         * CamelDockerCapDrop, CamelDockerCpuShares and CamelDockerDns headers
+         * apply their values on top of it.
          * 
          * The option is a: {@code com.github.dockerjava.api.model.HostConfig}
          * type.
