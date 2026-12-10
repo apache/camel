@@ -102,6 +102,28 @@ List<MavenGav> dependencies = result.getDependencies(); // when result.getExitCo
 The integration is exported to a temporary project in the work directory of the request (`request.workDir`), which is deleted once the dependencies are read from its `pom.xml`.
 As with `ProjectExporter`, `prepare` and `resolve(baseDir, request)` do this in two steps.
 
+=== Exporting for Kubernetes
+
+*Since Camel 4.25*
+
+`camel kubernetes export` is built on the same API, with `KubernetesExportRequest` and `KubernetesExporter` in the `camel-jbang-plugin-kubernetes` module (which depends on `camel-jbang-core`).
+The request is an `ExportRequest` with the options of `camel kubernetes export` as public fields (the image, the cluster type, the traits, ...):
+
+[source,java]
+----
+KubernetesExportRequest request = new KubernetesExportRequest();
+request.files.add("hello.camel.yaml");
+request.exportDir = "target/hello";
+request.image = "quay.io/acme/hello:1.0"; // also names the project, when there is no GAV
+request.clusterType = "minikube";
+request.traits = new String[] { "container.port=8088" };
+
+int exit = new KubernetesExporter(context).export(request);
+----
+
+The project is a Quarkus project unless the request has another runtime, and it builds and deploys with the Eclipse JKube Maven plugin, as one that `camel kubernetes export` writes (see xref:camel-jbang-kubernetes.adoc[Camel CLI on Kubernetes]).
+As with `ProjectExporter`, `prepare` and `Prepared.export()` do the export in two steps.
+
 == Running an integration
 
 [source,java]
