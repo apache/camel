@@ -873,6 +873,11 @@ public final class RouteDefinitionHelper {
      * Adds a copy of the transacted or saga of a route configuration as the first output of the route, unless the route
      * already has one of its own, or from an earlier prepare (adviceWith). A copy, as the definition gets the steps of
      * the route as its outputs.
+     * <p>
+     * Routes created from the Rest DSL and from Kamelets are skipped: they are called from other routes (a rest route
+     * calls its direct route, which gets the transacted or saga, a Kamelet route is called by the route that uses the
+     * Kamelet), so the transacted or saga would otherwise be applied twice to one exchange. A rest route that is
+     * wrapped is also not inlined, and the routes that use the same Kamelet share one Kamelet route.
      */
     private static void addRouteConfigurationPolicy(
             RouteDefinition route, ProcessorDefinition<?> definition, Class<? extends ProcessorDefinition<?>> type) {
@@ -886,24 +891,31 @@ public final class RouteDefinitionHelper {
                     "The " + definition.getShortName() + " of route configuration " + id
                                                + " cannot have steps, as it wraps the steps of the routes it applies to");
         }
+        if (Boolean.TRUE.equals(route.isRest()) || Boolean.TRUE.equals(route.isKamelet())) {
+            return;
+        }
         if (containsTopLevel(route.getOutputs(), type)) {
             return;
         }
         ProcessorDefinition<?> copy = definition.copyDefinition();
+        // each route gets its own copy, so a custom id of the definition would be the same node id in every route
+        copy.setGeneratedId(null);
         copy.setParent(route);
         route.getOutputs().add(0, copy);
     }
 
     /**
-     * Whether the outputs have a definition of the type, also nested in other top-level only definitions (such as a
-     * saga inside a transacted in the Java DSL)
+     * Whether the outputs have a definition of the type, also nested in a transacted or saga (such as a saga inside a
+     * transacted in the Java DSL). Other top-level only definitions (such as onCompletion or onException) are not
+     * looked into, as a transacted or saga there does not wrap the route.
      */
     private static boolean containsTopLevel(List<ProcessorDefinition<?>> outputs, Class<?> type) {
         for (ProcessorDefinition<?> output : outputs) {
             if (type.isInstance(output)) {
                 return true;
             }
-            if (output.isTopLevelOnly() && output.getOutputs() != null && containsTopLevel(output.getOutputs(), type)) {
+            if ((output instanceof TransactedDefinition || output instanceof SagaDefinition)
+                    && output.getOutputs() != null && containsTopLevel(output.getOutputs(), type)) {
                 return true;
             }
         }
@@ -949,15 +961,22 @@ public final class RouteDefinitionHelper {
             }
         }
 
-        // the saga is inside the transacted policy
+        // the saga is inside the transacted policy (and the moved steps get their new parent, as adviceWith follows
+        // the parent of a step to find the outputs it belongs to)
         if (saga != null) {
             saga.getOutputs().clear();
             saga.getOutputs().addAll(steps);
+            for (ProcessorDefinition<?> step : steps) {
+                step.setParent(saga);
+            }
             steps = List.of(saga);
         }
         if (transacted != null) {
             transacted.getOutputs().clear();
             transacted.getOutputs().addAll(steps);
+            for (ProcessorDefinition<?> step : steps) {
+                step.setParent(transacted);
+            }
             steps = List.of(transacted);
         }
 

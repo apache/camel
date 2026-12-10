@@ -21,9 +21,12 @@ import java.io.IOException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.builder.RouteConfigurationBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.java.in.JavaParseResult;
+import org.apache.camel.java.in.LwJavaParser;
 import org.apache.camel.java.out.JavaDslModelWriter;
 import org.apache.camel.model.Model;
 import org.apache.camel.model.RouteConfigurationDefinition;
+import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.model.ThrowExceptionDefinition;
 import org.apache.camel.model.rest.RestBindingMode;
@@ -63,7 +66,71 @@ public class LwModelToJavaDumperTest {
             assertThat(dumper.dumpModelAsJava(context, rest)).startsWith("rest(\"/api\")");
 
             RouteConfigurationDefinition config = model.getRouteConfigurationDefinitions().get(0);
-            assertThat(dumper.dumpModelAsJava(context, config)).startsWith("routeConfiguration(\"cfg\")");
+            // onException() does not return the route configuration, so it is a statement of its own
+            assertThat(dumper.dumpModelAsJava(context, config)).isEqualTo("""
+                    var configuration1 = routeConfiguration("cfg");
+                    configuration1.onException(IllegalArgumentException.class)
+                        .handled((Predicate) constant("true"));""");
+        }
+    }
+
+    @Test
+    public void testDumpRouteConfigurationWithTransactedAndSaga() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            // the precondition is evaluated when the route configuration is added
+            context.getPropertiesComponent().addInitialProperty("orders.enabled", "true");
+            context.addRoutes(new RouteConfigurationBuilder() {
+                @Override
+                public void configuration() {
+                    RouteConfigurationDefinition config = routeConfiguration("both");
+                    config.precondition("{{orders.enabled}}");
+                    config.transacted("myPolicy");
+                    config.saga().compensation("direct:cancel");
+                }
+            });
+            Model model = context.getCamelContextExtension().getContextPlugin(Model.class);
+            RouteConfigurationDefinition config = model.getRouteConfigurationDefinitions().get(0);
+
+            // transacted() and saga() do not return the route configuration, so each is a statement of its own
+            String java = new LwModelToJavaDumper().dumpModelAsJava(context, config);
+            assertThat(java).isEqualTo("""
+                    var configuration1 = routeConfiguration("both");
+                    configuration1.transacted()
+                        .ref("myPolicy");
+                    configuration1.saga()
+                        .compensation("direct:cancel");
+                    configuration1.precondition("{{orders.enabled}}");""");
+
+            // and the dump reads back as the same route configuration
+            JavaParseResult parsed = new LwJavaParser().parse(java);
+            assertThat(parsed.unresolved()).isEmpty();
+            RouteConfigurationDefinition back = parsed.routeConfigurations().getRouteConfigurations().get(0);
+            assertThat(back.getId()).isEqualTo("both");
+            assertThat(back.getTransacted().getRef()).isEqualTo("myPolicy");
+            assertThat(back.getSaga().getCompensation()).isEqualTo("direct:cancel");
+            assertThat(back.getPrecondition()).isEqualTo("{{orders.enabled}}");
+        }
+    }
+
+    @Test
+    public void testDumpPreconditionOfRouteIsStringAndOfChoiceIsBoolean() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:start").precondition("true")
+                            .choice().precondition()
+                                .when(header("a")).to("mock:a")
+                            .end();
+                }
+            });
+            RouteDefinition route = context.getCamelContextExtension().getContextPlugin(Model.class).getRouteDefinitions()
+                    .get(0);
+
+            // precondition(String) of the route: precondition(true) would not compile
+            String java = new LwModelToJavaDumper().dumpModelAsJava(context, route);
+            assertThat(java).contains(".precondition(\"true\")").contains(".precondition(true)");
+            assertThat(new LwJavaParser().parse(java).unresolved()).isEmpty();
         }
     }
 

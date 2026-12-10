@@ -164,6 +164,12 @@ with `camel.mdc.customExchangeProperties=*`.
 None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as
 before.
 
+=== camel-core - duplicate node ids inside transacted and saga are detected
+
+The check for duplicate node ids now also looks at the steps inside a `transacted` and a `saga`. Before, these steps
+were not checked, so two steps with the same id inside a `transacted` (or `saga`) were accepted. Now the route fails
+to start with `Duplicate id detected`, as for the other steps of a route. Give such steps unique ids.
+
 === camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
 
 The `maximumRedeliveries` option of a recoverable aggregation repository only applies when a `deadLetterUri` is set.
