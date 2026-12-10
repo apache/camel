@@ -1878,7 +1878,10 @@ public interface DockerEndpointBuilderFactory {
             return "CamelDockerPort";
         }
         /**
-         * Not used, as the maxPerRouteConnections option.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory, as the maxPerRouteConnections option.
+         * This header is ignored unless the endpoint enables
+         * allowConnectionAndCredentialsFromHeaders=true (disabled by default).
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -1890,7 +1893,10 @@ public interface DockerEndpointBuilderFactory {
             return "CamelDockerMaxPerRouteConnections";
         }
         /**
-         * Not used, as the maxTotalConnections option.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory, as the maxTotalConnections option. This
+         * header is ignored unless the endpoint enables
+         * allowConnectionAndCredentialsFromHeaders=true (disabled by default).
          * 
          * The option is a: {@code Integer} type.
          * 
