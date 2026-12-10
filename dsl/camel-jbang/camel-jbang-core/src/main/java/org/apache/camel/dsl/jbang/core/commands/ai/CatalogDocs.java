@@ -710,21 +710,27 @@ public final class CatalogDocs {
         return null;
     }
 
-    /** The Kamelets of the catalog whose name has the term, then those whose description has it. */
-    private static List<KameletDefinitions.Definition> kameletsMatching(String lowerTerm, String kameletsVersion) {
+    /**
+     * The Kamelets of the catalog whose name has the term, then those whose description has it as whole words: kamelet
+     * log is not the description of jira-add-comment-sink, which says the Kamelet logs in with an account.
+     *
+     * @return the Kamelets found by name, and those found by their description only
+     */
+    private static List<List<KameletDefinitions.Definition>> kameletsMatching(String lowerTerm, String kameletsVersion) {
         List<KameletDefinitions.Definition> byName = new ArrayList<>();
         List<KameletDefinitions.Definition> byDescription = new ArrayList<>();
-        String dashed = lowerTerm.trim().replace(' ', '-');
+        String trimmed = lowerTerm.trim();
+        String dashed = trimmed.replace(' ', '-');
+        Pattern words = Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(trimmed) + "(?![\\p{L}\\p{N}])");
         for (KameletDefinitions.Definition def : KameletDefinitions.catalog(kameletsVersion).values()) {
             if (def.name().contains(dashed)) {
                 byName.add(def);
-            } else if (def.description() != null && def.description().toLowerCase(Locale.ROOT).contains(lowerTerm)) {
+            } else if (def.description() != null && words.matcher(def.description().toLowerCase(Locale.ROOT)).find()) {
                 byDescription.add(def);
             }
         }
         byName.sort((a, b) -> Integer.compare(a.name().length(), b.name().length()));
-        byName.addAll(byDescription);
-        return byName;
+        return List.of(byName, byDescription);
     }
 
     /**
@@ -1514,15 +1520,18 @@ public final class CatalogDocs {
                 matches.add(o);
             }
         }
+        // the matches by name, not the Kamelets that only their description finds
+        int named = matches.size();
         if (kind == null || "kamelet".equals(kind)) {
             // the Kamelets whose name or description has the term: a few next to the components, all when asked for
-            int n = 0;
             int maxKamelets = kind == null ? Math.min(max, 5) : max;
             String lower = term.toLowerCase(Locale.ROOT);
-            for (KameletDefinitions.Definition def : kameletsMatching(lower, kameletsVersion)) {
-                if (n++ >= maxKamelets) {
-                    break;
-                }
+            List<List<KameletDefinitions.Definition>> kamelets = kameletsMatching(lower, kameletsVersion);
+            int byName = kamelets.get(0).size();
+            List<KameletDefinitions.Definition> all = new ArrayList<>(kamelets.get(0));
+            all.addAll(kamelets.get(1));
+            for (int i = 0; i < all.size() && i < maxKamelets; i++) {
+                KameletDefinitions.Definition def = all.get(i);
                 JsonObject o = summary("kamelet", def.name(), def.title() != null ? def.title() : def.name(),
                         def.description(), null);
                 if (def.type() != null) {
@@ -1530,23 +1539,29 @@ public final class CatalogDocs {
                 }
                 o.put("uri", "kamelet:" + def.name());
                 matches.add(o);
+                if (i < byName) {
+                    named++;
+                }
             }
         }
         if (CitrusTestDocs.findsCitrusTest(term)
                 && (kind == null || CitrusTestDocs.NAME.equals(kind) || "component".equals(kind))) {
             // the Citrus YAML test DSL is not in the Camel catalog; a model looks for it by these words
             matches.add(0, CitrusTestDocs.findMatch());
+            named++;
         }
         String header = null;
-        if (matches.isEmpty() && (kind == null || "component".equals(kind))) {
+        if (named == 0 && (kind == null || "component".equals(kind))) {
             // a message header by its name or constant (CamelAwsS3Key, AWS2S3Constants KEY), which nothing is named
-            // after: a model sent 16 finds for one header in one step, and they found nothing (CAMEL-26572)
+            // after: a model sent 16 finds for one header in one step, and they found nothing (CAMEL-26572). It comes
+            // before the Kamelets whose description names it (aws-s3-sink names CamelAwsS3Key)
+            int headers = 0;
             for (List<CatalogNameIndex.Header> same : CatalogNameIndex.of(catalog).headersNamed(term).values()) {
-                if (matches.size() >= max) {
+                if (headers >= max) {
                     break;
                 }
                 JsonObject o = headerMatch(same);
-                matches.add(o);
+                matches.add(headers++, o);
                 header = header != null ? header : o.getString("name");
             }
         }
@@ -1555,7 +1570,7 @@ public final class CatalogDocs {
         boolean byWords = false;
         if (matches.isEmpty() && words.size() > 1) {
             // several words that name nothing together, such as aws2-s3 header KEY: what each word finds (CAMEL-26591)
-            header = findByWords(catalog, words, kind, max, matches, moreHeaders);
+            header = findByWords(catalog, words, kind, max, matches, moreHeaders, kameletsVersion);
             byWords = !matches.isEmpty();
         }
         result.put("matches", matches);
@@ -1606,12 +1621,13 @@ public final class CatalogDocs {
      * message headers that have them: aws2-s3 header KEY is CamelAwsS3Key, AWS2S3Constants#KEY. A model sent such a
      * find 10 times in the local-model benchmark, and was told each time that nothing matches (CAMEL-26591). A word
      * such as header or component names the kind of the entries; the headers are looked for with the word header, or
-     * without a word of a kind.
+     * without a word of a kind. The Kamelets are those of the given catalog version, as for the whole term.
      *
      * @return the name of the first header found, or null; the headers past the limit are added to moreHeaders
      */
     private static String findByWords(
-            CamelCatalog catalog, List<String> words, String kind, int max, JsonArray matches, List<String> moreHeaders) {
+            CamelCatalog catalog, List<String> words, String kind, int max, JsonArray matches, List<String> moreHeaders,
+            String kameletsVersion) {
         String wanted = kind;
         boolean kindWord = false;
         List<String> rest = new ArrayList<>();
@@ -1642,7 +1658,8 @@ public final class CatalogDocs {
         Map<String, Integer> places = new HashMap<>();
         List<Set<String>> components = new ArrayList<>();
         for (String word : rest) {
-            JsonArray one = (JsonArray) find(catalog, word, headers ? "component" : wanted, Integer.MAX_VALUE).get("matches");
+            JsonArray one = (JsonArray) find(catalog, word, headers ? "component" : wanted, Integer.MAX_VALUE, kameletsVersion)
+                    .get("matches");
             Set<String> schemes = new HashSet<>();
             for (int i = 0; i < one.size(); i++) {
                 JsonObject o = (JsonObject) one.get(i);
