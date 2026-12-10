@@ -44,6 +44,9 @@ public class CamelRouteOutputGuardrail implements OutputGuardrail {
     private final List<String> tags;
     // the user message of a call that returned retry or reprompt, by the request params of the call: they stay the same
     // over the attempts, while the chat request of the next attempt ends with the reprompt. Weak, so no entry leaks.
+    // Assumes LangChain4j reuses the same GuardrailRequestParams instance for all attempts of one call, and a distinct
+    // one per call (verified with langchain4j 1.24.1; recheck on upgrade). If not (or if null), the question falls
+    // back to the reprompt text: validation is less accurate, but nothing fails.
     private final Map<GuardrailRequestParams, String> retriedUserMessages
             = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -59,6 +62,7 @@ public class CamelRouteOutputGuardrail implements OutputGuardrail {
             return fatal("Route guardrails check text only");
         }
         GuardrailRequestParams params = request.requestParams();
+        // identity of params must match the one used at put() below, see retriedUserMessages
         String userMessage = params != null ? retriedUserMessages.remove(params) : null;
         if (userMessage == null && request.chatRequest() != null) {
             userMessage = CamelRouteGuardrailSupport.lastUserMessage(request.chatRequest().messages());
