@@ -1012,7 +1012,7 @@ public class Run extends CamelCommand implements CommandLifecycle {
      */
     private int runWithMaven() throws Exception {
         RunRequest request = toRunRequest(exportBaseDir);
-        ExportBaseCommand.applySystemProperties(request);
+        ExportOptions.applySystemProperties(request);
         RunningIntegration integration = new ProjectRunner(runContext()).start(request);
         this.spawnPid = integration.pid();
         // wait for the application to exit as we run in foreground

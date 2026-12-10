@@ -23,6 +23,7 @@ import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Option;
 import org.aesh.command.option.OptionList;
 import org.apache.camel.dsl.jbang.core.commands.Export;
+import org.apache.camel.dsl.jbang.core.commands.ExportOptions;
 
 @CommandDefinition(name = "export", description = "Export as Maven project that contains a Kubernetes deployment manifest",
                    generateHelp = true)
@@ -119,7 +120,7 @@ public class KubernetesExport extends Export {
         if (prepared.getExitCode() != 0) {
             return prepared.getExitCode();
         }
-        applySystemProperties(request);
+        ExportOptions.applySystemProperties(request);
         return prepared.export();
     }
 

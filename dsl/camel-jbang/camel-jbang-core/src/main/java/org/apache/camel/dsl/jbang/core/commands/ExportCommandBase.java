@@ -36,7 +36,7 @@ public abstract class ExportCommandBase extends ExportBaseCommand {
     @Override
     protected Integer export() throws Exception {
         int answer = doExport();
-        if (answer == 0 && !quiet) {
+        if (answer == 0 && !exportOptions.quiet) {
             printer().println("Project export successful!");
         }
         return answer;
@@ -53,23 +53,23 @@ public abstract class ExportCommandBase extends ExportBaseCommand {
             printer().printErr(ex.getMessage());
             return CliExitCode.FILE_NOT_FOUND;
         }
-        applySystemProperties(request);
+        ExportOptions.applySystemProperties(request);
         // the options from application.properties, the profile and the system properties
         fromRequest(request);
 
-        if (runtime == null) {
+        if (exportOptions.runtime == null) {
             printer().printErr("The runtime option must be specified");
             return 1;
         }
 
-        if (gav == null) {
+        if (exportOptions.gav == null) {
             String pn = getProjectName();
             if (pn == null) {
                 printer().printErr("Failed to resolve project name: Please provide --name, --gav or source file");
                 return 1;
             }
-            gav = "org.example.project:%s:%s".formatted(pn, getVersion());
-            request.gav = gav;
+            exportOptions.gav = "org.example.project:%s:%s".formatted(pn, getVersion());
+            request.gav = exportOptions.gav;
         }
 
         customizeRequest(request);
@@ -83,10 +83,10 @@ public abstract class ExportCommandBase extends ExportBaseCommand {
     }
 
     protected String getProjectName() {
-        return ProjectExporter.projectName(name, gav, files);
+        return ProjectExporter.projectName(exportOptions.name, exportOptions.gav, files);
     }
 
     protected String getVersion() {
-        return ProjectExporter.projectVersion(gav);
+        return ProjectExporter.projectVersion(exportOptions.gav);
     }
 }

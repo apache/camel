@@ -23,10 +23,14 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import org.aesh.command.CommandDefinition;
+import org.aesh.command.option.Arguments;
+import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
+import org.apache.camel.dsl.jbang.run.common.Printer;
+import org.apache.camel.dsl.jbang.run.export.ExportContext;
 import org.apache.camel.dsl.jbang.run.export.ExportRequest;
 import org.apache.camel.dsl.jbang.run.export.ProjectDependencies;
 import org.apache.camel.dsl.jbang.run.export.ProjectExporter;
@@ -38,7 +42,13 @@ import org.apache.camel.util.FileUtil;
                            "  camel sbom hello.java",
                            "  camel sbom hello.java --sbom-format=spdx",
                            "  camel sbom hello.java --sbom-output-format=xml" })
-public class SBOMGenerator extends ExportCommandBase {
+public class SBOMGenerator extends CamelCommand {
+
+    @Arguments(description = "The Camel file(s) to export. If no files is specified then what was last run will be exported.",
+               paramLabel = "files")
+    protected List<String> files = new ArrayList<>();
+
+    private Printer quietPrinter;
 
     protected static final String CYCLONEDX_FORMAT = "cyclonedx";
     protected static final String SPDX_FORMAT = "spdx";
@@ -65,6 +75,10 @@ public class SBOMGenerator extends ExportCommandBase {
             defaultValue = SBOM_JSON_FORMAT)
     protected String sbomOutputFormat = SBOM_JSON_FORMAT;
 
+    // after the options of the command, which the help lists first
+    @Mixin
+    public ExportOptions exportOptions = new ExportOptions();
+
     @Override
     public Integer doCall() throws Exception {
         if (!CYCLONEDX_FORMAT.equalsIgnoreCase(sbomFormat) && !SPDX_FORMAT.equalsIgnoreCase(sbomFormat)) {
@@ -73,16 +87,21 @@ public class SBOMGenerator extends ExportCommandBase {
         if (!SBOM_JSON_FORMAT.equalsIgnoreCase(sbomOutputFormat) && !SBOM_XML_FORMAT.equalsIgnoreCase(sbomOutputFormat)) {
             throw CliException.usage("Unknown SBOM output format: " + sbomOutputFormat + " (use json or xml)");
         }
-        this.quiet = true; // be quiet and generate from fresh data to ensure the output is up-to-date
-        return super.doCall();
+        exportOptions.quiet = true; // be quiet and generate from fresh data to ensure the output is up-to-date
+        exportOptions.configureLogging();
+        return export();
     }
 
     @Override
+    public boolean disarrangeLogging() {
+        return false; // export logs specially to a camel-export.log
+    }
+
     protected Integer export() throws Exception {
         // the same temporary project as camel dependency list, with a GAV of its own
-        ExportRequest request = toRequest();
+        ExportRequest request = exportOptions.toRequest(files, null);
         Path baseDir = new ProjectDependencies(exportContext()).prepare(request);
-        applySystemProperties(request);
+        ExportOptions.applySystemProperties(request);
         if (request.gav == null) {
             request.gav = "org.example.project:camel-jbang-run:1.0";
         }
@@ -157,5 +176,25 @@ public class SBOMGenerator extends ExportCommandBase {
             PathUtils.deleteDirectory(buildDir);
         }
         return answer;
+    }
+
+    /**
+     * The context of the export: the dependencies are resolved by a silent camel run, the exporters are those of the
+     * active plugins.
+     */
+    private ExportContext exportContext() {
+        return CliExportContext.create(getMain(), super.printer(), exportOptions.yes);
+    }
+
+    @Override
+    protected Printer printer() {
+        if (exportOptions.quiet) {
+            if (quietPrinter == null) {
+                quietPrinter = new Printer.QuietPrinter(super.printer());
+            }
+            CommandHelper.setPrinter(quietPrinter);
+            return quietPrinter;
+        }
+        return super.printer();
     }
 }
