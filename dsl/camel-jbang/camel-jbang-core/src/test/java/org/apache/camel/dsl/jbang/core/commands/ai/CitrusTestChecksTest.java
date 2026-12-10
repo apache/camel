@@ -868,4 +868,55 @@ class CitrusTestChecksTest {
                     .as(endpoint).isEmpty();
         }
     }
+
+    @Test
+    void theBeansOfAJmsEndpoint() {
+        // qwen4's write (the local-model benchmark, Dec 2026): the connection factory set up in the endpoint
+        String model = """
+                name: stock-service-test
+                endpoints:
+                  - jms:
+                      name: stockQueue
+                      connectionFactory: "#class:org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory"
+                      connectionFactory.brokerURL: tcp://localhost:61616
+                      connectionFactory.user: artemis
+                      connectionFactory.password: artemis
+                      destination: stock
+                actions:
+                  - send:
+                      endpoint: stockQueue
+                      message:
+                        body:
+                          data: hello
+                """;
+        List<String> problems = CitrusTestChecks.validate(model);
+        assertThat(problems).hasSize(2);
+        assertThat(problems.get(0)).startsWith("Line 5: connectionFactory: #class:")
+                .contains("is not a bean of the test", "configuration: beans:", "docPage=configuration",
+                        "# deps: org.apache.artemis:artemis-jakarta-client:");
+        assertThat(problems.get(1)).startsWith("Line 6: connectionFactory.brokerURL, connectionFactory.user and"
+                                               + " connectionFactory.password are not keys of")
+                .contains("connectionFactory is the name of a bean of the test");
+
+        // the test the docs show passes, the bean and its client included
+        assertThat(CitrusTestChecks.validate(CitrusTestDocs.CONFIGURATION_EXAMPLE)).isEmpty();
+
+        // a bean of the Artemis client without the client: camel test run fails with a ClassNotFoundException
+        String noDeps = CitrusTestDocs.CONFIGURATION_EXAMPLE.substring(
+                CitrusTestDocs.CONFIGURATION_EXAMPLE.indexOf('\n') + 1);
+        assertThat(CitrusTestChecks.validate(noDeps)).singleElement().asString()
+                .startsWith("Line 5: Citrus has no JMS client of its own: camel test run cannot make the bean"
+                            + " artemisCF")
+                .endsWith("# deps: " + CitrusTestDocs.clientOf("org.apache.activemq.artemis.jms.client.X"));
+        // any version, and with other artifacts on the line
+        assertThat(CitrusTestChecks.validate("# deps: com.acme:x:1, org.apache.artemis:artemis-jakarta-client:2.50.0\n"
+                                             + noDeps))
+                .isEmpty();
+
+        // a connection factory that names no bean of the test
+        assertThat(CitrusTestChecks.validate(CitrusTestDocs.CONFIGURATION_EXAMPLE.replace(
+                "connectionFactory: artemisCF", "connectionFactory: myFactory")))
+                .singleElement().asString()
+                .startsWith("Line 16: connectionFactory: myFactory is not a bean of the test");
+    }
 }
