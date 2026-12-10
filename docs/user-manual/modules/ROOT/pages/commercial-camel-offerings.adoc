@@ -121,6 +121,13 @@ and enterprise features including authentication, monitoring, observability, and
 
 
 
+== https://www.xagrose.com/apache-camel/[Xagrose]
+
+https://www.xagrose.com[Xagrose] is an integration consultancy based in London, UK.
+It migrates integrations from MuleSoft, Boomi and legacy platforms such as BizTalk, webMethods and TIBCO
+to Apache Camel, and provides managed support, architecture work and team training for Apache Camel.
+
+
 == https://www.yupiik.com[Yupiik]
 
 https://www.yupiik.com[Yupiik] contributes and commits to the Apache Camel project. Provides consulting,

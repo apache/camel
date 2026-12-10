@@ -484,6 +484,57 @@ YAML::
 ----
 ====
 
+=== Inserting a row, or updating the row that is there (upsert)
+
+SQL has no one statement that inserts a row, or updates it when a row with the same key is there: each database has its own.
+The SQL component sends the query as it is, so write the statement of your database:
+
+* PostgreSQL and SQLite: `INSERT ... ON CONFLICT (key column) DO UPDATE SET ...`
+* MySQL and MariaDB: `INSERT ... ON DUPLICATE KEY UPDATE ...`
+* SQL Server, Oracle, H2, and PostgreSQL 15 or later: `MERGE INTO ...`
+
+In the route below, the body is a `java.util.Map` with the keys `sku` and `qty`, such as JSON unmarshalled with Jackson.
+A new SKU gets a row, and the quantity of a SKU that has a row is added to it (`EXCLUDED` is the row the `INSERT` would have added).
+The query does not fail when the row is there already, so the route can process the same data again.
+After an `INSERT` or an `UPDATE` the body is the same as before, and the header `CamelSqlUpdateCount` holds the number of rows.
+
+[tabs]
+====
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:stock
+      steps:
+        - to:
+            uri: "sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty"
+        - log:
+            message: "Stock of ${body[sku]} updated"
+----
+
+Java::
++
+[source,java]
+----
+from("direct:stock")
+    .to("sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty")
+    .log("Stock of ${body[sku]} updated");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:stock"/>
+  <to uri="sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty"/>
+  <log message="Stock of ${body[sku]} updated"/>
+</route>
+----
+====
+
 === Using expression parameters in producers
 
 In the given route below, we want to get all the projects from the
@@ -535,6 +586,53 @@ YAML::
             uri: "sql:select * from projects where license = :#${body} and id > :#${exchangeProperty.min} order by id"
 ----
 ====
+
+==== Using expression parameters with toD
+
+The expression parameters (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) also work in a dynamic uri, such as
+`toD`, `enrich` and `wireTap` with a dynamic uri. They keep the text that is written in the route, and the producer
+binds their values for each message, as with `to`. The rest of the uri is computed from the message as usual,
+such as the table name in the example below:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:projects")
+    .toD("sql:select * from ${header.table} where license = :#${header.lic} order by id");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:projects"/>
+    <toD uri="sql:select * from ${header.table} where license = :#${header.lic} order by id"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:projects
+      steps:
+        - toD:
+            uri: "sql:select * from ${header.table} where license = :#${header.lic} order by id"
+----
+====
+
+Text that `toD` puts into the query from the message is part of the SQL, and is not bound as a parameter. It
+can have named parameters (`:#name`), but not expression parameters: a computed query with an expression parameter
+that is not in the uri as written in the route fails with a `ResolveEndpointFailedException`. In the same way, the
+query is only loaded from a resource (`file:`, `classpath:`, `http:`, `ref:`, `bean:` ...) when the uri as written in
+the route starts with that resource, such as `toD("sql:classpath:sql/${header.name}.sql")`. Prefer `to` with
+parameters for the values of a query, and use `toD` only for the parts of the SQL that the route chooses.
 
 ==== Using expression parameters in consumers
 
@@ -914,6 +1012,8 @@ You can use option `maximumRedeliveries` to limit the maximum number of
 redelivery attempts for a given recovered Exchange.
 You must also set the `deadLetterUri` option so Camel knows where to
 send the Exchange when the `maximumRedeliveries` was hit.
+Without a `deadLetterUri`, the `maximumRedeliveries` option has no effect, and
+the recovered Exchange is redelivered until it succeeds.
 The aggregator counts the redelivery attempts in memory: the count is kept
 when the route is stopped and started, but it starts again when the route is
 removed, when the CamelContext is stopped, or when the JVM is restarted. A

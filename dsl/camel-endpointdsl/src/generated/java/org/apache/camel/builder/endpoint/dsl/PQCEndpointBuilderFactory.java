@@ -291,11 +291,11 @@ public interface PQCEndpointBuilderFactory {
         }
         /**
          * The PQC key encapsulation mechanism (KEM). When keyGenerator is not
-         * set, the KeyGenerator is created for this algorithm, and when neither
-         * keyPair, keyStore nor keyPairAlias is set, a default key pair of this
-         * algorithm is generated in memory and shared by the endpoints of the
-         * JVM that use the same algorithm. KYBER creates ML-KEM keys, as MLKEM
-         * does. CMCE is deprecated.
+         * set, the KeyGenerator is created for this algorithm, and when none of
+         * keyGenerator, keyPair, or keyStore together with keyPairAlias is set,
+         * a default key pair of this algorithm is generated in memory and
+         * shared by the endpoints of the JVM that use the same algorithm. KYBER
+         * creates ML-KEM keys, as MLKEM does. CMCE is deprecated.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -388,9 +388,9 @@ public interface PQCEndpointBuilderFactory {
          * PQC key pair of the hybrid ones): the private key signs and
          * decapsulates, the public key verifies and encapsulates. The
          * exportKey, getRemainingSignatures and getKeyState operations use it
-         * too. When neither this option, keyStore nor keyPairAlias is set, a
-         * default key pair is generated in memory for signatureAlgorithm or
-         * keyEncapsulationAlgorithm.
+         * too. When none of this option, keyStore together with keyPairAlias,
+         * or signer (keyGenerator for key encapsulation) is set, the default
+         * key pair of signatureAlgorithm or keyEncapsulationAlgorithm is used.
          * 
          * The option is a: <code>java.security.KeyPair</code> type.
          * 
@@ -408,9 +408,9 @@ public interface PQCEndpointBuilderFactory {
          * PQC key pair of the hybrid ones): the private key signs and
          * decapsulates, the public key verifies and encapsulates. The
          * exportKey, getRemainingSignatures and getKeyState operations use it
-         * too. When neither this option, keyStore nor keyPairAlias is set, a
-         * default key pair is generated in memory for signatureAlgorithm or
-         * keyEncapsulationAlgorithm.
+         * too. When none of this option, keyStore together with keyPairAlias,
+         * or signer (keyGenerator for key encapsulation) is set, the default
+         * key pair of signatureAlgorithm or keyEncapsulationAlgorithm is used.
          * 
          * The option will be converted to a <code>java.security.KeyPair</code>
          * type.
@@ -425,7 +425,10 @@ public interface PQCEndpointBuilderFactory {
             return this;
         }
         /**
-         * The alias of the entry in keyStore that holds the key pair.
+         * The alias of the entry in keyStore that holds the key pair. When set,
+         * keyPair is not used, and keyStore and keyStorePassword are required:
+         * the producer fails to start without them, or when keyStore has no
+         * private key entry with a certificate under this alias.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -441,8 +444,10 @@ public interface PQCEndpointBuilderFactory {
         /**
          * A loaded java.security.KeyStore to read the key pair from: the
          * private key and the certificate (for the public key) of the
-         * keyPairAlias entry. Used only when keyPairAlias and keyStorePassword
-         * are set too, and then it takes precedence over keyPair.
+         * keyPairAlias entry. Used only when keyPairAlias is set too, and then
+         * it takes precedence over keyPair. An autowired keyStore without
+         * keyPairAlias is ignored; set on the endpoint without keyPairAlias, it
+         * fails the endpoint.
          * 
          * The option is a: <code>java.security.KeyStore</code> type.
          * 
@@ -458,8 +463,10 @@ public interface PQCEndpointBuilderFactory {
         /**
          * A loaded java.security.KeyStore to read the key pair from: the
          * private key and the certificate (for the public key) of the
-         * keyPairAlias entry. Used only when keyPairAlias and keyStorePassword
-         * are set too, and then it takes precedence over keyPair.
+         * keyPairAlias entry. Used only when keyPairAlias is set too, and then
+         * it takes precedence over keyPair. An autowired keyStore without
+         * keyPairAlias is ignored; set on the endpoint without keyPairAlias, it
+         * fails the endpoint.
          * 
          * The option will be converted to a <code>java.security.KeyStore</code>
          * type.
@@ -513,11 +520,11 @@ public interface PQCEndpointBuilderFactory {
         }
         /**
          * The PQC signature algorithm. When signer is not set, the Signature is
-         * created for this algorithm, and when neither keyPair, keyStore nor
-         * keyPairAlias is set, a default key pair of this algorithm is
-         * generated in memory and shared by the endpoints of the JVM that use
-         * the same algorithm. DILITHIUM and SPHINCSPLUS create ML-DSA and
-         * SLH-DSA keys, as MLDSA and SLHDSA do.
+         * created for this algorithm, and when none of signer, keyPair, or
+         * keyStore together with keyPairAlias is set, a default key pair of
+         * this algorithm is generated in memory and shared by the endpoints of
+         * the JVM that use the same algorithm. DILITHIUM and SPHINCSPLUS create
+         * ML-DSA and SLH-DSA keys, as MLDSA and SLHDSA do.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -870,7 +877,7 @@ public interface PQCEndpointBuilderFactory {
         /**
          * The signature of the message body: set by sign, read by verify.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code byte[]} type.
          * 
          * Group: producer
          * 
@@ -937,7 +944,10 @@ public interface PQCEndpointBuilderFactory {
          * The ID of the key in the keyLifecycleManager. Required by
          * generateKeyPair, rotateKey (the key to rotate), getKeyMetadata,
          * expireKey, revokeKey and deleteKeyState. With the signing operations
-         * it names the key whose usage is recorded.
+         * it names the key whose usage is recorded. With exportKey it names the
+         * key to export; without it the endpoint key pair is exported, so it is
+         * required when the endpoint has none. It selects a stored key, so
+         * never set it from untrusted input.
          * 
          * The option is a: {@code String} type.
          * 
@@ -988,8 +998,9 @@ public interface PQCEndpointBuilderFactory {
             return "CamelPQCKeyFormat";
         }
         /**
-         * The key exported by exportKey: the public key of the endpoint key
-         * pair, also with its private key when CamelPQCIncludePrivate is true.
+         * The key exported by exportKey: the public key of the key named in
+         * CamelPQCKeyId, or of the endpoint key pair when that header is not
+         * set, also with its private key when CamelPQCIncludePrivate is true.
          * 
          * The option is a: {@code byte[]} type.
          * 
@@ -1043,6 +1054,7 @@ public interface PQCEndpointBuilderFactory {
         }
         /**
          * Whether exportKey exports the private key too. Defaults to false.
+         * Never set it from untrusted input.
          * 
          * The option is a: {@code Boolean} type.
          * 

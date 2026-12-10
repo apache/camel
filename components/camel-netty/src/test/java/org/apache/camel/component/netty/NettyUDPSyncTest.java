@@ -29,6 +29,12 @@ public class NettyUDPSyncTest extends BaseNettyTest {
     private static final String REQUEST
             = "After the Battle of Thermopylae in 480 BC - Simonides of Ceos (c. 556 BC-468 BC), Greek lyric poet wrote ";
 
+    @Override
+    protected boolean isUseSharedEventLoopGroups() {
+        // the UDP consumer and producer create and stop event loops of their own, which this test keeps covered
+        return false;
+    }
+
     @Test
     public void testUDPStringInOutWithNettyConsumer() {
         for (int i = 0; i < 5; i++) {

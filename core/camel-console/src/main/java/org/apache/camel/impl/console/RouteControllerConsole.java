@@ -31,6 +31,7 @@ import org.apache.camel.spi.SupervisingRouteController;
 import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
+import org.apache.camel.util.TimeSource;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.URISupport;
 import org.apache.camel.util.backoff.BackOffTimer;
@@ -107,7 +108,7 @@ public class RouteControllerConsole extends AbstractDevConsole {
 
             sb.append(String.format("%nInitial Starting Routes: %b", src.isStartingRoutes()));
             sb.append(String.format("%nUnhealthy Routes: %b", src.hasUnhealthyRoutes()));
-            sb.append(String.format("Total Routes: %d", routes.size()));
+            sb.append(String.format("%nTotal Routes: %d", routes.size()));
             sb.append(String.format("%nStarted Routes: %d", started));
             sb.append(String.format("%nRestarting Routes: %d", src.getRestartingRoutes().size()));
             sb.append(String.format("%nExhausted Routes: %d", src.getExhaustedRoutes().size()));
@@ -134,18 +135,18 @@ public class RouteControllerConsole extends AbstractDevConsole {
                 String last = "";
                 String next = "";
                 // we can only track elapsed/time for active supervised routes
-                long time = state != null && BackOffTimer.Task.Status.Active == state.getStatus()
-                        ? state.getFirstAttemptTime() : 0;
-                if (time > 0) {
-                    elapsed = TimeUtils.printDuration(time);
+                boolean active = state != null && BackOffTimer.Task.Status.Active == state.getStatus();
+                if (active && state.getFirstAttemptTime() > 0) {
+                    elapsed = TimeUtils.printDuration(state.getCurrentElapsedTime());
                 }
-                time = state != null && BackOffTimer.Task.Status.Active == state.getStatus() ? state.getLastAttemptTime() : 0;
+                long time = active ? state.getLastAttemptTime() : 0;
                 if (time > 0) {
                     last = TimeUtils.printSince(time);
                 }
-                time = state != null && BackOffTimer.Task.Status.Active == state.getStatus() ? state.getNextAttemptTime() : 0;
+                time = active ? state.getNextAttemptTime() : 0;
                 if (time > 0) {
-                    next = TimeUtils.printSince(time);
+                    // the next attempt is in the future, so print the time until it
+                    next = TimeUtils.printDuration(Math.max(0, time - TimeSource.currentTimeMillis()));
                 }
                 String error = null;
                 String stacktrace = null;

@@ -34,8 +34,9 @@ import org.slf4j.LoggerFactory;
  * completes, emits one exchange whose body is the converted content (the same shape the synchronous {@code CONVERT_*}
  * operations produce for the configured {@code outputFormat}), carrying the task id in the
  * {@link DoclingHeaders#TASK_ID} header. A task that failed completes the exchange with the underlying exception, so
- * the route's {@code onException} machinery applies. The poll interval is the standard scheduled-consumer {@code delay}
- * option.
+ * the route's {@code onException} machinery applies, and a task whose document docling-serve could not convert
+ * completes it with a {@link DoclingConversionException}. The poll interval is the standard scheduled-consumer
+ * {@code delay} option.
  */
 public class DoclingConsumer extends ScheduledPollConsumer {
 
@@ -91,9 +92,13 @@ public class DoclingConsumer extends ScheduledPollConsumer {
         String taskId = task.getTaskId();
         try {
             ConvertDocumentResponse response = task.getFuture().join();
+            // docling-serve completes the task also when it could not convert the document: that fails the exchange
+            DoclingDocumentStatus status = DoclingDocumentStatus.of(response)
+                    .verify(getEndpoint().getConfiguration().isFailOnPartialSuccess());
             // extract with the format the task was submitted with, not this consuming endpoint's: docling-serve only
             // returns the requested format, so using the consumer's own outputFormat would yield an empty body
             exchange.getIn().setBody(DoclingContentExtractor.extract(response, task.getOutputFormat()));
+            status.applyTo(exchange.getIn());
             LOG.debug("Emitting completed docling async task {}", taskId);
         } catch (CancellationException | CompletionException e) {
             // the conversion failed (or was evicted); surface the underlying cause on the exchange

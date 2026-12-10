@@ -231,6 +231,51 @@ public class BrowseDevConsoleTest extends ContextTestSupport {
     }
 
     @Test
+    public void testBrowseConsoleTailReturnsTheLastMessagesOfTheEndpoint() throws Exception {
+        for (int i = 1; i <= 10; i++) {
+            template.sendBody("direct:start", String.format("msg-%02d", i));
+        }
+        DevConsole console = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("browse");
+
+        // more messages than the limit: the tail is still the last messages of the endpoint, not of the first limit
+        Map<String, Object> options = new HashMap<>();
+        options.put(BrowseDevConsole.LIMIT, "3");
+        options.put(BrowseDevConsole.TAIL, "2");
+        options.put(BrowseDevConsole.FILTER, ".*queue1.*");
+
+        JsonObject endpoint = (JsonObject) ((JsonArray) ((JsonObject) console.call(DevConsole.MediaType.JSON, options))
+                .getCollection("browse")).get(0);
+        String messages = ((JsonArray) endpoint.getCollection("messages")).toJson();
+        Assertions.assertEquals(2, ((JsonArray) endpoint.getCollection("messages")).size(), messages);
+        Assertions.assertTrue(messages.contains("msg-09") && messages.contains("msg-10"), messages);
+        Assertions.assertEquals(10, endpoint.getInteger("queueSize").intValue());
+        Assertions.assertEquals(8, endpoint.getInteger("position").intValue());
+
+        String text = (String) console.call(DevConsole.MediaType.TEXT, options);
+        Assertions.assertTrue(text.contains("msg-09") && text.contains("msg-10"), text);
+        Assertions.assertFalse(text.contains("msg-03"), text);
+    }
+
+    @Test
+    public void testBrowseConsoleTailLargerThanLimitReturnsTheLastLimitMessages() throws Exception {
+        for (int i = 1; i <= 10; i++) {
+            template.sendBody("direct:start", String.format("msg-%02d", i));
+        }
+        DevConsole console = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("browse");
+
+        Map<String, Object> options = new HashMap<>();
+        options.put(BrowseDevConsole.LIMIT, "2");
+        options.put(BrowseDevConsole.TAIL, "5");
+        options.put(BrowseDevConsole.FILTER, ".*queue1.*");
+
+        JsonObject endpoint = (JsonObject) ((JsonArray) ((JsonObject) console.call(DevConsole.MediaType.JSON, options))
+                .getCollection("browse")).get(0);
+        String messages = ((JsonArray) endpoint.getCollection("messages")).toJson();
+        Assertions.assertEquals(2, ((JsonArray) endpoint.getCollection("messages")).size(), messages);
+        Assertions.assertTrue(messages.contains("msg-09") && messages.contains("msg-10"), messages);
+    }
+
+    @Test
     public void testBrowseConsoleEmptyQueue() throws Exception {
         // Don't send any messages, queue should be empty
 

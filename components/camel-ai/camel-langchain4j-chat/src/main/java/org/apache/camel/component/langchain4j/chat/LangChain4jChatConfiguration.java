@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.util.Map;
 
 import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ResponseFormat;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.langchain4j.core.LangChain4jModelFactory;
 import org.apache.camel.spi.Configurer;
@@ -47,6 +48,19 @@ public class LangChain4jChatConfiguration implements Cloneable {
                             + " producer fails to start.")
     @Metadata(autowired = true)
     private ChatModel chatModel;
+
+    @UriParam(label = "producer",
+              description = "The LangChain4j response format to request from the model. Supply a"
+                            + " ResponseFormat bean, for example one containing a JSON Schema, by"
+                            + " referencing it from the endpoint (responseFormat=#myResponseFormat).")
+    private ResponseFormat responseFormat;
+
+    @UriParam(label = "producer")
+    @Metadata(description = "A JSON schema (a JSON object) that the answer must follow (structured output), sent as a JSON"
+                            + " response format. Inline JSON, or a resource such as resource:classpath:schema.json. Camel"
+                            + " does not validate the answer against it. Cannot be combined with responseFormat.",
+              supportFileReference = true, largeInput = true, inputLanguage = "json")
+    private String jsonSchema;
 
     @UriParam(label = "model", enums = LangChain4jModelFactory.Provider.NAMES,
               description = "The LangChain4j provider of the chat model, to create the model from the options here"
@@ -113,6 +127,22 @@ public class LangChain4jChatConfiguration implements Cloneable {
 
     public void setChatModel(ChatModel chatModel) {
         this.chatModel = chatModel;
+    }
+
+    public ResponseFormat getResponseFormat() {
+        return responseFormat;
+    }
+
+    public void setResponseFormat(ResponseFormat responseFormat) {
+        this.responseFormat = responseFormat;
+    }
+
+    public String getJsonSchema() {
+        return jsonSchema;
+    }
+
+    public void setJsonSchema(String jsonSchema) {
+        this.jsonSchema = jsonSchema;
     }
 
     public String getProvider() {

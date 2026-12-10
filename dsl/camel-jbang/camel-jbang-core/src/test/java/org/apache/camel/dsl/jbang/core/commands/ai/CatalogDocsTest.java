@@ -309,13 +309,115 @@ class CatalogDocsTest {
         assertNotNull(missing.get("sampleHint"));
     }
 
+    /**
+     * q4h night (qwen4, Dec 2026): a model asked for the Rest DSL with kind=bean 15 times, and each answer said only
+     * that there is no such bean. A name of another kind is answered as it is without kind, with a note.
+     */
     @Test
-    void docPageOfAnEipWithoutSectionsSaysSoAndNamesTheComponentPage() throws Exception {
-        // rest is the REST DSL (an EIP without a doc page of its own) and a component with one
-        JsonObject missing = catalogDoc(Map.of("name", "rest", "kind", "eip", "docPage", "Rest producer binding"));
-        assertTrue(missing.getString("error").contains("The EIP rest has no doc page with sections"), missing.toJson());
+    void aNameOfAnotherKindIsAnsweredWithoutKind() throws Exception {
+        JsonObject restDsl = catalogDoc(Map.of("name", "rest-dsl", "kind", "bean",
+                "docPage", "Binding to POJOs using data formats"));
+        assertNull(restDsl.get("error"), restDsl.toJson());
+        assertTrue(restDsl.getString("source").startsWith("rest-dsl-binding.adoc"), restDsl.toJson());
+        assertEquals("rest-dsl is not of kind bean: this is the answer for it without kind.", restDsl.getString("kindNote"));
+
+        JsonObject file = catalogDoc(Map.of("name", "file", "kind", "eip"));
+        assertEquals("file", file.getString("name"), file.toJson());
+        assertEquals("file is not of kind eip: this is the answer for it without kind.", file.getString("kindNote"));
+
+        // the right kind, or a name that is nothing: no note
+        assertNull(catalogDoc(Map.of("name", "file", "kind", "component")).get("kindNote"));
+        JsonObject nothing = catalogDoc(Map.of("name", "nosuchthing", "kind", "bean"));
+        assertTrue(nothing.getString("error").startsWith("Bean not found: nosuchthing"), nothing.toJson());
+        assertNull(nothing.get("kindNote"));
+    }
+
+    /**
+     * q4i night (qwen4, Dec 2026): a model asked for a bean OllamaChatModel up to 15 times in a step, and each answer
+     * said only that there is no such bean. The error says it is a class of a library, and where the docs name it.
+     */
+    @Test
+    void aLibraryClassSaysWhereTheDocsNameIt() throws Exception {
+        JsonObject model = catalogDoc(Map.of("name", "OllamaChatModel", "kind", "bean"));
+        String error = model.getString("error");
+        assertTrue(error.startsWith("Bean not found: OllamaChatModel. OllamaChatModel is a model class of LangChain4j"),
+                model.toJson());
+        assertTrue(error.contains("camel_catalog_doc name=langchain4j-chat docPage=\"Configuring the model by provider\""),
+                error);
+        // with its package, and an embedding model
+        assertTrue(catalogDoc(Map.of("name", "dev.langchain4j.model.ollama.OllamaChatModel", "kind", "bean"))
+                .getString("error").contains("name=langchain4j-chat docPage="));
+        assertTrue(catalogDoc(Map.of("name", "OllamaEmbeddingModel", "kind", "bean"))
+                .getString("error").contains("name=langchain4j-embeddings docPage="));
+
+        // another class: the components whose docs name it, with the sections
+        String template = catalogDoc(Map.of("name", "JdbcTemplate", "kind", "bean")).getString("error");
+        assertTrue(template.contains("JdbcTemplate is not a bean of the Camel catalog: it is a class of a library."), template);
+        assertTrue(template.contains("camel_catalog_doc name=sql docPage=\""), template);
+
+        // a class no doc names, and a name that is not a class: the error as it was
+        assertEquals("Bean not found: NoSuchLibraryClass",
+                catalogDoc(Map.of("name", "NoSuchLibraryClass", "kind", "bean")).getString("error"));
+        assertTrue(catalogDoc(Map.of("name", "nosuchthing", "kind", "bean")).getString("error")
+                .endsWith("nosuchthing"));
+    }
+
+    @Test
+    void docPageOfAnEipWithoutSectionsSaysSo() throws Exception {
+        JsonObject missing = catalogDoc(Map.of("name", "otherwise", "kind", "eip", "docPage", "Usage"));
+        assertTrue(missing.getString("error").contains("The EIP otherwise has no doc page with sections"),
+                missing.toJson());
         assertNull(missing.get("sections"));
+    }
+
+    @Test
+    void docPageOfTheRestEipIsASectionOfTheRestDslPages() throws Exception {
+        // the rest EIP has no EIP page: a model asked for its Rest DSL section 12 times in a row (q4f benchmark)
+        JsonObject section = catalogDoc(Map.of("name", "rest", "kind", "eip", "docPage", "Rest DSL"));
+        assertEquals("Rest DSL", section.getString("section"), section.toJson());
+        assertTrue(section.getString("source").startsWith("rest-dsl.adoc"), section.toJson());
+        assertTrue(section.getString("doc").contains("- rest:"), "the YAML tab of the page");
+
+        JsonObject binding
+                = catalogDoc(Map.of("name", "post", "kind", "eip", "docPage", "Binding to POJOs using data formats"));
+        assertTrue(binding.getString("source").startsWith("rest-dsl-binding.adoc"), binding.toJson());
+        // q4k night (qwen4, Dec 2026): this section held the restConfiguration options and OAuth as subsections, and
+        // its answer was cut at 18000 characters; contracts-rest-code-first s2 read it again and again without a write
+        assertNull(binding.get("truncated"), "the binding section is answered whole");
+        assertFalse(binding.getString("doc").contains("apiContextPath"),
+                "the restConfiguration options are on their own page");
+        // the other sections of the binding page, to ask for next; not those of the other Rest DSL pages
+        assertTrue(binding.getCollection("pageSections").contains("The POJO type of a REST verb"), binding.toJson());
+        assertTrue(binding.getCollection("pageSections").contains("Enabling binding"), binding.toJson());
+        assertFalse(binding.getCollection("pageSections").contains("Binding to POJOs using data formats"));
+        assertFalse(binding.getCollection("pageSections").contains("Rest DSL configuration options"));
+
+        JsonObject pojoType = catalogDoc(Map.of("name", "rest-dsl", "docPage", "The POJO type of a REST verb"));
+        assertTrue(pojoType.getString("doc").contains("record"), pojoType.toJson());
+
+        // the contract-first section that a code-first step asked for (q4k): it points to the type of a verb
+        JsonObject contractFirst = catalogDoc(Map.of("name", "rest-dsl", "docPage", "Binding to POJO classes"));
+        assertTrue(contractFirst.getString("source").startsWith("rest-dsl-openapi.adoc"), contractFirst.toJson());
+        assertTrue(contractFirst.getString("doc").contains("The POJO type of a REST verb"), contractFirst.toJson());
+
+        JsonObject options = catalogDoc(Map.of("name", "rest-dsl", "docPage", "Rest DSL configuration options"));
+        assertTrue(options.getString("source").startsWith("rest-dsl-configuration.adoc"), options.toJson());
+        assertTrue(options.getString("doc").contains("apiContextPath"), options.toJson());
+        JsonObject oauth = catalogDoc(Map.of("name", "rest-dsl", "docPage", "OAuth Bearer token validation"));
+        assertTrue(oauth.getString("source").startsWith("rest-dsl-configuration.adoc"), oauth.toJson());
+
+        // the page names as a model writes them
+        JsonObject byPage = catalogDoc(Map.of("name", "rest-dsl", "docPage", "Returning an HTTP status code"));
+        assertEquals("Returning an HTTP status code", byPage.getString("section"), byPage.toJson());
+
+        JsonObject missing = catalogDoc(Map.of("name", "rest", "kind", "eip", "docPage", "main"));
+        assertTrue(missing.getString("error").contains("Rest DSL pages of the user manual"), missing.toJson());
+        assertTrue(missing.getCollection("sections").contains("Rest DSL"), missing.toJson());
         assertTrue(missing.getString("componentDoc").contains("kind=component"), missing.toJson());
+
+        JsonObject rest = catalogDoc(Map.of("name", "rest", "kind", "eip"));
+        assertTrue(rest.getString("restDslDoc").contains("Returning an HTTP status code"), rest.toJson());
+        assertNull(catalogDoc(Map.of("name", "split", "kind", "eip")).get("restDslDoc"));
     }
 
     @Test

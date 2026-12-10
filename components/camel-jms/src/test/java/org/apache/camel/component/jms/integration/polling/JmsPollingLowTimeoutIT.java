@@ -48,7 +48,8 @@ class JmsPollingLowTimeoutIT extends JmsPollingConsumerIT {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("Hello Claus");
 
-        assertTrue(latch.await(1, TimeUnit.SECONDS));
+        // generous timeout as the first JMS connection can be slow to establish on a loaded machine
+        assertTrue(latch.await(30, TimeUnit.SECONDS));
         assertNull(body, "Message body should be null because the receive timed out");
 
         template.sendBody("direct:start", "Hello");

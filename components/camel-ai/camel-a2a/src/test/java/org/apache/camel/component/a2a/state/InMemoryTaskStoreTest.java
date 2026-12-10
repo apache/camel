@@ -27,6 +27,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.component.a2a.model.Artifact;
 import org.apache.camel.component.a2a.model.Message;
@@ -67,6 +68,23 @@ class InMemoryTaskStoreTest {
         Task retrieved = store.get("task-1");
         assertThat(retrieved).isNotNull();
         assertThat(retrieved.id()).isEqualTo("task-1");
+    }
+
+    @Test
+    void conditionalWritesHonorCustomPutAndReportRejectionAfterCancellation() {
+        AtomicInteger writes = new AtomicInteger();
+        InMemoryTaskStore custom = new InMemoryTaskStore() {
+            @Override
+            public void put(String taskId, Task task) {
+                writes.incrementAndGet();
+                super.put(taskId, task);
+            }
+        };
+        assertThat(custom.putIfNotTerminal("t", createTask("t", TaskState.WORKING))).isTrue();
+        Task canceled = custom.cancelIfNotTerminal("t");
+        assertThat(custom.putIfNotTerminal("t", createTask("t", TaskState.COMPLETED))).isFalse();
+        assertThat(custom.get("t")).isEqualTo(canceled);
+        assertThat(writes.get()).isOne();
     }
 
     @Test
@@ -344,6 +362,32 @@ class InMemoryTaskStoreTest {
         assertThat(failed).isNotNull();
         assertThat(failed.status().state()).isEqualTo(TaskState.FAILED);
         assertThat(emitter.lastStatus).isEqualTo(TaskState.FAILED);
+    }
+
+    @Test
+    void aSubscriberWriteCleansUpAnotherTaskOutsideTheStoreLock() {
+        store.setStuckTaskTtlMs(TimeUnit.HOURS.toMillis(1));
+        store.setCleanupInterval(3);
+        Task trigger = createTask("trigger", TaskState.WORKING);
+        store.put("trigger", trigger);
+        Task stuck = Task.builder().id("stuck")
+                .status(new TaskStatus(TaskState.SUBMITTED, null, OffsetDateTime.now(ZoneOffset.UTC).minusHours(2)))
+                .build();
+        store.put("stuck", stuck);
+        var deliveredOn = new AtomicReference<Thread>();
+        store.addSubscriber("stuck", (id, event) -> {
+            assertThat(store.taskLock().isHeldByCurrentThread()).isFalse();
+            assertThat(event.getStatusUpdate().status().state()).isEqualTo(TaskState.FAILED);
+            deliveredOn.set(Thread.currentThread());
+        });
+        store.addSubscriber("trigger", (id, event) -> {
+            assertThat(store.putIfNotTerminal(id, trigger)).isTrue();
+            assertThat(deliveredOn.get()).isSameAs(Thread.currentThread());
+        });
+
+        store.notifySubscribers("trigger", StreamResponse.ofTask(trigger));
+
+        assertThat(store.get("stuck").status().state()).isEqualTo(TaskState.FAILED);
     }
 
     @Test

@@ -122,10 +122,29 @@ public class DataSourceDevConsole extends AbstractDevConsole {
         String className = ds.getClass().getName();
         if (HIKARI_CLASS.equals(className)) {
             return "HikariCP";
-        } else if (AGROAL_CLASS.equals(className)) {
+        } else if (isOrImplements(ds.getClass(), AGROAL_CLASS)) {
+            // AgroalDataSource is the interface of the Agroal pools, not their class
             return "Agroal";
         }
         return "Unknown";
+    }
+
+    /**
+     * Whether the class, one of its super classes, or one of the interfaces they implement has the given name. Matched
+     * by name, as the pool library may not be on the classpath of this module.
+     */
+    private static boolean isOrImplements(Class<?> type, String name) {
+        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+            if (name.equals(c.getName())) {
+                return true;
+            }
+            for (Class<?> i : c.getInterfaces()) {
+                if (isOrImplements(i, name)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // ---- HikariCP ----

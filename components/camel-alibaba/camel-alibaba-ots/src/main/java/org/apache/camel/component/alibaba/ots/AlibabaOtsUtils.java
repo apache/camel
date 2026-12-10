@@ -29,12 +29,16 @@ import com.alicloud.openservices.tablestore.core.auth.CredentialsProvider;
 import com.alicloud.openservices.tablestore.core.auth.CredentialsProviderFactory;
 import com.alicloud.openservices.tablestore.model.CapacityUnit;
 import com.alicloud.openservices.tablestore.model.Column;
+import com.alicloud.openservices.tablestore.model.ColumnType;
+import com.alicloud.openservices.tablestore.model.ColumnValue;
 import com.alicloud.openservices.tablestore.model.ConsumedCapacity;
 import com.alicloud.openservices.tablestore.model.DeleteRowResponse;
 import com.alicloud.openservices.tablestore.model.GetRowResponse;
 import com.alicloud.openservices.tablestore.model.ListTableResponse;
 import com.alicloud.openservices.tablestore.model.PrimaryKey;
 import com.alicloud.openservices.tablestore.model.PrimaryKeyColumn;
+import com.alicloud.openservices.tablestore.model.PrimaryKeyType;
+import com.alicloud.openservices.tablestore.model.PrimaryKeyValue;
 import com.alicloud.openservices.tablestore.model.PutRowResponse;
 import com.alicloud.openservices.tablestore.model.Response;
 import com.alicloud.openservices.tablestore.model.Row;
@@ -163,7 +167,9 @@ public final class AlibabaOtsUtils {
             return primaryKeyMap;
         }
         for (PrimaryKeyColumn column : primaryKey.getPrimaryKeyColumns()) {
-            primaryKeyMap.put(column.getName(), column.getValue().toString());
+            PrimaryKeyValue value = column.getValue();
+            // the bytes of a BINARY value, as its text only lists their numbers
+            primaryKeyMap.put(column.getName(), value.getType() == PrimaryKeyType.BINARY ? value.asBinary() : value.toString());
         }
         return primaryKeyMap;
     }
@@ -176,7 +182,9 @@ public final class AlibabaOtsUtils {
         for (Column column : columns) {
             Map<String, Object> columnMap = new HashMap<>();
             columnMap.put("name", column.getName());
-            columnMap.put("value", column.getValue().toString());
+            ColumnValue value = column.getValue();
+            // the bytes of a BINARY value, as its text only lists their numbers
+            columnMap.put("value", value.getType() == ColumnType.BINARY ? value.asBinary() : value.toString());
             if (column.hasSetTimestamp()) {
                 columnMap.put("timestamp", column.getTimestamp());
             }

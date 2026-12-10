@@ -30,7 +30,6 @@ import org.apache.camel.component.jira.JiraEndpoint;
 import org.apache.camel.support.DefaultProducer;
 
 import static org.apache.camel.component.jira.JiraConstants.FILE_NAME;
-import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
 
 public class AttachFileProducer extends DefaultProducer {
     public AttachFileProducer(JiraEndpoint endpoint) {
@@ -39,11 +38,8 @@ public class AttachFileProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws InvalidPayloadException {
-        String issueKey = exchange.getIn().getHeader(ISSUE_KEY, String.class);
-        if (issueKey == null) {
-            throw new IllegalArgumentException(
-                    "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to attach a file.");
-        }
+        String issueKey = JiraIssueKeys.requireIssueKey(exchange,
+                "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to attach a file.");
 
         // check for java.io.File first before using input stream for file content
         InputStream is = null;

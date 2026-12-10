@@ -21,6 +21,7 @@ import java.util.*;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.spi.EndpointServiceLocation;
+import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.SpanContextPropagationExtractor;
 import org.apache.camel.telemetry.SpanContextPropagationInjector;
@@ -178,14 +179,32 @@ public abstract class AbstractSpanDecorator implements SpanDecorator {
     public void afterTracingEvent(Span span, Exchange exchange) {
         if (exchange.isFailed()) {
             span.setError(true);
-            if (exchange.getException() != null) {
+            Exception cause = exchange.getException();
+            if (cause != null) {
+                span.setTag(TagConstants.ERROR_TYPE, getErrorType(cause));
                 Map<String, String> logEvent = new HashMap<>();
                 logEvent.put("event", "error");
                 logEvent.put("error.kind", "Exception");
-                logEvent.put("message", exchange.getException().getMessage());
+                logEvent.put("message", cause.getMessage());
+                Throwable unwrapped = ExceptionHelper.unwrapCamelWrapperException(cause);
+                logEvent.put(TagConstants.EXCEPTION_TYPE, unwrapped.getClass().getName());
+                if (unwrapped.getMessage() != null) {
+                    logEvent.put(TagConstants.EXCEPTION_MESSAGE, unwrapped.getMessage());
+                }
                 span.log(logEvent);
             }
         }
+    }
+
+    /**
+     * The value of the <tt>error.type</tt> span attribute, as the OpenTelemetry semantic conventions define it: the
+     * HTTP status code when the exception has an HTTP response (such as <tt>503</tt>), otherwise the fully qualified
+     * class name of the exception (such as <tt>java.net.SocketTimeoutException</tt>), without the Camel wrapper
+     * exceptions, see {@link ExceptionHelper#unwrapCamelWrapperException(Throwable)}.
+     */
+    protected static String getErrorType(Exception cause) {
+        Integer code = ExceptionHelper.getHttpResponseCode(cause);
+        return code != null ? code.toString() : ExceptionHelper.unwrapCamelWrapperException(cause).getClass().getName();
     }
 
     @Override

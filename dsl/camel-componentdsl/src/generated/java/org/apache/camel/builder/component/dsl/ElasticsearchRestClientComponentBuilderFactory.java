@@ -162,7 +162,9 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * Whether to start the Sniffer of the Elasticsearch REST client, which
          * reads the nodes of the cluster from its Nodes Info API at start and
          * then at the snifferInterval, and updates the nodes that the client
-         * sends requests to. Not used when the restClient option is set.
+         * sends requests to. The nodes it finds get the scheme of the hosts of
+         * hostAddressesList, which must then all use http or all use https. Not
+         * used when the restClient option is set.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

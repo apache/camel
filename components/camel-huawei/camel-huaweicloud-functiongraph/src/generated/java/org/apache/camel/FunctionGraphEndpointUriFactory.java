@@ -24,9 +24,10 @@ public class FunctionGraphEndpointUriFactory extends org.apache.camel.support.co
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(15);
+        Set<String> props = new HashSet<>(16);
         props.add("accessKey");
         props.add("endpoint");
+        props.add("functionGraphClient");
         props.add("functionName");
         props.add("functionPackage");
         props.add("ignoreSslVerification");

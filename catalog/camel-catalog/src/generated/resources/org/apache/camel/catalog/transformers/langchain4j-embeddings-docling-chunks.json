@@ -1,0 +1,30 @@
+{
+  "transformer": {
+    "kind": "transformer",
+    "name": "langchain4j-embeddings:docling-chunks",
+    "title": "Langchain4j Embeddings (Docling Chunks)",
+    "description": "Turns the chunks of the Docling CHUNK_HYBRID and CHUNK_HIERARCHICAL operations into LangChain4j TextSegments, to embed with langchain4j-embeddings or to add with langchain4j-embeddingstore. The text of a segment is the text of its chunk, and its metadata has the filename (String), chunk_index (Integer), page_numbers and headings (JSON arrays as String) of the chunk, without the absent ones",
+    "deprecated": false,
+    "javaType": "org.apache.camel.component.langchain4j.embeddings.transform.LangChain4jEmbeddingsDoclingChunksDataTypeTransformer",
+    "groupId": "org.apache.camel",
+    "artifactId": "camel-langchain4j-embeddings",
+    "version": "4.25.0-SNAPSHOT"
+  },
+  "bodyTypes": {
+    "transformerIn": {
+      "carriers": [
+        "pojo",
+        "list"
+      ],
+      "description": "A ChunkDocumentResponse (contentInBody=false) or a List of Chunk (contentInBody=true) of camel-docling, or a Chunk. Another body, or a chunk without text, fails"
+    },
+    "transformerOut": {
+      "carriers": [
+        "list",
+        "pojo"
+      ],
+      "description": "A List of TextSegment, one per chunk in their order, which is empty when Docling gave no chunks; a TextSegment for a Chunk"
+    }
+  }
+}
+

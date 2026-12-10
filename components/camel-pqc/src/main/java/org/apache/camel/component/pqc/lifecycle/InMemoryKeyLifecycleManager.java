@@ -153,7 +153,7 @@ public class InMemoryKeyLifecycleManager implements KeyLifecycleManager {
         if (keyMetadata.needsRotation()) {
             return true;
         }
-        if (maxAge != null && keyMetadata.getAgeInDays() > maxAge.toDays()) {
+        if (maxAge != null && keyMetadata.getAge().compareTo(maxAge) > 0) {
             return true;
         }
         return maxUsage > 0 && keyMetadata.getUsageCount() >= maxUsage;

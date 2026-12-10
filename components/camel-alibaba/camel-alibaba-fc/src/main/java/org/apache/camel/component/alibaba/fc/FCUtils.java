@@ -46,15 +46,23 @@ public final class FCUtils {
                         endpoint.getAccessKey(),
                         endpoint.getSecretKey(),
                         endpoint.getServiceKeys(),
-                        endpoint.getEndpoint()));
+                        endpoint.getEndpoint(),
+                        endpoint.getReadTimeout()));
     }
 
     private static Config createTeaConfig(
-            String accessKey, String secretKey, ServiceKeys serviceKeys, String endpoint) {
+            String accessKey, String secretKey, ServiceKeys serviceKeys, String endpoint, Integer readTimeout) {
         Config config = new Config();
         config.setAccessKeyId(OpenApiClientSupport.resolveAccessKey(accessKey, serviceKeys));
         config.setAccessKeySecret(OpenApiClientSupport.resolveSecretKey(secretKey, serviceKeys));
         config.setEndpoint(endpoint);
+        // without the option, OkHttp keeps its read timeout of 10 seconds
+        if (readTimeout != null) {
+            if (readTimeout < 0) {
+                throw new IllegalArgumentException("The readTimeout option must be 0 or more, but it is " + readTimeout);
+            }
+            config.setReadTimeout(readTimeout);
+        }
         return config;
     }
 

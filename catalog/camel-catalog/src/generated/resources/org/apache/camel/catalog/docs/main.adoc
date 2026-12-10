@@ -545,10 +545,10 @@ The camel.vault.kubernetes supports 4 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.vault.kubernetes.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes secret listed in secrets is updated. Camel watches the secrets of the namespace of its Kubernetes client. | false | boolean
-| `camel.vault.kubernetes.secrets` | The Kubernetes secrets to watch, separated by comma: a secret matches when its name contains the value, or matches it as a wildcard or regular expression pattern. Only these secrets trigger the reload. |  | String
-| `camel.vault.kubernetescm.configmaps` | The Kubernetes config maps to watch, separated by comma: a config map matches when its name contains the value, or matches it as a wildcard or regular expression pattern. Only these config maps trigger the reload. |  | String
-| `camel.vault.kubernetescm.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes config map listed in configmaps is updated. Camel watches the config maps of the namespace of its Kubernetes client. | false | boolean
+| `camel.vault.kubernetes.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes secret is updated: one listed in secrets, or one that a secret or secret-binary property placeholder looked up through the Kubernetes API server. Camel watches the secrets of the namespace of its Kubernetes client. | false | boolean
+| `camel.vault.kubernetes.secrets` | The Kubernetes secrets to watch, separated by comma: a secret matches when its name contains the value, or matches it as a wildcard or regular expression pattern. These secrets trigger the reload in addition to the ones that secret and secret-binary property placeholders look up through the Kubernetes API server. |  | String
+| `camel.vault.kubernetescm.configmaps` | The Kubernetes config maps to watch, separated by comma: a config map matches when its name contains the value, or matches it as a wildcard or regular expression pattern. These config maps trigger the reload in addition to the ones that configmap and configmap-binary property placeholders look up through the Kubernetes API server. |  | String
+| `camel.vault.kubernetescm.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes config map is updated: one listed in configmaps, or one that a configmap or configmap-binary property placeholder looked up through the Kubernetes API server. Camel watches the config maps of the namespace of its Kubernetes client. | false | boolean
 |===
 
 
@@ -558,8 +558,8 @@ The camel.vault.kubernetescm supports 2 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.vault.kubernetescm.configmaps` | The Kubernetes config maps to watch, separated by comma: a config map matches when its name contains the value, or matches it as a wildcard or regular expression pattern. Only these config maps trigger the reload. |  | String
-| `camel.vault.kubernetescm.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes config map listed in configmaps is updated. Camel watches the config maps of the namespace of its Kubernetes client. | false | boolean
+| `camel.vault.kubernetescm.configmaps` | The Kubernetes config maps to watch, separated by comma: a config map matches when its name contains the value, or matches it as a wildcard or regular expression pattern. These config maps trigger the reload in addition to the ones that configmap and configmap-binary property placeholders look up through the Kubernetes API server. |  | String
+| `camel.vault.kubernetescm.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes config map is updated: one listed in configmaps, or one that a configmap or configmap-binary property placeholder looked up through the Kubernetes API server. Camel watches the config maps of the namespace of its Kubernetes client. | false | boolean
 |===
 
 

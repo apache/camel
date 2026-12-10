@@ -24,6 +24,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
@@ -94,9 +95,21 @@ public class NatsProducer extends DefaultAsyncProducer {
                     .data(body)
                     .subject(config.getTopic())
                     .headers(this.buildHeaders(exchange));
-            final CompletableFuture<Message> requestFuture = this.connection.request(builder.build());
-            final CompletableFuture timeoutFuture = this.failAfter(exchange,
-                    Duration.ofMillis(config.getRequestTimeout()));
+            final Duration requestTimeout = Duration.ofMillis(config.getRequestTimeout());
+            final CompletableFuture timeoutFuture = this.failAfter(exchange, requestTimeout);
+            // the NATS client cancels a request at its first cleanup after the timeout of the request
+            // (requestCleanupInterval when it has none): give it a later one than requestTimeout, so that a missing
+            // reply fails the exchange with an ExchangeTimedOutException
+            final CompletableFuture<Message> requestFuture;
+            try {
+                requestFuture = this.connection.requestWithTimeout(builder.build(),
+                        requestTimeout.plusMillis(config.getRequestCleanupInterval()));
+            } catch (RuntimeException e) {
+                timeoutFuture.cancel(true);
+                exchange.setException(e);
+                callback.done(true);
+                return true;
+            }
             CompletableFuture.anyOf(requestFuture, timeoutFuture).whenComplete((message, e) -> {
                 if (e == null) {
                     final Message msg = (Message) message;
@@ -109,13 +122,10 @@ public class NatsProducer extends DefaultAsyncProducer {
                 } else {
                     exchange.setException(e.getCause());
                 }
+                // before callback.done, which goes on with the route on this thread
+                requestFuture.cancel(true);
+                timeoutFuture.cancel(true);
                 callback.done(false);
-                if (!requestFuture.isDone()) {
-                    requestFuture.cancel(true);
-                }
-                if (!timeoutFuture.isDone()) {
-                    timeoutFuture.cancel(true);
-                }
             });
             return false;
         } else {
@@ -162,10 +172,13 @@ public class NatsProducer extends DefaultAsyncProducer {
 
     private <T> CompletableFuture<T> failAfter(Exchange exchange, Duration duration) {
         final CompletableFuture<T> future = new CompletableFuture<>();
-        this.scheduler.schedule(() -> {
+        final ScheduledFuture<?> timer = this.scheduler.schedule(() -> {
             final ExchangeTimedOutException ex = new ExchangeTimedOutException(exchange, duration.toMillis());
             return future.completeExceptionally(ex);
         }, duration.toNanos(), TimeUnit.NANOSECONDS);
+        // the reply came first, or the request failed: drop the timer, so that it does not keep the exchange and a
+        // slot of the scheduler queue until the timeout
+        future.whenComplete((r, e) -> timer.cancel(false));
         return future;
     }
 
