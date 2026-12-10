@@ -55,6 +55,26 @@ from("direct:batch-embed")
     .log("Generated ${header.CamelOpenAIEmbeddingCount} embeddings");
 ----
 
+=== Input Text
+
+The text to embed is read from the message body, and from each element of a `java.util.List` body:
+
+* a `String` is embedded as it is;
+* a `File` is read as UTF-8;
+* any other value is embedded as the text Camel converts it to, such as a `byte[]`, an `InputStream`, a `Reader`, a
+  `char[]`, a number, a `UUID` or a type with its own type converter to `String`.
+
+A body, or element of a `List` body, that Camel reads only as its `toString()`, such as a `Map` or a POJO, fails the
+exchange with an `InvalidPayloadException`, rather than embedding text like `{text=...}` or `MyChunk@1b6d3586`. Marshal
+such a body first, for example with `marshal().json()`, or, when its `toString()` is the text to embed, add
+`convertBodyTo(String.class)` before the endpoint. For a `List` of such objects, set the body to a `List` of the texts
+to embed, or split the `List` and set the body to the text of each element, as the chunking example of the
+xref:ROOT:docling-component.adoc[Docling] component does with `${body.text}`.
+
+Only a `java.util.List` is embedded as a batch: a `Set` or an array of texts fails as above. A `null` element of a
+`List` fails with an `IllegalArgumentException` that names its index. A `null` body and an empty `List` fail with an
+`IllegalArgumentException` too.
+
 === Direct Vector Database Integration
 
 For single-input requests, the component returns a raw `List<Float>` embedding vector, enabling direct chaining to vector database components.
