@@ -62,9 +62,15 @@ public final class DockerConstants {
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
               javaType = "Integer")
     public static final String DOCKER_PORT = "CamelDockerPort";
-    @Metadata(description = "Not used, as the maxPerRouteConnections option", javaType = "Integer")
+    @Metadata(description = "The maximum number of connections per route when using JerseyDockerCmdExecFactory,"
+                            + " as the maxPerRouteConnections option. This header is ignored unless the endpoint"
+                            + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
+              javaType = "Integer")
     public static final String DOCKER_MAX_PER_ROUTE_CONNECTIONS = "CamelDockerMaxPerRouteConnections";
-    @Metadata(description = "Not used, as the maxTotalConnections option", javaType = "Integer")
+    @Metadata(description = "The maximum number of connections across all routes when using JerseyDockerCmdExecFactory,"
+                            + " as the maxTotalConnections option. This header is ignored unless the endpoint"
+                            + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
+              javaType = "Integer")
     public static final String DOCKER_MAX_TOTAL_CONNECTIONS = "CamelDockerMaxTotalConnections";
     @Metadata(description = "Whether to connect to the Docker daemon with HTTPS. This header is ignored unless the endpoint"
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
