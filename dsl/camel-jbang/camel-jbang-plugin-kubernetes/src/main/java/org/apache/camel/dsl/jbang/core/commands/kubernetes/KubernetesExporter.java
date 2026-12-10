@@ -375,7 +375,8 @@ public class KubernetesExporter {
         if (request.image != null) {
             return KubernetesHelper.sanitize(KubernetesHelper.imageWithoutTag(request.image));
         }
-        return KubernetesHelper.sanitize(ProjectExporter.projectName(request.name, request.gav, request.files));
+        // no name and no image here
+        return KubernetesHelper.sanitize(ProjectExporter.projectName(null, request.gav, request.files));
     }
 
     /**

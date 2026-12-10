@@ -88,16 +88,20 @@ class KubernetesExporterTest extends KubernetesExportBaseTestSupport {
     void shouldKeepTheListsOfTheCaller() throws Exception {
         List<String> buildProperties = new ArrayList<>(List.of("foo=bar"));
         List<String> dependencies = new ArrayList<>();
+        List<String> files = new ArrayList<>(List.of("classpath:route.yaml"));
         KubernetesExportRequest request = request();
         request.gav = "examples:route:1.0.0";
         request.buildProperties = buildProperties;
         request.dependencies = dependencies;
+        request.files = files;
 
         Assertions.assertEquals(0, exporter().export(request), printer.getOutput());
 
         // the export adds the jkube build properties and the dependencies of camel-main to copies
         Assertions.assertEquals(List.of("foo=bar"), buildProperties);
         Assertions.assertTrue(dependencies.isEmpty());
+        Assertions.assertEquals(List.of("classpath:route.yaml"), files);
+        Assertions.assertNotSame(files, request.files);
         Assertions.assertTrue(request.buildProperties.contains("foo=bar"));
         Assertions.assertTrue(request.dependencies.contains("org.apache.camel:camel-health"));
         Assertions.assertEquals("bar", readMavenModel().getProperties().get("foo"));
