@@ -2285,9 +2285,10 @@ Compression and decompress streams using java.util.zip.Zip*Stream
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -2308,7 +2309,6 @@ Compression and decompress streams using java.util.zip.Zip*Stream
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -2500,9 +2500,10 @@ values.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -2523,7 +2524,6 @@ values.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -3158,9 +3158,10 @@ Whether the script should support using Camel property placeholder syntax {{ }}.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -3181,7 +3182,6 @@ Whether the script should support using Camel property placeholder syntax {{ }}.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -3280,9 +3280,10 @@ The exception class names (fully qualified) to catch.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -3303,7 +3304,6 @@ The exception class names (fully qualified) to catch.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -3445,9 +3445,10 @@ placeholders or simple expressions using only property placeholders are supporte
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -3468,7 +3469,6 @@ placeholders or simple expressions using only property placeholders are supporte
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -3537,9 +3537,10 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -3560,7 +3561,6 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -3631,9 +3631,10 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -3654,7 +3655,6 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -4151,9 +4151,10 @@ References a custom thread pool to use when offloading a guarded action to anoth
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -4174,7 +4175,6 @@ References a custom thread pool to use when offloading a guarded action to anoth
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5263,9 +5263,10 @@ The logging level to use for logging transactional rollback. Default is WARN. De
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -5286,7 +5287,6 @@ The logging level to use for logging transactional rollback. Default is WARN. De
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5355,9 +5355,10 @@ Name of an exchange property to store whether the filter predicate matched or no
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -5378,7 +5379,6 @@ Name of an exchange property to store whether the filter predicate matched or no
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5518,9 +5518,10 @@ Global option value.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -5541,7 +5542,6 @@ Global option value.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5675,9 +5675,10 @@ Whether validation is required for this input type. Default value: false
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -5698,7 +5699,6 @@ Whether validation is required for this input type. Default value: false
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5775,9 +5775,10 @@ Intercept incoming messages from the uri or uri pattern. If not configured, then
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -5798,7 +5799,6 @@ Intercept incoming messages from the uri or uri pattern. If not configured, then
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5886,9 +5886,10 @@ After sending to the endpoint then send the message to this uri which allows to 
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -5909,7 +5910,6 @@ After sending to the endpoint then send the message to this uri which allows to 
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5988,9 +5988,10 @@ myname?count=4&type=gold.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -6011,7 +6012,6 @@ myname?count=4&type=gold.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -6316,9 +6316,10 @@ The language to use for evaluating the log message, such as simple or groovy.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -6339,7 +6340,6 @@ The language to use for evaluating the log message, such as simple or groovy.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -10236,9 +10236,10 @@ gigabyte. Set to -1 to disable setting a maximum decompressed size. Default valu
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -10259,7 +10260,6 @@ gigabyte. Set to -1 to disable setting a maximum decompressed size. Default valu
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -10440,9 +10440,10 @@ own individual unit of work. Default value: false
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -10463,7 +10464,6 @@ own individual unit of work. Default value: false
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -10627,9 +10627,10 @@ onException steps complete. The exception is considered handled as well.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -10650,7 +10651,6 @@ onException steps complete. The exception is considered handled as well.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -10843,9 +10843,10 @@ Predicate to evaluate whether the processing can resume. Returns true if consump
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -10866,7 +10867,6 @@ Predicate to evaluate whether the processing can resume. Returns true if consump
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -10926,9 +10926,10 @@ Predicate to evaluate whether the processing can resume. Returns true if consump
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -10949,7 +10950,6 @@ Predicate to evaluate whether the processing can resume. Returns true if consump
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -11609,9 +11609,10 @@ Name of the variable to remove.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -11632,7 +11633,6 @@ Name of the variable to remove.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -11882,12 +11882,261 @@ Reference to the route configuration in the xml-dsl.
           <xs:element maxOccurs="unbounded" minOccurs="0" ref="tns:interceptSendToEndpoint"/>
           <xs:element maxOccurs="unbounded" minOccurs="0" ref="tns:onException"/>
           <xs:element maxOccurs="unbounded" minOccurs="0" ref="tns:onCompletion"/>
+          <xs:element minOccurs="0" ref="tns:transacted"/>
+          <xs:element minOccurs="0" ref="tns:saga"/>
         </xs:sequence>
         <xs:attribute name="precondition" type="xs:string">
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
 Predicate in simple language to evaluate whether this route configuration should be included or not.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="transactedDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:output">
+        <xs:sequence>
+          <xs:choice maxOccurs="unbounded" minOccurs="0">
+            <xs:element ref="tns:a2aSubTask"/>
+            <xs:element ref="tns:aggregate"/>
+            <xs:element ref="tns:bean"/>
+            <xs:element ref="tns:cache"/>
+            <xs:element ref="tns:doCatch"/>
+            <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:circuitBreaker"/>
+            <xs:element ref="tns:claimCheck"/>
+            <xs:element ref="tns:convertBodyTo"/>
+            <xs:element ref="tns:convertHeaderTo"/>
+            <xs:element ref="tns:convertVariableTo"/>
+            <xs:element ref="tns:delay"/>
+            <xs:element ref="tns:dynamicRouter"/>
+            <xs:element ref="tns:enrich"/>
+            <xs:element ref="tns:filter"/>
+            <xs:element ref="tns:doFinally"/>
+            <xs:element ref="tns:idempotentConsumer"/>
+            <xs:element ref="tns:intercept"/>
+            <xs:element ref="tns:interceptFrom"/>
+            <xs:element ref="tns:interceptSendToEndpoint"/>
+            <xs:element ref="tns:kamelet"/>
+            <xs:element ref="tns:loadBalance"/>
+            <xs:element ref="tns:log"/>
+            <xs:element ref="tns:loop"/>
+            <xs:element ref="tns:marshal"/>
+            <xs:element ref="tns:multicast"/>
+            <xs:element ref="tns:onCompletion"/>
+            <xs:element ref="tns:onException"/>
+            <xs:element ref="tns:pausable"/>
+            <xs:element ref="tns:pipeline"/>
+            <xs:element ref="tns:policy"/>
+            <xs:element ref="tns:poll"/>
+            <xs:element ref="tns:pollEnrich"/>
+            <xs:element ref="tns:process"/>
+            <xs:element ref="tns:recipientList"/>
+            <xs:element ref="tns:removeHeader"/>
+            <xs:element ref="tns:removeHeaders"/>
+            <xs:element ref="tns:removeProperties"/>
+            <xs:element ref="tns:removeProperty"/>
+            <xs:element ref="tns:removeVariable"/>
+            <xs:element ref="tns:resequence"/>
+            <xs:element ref="tns:resumable"/>
+            <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
+            <xs:element ref="tns:route"/>
+            <xs:element ref="tns:routingSlip"/>
+            <xs:element ref="tns:sample"/>
+            <xs:element ref="tns:script"/>
+            <xs:element ref="tns:setBody"/>
+            <xs:element ref="tns:setExchangePattern"/>
+            <xs:element ref="tns:setHeader"/>
+            <xs:element ref="tns:setHeaders"/>
+            <xs:element ref="tns:setProperty"/>
+            <xs:element ref="tns:setVariable"/>
+            <xs:element ref="tns:setVariables"/>
+            <xs:element ref="tns:sort"/>
+            <xs:element ref="tns:split"/>
+            <xs:element ref="tns:step"/>
+            <xs:element ref="tns:stop"/>
+            <xs:element ref="tns:switch"/>
+            <xs:element ref="tns:threads"/>
+            <xs:element ref="tns:throttle"/>
+            <xs:element ref="tns:throwException"/>
+            <xs:element ref="tns:to"/>
+            <xs:element ref="tns:toD"/>
+            <xs:element ref="tns:tokenizer"/>
+            <xs:element ref="tns:transformDataType"/>
+            <xs:element ref="tns:transform"/>
+            <xs:element ref="tns:doTry"/>
+            <xs:element ref="tns:unmarshal"/>
+            <xs:element ref="tns:validate"/>
+            <xs:element ref="tns:wireTap"/>
+          </xs:choice>
+        </xs:sequence>
+        <xs:attribute name="ref" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Reference to lookup a transacted policy in the registry.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="sagaDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:output">
+        <xs:sequence>
+          <xs:element maxOccurs="unbounded" minOccurs="0" name="option" type="tns:propertyExpressionDefinition">
+            <xs:annotation>
+              <xs:documentation xml:lang="en">
+<![CDATA[
+Allows to save properties of the current exchange in order to re-use them in a compensation/completion callback route.
+Option values will be transformed into input headers of the compensation/completion exchange.
+]]>
+              </xs:documentation>
+            </xs:annotation>
+          </xs:element>
+          <xs:choice maxOccurs="unbounded" minOccurs="0">
+            <xs:element ref="tns:a2aSubTask"/>
+            <xs:element ref="tns:aggregate"/>
+            <xs:element ref="tns:bean"/>
+            <xs:element ref="tns:cache"/>
+            <xs:element ref="tns:doCatch"/>
+            <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:circuitBreaker"/>
+            <xs:element ref="tns:claimCheck"/>
+            <xs:element ref="tns:convertBodyTo"/>
+            <xs:element ref="tns:convertHeaderTo"/>
+            <xs:element ref="tns:convertVariableTo"/>
+            <xs:element ref="tns:delay"/>
+            <xs:element ref="tns:dynamicRouter"/>
+            <xs:element ref="tns:enrich"/>
+            <xs:element ref="tns:filter"/>
+            <xs:element ref="tns:doFinally"/>
+            <xs:element ref="tns:idempotentConsumer"/>
+            <xs:element ref="tns:intercept"/>
+            <xs:element ref="tns:interceptFrom"/>
+            <xs:element ref="tns:interceptSendToEndpoint"/>
+            <xs:element ref="tns:kamelet"/>
+            <xs:element ref="tns:loadBalance"/>
+            <xs:element ref="tns:log"/>
+            <xs:element ref="tns:loop"/>
+            <xs:element ref="tns:marshal"/>
+            <xs:element ref="tns:multicast"/>
+            <xs:element ref="tns:onCompletion"/>
+            <xs:element ref="tns:onException"/>
+            <xs:element ref="tns:pausable"/>
+            <xs:element ref="tns:pipeline"/>
+            <xs:element ref="tns:policy"/>
+            <xs:element ref="tns:poll"/>
+            <xs:element ref="tns:pollEnrich"/>
+            <xs:element ref="tns:process"/>
+            <xs:element ref="tns:recipientList"/>
+            <xs:element ref="tns:removeHeader"/>
+            <xs:element ref="tns:removeHeaders"/>
+            <xs:element ref="tns:removeProperties"/>
+            <xs:element ref="tns:removeProperty"/>
+            <xs:element ref="tns:removeVariable"/>
+            <xs:element ref="tns:resequence"/>
+            <xs:element ref="tns:resumable"/>
+            <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
+            <xs:element ref="tns:route"/>
+            <xs:element ref="tns:routingSlip"/>
+            <xs:element ref="tns:sample"/>
+            <xs:element ref="tns:script"/>
+            <xs:element ref="tns:setBody"/>
+            <xs:element ref="tns:setExchangePattern"/>
+            <xs:element ref="tns:setHeader"/>
+            <xs:element ref="tns:setHeaders"/>
+            <xs:element ref="tns:setProperty"/>
+            <xs:element ref="tns:setVariable"/>
+            <xs:element ref="tns:setVariables"/>
+            <xs:element ref="tns:sort"/>
+            <xs:element ref="tns:split"/>
+            <xs:element ref="tns:step"/>
+            <xs:element ref="tns:stop"/>
+            <xs:element ref="tns:switch"/>
+            <xs:element ref="tns:threads"/>
+            <xs:element ref="tns:throttle"/>
+            <xs:element ref="tns:throwException"/>
+            <xs:element ref="tns:to"/>
+            <xs:element ref="tns:toD"/>
+            <xs:element ref="tns:tokenizer"/>
+            <xs:element ref="tns:transformDataType"/>
+            <xs:element ref="tns:transform"/>
+            <xs:element ref="tns:doTry"/>
+            <xs:element ref="tns:unmarshal"/>
+            <xs:element ref="tns:validate"/>
+            <xs:element ref="tns:wireTap"/>
+          </xs:choice>
+        </xs:sequence>
+        <xs:attribute name="sagaService" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Refers to the id to lookup in the registry for the specific CamelSagaService to use.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="propagation" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Set the Saga propagation mode. REQUIRED joins an existing saga or starts a new one. REQUIRES_NEW always starts a new
+saga, suspending any existing one. MANDATORY requires an existing saga and fails if none is active. SUPPORTS joins an
+existing saga if present but does not start a new one. NOT_SUPPORTED executes outside any saga, suspending an existing
+one. NEVER fails if a saga is already active. Default value: REQUIRED
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="completionMode" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Determine how the saga should be considered complete. When set to AUTO, the saga is completed when the exchange is
+processed successfully, or compensated when it completes exceptionally. When set to MANUAL, the user must complete or
+compensate the saga using the saga:complete or saga:compensate endpoints. Default value: AUTO
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="timeout" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Set the maximum amount of time for the Saga. After the timeout is expired, the saga will be compensated automatically
+(unless a different decision has been taken in the meantime).
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="compensation" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+The compensation endpoint URI that must be called to compensate all changes done in the route. The route corresponding
+to the compensation URI must perform compensation and complete without error.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="completion" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+The completion endpoint URI that will be called when the Saga is completed successfully. The route corresponding to the
+completion URI must perform completion tasks and terminate without error.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11969,9 +12218,10 @@ Reference to the routes in the xml-dsl.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -11992,7 +12242,6 @@ Reference to the routes in the xml-dsl.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -12301,161 +12550,6 @@ to turn off caching.
 Sets an optional comma-separated allow-list of component schemes that the dynamic recipient may resolve to (e.g.
 http,https). When set, a dynamic endpoint whose scheme is not in the list is rejected. This is a defence-in-depth
 restriction, useful for low-code / Kamelet deployments; by default (unset) any scheme is allowed.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="sagaDefinition">
-    <xs:complexContent>
-      <xs:extension base="tns:output">
-        <xs:sequence>
-          <xs:element maxOccurs="unbounded" minOccurs="0" name="option" type="tns:propertyExpressionDefinition">
-            <xs:annotation>
-              <xs:documentation xml:lang="en">
-<![CDATA[
-Allows to save properties of the current exchange in order to re-use them in a compensation/completion callback route.
-Option values will be transformed into input headers of the compensation/completion exchange.
-]]>
-              </xs:documentation>
-            </xs:annotation>
-          </xs:element>
-          <xs:choice maxOccurs="unbounded" minOccurs="0">
-            <xs:element ref="tns:a2aSubTask"/>
-            <xs:element ref="tns:aggregate"/>
-            <xs:element ref="tns:bean"/>
-            <xs:element ref="tns:cache"/>
-            <xs:element ref="tns:doCatch"/>
-            <xs:element ref="tns:choice"/>
-            <xs:element ref="tns:circuitBreaker"/>
-            <xs:element ref="tns:claimCheck"/>
-            <xs:element ref="tns:convertBodyTo"/>
-            <xs:element ref="tns:convertHeaderTo"/>
-            <xs:element ref="tns:convertVariableTo"/>
-            <xs:element ref="tns:delay"/>
-            <xs:element ref="tns:dynamicRouter"/>
-            <xs:element ref="tns:enrich"/>
-            <xs:element ref="tns:filter"/>
-            <xs:element ref="tns:doFinally"/>
-            <xs:element ref="tns:idempotentConsumer"/>
-            <xs:element ref="tns:intercept"/>
-            <xs:element ref="tns:interceptFrom"/>
-            <xs:element ref="tns:interceptSendToEndpoint"/>
-            <xs:element ref="tns:kamelet"/>
-            <xs:element ref="tns:loadBalance"/>
-            <xs:element ref="tns:log"/>
-            <xs:element ref="tns:loop"/>
-            <xs:element ref="tns:marshal"/>
-            <xs:element ref="tns:multicast"/>
-            <xs:element ref="tns:onCompletion"/>
-            <xs:element ref="tns:onException"/>
-            <xs:element ref="tns:pausable"/>
-            <xs:element ref="tns:pipeline"/>
-            <xs:element ref="tns:policy"/>
-            <xs:element ref="tns:poll"/>
-            <xs:element ref="tns:pollEnrich"/>
-            <xs:element ref="tns:process"/>
-            <xs:element ref="tns:recipientList"/>
-            <xs:element ref="tns:removeHeader"/>
-            <xs:element ref="tns:removeHeaders"/>
-            <xs:element ref="tns:removeProperties"/>
-            <xs:element ref="tns:removeProperty"/>
-            <xs:element ref="tns:removeVariable"/>
-            <xs:element ref="tns:resequence"/>
-            <xs:element ref="tns:resumable"/>
-            <xs:element ref="tns:rollback"/>
-            <xs:element ref="tns:route"/>
-            <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
-            <xs:element ref="tns:sample"/>
-            <xs:element ref="tns:script"/>
-            <xs:element ref="tns:setBody"/>
-            <xs:element ref="tns:setExchangePattern"/>
-            <xs:element ref="tns:setHeader"/>
-            <xs:element ref="tns:setHeaders"/>
-            <xs:element ref="tns:setProperty"/>
-            <xs:element ref="tns:setVariable"/>
-            <xs:element ref="tns:setVariables"/>
-            <xs:element ref="tns:sort"/>
-            <xs:element ref="tns:split"/>
-            <xs:element ref="tns:step"/>
-            <xs:element ref="tns:stop"/>
-            <xs:element ref="tns:switch"/>
-            <xs:element ref="tns:threads"/>
-            <xs:element ref="tns:throttle"/>
-            <xs:element ref="tns:throwException"/>
-            <xs:element ref="tns:to"/>
-            <xs:element ref="tns:toD"/>
-            <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
-            <xs:element ref="tns:transformDataType"/>
-            <xs:element ref="tns:transform"/>
-            <xs:element ref="tns:doTry"/>
-            <xs:element ref="tns:unmarshal"/>
-            <xs:element ref="tns:validate"/>
-            <xs:element ref="tns:wireTap"/>
-          </xs:choice>
-        </xs:sequence>
-        <xs:attribute name="sagaService" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Refers to the id to lookup in the registry for the specific CamelSagaService to use.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="propagation" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Set the Saga propagation mode. REQUIRED joins an existing saga or starts a new one. REQUIRES_NEW always starts a new
-saga, suspending any existing one. MANDATORY requires an existing saga and fails if none is active. SUPPORTS joins an
-existing saga if present but does not start a new one. NOT_SUPPORTED executes outside any saga, suspending an existing
-one. NEVER fails if a saga is already active. Default value: REQUIRED
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="completionMode" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Determine how the saga should be considered complete. When set to AUTO, the saga is completed when the exchange is
-processed successfully, or compensated when it completes exceptionally. When set to MANUAL, the user must complete or
-compensate the saga using the saga:complete or saga:compensate endpoints. Default value: AUTO
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="timeout" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Set the maximum amount of time for the Saga. After the timeout is expired, the saga will be compensated automatically
-(unless a different decision has been taken in the meantime).
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="compensation" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-The compensation endpoint URI that must be called to compensate all changes done in the route. The route corresponding
-to the compensation URI must perform compensation and complete without error.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="completion" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-The completion endpoint URI that will be called when the Saga is completed successfully. The route corresponding to the
-completion URI must perform completion tasks and terminate without error.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12858,9 +12952,10 @@ Sets a reference to lookup for the comparator to use for sorting.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -12881,7 +12976,6 @@ Sets a reference to lookup for the comparator to use for sorting.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -13135,9 +13229,10 @@ enables value-based watermarking instead of index-based. The expression is evalu
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -13158,7 +13253,6 @@ enables value-based watermarking instead of index-based. The expression is evalu
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -13880,98 +13974,6 @@ The underlying model name used by the tokenizer. Providing this switches to comp
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
-  <xs:complexType name="transactedDefinition">
-    <xs:complexContent>
-      <xs:extension base="tns:output">
-        <xs:sequence>
-          <xs:choice maxOccurs="unbounded" minOccurs="0">
-            <xs:element ref="tns:a2aSubTask"/>
-            <xs:element ref="tns:aggregate"/>
-            <xs:element ref="tns:bean"/>
-            <xs:element ref="tns:cache"/>
-            <xs:element ref="tns:doCatch"/>
-            <xs:element ref="tns:choice"/>
-            <xs:element ref="tns:circuitBreaker"/>
-            <xs:element ref="tns:claimCheck"/>
-            <xs:element ref="tns:convertBodyTo"/>
-            <xs:element ref="tns:convertHeaderTo"/>
-            <xs:element ref="tns:convertVariableTo"/>
-            <xs:element ref="tns:delay"/>
-            <xs:element ref="tns:dynamicRouter"/>
-            <xs:element ref="tns:enrich"/>
-            <xs:element ref="tns:filter"/>
-            <xs:element ref="tns:doFinally"/>
-            <xs:element ref="tns:idempotentConsumer"/>
-            <xs:element ref="tns:intercept"/>
-            <xs:element ref="tns:interceptFrom"/>
-            <xs:element ref="tns:interceptSendToEndpoint"/>
-            <xs:element ref="tns:kamelet"/>
-            <xs:element ref="tns:loadBalance"/>
-            <xs:element ref="tns:log"/>
-            <xs:element ref="tns:loop"/>
-            <xs:element ref="tns:marshal"/>
-            <xs:element ref="tns:multicast"/>
-            <xs:element ref="tns:onCompletion"/>
-            <xs:element ref="tns:onException"/>
-            <xs:element ref="tns:pausable"/>
-            <xs:element ref="tns:pipeline"/>
-            <xs:element ref="tns:policy"/>
-            <xs:element ref="tns:poll"/>
-            <xs:element ref="tns:pollEnrich"/>
-            <xs:element ref="tns:process"/>
-            <xs:element ref="tns:recipientList"/>
-            <xs:element ref="tns:removeHeader"/>
-            <xs:element ref="tns:removeHeaders"/>
-            <xs:element ref="tns:removeProperties"/>
-            <xs:element ref="tns:removeProperty"/>
-            <xs:element ref="tns:removeVariable"/>
-            <xs:element ref="tns:resequence"/>
-            <xs:element ref="tns:resumable"/>
-            <xs:element ref="tns:rollback"/>
-            <xs:element ref="tns:route"/>
-            <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
-            <xs:element ref="tns:sample"/>
-            <xs:element ref="tns:script"/>
-            <xs:element ref="tns:setBody"/>
-            <xs:element ref="tns:setExchangePattern"/>
-            <xs:element ref="tns:setHeader"/>
-            <xs:element ref="tns:setHeaders"/>
-            <xs:element ref="tns:setProperty"/>
-            <xs:element ref="tns:setVariable"/>
-            <xs:element ref="tns:setVariables"/>
-            <xs:element ref="tns:sort"/>
-            <xs:element ref="tns:split"/>
-            <xs:element ref="tns:step"/>
-            <xs:element ref="tns:stop"/>
-            <xs:element ref="tns:switch"/>
-            <xs:element ref="tns:threads"/>
-            <xs:element ref="tns:throttle"/>
-            <xs:element ref="tns:throwException"/>
-            <xs:element ref="tns:to"/>
-            <xs:element ref="tns:toD"/>
-            <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
-            <xs:element ref="tns:transformDataType"/>
-            <xs:element ref="tns:transform"/>
-            <xs:element ref="tns:doTry"/>
-            <xs:element ref="tns:unmarshal"/>
-            <xs:element ref="tns:validate"/>
-            <xs:element ref="tns:wireTap"/>
-          </xs:choice>
-        </xs:sequence>
-        <xs:attribute name="ref" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Reference to lookup a transacted policy in the registry.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
   <xs:complexType name="transformDataTypeDefinition">
     <xs:complexContent>
       <xs:extension base="tns:noOutputDefinition">
@@ -14081,9 +14083,10 @@ into.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
             <xs:element ref="tns:sample"/>
             <xs:element ref="tns:script"/>
             <xs:element ref="tns:setBody"/>
@@ -14104,7 +14107,6 @@ into.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>

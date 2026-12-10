@@ -397,7 +397,42 @@ public final class RouteDefinitionHelper {
 
         prepareRouteImp(context, route, errorHandler, onExceptions, intercepts, interceptFromDefinitions,
                 interceptSendToEndpointDefinitions,
-                onCompletions);
+                onCompletions, null, null);
+    }
+
+    /**
+     * Prepares the route which supports context scoped features such as onException, interceptors, onCompletions, and
+     * the transacted and saga of route configurations
+     * <p>
+     * This method does <b>not</b> mark the route as prepared afterwards.
+     *
+     * @param context                            the camel context
+     * @param route                              the route
+     * @param errorHandler                       optional error handler
+     * @param onExceptions                       optional list of onExceptions
+     * @param intercepts                         optional list of interceptors
+     * @param interceptFromDefinitions           optional list of interceptFroms
+     * @param interceptSendToEndpointDefinitions optional list of interceptSendToEndpoints
+     * @param onCompletions                      optional list onCompletions
+     * @param transacted                         optional transacted of a route configuration, used when the route has
+     *                                           no transacted of its own
+     * @param saga                               optional saga of a route configuration, used when the route has no saga
+     *                                           of its own
+     */
+    public static void prepareRoute(
+            CamelContext context, RouteDefinition route,
+            ErrorHandlerDefinition errorHandler,
+            List<OnExceptionDefinition> onExceptions,
+            List<InterceptDefinition> intercepts,
+            List<InterceptFromDefinition> interceptFromDefinitions,
+            List<InterceptSendToEndpointDefinition> interceptSendToEndpointDefinitions,
+            List<OnCompletionDefinition> onCompletions,
+            TransactedDefinition transacted,
+            SagaDefinition saga) {
+
+        prepareRouteImp(context, route, errorHandler, onExceptions, intercepts, interceptFromDefinitions,
+                interceptSendToEndpointDefinitions,
+                onCompletions, transacted, saga);
     }
 
     /**
@@ -413,6 +448,8 @@ public final class RouteDefinitionHelper {
      * @param interceptFromDefinitions           optional list of interceptFroms
      * @param interceptSendToEndpointDefinitions optional list of interceptSendToEndpoints
      * @param onCompletions                      optional list onCompletions
+     * @param transacted                         optional transacted of a route configuration
+     * @param saga                               optional saga of a route configuration
      */
     private static void prepareRouteImp(
             CamelContext context, RouteDefinition route,
@@ -421,7 +458,9 @@ public final class RouteDefinitionHelper {
             List<InterceptDefinition> intercepts,
             List<InterceptFromDefinition> interceptFromDefinitions,
             List<InterceptSendToEndpointDefinition> interceptSendToEndpointDefinitions,
-            List<OnCompletionDefinition> onCompletions) {
+            List<OnCompletionDefinition> onCompletions,
+            TransactedDefinition transacted,
+            SagaDefinition saga) {
 
         // init the route inputs
         initRouteInput();
@@ -430,6 +469,11 @@ public final class RouteDefinitionHelper {
         if (route.getChecksum() == null) {
             route.setChecksum(checksum(context, route));
         }
+
+        // the transacted and saga of route configurations, for a route that has none of its own (after the checksum,
+        // as they are not part of the route as written)
+        addRouteConfigurationPolicy(route, transacted, TransactedDefinition.class);
+        addRouteConfigurationPolicy(route, saga, SagaDefinition.class);
 
         // abstracts is the cross cutting concerns
         List<ProcessorDefinition<?>> abstracts = new ArrayList<>();
@@ -825,6 +869,47 @@ public final class RouteDefinitionHelper {
         return false;
     }
 
+    /**
+     * Adds a copy of the transacted or saga of a route configuration as the first output of the route, unless the route
+     * already has one of its own, or from an earlier prepare (adviceWith). A copy, as the definition gets the steps of
+     * the route as its outputs.
+     */
+    private static void addRouteConfigurationPolicy(
+            RouteDefinition route, ProcessorDefinition<?> definition, Class<? extends ProcessorDefinition<?>> type) {
+        if (definition == null) {
+            return;
+        }
+        if (definition.getOutputs() != null && !definition.getOutputs().isEmpty()) {
+            RouteConfigurationDefinition config = definition.getRouteConfiguration();
+            String id = config != null && config.getId() != null ? config.getId() : "<default>";
+            throw new IllegalArgumentException(
+                    "The " + definition.getShortName() + " of route configuration " + id
+                                               + " cannot have steps, as it wraps the steps of the routes it applies to");
+        }
+        if (containsTopLevel(route.getOutputs(), type)) {
+            return;
+        }
+        ProcessorDefinition<?> copy = definition.copyDefinition();
+        copy.setParent(route);
+        route.getOutputs().add(0, copy);
+    }
+
+    /**
+     * Whether the outputs have a definition of the type, also nested in other top-level only definitions (such as a
+     * saga inside a transacted in the Java DSL)
+     */
+    private static boolean containsTopLevel(List<ProcessorDefinition<?>> outputs, Class<?> type) {
+        for (ProcessorDefinition<?> output : outputs) {
+            if (type.isInstance(output)) {
+                return true;
+            }
+            if (output.isTopLevelOnly() && output.getOutputs() != null && containsTopLevel(output.getOutputs(), type)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static void initSagaAndTransacted(
             List<ProcessorDefinition<?>> outputs, List<ProcessorDefinition<?>> abstracts,
             List<ProcessorDefinition<?>> lower) {
@@ -960,11 +1045,28 @@ public final class RouteDefinitionHelper {
             RouteDefinition route, AtomicReference<ErrorHandlerDefinition> gcErrorHandler, List<OnExceptionDefinition> oe,
             List<InterceptDefinition> icp, List<InterceptFromDefinition> ifrom, List<InterceptSendToEndpointDefinition> ito,
             List<OnCompletionDefinition> oc) {
+        return getRouteConfigurationDefinitionConsumer(route, gcErrorHandler, oe, icp, ifrom, ito, oc, null, null);
+    }
+
+    public static Consumer<RouteConfigurationDefinition> getRouteConfigurationDefinitionConsumer(
+            RouteDefinition route, AtomicReference<ErrorHandlerDefinition> gcErrorHandler, List<OnExceptionDefinition> oe,
+            List<InterceptDefinition> icp, List<InterceptFromDefinition> ifrom, List<InterceptSendToEndpointDefinition> ito,
+            List<OnCompletionDefinition> oc, AtomicReference<TransactedDefinition> transacted,
+            AtomicReference<SagaDefinition> saga) {
         return g -> {
             // there can only be one global error handler, so override previous, meaning
             // that we will pick the last in the sort (take precedence)
             if (g.getErrorHandler() != null) {
                 gcErrorHandler.set(g.getErrorHandler());
+            }
+            // the same for the transacted and the saga: the last one takes precedence
+            if (transacted != null && g.getTransacted() != null) {
+                linkRouteConfiguration(g, List.of(g.getTransacted()));
+                transacted.set(g.getTransacted());
+            }
+            if (saga != null && g.getSaga() != null) {
+                linkRouteConfiguration(g, List.of(g.getSaga()));
+                saga.set(g.getSaga());
             }
 
             String aid = g.getId() == null ? "<default>" : g.getId();

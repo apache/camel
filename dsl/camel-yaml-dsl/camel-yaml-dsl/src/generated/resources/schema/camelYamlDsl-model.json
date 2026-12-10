@@ -6841,6 +6841,14 @@
         "index" : 9,
         "group" : "advanced",
         "label" : "advanced"
+      }, {
+        "name" : "saga",
+        "type" : "object",
+        "ref" : "saga"
+      }, {
+        "name" : "transacted",
+        "type" : "object",
+        "ref" : "transacted"
       } ]
     },
     "routeContextRef" : {

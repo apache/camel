@@ -53,10 +53,12 @@ import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.model.RouteTemplatesDefinition;
 import org.apache.camel.model.RoutesDefinition;
+import org.apache.camel.model.SagaDefinition;
 import org.apache.camel.model.SendDefinition;
 import org.apache.camel.model.SwitchDefinition;
 import org.apache.camel.model.ThrowExceptionDefinition;
 import org.apache.camel.model.ToDynamicDefinition;
+import org.apache.camel.model.TransactedDefinition;
 import org.apache.camel.model.dataformat.DataFormatsDefinition;
 import org.apache.camel.model.errorhandler.DefaultErrorHandlerDefinition;
 import org.apache.camel.model.errorhandler.NoErrorHandlerDefinition;
@@ -177,6 +179,9 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
         YamlModelWriter writer = new YamlModelWriter() {
             @Override
             protected <T> void doWriteOutputs(JsonObject jo, List<T> list, Function<T, JsonObject> writer) {
+                if (list != null) {
+                    list = unwrapRouteConfigurationPolicies(list);
+                }
                 if (list != null && !allContextScoped.isEmpty()) {
                     list = list.stream().filter(o -> !containsInstance(allContextScoped, o)).toList();
                 }
@@ -380,6 +385,31 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
         }
 
         return buffer.toString();
+    }
+
+    /**
+     * The transacted or saga of a route configuration wraps the steps of the route when it is prepared, so the steps
+     * are dumped in its place (the transacted or saga is dumped with the route configuration)
+     */
+    @SuppressWarnings("unchecked")
+    private static <T> List<T> unwrapRouteConfigurationPolicies(List<T> list) {
+        if (list.stream().noneMatch(LwModelToYAMLDumper::isRouteConfigurationPolicy)) {
+            return list;
+        }
+        List<T> answer = new ArrayList<>();
+        for (T output : list) {
+            if (isRouteConfigurationPolicy(output)) {
+                answer.addAll(unwrapRouteConfigurationPolicies((List<T>) ((ProcessorDefinition<?>) output).getOutputs()));
+            } else {
+                answer.add(output);
+            }
+        }
+        return answer;
+    }
+
+    private static boolean isRouteConfigurationPolicy(Object output) {
+        return (output instanceof TransactedDefinition || output instanceof SagaDefinition)
+                && ((ProcessorDefinition<?>) output).getRouteConfiguration() != null;
     }
 
     /**

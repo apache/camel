@@ -183,6 +183,9 @@ The `transacted` applies to the entire route, wherever it is in the route, and t
 they are written in. In the XML and YAML DSL, `transacted` can have nested steps of its own: the steps before it,
 its nested steps and the steps after it all run in the transaction, in that order.
 
+To make many routes transacted, use a xref:manual::route-configuration.adoc[route configuration] with a `transacted`
+instead of a `transacted` in each route.
+
 When a route is specified as `<transacted/>`, then under the hood Camel looks up
 the Spring/JTA transaction manager and uses it.
 This is a convention over configuration.

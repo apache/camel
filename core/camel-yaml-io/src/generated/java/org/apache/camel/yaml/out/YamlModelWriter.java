@@ -1618,6 +1618,8 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         doWriteWrappedChildList(jo, "interceptFrom", def.getInterceptFroms(), this::doWriteInterceptFromDefinition);
         doWriteWrappedChildList(jo, "intercept", def.getIntercepts(), this::doWriteInterceptDefinition);
         doWriteChildElement(jo, "errorHandler", def.getErrorHandler(), this::doWriteErrorHandlerDefinition);
+        doWriteChildElement(jo, "transacted", def.getTransacted(), this::doWriteTransactedDefinition);
+        doWriteChildElement(jo, "saga", def.getSaga(), this::doWriteSagaDefinition);
         return jo;
     }
     protected JsonObject doWriteRouteConfigurationsDefinition(RouteConfigurationsDefinition def) {

@@ -1,0 +1,352 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.model;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+import org.apache.camel.CamelContext;
+import org.apache.camel.ContextTestSupport;
+import org.apache.camel.NamedNode;
+import org.apache.camel.Processor;
+import org.apache.camel.Route;
+import org.apache.camel.builder.AdviceWith;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.builder.RouteConfigurationBuilder;
+import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.saga.InMemorySagaService;
+import org.apache.camel.spi.Policy;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * A route configuration can declare a transacted and a saga, which then wrap the routes it applies to, as if each route
+ * had its own transacted or saga (CAMEL-27580).
+ */
+public class RoutesConfigurationTransactedSagaTest extends ContextTestSupport {
+
+    private final TagPolicy configPolicy = new TagPolicy("config");
+    private final TagPolicy otherPolicy = new TagPolicy("other");
+    private final TagPolicy routePolicy = new TagPolicy("route");
+
+    @Override
+    public boolean isUseRouteBuilder() {
+        return false;
+    }
+
+    @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        context.getRegistry().bind("configPolicy", configPolicy);
+        context.getRegistry().bind("otherPolicy", otherPolicy);
+        context.getRegistry().bind("routePolicy", routePolicy);
+        return context;
+    }
+
+    @Test
+    public void testTransactedAppliesToMatchingRoutesOnly() throws Exception {
+        context.addRoutes(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration("tx").transacted("configPolicy");
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").routeConfigurationId("tx")
+                        .setBody(simple("${body}-1")).setBody(simple("${body}-2")).to("mock:a");
+                from("direct:b").routeId("b").routeConfigurationId("tx")
+                        .to("mock:b");
+                from("direct:c").routeId("c")
+                        .to("mock:c");
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:a").expectedBodiesReceived("x-1-2");
+        getMockEndpoint("mock:a").expectedHeaderReceived("policy", "config");
+        getMockEndpoint("mock:b").expectedHeaderReceived("policy", "config");
+        getMockEndpoint("mock:c").expectedMessageCount(1);
+        getMockEndpoint("mock:c").message(0).header("policy").isNull();
+
+        template.sendBody("direct:a", "x");
+        template.sendBody("direct:b", "x");
+        template.sendBody("direct:c", "x");
+
+        assertMockEndpointsSatisfied();
+        // the policy wraps each of the two routes once, not the route without the configuration
+        assertEquals(2, configPolicy.wraps.get());
+
+        // each route is wrapped by a copy of its own, so the steps of one route do not end up in another
+        TransactedDefinition txA = assertSingleTransacted("a");
+        TransactedDefinition txB = assertSingleTransacted("b");
+        assertNotSame(txA, txB);
+        assertEquals(3, txA.getOutputs().size());
+        assertEquals(1, txB.getOutputs().size());
+        assertInstanceOf(ToDefinition.class, txB.getOutputs().get(0));
+        // the definition of the route configuration only holds the settings
+        RouteConfigurationDefinition config = context.getRouteConfigurationDefinition("tx");
+        assertTrue(config.getTransacted().getOutputs().isEmpty());
+        assertSame(config, txA.getRouteConfiguration());
+    }
+
+    @Test
+    public void testRouteOwnTransactedWins() throws Exception {
+        context.addRoutes(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration("tx").transacted("configPolicy");
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").routeConfigurationId("tx")
+                        .transacted("routePolicy")
+                        .to("mock:a");
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:a").expectedHeaderReceived("policy", "route");
+        template.sendBody("direct:a", "x");
+        assertMockEndpointsSatisfied();
+
+        assertEquals(0, configPolicy.wraps.get());
+        assertEquals(1, routePolicy.wraps.get());
+        assertEquals("routePolicy", assertSingleTransacted("a").getRef());
+    }
+
+    @Test
+    public void testLastMatchingConfigurationWins() throws Exception {
+        context.addRoutes(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration("first").transacted("configPolicy");
+                routeConfiguration("second").transacted("otherPolicy");
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").routeConfigurationId("first,second")
+                        .to("mock:a");
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:a").expectedHeaderReceived("policy", "other");
+        template.sendBody("direct:a", "x");
+        assertMockEndpointsSatisfied();
+
+        assertEquals(0, configPolicy.wraps.get());
+        assertEquals(1, otherPolicy.wraps.get());
+    }
+
+    @Test
+    public void testSagaInsideTransacted() throws Exception {
+        context.addService(new InMemorySagaService());
+        context.addRoutes(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                RouteConfigurationDefinition config = routeConfiguration("both");
+                config.transacted("configPolicy");
+                config.saga();
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").routeConfigurationId("both")
+                        .to("mock:a");
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:a").expectedHeaderReceived("policy", "config");
+        // the exchange runs in a saga
+        getMockEndpoint("mock:a").message(0).header("Long-Running-Action").isNotNull();
+        template.sendBody("direct:a", "x");
+        assertMockEndpointsSatisfied();
+
+        TransactedDefinition tx = assertSingleTransacted("a");
+        assertEquals(1, tx.getOutputs().size());
+        SagaDefinition saga = assertInstanceOf(SagaDefinition.class, tx.getOutputs().get(0));
+        assertInstanceOf(ToDefinition.class, saga.getOutputs().get(0));
+    }
+
+    @Test
+    public void testSagaCompensatesOnFailure() throws Exception {
+        context.addService(new InMemorySagaService());
+        context.addRoutes(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration("saga").saga().compensation("direct:compensate");
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").routeConfigurationId("saga")
+                        .to("mock:a")
+                        .throwException(new IllegalStateException("Forced"));
+
+                // the compensation route does not use the route configuration
+                from("direct:compensate").routeId("compensate")
+                        .to("mock:compensate");
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:a").expectedMessageCount(1);
+        getMockEndpoint("mock:compensate").expectedMessageCount(1);
+
+        assertThrows(Exception.class, () -> template.sendBody("direct:a", "x"));
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testTransactedWithStepsIsRejected() throws Exception {
+        context.addRoutes(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration("tx").transacted("configPolicy").to("mock:extra");
+            }
+        });
+
+        Exception e = assertThrows(Exception.class, () -> context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").routeConfigurationId("tx")
+                        .to("mock:a");
+            }
+        }));
+        IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, rootCause(e));
+        assertEquals("The transacted of route configuration tx cannot have steps, as it wraps the steps of the routes"
+                     + " it applies to",
+                cause.getMessage());
+    }
+
+    @Test
+    public void testChecksumIsThatOfTheRouteAsWritten() throws Exception {
+        RouteBuilder routes = new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").routeConfigurationId("tx")
+                        .to("mock:a");
+            }
+        };
+        context.addRoutes(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration("tx").transacted("configPolicy");
+            }
+        });
+        context.addRoutes(routes);
+
+        String withConfiguration = context.getRouteDefinition("a").getChecksum();
+        assertNotNull(withConfiguration);
+
+        try (CamelContext other = new DefaultCamelContext()) {
+            other.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:a").routeId("a").routeConfigurationId("tx")
+                            .to("mock:a");
+                }
+            });
+            assertEquals(((ModelCamelContext) other).getRouteDefinition("a").getChecksum(), withConfiguration);
+        }
+    }
+
+    @Test
+    public void testAdviceWithKeepsOneTransacted() throws Exception {
+        context.addRoutes(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration("tx").transacted("configPolicy");
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:a").routeId("a").routeConfigurationId("tx")
+                        .to("mock:a");
+            }
+        });
+
+        // the advised route is prepared again, and must not get a second transacted from the route configuration
+        AdviceWith.adviceWith(context, "a", a -> a.weaveAddLast().to("mock:advised"));
+        context.start();
+
+        getMockEndpoint("mock:a").expectedHeaderReceived("policy", "config");
+        getMockEndpoint("mock:advised").expectedMessageCount(1);
+        template.sendBody("direct:a", "x");
+        assertMockEndpointsSatisfied();
+
+        assertSingleTransacted("a");
+    }
+
+    private TransactedDefinition assertSingleTransacted(String routeId) {
+        RouteDefinition route = context.getRouteDefinition(routeId);
+        assertEquals(1, route.getOutputs().size(), "The route should have the transacted as single output");
+        return assertInstanceOf(TransactedDefinition.class, route.getOutputs().get(0));
+    }
+
+    private static Throwable rootCause(Throwable e) {
+        Throwable answer = e;
+        while (answer.getCause() != null) {
+            answer = answer.getCause();
+        }
+        return answer;
+    }
+
+    /**
+     * A policy that tags the exchange with its name, and counts how many routes it wraps
+     */
+    private static final class TagPolicy implements Policy {
+
+        private final String name;
+        private final AtomicInteger wraps = new AtomicInteger();
+
+        private TagPolicy(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public void beforeWrap(Route route, NamedNode definition) {
+            // noop
+        }
+
+        @Override
+        public Processor wrap(Route route, Processor processor) {
+            wraps.incrementAndGet();
+            return exchange -> {
+                exchange.getMessage().setHeader("policy", name);
+                processor.process(exchange);
+            };
+        }
+    }
+}

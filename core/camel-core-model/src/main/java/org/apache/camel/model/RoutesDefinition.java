@@ -281,6 +281,8 @@ public class RoutesDefinition extends OptionalIdentifiedDefinition<RoutesDefinit
 
         // merge global and route scoped together
         final AtomicReference<ErrorHandlerDefinition> gcErrorHandler = new AtomicReference<>();
+        final AtomicReference<TransactedDefinition> gcTransacted = new AtomicReference<>();
+        final AtomicReference<SagaDefinition> gcSaga = new AtomicReference<>();
         List<OnExceptionDefinition> oe = new ArrayList<>(onExceptions);
         List<InterceptDefinition> icp = new ArrayList<>(intercepts);
         List<InterceptFromDefinition> ifrom = new ArrayList<>(interceptFroms);
@@ -317,7 +319,8 @@ public class RoutesDefinition extends OptionalIdentifiedDefinition<RoutesDefinit
                     // sort according to ordered
                     globalConfigurations.stream().sorted(OrderedComparator.get())
                             .filter(routesByIdOrPattern(route, id))
-                            .forEach(getRouteConfigurationDefinitionConsumer(route, gcErrorHandler, oe, icp, ifrom, ito, oc));
+                            .forEach(getRouteConfigurationDefinitionConsumer(route, gcErrorHandler, oe, icp, ifrom, ito, oc,
+                                    gcTransacted, gcSaga));
                 }
 
                 // set error handler before prepare
@@ -336,7 +339,8 @@ public class RoutesDefinition extends OptionalIdentifiedDefinition<RoutesDefinit
         }
 
         // must prepare the route before we can add it to the routes list
-        RouteDefinitionHelper.prepareRoute(getCamelContext(), route, ehd, oe, icp, ifrom, ito, oc);
+        RouteDefinitionHelper.prepareRoute(getCamelContext(), route, ehd, oe, icp, ifrom, ito, oc, gcTransacted.get(),
+                gcSaga.get());
 
         if (LOG.isDebugEnabled() && route.getAppliedRouteConfigurationIds() != null) {
             LOG.debug("Route: {} is using route configurations ids: {}", route.getId(),
