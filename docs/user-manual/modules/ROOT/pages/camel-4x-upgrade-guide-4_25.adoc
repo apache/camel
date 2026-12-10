@@ -1814,6 +1814,12 @@ matching the Keycloak API signature `executeActionsEmail(clientId, redirectUri, 
 and the `total`, instead of only the last one. With two or more unknown usernames, `not_found` and `total` were
 previously too low.
 
+==== Introspection cache options deprecated
+
+The `introspectionCacheEnabled` and `introspectionCacheTtl` endpoint options are deprecated and have no effect.
+The token introspector was always recreated per exchange, so the cache was never active.
+Remove these options from your endpoint URIs; the caching behaviour is unchanged.
+
 === camel-mongodb - consumer validation, writeConcern, findDistinct and the change stream token
 
 * A tailable consumer (the default `consumerType`) now fails to start without `tailTrackIncreasingField`, and with

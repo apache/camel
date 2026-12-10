@@ -40,12 +40,12 @@ import org.keycloak.admin.client.resource.UsersResource;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -55,16 +55,16 @@ import static org.mockito.Mockito.when;
 public class KeycloakBugFixesTest extends CamelTestSupport {
 
     @BindToRegistry("keycloakClient")
-    private Keycloak keycloakClient = Mockito.mock(Keycloak.class);
+    private Keycloak keycloakClient = mock(Keycloak.class);
 
-    private RealmsResource realmsResource = Mockito.mock(RealmsResource.class);
-    private RealmResource realmResource = Mockito.mock(RealmResource.class);
-    private UsersResource usersResource = Mockito.mock(UsersResource.class);
-    private UserResource userResource = Mockito.mock(UserResource.class);
-    private RolesResource rolesResource = Mockito.mock(RolesResource.class);
-    private RoleMappingResource roleMappingResource = Mockito.mock(RoleMappingResource.class);
-    private RoleScopeResource roleScopeResource = Mockito.mock(RoleScopeResource.class);
-    private Response response = Mockito.mock(Response.class);
+    private RealmsResource realmsResource = mock(RealmsResource.class);
+    private RealmResource realmResource = mock(RealmResource.class);
+    private UsersResource usersResource = mock(UsersResource.class);
+    private UserResource userResource = mock(UserResource.class);
+    private RolesResource rolesResource = mock(RolesResource.class);
+    private RoleMappingResource roleMappingResource = mock(RoleMappingResource.class);
+    private RoleScopeResource roleScopeResource = mock(RoleScopeResource.class);
+    private Response response = mock(Response.class);
 
     @BeforeEach
     void setupMocks() {
@@ -231,7 +231,7 @@ public class KeycloakBugFixesTest extends CamelTestSupport {
         // existingUser exists, nonExistentUser does not
         when(usersResource.searchByUsername("existingUser", true)).thenReturn(Arrays.asList(user1));
         when(usersResource.searchByUsername("nonExistentUser", true)).thenReturn(Arrays.asList());
-        when(rolesResource.get("test-role")).thenReturn(Mockito.mock(RoleResource.class));
+        when(rolesResource.get("test-role")).thenReturn(mock(RoleResource.class));
         when(rolesResource.get("test-role").toRepresentation()).thenReturn(role);
 
         template.sendBodyAndHeaders("direct:bulkAssignRoleToUsersWithUsernames", null, Map.of(
@@ -333,7 +333,7 @@ public class KeycloakBugFixesTest extends CamelTestSupport {
         when(usersResource.searchByUsername("existingUser", true)).thenReturn(Arrays.asList(user1));
         when(usersResource.searchByUsername("unknownUser1", true)).thenReturn(Arrays.asList());
         when(usersResource.searchByUsername("unknownUser2", true)).thenReturn(Arrays.asList());
-        when(rolesResource.get("test-role")).thenReturn(Mockito.mock(RoleResource.class));
+        when(rolesResource.get("test-role")).thenReturn(mock(RoleResource.class));
         when(rolesResource.get("test-role").toRepresentation()).thenReturn(role);
 
         template.sendBodyAndHeaders("direct:bulkAssignRoleToUsersWithUsernames", null, Map.of(
