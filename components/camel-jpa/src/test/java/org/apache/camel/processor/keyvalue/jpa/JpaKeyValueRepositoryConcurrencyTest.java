@@ -20,6 +20,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Collections;
 import java.util.List;
@@ -40,7 +41,6 @@ import jakarta.persistence.PersistenceException;
 import jakarta.persistence.Query;
 
 import org.apache.camel.component.jpa.DefaultTransactionStrategy;
-import org.apache.camel.support.KeyValueRepositoryHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -192,7 +192,7 @@ class JpaKeyValueRepositoryConcurrencyTest {
         try {
             em.getTransaction().begin();
             // an entry that expired long ago
-            em.persist(new KeyValueEntry(key, KeyValueRepositoryHelper.serialize("old"), 1L));
+            em.persist(new KeyValueEntry(key, "old".getBytes(StandardCharsets.UTF_8), "TEXT", 1L));
             em.getTransaction().commit();
         } finally {
             em.close();

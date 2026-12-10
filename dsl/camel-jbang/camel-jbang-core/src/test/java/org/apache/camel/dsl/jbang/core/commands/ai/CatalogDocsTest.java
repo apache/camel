@@ -332,6 +332,36 @@ class CatalogDocsTest {
         assertNull(nothing.get("kindNote"));
     }
 
+    /**
+     * q4i night (qwen4, Dec 2026): a model asked for a bean OllamaChatModel up to 15 times in a step, and each answer
+     * said only that there is no such bean. The error says it is a class of a library, and where the docs name it.
+     */
+    @Test
+    void aLibraryClassSaysWhereTheDocsNameIt() throws Exception {
+        JsonObject model = catalogDoc(Map.of("name", "OllamaChatModel", "kind", "bean"));
+        String error = model.getString("error");
+        assertTrue(error.startsWith("Bean not found: OllamaChatModel. OllamaChatModel is a model class of LangChain4j"),
+                model.toJson());
+        assertTrue(error.contains("camel_catalog_doc name=langchain4j-chat docPage=\"Configuring the model by provider\""),
+                error);
+        // with its package, and an embedding model
+        assertTrue(catalogDoc(Map.of("name", "dev.langchain4j.model.ollama.OllamaChatModel", "kind", "bean"))
+                .getString("error").contains("name=langchain4j-chat docPage="));
+        assertTrue(catalogDoc(Map.of("name", "OllamaEmbeddingModel", "kind", "bean"))
+                .getString("error").contains("name=langchain4j-embeddings docPage="));
+
+        // another class: the components whose docs name it, with the sections
+        String template = catalogDoc(Map.of("name", "JdbcTemplate", "kind", "bean")).getString("error");
+        assertTrue(template.contains("JdbcTemplate is not a bean of the Camel catalog: it is a class of a library."), template);
+        assertTrue(template.contains("camel_catalog_doc name=sql docPage=\""), template);
+
+        // a class no doc names, and a name that is not a class: the error as it was
+        assertEquals("Bean not found: NoSuchLibraryClass",
+                catalogDoc(Map.of("name", "NoSuchLibraryClass", "kind", "bean")).getString("error"));
+        assertTrue(catalogDoc(Map.of("name", "nosuchthing", "kind", "bean")).getString("error")
+                .endsWith("nosuchthing"));
+    }
+
     @Test
     void docPageOfAnEipWithoutSectionsSaysSo() throws Exception {
         JsonObject missing = catalogDoc(Map.of("name", "otherwise", "kind", "eip", "docPage", "Usage"));
@@ -351,6 +381,30 @@ class CatalogDocsTest {
         JsonObject binding
                 = catalogDoc(Map.of("name", "post", "kind", "eip", "docPage", "Binding to POJOs using data formats"));
         assertTrue(binding.getString("source").startsWith("rest-dsl-binding.adoc"), binding.toJson());
+        // q4k night (qwen4, Dec 2026): this section held the restConfiguration options and OAuth as subsections, and
+        // its answer was cut at 18000 characters; contracts-rest-code-first s2 read it again and again without a write
+        assertNull(binding.get("truncated"), "the binding section is answered whole");
+        assertFalse(binding.getString("doc").contains("apiContextPath"),
+                "the restConfiguration options are on their own page");
+        // the other sections of the binding page, to ask for next; not those of the other Rest DSL pages
+        assertTrue(binding.getCollection("pageSections").contains("The POJO type of a REST verb"), binding.toJson());
+        assertTrue(binding.getCollection("pageSections").contains("Enabling binding"), binding.toJson());
+        assertFalse(binding.getCollection("pageSections").contains("Binding to POJOs using data formats"));
+        assertFalse(binding.getCollection("pageSections").contains("Rest DSL configuration options"));
+
+        JsonObject pojoType = catalogDoc(Map.of("name", "rest-dsl", "docPage", "The POJO type of a REST verb"));
+        assertTrue(pojoType.getString("doc").contains("record"), pojoType.toJson());
+
+        // the contract-first section that a code-first step asked for (q4k): it points to the type of a verb
+        JsonObject contractFirst = catalogDoc(Map.of("name", "rest-dsl", "docPage", "Binding to POJO classes"));
+        assertTrue(contractFirst.getString("source").startsWith("rest-dsl-openapi.adoc"), contractFirst.toJson());
+        assertTrue(contractFirst.getString("doc").contains("The POJO type of a REST verb"), contractFirst.toJson());
+
+        JsonObject options = catalogDoc(Map.of("name", "rest-dsl", "docPage", "Rest DSL configuration options"));
+        assertTrue(options.getString("source").startsWith("rest-dsl-configuration.adoc"), options.toJson());
+        assertTrue(options.getString("doc").contains("apiContextPath"), options.toJson());
+        JsonObject oauth = catalogDoc(Map.of("name", "rest-dsl", "docPage", "OAuth Bearer token validation"));
+        assertTrue(oauth.getString("source").startsWith("rest-dsl-configuration.adoc"), oauth.toJson());
 
         // the page names as a model writes them
         JsonObject byPage = catalogDoc(Map.of("name", "rest-dsl", "docPage", "Returning an HTTP status code"));

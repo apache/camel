@@ -1736,11 +1736,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1759,11 +1759,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2991,11 +2991,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3014,11 +3014,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3841,11 +3841,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3864,11 +3864,11 @@ public interface SmbEndpointBuilderFactory {
          * and when the server supports it, the messages after the login,
          * including the file content, are encrypted (AES-128-GCM or
          * AES-128-CCM). When the server negotiates SMB 2 or does not support
-         * encryption, or the login is a guest login, the messages are sent
-         * unencrypted, without an error. A share that requires encryption (for
-         * Samba, smb encrypt = required) refuses the connection with
-         * STATUS_ACCESS_DENIED unless this option is enabled. By default, the
-         * messages are not encrypted.
+         * encryption, or the login is a guest login, the session cannot be
+         * encrypted and the connection fails, instead of continuing
+         * unencrypted. A share that requires encryption (for Samba, smb encrypt
+         * = required) refuses the connection with STATUS_ACCESS_DENIED unless
+         * this option is enabled. By default, the messages are not encrypted.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

@@ -98,7 +98,8 @@ public class AuthoringTools {
                         + "page, docPage one of its sections. A component option carries its application.properties "
                         + "key (configKey); a full key (camel.server.port, camel.jbang.dependencies) lists its group. "
                         + "name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its "
-                        + "actions; name=rest-dsl the Rest DSL pages of the user manual.")
+                        + "actions or endpoints (docPage=endpoints:kafka); name=rest-dsl the Rest DSL pages of the "
+                        + "user manual.")
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_doc(
             McpConnection connection,
@@ -569,6 +570,14 @@ public class AuthoringTools {
         }
         JsonObject result = call(tool, args, catalogService, configure);
         if (repeatedCalls != null) {
+            // the same answer as an earlier call with other arguments counts as that call
+            JsonObject same = repeatedCalls.sameAnswerOf(connection, tool, args, result);
+            if (same != null) {
+                if (Boolean.TRUE.equals(same.get(RepeatedToolCalls.REFUSED))) {
+                    throw new ToolCallException(same.getString("note"));
+                }
+                return same;
+            }
             repeatedCalls.recordSuccessfulAnswer(connection, tool, args, result);
         }
         if (readNote != null) {

@@ -58,6 +58,31 @@ class CamelWebSocketServletHttpMethodRestrictTest {
         verify(consumer, never()).service(any(), any());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "OST", "ET" })
+    void methodNameThatIsPartOfAnAllowedNameIsRejected(String method) throws Exception {
+        WebsocketConsumer consumer = consumerWithHttpMethodRestrict("GET, POST");
+        HttpServletResponse response = mock(HttpServletResponse.class);
+
+        servletFor(consumer).handleDoService(requestWithMethod(method), response);
+
+        verify(response).sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+        verify(consumer, never()).service(any(), any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "GET", "DELETE", "PATCH" })
+    void allAcceptsEveryMethod(String method) throws Exception {
+        WebsocketConsumer consumer = consumerWithHttpMethodRestrict("all");
+        HttpServletRequest request = requestWithMethod(method);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+
+        servletFor(consumer).handleDoService(request, response);
+
+        verify(response, never()).sendError(anyInt());
+        verify(consumer).service(request, response);
+    }
+
     @Test
     void oneMethodStillWorks() throws Exception {
         WebsocketConsumer consumer = consumerWithHttpMethodRestrict("GET");

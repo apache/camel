@@ -35,6 +35,7 @@
   "connectionstring",
   "consumerkey",
   "consumersecret",
+  "customerkeyid",
   "databasepassword",
   "databasesslkeystorepassword",
   "databasesslpassword",

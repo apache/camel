@@ -27,11 +27,16 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.LongAdder;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Processor;
 import org.apache.camel.ShutdownRunningTask;
 import org.apache.camel.StartupListener;
+import org.apache.camel.api.management.ManagedAttribute;
+import org.apache.camel.api.management.ManagedOperation;
+import org.apache.camel.api.management.ManagedResource;
+import org.apache.camel.component.ai.guardrail.AiGuardrailEvent.Reason;
 import org.apache.camel.spi.ShutdownAware;
 import org.apache.camel.spi.ThreadPoolProfile;
 import org.apache.camel.support.DefaultConsumer;
@@ -50,6 +55,8 @@ import org.apache.camel.util.concurrent.ThreadPoolRejectedPolicy;
  * bound, outside of the timeout of the call. A call holds its slot until the route really ends, also after its caller
  * gave up, and a queued call until the pool drops it from its queue, so the queue never grows beyond the bound.
  * <p>
+ * The counters count the calls since the consumer was created, and are exposed over JMX with camel-management.
+ * <p>
  * A graceful shutdown defers the stop of the consumer, so the calls already admitted finish within the shutdown
  * timeout. A new call during a route stop is fatal; during a context stop it is admitted, as it can come from an
  * exchange still in flight. A stop that times out and is aborted leaves the route running, and the route accepts calls
@@ -57,12 +64,22 @@ import org.apache.camel.util.concurrent.ThreadPoolRejectedPolicy;
  *
  * @since 4.25
  */
+@ManagedResource(description = "Managed AI guardrail consumer")
 public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAware, StartupListener {
 
     private volatile Pool pool;
     private volatile boolean shuttingDown;
     private AiGuardrailSpec spec;
     private final List<String> registeredTags = new ArrayList<>();
+    private final LongAdder calls = new LongAdder();
+    private final LongAdder successes = new LongAdder();
+    private final LongAdder rewrites = new LongAdder();
+    private final LongAdder failures = new LongAdder();
+    private final LongAdder fatals = new LongAdder();
+    private final LongAdder retries = new LongAdder();
+    private final LongAdder reprompts = new LongAdder();
+    private final LongAdder timeouts = new LongAdder();
+    private final LongAdder rejections = new LongAdder();
 
     public AiGuardrailConsumer(AiGuardrailEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
@@ -104,6 +121,80 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
         // noop
     }
 
+    void count(AiGuardrailResult result, Reason reason) {
+        calls.increment();
+        switch (result) {
+            case AiGuardrailResult.Success s -> successes.increment();
+            case AiGuardrailResult.Rewrite r -> rewrites.increment();
+            case AiGuardrailResult.Failure f -> failures.increment();
+            case AiGuardrailResult.Fatal f -> fatals.increment();
+            case AiGuardrailResult.Retry r -> (r.reprompt() != null ? reprompts : retries).increment();
+        }
+        if (reason == Reason.TIMEOUT) {
+            timeouts.increment();
+        } else if (reason == Reason.REJECTED) {
+            rejections.increment();
+        }
+    }
+
+    @ManagedAttribute(description = "Number of guardrail calls")
+    public long getCallCount() {
+        return calls.sum();
+    }
+
+    @ManagedAttribute(description = "Number of calls that passed the text unchanged")
+    public long getSuccessCount() {
+        return successes.sum();
+    }
+
+    @ManagedAttribute(description = "Number of calls that rewrote the text")
+    public long getRewriteCount() {
+        return rewrites.sum();
+    }
+
+    @ManagedAttribute(description = "Number of calls that rejected the text with a failure")
+    public long getFailureCount() {
+        return failures.sum();
+    }
+
+    @ManagedAttribute(description = "Number of fatal calls, timeouts and rejections included")
+    public long getFatalCount() {
+        return fatals.sum();
+    }
+
+    @ManagedAttribute(description = "Number of calls that asked to call the model again (retry)")
+    public long getRetryCount() {
+        return retries.sum();
+    }
+
+    @ManagedAttribute(description = "Number of calls that asked to call the model again with a new prompt (reprompt)")
+    public long getRepromptCount() {
+        return reprompts.sum();
+    }
+
+    @ManagedAttribute(description = "Number of calls that timed out")
+    public long getTimeoutCount() {
+        return timeouts.sum();
+    }
+
+    @ManagedAttribute(description = "Number of calls rejected because the route was saturated")
+    public long getRejectedCount() {
+        return rejections.sum();
+    }
+
+    @ManagedOperation(description = "Resets the counters")
+    public void resetCounters() {
+        calls.reset();
+        successes.reset();
+        rewrites.reset();
+        failures.reset();
+        fatals.reset();
+        retries.reset();
+        reprompts.reset();
+        timeouts.reset();
+        rejections.reset();
+    }
+
     /**
      * Registers the route under its tags once the route sets its id, right after it creates the consumer. This also
      * registers a route with {@code autoStartup=false}, whose consumer is not initialized before its start: until it
@@ -120,16 +211,17 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
     private void register() {
         AiGuardrailEndpoint endpoint = getEndpoint();
         String name = endpoint.getName();
+        AiGuardrailConfiguration config = endpoint.getConfiguration();
         List<String> tags = endpoint.parseTags();
-        if (endpoint.getType() == null) {
+        if (config.getType() == null) {
             throw new IllegalArgumentException("Guardrail '" + name + "' needs type=input or type=output");
         }
         if (tags.isEmpty()) {
             throw new IllegalArgumentException("Guardrail '" + name + "' needs at least one tag");
         }
-        int concurrency = endpoint.getConcurrency();
-        int queueCapacity = endpoint.getQueueCapacity();
-        if (endpoint.getTimeout() <= 0 || concurrency < 1 || queueCapacity < 1) {
+        int concurrency = config.getConcurrency();
+        int queueCapacity = config.getQueueCapacity();
+        if (config.getTimeout() <= 0 || concurrency < 1 || queueCapacity < 1) {
             throw new IllegalArgumentException(
                     "Guardrail '" + name + "': timeout, concurrency and queueCapacity must be positive");
         }
@@ -137,7 +229,7 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
             throw new IllegalArgumentException(
                     "Guardrail '" + name + "': concurrency + queueCapacity must not exceed " + Integer.MAX_VALUE);
         }
-        spec = new AiGuardrailSpec(name, endpoint.getType(), endpoint.getOrder(), tags, this);
+        spec = new AiGuardrailSpec(name, config.getType(), config.getOrder(), tags, this);
         AiGuardrailRegistry registry = AiGuardrailRegistry.getOrCreate(endpoint.getCamelContext());
         try {
             for (String tag : tags) {
@@ -168,7 +260,8 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
         shuttingDown = false;
         AiGuardrailEndpoint endpoint = getEndpoint();
         String name = endpoint.getName();
-        int concurrency = endpoint.getConcurrency();
+        AiGuardrailConfiguration config = endpoint.getConfiguration();
+        int concurrency = config.getConcurrency();
         ThreadPoolProfile profile = new ThreadPoolProfile(name);
         profile.setPoolSize(concurrency);
         profile.setMaxPoolSize(concurrency);
@@ -180,7 +273,7 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
         pool = new Pool(
                 endpoint.getCamelContext().getExecutorServiceManager()
                         .newThreadPool(this, "AiGuardrail[" + name + "]", profile),
-                concurrency + endpoint.getQueueCapacity(), new Semaphore(concurrency + endpoint.getQueueCapacity()),
+                concurrency + config.getQueueCapacity(), new Semaphore(concurrency + config.getQueueCapacity()),
                 new Semaphore(concurrency));
     }
 

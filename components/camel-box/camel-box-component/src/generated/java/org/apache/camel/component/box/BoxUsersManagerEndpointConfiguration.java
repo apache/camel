@@ -29,7 +29,7 @@ public final class BoxUsersManagerEndpointConfiguration extends BoxConfiguration
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleteUserEmailAlias", description="The id of the email alias to delete")})
     private String emailAliasId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getAllEnterpriseOrExternalUsers", description="The fields to retrieve for each user, used only with filterTerm; set it whenever filterTerm is set, to an empty array for the standard fields, else the method fails", optional = true)})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getAllEnterpriseOrExternalUsers", description="The fields to retrieve; if null the standard fields are retrieved.", optional = true)})
     private String[] fields;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getAllEnterpriseOrExternalUsers", description="The text that the name or login of the users starts with; if null all managed users are returned.", optional = true)})

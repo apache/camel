@@ -39,6 +39,8 @@ public class OpenFgaComponentConfigurer extends PropertyConfigurerSupport implem
         case "apiTokenIssuer": getOrCreateConfiguration(target).setApiTokenIssuer(property(camelContext, java.lang.String.class, value)); return true;
         case "apiurl":
         case "apiUrl": getOrCreateConfiguration(target).setApiUrl(property(camelContext, java.lang.String.class, value)); return true;
+        case "asyncprocessing":
+        case "asyncProcessing": getOrCreateConfiguration(target).setAsyncProcessing(property(camelContext, boolean.class, value)); return true;
         case "authorizationmodelid":
         case "authorizationModelId": getOrCreateConfiguration(target).setAuthorizationModelId(property(camelContext, java.lang.String.class, value)); return true;
         case "autowiredenabled":
@@ -133,6 +135,8 @@ public class OpenFgaComponentConfigurer extends PropertyConfigurerSupport implem
         case "apiTokenIssuer": return java.lang.String.class;
         case "apiurl":
         case "apiUrl": return java.lang.String.class;
+        case "asyncprocessing":
+        case "asyncProcessing": return boolean.class;
         case "authorizationmodelid":
         case "authorizationModelId": return java.lang.String.class;
         case "autowiredenabled":
@@ -223,6 +227,8 @@ public class OpenFgaComponentConfigurer extends PropertyConfigurerSupport implem
         case "apiTokenIssuer": return getOrCreateConfiguration(target).getApiTokenIssuer();
         case "apiurl":
         case "apiUrl": return getOrCreateConfiguration(target).getApiUrl();
+        case "asyncprocessing":
+        case "asyncProcessing": return getOrCreateConfiguration(target).isAsyncProcessing();
         case "authorizationmodelid":
         case "authorizationModelId": return getOrCreateConfiguration(target).getAuthorizationModelId();
         case "autowiredenabled":

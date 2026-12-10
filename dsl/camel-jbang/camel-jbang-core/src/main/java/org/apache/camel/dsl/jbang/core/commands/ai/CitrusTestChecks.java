@@ -114,6 +114,8 @@ public final class CitrusTestChecks {
      * the two backslashes are taken as a pair, so the character after them is not escaped.
      */
     private static final Pattern REGEX_ESCAPE = Pattern.compile("\\\\([\\\\()\\[\\]{}.*+?^$|])");
+    /** A line of a test that names Maven artifacts for camel test run, as Citrus reads it: # deps: g:a:v,g:a:v. */
+    private static final Pattern DEPS_LINE = Pattern.compile("^#\\s*deps:\\s*(.+?)\\s*$");
 
     private static volatile TestSchema schema;
 
@@ -461,6 +463,7 @@ public final class CitrusTestChecks {
                 forEachAction(root, path, 0, "", (item, at) -> checkAction(item, at, false));
             }
             describe(schema.test().validate(tree), "");
+            checkBeans();
             List<String> answer = new ArrayList<>();
             problems.stream()
                     .sorted(Comparator.comparingInt(Problem::line))
@@ -539,10 +542,156 @@ public final class CitrusTestChecks {
             if ("camel".equals(name)) {
                 checkLogMessage(at);
             }
+            if ("send".equals(name) || "receive".equals(name)) {
+                checkEndpoint(keys.get(0).getValueNode(), "send".equals(name));
+            }
             for (List<String> path : schema.nested().getOrDefault(name, List.of())) {
                 forEachAction(keys.get(0).getValueNode(), path, 0, at + "/" + escape(name),
                         (n, p) -> checkAction(n, p, true));
             }
+        }
+
+        /**
+         * The endpoint of a send or receive: the options of an endpoint URI are keys of the endpoint type, not the
+         * options of the Camel component of the same name (q4k benchmark, qwen4, Dec 2026: kafka:orders?brokers=...
+         * failed at run time with "Unable to find parameter field on endpoint configuration 'brokers'"); and a send to
+         * Kafka sets the record key with citrus_kafka_messageKey (CamelKafkaKey reached the route as an empty key).
+         */
+        private void checkEndpoint(Node action, boolean send) {
+            if (!(action instanceof MappingNode map)) {
+                return;
+            }
+            Node endpoint = null;
+            Node message = null;
+            for (NodeTuple t : map.getValue()) {
+                String key = scalar(t.getKeyNode());
+                if ("endpoint".equals(key)) {
+                    endpoint = t.getValueNode();
+                } else if ("message".equals(key)) {
+                    message = t.getValueNode();
+                }
+            }
+            String uri = endpoint != null ? scalar(endpoint) : null;
+            if (uri == null || uri.isBlank()) {
+                return;
+            }
+            String type = null;
+            int colon = uri.indexOf(':');
+            if (colon > 0 && !uri.contains("${")) {
+                type = CitrusTestDocs.endpointType(uri.substring(0, colon).trim());
+                int query = uri.indexOf('?');
+                // http://host: the URL of a request; camel:direct:x: a Camel endpoint URI, whose options are Camel's
+                if (type != null && query > colon && !"http".equals(type) && !"camel".equals(type)) {
+                    List<String> keys = CitrusTestDocs.endpointKeys(type);
+                    for (String pair : uri.substring(query + 1).split("&")) {
+                        String option = pair.contains("=") ? pair.substring(0, pair.indexOf('=')) : pair;
+                        if (!option.isBlank() && !keys.contains(option)) {
+                            String closest = QuickFixes.closest(option, keys);
+                            add(line(endpoint), option + (closest != null ? " (did you mean " + closest + "?)" : "")
+                                                + " is not an option of a Citrus " + type + " endpoint URI, which"
+                                                + " takes " + String.join(", ", keys) + ". The options of the Camel "
+                                                + type + " component do not apply here; camel_catalog_doc"
+                                                + " name=citrus-test docPage=endpoints:" + type + " describes them");
+                        }
+                    }
+                }
+            } else if (!uri.contains(":")) {
+                type = namedEndpointType(uri.trim());
+            }
+            if (send && "kafka".equals(type) && message instanceof MappingNode m) {
+                for (NodeTuple t : m.getValue()) {
+                    if ("headers".equals(scalar(t.getKeyNode())) && t.getValueNode() instanceof SequenceNode headers) {
+                        for (Node h : headers.getValue()) {
+                            Node name = h instanceof MappingNode hm ? valueOf(hm, "name") : null;
+                            if (name != null && "CamelKafkaKey".equals(scalar(name))) {
+                                add(line(name), "Citrus sends CamelKafkaKey as a Kafka record header, not as the record"
+                                                + " key: the key of the record is the header citrus_kafka_messageKey");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        /**
+         * The beans of the endpoints: a connectionFactory names a bean of configuration: beans: (a model put a #class:
+         * value and connectionFactory.brokerURL keys in the jms endpoint, Camel's way, and found no way on: the
+         * local-model benchmark, qwen4, Dec 2026); and a bean of a broker client Citrus has none of needs the client on
+         * a # deps: line, as camel test run otherwise fails with a ClassNotFoundException, after the write.
+         */
+        private void checkBeans() {
+            Set<String> beans = new HashSet<>();
+            JsonNode declared = tree.path("configuration").path("beans");
+            for (int i = 0; i < declared.size(); i++) {
+                JsonNode bean = declared.get(i);
+                beans.add(bean.path("name").asString(""));
+                String client = CitrusTestDocs.clientOf(bean.path("type").asString(null));
+                if (client != null && !hasDependency(client)) {
+                    String name = bean.path("name").asString("");
+                    String pointer = "/configuration/beans/" + i + "/type";
+                    add(YamlPointerLines.line(root, pointer, null),
+                            "Citrus has no JMS client of its own: camel test run cannot make the bean " + name
+                                                                    + " of " + bean.path("type").asString("")
+                                                                    + " (ClassNotFoundException) unless the test"
+                                                                    + " names its client on a line at its top:"
+                                                                    + " # deps: " + client);
+                }
+            }
+            JsonNode endpoints = tree.path("endpoints");
+            for (int i = 0; i < endpoints.size(); i++) {
+                for (Map.Entry<String, JsonNode> type : endpoints.get(i).properties()) {
+                    String at = "/endpoints/" + i + "/" + escape(type.getKey());
+                    checkConnectionFactory(type.getValue(), at, beans);
+                    for (Map.Entry<String, JsonNode> variant : type.getValue().properties()) {
+                        if (variant.getValue().isObject()) {
+                            checkConnectionFactory(variant.getValue(), at + "/" + escape(variant.getKey()), beans);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void checkConnectionFactory(JsonNode endpoint, String at, Set<String> beans) {
+            JsonNode value = endpoint.path("connectionFactory");
+            if (value.isString() && !beans.contains(value.asString())) {
+                String text = "connectionFactory: " + value.asString() + " is not a bean of the test. "
+                              + CitrusTestDocs.CONNECTION_FACTORY_NOTE;
+                add(YamlPointerLines.line(root, at + "/connectionFactory", null), text);
+            }
+        }
+
+        /** Whether a # deps: line of the test names the artifact, any version. */
+        private boolean hasDependency(String gav) {
+            String artifact = gav.substring(0, gav.lastIndexOf(':') + 1);
+            for (String line : lines) {
+                Matcher m = DEPS_LINE.matcher(line);
+                if (m.matches() && List.of(m.group(1).split(",")).stream()
+                        .anyMatch(d -> d.trim().startsWith(artifact))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** The endpoint type of an endpoint the test declares by name (endpoints: - kafka: name: orders), or null. */
+        private String namedEndpointType(String name) {
+            for (JsonNode item : tree.path("endpoints")) {
+                for (Map.Entry<String, JsonNode> e : item.properties()) {
+                    if (e.getValue().isObject() && name.equals(e.getValue().path("name").asString(null))) {
+                        return CitrusTestDocs.endpointType(e.getKey());
+                    }
+                }
+            }
+            return null;
+        }
+
+        private static Node valueOf(MappingNode map, String key) {
+            for (NodeTuple t : map.getValue()) {
+                if (key.equals(scalar(t.getKeyNode()))) {
+                    return t.getValueNode();
+                }
+            }
+            return null;
         }
 
         /** What is said of a key that is not a Citrus test action. */
@@ -713,6 +862,11 @@ public final class CitrusTestChecks {
             }
             if (isBody(takes)) {
                 return answer + bodyKeys(at, at, keys);
+            }
+            if (takes.contains("connectionFactory")
+                    && keys.stream().anyMatch(k -> k.startsWith("connectionFactory."))) {
+                // connectionFactory.brokerURL: ...: the bean set up in the endpoint, as a Camel property would
+                return answer + ". " + CitrusTestDocs.CONNECTION_FACTORY_NOTE;
             }
             if (takes.contains("body") && takes.contains("status")) {
                 // a check of the body as a key of the response: bodyContains (r26 of the local-model benchmark)

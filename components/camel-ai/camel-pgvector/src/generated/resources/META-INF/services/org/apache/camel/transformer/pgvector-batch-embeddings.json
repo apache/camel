@@ -1,0 +1,29 @@
+{
+  "transformer": {
+    "kind": "transformer",
+    "name": "pgvector:batch-embeddings",
+    "title": "Pgvector (Batch Embeddings)",
+    "description": "Turns the embeddings of a List body of camel-langchain4j-embeddings into the message of a batch pgvector UPSERT: the vectors of the CamelLangChain4jEmbeddingsEmbeddings header become the body, as a List of float[], and the texts and metadata of the CamelLangChain4jEmbeddingsTextSegments header go in the CamelPgVectorTextContents and CamelPgVectorMetadatas headers, in the same order",
+    "deprecated": false,
+    "javaType": "org.apache.camel.component.pgvector.transform.PgVectorBatchEmbeddingsDataTypeTransformer",
+    "groupId": "org.apache.camel",
+    "artifactId": "camel-pgvector",
+    "version": "4.25.0-SNAPSHOT"
+  },
+  "bodyTypes": {
+    "transformerIn": {
+      "carriers": [
+        "any"
+      ],
+      "description": "Not read: the embeddings and the text segments come from the CamelLangChain4jEmbeddingsEmbeddings and CamelLangChain4jEmbeddingsTextSegments headers that camel-langchain4j-embeddings sets for a List body, which must both be set, with the same number of elements"
+    },
+    "transformerOut": {
+      "carriers": [
+        "list"
+      ],
+      "javaType": "java.util.List<float[]>",
+      "description": "The vectors of the embeddings, in the order of the text segments"
+    }
+  }
+}
+

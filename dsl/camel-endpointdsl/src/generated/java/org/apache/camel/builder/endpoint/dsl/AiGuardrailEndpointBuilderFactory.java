@@ -361,6 +361,40 @@ public interface AiGuardrailEndpointBuilderFactory {
             return this;
         }
         /**
+         * A configuration bean (#bean) for this endpoint: its values replace
+         * the ones of the component, and the options of the endpoint URI
+         * replace its values.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param configuration the value to set
+         * @return the dsl builder
+         */
+        default AdvancedAiGuardrailEndpointBuilder configuration(org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration configuration) {
+            doSetProperty("configuration", configuration);
+            return this;
+        }
+        /**
+         * A configuration bean (#bean) for this endpoint: its values replace
+         * the ones of the component, and the options of the endpoint URI
+         * replace its values.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param configuration the value to set
+         * @return the dsl builder
+         */
+        default AdvancedAiGuardrailEndpointBuilder configuration(String configuration) {
+            doSetProperty("configuration", configuration);
+            return this;
+        }
+        /**
          * Number of calls that may wait for a free thread. Beyond it a call is
          * rejected (fatal).
          * 
@@ -464,12 +498,15 @@ public interface AiGuardrailEndpointBuilderFactory {
         public static final AiGuardrailHeaderNameBuilder INSTANCE = new AiGuardrailHeaderNameBuilder();
 
         /**
-         * The outcome the guardrail route returns: success, rewrite, failure or
-         * fatal. Required: absent is fatal, unless the endpoint sets
-         * implicitSuccess=true (then absent means success, unless the route
-         * failed). A blank or unknown value is always fatal. The body is the
-         * new text only with rewrite, and is ignored otherwise. A failure lets
-         * the other guardrails of the chain run; fatal stops the chain.
+         * The outcome the guardrail route returns: success, rewrite, failure,
+         * fatal, or (output guardrails only) retry or reprompt. Required:
+         * absent is fatal, unless the endpoint sets implicitSuccess=true (then
+         * absent means success, unless the route failed). A blank or unknown
+         * value is always fatal. The body is the new text only with rewrite,
+         * and is ignored otherwise. A failure lets the other guardrails of the
+         * chain run; fatal stops the chain. Retry and reprompt stop the chain
+         * too, and the AI framework calls the model again, up to its max
+         * retries.
          * 
          * The option is a: {@code String} type.
          * 
@@ -481,8 +518,8 @@ public interface AiGuardrailEndpointBuilderFactory {
             return "CamelAiGuardrailOutcome";
         }
         /**
-         * The message of a failure or fatal outcome. The messages of all
-         * failures of a chain are joined by '; '.
+         * The message of a failure, fatal, retry or reprompt outcome. The
+         * messages of all failures of a chain are joined by '; '.
          * 
          * The option is a: {@code String} type.
          * 
@@ -492,6 +529,20 @@ public interface AiGuardrailEndpointBuilderFactory {
          */
         public String aiGuardrailMessage() {
             return "CamelAiGuardrailMessage";
+        }
+        /**
+         * The new prompt of a reprompt outcome, sent to the model as a user
+         * message for the next attempt. Required with reprompt: absent or blank
+         * is fatal. Never put secrets in it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code AiGuardrailReprompt}.
+         */
+        public String aiGuardrailReprompt() {
+            return "CamelAiGuardrailReprompt";
         }
     }
     static AiGuardrailEndpointBuilder endpointBuilder(String componentName, String path) {

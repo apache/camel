@@ -23,8 +23,11 @@ import java.net.URI;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.StringJoiner;
+import java.util.Map;
+import java.util.Set;
 
 import io.undertow.Handlers;
 import io.undertow.server.HttpHandler;
@@ -61,8 +64,8 @@ import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.DefaultConsumer;
 import org.apache.camel.support.EndpointHelper;
 import org.apache.camel.support.TlsPeerCertificateSupport;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.IOHelper;
-import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -74,6 +77,10 @@ public class UndertowConsumer extends DefaultConsumer implements HttpHandler, Su
     private static final Logger LOG = LoggerFactory.getLogger(UndertowConsumer.class);
     static final AttachmentKey<OAuthTokenValidationResult> OAUTH_TOKEN_VALIDATION_RESULT_ATTACHMENT
             = AttachmentKey.create(OAuthTokenValidationResult.class);
+    // the handler chain that each custom handler bean continues with for the request, see wrapHandler
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    private static final AttachmentKey<Map<CamelUndertowHttpHandler, HttpHandler>> HANDLER_CHAINS_ATTACHMENT
+            = (AttachmentKey) AttachmentKey.create(Map.class);
     private CamelWebSocketHandler webSocketHandler;
     private boolean rest;
     private volatile boolean suspended;
@@ -259,31 +266,30 @@ public class UndertowConsumer extends DefaultConsumer implements HttpHandler, Su
     }
 
     private String evalAllowedMethods() {
-        StringJoiner methodsBuilder = new StringJoiner(",");
+        Set<String> methods = new LinkedHashSet<>();
 
         Collection<HttpHandlerRegistrationInfo> handlers = getEndpoint().getComponent().getHandlers();
         for (HttpHandlerRegistrationInfo reg : handlers) {
             URI uri = reg.getUri();
             // what other HTTP methods may exists for the same path
-            if (reg.getMethodRestrict() != null && getEndpoint().getHttpURI().equals(uri)) {
-                String restrict = reg.getMethodRestrict();
-                if (restrict.endsWith(",OPTIONS")) {
-                    restrict = restrict.substring(0, restrict.length() - 8);
+            if (getEndpoint().getHttpURI().equals(uri)) {
+                List<String> restrict = HttpMethodRestrictHelper.parse(reg.getMethodRestrict());
+                if (restrict != null) {
+                    restrict.stream().filter(m -> !"OPTIONS".equals(m)).forEach(methods::add);
                 }
-                methodsBuilder.add(restrict);
             }
         }
-        String allowedMethods = methodsBuilder.toString();
-        if (ObjectHelper.isEmpty(allowedMethods)) {
-            allowedMethods = getEndpoint().getHttpMethodRestrict();
+        if (methods.isEmpty()) {
+            List<String> restrict = HttpMethodRestrictHelper.parse(getEndpoint().getHttpMethodRestrict());
+            if (restrict != null) {
+                methods.addAll(restrict);
+            }
         }
-        if (ObjectHelper.isEmpty(allowedMethods)) {
-            allowedMethods = "GET,HEAD,POST,PUT,DELETE,TRACE,OPTIONS,CONNECT,PATCH";
+        if (methods.isEmpty()) {
+            return "GET,HEAD,POST,PUT,DELETE,TRACE,OPTIONS,CONNECT,PATCH";
         }
-        if (!allowedMethods.contains("OPTIONS")) {
-            allowedMethods = allowedMethods + ",OPTIONS";
-        }
-        return allowedMethods;
+        methods.add("OPTIONS");
+        return String.join(",", methods);
     }
 
     private void sendResponse(HttpServerExchange httpExchange, Exchange camelExchange)
@@ -387,6 +393,11 @@ public class UndertowConsumer extends DefaultConsumer implements HttpHandler, Su
         return getEndpoint().getUndertowHttpBinding().toHttpResponse(httpExchange, camelExchange.getMessage());
     }
 
+    /**
+     * Wraps the handler with the custom handler beans of the endpoint. A bean can be named by several endpoints, such
+     * as all the rest-dsl consumers of a rest configuration, so it does not hold the chain of one endpoint: its next
+     * handler continues with the chain that the endpoint of the request recorded on it, before calling the bean.
+     */
     private HttpHandler wrapHandler(HttpHandler handler, UndertowEndpoint endpoint) {
         HttpHandler nextHandler = handler;
         String[] handlders = endpoint.getHandlers().split(",");
@@ -396,10 +407,45 @@ public class UndertowConsumer extends DefaultConsumer implements HttpHandler, Su
             }
             CamelUndertowHttpHandler h
                     = CamelContextHelper.mandatoryLookup(endpoint.getCamelContext(), obj, CamelUndertowHttpHandler.class);
-            h.setNext(nextHandler);
-            nextHandler = h;
+            h.setNext(new CustomHandlerContinuation(h));
+            nextHandler = new CustomHandlerEntry(h, nextHandler);
         }
         return nextHandler;
+    }
+
+    /**
+     * Records the chain that follows the custom handler bean for the request, and calls the bean.
+     */
+    private record CustomHandlerEntry(CamelUndertowHttpHandler handler, HttpHandler next) implements HttpHandler {
+        @Override
+        public void handleRequest(HttpServerExchange exchange) throws Exception {
+            Map<CamelUndertowHttpHandler, HttpHandler> chains = exchange.getAttachment(HANDLER_CHAINS_ATTACHMENT);
+            if (chains == null) {
+                chains = new IdentityHashMap<>();
+                exchange.putAttachment(HANDLER_CHAINS_ATTACHMENT, chains);
+            }
+            chains.put(handler, next);
+            handler.handleRequest(exchange);
+        }
+    }
+
+    /**
+     * The next handler of a custom handler bean: continues with the chain recorded for the bean on the request. Every
+     * instance of a bean behaves the same, so a consumer that sets it again changes nothing for the other consumers.
+     */
+    private record CustomHandlerContinuation(CamelUndertowHttpHandler handler) implements HttpHandler {
+        @Override
+        public void handleRequest(HttpServerExchange exchange) throws Exception {
+            Map<CamelUndertowHttpHandler, HttpHandler> chains = exchange.getAttachment(HANDLER_CHAINS_ATTACHMENT);
+            HttpHandler next = chains != null ? chains.get(handler) : null;
+            if (next == null) {
+                // the request did not come through the endpoint that uses the bean, so there is no route to continue with
+                exchange.setStatusCode(StatusCodes.NOT_FOUND);
+                exchange.endExchange();
+                return;
+            }
+            next.handleRequest(exchange);
+        }
     }
 
     static void populateTlsPeer(Exchange exchange, HttpServerExchange request) {

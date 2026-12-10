@@ -38,6 +38,7 @@ for this component:
 
 ----
 ai-guardrail:name?type=input|output&tags=tag1,tag2[&order=10][&implicitSuccess=true][&timeout=30000]
+ai-guardrail:name?configuration=#bean
 ----
 
 // component options: START
@@ -60,6 +61,9 @@ verdict in the `CamelAiGuardrailOutcome` header (trimmed, case-insensitive):
 | `rewrite` | the body replaces the text (the body is the new text *only* with `rewrite`)
 | `failure` | the text is rejected with `CamelAiGuardrailMessage`; the next guardrails still run
 | `fatal` | the text is rejected with `CamelAiGuardrailMessage`, and no other guardrail runs
+| `retry` | `output` only: the answer is rejected, no other guardrail runs, and the model is called again
+| `reprompt` | `output` only: as `retry`, and the text of `CamelAiGuardrailReprompt` is sent to the model as a new user
+message
 |===
 
 The guardrails of the tags of a call run by ascending `order`, then by name. A `rewrite` passes the new text to the
@@ -116,7 +120,9 @@ YAML::
 These reject the text (fatal):
 
 * no outcome, unless `implicitSuccess=true`;
-* a blank, `null` or unknown outcome (`retry` and `reprompt` are not supported yet);
+* a blank, `null` or unknown outcome;
+* `retry` or `reprompt` on an `input` route;
+* `reprompt` without a `CamelAiGuardrailReprompt` text (absent or blank);
 * `rewrite` without a body;
 * a route exception, or a timeout (`timeout`, default 30 seconds, as millis or a duration such as `10s`, time in the
   queue included);
@@ -136,6 +142,78 @@ calls until the route is stopped, so the exchanges still in flight can complete.
 fatal names the guardrail, never the exception text, and the component never logs the checked text. The LangChain4j
 adapters log the cause of a fatal at `DEBUG`, and an exception text may quote the checked text: keep `DEBUG` off for
 `org.apache.camel.component.langchain4j.core.guardrails` where that matters.
+
+=== Retry and reprompt
+
+An `output` route can ask the AI framework to call the model again, as the LangChain4j `retry` and `reprompt`
+results do:
+
+[source,java]
+----
+from("ai-guardrail:concise?type=output&tags=support")
+    .choice()
+        .when(simple("${body.length} > 500"))
+            .setHeader("CamelAiGuardrailOutcome", constant("reprompt"))
+            .setHeader("CamelAiGuardrailMessage", constant("Answer too long"))
+            .setHeader("CamelAiGuardrailReprompt", constant("Answer in at most three sentences"))
+        .otherwise()
+            .setHeader("CamelAiGuardrailOutcome", constant("success"))
+    .end();
+----
+
+The rules are the ones of LangChain4j:
+
+* A `retry` or `reprompt` stops the chain; the later guardrails do not run. The `failure` results of the chain before
+  it are dropped: the next answer is checked by all guardrails again.
+* After a `rewrite` earlier in the chain, a `retry` or `reprompt` is fatal ("Retry or reprompt is not allowed after a
+  rewritten output").
+* The number of attempts is the `maxRetries` of the LangChain4j output guardrails config: the checks of an answer,
+  the first one included (default `2`, one retry; `0` or `1` disables retries). Set it with
+  `AiServices#outputGuardrailsConfig(...)`, `@OutputGuardrails(maxRetries = ...)`, in Quarkus with
+  `quarkus.langchain4j.guardrails.max-retries` (default `3`), or with the `guardrailMaxRetries` option of the
+  xref:langchain4j-agent-component.adoc[LangChain4j Agent] component.
+* `CamelAiGuardrailUserMessage` stays the user message of the first attempt, also after a `reprompt`.
+* When the attempts are exhausted, the call fails with an `OutputGuardrailException` ("The guardrails have reached the
+  maximum number of retries"), with the `CamelAiGuardrailMessage` of the last attempt.
+
+Each attempt runs the guardrail routes again, so keep them idempotent. A call takes up to `maxRetries` times a model
+call plus the timeouts of the routes. The reprompt text is sent to the model: never put secrets in it. A route error
+or a timeout is fatal, never a retry.
+
+=== With a configuration bean
+
+The options can also come from an `AiGuardrailConfiguration` bean, given as the `configuration` option of the
+component or of an endpoint:
+
+* On the component, an option set on the component wins over the value of the bean, in whatever order the two are
+  set.
+* On an endpoint, an option set on the endpoint wins over the value of the bean. An option that neither the endpoint
+  nor the bean sets takes the value of the component.
+
+An option set to its default value (for example `implicitSuccess=false`) still counts as set.
+
+[source,java]
+----
+from("ai-guardrail:no-ssn?configuration=#supportInputGuardrail&order=10")
+    .to("direct:check-ssn");
+----
+
+=== Monitoring
+
+A `failure`, `fatal`, `retry` or `reprompt` result fires an `org.apache.camel.component.ai.guardrail.AiGuardrailEvent`,
+an `org.apache.camel.ai.AiEvent` (a `CamelEvent` of type `Ai`, provider `ai-guardrail`). It carries the guardrail name,
+its tags and type, the outcome and a reason (`getReason()`): `FAILURE`, `FATAL`, `RETRY` and `REPROMPT` when the route
+returned them, or the fail-closed case (`NO_OUTCOME`, `ROUTE_ERROR`, `TIMEOUT`, `REJECTED`, `NOT_RUNNING`, `STOPPED`,
+`NO_ROUTE`, `REPROMPT_WITHOUT_TEXT`, ...).
+It never carries the checked text, the message of the route or an exception, as they may quote the text. Register an
+`EventNotifier` to count or alert on them.
+
+The consumer of each guardrail route counts its calls since it was created or last reset: `CallCount`, `SuccessCount`,
+`RewriteCount`, `FailureCount`, `FatalCount` (timeouts and rejections included), `RetryCount`, `RepromptCount`,
+`TimeoutCount` and `RejectedCount`. With `camel-management` they are attributes of the consumer MBean
+(`org.apache.camel:type=consumers,...`).
+The JMX operation `resetCounters()` zeroes all of them. The reset is not atomic across the counters under load, like
+other Camel JMX counters.
 
 === Using the guardrails with LangChain4j
 
