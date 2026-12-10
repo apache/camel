@@ -189,6 +189,7 @@ Camel is a large, long-lived project — code often looks "wrong" but exists for
    [`kamelets-in-camel.adoc`](design/kamelets-in-camel.adoc) (proposed move of `camel-kamelets` into Camel, released
    with Camel),
    [`good-to-know.adoc`](design/good-to-know.adoc) (proposed hint rules in the catalog, facts per component),
+   [`verify.adoc`](design/verify.adoc) (proposed `camel verify`, a model check of routes for loss and duplicates),
    [`cli-short-commands.adoc`](design/cli-short-commands.adoc) (proposed resident daemon for the short commands of
    the Camel CLI, and why not a native front),
    [`cedar.adoc`](design/cedar.adoc) (proposed `camel-cedar`, embedded Cedar authorization),
