@@ -65,6 +65,15 @@ final class BatchingEmbeddingModel implements EmbeddingModel {
                                                 + " embeddings for a batch of " + batch.size()
                                                 + " segments of document '" + documentId + "'");
             }
+            // a provider may leave a slot empty when it omits one input's vector; a store handed
+            // the null may write the segments before it and fail on it, half a write
+            for (int i = 0; i < batchEmbeddings.size(); i++) {
+                if (batchEmbeddings.get(i) == null) {
+                    throw new IllegalStateException(
+                            "Ingestion pipeline '" + pipeline + "': the embedding model returned no embedding for"
+                                                    + " segment " + (from + i) + " of document '" + documentId + "'");
+                }
+            }
             embeddings.addAll(batchEmbeddings);
         }
         return Response.from(embeddings);

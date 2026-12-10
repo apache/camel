@@ -346,8 +346,9 @@ in text mode, a `List` of LangChain4j `TextSegment` is one document that is alre
   metadata, and a `camel_ingest_content_type` key, which marks a media document, is removed.
 * *Segments:* nothing is split again, so `maxSegmentSize`, `maxOverlapSize` and a
   `documentSplitter` do not apply. Each segment keeps its text and the rest of its metadata, such
-  as the headings or the page numbers the chunker found. Keeping every segment within what the
-  embedding model accepts is up to the chunker.
+  as the headings or the page numbers the chunker found, and hands it to the store; some stores
+  keep only the metadata keys they are configured with, so configure the ones retrieval needs.
+  Keeping every segment within what the embedding model accepts is up to the chunker.
 * *Checks:* every element must be a `TextSegment`. Any other element, `null` included, fails the
   exchange with an `InvalidPayloadException` naming its index, before anything is embedded; with
   `maxDocumentSize` set, the elements after the segment that crosses it are not looked at, as the

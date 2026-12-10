@@ -76,4 +76,24 @@ class BatchingEmbeddingModelTest {
                 .hasMessage("Ingestion pipeline 'pipe': the embedding model returned 1 embeddings for a batch of 2"
                             + " segments of document 'doc'");
     }
+
+    @Test
+    void batchWithAMissingEmbeddingFails() {
+        // the right count, but the second batch leaves its last slot empty
+        DeterministicEmbeddingModel gappy = new DeterministicEmbeddingModel(8) {
+            @Override
+            public Response<List<Embedding>> embedAll(List<TextSegment> segments) {
+                List<Embedding> embeddings = new ArrayList<>(super.embedAll(segments).content());
+                if (segments.contains(SEGMENTS.get(3))) {
+                    embeddings.set(embeddings.size() - 1, null);
+                }
+                return Response.from(embeddings);
+            }
+        };
+
+        assertThatThrownBy(() -> new BatchingEmbeddingModel(gappy, 2, "pipe", "doc").embedAll(SEGMENTS))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Ingestion pipeline 'pipe': the embedding model returned no embedding for segment 3 of"
+                            + " document 'doc'");
+    }
 }
