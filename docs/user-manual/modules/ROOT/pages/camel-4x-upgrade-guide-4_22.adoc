@@ -313,6 +313,20 @@ with `tlsCertificatePath` or the default trust store of the JVM. An endpoint wit
 use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the
 default trust store of the JVM, which the `javax.net.ssl.*` system properties configure.
 
+=== camel-xmlsecurity - the CamelXmlSignatureSchemaResourceUri header is used only when allowSchemaFromHeader is enabled
+
+The `xmlsecurity-sign` and `xmlsecurity-verify` endpoints now ignore the `CamelXmlSignatureSchemaResourceUri` header
+unless the new option `allowSchemaFromHeader` is set to `true` (on the endpoint or the component), as the templating
+components do with `allowTemplateFromHeader`. The schema of the `schemaResourceUri` option is then used. When the
+option is enabled, the header value is loaded from the classpath when it has no scheme, and may use only the
+`classpath:`, `file:`, `http:` and `https:` schemes; another scheme fails the exchange with an `XmlSignatureException`.
+
+An empty header value now counts as not set, so the schema of the `schemaResourceUri` option applies. Before, an empty
+value turned off the schema validation of the endpoint. `XmlSignatureChecker.Input.isXmlSchemaValidationExecuted()`
+now returns `true` only when a schema was used.
+
+A route that sets the header to choose the schema for each message must enable `allowSchemaFromHeader`.
+
 === camel-docker - secure needs a complete certPath, and tlsVerify enables TLS
 
 With `secure=true`, creating the Docker client now fails with an `IllegalArgumentException` when `certPath` is not a
