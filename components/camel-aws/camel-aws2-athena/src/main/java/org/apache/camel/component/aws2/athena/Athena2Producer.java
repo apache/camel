@@ -359,8 +359,9 @@ public class Athena2Producer extends DefaultProducer {
                 () -> getConfiguration().getClientRequestToken(),
                 "client request token");
 
-        // Make the token unique per retry attempt to ensure Athena treats each retry as a new query
-        if (ObjectHelper.isNotEmpty(baseToken) && attemptNumber > 0) {
+        // Make the token unique per attempt to ensure Athena treats each attempt as a new query,
+        // even on the first attempt (attempt 0), so tokens are always unique across retries.
+        if (ObjectHelper.isNotEmpty(baseToken)) {
             return baseToken + "-attempt-" + attemptNumber;
         }
 
