@@ -87,11 +87,10 @@ public final class BoxApiCollection extends ApiCollection<BoxApiName, BoxConfigu
         aliases.put("getFileMetadata", "metadata");
         aliases.put("updateFileMetadata", "updateMetadata");
         aliases.put("deleteFileMetadata", "deleteMetadata");
-        aliases.put("getDownloadUrl", "url");
-        aliases.put("getPreviewLink", "preview");
-        aliases.put("getFileThumbnail", "thumbnail");
+        aliases.put("getDownloadURL", "url");
+        aliases.put("getFilePreviewLink", "preview");
         aliases.put("checkUpload", "canUpload");
-        nullableArgs = Arrays.asList("fields", "created", "modified", "size", "fileSize", "rangeStart", "rangeEnd", "listener", "fileSize", "newName", "unshareDate", "permissions", "typeName", "check");
+        nullableArgs = Arrays.asList("fields", "created", "modified", "size", "fileSize", "rangeStart", "rangeEnd", "listener", "newName", "unshareDate", "permissions", "typeName", "check");
         apiHelpers.put(BoxApiName.FILES, new ApiMethodHelper<>(BoxFilesManagerApiMethod.class, aliases, nullableArgs));
         apiMethods.put(BoxFilesManagerApiMethod.class, BoxApiName.FILES);
 
@@ -107,7 +106,7 @@ public final class BoxApiCollection extends ApiCollection<BoxApiName, BoxConfigu
         aliases.put("getFolderInfo", "info");
         aliases.put("getFolderItems", "items");
         aliases.put("updateFolderInfo", "updateInfo");
-        nullableArgs = Arrays.asList("offset", "limit", "fields", "newName");
+        nullableArgs = Arrays.asList("offset", "limit", "fields", "newName", "unshareDate", "permissions");
         apiHelpers.put(BoxApiName.FOLDERS, new ApiMethodHelper<>(BoxFoldersManagerApiMethod.class, aliases, nullableArgs));
         apiMethods.put(BoxFoldersManagerApiMethod.class, BoxApiName.FOLDERS);
 

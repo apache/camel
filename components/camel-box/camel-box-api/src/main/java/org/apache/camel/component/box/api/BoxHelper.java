@@ -36,6 +36,7 @@ public final class BoxHelper {
     public static final String METADATA = "metadata";
     public static final String SIZE = "size";
     public static final String DESTINATION_FOLDER_ID = "destinationFolderId";
+    public static final String NEW_FILE_NAME = "newFileName";
     public static final String NEW_FOLDER_NAME = "newFolderName";
     public static final String ACCESS = "access";
     public static final String FOLDER_NAME = "folderName";
