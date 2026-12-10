@@ -16,8 +16,12 @@
  */
 package org.apache.camel.component.flowable;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.camel.Endpoint;
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
+import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.eventregistry.model.CamelInboundChannelModel;
 import org.junit.jupiter.api.Test;
 
@@ -48,7 +52,7 @@ class FlowableInboundEndpointReuseTest extends CamelFlowableTestCase {
     }
 
     @Test
-    void testInboundChannelDeploymentReusesExistingEndpoint() {
+    void testInboundChannelDeploymentReusesExistingEndpoint() throws Exception {
         // The user's route already holds a reference to the flowable endpoint at startup.
         Endpoint endpointBeforeDeploy = context.hasEndpoint("flowable:userInboundReuseChannel");
         assertInstanceOf(FlowableEndpoint.class, endpointBeforeDeploy,
@@ -78,5 +82,28 @@ class FlowableInboundEndpointReuseTest extends CamelFlowableTestCase {
 
         // Verify the channel model identifies the right channel.
         assertEquals("userInboundReuseChannel", channelModel.getKey());
+
+        // Verify that the reused endpoint can still deliver events through the inbound channel.
+        // Deploy a process that starts when it receives a userEvent, then send an event through
+        // the channel's sourceUri (direct:inboundReuseSource) and check a process instance started.
+        String deploymentId = deployProcessDefinition("process/start.bpmn20.xml");
+        try {
+            ObjectNode bodyNode = new ObjectMapper().createObjectNode();
+            bodyNode.put("name", "Jane Doe");
+            bodyNode.put("age", 42);
+            Exchange exchange = context.getEndpoint("direct:inboundReuseSource").createExchange();
+            exchange.getIn().setBody(bodyNode);
+            template.send("direct:inboundReuseSource", exchange);
+
+            ProcessInstance processInstance
+                    = runtimeService.createProcessInstanceQuery().processDefinitionKey("camelProcess").singleResult();
+            assertNotNull(processInstance,
+                    "Sending through the inbound channel's sourceUri must start a process instance");
+            assertEquals("Jane Doe", runtimeService.getVariable(processInstance.getId(), "name"));
+            assertEquals(42, runtimeService.getVariable(processInstance.getId(), "age"));
+        } finally {
+            // Use cascade=true to also delete the running process instance before removing the deployment.
+            repositoryService.deleteDeployment(deploymentId, true);
+        }
     }
 }

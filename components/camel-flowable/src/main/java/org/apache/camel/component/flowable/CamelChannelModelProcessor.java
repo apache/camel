@@ -73,14 +73,19 @@ public class CamelChannelModelProcessor implements ChannelModelProcessor {
     protected void processInboundDefinition(CamelInboundChannelModel channelModel, String tenantId) {
         EventRegistryEngineConfiguration eventRegistryEngineConfiguration = CommandContextUtil.getEventRegistryConfiguration();
         try {
-            // Reuse existing endpoint if one exists for this channel key, to avoid replacing an endpoint
-            // that a user-defined producer (to("flowable:<key>")) may already hold a reference to.
+            // Reuse an existing user-defined endpoint if one exists for this channel key, to avoid
+            // replacing an endpoint that a user-defined producer (to("flowable:<key>")) may already
+            // hold a reference to. Only reuse an endpoint that has no inbound channel yet (i.e. a
+            // bare endpoint created by a user route before this channel was deployed); if a channel
+            // is being redeployed, the existing endpoint already has a channel set, so create a fresh
+            // one via addEndpoint() which also stops and replaces the old endpoint.
             String endpointUri = "flowable:" + channelModel.getKey();
             final FlowableEndpoint endpoint;
-            if (camelContext.hasEndpoint(endpointUri) instanceof FlowableEndpoint fe) {
-                fe.setCamelInboundChannel(channelModel);
-                fe.setEventRegistryEngineConfiguration(eventRegistryEngineConfiguration);
-                endpoint = fe;
+            FlowableEndpoint existing = camelContext.hasEndpoint(endpointUri) instanceof FlowableEndpoint fe ? fe : null;
+            if (existing != null && existing.getCamelInboundChannel() == null) {
+                existing.setCamelInboundChannel(channelModel);
+                existing.setEventRegistryEngineConfiguration(eventRegistryEngineConfiguration);
+                endpoint = existing;
             } else {
                 endpoint = new FlowableEndpoint(channelModel, eventRegistryEngineConfiguration);
                 camelContext.addEndpoint(endpointUri, endpoint);
