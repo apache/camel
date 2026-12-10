@@ -175,6 +175,19 @@ in the computed uri work as before. A computed query that loads the SQL from a r
 `http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource.
 With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
 
+=== camel-attachments - setAttachment uses the value of its expression as the content
+
+The `setAttachment` function of the Simple language now always stores the value of its expression as the content of
+the attachment. Before, a `String` value that started with `resource:`, `file:`, `classpath:`, `http:`, `https:`,
+`ref:` or `bean:` was not stored as text: the attachment held the content that this location resolved to. Such a
+value is now stored as its text, like any other `String`.
+
+Loading the content from a file or the classpath by writing `resource:` in the function works as before, with a fixed
+location such as `+${setAttachment(mydata.xml,resource:file:/inbox/mydata.xml)}+` or with one built from a variable
+such as `+${setAttachment(mydata.xml,resource:file:${variable.fileName})}+`. A route that wrote a location without
+the `resource:` prefix, such as `+${setAttachment(mydata.xml,file:/inbox/mydata.xml)}+`, now stores that text, and
+needs the prefix to keep loading the file.
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not,

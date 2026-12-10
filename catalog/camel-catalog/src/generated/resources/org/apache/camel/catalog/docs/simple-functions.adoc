@@ -1218,6 +1218,10 @@ The payload of the attachment can also refer to resources from the file system, 
 
 To make the file name dynamic you can store the name in a variable such as: `${setAttachment(mydata2.xml,resource:file:${variable.attchmentName})}`
 
+NOTE: The value of the expression is always the content of the attachment. A `String` value is stored as its text, also
+when the text starts with `file:`, `classpath:` or `resource:`. To load the content from a file or the classpath, write
+`resource:` in the function, as in the examples above.
+
 
 === Base64 Functions
 

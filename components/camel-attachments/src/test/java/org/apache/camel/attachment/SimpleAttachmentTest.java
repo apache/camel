@@ -204,6 +204,54 @@ public class SimpleAttachmentTest extends LanguageTestSupport {
     }
 
     @Test
+    public void testSetAttachmentFileFromVariableName() throws Exception {
+        exchange.getMessage(AttachmentMessage.class).clearAttachments();
+        exchange.setVariable("fileName", "src/test/resources/log4j2.properties");
+
+        assertExpression("${setAttachment(logger.properties,resource:file:${variable.fileName})}", null);
+
+        assertExpression("${attachment[0].name}", "logger.properties");
+
+        var map = exchange.getMessage(AttachmentMessage.class).getAttachments();
+        Object is1 = map.get("logger.properties").getContent();
+        String data = context.getTypeConverter().convertTo(String.class, is1);
+        Assertions.assertTrue(data.contains("target/camel-attachments-test.log"));
+    }
+
+    @Test
+    public void testSetAttachmentFromBodyWithUriTextKeepsText() throws Exception {
+        exchange.getMessage(AttachmentMessage.class).clearAttachments();
+        exchange.getMessage().setBody("file:src/test/resources/log4j2.properties");
+
+        assertExpression("${setAttachment(data.txt)}", null);
+
+        assertExpression("${attachments.size}", 1);
+        assertExpression("${attachmentContentAsText(data.txt)}", "file:src/test/resources/log4j2.properties");
+    }
+
+    @Test
+    public void testSetAttachmentFromVariableWithUriTextKeepsText() throws Exception {
+        exchange.getMessage(AttachmentMessage.class).clearAttachments();
+        exchange.setVariable("myData", "classpath:log4j2.properties");
+
+        assertExpression("${setAttachment(data.txt,${variable.myData})}", null);
+
+        assertExpression("${attachments.size}", 1);
+        assertExpression("${attachmentContentAsText(data.txt)}", "classpath:log4j2.properties");
+    }
+
+    @Test
+    public void testSetAttachmentFromBodyWithResourcePrefixKeepsText() throws Exception {
+        exchange.getMessage(AttachmentMessage.class).clearAttachments();
+        exchange.getMessage().setBody("resource:classpath:log4j2.properties");
+
+        assertExpression("${setAttachment(data.txt)}", null);
+
+        assertExpression("${attachments.size}", 1);
+        assertExpression("${attachmentContentAsText(data.txt)}", "resource:classpath:log4j2.properties");
+    }
+
+    @Test
     public void testClearAttachments() {
         assertExpression("${attachments.size}", 3);
         assertExpression("${clearAttachments}", null);
