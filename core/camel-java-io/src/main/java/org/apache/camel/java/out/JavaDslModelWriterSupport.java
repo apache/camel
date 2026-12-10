@@ -407,7 +407,7 @@ public abstract class JavaDslModelWriterSupport {
 
     public String writeRouteConfiguration(RouteConfigurationDefinition def) {
         resetState();
-        // onException(), onCompletion(), the intercepts, transacted() and saga() return the definition, not the route
+        // onException(), onCompletion(), the intercepts and transacted() return the definition, not the route
         // configuration, so they cannot be chained: the route configuration is kept in a local variable, and each is
         // a statement of its own. They are written first, as writing them clears the handled attributes.
         List<String> statements = new ArrayList<>();
@@ -419,9 +419,6 @@ public abstract class JavaDslModelWriterSupport {
         children.addAll(def.getIntercepts());
         if (def.getTransacted() != null) {
             children.add(def.getTransacted());
-        }
-        if (def.getSaga() != null) {
-            children.add(def.getSaga());
         }
         for (ProcessorDefinition<?> child : children) {
             statements.add(writeRouteConfigurationChild(child));
@@ -468,7 +465,7 @@ public abstract class JavaDslModelWriterSupport {
 
     /** The definitions of a route configuration that are written as statements of their own. */
     private static final Set<String> ROUTE_CONFIGURATION_CHILDREN = Set.of(
-            "onException", "onCompletion", "interceptSendToEndpoint", "interceptFrom", "intercept", "transacted", "saga");
+            "onException", "onCompletion", "interceptSendToEndpoint", "interceptFrom", "intercept", "transacted");
 
     /**
      * {@code .onException(...)...}: a definition of a route configuration, to follow the local variable of the route

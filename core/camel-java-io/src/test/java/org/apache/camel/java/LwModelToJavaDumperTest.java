@@ -76,39 +76,35 @@ public class LwModelToJavaDumperTest {
     }
 
     @Test
-    public void testDumpRouteConfigurationWithTransactedAndSaga() throws Exception {
+    public void testDumpRouteConfigurationWithTransacted() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             // the precondition is evaluated when the route configuration is added
             context.getPropertiesComponent().addInitialProperty("orders.enabled", "true");
             context.addRoutes(new RouteConfigurationBuilder() {
                 @Override
                 public void configuration() {
-                    RouteConfigurationDefinition config = routeConfiguration("both");
+                    RouteConfigurationDefinition config = routeConfiguration("tx");
                     config.precondition("{{orders.enabled}}");
                     config.transacted("myPolicy");
-                    config.saga().compensation("direct:cancel");
                 }
             });
             Model model = context.getCamelContextExtension().getContextPlugin(Model.class);
             RouteConfigurationDefinition config = model.getRouteConfigurationDefinitions().get(0);
 
-            // transacted() and saga() do not return the route configuration, so each is a statement of its own
+            // transacted() does not return the route configuration, so it is a statement of its own
             String java = new LwModelToJavaDumper().dumpModelAsJava(context, config);
             assertThat(java).isEqualTo("""
-                    var configuration1 = routeConfiguration("both");
+                    var configuration1 = routeConfiguration("tx");
                     configuration1.transacted()
                         .ref("myPolicy");
-                    configuration1.saga()
-                        .compensation("direct:cancel");
                     configuration1.precondition("{{orders.enabled}}");""");
 
             // and the dump reads back as the same route configuration
             JavaParseResult parsed = new LwJavaParser().parse(java);
             assertThat(parsed.unresolved()).isEmpty();
             RouteConfigurationDefinition back = parsed.routeConfigurations().getRouteConfigurations().get(0);
-            assertThat(back.getId()).isEqualTo("both");
+            assertThat(back.getId()).isEqualTo("tx");
             assertThat(back.getTransacted().getRef()).isEqualTo("myPolicy");
-            assertThat(back.getSaga().getCompensation()).isEqualTo("direct:cancel");
             assertThat(back.getPrecondition()).isEqualTo("{{orders.enabled}}");
         }
     }

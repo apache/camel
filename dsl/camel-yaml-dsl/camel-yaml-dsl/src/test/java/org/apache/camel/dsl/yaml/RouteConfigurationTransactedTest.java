@@ -26,18 +26,16 @@ import org.apache.camel.model.RouteConfigurationDefinition;
 import org.apache.camel.model.RouteConfigurationsDefinition;
 import org.apache.camel.model.RoutesDefinition;
 import org.apache.camel.model.TransactedDefinition;
-import org.apache.camel.saga.InMemorySagaService;
 import org.apache.camel.spi.Policy;
 import org.apache.camel.yaml.LwModelToYAMLDumper;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The transacted and saga of a route configuration in the YAML DSL (CAMEL-27580)
+ * The transacted of a route configuration in the YAML DSL (CAMEL-27580)
  */
-class RouteConfigurationTransactedSagaTest extends YamlTestSupport {
+class RouteConfigurationTransactedTest extends YamlTestSupport {
 
     @Test
     void routeConfigurationTransacted() throws Exception {
@@ -75,42 +73,6 @@ class RouteConfigurationTransactedSagaTest extends YamlTestSupport {
         MockEndpoint.assertIsSatisfied(context);
         assertThat(context.getRouteDefinition("a").getOutputs()).singleElement()
                 .isInstanceOfSatisfying(TransactedDefinition.class, tx -> assertThat(tx.getRef()).isEqualTo("myPolicy"));
-    }
-
-    @Test
-    void routeConfigurationSagaCompensates() throws Exception {
-        context.addService(new InMemorySagaService());
-        loadRoutes("""
-                - routeConfiguration:
-                    id: saga
-                    saga:
-                      compensation: direct:compensate
-                - route:
-                    id: a
-                    routeConfigurationId: saga
-                    from:
-                      uri: direct:a
-                      steps:
-                        - to: mock:a
-                        - throwException:
-                            exceptionType: java.lang.IllegalStateException
-                            message: Forced
-                - route:
-                    id: compensate
-                    from:
-                      uri: direct:compensate
-                      steps:
-                        - to: mock:compensate
-                """);
-        context.start();
-
-        context.getEndpoint("mock:a", MockEndpoint.class).expectedMessageCount(1);
-        context.getEndpoint("mock:compensate", MockEndpoint.class).expectedMessageCount(1);
-
-        assertThatThrownBy(() -> context.createProducerTemplate().sendBody("direct:a", "x"))
-                .hasRootCauseInstanceOf(IllegalStateException.class);
-
-        MockEndpoint.assertIsSatisfied(context);
     }
 
     @Test

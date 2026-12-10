@@ -6842,19 +6842,11 @@
         "index" : 9,
         "group" : "common"
       }, {
-        "name" : "saga",
-        "type" : "object",
-        "ref" : "saga",
-        "displayName" : "Saga",
-        "kind" : "element",
-        "index" : 10,
-        "group" : "common"
-      }, {
         "name" : "precondition",
         "type" : "string",
         "displayName" : "Precondition",
         "kind" : "attribute",
-        "index" : 11,
+        "index" : 10,
         "group" : "advanced",
         "label" : "advanced"
       } ]

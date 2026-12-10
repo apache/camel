@@ -21,9 +21,7 @@ import org.apache.camel.Processor;
 import org.apache.camel.Route;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.impl.DefaultCamelContext;
-import org.apache.camel.model.SagaDefinition;
 import org.apache.camel.model.TransactedDefinition;
-import org.apache.camel.saga.InMemorySagaService;
 import org.apache.camel.spi.Policy;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.ResourceHelper;
@@ -33,14 +31,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
- * CAMEL-27580: the transacted and saga of a route configuration loaded from XML wrap the routes it applies to.
+ * CAMEL-27580: the transacted of a route configuration loaded from XML wraps the routes it applies to.
  */
-public class XmlRouteConfigurationTransactedSagaTest {
+public class XmlRouteConfigurationTransactedTest {
 
     @Test
-    public void testTransactedAndSaga() throws Exception {
+    public void testTransacted() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
-            context.addService(new InMemorySagaService());
             context.getRegistry().bind("myPolicy", new Policy() {
                 @Override
                 public void beforeWrap(Route route, NamedNode definition) {
@@ -60,7 +57,6 @@ public class XmlRouteConfigurationTransactedSagaTest {
                             <routeConfigurations xmlns="http://camel.apache.org/schema/xml-io">
                               <routeConfiguration id="myconfig">
                                 <transacted ref="myPolicy"/>
-                                <saga/>
                               </routeConfiguration>
                             </routeConfigurations>
                             """),
@@ -76,18 +72,16 @@ public class XmlRouteConfigurationTransactedSagaTest {
 
             MockEndpoint mock = context.getEndpoint("mock:a", MockEndpoint.class);
             mock.expectedHeaderReceived("policy", "myPolicy");
-            // the exchange runs in a saga
-            mock.message(0).header("Long-Running-Action").isNotNull();
 
             context.createProducerTemplate().sendBody("direct:a", "Hello World");
 
             MockEndpoint.assertIsSatisfied(context);
 
-            // the saga is inside the transacted, as for a route with its own transacted and saga
+            // the steps of the route are inside the transacted, as for a route with its own transacted
             TransactedDefinition tx = assertInstanceOf(TransactedDefinition.class,
                     context.getRouteDefinition("a").getOutputs().get(0));
             assertEquals("myPolicy", tx.getRef());
-            assertInstanceOf(SagaDefinition.class, tx.getOutputs().get(0));
+            assertEquals(1, tx.getOutputs().size());
         }
     }
 }

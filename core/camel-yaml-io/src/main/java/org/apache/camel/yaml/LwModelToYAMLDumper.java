@@ -53,7 +53,6 @@ import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.model.RouteTemplatesDefinition;
 import org.apache.camel.model.RoutesDefinition;
-import org.apache.camel.model.SagaDefinition;
 import org.apache.camel.model.SendDefinition;
 import org.apache.camel.model.SwitchDefinition;
 import org.apache.camel.model.ThrowExceptionDefinition;
@@ -388,8 +387,8 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
     }
 
     /**
-     * The transacted or saga of a route configuration wraps the steps of the route when it is prepared, so the steps
-     * are dumped in its place (the transacted or saga is dumped with the route configuration)
+     * The transacted of a route configuration wraps the steps of the route when it is prepared, so the steps are dumped
+     * in its place (the transacted is dumped with the route configuration)
      */
     @SuppressWarnings("unchecked")
     private static <T> List<T> unwrapRouteConfigurationPolicies(List<T> list) {
@@ -408,8 +407,7 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
     }
 
     private static boolean isRouteConfigurationPolicy(Object output) {
-        return (output instanceof TransactedDefinition || output instanceof SagaDefinition)
-                && ((ProcessorDefinition<?>) output).getRouteConfiguration() != null;
+        return output instanceof TransactedDefinition transacted && transacted.getRouteConfiguration() != null;
     }
 
     /**

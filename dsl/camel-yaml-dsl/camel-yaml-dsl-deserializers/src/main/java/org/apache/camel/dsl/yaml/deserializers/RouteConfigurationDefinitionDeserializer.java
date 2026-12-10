@@ -27,7 +27,6 @@ import org.apache.camel.model.InterceptSendToEndpointDefinition;
 import org.apache.camel.model.OnCompletionDefinition;
 import org.apache.camel.model.OnExceptionDefinition;
 import org.apache.camel.model.RouteConfigurationDefinition;
-import org.apache.camel.model.SagaDefinition;
 import org.apache.camel.model.TransactedDefinition;
 import org.apache.camel.spi.annotations.YamlIn;
 import org.apache.camel.spi.annotations.YamlProperty;
@@ -59,8 +58,7 @@ import org.snakeyaml.engine.v2.nodes.NodeTuple;
                                 type = "array:org.apache.camel.model.OnCompletionDefinition"),
                   @YamlProperty(name = "onException", wrapItem = true,
                                 type = "array:org.apache.camel.model.OnExceptionDefinition"),
-                  @YamlProperty(name = "transacted", type = "object:org.apache.camel.model.TransactedDefinition"),
-                  @YamlProperty(name = "saga", type = "object:org.apache.camel.model.SagaDefinition")
+                  @YamlProperty(name = "transacted", type = "object:org.apache.camel.model.TransactedDefinition")
           })
 public class RouteConfigurationDefinitionDeserializer extends YamlDeserializerBase<RouteConfigurationDefinition> {
 
@@ -133,10 +131,6 @@ public class RouteConfigurationDefinitionDeserializer extends YamlDeserializerBa
                 case "transacted":
                     setDeserializationContext(val, dc);
                     target.setTransacted(asType(val, TransactedDefinition.class));
-                    break;
-                case "saga":
-                    setDeserializationContext(val, dc);
-                    target.setSaga(asType(val, SagaDefinition.class));
                     break;
                 default:
                     throw new UnsupportedFieldException(val, key);

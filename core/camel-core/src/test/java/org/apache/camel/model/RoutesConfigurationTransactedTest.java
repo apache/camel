@@ -43,10 +43,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A route configuration can declare a transacted and a saga, which then wrap the routes it applies to, as if each route
- * had its own transacted or saga (CAMEL-27580).
+ * A route configuration can declare a transacted, which then wraps the routes it applies to, as if each route had its
+ * own transacted (CAMEL-27580).
  */
-public class RoutesConfigurationTransactedSagaTest extends ContextTestSupport {
+public class RoutesConfigurationTransactedTest extends ContextTestSupport {
 
     private final TagPolicy configPolicy = new TagPolicy("config");
     private final TagPolicy otherPolicy = new TagPolicy("other");
@@ -169,69 +169,6 @@ public class RoutesConfigurationTransactedSagaTest extends ContextTestSupport {
     }
 
     @Test
-    public void testSagaInsideTransacted() throws Exception {
-        context.addService(new InMemorySagaService());
-        context.addRoutes(new RouteConfigurationBuilder() {
-            @Override
-            public void configuration() {
-                RouteConfigurationDefinition config = routeConfiguration("both");
-                config.transacted("configPolicy");
-                config.saga();
-            }
-        });
-        context.addRoutes(new RouteBuilder() {
-            @Override
-            public void configure() {
-                from("direct:a").routeId("a").routeConfigurationId("both")
-                        .to("mock:a");
-            }
-        });
-        context.start();
-
-        getMockEndpoint("mock:a").expectedHeaderReceived("policy", "config");
-        // the exchange runs in a saga
-        getMockEndpoint("mock:a").message(0).header("Long-Running-Action").isNotNull();
-        template.sendBody("direct:a", "x");
-        assertMockEndpointsSatisfied();
-
-        TransactedDefinition tx = assertSingleTransacted("a");
-        assertEquals(1, tx.getOutputs().size());
-        SagaDefinition saga = assertInstanceOf(SagaDefinition.class, tx.getOutputs().get(0));
-        assertInstanceOf(ToDefinition.class, saga.getOutputs().get(0));
-    }
-
-    @Test
-    public void testSagaCompensatesOnFailure() throws Exception {
-        context.addService(new InMemorySagaService());
-        context.addRoutes(new RouteConfigurationBuilder() {
-            @Override
-            public void configuration() {
-                routeConfiguration("saga").saga().compensation("direct:compensate");
-            }
-        });
-        context.addRoutes(new RouteBuilder() {
-            @Override
-            public void configure() {
-                from("direct:a").routeId("a").routeConfigurationId("saga")
-                        .to("mock:a")
-                        .throwException(new IllegalStateException("Forced"));
-
-                // the compensation route does not use the route configuration
-                from("direct:compensate").routeId("compensate")
-                        .to("mock:compensate");
-            }
-        });
-        context.start();
-
-        getMockEndpoint("mock:a").expectedMessageCount(1);
-        getMockEndpoint("mock:compensate").expectedMessageCount(1);
-
-        assertThrows(Exception.class, () -> template.sendBody("direct:a", "x"));
-
-        assertMockEndpointsSatisfied();
-    }
-
-    @Test
     public void testTransactedWithStepsIsRejected() throws Exception {
         context.addRoutes(new RouteConfigurationBuilder() {
             @Override
@@ -311,39 +248,6 @@ public class RoutesConfigurationTransactedSagaTest extends ContextTestSupport {
         assertMockEndpointsSatisfied();
 
         assertSingleTransacted("a");
-    }
-
-    @Test
-    public void testAdviceWithWeaveByIdWithTransactedAndSaga() throws Exception {
-        context.addService(new InMemorySagaService());
-        context.addRoutes(new RouteConfigurationBuilder() {
-            @Override
-            public void configuration() {
-                RouteConfigurationDefinition config = routeConfiguration("both");
-                config.transacted("configPolicy");
-                config.saga();
-            }
-        });
-        context.addRoutes(new RouteBuilder() {
-            @Override
-            public void configure() {
-                from("direct:a").routeId("a").routeConfigurationId("both")
-                        .to("mock:a").id("x");
-            }
-        });
-
-        // adviceWith finds the step by the parent it was moved into (the saga), not the route it was written in
-        AdviceWith.adviceWith(context, "a", a -> a.weaveById("x").replace().to("mock:y"));
-        context.start();
-
-        getMockEndpoint("mock:a").expectedMessageCount(0);
-        getMockEndpoint("mock:y").expectedHeaderReceived("policy", "config");
-        template.sendBody("direct:a", "x");
-        assertMockEndpointsSatisfied();
-
-        SagaDefinition saga = assertInstanceOf(SagaDefinition.class, assertSingleTransacted("a").getOutputs().get(0));
-        assertEquals(1, saga.getOutputs().size());
-        assertSame(saga, saga.getOutputs().get(0).getParent());
     }
 
     @Test

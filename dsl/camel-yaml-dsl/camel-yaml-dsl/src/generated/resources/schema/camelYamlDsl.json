@@ -5301,9 +5301,6 @@
           "precondition" : {
             "type" : "string"
           },
-          "saga" : {
-            "$ref" : "#/items/definitions/org.apache.camel.model.SagaDefinition"
-          },
           "transacted" : {
             "$ref" : "#/items/definitions/org.apache.camel.model.TransactedDefinition"
           }

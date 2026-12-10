@@ -889,7 +889,6 @@ public class ModelParser extends BaseParser {
                 case "intercept": doAdd(doParseInterceptDefinition(), def.getIntercepts(), def::setIntercepts); yield true;
                 case "onCompletion": doAdd(doParseOnCompletionDefinition(), def.getOnCompletions(), def::setOnCompletions); yield true;
                 case "onException": doAdd(doParseOnExceptionDefinition(), def.getOnExceptions(), def::setOnExceptions); yield true;
-                case "saga": def.setSaga(doParseSagaDefinition()); yield true;
                 case "transacted": def.setTransacted(doParseTransactedDefinition()); yield true;
                 default: yield optionalIdentifiedDefinitionElementHandler().accept(def, key);
             }, noValueHandler());
@@ -899,20 +898,6 @@ public class ModelParser extends BaseParser {
                 case "ref": def.setRef(val); yield true;
                 default: yield processorDefinitionAttributeHandler().accept(def, key, val);
             }, outputDefinitionElementHandler(), noValueHandler());
-    }
-    protected SagaDefinition doParseSagaDefinition() throws IOException, XmlPullParserException {
-        return doParse(new SagaDefinition(), (def, key, val) -> switch (key) {
-                case "compensation": def.setCompensation(val); yield true;
-                case "completion": def.setCompletion(val); yield true;
-                case "completionMode": def.setCompletionMode(val); yield true;
-                case "propagation": def.setPropagation(val); yield true;
-                case "sagaService": def.setSagaService(val); yield true;
-                case "timeout": def.setTimeout(val); yield true;
-                default: yield processorDefinitionAttributeHandler().accept(def, key, val);
-            }, (def, key) -> switch (key) {
-                case "option": doAdd(doParsePropertyExpressionDefinition(), def.getOptions(), def::setOptions); yield true;
-                default: yield outputDefinitionElementHandler().accept(def, key);
-            }, noValueHandler());
     }
     protected RouteConfigurationsDefinition doParseRouteConfigurationsDefinition() throws IOException, XmlPullParserException {
         return doParse(new RouteConfigurationsDefinition(), optionalIdentifiedDefinitionAttributeHandler(), (def, key) -> switch (key) {
@@ -1103,6 +1088,20 @@ public class ModelParser extends BaseParser {
                 case "uriDelimiter": def.setUriDelimiter(val); yield true;
                 default: yield processorDefinitionAttributeHandler().accept(def, key, val);
             }, expressionNodeElementHandler(), noValueHandler());
+    }
+    protected SagaDefinition doParseSagaDefinition() throws IOException, XmlPullParserException {
+        return doParse(new SagaDefinition(), (def, key, val) -> switch (key) {
+                case "compensation": def.setCompensation(val); yield true;
+                case "completion": def.setCompletion(val); yield true;
+                case "completionMode": def.setCompletionMode(val); yield true;
+                case "propagation": def.setPropagation(val); yield true;
+                case "sagaService": def.setSagaService(val); yield true;
+                case "timeout": def.setTimeout(val); yield true;
+                default: yield processorDefinitionAttributeHandler().accept(def, key, val);
+            }, (def, key) -> switch (key) {
+                case "option": doAdd(doParsePropertyExpressionDefinition(), def.getOptions(), def::setOptions); yield true;
+                default: yield outputDefinitionElementHandler().accept(def, key);
+            }, noValueHandler());
     }
     protected SamplingDefinition doParseSamplingDefinition() throws IOException, XmlPullParserException {
         return doParse(new SamplingDefinition(), (def, key, val) -> switch (key) {
@@ -2841,9 +2840,9 @@ public class ModelParser extends BaseParser {
             case "resumable": return doParseResumableDefinition();
             case "rollback": return doParseRollbackDefinition();
             case "transacted": return doParseTransactedDefinition();
-            case "saga": return doParseSagaDefinition();
             case "route": return doParseRouteDefinition();
             case "routingSlip": return doParseRoutingSlipDefinition();
+            case "saga": return doParseSagaDefinition();
             case "sample": return doParseSamplingDefinition();
             case "script": return doParseScriptDefinition();
             case "setBody": return doParseSetBodyDefinition();

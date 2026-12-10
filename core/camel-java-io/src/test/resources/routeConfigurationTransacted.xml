@@ -24,11 +24,7 @@
     <routeConfiguration id="txNoRef">
         <transacted/>
     </routeConfiguration>
-    <routeConfiguration id="order">
-        <saga compensation="direct:cancel" completion="direct:complete"/>
-    </routeConfiguration>
-    <routeConfiguration id="both" precondition="{{orders.enabled}}">
+    <routeConfiguration id="txPrecondition" precondition="{{orders.enabled}}">
         <transacted ref="myPolicy"/>
-        <saga propagation="MANDATORY" compensation="direct:cancel"/>
     </routeConfiguration>
 </routeConfigurations>
