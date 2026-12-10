@@ -1966,6 +1966,14 @@ of 160 characters or fewer that does not fit in one part is now sent with `MAXIM
 An endpoint whose host contains a scheme, such as `cm-sms:https://sgw01.cm.nl/gateway.ashx`, now fails when it is
 created. The component prepends `https://` to the host, so such an endpoint could not send a message.
 
+=== camel-huaweicloud-obs - the TLS host name of the OBS endpoint is verified by default
+
+`camel-huaweicloud-obs` now verifies the TLS host name of the OBS endpoint by default, in addition to the server
+certificate chain it already verified. A route that points the component at an endpoint whose certificate does not
+match its host name, which used to connect, now fails to connect. To connect to such an endpoint, set
+`ignoreSslVerification=true`, which disables both the certificate and the host name verification (intended for testing
+only). A route that connects to a correctly named OBS endpoint needs no change.
+
 === camel-google-pubsub - invalid synchronousPullRetryableCodes fails at configuration
 
 Setting an invalid status code name (such as a typo or a lowercase name) in the
