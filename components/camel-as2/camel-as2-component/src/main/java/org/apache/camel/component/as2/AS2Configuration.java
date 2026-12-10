@@ -68,8 +68,9 @@ public class AS2Configuration {
     @UriParam(description = "The host name or IP address of the AS2 partner that the client sends to.")
     private String targetHostname;
     @UriParam(defaultValue = "80",
-              description = "The port of the AS2 partner that the client sends to. When set to -1, defaults to 80 for http "
-                            + "or 443 for https (when sslContext is set).")
+              description = "The port of the AS2 partner that the client sends to. The default 80 also applies when "
+                            + "an sslContext makes the connection https. Set -1 to use the default port of the scheme: "
+                            + "80 for http, 443 for https.")
     private Integer targetPortNumber = 80;
     @UriParam(defaultValue = "camel.apache.org",
               description = "The fully qualified domain name (FQDN) of the client, used as the domain part of the Message-ID "

@@ -30,6 +30,7 @@ import org.apache.hc.core5.http.io.HttpConnectionFactory;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * Tests for CAMEL-27943: verifies that targetPortNumber=-1 resolves to the default port for the scheme (80 for HTTP,
@@ -67,7 +68,7 @@ class AS2ClientConnectionPortResolutionTest {
         }
 
         @Override
-        protected HttpConnection createTestConnection(
+        HttpConnection createTestConnection(
                 SSLContext sslContext, HttpConnectionFactory<ManagedHttpClientConnection> connFactory)
                 throws IOException {
             // Connect to the local stub acceptor (registered via STUB_PORT before this constructor ran).
@@ -81,25 +82,17 @@ class AS2ClientConnectionPortResolutionTest {
 
     @Test
     void testTargetPortNumberMinusOneResolvesToHttpPort() throws Exception {
-        // A local acceptor acts as the stub target so createTestConnection succeeds.
+        // ServerSocket(0, 1, ...) lets the connect from createTestConnection complete without an explicit accept():
+        // the OS queues the connection in the backlog. No accept thread needed.
         try (ServerSocket acceptor = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             STUB_PORT.set(acceptor.getLocalPort());
             try {
-                Thread acceptThread = Thread.ofVirtual().start(() -> {
-                    try {
-                        acceptor.accept().close();
-                    } catch (IOException ignored) {
-                    }
-                });
-
                 AS2ClientConnection conn = new PortResolutionTestConnection(
                         "1.1", "Test Client", "client.example.com",
                         "localhost", -1,
                         Duration.ofSeconds(5), Duration.ofSeconds(5),
                         5, Duration.ofMinutes(15),
                         null /* no SSL → HTTP */);
-
-                acceptThread.join(5000);
 
                 // targetPortNumber=-1 with no SSLContext must resolve to port 80 (default HTTP port)
                 assertEquals(80, conn.getTargetHost().getPort(),
@@ -112,16 +105,10 @@ class AS2ClientConnectionPortResolutionTest {
 
     @Test
     void testTargetPortNumberMinusOneResolvesToHttpsPort() throws Exception {
+        // ServerSocket(0, 1, ...) lets the connect from createTestConnection complete without an explicit accept().
         try (ServerSocket acceptor = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             STUB_PORT.set(acceptor.getLocalPort());
             try {
-                Thread acceptThread = Thread.ofVirtual().start(() -> {
-                    try {
-                        acceptor.accept().close();
-                    } catch (IOException ignored) {
-                    }
-                });
-
                 SSLContext sslContext = SSLContext.getDefault();
                 AS2ClientConnection conn = new PortResolutionTestConnection(
                         "1.1", "Test Client", "client.example.com",
@@ -130,11 +117,37 @@ class AS2ClientConnectionPortResolutionTest {
                         5, Duration.ofMinutes(15),
                         sslContext /* SSL → HTTPS */);
 
-                acceptThread.join(5000);
-
                 // targetPortNumber=-1 with an SSLContext must resolve to port 443 (default HTTPS port)
                 assertEquals(443, conn.getTargetHost().getPort(),
                         "HTTPS scheme: port -1 should resolve to 443");
+            } finally {
+                STUB_PORT.remove();
+            }
+        }
+    }
+
+    /**
+     * Tests that httpConnectionPoolSize above the default of 5 is effective: both setMaxTotal() and
+     * setDefaultMaxPerRoute() must be set, otherwise the per-route cap of 2 (the HttpClient default) limits concurrency
+     * regardless of the total pool size.
+     */
+    @Test
+    void testConnectionPoolSizeAboveFiveIsEffective() throws Exception {
+        try (ServerSocket acceptor = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            STUB_PORT.set(acceptor.getLocalPort());
+            try {
+                AS2ClientConnection conn = new PortResolutionTestConnection(
+                        "1.1", "Test Client", "client.example.com",
+                        "localhost", acceptor.getLocalPort(),
+                        Duration.ofSeconds(5), Duration.ofSeconds(5),
+                        10, Duration.ofMinutes(15),
+                        null);
+
+                assertNotNull(conn);
+                assertEquals(10, conn.getConnectionPoolManager().getDefaultMaxPerRoute(),
+                        "setDefaultMaxPerRoute must reflect the configured pool size");
+                assertEquals(10, conn.getConnectionPoolManager().getMaxTotal(),
+                        "setMaxTotal must reflect the configured pool size");
             } finally {
                 STUB_PORT.remove();
             }

@@ -129,6 +129,18 @@ class AS2ClientConnectionReuseTest {
     }
 
     @Test
+    void subSecondSocketTimeoutIsApplied() throws Exception {
+        // the partner sends 10 of 100 bytes and keeps the connection open:
+        // before CAMEL-27943 a timeout below 1s was truncated to 0 (= no timeout), so the read hung indefinitely;
+        // after the fix, Timeout.ofMilliseconds(500) is set and the read must fail within the assertTimeout window.
+        startPartner("HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n0123456789", false);
+        AS2ClientConnection clientConnection = newClientConnection(Duration.ofMillis(500));
+
+        assertThrows(IOException.class, () -> clientConnection.send(newRequest(), as2Context()),
+                "sub-second socket timeout must cause the stalled send to fail");
+    }
+
+    @Test
     void unknownCharsetInTheResponseFailsTheSendAsAnHttpExceptionAndTheConnectionIsNotReused() throws Exception {
         startPartner("HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=no-such-charset\r\nContent-Length: 2\r\n\r\nok",
                 false);

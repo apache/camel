@@ -23,19 +23,25 @@ import org.apache.camel.component.as2.api.AS2ServerConnection;
 import org.apache.camel.component.as2.api.AS2SignatureAlgorithm;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * Tests for CAMEL-27943: targetPortNumber=-1 defaults, httpConnectionPoolSize >5 effectiveness, and sub-second
- * httpSocketTimeout precision.
+ * Integration-level smoke tests for CAMEL-27943 AS2ClientConnection configuration fixes.
+ * <p>
+ * Port-resolution (targetPortNumber=-1 → 80/443), pool-size effectiveness, and sub-second socket-timeout are covered by
+ * unit tests in camel-as2-api (AS2ClientConnectionPortResolutionTest, AS2ClientConnectionReuseTest) which do not need a
+ * CamelContext or an AS2ServerConnection. The tests here verify that the client can be constructed and connect to a
+ * real AS2ServerConnection with an explicit port.
  */
 public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
 
+    /**
+     * Verifies that an explicit targetPortNumber (not -1) is used as-is. Port resolution (targetPortNumber=-1) is
+     * tested in AS2ClientConnectionPortResolutionTest (camel-as2-api).
+     */
     @Test
-    public void testTargetPortNumberMinusOneDefaultsToSchemePort() throws Exception {
-        // Setup a test server on a random port
+    public void testExplicitTargetPortIsKept() throws Exception {
         AS2ServerConnection serverConnection = new AS2ServerConnection(
                 "1.1", "Test Server", "server.example.com", 0,
                 AS2SignatureAlgorithm.SHA256WITHRSA, null, null, null, "TBD", null, null,
@@ -43,10 +49,6 @@ public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
         int actualPort = serverConnection.getLocalPort();
 
         try {
-            // Verify that a client connection with the actual server port is accepted and works.
-            // Port resolution (targetPortNumber=-1 → 80 for HTTP, 443 for HTTPS) is tested in
-            // AS2ClientConnectionPortResolutionTest (camel-as2-api), which can override
-            // createTestConnection without needing a real server on port 80 or 443.
             AS2ClientConnection connection = new AS2ClientConnection(
                     "1.1", "Test Client", "client.example.com",
                     "localhost", actualPort,
@@ -54,7 +56,8 @@ public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
                     5, Duration.ofMinutes(15),
                     null, null, false);
             assertNotNull(connection);
-            assertEquals(actualPort, connection.getTargetHost().getPort());
+            assertEquals(actualPort, connection.getTargetHost().getPort(),
+                    "An explicit targetPortNumber must be used unchanged");
         } finally {
             serverConnection.close();
         }
@@ -62,7 +65,6 @@ public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
 
     @Test
     public void testHttpConnectionPoolSizeAboveFive() throws Exception {
-        // Setup a test server
         AS2ServerConnection serverConnection = new AS2ServerConnection(
                 "1.1", "Test Server", "server.example.com", 0,
                 AS2SignatureAlgorithm.SHA256WITHRSA, null, null, null, "TBD", null, null,
@@ -70,17 +72,13 @@ public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
         int actualPort = serverConnection.getLocalPort();
 
         try {
-            // Test that httpConnectionPoolSize > 5 is accepted and doesn't fail
-            // The fix sets both setMaxTotal() and setDefaultMaxPerRoute()
-            assertDoesNotThrow(() -> {
-                AS2ClientConnection connection = new AS2ClientConnection(
-                        "1.1", "Test Client", "client.example.com",
-                        "localhost", actualPort,
-                        Duration.ofSeconds(5), Duration.ofSeconds(5),
-                        10, Duration.ofMinutes(15),
-                        null, null, false);
-                assertNotNull(connection);
-            });
+            AS2ClientConnection connection = new AS2ClientConnection(
+                    "1.1", "Test Client", "client.example.com",
+                    "localhost", actualPort,
+                    Duration.ofSeconds(5), Duration.ofSeconds(5),
+                    10, Duration.ofMinutes(15),
+                    null, null, false);
+            assertNotNull(connection);
         } finally {
             serverConnection.close();
         }
@@ -88,7 +86,6 @@ public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
 
     @Test
     public void testSubSecondHttpSocketTimeout() throws Exception {
-        // Setup a test server
         AS2ServerConnection serverConnection = new AS2ServerConnection(
                 "1.1", "Test Server", "server.example.com", 0,
                 AS2SignatureAlgorithm.SHA256WITHRSA, null, null, null, "TBD", null, null,
@@ -96,17 +93,13 @@ public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
         int actualPort = serverConnection.getLocalPort();
 
         try {
-            // Test that sub-second timeout (e.g., 500ms) is accepted
-            // The fix uses toMillis() instead of getSeconds()
-            assertDoesNotThrow(() -> {
-                AS2ClientConnection connection = new AS2ClientConnection(
-                        "1.1", "Test Client", "client.example.com",
-                        "localhost", actualPort,
-                        Duration.ofMillis(500), Duration.ofSeconds(5),
-                        5, Duration.ofMinutes(15),
-                        null, null, false);
-                assertNotNull(connection);
-            });
+            AS2ClientConnection connection = new AS2ClientConnection(
+                    "1.1", "Test Client", "client.example.com",
+                    "localhost", actualPort,
+                    Duration.ofMillis(500), Duration.ofSeconds(5),
+                    5, Duration.ofMinutes(15),
+                    null, null, false);
+            assertNotNull(connection);
         } finally {
             serverConnection.close();
         }

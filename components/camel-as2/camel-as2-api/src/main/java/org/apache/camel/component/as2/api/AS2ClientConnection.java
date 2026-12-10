@@ -219,6 +219,10 @@ public class AS2ClientConnection {
         return targetHost;
     }
 
+    PoolingHttpClientConnectionManager getConnectionPoolManager() {
+        return connectionPoolManager;
+    }
+
     public String getAs2Version() {
         return as2Version;
     }
@@ -349,7 +353,7 @@ public class AS2ClientConnection {
         }
     }
 
-    protected HttpConnection createTestConnection(
+    HttpConnection createTestConnection(
             SSLContext sslContext, HttpConnectionFactory<ManagedHttpClientConnection> connFactory)
             throws IOException {
         HttpHost proxy = route.getProxyHost();
