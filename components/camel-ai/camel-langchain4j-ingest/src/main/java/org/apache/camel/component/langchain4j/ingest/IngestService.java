@@ -16,13 +16,16 @@
  */
 package org.apache.camel.component.langchain4j.ingest;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.document.DocumentSplitter;
 import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.document.splitter.DocumentSplitters;
+import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
@@ -37,6 +40,11 @@ import org.slf4j.LoggerFactory;
  * ingestor embeds a document's full segment list in one call, which can exceed a provider's per-request limits, and its
  * result reports no segment counts), a segment transformer re-stamping the identity metadata a custom splitter might
  * drop, and the blank-document check, which answers {@code EMPTY} before the ingestor is even built.
+ *
+ * <p>
+ * A document that arrives already split, as the segments of a structure-aware chunker, does not go through the
+ * ingestor, which takes documents rather than segments and would split them again: {@link #ingestSegments} skips the
+ * splitter, embeds the segments through the same batching decorator and writes them with the same single call.
  *
  * <p>
  * Deliberately naive: it writes whatever it is given and remembers nothing, so ingesting a document twice leaves two
@@ -82,9 +90,7 @@ class IngestService {
     }
 
     public IngestResult ingest(String documentId, String text) {
-        if (documentId == null || documentId.isBlank()) {
-            throw new IllegalArgumentException("Ingestion pipeline '" + pipeline + "': documentId is required");
-        }
+        requireDocumentId(documentId);
         // the pipeline is whole-document-in-memory by design, so the cap is the protection
         // against oversized - and, on a consumer-fed pipeline, attacker-sized - payloads. The
         // failure releases a dedup claim like any other, so a trimmed re-delivery still ingests.
@@ -105,14 +111,10 @@ class IngestService {
             return new IngestResult(pipeline, documentId, 0, IngestResult.Outcome.FILTERED);
         }
 
-        // the document id travels with every segment: retrieval can cite it, and the engine that
-        // replaces this one needs it to find a document's vectors again
-        Map<String, Object> identity = new LinkedHashMap<>();
-        identity.put(LangChain4jIngest.METADATA_PIPELINE, pipeline);
-        identity.put(LangChain4jIngest.METADATA_DOCUMENT_ID, documentId);
+        Map<String, Object> identity = identity(documentId);
 
         // one ingestor per call: the batching decorator carries this ingestion's segment count
-        BatchingEmbeddingModel batching = new BatchingEmbeddingModel(model, embeddingBatchSize);
+        BatchingEmbeddingModel batching = new BatchingEmbeddingModel(model, embeddingBatchSize, pipeline, documentId);
         EmbeddingStoreIngestor.builder()
                 .documentSplitter(splitter)
                 .textSegmentTransformer(segment -> ensureIdentityMetadata(segment, identity))
@@ -131,6 +133,87 @@ class IngestService {
         LOG.debug("Ingestion pipeline '{}': wrote {} segment(s) of document '{}'", pipeline,
                 batching.segmentsEmbedded(), documentId);
         return new IngestResult(pipeline, documentId, batching.segmentsEmbedded(), IngestResult.Outcome.INGESTED);
+    }
+
+    /**
+     * Ingests a document that is already split: the splitter is skipped and each segment keeps its own text and
+     * metadata, stamped with the identity. The checks of {@link #ingest} apply to the document as a whole, so
+     * maxDocumentSize and minDocumentSize count the sum of the segment texts, and an empty list answers {@code EMPTY}.
+     * The segments are embedded in batches and written with a single {@code addAll} once every batch has succeeded, so
+     * a failed batch writes nothing; the write itself is no more atomic than the store makes it.
+     *
+     * @param segments never null, and every element a {@code TextSegment}: the producer checks them before calling.
+     *                 Like a stream, an oversized list may be handed over only up to the segment that crosses
+     *                 maxDocumentSize, enough for the check here to refuse it
+     */
+    public IngestResult ingestSegments(String documentId, List<TextSegment> segments) {
+        requireDocumentId(documentId);
+        // a long: the texts of many segments may add up to more than an int holds
+        long length = 0;
+        for (TextSegment segment : segments) {
+            length += segment.text().length();
+        }
+        if (maxDocumentSize > 0 && length > maxDocumentSize) {
+            throw new IllegalArgumentException(
+                    "Ingestion pipeline '" + pipeline + "': document '" + documentId + "' exceeds maxDocumentSize ("
+                                               + length + " > " + maxDocumentSize + " characters)");
+        }
+        if (segments.isEmpty()) {
+            return new IngestResult(pipeline, documentId, 0, IngestResult.Outcome.EMPTY);
+        }
+        if (minDocumentSize > 0 && length < minDocumentSize) {
+            return new IngestResult(pipeline, documentId, 0, IngestResult.Outcome.FILTERED);
+        }
+
+        Map<String, Object> identity = identity(documentId);
+        List<TextSegment> stamped = new ArrayList<>(segments.size());
+        for (TextSegment segment : segments) {
+            stamped.add(stampPreSplit(segment, identity));
+        }
+
+        // the decorator checks every batch, so the embeddings pair with the segments by index
+        List<Embedding> embeddings = new BatchingEmbeddingModel(model, embeddingBatchSize, pipeline, documentId)
+                .embedAll(stamped).content();
+        store.addAll(embeddings, stamped);
+
+        LOG.debug("Ingestion pipeline '{}': wrote {} pre-split segment(s) of document '{}'", pipeline, stamped.size(),
+                documentId);
+        return new IngestResult(pipeline, documentId, stamped.size(), IngestResult.Outcome.INGESTED);
+    }
+
+    /** The cap in characters, 0 for none: a caller reading a body only up to it must use this same value. */
+    int maxDocumentSize() {
+        return maxDocumentSize;
+    }
+
+    private void requireDocumentId(String documentId) {
+        if (documentId == null || documentId.isBlank()) {
+            throw new IllegalArgumentException("Ingestion pipeline '" + pipeline + "': documentId is required");
+        }
+    }
+
+    /**
+     * The document id travels with every segment: retrieval can cite it, and the engine that replaces this one needs it
+     * to find a document's vectors again.
+     */
+    private Map<String, Object> identity(String documentId) {
+        Map<String, Object> identity = new LinkedHashMap<>();
+        identity.put(LangChain4jIngest.METADATA_PIPELINE, pipeline);
+        identity.put(LangChain4jIngest.METADATA_DOCUMENT_ID, documentId);
+        return identity;
+    }
+
+    /**
+     * A segment that arrives already split keeps its metadata (a chunker's headings or page numbers, say), but the
+     * component's keys are its own: the identity stamps override colliding keys, so a segment cannot carry another
+     * document's identity, and {@code camel_ingest_content_type}, which marks a media placeholder, is removed, so a
+     * text segment never passes for media. Always rebuilt, so the store never shares the caller's mutable Metadata.
+     */
+    private static TextSegment stampPreSplit(TextSegment segment, Map<String, Object> identity) {
+        Map<String, Object> metadata = new LinkedHashMap<>(segment.metadata().toMap());
+        metadata.remove(LangChain4jIngest.METADATA_CONTENT_TYPE);
+        metadata.putAll(identity);
+        return TextSegment.from(segment.text(), Metadata.from(metadata));
     }
 
     /**
