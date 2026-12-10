@@ -1053,6 +1053,19 @@ public final class RouteDefinitionHelper {
         };
     }
 
+    /**
+     * Gathers the definitions of the route configurations that match the route, without their transacted.
+     *
+     * @param route          the route the configurations apply to
+     * @param gcErrorHandler receives the last error handler found in the matching route configurations
+     * @param oe             receives the onException definitions of the matching route configurations
+     * @param icp            receives the intercept definitions of the matching route configurations
+     * @param ifrom          receives the interceptFrom definitions of the matching route configurations
+     * @param ito            receives the interceptSendToEndpoint definitions of the matching route configurations
+     * @param oc             receives the onCompletion definitions of the matching route configurations
+     * @see                  #getRouteConfigurationDefinitionConsumer(RouteDefinition, AtomicReference, List, List,
+     *                       List, List, List, AtomicReference)
+     */
     public static Consumer<RouteConfigurationDefinition> getRouteConfigurationDefinitionConsumer(
             RouteDefinition route, AtomicReference<ErrorHandlerDefinition> gcErrorHandler, List<OnExceptionDefinition> oe,
             List<InterceptDefinition> icp, List<InterceptFromDefinition> ifrom, List<InterceptSendToEndpointDefinition> ito,
