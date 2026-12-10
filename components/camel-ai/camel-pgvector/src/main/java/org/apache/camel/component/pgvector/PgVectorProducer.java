@@ -209,6 +209,7 @@ public class PgVectorProducer extends DefaultProducer {
         for (Object element : body) {
             vectors.add(toBatchVector(exchange, element, vectors.size()));
         }
+        rejectSingleRecordHeaders(in);
         List<String> ids = strings(exchange, batchHeader(in, PgVectorHeaders.RECORD_IDS, size), size);
         List<String> texts = strings(exchange, batchHeader(in, PgVectorHeaders.TEXT_CONTENTS, size), size);
         List<String> metadatas = strings(exchange, batchHeader(in, PgVectorHeaders.METADATAS, size), size);
@@ -292,33 +293,34 @@ public class PgVectorProducer extends DefaultProducer {
     }
 
     /**
-     * Deletes the rows that the SQL predicate of the CamelPgVectorFilter header matches, with the values of the
-     * CamelPgVectorFilterParams header bound to its placeholders, and sets the number of deleted rows as the body. A
-     * missing or blank predicate fails, rather than deleting every row of the table.
+     * Deletes the rows that the SQL predicate of the deleteFilter endpoint option matches, with the values of the
+     * CamelPgVectorFilterParams header bound to its placeholders, and sets the number of deleted rows as the body. The
+     * predicate is route configuration: the CamelPgVectorFilter header, which the route could fill with data of the
+     * message, fails rather than being ignored, and a missing or blank predicate fails rather than deleting every row.
      */
     private void deleteByFilter(Exchange exchange) throws Exception {
         final Message in = exchange.getMessage();
-        Object value = in.getHeader(PgVectorHeaders.FILTER);
-        if (value != null && !(value instanceof String)) {
-            // such as Boolean.TRUE, the result of a Camel predicate, which would become the SQL predicate true
+        // the key, also with a null value: the route set the header, as if it were the predicate
+        if (in.getHeaders().containsKey(PgVectorHeaders.FILTER)) {
             throw new IllegalArgumentException(
-                    "The " + PgVectorHeaders.FILTER + " header is a " + value.getClass().getName()
-                                               + ", but it must be the SQL predicate of the rows to delete, as a String");
+                    "DELETE_BY_FILTER does not read the " + PgVectorHeaders.FILTER + " header: its SQL predicate is the"
+                                               + " deleteFilter option of the endpoint, which no header can set. Remove the"
+                                               + " header, and pass the values of the predicate in the "
+                                               + PgVectorHeaders.FILTER_PARAMS + " header");
         }
-        String filter = (String) value;
+        String filter = getEndpoint().getDeleteFilter();
         if (filter == null || filter.isBlank()) {
-            throw new NoSuchHeaderException(
-                    "DELETE_BY_FILTER requires the SQL predicate of the rows to delete in the CamelPgVectorFilter header:"
-                                            + " without one, it would delete every row of the table",
-                    exchange, PgVectorHeaders.FILTER);
+            throw new IllegalArgumentException(
+                    "DELETE_BY_FILTER requires the SQL predicate of the rows to delete in the deleteFilter option of the"
+                                               + " endpoint: without one, it would delete every row of the table");
         }
         List<?> filterParams = filterParams(in);
 
         String sql = String.format("DELETE FROM %s WHERE %s", sanitizeIdentifier(getEndpoint().getCollection()), filter);
 
         try (Connection conn = getEndpoint().getDataSource().getConnection()) {
-            // the table name is validated by sanitizeIdentifier(), and the predicate is route code, as for
-            // SIMILARITY_SEARCH, with the values of the message bound to its placeholders
+            // the table name is validated by sanitizeIdentifier(), and the predicate is an endpoint option, with the
+            // values of the message bound to its placeholders
             try (PreparedStatement pstmt = conn.prepareStatement(sql)) { // NOSONAR S2077
                 int paramIdx = 1;
                 for (Object param : filterParams) {
@@ -441,6 +443,25 @@ public class PgVectorProducer extends DefaultProducer {
         }
     }
 
+    /**
+     * A batch with the id or the text of a single record fails, rather than ignoring it: a batch of one with a stable
+     * CamelPgVectorRecordId would get a new UUID, and each ingest would add a row. CamelPgVectorMetadata is not one of
+     * them: it is the metadata of every row of a batch that has none of its own.
+     */
+    private static void rejectSingleRecordHeaders(Message in) {
+        rejectSingleRecordHeader(in, PgVectorHeaders.RECORD_ID, PgVectorHeaders.RECORD_IDS);
+        rejectSingleRecordHeader(in, PgVectorHeaders.TEXT_CONTENT, PgVectorHeaders.TEXT_CONTENTS);
+    }
+
+    private static void rejectSingleRecordHeader(Message in, String header, String batchHeader) {
+        if (in.getHeader(header) != null) {
+            throw new IllegalArgumentException(
+                    "The body is a batch, but the " + header + " header of a single record is set. A batch reads the "
+                                               + batchHeader + " header, a List with one element per vector, also for a"
+                                               + " batch of one");
+        }
+    }
+
     private static float[] toBatchVector(Exchange exchange, Object element, int index) {
         if (element instanceof float[] vector) {
             return vector;
@@ -527,7 +548,7 @@ public class PgVectorProducer extends DefaultProducer {
         throw new IllegalArgumentException(
                 "The " + PgVectorHeaders.FILTER_PARAMS + " header is a " + value.getClass().getName()
                                            + ", but it must be a List or an array of the values of the ? placeholders"
-                                           + " of the " + PgVectorHeaders.FILTER + " header, in order");
+                                           + " of the deleteFilter option, in order");
     }
 
     private static void rollback(Connection conn, Exception failure) {

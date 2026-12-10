@@ -32,7 +32,6 @@ import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
-import org.apache.camel.NoSuchHeaderException;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.ai.CamelLangchain4jAttributes;
 import org.apache.camel.builder.RouteBuilder;
@@ -57,6 +56,9 @@ class PgVectorBatchIT extends CamelTestSupport {
 
     @RegisterExtension
     static PostgresService POSTGRES = PostgresVectorServiceFactory.createSingletonService();
+
+    // the predicate of the documentation, in an endpoint uri
+    private static final String BY_SOURCE = "deleteFilter=RAW(metadata::jsonb->>'source' = ?)";
 
     private static final float[] V1 = { 0.1f, 0.2f, 0.3f };
     private static final float[] V2 = { 0.4f, 0.5f, 0.6f };
@@ -118,9 +120,8 @@ class PgVectorBatchIT extends CamelTestSupport {
                 from("direct:ingest")
                         .setVariable("chunks", body())
                         .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.DELETE_BY_FILTER)
-                        .setHeader(PgVectorHeaders.FILTER).constant("metadata::jsonb->>'source' = ?")
                         .setHeader(PgVectorHeaders.FILTER_PARAMS).simple("${list(${header.CamelFileName})}")
-                        .to("pgvector:" + table)
+                        .to("pgvector:" + table + "?" + BY_SOURCE)
                         .setBody().variable("chunks")
                         .process(PgVectorBatchIT::embed)
                         .choice()
@@ -239,14 +240,16 @@ class PgVectorBatchIT extends CamelTestSupport {
                         "{\"source\":\"doc-2.pdf\"}"))
                 .getException()).isNull();
 
-        // a blank predicate deletes nothing
-        Exchange blank = send(PgVectorAction.DELETE_BY_FILTER, null, Map.of(PgVectorHeaders.FILTER, " "));
-        assertThat(blank.getException()).isInstanceOf(NoSuchHeaderException.class);
+        // an endpoint without a predicate, or a predicate in a header, deletes nothing
+        Exchange noPredicate = send(PgVectorAction.DELETE_BY_FILTER, null, Map.of());
+        assertThat(noPredicate.getException()).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("deleteFilter option");
+        Exchange header = deleteBySource(Map.of(PgVectorHeaders.FILTER, "TRUE"));
+        assertThat(header.getException()).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not read the CamelPgVectorFilter header");
         assertThat(count("TRUE")).isEqualTo(4);
 
-        Exchange deleted = send(PgVectorAction.DELETE_BY_FILTER, null,
-                Map.of(PgVectorHeaders.FILTER, "metadata::jsonb->>'source' = ?",
-                        PgVectorHeaders.FILTER_PARAMS, List.of("doc-1.pdf")));
+        Exchange deleted = deleteBySource(Map.of(PgVectorHeaders.FILTER_PARAMS, List.of("doc-1.pdf")));
         assertThat(deleted.getException()).isNull();
         assertThat(deleted.getMessage().getBody()).isEqualTo(3);
 
@@ -258,9 +261,7 @@ class PgVectorBatchIT extends CamelTestSupport {
         assertThat(rows("metadata::jsonb->>'source' = 'doc-2.pdf'")).singleElement().asString().contains("|other|");
 
         // nothing matches any more: no row is deleted, which is not an error
-        Exchange none = send(PgVectorAction.DELETE_BY_FILTER, null,
-                Map.of(PgVectorHeaders.FILTER, "metadata::jsonb->>'source' = ?",
-                        PgVectorHeaders.FILTER_PARAMS, List.of("doc-3.pdf")));
+        Exchange none = deleteBySource(Map.of(PgVectorHeaders.FILTER_PARAMS, List.of("doc-3.pdf")));
         assertThat(none.getException()).isNull();
         assertThat(none.getMessage().getBody()).isEqualTo(0);
     }
@@ -296,8 +297,9 @@ class PgVectorBatchIT extends CamelTestSupport {
         assertThat(ingest("other.pdf", List.of("other")).getException()).isNull();
         assertThat(count("metadata::jsonb->>'source' = 'report \"Q1\".pdf'")).isEqualTo(3);
 
-        // a shorter version of one chunk, which the stub returns as a single vector, as OpenAI does
-        Exchange again = ingest(name, List.of("only"));
+        // a shorter version of one chunk, which the stub returns as a single vector, as OpenAI does, from a caller that
+        // left an action header: the route sets the action of each step
+        Exchange again = ingest(name, List.of("only"), Map.of(PgVectorHeaders.ACTION, PgVectorAction.SIMILARITY_SEARCH));
         assertThat(again.getException()).isNull();
         assertThat(again.getMessage().getBody(List.class)).hasSize(1);
         assertThat(rows("metadata::jsonb->>'source' = 'report \"Q1\".pdf'")).singleElement().asString()
@@ -306,7 +308,12 @@ class PgVectorBatchIT extends CamelTestSupport {
     }
 
     private Exchange ingest(String fileName, List<String> chunks) {
+        return ingest(fileName, chunks, Map.of());
+    }
+
+    private Exchange ingest(String fileName, List<String> chunks, Map<String, Object> headers) {
         return fluentTemplate.to("direct:ingest")
+                .withHeaders(headers)
                 .withHeader(Exchange.FILE_NAME, fileName)
                 .withBody(chunks)
                 .request(Exchange.class);
@@ -328,6 +335,12 @@ class PgVectorBatchIT extends CamelTestSupport {
 
     private void createTable() {
         assertThat(send(PgVectorAction.CREATE_TABLE, null, Map.of()).getException()).isNull();
+    }
+
+    private Exchange deleteBySource(Map<String, Object> headers) {
+        return fluentTemplate.to("pgvector:" + table + "?action=DELETE_BY_FILTER&" + BY_SOURCE)
+                .withHeaders(headers)
+                .request(Exchange.class);
     }
 
     private Exchange send(PgVectorAction action, Object body, Map<String, Object> headers) {

@@ -30,7 +30,8 @@ public final class PgVectorHeaders {
 
     @Metadata(description = "The id of the record, of at most 36 characters. UPSERT of a single vector inserts the record"
                             + " with this id or replaces it, and uses a random UUID when the header is not set. DELETE"
-                            + " requires it. UPSERT of a batch does not read it, but CamelPgVectorRecordIds.",
+                            + " requires it. UPSERT of a batch with this header fails: a batch takes its ids from"
+                            + " CamelPgVectorRecordIds, also a batch of one.",
               javaType = "String")
     public static final String RECORD_ID = "CamelPgVectorRecordId";
 
@@ -39,7 +40,8 @@ public final class PgVectorHeaders {
     public static final String QUERY_TOP_K = "CamelPgVectorQueryTopK";
 
     @Metadata(description = "The text that UPSERT of a single vector stores in the text_content column of the record."
-                            + " UPSERT of a batch does not read it, but CamelPgVectorTextContents.",
+                            + " UPSERT of a batch with this header fails: a batch takes its texts from"
+                            + " CamelPgVectorTextContents, also a batch of one.",
               javaType = "String")
     public static final String TEXT_CONTENT = "CamelPgVectorTextContent";
 
@@ -69,19 +71,20 @@ public final class PgVectorHeaders {
               javaType = "java.util.List<String>")
     public static final String METADATAS = "CamelPgVectorMetadatas";
 
-    @Metadata(description = "The SQL predicate of SIMILARITY_SEARCH, as its WHERE clause, and of DELETE_BY_FILTER, which"
-                            + " deletes every row it matches and fails without it. It reads the id, text_content and"
-                            + " metadata columns, such as metadata::jsonb->>'source' = ?, with the values of its ?"
-                            + " placeholders in the CamelPgVectorFilterParams header."
+    @Metadata(description = "The SQL predicate of SIMILARITY_SEARCH, as its WHERE clause. It reads the id, text_content"
+                            + " and metadata columns, such as metadata::jsonb->>'category' = ?, with the values of its ?"
+                            + " placeholders in the CamelPgVectorFilterParams header. DELETE_BY_FILTER fails when it is"
+                            + " set: its predicate is the deleteFilter endpoint option."
                             + " WARNING: the producer appends the predicate to the SQL as it is: set it in the route, and"
                             + " pass a value from a message only as a parameter, never in the predicate, as this could"
                             + " lead to SQL injection.",
               javaType = "String")
     public static final String FILTER = "CamelPgVectorFilter";
 
-    @Metadata(description = "The values of the ? placeholders of the CamelPgVectorFilter header, in order. For example the"
-                            + " filter text_content LIKE ? AND metadata::jsonb->>'category' = ? with the List"
-                            + " [\"%hello%\", \"science\"]. The producer reads it only when that header is set."
+    @Metadata(description = "The values of the ? placeholders of the CamelPgVectorFilter header of SIMILARITY_SEARCH, or of"
+                            + " the deleteFilter option of DELETE_BY_FILTER, in order. For example the filter text_content"
+                            + " LIKE ? AND metadata::jsonb->>'category' = ? with the List [\"%hello%\", \"science\"]."
+                            + " SIMILARITY_SEARCH binds it only when the CamelPgVectorFilter header is set."
                             + " DELETE_BY_FILTER fails when it is not a List or an array.",
               javaType = "java.util.List")
     public static final String FILTER_PARAMS = "CamelPgVectorFilterParams";

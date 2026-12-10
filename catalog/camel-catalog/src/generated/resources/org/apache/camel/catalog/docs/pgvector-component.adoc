@@ -40,7 +40,7 @@ The `action` option of the endpoint, such as `pgvector:myTable?action=SIMILARITY
 - `DROP_TABLE` - Drops the table
 - `UPSERT` - Inserts or updates a vector record. The body is the vector: a List of numbers, such as a `List<Float>` or the `List<Double>` a JSON array unmarshals to, or a `float[]` or `double[]`; each number is converted to a float, and another body fails. Set `CamelPgVectorRecordId` for the ID (auto-generated UUID if not set), `CamelPgVectorTextContent` for text, and `CamelPgVectorMetadata` for metadata. Returns the ID as a `String`. A `List` of vectors is a batch, which stores several records in one transaction, see <<_batch_upsert,Batch UPSERT>>
 - `DELETE` - Deletes a record by `CamelPgVectorRecordId`. Returns a `Boolean`, `false` when no record had the ID
-- `DELETE_BY_FILTER` - Deletes the records that the SQL predicate of the `CamelPgVectorFilter` header matches, with the values of `CamelPgVectorFilterParams` bound to its `?` placeholders. Returns the number of deleted records as an `Integer`. A missing or blank predicate fails rather than deleting every record, see <<_delete_by_filter,Delete by filter>>
+- `DELETE_BY_FILTER` - Deletes the records that the SQL predicate of the `deleteFilter` endpoint option matches, with the values of `CamelPgVectorFilterParams` bound to its `?` placeholders. Returns the number of deleted records as an `Integer`. A missing or blank predicate fails rather than deleting every record, and so does the `CamelPgVectorFilter` header, see <<_delete_by_filter,Delete by filter>>
 - `SIMILARITY_SEARCH` - Searches for similar vectors. The body is the query vector, of the same types as the single vector of `UPSERT`: a batch fails. Set `CamelPgVectorQueryTopK` for max results (default 3). Optionally set `CamelPgVectorFilter` with a SQL WHERE clause to filter results (e.g., `text_content LIKE '%hello%'`). Returns a `List<Map<String, Object>>` with keys: id, text_content, metadata, distance
 
 == Defaults
@@ -90,8 +90,10 @@ must be distinct.
 
 Each of these headers that is set must have one element per vector: otherwise `UPSERT` fails before it takes a
 connection. The `CamelPgVectorMetadata` header is the metadata of every record that has none of its own, such as the
-source of all the chunks of a document. A batch does not read the `CamelPgVectorRecordId` and
-`CamelPgVectorTextContent` headers of a single record.
+source of all the chunks of a document. A batch with the `CamelPgVectorRecordId` or the `CamelPgVectorTextContent`
+header of a single record fails, also a batch of one: otherwise the ID of that header would not be used, and each
+ingest of the record would add one with a new ID. Set `CamelPgVectorRecordIds` and `CamelPgVectorTextContents`
+instead.
 
 After the commit, the body is the `List<String>` of the IDs of the records, in the order of the vectors.
 
@@ -121,35 +123,77 @@ a `List` of one, for a `List` of one text: put the vector in a `List`, as the ex
 
 `DELETE_BY_FILTER` deletes the records that a SQL predicate matches, such as the chunks of the version of a document
 that was ingested before. An `UPSERT` with stable IDs per chunk replaces the chunks that the new version still has, but
-leaves the others behind, so delete them first. The predicate is the `CamelPgVectorFilter` header, as for
-`SIMILARITY_SEARCH`, with the values of its `?` placeholders in the `CamelPgVectorFilterParams` header. The body
-becomes the number of deleted records as an `Integer`, `0` when none matched.
+leaves the others behind, so delete them first. The predicate is the `deleteFilter` option of the endpoint, with the
+values of its `?` placeholders in the `CamelPgVectorFilterParams` header, a `List` or an array. The body becomes the
+number of deleted records as an `Integer`, `0` when none matched.
 
-A missing or blank predicate fails before the statement runs, rather than deleting every record of the table. Any
-other predicate deletes every record it matches, which can be every record of the table. The predicate must be a
-`String`, so that the `Boolean` result of a Camel predicate cannot become the SQL predicate `true`. The
-`CamelPgVectorFilterParams` header, when set, must be a `List` or an array. `DELETE` still deletes one record by its
-`CamelPgVectorRecordId`, and returns a `Boolean`.
+The predicate is part of the route, as no header can set an endpoint option: only the values of its placeholders come
+from the message. In an endpoint URI, write it on one line as `RAW(...)`, which keeps its spaces, quotes and `?` as
+they are. Camel joins the lines of a URI written on several lines without a separator, so a predicate on several lines
+would change.
 
-._Java-only: deleting the chunks of a document by its source in the metadata_
+`DELETE_BY_FILTER` fails before it takes a connection, and deletes nothing:
+
+- when the `deleteFilter` option is missing or blank, rather than deleting every record of the table. An endpoint with
+`action=DELETE_BY_FILTER` and no `deleteFilter` fails to start;
+- when the `CamelPgVectorFilter` header is set, also to `null`, such as for a `SIMILARITY_SEARCH` before it in the
+route: remove the header. `DELETE_BY_FILTER` never takes its predicate from a header.
+
+Any other predicate deletes every record it matches, which can be every record of the table. `DELETE` still deletes
+one record by its `CamelPgVectorRecordId`, and returns a `Boolean`.
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
 from("direct:delete-document")
     .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.DELETE_BY_FILTER)
-    .setHeader(PgVectorHeaders.FILTER).constant("metadata::jsonb->>'source' = ?")
     .setHeader(PgVectorHeaders.FILTER_PARAMS).simple("${list(${header.CamelFileName})}")
-    .to("pgvector:documents")
+    .to("pgvector:documents?deleteFilter=RAW(metadata::jsonb->>'source' = ?)")
     .log("Deleted ${body} chunks");
 ----
 
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:delete-document
+      steps:
+        - setHeader:
+            name: CamelPgVectorAction
+            expression:
+              constant:
+                expression: DELETE_BY_FILTER
+        - setHeader:
+            name: CamelPgVectorFilterParams
+            expression:
+              simple:
+                expression: "${list(${header.CamelFileName})}"
+        - to:
+            uri: pgvector:documents
+            parameters:
+              deleteFilter: "RAW(metadata::jsonb->>'source' = ?)"
+        - log:
+            message: "Deleted ${body} chunks"
+----
+====
+
 == Security
 
-The `CamelPgVectorFilter` header is SQL: `SIMILARITY_SEARCH` appends it as the `WHERE` clause of its query, and
-`DELETE_BY_FILTER` as the `WHERE` clause of its `DELETE`, as it is. When using static, developer-controlled filter
-expressions this is safe. However, *never pass untrusted user input directly as the filter value*: set the predicate
-in the route, and pass a value from a message only in `CamelPgVectorFilterParams`, whose values are bound to the `?`
-placeholders. Otherwise this could lead to SQL injection, and with `DELETE_BY_FILTER`, to the deletion of any record of
-the table.
+A SQL predicate is SQL: `SIMILARITY_SEARCH` appends the `CamelPgVectorFilter` header as the `WHERE` clause of its query,
+and `DELETE_BY_FILTER` the `deleteFilter` option as the `WHERE` clause of its `DELETE`, as they are. When using static,
+developer-controlled predicates this is safe. However, *never pass untrusted user input directly as a predicate*: set
+it in the route, and pass a value from a message only in `CamelPgVectorFilterParams`, whose values are bound to the `?`
+placeholders. Otherwise this could lead to SQL injection.
+
+`DELETE_BY_FILTER` takes its predicate only from the `deleteFilter` endpoint option, which no header can set, and fails
+when the `CamelPgVectorFilter` header is set, so a route cannot delete by a predicate that it copied from a message into
+a header. Do not build the `deleteFilter` option out of data of the message either, such as with `toD` and
+`${header.name}`: this could lead to the deletion of any record of the table.
 
 The default header filter strategy of Camel stops the sender of a message from setting `Camel*` headers, such as
 `CamelPgVectorFilter` and `CamelPgVectorAction`, on a consumer that uses it. A route that copies data of the message into
@@ -355,11 +399,11 @@ Java::
 ----
 from("direct:ingest")
     .setVariable("chunks", body())
-    // delete the chunks of the version of the document that was ingested before
+    // delete the chunks of the version of the document that was ingested before: the predicate is fixed, and only
+    // the name of the document comes from the message, as a bound value
     .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.DELETE_BY_FILTER)
-    .setHeader(PgVectorHeaders.FILTER).constant("metadata::jsonb->>'source' = ?")
     .setHeader(PgVectorHeaders.FILTER_PARAMS).simple("${list(${header.CamelFileName})}")
-    .to("pgvector:documents")
+    .to("pgvector:documents?deleteFilter=RAW(metadata::jsonb->>'source' = ?)")
     // embed all the chunks in one call
     .setBody().variable("chunks")
     .to("openai:embeddings?embeddingModel=nomic-embed-text")
@@ -394,17 +438,14 @@ YAML::
               constant:
                 expression: DELETE_BY_FILTER
         - setHeader:
-            name: CamelPgVectorFilter
-            expression:
-              constant:
-                expression: "metadata::jsonb->>'source' = ?"
-        - setHeader:
             name: CamelPgVectorFilterParams
             expression:
               simple:
                 expression: "${list(${header.CamelFileName})}"
         - to:
             uri: pgvector:documents
+            parameters:
+              deleteFilter: "RAW(metadata::jsonb->>'source' = ?)"
         - setBody:
             expression:
               simple:

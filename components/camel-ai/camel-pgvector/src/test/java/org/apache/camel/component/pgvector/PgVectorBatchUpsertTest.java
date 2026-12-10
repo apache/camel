@@ -29,10 +29,12 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 /**
  * CAMEL-28229: UPSERT takes a batch, a List of vectors, and writes it as one JDBC batch in one transaction. A List of
@@ -315,16 +317,34 @@ class PgVectorBatchUpsertTest extends CamelTestSupport {
         assertThat(db.rows).extracting(row -> row.get(3)).containsExactly("{\"source\":\"doc-1\"}", "{\"own\":true}");
     }
 
-    @Test
-    void aBatchDoesNotReadTheIdAndTextOfOneRecord() {
+    @ParameterizedTest
+    @CsvSource({
+            PgVectorHeaders.RECORD_ID + "," + PgVectorHeaders.RECORD_IDS,
+            PgVectorHeaders.TEXT_CONTENT + "," + PgVectorHeaders.TEXT_CONTENTS })
+    void aBatchWithTheHeaderOfASingleRecordFails(String header, String batchHeader) {
+        // a stable id of a batch of one would otherwise be replaced by a new UUID, and each ingest would add a row
         RecordingDataSource db = new RecordingDataSource(true, null, 1);
 
-        Exchange result = upsert(db, List.of(V1, V2),
-                Map.of(PgVectorHeaders.RECORD_ID, "single", PgVectorHeaders.TEXT_CONTENT, "single text"));
+        Exchange result = upsert(db, List.of(V1), Map.of(header, "doc-1#0"));
+
+        assertThat(result.getException()).isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The body is a batch, but the " + header + " header of a single record is set. A batch reads"
+                            + " the " + batchHeader + " header, a List with one element per vector, also for a batch of"
+                            + " one");
+        assertThat(db.connections).hasValue(0);
+    }
+
+    @Test
+    void aBatchWithTheHeadersOfItsRecordsStoresThem() {
+        RecordingDataSource db = new RecordingDataSource(true, null, 1);
+
+        Exchange result = upsert(db, List.of(V1),
+                Map.of(PgVectorHeaders.RECORD_IDS, List.of("doc-1#0"), PgVectorHeaders.TEXT_CONTENTS, List.of("chunk")));
 
         assertThat(result.getException()).isNull();
-        assertThat(result.getMessage().getBody(List.class)).doesNotContain("single");
-        assertThat(db.rows).extracting(row -> row.get(2)).containsOnlyNulls();
+        assertThat(result.getMessage().getBody()).isEqualTo(List.of("doc-1#0"));
+        assertThat(db.rows).extracting(row -> row.get(1), row -> row.get(2))
+                .containsExactly(tuple("doc-1#0", "chunk"));
     }
 
     private Exchange upsert(RecordingDataSource db, Object body, Map<String, Object> headers) {

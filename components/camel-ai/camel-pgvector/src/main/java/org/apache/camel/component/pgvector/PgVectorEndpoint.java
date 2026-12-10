@@ -64,7 +64,7 @@ import org.apache.camel.support.DefaultEndpoint;
                                                 + " Float or a List of float[], with the ids, texts and metadata of its rows in List headers."
                                                 + " CREATE_TABLE, CREATE_INDEX, DROP_TABLE, DELETE and DELETE_BY_FILTER do not read the"
                                                 + " body, DELETE takes the id from the CamelPgVectorRecordId header and DELETE_BY_FILTER the"
-                                                + " SQL predicate from the CamelPgVectorFilter header. Another body fails: the"
+                                                + " SQL predicate from the deleteFilter option. Another body fails: the"
                                                 + " pgvector:embeddings and pgvector:batch-embeddings data type transformers build the body"
                                                 + " from the output of langchain4j-embeddings"),
            producerOut = @BodyType(value = { Carrier.VALUE, Carrier.TEXT, Carrier.LIST },
@@ -100,6 +100,18 @@ public class PgVectorEndpoint extends DefaultEndpoint {
     @UriParam
     private PgVectorConfiguration configuration;
 
+    @UriParam(label = "producer",
+              description = "The SQL predicate of the rows that DELETE_BY_FILTER deletes, as the WHERE clause of its DELETE,"
+                            + " such as metadata::jsonb->>'source' = ?, with the values of its ? placeholders in the"
+                            + " CamelPgVectorFilterParams header. It is route configuration, which no header can set:"
+                            + " DELETE_BY_FILTER fails when it is missing or blank, and when the CamelPgVectorFilter header"
+                            + " is set. In an endpoint uri, write it on one line as RAW(...), which keeps its spaces, quotes"
+                            + " and ? as they are. The other actions do not use it. WARNING: the producer appends the predicate to the SQL"
+                            + " as it is: never build it from the data of a message, such as with toD, and pass such a value"
+                            + " only in the CamelPgVectorFilterParams header, as this could lead to SQL injection and to the"
+                            + " deletion of any row of the table.")
+    private String deleteFilter;
+
     public PgVectorEndpoint(
                             String endpointUri,
                             Component component,
@@ -118,6 +130,14 @@ public class PgVectorEndpoint extends DefaultEndpoint {
 
     public String getCollection() {
         return collection;
+    }
+
+    public String getDeleteFilter() {
+        return deleteFilter;
+    }
+
+    public void setDeleteFilter(String deleteFilter) {
+        this.deleteFilter = deleteFilter;
     }
 
     public DataSource getDataSource() {
@@ -140,6 +160,12 @@ public class PgVectorEndpoint extends DefaultEndpoint {
 
         if (configuration.getDataSource() == null) {
             throw new IllegalArgumentException("DataSource must be configured on the pgvector component or endpoint");
+        }
+        // when the action comes from the CamelPgVectorAction header, the producer checks it for each message
+        if (configuration.getAction() == PgVectorAction.DELETE_BY_FILTER && (deleteFilter == null || deleteFilter.isBlank())) {
+            throw new IllegalArgumentException(
+                    "The deleteFilter option of the endpoint is required with the DELETE_BY_FILTER action: it is the SQL"
+                                               + " predicate of the rows to delete");
         }
     }
 }
