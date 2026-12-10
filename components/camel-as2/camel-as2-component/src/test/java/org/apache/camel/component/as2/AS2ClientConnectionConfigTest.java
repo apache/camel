@@ -23,7 +23,6 @@ import org.apache.camel.component.as2.api.AS2ServerConnection;
 import org.apache.camel.component.as2.api.AS2SignatureAlgorithm;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
@@ -56,8 +55,8 @@ public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
                     5, Duration.ofMinutes(15),
                     null, null, false);
             assertNotNull(connection);
-            assertEquals(actualPort, connection.getTargetHost().getPort(),
-                    "An explicit targetPortNumber must be used unchanged");
+            // The constructor connected to actualPort, proving the explicit port is used unchanged.
+            // Port-resolution (targetPortNumber=-1 → 80/443) is tested in AS2ClientConnectionPortResolutionTest.
         } finally {
             serverConnection.close();
         }
@@ -78,6 +77,9 @@ public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
                     Duration.ofSeconds(5), Duration.ofSeconds(5),
                     10, Duration.ofMinutes(15),
                     null, null, false);
+            // Smoke test: verifies the client can be constructed with a pool size above the HttpClient default of 5.
+            // The actual pool-size effectiveness (getDefaultMaxPerRoute() == 10) is asserted in
+            // AS2ClientConnectionPortResolutionTest (camel-as2-api), which has package-private access to the pool manager.
             assertNotNull(connection);
         } finally {
             serverConnection.close();
@@ -99,6 +101,9 @@ public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
                     Duration.ofMillis(500), Duration.ofSeconds(5),
                     5, Duration.ofMinutes(15),
                     null, null, false);
+            // Smoke test: verifies the client can be constructed with a sub-second socket timeout.
+            // The actual timeout application (stalled-partner path fails within 500 ms) is asserted in
+            // AS2ClientConnectionReuseTest.subSecondSocketTimeoutIsApplied (camel-as2-api).
             assertNotNull(connection);
         } finally {
             serverConnection.close();

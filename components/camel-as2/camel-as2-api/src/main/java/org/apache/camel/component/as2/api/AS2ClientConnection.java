@@ -215,7 +215,7 @@ public class AS2ClientConnection {
 
     }
 
-    public HttpHost getTargetHost() {
+    HttpHost getTargetHost() {
         return targetHost;
     }
 

@@ -44,6 +44,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 /**
  * The client keeps a connection in its pool only when the partner's response allows it: a connection the partner closes
@@ -136,8 +137,9 @@ class AS2ClientConnectionReuseTest {
         startPartner("HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n0123456789", false);
         AS2ClientConnection clientConnection = newClientConnection(Duration.ofMillis(500));
 
-        assertThrows(IOException.class, () -> clientConnection.send(newRequest(), as2Context()),
-                "sub-second socket timeout must cause the stalled send to fail");
+        assertTimeoutPreemptively(Duration.ofSeconds(5),
+                () -> assertThrows(IOException.class, () -> clientConnection.send(newRequest(), as2Context()),
+                        "sub-second socket timeout must cause the stalled send to fail"));
     }
 
     @Test
