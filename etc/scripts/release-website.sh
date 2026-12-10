@@ -22,11 +22,16 @@ mkdir ${DOWNLOAD} 2>/dev/null
 
 # The following component contain schema definitions that must be published
 RUNDIR=$(cd ${0%/*} && echo $PWD)
-COMPLIST=( "camel-spring-xml:spring-xml"
+# camel-spring-xml is published in spring/ as camel-spring-<version>.xsd, the name the Spring XML
+# namespace has always had on the website
+COMPLIST=( "camel-spring-xml:spring"
   "camel-cxf-spring-rest:cxf/jaxrs"
   "camel-cxf-spring-soap:cxf/jaxws"
   "camel-spring-security:spring-security"
   "camel-xml-io:xml-io" )
+# The YAML DSL JSON Schemas are taken from the camel-yaml-dsl jar and published in yaml-dsl/ as
+# <schema>-<version>.json. The canonical schema exists since Camel 4.21.
+YAML_SCHEMAS=( "camelYamlDsl" "camelYamlDsl-canonical" )
 SITE_DIR="${DOWNLOAD}/websites/production/camel"
 WEBSITE_URL="https://svn.apache.org/repos/infra/websites/production/camel/content"
 GIT_WEBSITE_URL="https://gitbox.apache.org/repos/asf/camel-website.git"
@@ -57,6 +62,9 @@ for comp in ${COMPLIST[*]}; do
     -P "${DOWNLOAD}/${VERSION}" -nH "--cut-dirs=3" "--level=1" "--ignore-length" \
     "https://repository.apache.org/content/repositories/releases/org/apache/camel/${src}/${VERSION}/"
 done
+YAML_DSL_JAR="${DOWNLOAD}/${VERSION}/camel-yaml-dsl-${VERSION}.jar"
+wget --no-check-certificate -O "${YAML_DSL_JAR}" \
+  "https://repository.apache.org/content/repositories/releases/org/apache/camel/camel-yaml-dsl/${VERSION}/camel-yaml-dsl-${VERSION}.jar"
 echo
 
 echo "################################################################################"
@@ -71,8 +79,19 @@ for comp in ${COMPLIST[*]}; do
   src=${comp%:*}
   dest=${comp#*:}
   mkdir -p ${SITE_DIR}/${VERSION}/camel-website/static/schema/${dest}/
-  cp ${DOWNLOAD}/${VERSION}/org/apache/camel/${src}/${VERSION}/*.xsd ${SITE_DIR}/${VERSION}/camel-website/static/schema/${dest}/
+  for xsd in ${DOWNLOAD}/${VERSION}/org/apache/camel/${src}/${VERSION}/*.xsd; do
+    name=$(basename "${xsd}")
+    cp "${xsd}" "${SITE_DIR}/${VERSION}/camel-website/static/schema/${dest}/${name/camel-spring-xml-/camel-spring-}"
+  done
   # update_latest_released_schema("${SITE_DIR}/content/schema/${dest}/")
+done
+mkdir -p ${SITE_DIR}/${VERSION}/camel-website/static/schema/yaml-dsl/
+for schema in ${YAML_SCHEMAS[*]}; do
+  if unzip -l "${YAML_DSL_JAR}" "schema/${schema}.json" > /dev/null 2>&1; then
+    unzip -p "${YAML_DSL_JAR}" "schema/${schema}.json" > "${SITE_DIR}/${VERSION}/camel-website/static/schema/yaml-dsl/${schema}-${VERSION}.json"
+  else
+    echo "camel-yaml-dsl ${VERSION} has no ${schema}.json"
+  fi
 done
 echo
 
@@ -82,7 +101,7 @@ echo "      is intentionally not automated at this point to avoid errors."
 echo
 echo "cd ${SITE_DIR}/${VERSION}/camel-website/"
 echo "git status"
-echo "git add <schema-${VERSION}-qualifier>.xsd"
-echo "git commit -m \"Add XML schemas for Camel ${VERSION}\""
+echo "git add <schema-${VERSION}-qualifier>.xsd static/schema/yaml-dsl/"
+echo "git commit -m \"Add XML and YAML schemas for Camel ${VERSION}\""
 echo "git push"
 echo
