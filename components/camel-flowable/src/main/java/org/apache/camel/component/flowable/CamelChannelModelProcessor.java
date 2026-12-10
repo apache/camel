@@ -119,6 +119,8 @@ public class CamelChannelModelProcessor implements ChannelModelProcessor {
             String endpointUri = "flowable:" + channelModel.getKey();
             final FlowableEndpoint endpoint;
             if (camelContext.hasEndpoint(endpointUri) instanceof FlowableEndpoint fe) {
+                fe.setCamelOutboundChannel(channelModel);
+                fe.setEventRegistryEngineConfiguration(eventRegistryEngineConfiguration);
                 endpoint = fe;
             } else {
                 endpoint = new FlowableEndpoint(channelModel, eventRegistryEngineConfiguration);
