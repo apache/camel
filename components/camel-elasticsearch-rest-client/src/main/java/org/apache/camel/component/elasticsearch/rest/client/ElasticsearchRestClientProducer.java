@@ -361,18 +361,8 @@ public class ElasticsearchRestClientProducer extends DefaultAsyncProducer {
             ObjectNode fieldObject = objectMapper.createObjectNode();
             ObjectNode matchNode = objectMapper.createObjectNode();
             Object value = entry.getValue();
-            if (value instanceof String) {
-                matchNode.put(entry.getKey(), (String) value);
-            } else if (value instanceof Integer) {
-                matchNode.put(entry.getKey(), (Integer) value);
-            } else if (value instanceof Long) {
-                matchNode.put(entry.getKey(), (Long) value);
-            } else if (value instanceof Double) {
-                matchNode.put(entry.getKey(), (Double) value);
-            } else if (value instanceof Boolean) {
-                matchNode.put(entry.getKey(), (Boolean) value);
-            } else if (value != null) {
-                matchNode.put(entry.getKey(), value.toString());
+            if (value != null) {
+                matchNode.set(entry.getKey(), objectMapper.valueToTree(value));
             }
             fieldObject.set("match", matchNode);
             mustArray.add(fieldObject);
