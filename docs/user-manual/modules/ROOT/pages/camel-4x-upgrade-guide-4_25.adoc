@@ -13,6 +13,21 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-fhir
+
+The `camel-fhir` component has the following behavior changes in Camel 4.25:
+
+* `FhirOperation.onInstance()` now calls HAPI's `onInstance(id)` which strips the version from the resource URL.
+  Previously it called `onInstanceVersion(id)`, which kept the version and caused servers without versioned-operation support to reject the request.
+  If you need the old behavior (sending a versioned resource URL), use `onInstanceVersion` instead.
+
+* `FhirRead.resourceById()` and related methods no longer call `ifVersionMatches()` when none of `returnNull`, `returnResource` or `throwError` is set.
+  Previously, setting `throwError=false` with an `ifVersionMatches` value still sent an `If-None-Match` header, causing a `NotModifiedException` on a 304 response.
+
+* When both `username`/`password` and `accessToken` are configured on a FHIR endpoint, only the bearer token (`accessToken`) is sent.
+  Previously both a `BasicAuthInterceptor` and a `BearerTokenAuthInterceptor` were registered, sending two `Authorization` headers which is invalid per the HTTP specification.
+  Remove the `username`/`password` options if `accessToken` is set.
+
 === camel-a2a - generated agent cards advertise the consumer interface
 
 Generated consumer agent cards now publish a `supportedInterfaces` entry for the configured protocol binding.
@@ -1447,3 +1462,23 @@ component is no longer marked as required either, since an endpoint `authorizati
 When the endpoint stops, it now shuts down the `HttpClient` that it created, which aborts the requests still in
 flight, and creates a new one, with a new `WhatsAppService`, when it starts again. A client set in the `httpClient`
 option of the endpoint or the `client` option of the component is neither closed nor replaced.
+
+=== camel-fhir - behaviour changes in authentication, operation routing and version-conditional reads
+
+Three bugs in the FHIR component are fixed in 4.25.
+
+**`onInstance` now strips the resource version from the ID.** The `operation/onInstance` endpoint previously called
+`client.operation().onInstanceVersion(id)`, which kept the version in the URL. As a result, servers that do not
+support versioned-operation URLs rejected the request. The endpoint now calls `client.operation().onInstance(id)`, as
+documented. Use `operation/onInstanceVersion` explicitly to target a specific version.
+
+**`throwError=false` no longer throws `NotModifiedException`.** When `ifVersionMatches` was set together with
+`throwError=false` (and no `returnNull` or `returnResource`), the component still threw `NotModifiedException`
+because the `If-None-Match` header was sent unconditionally. The header is now sent only when at least one of
+`returnNull=true`, `returnResource`, or `throwError=true` is set. With none of them set, `ifVersionMatches` is
+ignored and a plain read is performed.
+
+**When both `username`/`password` and `accessToken` are set, only the bearer token is sent.** Previously the
+component registered both a `BasicAuthInterceptor` and a `BearerTokenAuthInterceptor`, sending two `Authorization`
+headers, which is invalid by the HTTP specification. Now `accessToken` takes precedence and `username`/`password`
+are silently ignored — a WARN is logged to signal the conflict.

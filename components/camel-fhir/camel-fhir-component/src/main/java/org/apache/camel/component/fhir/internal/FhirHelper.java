@@ -152,6 +152,10 @@ public final class FhirHelper {
         String sessionCookie = config.getSessionCookie();
         // Prefer accessToken over username/password to avoid duplicate Authorization headers
         if (ObjectHelper.isNotEmpty(accessToken)) {
+            if (ObjectHelper.isNotEmpty(username)) {
+                LOG.warn("Both username and accessToken are configured; username/password will be ignored"
+                         + " — only the bearer token will be sent");
+            }
             genericClient.registerInterceptor(new BearerTokenAuthInterceptor(accessToken));
         } else if (ObjectHelper.isNotEmpty(username)) {
             genericClient.registerInterceptor(new BasicAuthInterceptor(username, password));

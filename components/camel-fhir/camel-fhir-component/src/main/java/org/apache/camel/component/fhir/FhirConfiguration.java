@@ -60,10 +60,13 @@ public class FhirConfiguration {
                             + " requests are encoded as JSON.",
               enums = "JSON, XML", javaType = "java.lang.String")
     private EncodingEnum encoding;
-    @UriParam(description = "The user name for HTTP basic authentication. The password option is used with it.",
+    @UriParam(description = "The user name for HTTP basic authentication. The password option is used with it."
+                            + " Not used when accessToken is set.",
               label = "security", security = "secret")
     private String username;
-    @UriParam(description = "The password for HTTP basic authentication, used when username is set.", label = "security",
+    @UriParam(description = "The password for HTTP basic authentication, used when username is set."
+                            + " Not used when accessToken is set.",
+              label = "security",
               security = "secret")
     private String password;
     @UriParam(description = "The access token sent as a bearer token in the Authorization header of each request, such as"

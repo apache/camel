@@ -17,13 +17,17 @@
 package org.apache.camel.component.fhir;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.rest.client.api.IGenericClient;
 import ca.uhn.fhir.rest.client.api.ServerValidationModeEnum;
+import ca.uhn.fhir.rest.client.interceptor.BasicAuthInterceptor;
+import ca.uhn.fhir.rest.client.interceptor.BearerTokenAuthInterceptor;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.fhir.internal.FhirApiCollection;
+import org.apache.camel.component.fhir.internal.FhirHelper;
 import org.apache.camel.component.fhir.internal.FhirOperationApiMethod;
 import org.apache.camel.component.fhir.internal.FhirReadApiMethod;
 import org.hl7.fhir.r4.model.Bundle;
@@ -112,8 +116,8 @@ public class FhirBugFixesIT extends AbstractFhirTestSupport {
         config2.setConnectionTimeout(10000);
 
         // Create clients
-        IGenericClient client1 = org.apache.camel.component.fhir.internal.FhirHelper.createClient(config1, context);
-        IGenericClient client2 = org.apache.camel.component.fhir.internal.FhirHelper.createClient(config2, context);
+        IGenericClient client1 = FhirHelper.createClient(config1, context);
+        IGenericClient client2 = FhirHelper.createClient(config2, context);
 
         // The shared context's client factory should not have been modified
         // since it was user-provided
@@ -135,12 +139,18 @@ public class FhirBugFixesIT extends AbstractFhirTestSupport {
         config.setPassword("testpass");
         config.setAccessToken("test-token");
 
-        IGenericClient client = org.apache.camel.component.fhir.internal.FhirHelper.createClient(config, context);
+        IGenericClient client = FhirHelper.createClient(config, context);
 
         assertNotNull(client, "Client should be created");
-        // We can't directly inspect interceptors easily, but we verify the client is created
-        // The actual verification would be that only BearerTokenAuthInterceptor is registered,
-        // not both BearerTokenAuthInterceptor and BasicAuthInterceptor
+        List<Object> interceptors = client.getInterceptorService().getAllRegisteredInterceptors();
+        long bearerCount = interceptors.stream()
+                .filter(i -> i instanceof BearerTokenAuthInterceptor)
+                .count();
+        long basicCount = interceptors.stream()
+                .filter(i -> i instanceof BasicAuthInterceptor)
+                .count();
+        assertEquals(1, bearerCount, "Exactly one BearerToken interceptor should be registered");
+        assertEquals(0, basicCount, "No BasicAuth interceptor when accessToken is set");
     }
 
     @Override
@@ -151,7 +161,7 @@ public class FhirBugFixesIT extends AbstractFhirTestSupport {
                 // Operation routes
                 from("direct://ON_INSTANCE")
                         .to("fhir://" + FhirApiCollection.getCollection().getApiName(FhirOperationApiMethod.class).getName()
-                            + "/ON_INSTANCE?serverUrl=" + service.getServiceBaseURL());
+                            + "/onInstance?serverUrl=" + service.getServiceBaseURL());
 
                 // Read routes
                 from("direct://RESOURCE_BY_ID")

@@ -23,7 +23,6 @@ import ca.uhn.fhir.rest.gclient.IOperationUntyped;
 import ca.uhn.fhir.rest.gclient.IOperationUntypedWithInput;
 import ca.uhn.fhir.rest.gclient.IRead;
 import ca.uhn.fhir.rest.gclient.IReadExecutable;
-import ca.uhn.fhir.rest.gclient.IReadIfNoneMatch;
 import ca.uhn.fhir.rest.gclient.IReadTyped;
 import org.apache.camel.component.fhir.api.FhirOperation;
 import org.apache.camel.component.fhir.api.FhirRead;
@@ -62,9 +61,6 @@ public class FhirBugFixesTest {
     @Mock
     private IReadExecutable<IBaseResource> readExecutable;
 
-    @Mock
-    private IReadIfNoneMatch<IBaseResource> readIfNoneMatch;
-
     /**
      * CAMEL-27969 Bug 2: throwError=false must NOT call throwNotModifiedException(). Before the fix, the null-check
      * {@code throwError != null} evaluated to true even when throwError was Boolean.FALSE, so the exception was always
@@ -75,25 +71,23 @@ public class FhirBugFixesTest {
         when(client.read()).thenReturn(readFluent);
         when(readFluent.resource(any(Class.class))).thenReturn(readTyped);
         when(readTyped.withId(any(IdType.class))).thenReturn(readExecutable);
-        when(readExecutable.ifVersionMatches("1")).thenReturn(readIfNoneMatch);
-        // returnNull().execute() returns null — simulate version-matched response
-        when(readIfNoneMatch.returnNull()).thenReturn(readExecutable);
         when(readExecutable.execute()).thenReturn(null);
 
         FhirRead fhirRead = new FhirRead(client);
         IdType id = new IdType("Patient/123/_history/1");
 
-        // throwError=false: must NOT invoke throwNotModifiedException()
+        // throwError=false, returnNull=false, returnResource=null → hasAction=false
+        // ifVersionMatches must NOT be called (would mutate request and cause 304 exception)
         fhirRead.resourceById(
                 (Class<IBaseResource>) (Class<?>) Patient.class,
                 id,
-                "1",          // ifVersionMatches
-                Boolean.TRUE, // returnNull = true
-                null,         // returnResource
+                "1",           // ifVersionMatches
+                Boolean.FALSE, // returnNull = false
+                null,          // returnResource
                 Boolean.FALSE, // throwError = false — the bug: was treated as true
                 null);
 
-        verify(readIfNoneMatch, never()).throwNotModifiedException();
+        verify(readExecutable, never()).ifVersionMatches(any());
     }
 
     /**
@@ -105,7 +99,7 @@ public class FhirBugFixesTest {
         IOperation operationFluent = mock(IOperation.class);
         IOperationUnnamed operationUnnamed = mock(IOperationUnnamed.class);
         IOperationUntyped operationUntyped = mock(IOperationUntyped.class);
-        IOperationUntypedWithInput<IBaseResource> operationUntypedWithInput = mock(IOperationUntypedWithInput.class);
+        IOperationUntypedWithInput operationUntypedWithInput = mock(IOperationUntypedWithInput.class);
 
         when(client.operation()).thenReturn(operationFluent);
         when(operationFluent.onInstance(any(org.hl7.fhir.instance.model.api.IIdType.class)))
