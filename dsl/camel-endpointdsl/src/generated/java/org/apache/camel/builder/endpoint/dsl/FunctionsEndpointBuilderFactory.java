@@ -200,7 +200,7 @@ public interface FunctionsEndpointBuilderFactory {
         }
         /**
          * The runtime version of the function app that createFunctionApp
-         * creates, such as '4' or '3'. Defaults to '4'.
+         * creates, such as '~4' or '~3'. Defaults to '~4'.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
