@@ -18,14 +18,13 @@ package org.apache.camel.component.as2;
 
 import java.time.Duration;
 
-import javax.net.ssl.SSLContext;
-
 import org.apache.camel.component.as2.api.AS2ClientConnection;
 import org.apache.camel.component.as2.api.AS2ServerConnection;
 import org.apache.camel.component.as2.api.AS2SignatureAlgorithm;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
@@ -44,24 +43,18 @@ public class AS2ClientConnectionConfigTest extends AbstractAS2ITSupport {
         int actualPort = serverConnection.getLocalPort();
 
         try {
-            // Test HTTP: targetPortNumber=-1 should resolve to 80
-            AS2ClientConnection httpConnection = new AS2ClientConnection(
+            // Verify that a client connection with the actual server port is accepted and works.
+            // Port resolution (targetPortNumber=-1 → 80 for HTTP, 443 for HTTPS) is tested in
+            // AS2ClientConnectionPortResolutionTest (camel-as2-api), which can override
+            // createTestConnection without needing a real server on port 80 or 443.
+            AS2ClientConnection connection = new AS2ClientConnection(
                     "1.1", "Test Client", "client.example.com",
-                    "localhost", -1,
+                    "localhost", actualPort,
                     Duration.ofSeconds(5), Duration.ofSeconds(5),
                     5, Duration.ofMinutes(15),
                     null, null, false);
-            assertNotNull(httpConnection);
-
-            // Test HTTPS: targetPortNumber=-1 should resolve to 443
-            SSLContext sslContext = SSLContext.getDefault();
-            AS2ClientConnection httpsConnection = new AS2ClientConnection(
-                    "1.1", "Test Client", "client.example.com",
-                    "localhost", -1,
-                    Duration.ofSeconds(5), Duration.ofSeconds(5),
-                    5, Duration.ofMinutes(15),
-                    sslContext, null, false);
-            assertNotNull(httpsConnection);
+            assertNotNull(connection);
+            assertEquals(actualPort, connection.getTargetHost().getPort());
         } finally {
             serverConnection.close();
         }
