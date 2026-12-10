@@ -218,7 +218,8 @@ class CitrusTestDocsTest {
     @Test
     void theNotesOfOpenapiReceiveAndRun() throws Exception {
         JsonObject openapi = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "openapi:sendRequest"));
-        assertThat(openapi.getString("openapiNote")).contains("test variables of the same name", "name: id");
+        assertThat(openapi.getString("openapiNote")).contains("test variables of the same name", "name: id",
+                "two openapi actions, one with sendRequest and one with receiveResponse");
         JsonObject receive = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "receive"));
         assertThat(receive.getString("selectNote")).contains("event-lookback-window");
         JsonObject kafka = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "endpoints:kafka"));

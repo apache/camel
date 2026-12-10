@@ -1009,5 +1009,28 @@ class CitrusTestChecksTest {
         String right = test.replace("      receiveResponse:",
                 "      client: \"http://localhost:8080\"\n      receiveResponse:");
         assertThat(CitrusTestChecks.validate(right)).isEmpty();
+        // qwen4's next test (cctest4): the request and the response in one openapi action did not load either
+        String oneAction = """
+                name: orders-api-test
+                variables:
+                  - name: id
+                    value: ORD-1002
+                actions:
+                  - openapi:
+                      specification: "http://localhost:8080/openapi"
+                      client: "http://localhost:8080"
+                      sendRequest:
+                        operation: getOrder
+                      receiveResponse:
+                        operation: getOrder
+                        status: "200"
+                        schemaValidation: true
+                """;
+        assertThat(CitrusTestChecks.validate(oneAction)).singleElement().asString()
+                .isEqualTo("Line 11: an openapi action does one thing: sendRequest and receiveResponse are each an"
+                           + " openapi action of its own, with its own specification and client, such as - openapi:"
+                           + " {specification: ..., client: ..., sendRequest: {operation: getOrder}} and then -"
+                           + " openapi: {specification: ..., client: ..., receiveResponse: {operation: getOrder, status:"
+                           + " 200}}");
     }
 }

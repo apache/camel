@@ -683,6 +683,10 @@ public final class CitrusTestChecks {
             return false;
         }
 
+        /** The keys of an openapi action that say what it does: one of them per action. */
+        private static final Set<String> OPENAPI_ACTIONS
+                = Set.of("sendRequest", "receiveResponse", "receiveRequest", "sendResponse");
+
         /**
          * An openapi action that sends a request or receives a response as a client names its client, and one of a
          * server its server: the schema has both as optional, and Citrus cannot load the test without them ("Cannot
@@ -691,6 +695,20 @@ public final class CitrusTestChecks {
         private void checkOpenApiEndpoint(NodeTuple action) {
             if (!(action.getValueNode() instanceof MappingNode map)) {
                 return;
+            }
+            // sendRequest and receiveResponse in one openapi action: Citrus keeps one builder per action, and the
+            // second key failed to load ("Failed to convert 'OpenApiClientRequestActionBuilder' to openapi client action
+            // builder", qwen4 in the local-model benchmark, Dec 2026)
+            List<NodeTuple> kinds = map.getValue().stream()
+                    .filter(t -> OPENAPI_ACTIONS.contains(scalar(t.getKeyNode()))).toList();
+            if (kinds.size() > 1) {
+                add(line(kinds.get(1).getKeyNode()), "an openapi action does one thing: "
+                                                     + and(kinds.stream().map(t -> scalar(t.getKeyNode())).toList())
+                                                     + " are each an openapi action of its own, with its own"
+                                                     + " specification and client, such as - openapi: {specification:"
+                                                     + " ..., client: ..., sendRequest: {operation: getOrder}} and then"
+                                                     + " - openapi: {specification: ..., client: ..., receiveResponse:"
+                                                     + " {operation: getOrder, status: 200}}");
             }
             for (NodeTuple t : map.getValue()) {
                 String key = scalar(t.getKeyNode());

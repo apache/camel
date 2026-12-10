@@ -120,7 +120,9 @@ public final class CitrusTestDocs {
               + " name (variables: - name: id, value: ORD-1002 for /orders/{id}), and a request body is generated from"
               + " the schema of the operation. receiveResponse checks the answer against the schema of the operation,"
               + " with status the expected status code. Each openapi action names its specification and its client"
-              + " (server for receiveRequest and sendResponse): Citrus cannot load a receiveResponse without client.";
+              + " (server for receiveRequest and sendResponse): Citrus cannot load a receiveResponse without client."
+              + " An openapi action does one thing, so the request and the check of its response are two openapi"
+              + " actions, one with sendRequest and one with receiveResponse.";
     /**
      * How a receive selects a Kafka record: by key or header, within a window back in time. A model wrote an XPath
      * expression there, and Citrus failed with an ArrayIndexOutOfBoundsException (connect-service-kafka-orders step 5
