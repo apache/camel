@@ -68,18 +68,36 @@ With Camel JBang, enable it with the `--observe` flag:
 camel run my-route.yaml --observe
 ----
 
-The captured spans are available through the dev console at `/q/dev/opentelemetry`:
+Use the `camel cmd span` command to see the captured spans:
 
 [source,bash]
 ----
+# One line for each trace: route, number of spans, status and duration
+camel cmd span my-route
+
+# The spans of one trace as a waterfall (the start of the trace id is enough)
+camel cmd span my-route --trace 6a264d21
+
+# Each span on its own line, or as JSON
+camel cmd span my-route --flat
+camel cmd span my-route --json
+----
+
+The spans are also available over HTTP from the `opentelemetry` dev console. This needs the `--console` flag as well.
+With `--observe`, the dev console is on the management port (9876 by default):
+
+[source,bash]
+----
+camel run my-route.yaml --observe --console
+
 # Summary (span count, capacity)
-curl http://localhost:8080/q/dev/opentelemetry
+curl http://localhost:9876/q/dev/opentelemetry
 
 # Full span data as JSON
-curl http://localhost:8080/q/dev/opentelemetry?dump=true
+curl http://localhost:9876/q/dev/opentelemetry?dump=true
 
 # Limit the number of returned spans
-curl http://localhost:8080/q/dev/opentelemetry?dump=true&limit=50
+curl "http://localhost:9876/q/dev/opentelemetry?dump=true&limit=50"
 ----
 
 The in-memory exporter holds up to 500 spans with oldest-first eviction. When the buffer is full,

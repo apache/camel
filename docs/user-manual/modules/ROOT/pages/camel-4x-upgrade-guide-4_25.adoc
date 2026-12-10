@@ -520,6 +520,18 @@ or with `camel run --dep`. Deprecated with it: the `camel-dsl-modeline` componen
 `CamelContext.setModeline` / `isModeline`, the `ModelineFactory` SPI and the `camel run --modeline` option. The
 `camel dependency list` and `camel dependency update` commands keep handling the `//DEPS` lines of JBang scripts.
 
+=== camel-telemetry-dev - deprecated
+
+The `camel-telemetry-dev` component is deprecated, and will be removed in a future release. To see the traces of your
+routes during development, use `camel-opentelemetry2` instead. `camel run --observe` keeps the spans in memory with no
+collector needed, and `camel cmd span` shows them:
+
+[source,bash]
+----
+camel run my-route.yaml --observe
+camel cmd span my-route
+----
+
 === camel-azure-schema-registry - deprecated
 
 The `camel-azure-schema-registry` component is deprecated, and will be removed in a future release. Its only class,
