@@ -47,7 +47,6 @@ import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.common.RuntimeUtil;
 import org.apache.camel.dsl.jbang.run.export.ExportContext;
 import org.apache.camel.dsl.jbang.run.export.ExportRequest;
-import org.apache.camel.dsl.jbang.run.export.ProjectExporter;
 import org.apache.camel.tooling.maven.MavenGav;
 
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.*;
@@ -351,17 +350,6 @@ public abstract class ExportBaseCommand extends CamelCommand {
      */
     static boolean isCurrentDirOrParent(String dir) {
         return ExportHelper.isCurrentDirOrParent(dir);
-    }
-
-    /**
-     * Exports with the exporter of the runtime, without the preparation of camel export (the options of
-     * application.properties and the profile).
-     */
-    protected Integer exportRuntime(Path exportBaseDir) throws Exception {
-        ExportRequest request = toRequest();
-        request.baseDir = exportBaseDir;
-        applySystemProperties(request);
-        return new ProjectExporter(exportContext()).export(exportBaseDir, request);
     }
 
     /**

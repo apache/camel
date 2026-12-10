@@ -38,6 +38,10 @@ A run is an export with a run on top, and the classes of the run extend those of
 | `ProjectRunner`
 | Exports a project, or runs the integration.
 
+| `ProjectDependencies`
+|
+| The Maven dependencies of an integration, as `camel dependency list` shows them.
+
 |
 | `RunningIntegration`
 | The handle of a running integration: its pid, wait for it to end, stop it.
@@ -78,6 +82,32 @@ By default, the export prints to the console (`System.out` and `System.err`), co
 
 To find the dependencies of the integration, the export boots it silently in the same JVM, the same way as `camel run` does.
 This is done by the `SilentRunDependencyResolver` of the module, which `camel export` uses as well; you can set your own `DependencyResolver` with `ExportContext.withDependencyResolver`.
+
+=== The dependencies of an integration
+
+*Since Camel 4.25*
+
+`ProjectDependencies` gives the Maven dependencies of an integration, the ones `camel dependency list` shows:
+
+[source,java]
+----
+ExportRequest request = new ExportRequest();
+request.files.add("hello.camel.yaml");
+request.runtime = RuntimeType.quarkus; // Camel Main when none is set
+
+ProjectDependencies.Result result = new ProjectDependencies(context).resolve(request);
+if (result.getExitCode() == 0) {
+    for (MavenGav gav : result.getDependencies()) {
+        // such as org.apache.camel.quarkus:camel-quarkus-timer:3.22.2
+    }
+}
+----
+
+The integration is exported to a temporary Maven project, in the `export` directory of the work directory of the request (`request.workDir`), and the dependencies are read from its `pom.xml`, with the versions of the BOMs of the project.
+The project is deleted once they are read.
+The test dependencies and the logging framework are not in the list.
+
+As with `ProjectExporter`, `prepare` and `resolve(baseDir, request)` do this in two steps: the preparation takes the runtime, the GAV and the versions of the `application.properties` of the files, and `camel dependency list` sets what its system properties configure in between.
 
 == Running an integration
 
