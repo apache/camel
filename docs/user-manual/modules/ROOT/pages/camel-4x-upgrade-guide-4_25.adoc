@@ -711,8 +711,23 @@ that was checked last.
 `SUBMIT_ASYNC_CONVERSION` converted to Markdown when the `outputFormat` option or the `CamelDoclingOutputFormat` header
 had a value that the component does not know, such as a typo. Such a value now fails the exchange with an
 `IllegalArgumentException` before the conversion is submitted. The supported values are `markdown` (the default), `md`,
-`html`, `json`, `text`, `txt` and `doctags`. An empty `CamelDoclingOutputFormat` header now leaves the `outputFormat`
+`html`, `json`, `text`, `txt`, `doctags` and `doclang`. An empty `CamelDoclingOutputFormat` header now leaves the `outputFormat`
 option in effect, instead of converting to Markdown.
+
+=== camel-docling - ocrEngine is deprecated in favour of ocrPreset
+
+The `ocrEngine` option is deprecated. It sends `ocr_engine` to docling-serve, which deprecates this field in favour of
+`ocr_preset`. Use the new `ocrPreset` option instead, with the engine in lower case: `ocrEngine=TESSERACT` becomes
+`ocrPreset=tesseract`. When both options are set, `ocrPreset` wins and `ocr_engine` is not sent. The `--ocr-engine` flag
+of the docling CLI, passed in the `CamelDoclingCustomArguments` header, is not deprecated.
+
+=== camel-docling - stricter path checks of the custom arguments
+
+The custom arguments of the docling CLI, passed in the `CamelDoclingCustomArguments` header, are now also rejected when
+they contain a `..` component without a separator, such as `..` alone or `models/..`, or when they start with `/`, `\`
+or a drive such as `C:`, which Windows does not consider absolute but which leave the working directory all the same.
+For example, `--artifacts-path ..` is now rejected: put the models in a directory below the working directory of the
+docling CLI.
 
 === Camel CLI - the Azure Storage Queue dev service runs on Floci AZ
 

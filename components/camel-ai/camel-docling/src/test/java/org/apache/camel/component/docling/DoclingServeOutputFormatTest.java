@@ -73,7 +73,7 @@ class DoclingServeOutputFormatTest extends CamelTestSupport {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "doclang", "markdwon", "pdf" })
+    @ValueSource(strings = { "latex", "markdwon", "pdf" })
     void anUnknownFormatIsRejectedInsteadOfConvertingToMarkdown(String outputFormat) {
         assertThatThrownBy(() -> toFormat(outputFormat))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -90,11 +90,11 @@ class DoclingServeOutputFormatTest extends CamelTestSupport {
     void anAsyncSubmissionWithAnUnknownOutputFormatOptionIsRejected() {
         Exchange exchange = template.send(
                 "docling:convert?operation=SUBMIT_ASYNC_CONVERSION&useDoclingServe=true&allowUrlSource=true"
-                                          + "&outputFormat=doclang",
+                                          + "&outputFormat=latex",
                 e -> e.getIn().setBody("https://example.com/report.pdf"));
 
         assertThat(exchange.getException()).isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("outputFormat doclang is not supported");
+                .hasMessageContaining("outputFormat latex is not supported");
         assertThat(context.getComponent("docling", DoclingComponent.class).getPendingAsyncTasks()).isEmpty();
     }
 
@@ -137,11 +137,11 @@ class DoclingServeOutputFormatTest extends CamelTestSupport {
 
         Exchange exchange = template.send("docling:convert?operation=SUBMIT_ASYNC_CONVERSION&useDoclingServe=true", e -> {
             e.getIn().setBody(document);
-            e.getIn().setHeader(DoclingHeaders.OUTPUT_FORMAT, "doclang");
+            e.getIn().setHeader(DoclingHeaders.OUTPUT_FORMAT, "latex");
         });
 
         assertThat(exchange.getException()).isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("outputFormat doclang is not supported");
+                .hasMessageContaining("outputFormat latex is not supported");
         // the error handler can still read the document, to store it or to send it elsewhere
         assertThat(touched).isFalse();
     }
@@ -158,6 +158,13 @@ class DoclingServeOutputFormatTest extends CamelTestSupport {
 
         exchange.getIn().setHeader(DoclingHeaders.OUTPUT_FORMAT, "json");
         assertThat(producer.resolveOutputFormat(exchange)).isEqualTo("json");
+    }
+
+    @Test
+    void doclangAsksForDocLang() throws Exception {
+        // DocLang is the native format of Granite-Docling v2, returned by docling-serve in doclang_content
+        assertThat(toFormat("doclang")).isEqualTo(OutputFormat.DOCLANG);
+        assertThat(toFormat("DOCLANG")).isEqualTo(OutputFormat.DOCLANG);
     }
 
     private OutputFormat toFormat(String outputFormat) throws Exception {

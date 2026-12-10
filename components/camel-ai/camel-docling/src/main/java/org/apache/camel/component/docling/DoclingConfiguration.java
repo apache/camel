@@ -61,9 +61,9 @@ public class DoclingConfiguration implements Cloneable {
     private String ocrLanguage;
 
     @UriParam
-    @Metadata(description = "Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead. An unknown value, such as a typo, is rejected as well",
+    @Metadata(description = "Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead. doclang is DocLang, the native format of Granite-Docling v2. An unknown value, such as a typo, is rejected as well",
               defaultValue = "markdown",
-              enums = "markdown,md,json,html,html_split_page,text,doctags")
+              enums = "markdown,md,json,html,html_split_page,text,doctags,doclang")
     private String outputFormat = "markdown";
 
     @UriParam(label = "advanced")
@@ -251,10 +251,23 @@ public class DoclingConfiguration implements Cloneable {
     private Boolean forceOcr;
 
     @UriParam(label = "advanced")
-    @Metadata(description = "The OCR engine of docling-serve. When not set, the server default applies. Used by the"
-                            + " docling-serve conversions only.",
-              enums = "AUTO,EASYOCR,OCRMAC,RAPIDOCR,TESSEROCR,TESSERACT")
+    @Metadata(description = "The OCR engine of docling-serve (ocr_engine). When not set, the server default applies. Used"
+                            + " by the docling-serve conversions only.",
+              enums = "AUTO,EASYOCR,OCRMAC,RAPIDOCR,TESSEROCR,TESSERACT",
+              deprecationNote = "docling-serve deprecates ocr_engine in favour of ocr_preset: use ocrPreset, with the"
+                                + " engine in lower case, such as ocrPreset=tesseract. ocrPreset wins when both are set."
+                                + " The --ocr-engine flag of the docling CLI is not deprecated")
+    @Deprecated
     private String ocrEngine;
+
+    @UriParam(label = "advanced")
+    @Metadata(description = "The OCR preset of docling-serve (ocr_preset): an OCR engine such as auto, easyocr, rapidocr,"
+                            + " tesserocr, tesseract or ocrmac, or a custom OCR preset of the server (docling-serve 1.37.0"
+                            + " or later). Unlike the other presets, there is no built-in default preset: docling-serve"
+                            + " rejects default unless a custom OCR preset has that name. It replaces ocrEngine, and wins"
+                            + " over it when both are set. When not set, the server default applies. Used by the"
+                            + " docling-serve conversions only.")
+    private String ocrPreset;
 
     @UriParam(label = "advanced")
     @Metadata(description = "The backend docling-serve uses to parse PDF files. When not set, the server default"
@@ -281,11 +294,44 @@ public class DoclingConfiguration implements Cloneable {
     private Boolean doTableStructure;
 
     @UriParam(label = "advanced")
+    @Metadata(description = "The preset of the table structure model of docling-serve (table_structure_preset), such as"
+                            + " tableformer_v1_accurate, tableformer_v1_fast, tableformer_v2, or default for the default"
+                            + " preset of the server. The server must allow the preset. When set, docling-serve ignores"
+                            + " tableMode and tableCellMatching. When not set, the server default applies. Used by the"
+                            + " docling-serve conversions only.")
+    private String tableStructurePreset;
+
+    @UriParam(label = "advanced")
+    @Metadata(description = "The preset of the layout model of docling-serve (layout_preset): default for the default"
+                            + " preset of the server, or another preset that the server allows. When not set, the server"
+                            + " default applies. Used by the docling-serve conversions only.")
+    private String layoutPreset;
+
+    @UriParam(label = "advanced")
+    @Metadata(description = "Whether docling-serve infers the levels of the section headers of PDF and image documents"
+                            + " from the bookmarks, the numbering and the font style of the headings"
+                            + " (do_pdf_heading_hierarchy), with the default settings of the server. When false, every"
+                            + " heading has level 1. Standard pipeline only. Used by the docling-serve conversions only.",
+              defaultValue = "false")
+    // a primitive boolean, unlike the other Boolean options that are sent only when set: docling-java 0.7.4 always
+    // sends do_pdf_heading_hierarchy, derived from the heading hierarchy options, and false is the server default
+    private boolean doPdfHeadingHierarchy;
+
+    @UriParam(label = "advanced")
     @Metadata(description = "The pipeline docling-serve uses to process the documents: STANDARD, VLM (vision-language"
                             + " model) or ASR (speech recognition for audio). When not set, the server default applies."
                             + " Used by the docling-serve conversions only.",
               enums = "ASR,STANDARD,VLM")
     private String pipeline;
+
+    @UriParam(label = "advanced")
+    @Metadata(description = "The preset of the VLM pipeline of docling-serve (vlm_pipeline_preset), sent as it is: default"
+                            + " for the default preset of the server (Granite-Docling v2 granite_docling_v2_500m since"
+                            + " docling-serve 1.41.0), or the ID of a preset such as granite_docling_v2_2b. The server must"
+                            + " allow the preset. When not set, docling-serve runs the VLM pipeline with the legacy"
+                            + " Granite-Docling model, not with its default preset. Used by the docling-serve conversions"
+                            + " only.")
+    private String vlmPipelinePreset;
 
     @UriParam(label = "advanced")
     @Metadata(description = "Whether docling-serve runs the code enrichment model on the code blocks. When not set, the"
@@ -298,9 +344,23 @@ public class DoclingConfiguration implements Cloneable {
     private Boolean doFormulaEnrichment;
 
     @UriParam(label = "advanced")
+    @Metadata(description = "The preset of the model of docling-serve that recognizes code and formulas"
+                            + " (code_formula_preset), with doCodeEnrichment or doFormulaEnrichment: default for the default"
+                            + " preset of the server, or another preset that the server allows. When not set, the server"
+                            + " default applies. Used by the docling-serve conversions only.")
+    private String codeFormulaPreset;
+
+    @UriParam(label = "advanced")
     @Metadata(description = "Whether docling-serve classifies the pictures of the documents. When not set, the server"
                             + " default applies. Used by the docling-serve conversions only.")
     private Boolean doPictureClassification;
+
+    @UriParam(label = "advanced")
+    @Metadata(description = "The preset of the picture classification model of docling-serve"
+                            + " (picture_classification_preset), with doPictureClassification: default for the default"
+                            + " preset of the server, or another preset that the server allows. When not set, the server"
+                            + " default applies. Used by the docling-serve conversions only.")
+    private String pictureClassificationPreset;
 
     @UriParam(label = "advanced")
     @Metadata(description = "Whether docling-serve describes the pictures of the documents with a vision-language model."
@@ -308,9 +368,35 @@ public class DoclingConfiguration implements Cloneable {
     private Boolean doPictureDescription;
 
     @UriParam(label = "advanced")
+    @Metadata(description = "The preset of the vision-language model that describes the pictures in docling-serve"
+                            + " (picture_description_preset), with doPictureDescription, such as smolvlm or granite_vision, or"
+                            + " default for the default preset of the server. The server must allow the preset. When not"
+                            + " set, the server default applies. Used by the docling-serve conversions only.")
+    private String pictureDescriptionPreset;
+
+    @UriParam(label = "advanced")
+    @Metadata(description = "Whether docling-serve extracts the data of the bar, pie and line charts with a"
+                            + " vision-language model (do_chart_extraction). When not set, the server default (false)"
+                            + " applies. Used by the docling-serve conversions only.")
+    private Boolean doChartExtraction;
+
+    @UriParam(label = "advanced")
+    @Metadata(description = "The preset of the chart extraction model of docling-serve (chart_extraction_preset), with"
+                            + " doChartExtraction, such as granite_vision_v4, or default for the default preset of the"
+                            + " server. The server must allow the preset. When not set, the server default applies. Used"
+                            + " by the docling-serve conversions only.")
+    private String chartExtractionPreset;
+
+    @UriParam(label = "advanced")
     @Metadata(description = "Whether docling-serve extracts the images of the documents. When not set, the server default"
                             + " applies. Used by the docling-serve conversions only.")
     private Boolean includeImages;
+
+    @UriParam(label = "advanced")
+    @Metadata(description = "Whether docling-serve generates an image of each whole page and includes it in the output"
+                            + " (include_page_images), independently of includeImages, which covers the pictures only. When"
+                            + " not set, the server default (false) applies. Used by the docling-serve conversions only.")
+    private Boolean includePageImages;
 
     @UriParam(label = "advanced")
     @Metadata(description = "How docling-serve puts the images in the Markdown, HTML or JSON output: EMBEDDED, PLACEHOLDER"
@@ -349,6 +435,18 @@ public class DoclingConfiguration implements Cloneable {
     @Metadata(description = "Text that docling-serve puts between the pages of the Markdown output. Used by the"
                             + " docling-serve conversions only.")
     private String mdPageBreakPlaceholder;
+
+    @UriParam(label = "advanced")
+    @Metadata(description = "Whether the tables of the Markdown output of docling-serve are compact, without padding in the"
+                            + " columns (md_compact_tables), which suits large tables and further processing. When not set,"
+                            + " the server default (false) applies. Used by the docling-serve conversions only.")
+    private Boolean mdCompactTables;
+
+    @UriParam(label = "advanced")
+    @Metadata(description = "The pages that docling-serve converts (page_range): FIRST-LAST, such as 2-5, or a single page."
+                            + " The first page is 1. When not set, all the pages are converted. Used by the docling-serve"
+                            + " conversions only.")
+    private String pageRange;
 
     @UriParam(label = "chunking")
     @Metadata(description = "Hugging Face model whose tokenizer CHUNK_HYBRID uses to count tokens. When not set, the"
@@ -647,12 +745,34 @@ public class DoclingConfiguration implements Cloneable {
         this.forceOcr = forceOcr;
     }
 
+    /**
+     * The OCR engine of docling-serve
+     *
+     * @deprecated docling-serve deprecates {@code ocr_engine} in favour of {@code ocr_preset}: use
+     *             {@link #getOcrPreset()}
+     */
+    @Deprecated
     public String getOcrEngine() {
         return ocrEngine;
     }
 
+    /**
+     * The OCR engine of docling-serve
+     *
+     * @deprecated docling-serve deprecates {@code ocr_engine} in favour of {@code ocr_preset}: use
+     *             {@link #setOcrPreset(String)}
+     */
+    @Deprecated
     public void setOcrEngine(String ocrEngine) {
         this.ocrEngine = ocrEngine;
+    }
+
+    public String getOcrPreset() {
+        return ocrPreset;
+    }
+
+    public void setOcrPreset(String ocrPreset) {
+        this.ocrPreset = ocrPreset;
     }
 
     public String getPdfBackend() {
@@ -687,12 +807,44 @@ public class DoclingConfiguration implements Cloneable {
         this.doTableStructure = doTableStructure;
     }
 
+    public String getTableStructurePreset() {
+        return tableStructurePreset;
+    }
+
+    public void setTableStructurePreset(String tableStructurePreset) {
+        this.tableStructurePreset = tableStructurePreset;
+    }
+
+    public String getLayoutPreset() {
+        return layoutPreset;
+    }
+
+    public void setLayoutPreset(String layoutPreset) {
+        this.layoutPreset = layoutPreset;
+    }
+
+    public boolean isDoPdfHeadingHierarchy() {
+        return doPdfHeadingHierarchy;
+    }
+
+    public void setDoPdfHeadingHierarchy(boolean doPdfHeadingHierarchy) {
+        this.doPdfHeadingHierarchy = doPdfHeadingHierarchy;
+    }
+
     public String getPipeline() {
         return pipeline;
     }
 
     public void setPipeline(String pipeline) {
         this.pipeline = pipeline;
+    }
+
+    public String getVlmPipelinePreset() {
+        return vlmPipelinePreset;
+    }
+
+    public void setVlmPipelinePreset(String vlmPipelinePreset) {
+        this.vlmPipelinePreset = vlmPipelinePreset;
     }
 
     public Boolean getDoCodeEnrichment() {
@@ -711,12 +863,28 @@ public class DoclingConfiguration implements Cloneable {
         this.doFormulaEnrichment = doFormulaEnrichment;
     }
 
+    public String getCodeFormulaPreset() {
+        return codeFormulaPreset;
+    }
+
+    public void setCodeFormulaPreset(String codeFormulaPreset) {
+        this.codeFormulaPreset = codeFormulaPreset;
+    }
+
     public Boolean getDoPictureClassification() {
         return doPictureClassification;
     }
 
     public void setDoPictureClassification(Boolean doPictureClassification) {
         this.doPictureClassification = doPictureClassification;
+    }
+
+    public String getPictureClassificationPreset() {
+        return pictureClassificationPreset;
+    }
+
+    public void setPictureClassificationPreset(String pictureClassificationPreset) {
+        this.pictureClassificationPreset = pictureClassificationPreset;
     }
 
     public Boolean getDoPictureDescription() {
@@ -727,12 +895,44 @@ public class DoclingConfiguration implements Cloneable {
         this.doPictureDescription = doPictureDescription;
     }
 
+    public String getPictureDescriptionPreset() {
+        return pictureDescriptionPreset;
+    }
+
+    public void setPictureDescriptionPreset(String pictureDescriptionPreset) {
+        this.pictureDescriptionPreset = pictureDescriptionPreset;
+    }
+
+    public Boolean getDoChartExtraction() {
+        return doChartExtraction;
+    }
+
+    public void setDoChartExtraction(Boolean doChartExtraction) {
+        this.doChartExtraction = doChartExtraction;
+    }
+
+    public String getChartExtractionPreset() {
+        return chartExtractionPreset;
+    }
+
+    public void setChartExtractionPreset(String chartExtractionPreset) {
+        this.chartExtractionPreset = chartExtractionPreset;
+    }
+
     public Boolean getIncludeImages() {
         return includeImages;
     }
 
     public void setIncludeImages(Boolean includeImages) {
         this.includeImages = includeImages;
+    }
+
+    public Boolean getIncludePageImages() {
+        return includePageImages;
+    }
+
+    public void setIncludePageImages(Boolean includePageImages) {
+        this.includePageImages = includePageImages;
     }
 
     public String getImageExportMode() {
@@ -781,6 +981,22 @@ public class DoclingConfiguration implements Cloneable {
 
     public void setMdPageBreakPlaceholder(String mdPageBreakPlaceholder) {
         this.mdPageBreakPlaceholder = mdPageBreakPlaceholder;
+    }
+
+    public Boolean getMdCompactTables() {
+        return mdCompactTables;
+    }
+
+    public void setMdCompactTables(Boolean mdCompactTables) {
+        this.mdCompactTables = mdCompactTables;
+    }
+
+    public String getPageRange() {
+        return pageRange;
+    }
+
+    public void setPageRange(String pageRange) {
+        this.pageRange = pageRange;
     }
 
     public String getChunkingTokenizer() {

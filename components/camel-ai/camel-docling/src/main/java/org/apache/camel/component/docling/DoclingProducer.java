@@ -51,6 +51,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -67,6 +68,7 @@ import ai.docling.serve.api.chunk.request.options.HybridChunkerOptions;
 import ai.docling.serve.api.chunk.response.ChunkDocumentResponse;
 import ai.docling.serve.api.convert.request.ConvertDocumentRequest;
 import ai.docling.serve.api.convert.request.options.ConvertDocumentOptions;
+import ai.docling.serve.api.convert.request.options.HeadingHierarchyOptions;
 import ai.docling.serve.api.convert.request.options.ImageRefMode;
 import ai.docling.serve.api.convert.request.options.OcrEngine;
 import ai.docling.serve.api.convert.request.options.OutputFormat;
@@ -120,26 +122,39 @@ public class DoclingProducer extends DefaultProducer {
 
     /**
      * Recognized docling CLI flags. Only these flags are permitted in custom arguments (allowlist approach). Flags
-     * managed by the producer ({@code --output}, {@code -o}) are excluded and checked separately.
+     * managed by the producer ({@code --output}, {@code -o}, {@code --output-file}) are excluded and checked
+     * separately. Left out on purpose: {@code --trust-remote-code}, which runs the code of a model repository, and
+     * {@code --html-image-fetch}, {@code --html-image-headers} and {@code --html-image-headers-origin}, which make
+     * docling fetch the images of an HTML document, with the given headers.
      */
     private static final Set<String> ALLOWED_DOCLING_FLAGS = Set.of(
             // Input/output format
             "--from", "--to",
             // Pipeline
             "--pipeline", "--vlm-model", "--asr-model",
-            // OCR
+            "--vlm-max-new-tokens", "--doclang-tasks", "--asr-language",
+            // OCR (--force-ocr and --psm are deprecated by docling in favour of --ocr-mode and --ocr-option)
             "--ocr", "--no-ocr", "--force-ocr", "--no-force-ocr",
             "--ocr-engine", "--ocr-lang", "--psm",
+            "--ocr-mode", "--ocr-option",
+            "--replace-broken-text-layer", "--no-replace-broken-text-layer",
+            // Layout
+            "--layout-engine", "--layout-option",
             // Tables
             "--tables", "--no-tables", "--table-mode",
+            "--table-structure-engine", "--table-structure-option",
             // PDF
             "--pdf-backend", "--pdf-password",
+            "--page-range", "--parser-threads",
+            "--heading-hierarchy", "--no-heading-hierarchy",
+            "--extract-form-fields", "--no-extract-form-fields",
             // Enrichment
             "--enrich-code", "--no-enrich-code",
             "--enrich-formula", "--no-enrich-formula",
             "--enrich-picture-classes", "--no-enrich-picture-classes",
             "--enrich-picture-description", "--no-enrich-picture-description",
             "--enrich-chart-extraction", "--no-enrich-chart-extraction",
+            "--chart-extraction-preset",
             // Output formatting
             "--image-export-mode",
             "--show-layout", "--no-show-layout",
@@ -150,13 +165,13 @@ public class DoclingProducer extends DefaultProducer {
             "--show-external-plugins", "--no-show-external-plugins",
             "--document-timeout", "--device", "--num-threads", "--page-batch-size",
             // Debug
-            "--verbose",
+            "--verbose", "--quiet",
             "--debug-visualize-cells", "--no-debug-visualize-cells",
             "--debug-visualize-ocr", "--no-debug-visualize-ocr",
             "--debug-visualize-layout", "--no-debug-visualize-layout",
             "--debug-visualize-tables", "--no-debug-visualize-tables",
             // Performance / error handling
-            "--abort-on-error", "--no-abort-on-error",
+            "--abort-on-error", "--no-abort-on-error", "--fail-on",
             "--profiling", "--no-profiling",
             "--save-profiling", "--no-save-profiling",
             // Info
@@ -164,9 +179,32 @@ public class DoclingProducer extends DefaultProducer {
 
     /**
      * Flags managed by the producer that must not be overridden through custom arguments. The output directory is
-     * controlled by the producer via endpoint configuration or the {@link DoclingHeaders#OUTPUT_FILE_PATH} header.
+     * controlled by the producer via endpoint configuration or the {@link DoclingHeaders#OUTPUT_FILE_PATH} header, and
+     * the producer reads the output files from it.
      */
-    private static final Set<String> PRODUCER_MANAGED_FLAGS = Set.of("--output", "-o");
+    private static final Set<String> PRODUCER_MANAGED_FLAGS = Set.of("--output", "-o", "--output-file");
+
+    /**
+     * The flags whose value is a {@code KEY=VALUE} option of the engine of a stage. docling decodes the value as JSON
+     * first, and as a plain string otherwise.
+     */
+    private static final Set<String> ENGINE_OPTION_FLAGS
+            = Set.of("--ocr-option", "--layout-option", "--table-structure-option");
+
+    /**
+     * The engine options that a custom argument must not set: those that choose an executable, such as
+     * {@code tesseract_cmd} of the Tesseract engine, a remote endpoint, such as {@code url} of the KServe engines, or
+     * the headers sent to it. The keys are matched by pattern, so that a new option of docling or an option of an
+     * external plugin is rejected as well. No other option of the engines of docling 2.157.0 matches.
+     */
+    private static final Pattern REJECTED_ENGINE_OPTION_KEY
+            = Pattern.compile(".*_cmd|.*url.*|.*endpoint.*|headers", Pattern.CASE_INSENSITIVE);
+
+    private static final Pattern ENGINE_OPTION_KEY = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
+
+    private static final Pattern PATH_SEPARATORS = Pattern.compile("[/\\\\]");
+
+    private static final Pattern WINDOWS_DRIVE = Pattern.compile("[A-Za-z]:");
 
     private static final boolean POSIX_SUPPORTED = FileSystems.getDefault().supportedFileAttributeViews().contains("posix");
 
@@ -199,6 +237,11 @@ public class DoclingProducer extends DefaultProducer {
     protected void doStart() throws Exception {
         super.doStart();
         if (configuration.isUseDoclingServe()) {
+            if (ObjectHelper.isNotEmpty(configuration.getPageRange())) {
+                // fail at start instead of on every message
+                parsePageRange(configuration.getPageRange());
+            }
+
             String baseUrl = configuration.getDoclingServeUrl();
             if (baseUrl.endsWith("/")) {
                 baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
@@ -226,7 +269,8 @@ public class DoclingProducer extends DefaultProducer {
             // or an OAuth profile that will supply one at request time.
             if (useBearerToken && (ObjectHelper.isNotEmpty(configuration.getOauthProfile())
                     || configuration.getAuthenticationToken() != null)) {
-                // the client has no bearer token option, so the Authorization header is added by this subclass.
+                // the client can only send a static bearer token, so the Authorization header is added by this
+                // subclass.
                 // When oauthProfile is set the token supplier re-resolves the token on every request so that
                 // short-lived OAuth tokens are refreshed automatically (camel-oauth caches them until expiry).
                 // Otherwise the configured static authenticationToken is used directly.
@@ -1611,9 +1655,7 @@ public class DoclingProducer extends DefaultProducer {
         if (configuration.getForceOcr() != null) {
             optionsBuilder.forceOcr(configuration.getForceOcr());
         }
-        if (configuration.getOcrEngine() != null) {
-            optionsBuilder.ocrEngine(OcrEngine.valueOf(configuration.getOcrEngine()));
-        }
+        applyOcrPreset(optionsBuilder);
         if (configuration.getPdfBackend() != null) {
             optionsBuilder.pdfBackend(PdfBackend.valueOf(configuration.getPdfBackend()));
         }
@@ -1626,8 +1668,23 @@ public class DoclingProducer extends DefaultProducer {
         if (configuration.getDoTableStructure() != null) {
             optionsBuilder.doTableStructure(configuration.getDoTableStructure());
         }
+        if (ObjectHelper.isNotEmpty(configuration.getTableStructurePreset())) {
+            optionsBuilder.tableStructurePreset(configuration.getTableStructurePreset());
+        }
+        if (ObjectHelper.isNotEmpty(configuration.getLayoutPreset())) {
+            optionsBuilder.layoutPreset(configuration.getLayoutPreset());
+        }
+        if (configuration.isDoPdfHeadingHierarchy()) {
+            // docling-java sends do_pdf_heading_hierarchy=true when the options are set; empty options keep the server
+            // defaults of each setting
+            optionsBuilder.headingHierarchyOptions(HeadingHierarchyOptions.builder().build());
+        }
         if (configuration.getPipeline() != null) {
             optionsBuilder.pipeline(ProcessingPipeline.valueOf(configuration.getPipeline()));
+        }
+        if (ObjectHelper.isNotEmpty(configuration.getVlmPipelinePreset())) {
+            // without a preset, docling-serve falls back to the legacy Granite-Docling model, not to its default preset
+            optionsBuilder.vlmPipelinePreset(configuration.getVlmPipelinePreset());
         }
         if (configuration.getDoCodeEnrichment() != null) {
             optionsBuilder.doCodeEnrichment(configuration.getDoCodeEnrichment());
@@ -1635,14 +1692,32 @@ public class DoclingProducer extends DefaultProducer {
         if (configuration.getDoFormulaEnrichment() != null) {
             optionsBuilder.doFormulaEnrichment(configuration.getDoFormulaEnrichment());
         }
+        if (ObjectHelper.isNotEmpty(configuration.getCodeFormulaPreset())) {
+            optionsBuilder.codeFormulaPreset(configuration.getCodeFormulaPreset());
+        }
         if (configuration.getDoPictureClassification() != null) {
             optionsBuilder.doPictureClassification(configuration.getDoPictureClassification());
+        }
+        if (ObjectHelper.isNotEmpty(configuration.getPictureClassificationPreset())) {
+            optionsBuilder.pictureClassificationPreset(configuration.getPictureClassificationPreset());
         }
         if (configuration.getDoPictureDescription() != null) {
             optionsBuilder.doPictureDescription(configuration.getDoPictureDescription());
         }
+        if (ObjectHelper.isNotEmpty(configuration.getPictureDescriptionPreset())) {
+            optionsBuilder.pictureDescriptionPreset(configuration.getPictureDescriptionPreset());
+        }
+        if (configuration.getDoChartExtraction() != null) {
+            optionsBuilder.doChartExtraction(configuration.getDoChartExtraction());
+        }
+        if (ObjectHelper.isNotEmpty(configuration.getChartExtractionPreset())) {
+            optionsBuilder.chartExtractionPreset(configuration.getChartExtractionPreset());
+        }
         if (configuration.getIncludeImages() != null) {
             optionsBuilder.includeImages(configuration.getIncludeImages());
+        }
+        if (configuration.getIncludePageImages() != null) {
+            optionsBuilder.includePageImages(configuration.getIncludePageImages());
         }
         if (configuration.getImageExportMode() != null) {
             optionsBuilder.imageExportMode(ImageRefMode.valueOf(configuration.getImageExportMode()));
@@ -1659,6 +1734,57 @@ public class DoclingProducer extends DefaultProducer {
         if (configuration.getMdPageBreakPlaceholder() != null) {
             optionsBuilder.mdPageBreakPlaceholder(configuration.getMdPageBreakPlaceholder());
         }
+        if (configuration.getMdCompactTables() != null) {
+            optionsBuilder.mdCompactTables(configuration.getMdCompactTables());
+        }
+        if (ObjectHelper.isNotEmpty(configuration.getPageRange())) {
+            optionsBuilder.pageRange(parsePageRange(configuration.getPageRange()));
+        }
+    }
+
+    /**
+     * Sends {@code ocrPreset}, or else the deprecated {@code ocrEngine}. docling-serve copies {@code ocr_engine} to
+     * {@code ocr_preset} only when no preset is sent, so the preset wins anyway: {@code ocr_engine} is then not sent at
+     * all.
+     */
+    @SuppressWarnings("deprecation")
+    private void applyOcrPreset(ConvertDocumentOptions.Builder optionsBuilder) {
+        if (ObjectHelper.isNotEmpty(configuration.getOcrPreset())) {
+            optionsBuilder.ocrPreset(configuration.getOcrPreset());
+        } else if (configuration.getOcrEngine() != null) {
+            optionsBuilder.ocrEngine(OcrEngine.valueOf(configuration.getOcrEngine()));
+        }
+    }
+
+    /**
+     * Parses the {@code pageRange} option the way the docling CLI parses {@code --page-range}: FIRST-LAST or a single
+     * page, the first page being 1, and LAST not before FIRST.
+     *
+     * @return the first and the last page, as {@code page_range} of docling-serve expects them
+     */
+    static List<Integer> parsePageRange(String pageRange) {
+        String text = pageRange.trim();
+        int dash = text.indexOf('-');
+        int first;
+        int last;
+        try {
+            if (dash >= 0) {
+                first = Integer.parseInt(text.substring(0, dash).trim());
+                last = Integer.parseInt(text.substring(dash + 1).trim());
+            } else {
+                first = Integer.parseInt(text);
+                last = first;
+            }
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "Invalid pageRange " + pageRange + ": use FIRST-LAST, such as 1-4, or a single page", e);
+        }
+        if (first < 1 || last < first) {
+            throw new IllegalArgumentException(
+                    "Invalid pageRange " + pageRange + ": the first page is 1, and the last page must not be before"
+                                               + " the first one");
+        }
+        return List.of(first, last);
     }
 
     /**
@@ -1683,11 +1809,11 @@ public class DoclingProducer extends DefaultProducer {
      * Maps the {@code outputFormat} of the exchange to the format asked of docling-serve.
      * <p>
      * docling-serve fills only the content fields of the formats it was asked for, and it has no field for the split
-     * pages: {@code DocumentResponse} carries {@code doctagsContent}, {@code htmlContent}, {@code jsonContent},
-     * {@code markdownContent} and {@code textContent}, and the html one is filled only when HTML is requested. Asking
-     * it for {@code html_split_page} therefore returns a response whose content fields are all null, and the exchange
-     * body comes out empty, so it fails with the reason instead. An unknown value, such as a typo, fails too, rather
-     * than converting to Markdown.
+     * pages: {@code DocumentResponse} carries {@code doclangContent}, {@code doctagsContent}, {@code htmlContent},
+     * {@code jsonContent}, {@code markdownContent} and {@code textContent}, and the html one is filled only when HTML
+     * is requested. Asking it for {@code html_split_page} therefore returns a response whose content fields are all
+     * null, and the exchange body comes out empty, so it fails with the reason instead. An unknown value, such as a
+     * typo, fails too, rather than converting to Markdown.
      */
     OutputFormat mapToOutputFormat(String outputFormat) {
         if (outputFormat == null) {
@@ -1707,6 +1833,8 @@ public class DoclingProducer extends DefaultProducer {
                 return OutputFormat.TEXT;
             case "doctags":
                 return OutputFormat.DOCTAGS;
+            case "doclang":
+                return OutputFormat.DOCLANG;
             case "html_split_page":
                 throw new IllegalArgumentException(
                         "outputFormat " + outputFormat + " is not supported: docling-serve does not return the split"
@@ -1716,7 +1844,7 @@ public class DoclingProducer extends DefaultProducer {
             default:
                 throw new IllegalArgumentException(
                         "outputFormat " + outputFormat + " is not supported. Use one of markdown, md, html, json, text,"
-                                                   + " txt or doctags");
+                                                   + " txt, doctags or doclang");
         }
     }
 
@@ -2203,9 +2331,11 @@ public class DoclingProducer extends DefaultProducer {
 
     /**
      * Validates custom CLI arguments using an allowlist approach. Only recognized docling CLI flags are permitted.
-     * Producer-managed flags, shell metacharacters, absolute paths, and path traversal sequences are rejected.
+     * Producer-managed flags, shell metacharacters, absolute paths, and path traversal sequences are rejected. The
+     * values of the engine option flags are also checked as {@code KEY=VALUE} options.
      */
     private void validateCustomArguments(List<String> customArgs) {
+        boolean engineOptionValue = false;
         for (int i = 0; i < customArgs.size(); i++) {
             String arg = customArgs.get(i);
 
@@ -2215,6 +2345,12 @@ public class DoclingProducer extends DefaultProducer {
 
             rejectShellMetacharacters(arg, i);
 
+            if (engineOptionValue) {
+                // the docling CLI takes the next argument as the value of the flag, even when it starts with a dash
+                validateEngineOption(arg, i);
+            }
+            engineOptionValue = ENGINE_OPTION_FLAGS.contains(arg.toLowerCase(Locale.ROOT));
+
             if (arg.startsWith("--")) {
                 validateLongFlag(arg, i);
             } else if (arg.startsWith("-")) {
@@ -2222,6 +2358,12 @@ public class DoclingProducer extends DefaultProducer {
             } else {
                 validatePathSafety(arg, i);
             }
+        }
+        if (engineOptionValue) {
+            // the docling CLI would take the next argument of the producer as the value
+            throw new IllegalArgumentException(
+                    "Custom argument at index " + (customArgs.size() - 1)
+                                               + " must be followed by an engine option in the KEY=VALUE form");
         }
     }
 
@@ -2247,14 +2389,49 @@ public class DoclingProducer extends DefaultProducer {
         if (arg.contains("=")) {
             String value = arg.substring(arg.indexOf('=') + 1);
             validatePathSafety(value, index);
+            if (ENGINE_OPTION_FLAGS.contains(flagLower)) {
+                validateEngineOption(value, index);
+            }
         }
+    }
+
+    /**
+     * Validates the {@code KEY=VALUE} value of an engine option flag. The key must be the name of an option, and not
+     * one that chooses an executable or a remote endpoint. The value is checked on its own with the path restrictions
+     * of the other arguments, as the {@code KEY=} prefix would make an absolute path look relative. docling decodes the
+     * value as JSON first, so a JSON string, list or object is rejected: a quoted path would not look like one, and the
+     * structured options choose models and remote engines.
+     */
+    private static void validateEngineOption(String option, int index) {
+        int separator = option.indexOf('=');
+        String key = separator >= 0 ? option.substring(0, separator) : option;
+        if (separator < 0 || !ENGINE_OPTION_KEY.matcher(key).matches()) {
+            throw new IllegalArgumentException(
+                    "Custom argument at index " + index
+                                               + " must be an engine option in the KEY=VALUE form, where KEY is the name of an option");
+        }
+        if (REJECTED_ENGINE_OPTION_KEY.matcher(key).matches()) {
+            throw new IllegalArgumentException(
+                    "Custom argument at index " + index + " sets the engine option " + key
+                                               + ", which is not allowed: it chooses the executable or the remote endpoint of the engine, or the headers sent to it");
+        }
+
+        String value = option.substring(separator + 1);
+        // the whitespace that JSON allows before a value
+        String json = value.replaceFirst("^[ \\t\\n\\r]+", "");
+        if (json.startsWith("\"") || json.startsWith("[") || json.startsWith("{")) {
+            throw new IllegalArgumentException(
+                    "Custom argument at index " + index + " sets the engine option " + key
+                                               + " to a JSON string, list or object, which is not allowed: use a plain value");
+        }
+        validatePathSafety(value, index);
     }
 
     private void validateShortFlag(String arg, int index) {
         String flagLower = arg.toLowerCase();
 
-        // Allow -v, -vv, -vvv (verbosity levels)
-        if (flagLower.matches("-v+")) {
+        // Allow -v, -vv, -vvv (verbosity levels), and -q (quiet)
+        if (flagLower.matches("-v+") || "-q".equals(arg)) {
             return;
         }
 
@@ -2282,9 +2459,15 @@ public class DoclingProducer extends DefaultProducer {
     }
 
     private static void validatePathSafety(String value, int index) {
-        if (value.contains("../") || value.contains("..\\")) {
+        if (value.contains("../") || value.contains("..\\") || PATH_SEPARATORS.splitAsStream(value).anyMatch(".."::equals)) {
             throw new IllegalArgumentException(
                     "Custom argument at index " + index + " contains a relative path traversal sequence");
+        }
+        // a path rooted without a drive, or relative to a drive, is not absolute for Windows, but it leaves the working
+        // directory all the same
+        if (value.startsWith("/") || value.startsWith("\\") || WINDOWS_DRIVE.matcher(value).lookingAt()) {
+            throw new IllegalArgumentException(
+                    "Custom argument at index " + index + " must not be an absolute path");
         }
         // Normalize path-like values to detect absolute paths or traversal via redundant separators
         if (value.contains("/") || value.contains("\\")) {

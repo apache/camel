@@ -58,6 +58,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "batchTimeout": target.getConfiguration().setBatchTimeout(property(camelContext, long.class, value)); return true;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
+        case "chartextractionpreset":
+        case "chartExtractionPreset": target.getConfiguration().setChartExtractionPreset(property(camelContext, java.lang.String.class, value)); return true;
         case "chunkingincluderawtext":
         case "chunkingIncludeRawText": target.getConfiguration().setChunkingIncludeRawText(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "chunkingmaxtokens":
@@ -68,15 +70,21 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "chunkingTokenizer": target.getConfiguration().setChunkingTokenizer(property(camelContext, java.lang.String.class, value)); return true;
         case "chunkingusemarkdowntables":
         case "chunkingUseMarkdownTables": target.getConfiguration().setChunkingUseMarkdownTables(property(camelContext, java.lang.Boolean.class, value)); return true;
+        case "codeformulapreset":
+        case "codeFormulaPreset": target.getConfiguration().setCodeFormulaPreset(property(camelContext, java.lang.String.class, value)); return true;
         case "contentinbody":
         case "contentInBody": target.getConfiguration().setContentInBody(property(camelContext, boolean.class, value)); return true;
         case "delay": target.setDelay(property(camelContext, long.class, value)); return true;
+        case "dochartextraction":
+        case "doChartExtraction": target.getConfiguration().setDoChartExtraction(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "docodeenrichment":
         case "doCodeEnrichment": target.getConfiguration().setDoCodeEnrichment(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "doformulaenrichment":
         case "doFormulaEnrichment": target.getConfiguration().setDoFormulaEnrichment(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "doocr":
         case "doOcr": target.getConfiguration().setDoOcr(property(camelContext, java.lang.Boolean.class, value)); return true;
+        case "dopdfheadinghierarchy":
+        case "doPdfHeadingHierarchy": target.getConfiguration().setDoPdfHeadingHierarchy(property(camelContext, boolean.class, value)); return true;
         case "dopictureclassification":
         case "doPictureClassification": target.getConfiguration().setDoPictureClassification(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "dopicturedescription":
@@ -112,16 +120,22 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "includeLayoutInfo": target.getConfiguration().setIncludeLayoutInfo(property(camelContext, boolean.class, value)); return true;
         case "includemetadatainheaders":
         case "includeMetadataInHeaders": target.getConfiguration().setIncludeMetadataInHeaders(property(camelContext, boolean.class, value)); return true;
+        case "includepageimages":
+        case "includePageImages": target.getConfiguration().setIncludePageImages(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "includerawmetadata":
         case "includeRawMetadata": target.getConfiguration().setIncludeRawMetadata(property(camelContext, boolean.class, value)); return true;
         case "initialdelay":
         case "initialDelay": target.setInitialDelay(property(camelContext, long.class, value)); return true;
         case "inputbasedirectory":
         case "inputBaseDirectory": target.getConfiguration().setInputBaseDirectory(property(camelContext, java.lang.String.class, value)); return true;
+        case "layoutpreset":
+        case "layoutPreset": target.getConfiguration().setLayoutPreset(property(camelContext, java.lang.String.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
         case "maxfilesize":
         case "maxFileSize": target.getConfiguration().setMaxFileSize(property(camelContext, long.class, value)); return true;
+        case "mdcompacttables":
+        case "mdCompactTables": target.getConfiguration().setMdCompactTables(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "mdpagebreakplaceholder":
         case "mdPageBreakPlaceholder": target.getConfiguration().setMdPageBreakPlaceholder(property(camelContext, java.lang.String.class, value)); return true;
         case "oauthprofile":
@@ -130,13 +144,21 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "ocrEngine": target.getConfiguration().setOcrEngine(property(camelContext, java.lang.String.class, value)); return true;
         case "ocrlanguage":
         case "ocrLanguage": target.getConfiguration().setOcrLanguage(property(camelContext, java.lang.String.class, value)); return true;
+        case "ocrpreset":
+        case "ocrPreset": target.getConfiguration().setOcrPreset(property(camelContext, java.lang.String.class, value)); return true;
         case "operation": target.getConfiguration().setOperation(property(camelContext, org.apache.camel.component.docling.DoclingOperations.class, value)); return true;
         case "outputbasedirectory":
         case "outputBaseDirectory": target.getConfiguration().setOutputBaseDirectory(property(camelContext, java.lang.String.class, value)); return true;
         case "outputformat":
         case "outputFormat": target.getConfiguration().setOutputFormat(property(camelContext, java.lang.String.class, value)); return true;
+        case "pagerange":
+        case "pageRange": target.getConfiguration().setPageRange(property(camelContext, java.lang.String.class, value)); return true;
         case "pdfbackend":
         case "pdfBackend": target.getConfiguration().setPdfBackend(property(camelContext, java.lang.String.class, value)); return true;
+        case "pictureclassificationpreset":
+        case "pictureClassificationPreset": target.getConfiguration().setPictureClassificationPreset(property(camelContext, java.lang.String.class, value)); return true;
+        case "picturedescriptionpreset":
+        case "pictureDescriptionPreset": target.getConfiguration().setPictureDescriptionPreset(property(camelContext, java.lang.String.class, value)); return true;
         case "pipeline": target.getConfiguration().setPipeline(property(camelContext, java.lang.String.class, value)); return true;
         case "pollstrategy":
         case "pollStrategy": target.setPollStrategy(property(camelContext, org.apache.camel.spi.PollingConsumerPollStrategy.class, value)); return true;
@@ -161,6 +183,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "tableCellMatching": target.getConfiguration().setTableCellMatching(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "tablemode":
         case "tableMode": target.getConfiguration().setTableMode(property(camelContext, java.lang.String.class, value)); return true;
+        case "tablestructurepreset":
+        case "tableStructurePreset": target.getConfiguration().setTableStructurePreset(property(camelContext, java.lang.String.class, value)); return true;
         case "timeunit":
         case "timeUnit": target.setTimeUnit(property(camelContext, java.util.concurrent.TimeUnit.class, value)); return true;
         case "useasyncmode":
@@ -169,6 +193,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "useDoclingServe": target.getConfiguration().setUseDoclingServe(property(camelContext, boolean.class, value)); return true;
         case "usefixeddelay":
         case "useFixedDelay": target.setUseFixedDelay(property(camelContext, boolean.class, value)); return true;
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": target.getConfiguration().setVlmPipelinePreset(property(camelContext, java.lang.String.class, value)); return true;
         case "workingdirectory":
         case "workingDirectory": target.getConfiguration().setWorkingDirectory(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
@@ -212,6 +238,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "batchTimeout": return long.class;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return boolean.class;
+        case "chartextractionpreset":
+        case "chartExtractionPreset": return java.lang.String.class;
         case "chunkingincluderawtext":
         case "chunkingIncludeRawText": return java.lang.Boolean.class;
         case "chunkingmaxtokens":
@@ -222,15 +250,21 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "chunkingTokenizer": return java.lang.String.class;
         case "chunkingusemarkdowntables":
         case "chunkingUseMarkdownTables": return java.lang.Boolean.class;
+        case "codeformulapreset":
+        case "codeFormulaPreset": return java.lang.String.class;
         case "contentinbody":
         case "contentInBody": return boolean.class;
         case "delay": return long.class;
+        case "dochartextraction":
+        case "doChartExtraction": return java.lang.Boolean.class;
         case "docodeenrichment":
         case "doCodeEnrichment": return java.lang.Boolean.class;
         case "doformulaenrichment":
         case "doFormulaEnrichment": return java.lang.Boolean.class;
         case "doocr":
         case "doOcr": return java.lang.Boolean.class;
+        case "dopdfheadinghierarchy":
+        case "doPdfHeadingHierarchy": return boolean.class;
         case "dopictureclassification":
         case "doPictureClassification": return java.lang.Boolean.class;
         case "dopicturedescription":
@@ -266,16 +300,22 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "includeLayoutInfo": return boolean.class;
         case "includemetadatainheaders":
         case "includeMetadataInHeaders": return boolean.class;
+        case "includepageimages":
+        case "includePageImages": return java.lang.Boolean.class;
         case "includerawmetadata":
         case "includeRawMetadata": return boolean.class;
         case "initialdelay":
         case "initialDelay": return long.class;
         case "inputbasedirectory":
         case "inputBaseDirectory": return java.lang.String.class;
+        case "layoutpreset":
+        case "layoutPreset": return java.lang.String.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
         case "maxfilesize":
         case "maxFileSize": return long.class;
+        case "mdcompacttables":
+        case "mdCompactTables": return java.lang.Boolean.class;
         case "mdpagebreakplaceholder":
         case "mdPageBreakPlaceholder": return java.lang.String.class;
         case "oauthprofile":
@@ -284,13 +324,21 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "ocrEngine": return java.lang.String.class;
         case "ocrlanguage":
         case "ocrLanguage": return java.lang.String.class;
+        case "ocrpreset":
+        case "ocrPreset": return java.lang.String.class;
         case "operation": return org.apache.camel.component.docling.DoclingOperations.class;
         case "outputbasedirectory":
         case "outputBaseDirectory": return java.lang.String.class;
         case "outputformat":
         case "outputFormat": return java.lang.String.class;
+        case "pagerange":
+        case "pageRange": return java.lang.String.class;
         case "pdfbackend":
         case "pdfBackend": return java.lang.String.class;
+        case "pictureclassificationpreset":
+        case "pictureClassificationPreset": return java.lang.String.class;
+        case "picturedescriptionpreset":
+        case "pictureDescriptionPreset": return java.lang.String.class;
         case "pipeline": return java.lang.String.class;
         case "pollstrategy":
         case "pollStrategy": return org.apache.camel.spi.PollingConsumerPollStrategy.class;
@@ -315,6 +363,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "tableCellMatching": return java.lang.Boolean.class;
         case "tablemode":
         case "tableMode": return java.lang.String.class;
+        case "tablestructurepreset":
+        case "tableStructurePreset": return java.lang.String.class;
         case "timeunit":
         case "timeUnit": return java.util.concurrent.TimeUnit.class;
         case "useasyncmode":
@@ -323,6 +373,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "useDoclingServe": return boolean.class;
         case "usefixeddelay":
         case "useFixedDelay": return boolean.class;
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": return java.lang.String.class;
         case "workingdirectory":
         case "workingDirectory": return java.lang.String.class;
         default: return null;
@@ -367,6 +419,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "batchTimeout": return target.getConfiguration().getBatchTimeout();
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
+        case "chartextractionpreset":
+        case "chartExtractionPreset": return target.getConfiguration().getChartExtractionPreset();
         case "chunkingincluderawtext":
         case "chunkingIncludeRawText": return target.getConfiguration().getChunkingIncludeRawText();
         case "chunkingmaxtokens":
@@ -377,15 +431,21 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "chunkingTokenizer": return target.getConfiguration().getChunkingTokenizer();
         case "chunkingusemarkdowntables":
         case "chunkingUseMarkdownTables": return target.getConfiguration().getChunkingUseMarkdownTables();
+        case "codeformulapreset":
+        case "codeFormulaPreset": return target.getConfiguration().getCodeFormulaPreset();
         case "contentinbody":
         case "contentInBody": return target.getConfiguration().isContentInBody();
         case "delay": return target.getDelay();
+        case "dochartextraction":
+        case "doChartExtraction": return target.getConfiguration().getDoChartExtraction();
         case "docodeenrichment":
         case "doCodeEnrichment": return target.getConfiguration().getDoCodeEnrichment();
         case "doformulaenrichment":
         case "doFormulaEnrichment": return target.getConfiguration().getDoFormulaEnrichment();
         case "doocr":
         case "doOcr": return target.getConfiguration().getDoOcr();
+        case "dopdfheadinghierarchy":
+        case "doPdfHeadingHierarchy": return target.getConfiguration().isDoPdfHeadingHierarchy();
         case "dopictureclassification":
         case "doPictureClassification": return target.getConfiguration().getDoPictureClassification();
         case "dopicturedescription":
@@ -421,16 +481,22 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "includeLayoutInfo": return target.getConfiguration().isIncludeLayoutInfo();
         case "includemetadatainheaders":
         case "includeMetadataInHeaders": return target.getConfiguration().isIncludeMetadataInHeaders();
+        case "includepageimages":
+        case "includePageImages": return target.getConfiguration().getIncludePageImages();
         case "includerawmetadata":
         case "includeRawMetadata": return target.getConfiguration().isIncludeRawMetadata();
         case "initialdelay":
         case "initialDelay": return target.getInitialDelay();
         case "inputbasedirectory":
         case "inputBaseDirectory": return target.getConfiguration().getInputBaseDirectory();
+        case "layoutpreset":
+        case "layoutPreset": return target.getConfiguration().getLayoutPreset();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
         case "maxfilesize":
         case "maxFileSize": return target.getConfiguration().getMaxFileSize();
+        case "mdcompacttables":
+        case "mdCompactTables": return target.getConfiguration().getMdCompactTables();
         case "mdpagebreakplaceholder":
         case "mdPageBreakPlaceholder": return target.getConfiguration().getMdPageBreakPlaceholder();
         case "oauthprofile":
@@ -439,13 +505,21 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "ocrEngine": return target.getConfiguration().getOcrEngine();
         case "ocrlanguage":
         case "ocrLanguage": return target.getConfiguration().getOcrLanguage();
+        case "ocrpreset":
+        case "ocrPreset": return target.getConfiguration().getOcrPreset();
         case "operation": return target.getConfiguration().getOperation();
         case "outputbasedirectory":
         case "outputBaseDirectory": return target.getConfiguration().getOutputBaseDirectory();
         case "outputformat":
         case "outputFormat": return target.getConfiguration().getOutputFormat();
+        case "pagerange":
+        case "pageRange": return target.getConfiguration().getPageRange();
         case "pdfbackend":
         case "pdfBackend": return target.getConfiguration().getPdfBackend();
+        case "pictureclassificationpreset":
+        case "pictureClassificationPreset": return target.getConfiguration().getPictureClassificationPreset();
+        case "picturedescriptionpreset":
+        case "pictureDescriptionPreset": return target.getConfiguration().getPictureDescriptionPreset();
         case "pipeline": return target.getConfiguration().getPipeline();
         case "pollstrategy":
         case "pollStrategy": return target.getPollStrategy();
@@ -470,6 +544,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "tableCellMatching": return target.getConfiguration().getTableCellMatching();
         case "tablemode":
         case "tableMode": return target.getConfiguration().getTableMode();
+        case "tablestructurepreset":
+        case "tableStructurePreset": return target.getConfiguration().getTableStructurePreset();
         case "timeunit":
         case "timeUnit": return target.getTimeUnit();
         case "useasyncmode":
@@ -478,6 +554,8 @@ public class DoclingEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "useDoclingServe": return target.getConfiguration().isUseDoclingServe();
         case "usefixeddelay":
         case "useFixedDelay": return target.isUseFixedDelay();
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": return target.getConfiguration().getVlmPipelinePreset();
         case "workingdirectory":
         case "workingDirectory": return target.getConfiguration().getWorkingDirectory();
         default: return null;
