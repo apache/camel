@@ -685,12 +685,12 @@ chunking step, which gave vectors of no use. Marshal such a body before the endp
 `toString()` is the text to embed, add `convertBodyTo(String.class)`. For a `List` of such objects, set the body to a
 `List` of the texts to embed, or split it and set the body to the text of each element (for a camel-docling chunk,
 `${body.text}`). A class of your own with a type converter to `String` fails too when the text the converter gives is
-its `toString()`. A `Set` and an array of texts are not a batch: they are read as one value, and fail unless a type
-converter gives them a text other than their `toString()`.
+its `toString()`, or when the converter gives no text (`null`). A `Set` and an array of texts are not a batch: they are
+read as one value, and fail unless a type converter gives them a text other than their `toString()`.
 
 A number, a `UUID`, a `URI`, a `Date`, and a `java.time` value that is a `Temporal` or a `TemporalAmount` (such as a
-`LocalDate`, an `Instant` or a `Duration`) are still embedded as their text. Other `java.time` values, such as a
-`ZoneId` or a `MonthDay`, now fail as a POJO does.
+`LocalDate`, an `Instant` or a `Duration`) are still embedded as their text, and so is a `java.time` enum such as
+`Month`, as its name. Some other `java.time` values, such as a `ZoneId` or a `MonthDay`, now fail as a POJO does.
 
 A `null` element of a `List` body now fails with an `IllegalArgumentException` that names its index. Before, it was
 embedded as the text `null`.

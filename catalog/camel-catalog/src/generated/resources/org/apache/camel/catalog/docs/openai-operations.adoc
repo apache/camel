@@ -74,9 +74,10 @@ such a body first, for example with `marshal().json()`, or, when its `toString()
 to embed, or split the `List` and set the body to the text of each element, as the chunking example of the
 xref:ROOT:docling-component.adoc[Docling] component does with `${body.text}`.
 
-A value that Camel converts to no text, or fails to convert (such as a `File` that does not exist), fails with an
-`InvalidPayloadException` too: set the body to the text to embed first. For an element of a `List`, the message of the
-exception names its index and type.
+A value that Camel converts to no text fails with an `InvalidPayloadException` too: set the body to the text to embed
+first. An element of a `List` that Camel fails to convert, such as a `File` that does not exist, fails with an
+`InvalidPayloadException` whose message names its index and type, and whose cause is the error of the conversion. For
+the body itself, that error is thrown as it is.
 
 Only a `java.util.List` is embedded as a batch. A `Set` or an array of texts is read as one value, which Camel reads
 only as its `toString()` unless a type converter gives it another text, so it fails as above. A `null` element of a

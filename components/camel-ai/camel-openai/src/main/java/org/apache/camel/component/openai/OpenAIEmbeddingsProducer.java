@@ -30,7 +30,6 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
-import org.apache.camel.TypeConversionException;
 import org.apache.camel.TypeConverter;
 import org.apache.camel.component.ai.observability.GenAiErrorSupport;
 import org.apache.camel.component.ai.observability.GenAiObservability;
@@ -196,7 +195,8 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
             throws InvalidPayloadException {
         try {
             return converter.convertTo(String.class, exchange, item);
-        } catch (TypeConversionException e) {
+        } catch (RuntimeException e) {
+            // a TypeConversionException, or the error of a Future the converter waited for
             InvalidPayloadException failure = new InvalidPayloadException(
                     exchange, String.class, in,
                     elementOf(item, index) + "Camel could not convert it to text: " + e.getMessage());

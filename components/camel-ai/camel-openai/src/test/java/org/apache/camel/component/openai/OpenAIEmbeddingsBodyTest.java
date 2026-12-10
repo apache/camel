@@ -23,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -64,6 +65,7 @@ class OpenAIEmbeddingsBodyTest extends CamelTestSupport {
             .whenEmbedding("caf\u00e9").replyWithEmbedding(4).end()
             .whenEmbedding("42").replyWithEmbedding(4).end()
             .whenEmbedding("2026-12-10").replyWithEmbedding(4).end()
+            .whenEmbedding("DECEMBER").replyWithEmbedding(4).end()
             .whenEmbedding(ID.toString()).replyWithEmbedding(4).end()
             .whenEmbedding("{text=Revenue grew 12%}").replyWithEmbedding(4)
             .build();
@@ -262,12 +264,12 @@ class OpenAIEmbeddingsBodyTest extends CamelTestSupport {
     }
 
     @Test
-    void temporalIsSentAsItsTextAndOtherJavaTimeValuesFail() {
+    void temporalAndEnumAreSentAsTheirTextAndOtherJavaTimeValuesFail() {
         Exchange date = template.request("direct:embedding",
-                e -> e.getIn().setBody(List.of(LocalDate.of(2026, 12, 10), "Hello world")));
+                e -> e.getIn().setBody(List.of(LocalDate.of(2026, 12, 10), Month.DECEMBER)));
 
         assertThat(date.getException()).isNull();
-        assertThat(sentInputs()).containsExactly("2026-12-10", "Hello world");
+        assertThat(sentInputs()).containsExactly("2026-12-10", "DECEMBER");
 
         Exchange monthDay = template.send("direct:embedding", e -> e.getIn().setBody(MonthDay.of(12, 10)));
 
