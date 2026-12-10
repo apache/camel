@@ -389,12 +389,16 @@ producer fails to start. A negative value fails the startup.
 
 [source,yaml]
 ----
-- to:
-    uri: langchain4j-agent:support
-    parameters:
-      agentConfiguration: "#supportAgentConfig"
-      guardrailTags: support
-      guardrailMaxRetries: 3
+- route:
+    from:
+      uri: direct:support
+      steps:
+        - to:
+            uri: langchain4j-agent:support
+            parameters:
+              agentConfiguration: "#supportAgentConfig"
+              guardrailTags: support
+              guardrailMaxRetries: 3
 ----
 
 ==== Concurrent tool execution
