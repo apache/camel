@@ -55,6 +55,7 @@ import org.kiwiproject.consul.model.kv.Value;
 import org.kiwiproject.consul.model.session.ImmutableSessionCreatedResponse;
 import org.kiwiproject.consul.model.session.Session;
 import org.kiwiproject.consul.model.session.SessionInfo;
+import org.kiwiproject.consul.option.PutOptions;
 import org.kiwiproject.consul.option.QueryOptions;
 import org.mockito.ArgumentCaptor;
 import retrofit2.Call;
@@ -68,7 +69,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -523,11 +526,14 @@ class ConsulClusterViewRecoveryTest {
             // stub the dc-aware variants that the production code now calls
             when(sessionClient.createSession(any(Session.class), eq("dc2")))
                     .thenAnswer(inv -> ImmutableSessionCreatedResponse.builder().id("session-dc2").build());
-            when(sessionClient.renewSession(eq("session-dc2"), eq("dc2")))
+            when(sessionClient.renewSession(eq("dc2"), eq("session-dc2")))
                     .thenReturn(Optional.of(mock(SessionInfo.class)));
             when(sessionClient.getSessionInfo(eq("session-dc2"), eq("dc2")))
                     .thenReturn(Optional.of(mock(SessionInfo.class)));
-            when(keyValueClient.acquireLock(eq(PATH), eq("session-dc2"), eq("dc2"))).thenReturn(true);
+            when(keyValueClient.putValue(eq(PATH), eq(""), eq(0L),
+                    argThat((PutOptions opts) -> opts.getAcquire().map("session-dc2"::equals).orElse(false)
+                            && opts.getDc().map("dc2"::equals).orElse(false))))
+                    .thenReturn(true);
 
             ConsulClusterConfiguration cfg = new ConsulClusterConfiguration() {
                 @Override
@@ -562,8 +568,10 @@ class ConsulClusterViewRecoveryTest {
             assertEquals(Optional.of("dc2"), opts.getDatacenter(),
                     "Expected datacenter 'dc2' but got: " + opts.getDatacenter());
 
-            // verify acquireLock was called with the datacenter
-            verify(keyValueClient, timeout(5000).atLeastOnce()).acquireLock(eq(PATH), anyString(), eq("dc2"));
+            // verify acquireLock (via putValue with PutOptions) was called with the correct session and datacenter
+            verify(keyValueClient, timeout(5000).atLeastOnce()).putValue(eq(PATH), eq(""), anyLong(),
+                    argThat((PutOptions opts) -> opts.getAcquire().isPresent()
+                            && opts.getDc().map("dc2"::equals).orElse(false)));
         } finally {
             otherContext.stop();
             // verify destroySession was called with the datacenter on shutdown

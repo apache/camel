@@ -41,6 +41,7 @@ import org.kiwiproject.consul.model.ConsulResponse;
 import org.kiwiproject.consul.model.kv.Value;
 import org.kiwiproject.consul.model.session.ImmutableSession;
 import org.kiwiproject.consul.model.session.SessionInfo;
+import org.kiwiproject.consul.option.ImmutablePutOptions;
 import org.kiwiproject.consul.option.QueryOptions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -153,7 +154,8 @@ final class ConsulClusterView extends AbstractCamelClusterView {
                     String dc = configuration.getDatacenter();
                     try {
                         boolean released = dc != null
-                                ? keyValueClient.releaseLock(this.path, sid, dc)
+                                ? keyValueClient.putValue(this.path, "", 0,
+                                        ImmutablePutOptions.builder().release(sid).dc(dc).build())
                                 : keyValueClient.releaseLock(this.path, sid);
                         if (released) {
                             LOGGER.debug("Successfully released lock on path '{}' with id '{}'", path, sid);
@@ -192,7 +194,7 @@ final class ConsulClusterView extends AbstractCamelClusterView {
     private void renewSession(String sid) {
         try {
             String dc = configuration.getDatacenter();
-            if ((dc != null ? sessionClient.renewSession(sid, dc) : sessionClient.renewSession(sid)).isPresent()) {
+            if ((dc != null ? sessionClient.renewSession(dc, sid) : sessionClient.renewSession(sid)).isPresent()) {
                 return;
             }
         } catch (ConsulException e) {
@@ -242,7 +244,9 @@ final class ConsulClusterView extends AbstractCamelClusterView {
             String dc = configuration.getDatacenter();
             if (dc != null) {
                 return sessionClient.getSessionInfo(sid, dc)
-                        .map(si -> keyValueClient.acquireLock(path, sid, dc)).orElse(Boolean.FALSE);
+                        .map(si -> keyValueClient.putValue(path, "", 0,
+                                ImmutablePutOptions.builder().acquire(sid).dc(dc).build()))
+                        .orElse(Boolean.FALSE);
             }
             return sessionClient.getSessionInfo(sid)
                     .map(si -> keyValueClient.acquireLock(path, sid)).orElse(Boolean.FALSE);
