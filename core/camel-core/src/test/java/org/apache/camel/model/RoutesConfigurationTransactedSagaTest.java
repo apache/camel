@@ -464,7 +464,12 @@ public class RoutesConfigurationTransactedSagaTest extends ContextTestSupport {
             }
         });
 
-        // adviceWith finds the step by the parent it was moved into (the transacted), not the route it was written in
+        // the step moved into the transacted gets it as parent when the route is prepared. Assert it before adviceWith:
+        // adviceWith prepares the route again, and initParent then sets the parents anyway. weaveById alone cannot tell,
+        // as AdviceWithTasks also looks into the last output when all outputs of the parent (the route) are abstract
+        TransactedDefinition prepared = assertSingleTransacted("a");
+        assertSame(prepared, prepared.getOutputs().get(0).getParent());
+
         AdviceWith.adviceWith(context, "a", a -> a.weaveById("x").replace().to("mock:y"));
         context.start();
 
