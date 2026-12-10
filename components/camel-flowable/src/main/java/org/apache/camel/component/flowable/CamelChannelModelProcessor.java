@@ -49,7 +49,7 @@ public class CamelChannelModelProcessor implements ChannelModelProcessor {
 
     @Override
     public boolean canProcessIfChannelModelAlreadyRegistered(ChannelModel channelModel) {
-        return channelModel instanceof CamelInboundChannelModel || channelModel instanceof CamelOutboundChannelModel;
+        return channelModel instanceof CamelOutboundChannelModel;
     }
 
     @Override
@@ -147,19 +147,6 @@ public class CamelChannelModelProcessor implements ChannelModelProcessor {
     public void unregisterChannelModel(
             ChannelModel channelModel, String tenantId, EventRepositoryService eventRepositoryService) {
 
-        if (channelModel instanceof CamelInboundChannelModel) {
-            String routeId = channelModel.getKey();
-            try {
-                if (camelContext.getRoute(routeId) != null) {
-                    camelContext.getRouteController().stopRoute(routeId);
-                    camelContext.removeRoute(routeId);
-                    logger.debug("Unregistered inbound channel route {} in tenant {}", routeId, tenantId);
-                }
-            } catch (Exception e) {
-                throw new FlowableException(
-                        "Error removing route for inbound channel " + channelModel.getKey() + " in tenant " + tenantId, e);
-            }
-        }
     }
 
     public void setCamelContext(CamelContext camelContext) {
