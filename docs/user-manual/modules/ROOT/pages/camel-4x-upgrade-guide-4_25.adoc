@@ -13,6 +13,25 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-ai-tool - validate tool arguments and structured results by default
+
+The `camel-ai-tool` component now validates tool arguments against the declared input JSON Schema before invoking the
+route, and validates structured results against the declared output JSON Schema. Validation is enabled by default.
+Calls with values that violate the advertised schema (including nested types, enums, and formats) now return an
+argument error instead of reaching the route. Known `format` keywords are now enforced, including for Draft 2019-09 and
+Draft 2020-12 schemas: values that do not match formats such as `email` or `date-time` are rejected. Unknown or custom
+formats, such as `currency`, remain annotations and are not rejected by the default validator. A structured result that
+violates its output schema now fails as a tool error; validation details are written to the log.
+
+With validation enabled, an `argSchema` or `outputSchema` that is not valid for its declared JSON Schema
+dialect, or an unsupported `$schema` dialect, now fails route startup and can prevent the `CamelContext` from
+starting. Invalid JSON itself still fails parsing regardless of the opt-out.
+
+Setting `schemaValidationEnabled=false` on the `ai-tool` component or endpoint skips startup JSON Schema
+meta-schema validation and per-call argument/result validation. It does not skip JSON parsing or typed enum
+conversion. With this opt-out, an MCP server can refuse to publish a tool with an invalid schema while its
+Camel route continues running. Correct the schema or route data before removing the opt-out.
+
 === camel-a2a - generated agent cards advertise the consumer interface
 
 Generated consumer agent cards now publish a `supportedInterfaces` entry for the configured protocol binding.
