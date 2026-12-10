@@ -187,4 +187,31 @@ class CitrusTestDocsTest {
         assertThat(call("camel_catalog_doc", Map.of("name", "citrus-test")).getString("endpointsHint"))
                 .contains("docPage=endpoints");
     }
+
+    @Test
+    void theConfigurationOfATest() throws Exception {
+        for (String page : List.of("configuration", "beans", "configuration:beans")) {
+            JsonObject answer = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", page));
+            assertThat(answer.getString("page")).as(page).isEqualTo("configuration");
+        }
+        JsonObject answer = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "configuration"));
+        assertThat(answer.getString("yaml")).startsWith("configuration:").contains("  beans:", "    - name: <string>",
+                "      type: <string>", "      properties:");
+        assertThat(answer.getString("example")).isEqualTo(CitrusTestDocs.CONFIGURATION_EXAMPLE)
+                .startsWith("# deps: org.apache.artemis:artemis-jakarta-client:")
+                .doesNotContain("${");
+        assertThat(answer.getString("classpathNote")).contains("# deps: <groupId>:<artifactId>:<version>");
+
+        // the jms endpoint, and its variants, say what connectionFactory is
+        for (String page : List.of("endpoints:jms", "endpoints:jms:synchronous")) {
+            JsonObject jms = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", page));
+            assertThat(jms.getString("connectionFactoryNote")).as(page)
+                    .isEqualTo(CitrusTestDocs.CONNECTION_FACTORY_NOTE);
+        }
+        JsonObject kafka = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "endpoints:kafka"));
+        assertThat(kafka.get("connectionFactoryNote")).isNull();
+
+        JsonObject overview = call("camel_catalog_doc", Map.of("name", "citrus-test"));
+        assertThat(overview.getString("configurationHint")).contains("docPage=configuration");
+    }
 }

@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.apache.camel.dsl.jbang.core.common.CitrusCatalogVersion;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import tools.jackson.databind.JsonNode;
@@ -91,6 +92,52 @@ public final class CitrusTestDocs {
                     body:
                       data: '{"orderId": "ORD-1001"}'
             """;
+    /** The words of a docPage that ask for the configuration of a test: its beans (docPage=configuration, beans). */
+    private static final Set<String> CONFIGURATION_WORDS = Set.of("configuration", "beans", "bean");
+    /**
+     * The clients of the brokers Citrus has none of, by the package of their classes: a bean of such a class needs its
+     * Maven artifact on a # deps: line of the test, or camel test run fails with a ClassNotFoundException.
+     */
+    static final Map<String, String> BEAN_CLIENTS = Map.of(
+            "org.apache.activemq.artemis.", "org.apache.artemis:artemis-jakarta-client:"
+                                            + CitrusCatalogVersion.ARTEMIS_VERSION);
+    /** What connectionFactory of a jms endpoint is, for the endpoint pages and the checks. */
+    static final String CONNECTION_FACTORY_NOTE
+            = "connectionFactory is the name of a bean of the test, not a class or a URL: declare the bean under"
+              + " configuration: beans: with its class and properties (camel_catalog_doc name=citrus-test"
+              + " docPage=configuration), such as the ActiveMQConnectionFactory of an Artemis broker. Citrus has no JMS"
+              + " client of its own: the test names the client of the broker with a line at its top, # deps: "
+              + BEAN_CLIENTS.get("org.apache.activemq.artemis.");
+    /** A test with the beans of a jms endpoint, checked against the test schema by the tests. */
+    static final String CONFIGURATION_EXAMPLE = """
+            # deps: %s
+            name: stock-service-test
+            configuration:
+              beans:
+                - name: artemisCF
+                  type: org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory
+                  properties:
+                    brokerURL: tcp://localhost:61616
+                    user: artemis
+                    password: artemis
+            endpoints:
+              - jms:
+                  synchronous:
+                    name: stockService
+                    destination: stock
+                    connectionFactory: artemisCF
+            actions:
+              - send:
+                  endpoint: stockService
+                  message:
+                    body:
+                      data: '{"orderId": "ORD-1001"}'
+              - receive:
+                  endpoint: stockService
+                  message:
+                    body:
+                      data: reserved
+            """.formatted(BEAN_CLIENTS.get("org.apache.activemq.artemis."));
     private static final ObjectMapper JSON = JsonMapper.builderWithJackson2Defaults().build();
 
     private static volatile String sample;
@@ -155,6 +202,9 @@ public final class CitrusTestDocs {
         if (action == null || action.isBlank() || isCitrusTest(action) || "main".equalsIgnoreCase(action.trim())) {
             return overview();
         }
+        if (isConfigurationPage(action)) {
+            return configuration();
+        }
         List<String> endpoint = endpointPath(action);
         if (endpoint != null) {
             return endpoint.isEmpty() ? endpoints() : endpoint(endpoint, all);
@@ -166,7 +216,8 @@ public final class CitrusTestDocs {
             err.put("actions", actionNames());
             err.put("endpoints", new JsonArray(endpointTypes()));
             err.put("hint", "docPage=<action>, with its group as http:sendRequest or camel:cli:run; docPage=endpoints"
-                            + " lists the endpoint types, docPage=endpoints:<type> gives the keys of one");
+                            + " lists the endpoint types, docPage=endpoints:<type> gives the keys of one, and"
+                            + " docPage=configuration the beans of a test");
             return err;
         }
         JsonObject answer = action(path, all);
@@ -184,7 +235,64 @@ public final class CitrusTestDocs {
      */
     public static boolean isAction(String text) {
         return text != null && !text.isBlank() && CitrusTestChecks.hasSchema()
-                && (actionPath(text) != null || endpointPath(text) != null);
+                && (actionPath(text) != null || endpointPath(text) != null || isConfigurationPage(text));
+    }
+
+    /** The Maven artifact of the client a bean of the class needs (# deps:), or null for a class of no such client. */
+    static String clientOf(String type) {
+        if (type == null) {
+            return null;
+        }
+        for (Map.Entry<String, String> e : BEAN_CLIENTS.entrySet()) {
+            if (type.trim().startsWith(e.getKey())) {
+                return e.getValue();
+            }
+        }
+        return null;
+    }
+
+    /** Whether a docPage asks for the configuration of a test: configuration, beans, configuration:beans. */
+    static boolean isConfigurationPage(String text) {
+        List<String> words = List.of(text.trim().toLowerCase(Locale.ROOT).split("[\\s:./]+"));
+        return !words.isEmpty() && CONFIGURATION_WORDS.containsAll(words);
+    }
+
+    /**
+     * The configuration of a test: the beans it declares, which an endpoint uses by name, as the connection factory of
+     * a jms endpoint. A model that wrote a JMS test put the class and the broker URL of the connection factory in the
+     * endpoint (connectionFactory.brokerURL: ..., Camel's way), and its docPage=configuration found no page
+     * (connect-service-jms-request-reply step 6 of the local-model benchmark, qwen4, Dec 2026: no test written in 25
+     * calls).
+     */
+    private static JsonObject configuration() {
+        JsonNode node = deref(CitrusTestChecks.schema().model().at("/properties/configuration"));
+        List<String> lines = new ArrayList<>();
+        lines.add("configuration:" + comment(description(node), null));
+        for (Map.Entry<String, JsonNode> e : properties(node).entrySet()) {
+            lines.add("  " + e.getKey() + ":" + comment(description(e.getValue()), null));
+            JsonNode item = items(e.getValue());
+            String indent = "    - ";
+            for (Map.Entry<String, JsonNode> k : properties(item).entrySet()) {
+                lines.add(indent + k.getKey() + ": <" + type(k.getValue()) + ">"
+                          + comment(describe(k.getValue()), null));
+                indent = "      ";
+            }
+        }
+        JsonObject answer = new JsonObject();
+        answer.put("kind", NAME);
+        answer.put("page", "configuration");
+        answer.put("description", "A key of the test next to endpoints: and actions:. Each bean is made from its class"
+                                  + " with the properties set by its setters, and is used by its name, such as"
+                                  + " connectionFactory: artemisCF of a jms endpoint.");
+        answer.put("yaml", String.join("\n", lines) + "\n");
+        answer.put("example", CONFIGURATION_EXAMPLE);
+        answer.put("classpathNote", "The class of a bean must be on the classpath of camel test run. The Citrus"
+                                    + " module of an endpoint comes by itself, other classes do not: name their Maven"
+                                    + " artifact on a line at the top of the test, # deps:"
+                                    + " <groupId>:<artifactId>:<version> (several separated by commas). Citrus has no"
+                                    + " JMS client of its own: a test of an Artemis broker needs # deps: "
+                                    + BEAN_CLIENTS.get("org.apache.activemq.artemis."));
+        return answer;
     }
 
     /**
@@ -358,6 +466,9 @@ public final class CitrusTestDocs {
         if (entry != null) {
             answer.put("module", entry.path("module").asString(""));
         }
+        if (endpointKeys(path.get(0)).contains("connectionFactory")) {
+            answer.put("connectionFactoryNote", CONNECTION_FACTORY_NOTE);
+        }
         if (!advanced.isEmpty()) {
             answer.put("advancedKeys", new JsonArray(advanced));
             answer.put("advancedHint", "includeOptions=all shows the advanced keys too");
@@ -481,6 +592,8 @@ public final class CitrusTestDocs {
         answer.put("endpointsHint", "camel_catalog_doc name=citrus-test docPage=endpoints lists the endpoint types a"
                                     + " test can declare (kafka, jms, http...); docPage=endpoints:kafka gives the keys"
                                     + " of one");
+        answer.put("configurationHint", "camel_catalog_doc name=citrus-test docPage=configuration gives the beans of a"
+                                        + " test, such as the connection factory of a jms endpoint");
         answer.put("examplesHint", "camel_catalog_examples filter=citrus lists the example projects with a Citrus test"
                                    + " (test/ has it)");
         return answer;
