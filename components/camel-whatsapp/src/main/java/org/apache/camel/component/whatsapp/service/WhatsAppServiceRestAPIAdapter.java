@@ -26,6 +26,7 @@ import java.net.http.HttpRequest.BodyPublisher;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpRequest.Builder;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -72,6 +73,15 @@ public class WhatsAppServiceRestAPIAdapter implements WhatsAppService {
 
     public WhatsAppServiceRestAPIAdapter(HttpClient client, String baseUri, String apiVersion, String phoneNumberId,
                                          String authorizationToken) {
+        this(client, baseUri, apiVersion, phoneNumberId, authorizationToken, null);
+    }
+
+    /**
+     * @param requestTimeout the time to wait for the response to a request, or null (or not positive) to wait without a
+     *                       timeout
+     */
+    public WhatsAppServiceRestAPIAdapter(HttpClient client, String baseUri, String apiVersion, String phoneNumberId,
+                                         String authorizationToken, Duration requestTimeout) {
         this.baseUri = baseUri + "/" + apiVersion + "/" + phoneNumberId;
         this.mapper = JsonMapper.builderWithJackson2Defaults()
                 .changeDefaultPropertyInclusion(incl -> incl
@@ -81,14 +91,20 @@ public class WhatsAppServiceRestAPIAdapter implements WhatsAppService {
         this.authorizationToken = authorizationToken;
 
         final Map<Class<?>, WhatsAppServiceRestAPIAdapter.OutgoingMessageHandler<?>> m = new HashMap<>();
-        m.put(TextMessageRequest.class, new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT));
-        m.put(MediaMessageRequest.class, new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT));
-        m.put(LocationMessageRequest.class, new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT));
-        m.put(ContactMessageRequest.class, new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT));
+        m.put(TextMessageRequest.class,
+                new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT, requestTimeout));
+        m.put(MediaMessageRequest.class,
+                new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT, requestTimeout));
+        m.put(LocationMessageRequest.class,
+                new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT, requestTimeout));
+        m.put(ContactMessageRequest.class,
+                new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT, requestTimeout));
         m.put(InteractiveMessageRequest.class,
-                new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT));
-        m.put(UploadMediaRequest.class, new OutgoingMediaMessageHandler(client, mapper, this.baseUri + MEDIA_ENDPOINT));
-        m.put(TemplateMessageRequest.class, new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT));
+                new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT, requestTimeout));
+        m.put(UploadMediaRequest.class,
+                new OutgoingMediaMessageHandler(client, mapper, this.baseUri + MEDIA_ENDPOINT, requestTimeout));
+        m.put(TemplateMessageRequest.class,
+                new OutgoingPlainMessageHandler(client, mapper, this.baseUri + MESSAGES_ENDPOINT, requestTimeout));
 
         this.handlers = m;
     }
@@ -115,12 +131,12 @@ public class WhatsAppServiceRestAPIAdapter implements WhatsAppService {
     static class OutgoingMediaMessageHandler extends WhatsAppServiceRestAPIAdapter.OutgoingMessageHandler<UploadMediaRequest> {
 
         public OutgoingMediaMessageHandler(HttpClient httpClient, ObjectMapper mapper, String uri,
-                                           Class<? extends MessageResponse> resultClass) {
-            super(httpClient, mapper, uri, null, resultClass);
+                                           Class<? extends MessageResponse> resultClass, Duration requestTimeout) {
+            super(httpClient, mapper, uri, null, resultClass, requestTimeout);
         }
 
-        public OutgoingMediaMessageHandler(HttpClient httpClient, ObjectMapper mapper, String uri) {
-            this(httpClient, mapper, uri, MessageResponse.class);
+        public OutgoingMediaMessageHandler(HttpClient httpClient, ObjectMapper mapper, String uri, Duration requestTimeout) {
+            this(httpClient, mapper, uri, MessageResponse.class, requestTimeout);
         }
 
         @Override
@@ -149,12 +165,12 @@ public class WhatsAppServiceRestAPIAdapter implements WhatsAppService {
     static class OutgoingPlainMessageHandler extends WhatsAppServiceRestAPIAdapter.OutgoingMessageHandler<BaseMessage> {
 
         public OutgoingPlainMessageHandler(HttpClient httpClient, ObjectMapper mapper, String uri,
-                                           Class<? extends MessageResponse> returnType) {
-            super(httpClient, mapper, uri, "application/json", returnType);
+                                           Class<? extends MessageResponse> returnType, Duration requestTimeout) {
+            super(httpClient, mapper, uri, "application/json", returnType, requestTimeout);
         }
 
-        public OutgoingPlainMessageHandler(HttpClient httpClient, ObjectMapper mapper, String uri) {
-            this(httpClient, mapper, uri, MessageResponse.class);
+        public OutgoingPlainMessageHandler(HttpClient httpClient, ObjectMapper mapper, String uri, Duration requestTimeout) {
+            this(httpClient, mapper, uri, MessageResponse.class, requestTimeout);
         }
 
         @Override
@@ -176,10 +192,12 @@ public class WhatsAppServiceRestAPIAdapter implements WhatsAppService {
         private final String contentType;
         private final String uri;
         private final Class<? extends MessageResponse> resultClass;
+        private final Duration requestTimeout;
 
         protected OutgoingMessageHandler(HttpClient httpClient, ObjectMapper mapper, String uri, String contentType,
-                                         Class<? extends MessageResponse> resultClass) {
+                                         Class<? extends MessageResponse> resultClass, Duration requestTimeout) {
             this.resultClass = resultClass;
+            this.requestTimeout = requestTimeout;
             this.httpClient = httpClient;
             this.mapper = mapper;
             this.uri = uri;
@@ -198,13 +216,16 @@ public class WhatsAppServiceRestAPIAdapter implements WhatsAppService {
             addBody(httpRequestBuilder, message);
 
             httpRequestBuilder.uri(URI.create(this.uri));
+            if (requestTimeout != null && requestTimeout.isPositive()) {
+                httpRequestBuilder.timeout(requestTimeout);
+            }
 
             CompletableFuture<HttpResponse<String>> asyncResponse
                     = httpClient.sendAsync(httpRequestBuilder.build(), HttpResponse.BodyHandlers.ofString());
 
             // whenComplete (and not thenAccept), so that the exchange is also completed when there is no response,
-            // for example when the connection failed or the connect timeout expired. The request itself has no
-            // timeout, so a server that accepts the connection and never answers is not covered here.
+            // for example when the connection failed, or the connect timeout or the request timeout expired
+            // (HttpTimeoutException).
             asyncResponse.whenComplete((response, failure) -> {
                 try {
                     if (failure != null) {

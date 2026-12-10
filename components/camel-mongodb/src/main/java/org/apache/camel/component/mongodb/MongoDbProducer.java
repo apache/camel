@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.mongodb.WriteConcern;
 import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.DistinctIterable;
 import com.mongodb.client.FindIterable;
@@ -53,8 +54,12 @@ import org.apache.camel.support.BodyFacts;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.support.MessageHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.bson.BsonDocument;
+import org.bson.BsonDocumentReader;
 import org.bson.BsonValue;
 import org.bson.Document;
+import org.bson.codecs.Decoder;
+import org.bson.codecs.DecoderContext;
 import org.bson.conversions.Bson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -212,7 +217,7 @@ public class MongoDbProducer extends DefaultProducer {
         // resolution logic on every Exchange if they won't be using this
         // functionality at all
         if (!endpoint.isDynamicity()) {
-            return endpoint.getMongoCollection().withWriteConcern(endpoint.getWriteConcernBean());
+            return applyWriteConcern(endpoint.getMongoCollection());
         }
 
         String dynamicDB = exchange.getIn().getHeader(DATABASE, String.class);
@@ -224,7 +229,7 @@ public class MongoDbProducer extends DefaultProducer {
         MongoCollection<Document> dbCol;
 
         if (dynamicDB == null && dynamicCollection == null) {
-            dbCol = endpoint.getMongoCollection().withWriteConcern(endpoint.getWriteConcernBean());
+            dbCol = endpoint.getMongoCollection();
         } else {
             MongoDatabase db = calculateDb(exchange);
 
@@ -245,7 +250,16 @@ public class MongoDbProducer extends DefaultProducer {
         if (LOG.isDebugEnabled()) {
             LOG.debug("Dynamic database and/or collection selected: {}->{}", endpoint.getDatabase(), endpoint.getCollection());
         }
-        return dbCol;
+        return applyWriteConcern(dbCol);
+    }
+
+    /**
+     * Applies the writeConcern option, when it is set, whichever collection the exchange uses. When it is not set, the
+     * write concern of the client is kept.
+     */
+    private MongoCollection<Document> applyWriteConcern(MongoCollection<Document> collection) {
+        WriteConcern writeConcern = endpoint.getWriteConcernBean();
+        return writeConcern == null ? collection : collection.withWriteConcern(writeConcern);
     }
 
     @SuppressWarnings("rawtypes")
@@ -352,26 +366,39 @@ public class MongoDbProducer extends DefaultProducer {
 
     private Function<Exchange, Object> createDoDistinct() {
         return exchange -> {
-            List<String> result = new ArrayList<>();
+            List<Object> result = new ArrayList<>();
             MongoCollection<Document> dbCol = calculateCollection(exchange);
 
             // get the parameters out of the Exchange Header
             String distinctFieldName = exchange.getIn().getHeader(MongoDbConstants.DISTINCT_QUERY_FIELD, String.class);
             Bson query
                     = exchange.getContext().getTypeConverter().tryConvertTo(Bson.class, exchange, exchange.getIn().getBody());
-            DistinctIterable<String> ret;
+            // read the values as BSON, so that fields of any type can be read (a String codec only reads strings)
+            DistinctIterable<BsonValue> ret;
             if (query != null) {
-                ret = dbCol.distinct(distinctFieldName, query, String.class);
+                ret = dbCol.distinct(distinctFieldName, query, BsonValue.class);
             } else {
-                ret = dbCol.distinct(distinctFieldName, String.class);
+                ret = dbCol.distinct(distinctFieldName, BsonValue.class);
             }
+            // decode the values with the codecs of the collection, as its documents are decoded (for example the
+            // uuidRepresentation of the client, or custom codecs)
+            Decoder<Document> decoder = dbCol.getCodecRegistry().get(Document.class);
             // hold the cursor: every call to iterator() executes the query again
-            try (MongoCursor<String> cursor = ret.iterator()) {
-                cursor.forEachRemaining(result::add);
+            try (MongoCursor<BsonValue> cursor = ret.iterator()) {
+                cursor.forEachRemaining(value -> result.add(toJavaValue(decoder, value)));
                 exchange.getMessage().setHeader(MongoDbConstants.RESULT_PAGE_SIZE, result.size());
             }
             return result;
         };
+    }
+
+    /**
+     * Converts a BSON value to the Java type a {@link Document} of the collection holds for it, such as String,
+     * Integer, Long, Double, Date or ObjectId.
+     */
+    private static Object toJavaValue(Decoder<Document> decoder, BsonValue value) {
+        BsonDocument holder = new BsonDocument("value", value);
+        return decoder.decode(new BsonDocumentReader(holder), DecoderContext.builder().build()).get("value");
     }
 
     private Function<Exchange, Object> createDoFindAll() {

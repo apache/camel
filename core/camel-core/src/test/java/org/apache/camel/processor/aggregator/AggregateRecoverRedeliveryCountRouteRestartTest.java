@@ -114,6 +114,10 @@ class AggregateRecoverRedeliveryCountRouteRestartTest extends ContextTestSupport
         aggregated.message(0).header(Exchange.REDELIVERY_COUNTER).isNull();
         aggregated.message(1).header(Exchange.REDELIVERY_COUNTER).isEqualTo(1);
         aggregated.message(2).header(Exchange.REDELIVERY_COUNTER).isEqualTo(2);
+        // with a dead letter channel, the redeliveries tell the limit
+        aggregated.message(0).header(Exchange.REDELIVERY_MAX_COUNTER).isNull();
+        aggregated.message(1).header(Exchange.REDELIVERY_MAX_COUNTER).isEqualTo(MAXIMUM_REDELIVERIES);
+        aggregated.message(2).header(Exchange.REDELIVERY_MAX_COUNTER).isEqualTo(MAXIMUM_REDELIVERIES);
         dead.expectedMessageCount(1);
         dead.message(0).header(Exchange.REDELIVERY_COUNTER).isEqualTo(MAXIMUM_REDELIVERIES);
     }

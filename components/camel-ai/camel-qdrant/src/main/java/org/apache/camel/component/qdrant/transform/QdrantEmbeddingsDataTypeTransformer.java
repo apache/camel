@@ -28,7 +28,6 @@ import io.qdrant.client.grpc.Common;
 import io.qdrant.client.grpc.JsonWithInt.Value;
 import io.qdrant.client.grpc.Points;
 import org.apache.camel.Message;
-import org.apache.camel.ai.CamelLangchain4jAttributes;
 import org.apache.camel.component.qdrant.QdrantHeaders;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
@@ -36,6 +35,7 @@ import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.DataType;
 import org.apache.camel.spi.DataTypeTransformer;
 import org.apache.camel.spi.Transformer;
+import org.apache.camel.support.EmbeddingHelper;
 
 /**
  * Maps a LangChain4j Embeddings to a Qdrant PointStruct to write an embeddings vector on a Qdrant Database.
@@ -52,12 +52,7 @@ public class QdrantEmbeddingsDataTypeTransformer extends Transformer {
 
     @Override
     public void transform(Message message, DataType fromType, DataType toType) {
-        Embedding embedding = message.getHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR, Embedding.class);
-        if (embedding == null) {
-            throw new IllegalArgumentException(
-                    "Missing embedding vector header '" + CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR
-                                               + "'. Ensure the langchain4j-embeddings component is called before this transformer.");
-        }
+        Embedding embedding = EmbeddingHelper.getMandatoryEmbeddingVector(message, Embedding.class);
         TextSegment text = message.getBody(TextSegment.class);
         Common.PointId id
                 = message.getHeader(QdrantHeaders.POINT_ID, () -> PointIdFactory.id(UUID.randomUUID()), Common.PointId.class);

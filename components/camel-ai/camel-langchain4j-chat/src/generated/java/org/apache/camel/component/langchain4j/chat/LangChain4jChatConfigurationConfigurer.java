@@ -34,11 +34,15 @@ public class LangChain4jChatConfigurationConfigurer extends org.apache.camel.sup
         case "chatOperation": target.setChatOperation(property(camelContext, org.apache.camel.component.langchain4j.chat.LangChain4jChatOperations.class, value)); return true;
         case "customprovider":
         case "customProvider": target.setCustomProvider(property(camelContext, java.lang.String.class, value)); return true;
+        case "jsonschema":
+        case "jsonSchema": target.setJsonSchema(property(camelContext, java.lang.String.class, value)); return true;
         case "modelname":
         case "modelName": target.setModelName(property(camelContext, java.lang.String.class, value)); return true;
         case "modelproperties":
         case "modelProperties": target.setModelProperties(property(camelContext, java.util.Map.class, value)); return true;
         case "provider": target.setProvider(property(camelContext, java.lang.String.class, value)); return true;
+        case "responseformat":
+        case "responseFormat": target.setResponseFormat(property(camelContext, dev.langchain4j.model.chat.request.ResponseFormat.class, value)); return true;
         case "temperature": target.setTemperature(property(camelContext, java.lang.Double.class, value)); return true;
         case "timeout": target.setTimeout(property(camelContext, java.time.Duration.class, value)); return true;
         default: return false;
@@ -58,11 +62,15 @@ public class LangChain4jChatConfigurationConfigurer extends org.apache.camel.sup
         case "chatOperation": return org.apache.camel.component.langchain4j.chat.LangChain4jChatOperations.class;
         case "customprovider":
         case "customProvider": return java.lang.String.class;
+        case "jsonschema":
+        case "jsonSchema": return java.lang.String.class;
         case "modelname":
         case "modelName": return java.lang.String.class;
         case "modelproperties":
         case "modelProperties": return java.util.Map.class;
         case "provider": return java.lang.String.class;
+        case "responseformat":
+        case "responseFormat": return dev.langchain4j.model.chat.request.ResponseFormat.class;
         case "temperature": return java.lang.Double.class;
         case "timeout": return java.time.Duration.class;
         default: return null;
@@ -83,11 +91,15 @@ public class LangChain4jChatConfigurationConfigurer extends org.apache.camel.sup
         case "chatOperation": return target.getChatOperation();
         case "customprovider":
         case "customProvider": return target.getCustomProvider();
+        case "jsonschema":
+        case "jsonSchema": return target.getJsonSchema();
         case "modelname":
         case "modelName": return target.getModelName();
         case "modelproperties":
         case "modelProperties": return target.getModelProperties();
         case "provider": return target.getProvider();
+        case "responseformat":
+        case "responseFormat": return target.getResponseFormat();
         case "temperature": return target.getTemperature();
         case "timeout": return target.getTimeout();
         default: return null;

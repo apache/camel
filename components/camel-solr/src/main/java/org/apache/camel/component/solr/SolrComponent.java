@@ -41,9 +41,10 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
     @Metadata(description = "The host name of the Solr server, for the endpoints that set their host to default. If not set,"
                             + " these endpoints use localhost.")
     private String host;
-    @Metadata(description = "The port of the Solr server, for the endpoints that set no port. If not set, these endpoints use"
+    @Metadata(defaultValue = "" + SolrConstants.DEFAULT_PORT,
+              description = "The port of the Solr server, for the endpoints that set no port. If not set, these endpoints use"
                             + " 8983.")
-    private int port;
+    private int port = SolrConstants.DEFAULT_PORT;
     @Metadata(description = "The name of the collection, for the endpoints that set no collection.")
     private String defaultCollection;
     @Metadata(defaultValue = "" + SolrConstants.DEFAULT_REQUEST_TIMEOUT,

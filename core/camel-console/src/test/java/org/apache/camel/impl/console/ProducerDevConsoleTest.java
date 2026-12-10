@@ -16,18 +16,19 @@
  */
 package org.apache.camel.impl.console;
 
+import java.util.List;
+
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.console.DevConsole;
 import org.apache.camel.support.PluginHelper;
+import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * ProducerDevConsole unconditionally dereferences getManagementStrategy().getManagementAgent(), which is only non-null
- * when JMX management is active - that requires camel-management, which is not (and should not become) a dependency of
- * this module. So calling the console here would hit that pre-existing, unrelated gap; these tests are limited to
- * verifying the console registers correctly.
+ * ContextTestSupport only enables JMX when useJmx() is overridden, so these tests run without a management agent, as
+ * with JMX disabled or without camel-management.
  */
 public class ProducerDevConsoleTest extends ContextTestSupport {
 
@@ -47,5 +48,20 @@ public class ProducerDevConsoleTest extends ContextTestSupport {
         Assertions.assertNotNull(con);
         Assertions.assertEquals("camel", con.getGroup());
         Assertions.assertEquals("producer", con.getId());
+    }
+
+    @Test
+    public void testNoManagementAgentReturnsNoProducers() {
+        // the producers come from JMX: without a management agent there are none (it used to throw NPE)
+        Assertions.assertNull(context.getManagementStrategy().getManagementAgent());
+        DevConsole con = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("producer");
+
+        String out = (String) con.call(DevConsole.MediaType.TEXT);
+        Assertions.assertEquals("", out);
+
+        JsonObject json = (JsonObject) con.call(DevConsole.MediaType.JSON);
+        List<?> producers = json.getCollection("producers");
+        Assertions.assertNotNull(producers);
+        Assertions.assertTrue(producers.isEmpty());
     }
 }

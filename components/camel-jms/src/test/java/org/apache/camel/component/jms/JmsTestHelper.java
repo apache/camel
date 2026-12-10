@@ -17,11 +17,15 @@
 
 package org.apache.camel.component.jms;
 
+import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Route;
+import org.apache.camel.support.service.ServiceHelper;
 import org.awaitility.Awaitility;
+import org.springframework.jms.listener.DefaultMessageListenerContainer;
 
 /**
  * Shared helpers for JMS tests. Kept as a standalone utility so the same static API is reachable from every JMS test
@@ -68,5 +72,45 @@ public final class JmsTestHelper {
             }
             return true;
         });
+    }
+
+    /**
+     * Wait until the listener container of every given JMS consumer route has registered its consumer with the
+     * destination. Unlike route uptime this is not a heuristic: a message sent to a topic is lost for a subscriber
+     * which is not yet registered with it, so a test that publishes to a topic must wait for this before sending.
+     * <p>
+     * Only for a {@link DefaultMessageListenerContainer} that caches its consumer (CACHE_CONSUMER, which CACHE_AUTO
+     * resolves to without a transaction manager): with a lower cache level the container never reports a registration
+     * and this times out, and other container types are not waited for. A route whose consumer is not started is never
+     * considered registered, so this times out for it.
+     *
+     * @param context  the Camel context owning the routes
+     * @param routeIds the ids of the consumer routes to wait for, or none to wait for every JMS consumer route
+     */
+    public static void waitForJmsConsumersRegisteredWithDestination(CamelContext context, String... routeIds) {
+        Awaitility.await().atMost(JMS_CONSUMER_ROUTE_WAIT_AT_MOST_MILLIS, TimeUnit.MILLISECONDS).until(() -> {
+            Stream<Route> routes = routeIds.length == 0
+                    ? context.getRoutes().stream() : Arrays.stream(routeIds).map(context::getRoute);
+            return routes.allMatch(JmsTestHelper::isRegisteredWithDestination);
+        });
+    }
+
+    private static boolean isRegisteredWithDestination(Route route) {
+        if (route == null) {
+            return false;
+        }
+        if (!(route.getConsumer() instanceof JmsConsumer consumer)) {
+            return true;
+        }
+        // do not let the probe create a listener container for a consumer that is not started
+        if (!ServiceHelper.isStarted(consumer)) {
+            return false;
+        }
+        try {
+            return !(consumer.getListenerContainer() instanceof DefaultMessageListenerContainer container)
+                    || container.isRegisteredWithDestination();
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

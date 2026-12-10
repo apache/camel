@@ -1,4 +1,5 @@
 = Getting Started
+:page-aliases: manual::book-getting-started.adoc
 
 This document will guide you through the fundamentals of the Apache Camel Core. At the end of it you will have a basic understanding of integrating systems, have learned some of the most important concepts of the project, and will be able to create and run your first project.
 

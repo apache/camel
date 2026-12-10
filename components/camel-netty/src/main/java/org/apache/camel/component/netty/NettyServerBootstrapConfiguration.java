@@ -640,21 +640,24 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
             isCompatible = false;
         } else if (needClientAuth != other.needClientAuth) {
             isCompatible = false;
-        } else if (keyStoreResource != null && !keyStoreResource.equals(other.keyStoreResource)) {
+        } else if (!Objects.equals(enabledProtocols, other.enabledProtocols)) {
             isCompatible = false;
-        } else if (trustStoreResource != null && !trustStoreResource.equals(other.trustStoreResource)) {
+        } else if (!Objects.equals(keyStoreResource, other.keyStoreResource)) {
+            // an option set on only one of the two sides is also a difference
             isCompatible = false;
-        } else if (keyStoreFormat != null && !keyStoreFormat.equals(other.keyStoreFormat)) {
+        } else if (!Objects.equals(trustStoreResource, other.trustStoreResource)) {
             isCompatible = false;
-        } else if (securityProvider != null && !securityProvider.equals(other.securityProvider)) {
+        } else if (!Objects.equals(keyStoreFormat, other.keyStoreFormat)) {
             isCompatible = false;
-        } else if (passphrase != null && !passphrase.equals(other.passphrase)) {
+        } else if (!Objects.equals(securityProvider, other.securityProvider)) {
+            isCompatible = false;
+        } else if (!Objects.equals(passphrase, other.passphrase)) {
             isCompatible = false;
         } else if (bossGroup != other.bossGroup) {
             isCompatible = false;
         } else if (workerGroup != other.workerGroup) {
             isCompatible = false;
-        } else if (networkInterface != null && !networkInterface.equals(other.networkInterface)) {
+        } else if (!Objects.equals(networkInterface, other.networkInterface)) {
             isCompatible = false;
         } else if (reconnect != other.reconnect) {
             isCompatible = false;
@@ -690,12 +693,12 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
                + ", sslHandler=" + sslHandler
                + ", sslContextParameters='" + sslContextParameters + '\''
                + ", needClientAuth=" + needClientAuth
-               + ", enabledProtocols='" + enabledProtocols
+               + ", enabledProtocols='" + enabledProtocols + '\''
                + ", keyStoreResource='" + keyStoreResource + '\''
                + ", trustStoreResource='" + trustStoreResource + '\''
                + ", keyStoreFormat='" + keyStoreFormat + '\''
                + ", securityProvider='" + securityProvider + '\''
-               + ", passphrase='" + passphrase + '\''
+               + ", passphrase='" + (passphrase != null ? "xxxxxx" : null) + '\''
                + ", bossGroup=" + bossGroup
                + ", workerGroup=" + workerGroup
                + ", networkInterface='" + networkInterface + '\''

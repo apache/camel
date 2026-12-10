@@ -349,7 +349,7 @@ class AuthoringToolsEditTest {
         assertThat(notes).hasSize(1);
         assertThat(notes.get(0).toString())
                 .startsWith("direct:ship has no route consuming it yet").contains("camel_edit_file call with edits");
-        assertThat(half.getString("message")).endsWith("Note: direct:ship has no route consuming it yet (see notes).");
+        assertThat(half.getString("message")).startsWith("Note: direct:ship has no route consuming it yet (see notes).");
 
         JsonArray list = new JsonArray();
         list.add(change("uri: direct:ship", "uri: direct:shipment"));
@@ -386,7 +386,7 @@ class AuthoringToolsEditTest {
         assertThat(notes.get(0).toString()).startsWith("Line 6: JMSReplyTo is set by hand")
                 .contains("send with pattern: InOut on the to:");
         assertThat(result.getString("message"))
-                .endsWith("Note: a JMS reply header is set by hand, and nothing is sent with pattern: InOut (see notes).");
+                .startsWith("Note: a JMS reply header is set by hand, and nothing is sent with pattern: InOut (see notes).");
     }
 
     /**
@@ -418,8 +418,8 @@ class AuthoringToolsEditTest {
                                                                                 + " is gone. To keep the message as the body, add variableReceive: stockReply"
                                                                                 + " to this to: and read the reply as ${variable.stockReply}.");
         assertThat(result.getString("message"))
-                .endsWith("Note: after a request-reply (InOut) the body is the reply, not the message that was sent;"
-                          + " variableReceive on the to: keeps the message (see notes).");
+                .startsWith("Note: after a request-reply (InOut) the body is the reply, not the message that was sent;"
+                            + " variableReceive on the to: keeps the message (see notes).");
 
         // the reply in a variable, as the jms sample shows: no note
         JsonObject kept = AuthoringTools.editFile(new ToolContext(), dir, "jms-request-reply.camel.yaml",
@@ -474,8 +474,8 @@ class AuthoringToolsEditTest {
         assertThat(((JsonArray) result.get("notes"))).singleElement().asString()
                 .startsWith("Line 14: this idempotentConsumer skips a duplicate");
         assertThat(result.getString("message"))
-                .endsWith("Note: an idempotentConsumer skips duplicates, so a check of CamelDuplicateMessage in its steps"
-                          + " is never true; skipDuplicate: false lets a duplicate reach them (see notes).");
+                .startsWith("Note: an idempotentConsumer skips duplicates, so a check of CamelDuplicateMessage in its steps"
+                            + " is never true; skipDuplicate: false lets a duplicate reach them (see notes).");
 
         // skipDuplicate: false as the note gives it: the write is valid, with no note
         JsonObject fixed = AuthoringTools.writeFile(new ToolContext(), dir, "enrich-and-dedupe.camel.yaml",
@@ -519,8 +519,8 @@ class AuthoringToolsEditTest {
                             + " the file itself to inbox/.camel after the route (its default).")
                 .contains("add move: done under parameters: of the from:");
         assertThat(result.getString("message"))
-                .endsWith("Note: a to: writes a copy of each file, while the file consumer still moves the file to"
-                          + " .camel (see notes).");
+                .startsWith("Note: a to: writes a copy of each file, while the file consumer still moves the file to"
+                            + " .camel (see notes).");
 
         // move: done on the consumer, as the step asks: no note
         JsonObject moved = AuthoringTools.writeFile(new ToolContext(), dir, "file-processing.camel.yaml",
@@ -579,8 +579,8 @@ class AuthoringToolsEditTest {
                                                                                 + " write one message per line, add appendChars: \"\\\\n\" under parameters: of"
                                                                                 + " this to:, which writes a line break after each message.");
         assertThat(result.getString("message"))
-                .endsWith("Note: fileExist Append adds the messages to the file with nothing between them; appendChars on"
-                          + " the to: adds a line break after each (see notes).");
+                .startsWith("Note: fileExist Append adds the messages to the file with nothing between them; appendChars on"
+                            + " the to: adds a line break after each (see notes).");
 
         // appendChars as the note gives it: the write is valid, with no note
         JsonObject fixed = AuthoringTools.writeFile(new ToolContext(), dir, "batch-file.camel.yaml",

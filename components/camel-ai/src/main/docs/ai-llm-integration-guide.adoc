@@ -22,7 +22,7 @@ Camel ships several AI components. Each documents itself well in isolation, but 
 
 | Multi-provider chat without tying routes to one vendor
 | xref:langchain4j-chat-component.adoc[LangChain4j Chat]
-| Provider-agnostic `ChatModel` beans (OpenAI, Anthropic, Ollama, Vertex, and more via LangChain4j). Strong fit for RAG pipelines with xref:langchain4j-embeddingstore-component.adoc[Embedding Store] and content enricher
+| Provider-agnostic `ChatModel` beans (OpenAI, Anthropic, Ollama, Vertex, and more via LangChain4j), with structured JSON output via `jsonSchema` or a `ResponseFormat` bean. Strong fit for RAG pipelines with xref:langchain4j-embeddingstore-component.adoc[Embedding Store] and content enricher
 
 | Autonomous agents with Camel route tools and/or MCP servers
 | xref:langchain4j-agent-component.adoc[LangChain4j Agent]
@@ -55,7 +55,7 @@ Both components can call the same underlying models. The difference is abstracti
 
 == Structured output (recommended for extraction)
 
-For tasks like resume parsing, invoice extraction, or classification, **do not hand-roll JSON parsing** in a follow-up processor unless you have a specific reason. The OpenAI component can constrain the model to return JSON matching a schema.
+For tasks like resume parsing, invoice extraction, or classification, **do not hand-roll JSON parsing** in a follow-up processor unless you have a specific reason. The OpenAI and LangChain4j Chat components can request structured JSON responses matching a schema.
 
 === JSON Schema (works in Java, XML, and YAML routes)
 
@@ -84,6 +84,25 @@ For tasks like resume parsing, invoice extraction, or classification, **do not h
 The `jsonSchema` option (or `CamelOpenAIJsonSchema` header) tells the model to emit JSON conforming to your schema. The response body is a JSON **string** — use Camel's Jackson data format or `json-validator` if you need typed objects or strict validation.
 
 See xref:openai-component.adoc#_structured_output_with_json_schema[Structured Output with JSON Schema] for header-based and inline schema examples.
+
+=== LangChain4j Chat (provider-agnostic)
+
+For routes that use different LangChain4j providers, configure the `jsonSchema` endpoint option with inline JSON or a resource. The same option is available to YAML and XML routes; the Java `responseFormat` bean remains available for programmatic configuration. See xref:langchain4j-chat-component.adoc#_structured_output[LangChain4j Chat — Structured output].
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:extract-person
+      steps:
+        - to:
+            uri: langchain4j-chat:person
+            parameters:
+              chatModel: "#chatModel"
+              jsonSchema: "resource:classpath:schemas/person.schema.json"
+----
+
+The model response remains a JSON `String`. Provider support for structured output and individual JSON Schema features varies; Camel does not validate the returned body against the schema.
 
 === Java classes (Java DSL only)
 

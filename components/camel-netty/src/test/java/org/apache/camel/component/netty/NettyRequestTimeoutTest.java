@@ -16,20 +16,29 @@
  */
 package org.apache.camel.component.netty;
 
+import java.util.concurrent.TimeUnit;
+
 import io.netty.handler.timeout.ReadTimeoutException;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.Endpoint;
-import org.apache.camel.Exchange;
-import org.apache.camel.Processor;
 import org.apache.camel.builder.RouteBuilder;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.test.junit6.TestSupport.assertIsInstanceOf;
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class NettyRequestTimeoutTest extends BaseNettyTest {
+
+    @AfterEach
+    void awaitTheServer() {
+        // a timed out request leaves the server processing it; let it finish, otherwise the stop of the CamelContext
+        // waits for it in steps of 1 second
+        await().atMost(10, TimeUnit.SECONDS).until(() -> context.getInflightRepository().size() == 0);
+    }
 
     @Test
     public void testRequestTimeoutOK() {
@@ -95,16 +104,8 @@ public class NettyRequestTimeoutTest extends BaseNettyTest {
             @Override
             public void configure() {
                 from("netty:tcp://localhost:{{port}}?textline=true&sync=true")
-                        .process(new Processor() {
-                            @Override
-                            public void process(Exchange exchange) throws Exception {
-                                String body = exchange.getIn().getBody(String.class);
-
-                                if (body.contains("Camel")) {
-                                    Thread.sleep(200);
-                                }
-                            }
-                        })
+                        // a slow reply to the requests of the timeout tests
+                        .delay(simple("${iif(${body} contains 'Camel',200,0)}"))
                         .transform().constant("Bye World");
 
             }

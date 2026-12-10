@@ -65,7 +65,8 @@ public interface MicrometerEndpointBuilderFactory {
          * The amount to subtract from the counter for the counter type, as a
          * number or a Simple expression that gives one. Micrometer counters are
          * meant to only increase, and some registries, such as Prometheus,
-         * ignore a decrement.
+         * ignore a decrement. Deprecated: use a gauge instead for values that
+         * can decrease.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -74,6 +75,7 @@ public interface MicrometerEndpointBuilderFactory {
          * @param decrement the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default MicrometerEndpointBuilder decrement(String decrement) {
             doSetProperty("decrement", decrement);
             return this;

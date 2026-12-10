@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.Iterator;
@@ -221,7 +222,7 @@ public class FtpOperations implements RemoteFileOperations<FTPFile> {
         try {
             BlockingTask task = Tasks.backgroundTask()
                     .withBudget(Budgets.iterationTimeBudget()
-                            .withMaxIterations(Budgets.atLeastOnce(endpoint.getMaximumReconnectAttempts()))
+                            .withMaxIterations(endpoint.maximumConnectAttempts())
                             .withUnlimitedDuration()
                             .withInterval(Duration.ofMillis(endpoint.getReconnectDelay()))
                             .build())
@@ -263,6 +264,22 @@ public class FtpOperations implements RemoteFileOperations<FTPFile> {
         if (configuration.isPassiveMode()) {
             log.trace("Using passive mode connections");
             client.enterLocalPassiveMode();
+        }
+
+        // connecting resets the active mode settings of the client, so apply them now
+        try {
+            endpoint.applyActiveModeSettings(client);
+        } catch (UnknownHostException e) {
+            // not logged in yet: close the connection instead of leaving it open until the next connect
+            try {
+                client.disconnect();
+            } catch (IOException ignore) {
+                log.trace("Ignore exception during disconnect: {}", ignore.getMessage());
+            }
+            throw new GenericFileOperationFailedException(
+                    "Cannot resolve the address of ftpClient.activeExternalIPAddress or"
+                                                          + " ftpClient.reportActiveExternalIPAddress: " + e.getMessage(),
+                    e);
         }
 
         // must set soTimeout after connect

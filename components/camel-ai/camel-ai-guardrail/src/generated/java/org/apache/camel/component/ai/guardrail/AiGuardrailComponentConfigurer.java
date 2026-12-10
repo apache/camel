@@ -20,6 +20,13 @@ import org.apache.camel.support.component.PropertyConfigurerSupport;
 @SuppressWarnings("unchecked")
 public class AiGuardrailComponentConfigurer extends PropertyConfigurerSupport implements GeneratedPropertyConfigurer, PropertyConfigurerGetter {
 
+    private org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration getOrCreateConfiguration(AiGuardrailComponent target) {
+        if (target.getConfiguration() == null) {
+            target.setConfiguration(new org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration());
+        }
+        return target.getConfiguration();
+    }
+
     @Override
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         AiGuardrailComponent target = (AiGuardrailComponent) obj;
@@ -28,6 +35,16 @@ public class AiGuardrailComponentConfigurer extends PropertyConfigurerSupport im
         case "autowiredEnabled": target.setAutowiredEnabled(property(camelContext, boolean.class, value)); return true;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
+        case "concurrency": getOrCreateConfiguration(target).setConcurrency(property(camelContext, int.class, value)); return true;
+        case "configuration": target.setConfiguration(property(camelContext, org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration.class, value)); return true;
+        case "implicitsuccess":
+        case "implicitSuccess": getOrCreateConfiguration(target).setImplicitSuccess(property(camelContext, boolean.class, value)); return true;
+        case "order": getOrCreateConfiguration(target).setOrder(property(camelContext, int.class, value)); return true;
+        case "queuecapacity":
+        case "queueCapacity": getOrCreateConfiguration(target).setQueueCapacity(property(camelContext, int.class, value)); return true;
+        case "tags": getOrCreateConfiguration(target).setTags(property(camelContext, java.lang.String.class, value)); return true;
+        case "timeout": getOrCreateConfiguration(target).setTimeout(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "type": getOrCreateConfiguration(target).setType(property(camelContext, org.apache.camel.component.ai.guardrail.AiGuardrailType.class, value)); return true;
         default: return false;
         }
     }
@@ -39,6 +56,16 @@ public class AiGuardrailComponentConfigurer extends PropertyConfigurerSupport im
         case "autowiredEnabled": return boolean.class;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return boolean.class;
+        case "concurrency": return int.class;
+        case "configuration": return org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration.class;
+        case "implicitsuccess":
+        case "implicitSuccess": return boolean.class;
+        case "order": return int.class;
+        case "queuecapacity":
+        case "queueCapacity": return int.class;
+        case "tags": return java.lang.String.class;
+        case "timeout": return long.class;
+        case "type": return org.apache.camel.component.ai.guardrail.AiGuardrailType.class;
         default: return null;
         }
     }
@@ -51,6 +78,16 @@ public class AiGuardrailComponentConfigurer extends PropertyConfigurerSupport im
         case "autowiredEnabled": return target.isAutowiredEnabled();
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
+        case "concurrency": return getOrCreateConfiguration(target).getConcurrency();
+        case "configuration": return target.getConfiguration();
+        case "implicitsuccess":
+        case "implicitSuccess": return getOrCreateConfiguration(target).isImplicitSuccess();
+        case "order": return getOrCreateConfiguration(target).getOrder();
+        case "queuecapacity":
+        case "queueCapacity": return getOrCreateConfiguration(target).getQueueCapacity();
+        case "tags": return getOrCreateConfiguration(target).getTags();
+        case "timeout": return getOrCreateConfiguration(target).getTimeout();
+        case "type": return getOrCreateConfiguration(target).getType();
         default: return null;
         }
     }

@@ -880,6 +880,10 @@ public class KameletMain extends MainCommandLineSupport {
         // turn of validator in onException during export
         ProcessorReifier.registerReifier(OnExceptionDefinition.class,
                 (route, def) -> new OnExceptionReifier(route, (OnExceptionDefinition) def, false));
+
+        if (export) {
+            answer.getGlobalOptions().put(TransactedDownloader.EXPORT_MODE, "true");
+        }
     }
 
     private String getInstanceType() {

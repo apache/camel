@@ -54,6 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AggregateRecoverableDiscardConfirmFailureTest extends ContextTestSupport {
 
     private final DiscardRepository timeoutRepository = new DiscardRepository();
+    private final DiscardRepository slowTimeoutRepository = new DiscardRepository();
     private final DiscardRepository failureRepository = new DiscardRepository();
     private final DiscardRepository forceRepository = new DiscardRepository();
     private final AggregateController controller = new DefaultAggregateController();
@@ -65,6 +66,21 @@ class AggregateRecoverableDiscardConfirmFailureTest extends ContextTestSupport {
         send("direct:timeout", "A", "B");
 
         assertDiscardedOnce(timeoutRepository);
+    }
+
+    /**
+     * Regression test of CAMEL-28188: the group of a timeout is only moved to the completed store of the repository
+     * when the timeout is reached, so before that the store is empty and nothing was confirmed yet. The verification
+     * must wait for the discard and its confirms, and not stop at the empty store. The timeout is longer than the
+     * recover task needs to scan twice, so a verification that stops at the empty store always sees no confirm.
+     */
+    @Test
+    void testDiscardOnCompletionTimeoutConfirmThrowsLongTimeout() throws Exception {
+        slowTimeoutRepository.throwOnConfirm(false);
+
+        send("direct:slowTimeout", "A", "B");
+
+        assertDiscardedOnce(slowTimeoutRepository);
     }
 
     @Test
@@ -125,8 +141,10 @@ class AggregateRecoverableDiscardConfirmFailureTest extends ContextTestSupport {
     }
 
     private void assertDiscardedOnce(DiscardRepository repository) {
-        // the recover task confirms A+B again
-        await().atMost(10, TimeUnit.SECONDS).until(() -> repository.completedBodies().isEmpty());
+        // the discard confirm fails, and the recover task confirms A+B again (the group of a timeout is discarded
+        // only when the timeout is reached, so the completed store is empty until then)
+        await().atMost(20, TimeUnit.SECONDS)
+                .until(() -> repository.confirms.get() >= 2 && repository.completedBodies().isEmpty());
         // let the recover task run completely at least once more (a pass is complete when the next scan starts)
         int scans = repository.scans.get();
         await().atMost(10, TimeUnit.SECONDS).until(() -> repository.scans.get() >= scans + 2);
@@ -147,6 +165,13 @@ class AggregateRecoverableDiscardConfirmFailureTest extends ContextTestSupport {
                 from("direct:timeout")
                         .aggregate(header("id"), new BodyInAggregatingStrategy()).aggregationRepository(timeoutRepository)
                         .completionSize(3).completionTimeout(1000).completionTimeoutCheckerInterval(10)
+                        .discardOnCompletionTimeout()
+                        .to("mock:result");
+
+                // the timeout is much longer than the others, to verify before the group is discarded
+                from("direct:slowTimeout")
+                        .aggregate(header("id"), new BodyInAggregatingStrategy()).aggregationRepository(slowTimeoutRepository)
+                        .completionSize(3).completionTimeout(3000).completionTimeoutCheckerInterval(10)
                         .discardOnCompletionTimeout()
                         .to("mock:result");
 

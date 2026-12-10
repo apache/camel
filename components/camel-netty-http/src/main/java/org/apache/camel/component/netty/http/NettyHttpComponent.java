@@ -140,6 +140,8 @@ public class NettyHttpComponent extends NettyComponent
             // must have double slash after protocol
             if (remaining.startsWith("http:")) {
                 remaining = "http://" + remaining.substring(5);
+            } else if (remaining.startsWith("proxy:")) {
+                remaining = "proxy://" + remaining.substring(6);
             } else {
                 remaining = "https://" + remaining.substring(6);
             }
@@ -274,6 +276,8 @@ public class NettyHttpComponent extends NettyComponent
         return (NettyHttpConfiguration) super.getConfiguration();
     }
 
+    @Metadata(description = "The configuration with the default settings of the endpoints that this component creates; each"
+                            + " endpoint gets a copy of it.")
     public void setConfiguration(NettyHttpConfiguration configuration) {
         super.setConfiguration(configuration);
     }

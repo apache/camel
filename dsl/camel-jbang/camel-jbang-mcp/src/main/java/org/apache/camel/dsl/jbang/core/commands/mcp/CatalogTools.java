@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,6 +28,8 @@ import io.quarkiverse.mcp.server.ToolArg;
 import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.ToolGuardrails;
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.core.commands.ai.CatalogDocs;
+import org.apache.camel.dsl.jbang.core.commands.ai.CitrusTestDocs;
 
 /**
  * MCP tool listing the documentation pages of the Camel catalog. The documentation of the catalog artifacts themselves
@@ -60,10 +63,11 @@ public class CatalogTools {
         try {
             CamelCatalog cat = catalogService.loadCatalog(null, camelVersion, null);
 
-            List<String> names = cat.findDocNames();
-            if (names == null) {
-                names = List.of();
-            }
+            List<String> names = cat.findDocNames() != null ? new ArrayList<>(cat.findDocNames()) : new ArrayList<>();
+            // what camel_catalog_doc answers that is not a page of the catalog: the Rest DSL pages of the user manual,
+            // and the Citrus YAML test DSL (a model asked for filter rest-dsl and citrus, and found neither)
+            names.add(CatalogDocs.REST_DSL_NAME);
+            names.add(CitrusTestDocs.NAME);
 
             if (filter != null && !filter.isBlank()) {
                 String lowerFilter = filter.toLowerCase();

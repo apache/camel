@@ -16,7 +16,12 @@
  */
 package org.apache.camel.component.a2a;
 
+import org.apache.camel.Expression;
+import org.apache.camel.component.a2a.model.AgentCard;
+import org.apache.camel.component.a2a.model.SupportedInterface;
+import org.apache.camel.component.a2a.util.A2AJsonMapper;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,6 +62,30 @@ class A2AEndpointLifecycleTest {
             } finally {
                 endpoint.doStop();
             }
+        }
+    }
+
+    @Test
+    void simpleUsesConsumerBindingWhenEndpointAlsoHasAProducer() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.start();
+            A2AEndpoint endpoint = endpoint(context, "stock");
+            endpoint.getConfiguration().setProtocolBinding("JSONRPC");
+            endpoint.getConfiguration().setAgentCard(AgentCard.builder().setUrl("https://example.com/stock").build());
+            endpoint.createProducer();
+            endpoint.createConsumer(exchange -> {
+            });
+            context.addEndpoint(endpoint.getEndpointUri(), endpoint);
+
+            assertThat(endpoint.getResolvedCard().getSupportedInterfaces())
+                    .extracting(SupportedInterface::getProtocolBinding).containsExactly("HTTP+JSON");
+            Expression expression = context.resolveLanguage("simple").createExpression("${a2a:card}");
+            String local = expression.evaluate(endpoint.createExchange(), String.class);
+            String remote = expression.evaluate(new DefaultExchange(context), String.class);
+            assertThat(A2AJsonMapper.instance().readValue(local, AgentCard.class).getSupportedInterfaces())
+                    .extracting(SupportedInterface::getProtocolBinding).containsExactly("JSONRPC");
+            assertThat(A2AJsonMapper.instance().readValue(remote, AgentCard.class).getSupportedInterfaces())
+                    .extracting(SupportedInterface::getProtocolBinding).containsExactly("HTTP+JSON");
         }
     }
 

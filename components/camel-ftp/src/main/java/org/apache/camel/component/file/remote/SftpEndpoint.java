@@ -40,7 +40,7 @@ import org.slf4j.LoggerFactory;
  */
 @UriEndpoint(firstVersion = "1.1.0", scheme = "sftp", extendsScheme = "file", title = "SFTP",
              syntax = "sftp:host:port/directoryName", category = { Category.FILE }, headersClass = FtpConstants.class)
-@Metadata(excludeProperties = "appendChars,bufferSize,siteCommand,"
+@Metadata(excludeProperties = "appendChars,readLockMarkerFile,bufferSize,siteCommand,"
                               + "readLockIdempotentReleaseAsync,readLockIdempotentReleaseAsyncPoolSize,"
                               + "readLockIdempotentReleaseDelay,readLockIdempotentReleaseExecutorService,"
                               + "readLockDeleteOrphanLockFiles,readLockRemoveOnCommit,readLockRemoveOnRollback,"
@@ -98,6 +98,13 @@ public class SftpEndpoint extends RemoteFileEndpoint<SftpRemoteFile> {
     @Override
     protected void doInit() throws Exception {
         super.doInit();
+
+        // JSch only accepts zlib levels up to 9, and fails the session when the server agrees on compression
+        if (configuration.getCompression() < 0 || configuration.getCompression() > 9) {
+            throw new IllegalArgumentException(
+                    "The option compression must be a level from 1 to 9 (or 0 to turn compression off), was: "
+                                               + configuration.getCompression());
+        }
 
         String preferredAuthentications = configuration.getPreferredAuthentications();
         if (preferredAuthentications != null) {

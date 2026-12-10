@@ -25,6 +25,7 @@ import dev.langchain4j.model.chat.request.json.JsonEnumSchema;
 import dev.langchain4j.model.chat.request.json.JsonIntegerSchema;
 import dev.langchain4j.model.chat.request.json.JsonNumberSchema;
 import dev.langchain4j.model.chat.request.json.JsonObjectSchema;
+import dev.langchain4j.model.chat.request.json.JsonRawSchema;
 import dev.langchain4j.model.chat.request.json.JsonStringSchema;
 import org.apache.camel.component.ai.tool.AiToolParameterHelper;
 import org.apache.camel.component.ai.tool.AiToolSpec;
@@ -120,6 +121,42 @@ class AiToolSpecToLangChain4jTest {
         assertTrue(enumSchema.enumValues().contains("red"));
         assertTrue(enumSchema.enumValues().contains("green"));
         assertTrue(enumSchema.enumValues().contains("blue"));
+    }
+
+    @Test
+    void testTypedEnumParametersPreserveDeclaredSchemaType() {
+        Map<String, String> rawParams = new LinkedHashMap<>();
+        rawParams.put("level", "integer");
+        rawParams.put("level.enum", "1,2,3");
+        rawParams.put("ratio", "number");
+        rawParams.put("ratio.enum", "1.5,2.5");
+        rawParams.put("active", "boolean");
+        rawParams.put("active.enum", "true,false");
+        // Unknown parameter types map to string and must retain their enum too.
+        rawParams.put("unit", "text");
+        rawParams.put("unit.enum", "a,b");
+
+        Map<String, AiToolParameterHelper.ParameterDef> defs = AiToolParameterHelper.parseParameterMetadata(rawParams);
+        String jsonSchema = AiToolParameterHelper.buildJsonSchemaFromDefs(defs);
+        AiToolSpec spec = new AiToolSpec(
+                "typedEnums", "Tool with typed enums", defs, jsonSchema, Map.of(), null, null, null);
+
+        ToolSpecification result = AiToolSpecToLangChain4j.toToolSpecification(spec);
+
+        JsonRawSchema levelSchema = assertInstanceOf(
+                JsonRawSchema.class, result.parameters().properties().get("level"));
+        assertThat(levelSchema.schema()).contains("\"type\":\"integer\"", "\"enum\":[1,2,3]");
+
+        JsonRawSchema ratioSchema = assertInstanceOf(
+                JsonRawSchema.class, result.parameters().properties().get("ratio"));
+        assertThat(ratioSchema.schema()).contains("\"type\":\"number\"", "\"enum\":[1.5,2.5]");
+
+        JsonRawSchema activeSchema = assertInstanceOf(
+                JsonRawSchema.class, result.parameters().properties().get("active"));
+        assertThat(activeSchema.schema()).contains("\"type\":\"boolean\"", "\"enum\":[true,false]");
+
+        JsonEnumSchema unitSchema = assertInstanceOf(JsonEnumSchema.class, result.parameters().properties().get("unit"));
+        assertThat(unitSchema.enumValues()).containsExactly("a", "b");
     }
 
     @Test
