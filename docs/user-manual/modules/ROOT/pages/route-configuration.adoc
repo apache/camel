@@ -286,9 +286,10 @@ wrap the steps of the routes they apply to. The rules are:
 - Each route gets its own copy of the `transacted` and `saga`, without the id set on the `transacted` or `saga` of the
   route configuration, so the node ids stay unique.
 - Routes from the Rest DSL and routes of a Kamelet do not get the `transacted` or `saga`. The route that the Rest DSL
-  calls (for example `to("direct:hello")`) gets it, and so does the route that uses the Kamelet. When the Rest DSL
-  inlines that route (the default), the rest route gets it with the inlined steps. For a route that starts from a
-  Kamelet (`from("kamelet:...")`), the steps of the Kamelet itself are not wrapped.
+  calls (for example `to("direct:hello")`) gets it, and so does the route that uses the Kamelet. A rest verb that calls
+  an endpoint that is not a route (for example `to("bean:...")` or `to("jms:...")`) runs without the `transacted` or
+  `saga`. When the Rest DSL inlines that route (the default), the rest route gets it with the inlined steps. For a
+  route that starts from a Kamelet (`from("kamelet:...")`), the steps of the Kamelet itself are not wrapped.
 
 Each route with a `saga` enlists its compensation and completion in the saga. When an exchange passes through
 several routes that get the same `saga` (for example a route that calls another with `direct`), the inner route joins
