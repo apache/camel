@@ -982,4 +982,32 @@ class CitrusTestChecksTest {
         // without the folder of the test, nothing is said
         assertThat(CitrusTestChecks.validate(test)).isEmpty();
     }
+
+    @Test
+    void theClientOfAnOpenapiAction() {
+        // qwen4's test (the local-model benchmark, Dec 2026): the receiveResponse without client did not load
+        String test = """
+                name: orders-api-test
+                variables:
+                  - name: id
+                    value: "ORD-1002"
+                actions:
+                  - openapi:
+                      specification: "http://localhost:8080/openapi"
+                      client: "http://localhost:8080"
+                      sendRequest:
+                        operation: "getOrder"
+                  - openapi:
+                      specification: "http://localhost:8080/openapi"
+                      receiveResponse:
+                        operation: "getOrder"
+                        status: "200"
+                """;
+        assertThat(CitrusTestChecks.validate(test)).singleElement().asString()
+                .isEqualTo("Line 13: an openapi action with receiveResponse needs client: next to specification, as"
+                           + " each openapi action names its own; Citrus cannot load the test without it");
+        String right = test.replace("      receiveResponse:",
+                "      client: \"http://localhost:8080\"\n      receiveResponse:");
+        assertThat(CitrusTestChecks.validate(right)).isEmpty();
+    }
 }
