@@ -315,15 +315,23 @@ public class FhirRead {
             String ifVersionMatches, Boolean returnNull, IBaseResource returnResource,
             Boolean throwError, IReadExecutable<IBaseResource> readExecutable) {
         if (ifVersionMatches != null) {
-            IReadIfNoneMatch<IBaseResource> tiReadIfNoneMatch = readExecutable.ifVersionMatches(ifVersionMatches);
-            if (returnNull != null && returnNull) {
-                return tiReadIfNoneMatch.returnNull().execute();
-            } else if (returnResource != null) {
-                return tiReadIfNoneMatch.returnResource(returnResource).execute();
-            } else if (Boolean.TRUE.equals(throwError)) {
-                return tiReadIfNoneMatch.throwNotModifiedException().execute();
+            // Only call ifVersionMatches() when at least one follow-up action is set,
+            // because the call mutates the underlying request (adds If-None-Match header)
+            // and would cause a NotModifiedException on execute() even when no action was intended.
+            boolean hasAction = (returnNull != null && returnNull)
+                    || returnResource != null
+                    || Boolean.TRUE.equals(throwError);
+            if (hasAction) {
+                IReadIfNoneMatch<IBaseResource> tiReadIfNoneMatch = readExecutable.ifVersionMatches(ifVersionMatches);
+                if (returnNull != null && returnNull) {
+                    return tiReadIfNoneMatch.returnNull().execute();
+                } else if (returnResource != null) {
+                    return tiReadIfNoneMatch.returnResource(returnResource).execute();
+                } else {
+                    return tiReadIfNoneMatch.throwNotModifiedException().execute();
+                }
             }
-            LOG.warn("No operation was specified with the If-None-Match header, ignoring");
+            LOG.warn("ifVersionMatches was set but no action (returnNull, returnResource, throwError) was specified, ignoring");
         }
         return readExecutable.execute();
     }

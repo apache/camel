@@ -54,20 +54,35 @@ public final class FhirHelper {
         FhirContext fhirContext = getFhirContext(config);
         boolean userProvidedContext = config.getFhirContext() != null;
 
-        // Only modify the FhirContext if it was created by this component, not user-provided
+        // deferModelScanning modifies the FhirContext itself — only apply when Camel owns the context.
+        // When the user supplies a FhirContext they control its performance options.
         if (!userProvidedContext && config.isDeferModelScanning()) {
             fhirContext.setPerformanceOptions(PerformanceOptionsEnum.DEFERRED_MODEL_SCANNING);
         }
-        if (!userProvidedContext && config.getClientFactory() != null) {
+        // Install a custom client factory when one is provided.  Requests go through
+        // fhirContext.getRestfulClientFactory(), so the factory must be installed before
+        // configureClientFactory reads it back.
+        if (config.getClientFactory() != null) {
             fhirContext.setRestfulClientFactory(config.getClientFactory());
         }
 
+        // Always configure timeouts, proxy and validationMode on the context's factory.
+        // HAPI routes all requests through fhirContext.getRestfulClientFactory(), so settings
+        // placed on any other factory object have no effect.  When the user supplies a
+        // FhirContext, endpoints sharing that context also share these settings — document this
+        // on the fhirContext option.
         IRestfulClientFactory restfulClientFactory = fhirContext.getRestfulClientFactory();
-        // Only configure the client factory if it's not user-provided or if this is not a shared context
-        if (!userProvidedContext || config.getClientFactory() != null) {
-            configureClientFactory(config, restfulClientFactory, camelContext);
+        configureClientFactory(config, restfulClientFactory, camelContext);
+        // When a custom client factory is set, call its newGenericClient() directly.
+        // FhirContext.newRestfulGenericClient() creates a GenericClient internally and
+        // does NOT delegate to the factory's newGenericClient(), so the custom factory
+        // would be bypassed.
+        IGenericClient genericClient;
+        if (config.getClientFactory() != null) {
+            genericClient = config.getClientFactory().newGenericClient(config.getServerUrl());
+        } else {
+            genericClient = fhirContext.newRestfulGenericClient(config.getServerUrl());
         }
-        IGenericClient genericClient = fhirContext.newRestfulGenericClient(config.getServerUrl());
         genericClient.setPrettyPrint(config.isPrettyPrint());
         EncodingEnum encoding = config.getEncoding();
         SummaryEnum summary = config.getSummary();

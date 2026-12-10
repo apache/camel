@@ -36,7 +36,6 @@ import org.slf4j.LoggerFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Test class for CAMEL-27969 bug fixes.
@@ -87,11 +86,12 @@ public class FhirBugFixesIT extends AbstractFhirTestSupport {
         headers.put("CamelFhir.throwError", Boolean.FALSE);
         headers.put("CamelFhir.extraParameters", null);
 
-        // Should return null or log a warning, not throw
+        // Should return the resource normally (ifVersionMatches is ignored when no action is set)
         Patient result = requestBodyAndHeaders("direct://RESOURCE_BY_ID", null, headers);
 
-        // When throwError=false and version matches, should not throw
-        assertNull(result, "Result should be null when version matches and throwError=false");
+        // When throwError=false, returnNull=false and returnResource=null,
+        // ifVersionMatches is ignored and a normal read is performed
+        assertNotNull(result, "Result should be the patient when no action is set with ifVersionMatches");
     }
 
     @Test
@@ -151,7 +151,7 @@ public class FhirBugFixesIT extends AbstractFhirTestSupport {
                 // Operation routes
                 from("direct://ON_INSTANCE")
                         .to("fhir://" + FhirApiCollection.getCollection().getApiName(FhirOperationApiMethod.class).getName()
-                            + "/ON_INSTANCE?inBody=parameters&serverUrl=" + service.getServiceBaseURL());
+                            + "/ON_INSTANCE?serverUrl=" + service.getServiceBaseURL());
 
                 // Read routes
                 from("direct://RESOURCE_BY_ID")
