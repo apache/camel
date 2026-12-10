@@ -259,8 +259,20 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
 
             if (endpoint.isIncludeBody()) {
                 byte[] body;
-                try (var stream = result.body()) {
+                InputStream stream = result.body();
+                try {
                     body = IOUtils.toByteArray(stream);
+                } catch (Exception | Error e) {
+                    // the read failed part way, also with an Error such as an OutOfMemoryError for an object that does
+                    // not fit in memory: abort the stream before the close, as the close of the HTTP client reads the
+                    // rest of the object
+                    abortAndClose(key, result, stream);
+                    throw e;
+                }
+                // a successful read reached the end of the stream, so the close returns the connection to the pool,
+                // without an abort
+                if (stream != null) {
+                    stream.close();
                 }
 
                 Exchange exchange = createExchange(true);
