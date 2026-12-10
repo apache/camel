@@ -1522,6 +1522,28 @@ on the shorter wait should lower `requestTimeout`, and error handlers that caugh
 reply should catch `ExchangeTimedOutException`. With a connection that Camel creates, a request with no subscriber on
 the subject still fails with a `CancellationException`.
 
+=== camel-cxf-transport - Camel message headers are no longer copied into the CXF message properties
+
+The Camel transport for CXF (`camel://` addresses) passed the headers of the Camel message to CXF as protocol headers
+of the CXF message (`Message.PROTOCOL_HEADERS`), through the `HeaderFilterStrategy`, and also as properties of the CXF
+message, under the same names. Now they are passed only as protocol headers. This applies to the request that a route
+sends to a CXF service published on a `camel://` address, and to the reply that a CXF client using a `camel://` address
+receives from the route.
+
+A CXF interceptor or service that read a Camel header as a property of the CXF message (`message.get(name)`, or the
+JAX-WS `MessageContext`) reads it from the protocol headers instead, which JAX-WS names
+`MessageContext.HTTP_REQUEST_HEADERS`. In the same way, the response context of a JAX-WS client no longer has an entry
+for each header of the reply: read them from `MessageContext.HTTP_RESPONSE_HEADERS`. The `Content-Type` and
+`CamelHttpResponseCode` headers still set the content type and the response code of the CXF message, and the HTTP
+request data that the destination sets on the CXF message (request URI, base path, method, path, query string, `Accept`
+and encoding) does not change. Other headers that the `HeaderFilterStrategy` filters out, for example the `Camel*`
+headers with the default strategy of the `CamelTransportFactory`, no longer reach CXF. Set the CXF properties that a
+service or a client needs on the CXF endpoint, for example with `<jaxws:properties>`, or in a CXF interceptor.
+
+A `CamelDestination` or `CamelConduit` created without a `HeaderFilterStrategy` (the constructors without that
+argument) now passes no Camel headers to CXF. The `CamelTransportFactory` always gives its destinations and conduits
+its strategy, which you can set with its `headerFilterStrategy` property.
+
 === camel-mail - To default derived from username now only applied when no recipient is configured
 
 When no explicit `to`, `cc` or `bcc` recipient is configured on a mail producer endpoint, the `username` option
