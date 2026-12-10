@@ -30,12 +30,8 @@ import org.eclipse.californium.core.coap.OptionSet;
 import org.eclipse.californium.core.network.Exchange;
 import org.eclipse.californium.core.server.resources.CoapExchange;
 import org.eclipse.californium.core.server.resources.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 final class CamelCoapResource extends CoapResource {
-
-    private static final Logger LOG = LoggerFactory.getLogger(CamelCoapResource.class);
 
     private final Map<String, CoAPConsumer> consumers = new ConcurrentHashMap<>();
     private final List<CamelCoapResource> possibles;
@@ -89,14 +85,13 @@ final class CamelCoapResource extends CoapResource {
     @Override
     public void handleRequest(Exchange exchange) {
         org.apache.camel.Exchange camelExchange = null;
-        CoAPConsumer consumer = null;
         if (possibles != null) {
             consumers.putAll(possibles.get(0).consumers);
         }
         CoapExchange cexchange = new CoapExchange(exchange, this);
-        consumer = consumers.get(exchange.getRequest().getCode().name());
+        CoAPConsumer consumer = consumers.get(exchange.getRequest().getCode().name());
         if (consumer == null) {
-            // no consumer for any method: the routes of this path are stopped
+            // no consumer for this method: 4.04 when the path has none left, 4.05 otherwise
             cexchange.respond(consumers.isEmpty() ? ResponseCode.NOT_FOUND : ResponseCode.METHOD_NOT_ALLOWED);
             return;
         }
@@ -174,21 +169,14 @@ final class CamelCoapResource extends CoapResource {
             cexchange.respond(ResponseCode.CONTENT, payload, format);
 
         } catch (Exception e) {
-            if (consumer != null) {
-                // report it here, as with muteException the client no longer receives it
-                consumer.getExceptionHandler().handleException("Error processing CoAP request", camelExchange, e);
-            }
+            // report it here, as with muteException the client no longer receives it
+            consumer.getExceptionHandler().handleException("Error processing CoAP request", camelExchange, e);
             respondWithError(cexchange, consumer, e);
         } finally {
-            if (consumer != null) {
-                if (camelExchange != null) {
-                    consumer.doneUoW(camelExchange);
-                }
-                consumer.releaseExchange(camelExchange, false);
-            } else {
-                LOG.warn(
-                        "Skipping releasing the consumer exchange because the consumer is null. It may haven't been properly created earlier - exception was thrown");
+            if (camelExchange != null) {
+                consumer.doneUoW(camelExchange);
             }
+            consumer.releaseExchange(camelExchange, false);
         }
     }
 
