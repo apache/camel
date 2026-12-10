@@ -228,7 +228,7 @@ public final class CitrusTestChecks {
      */
     private static TestSchema load(String version) {
         try {
-            return of(version, read(version));
+            return of(version, read(version, SCHEMA_FILE));
         } catch (Exception e) {
             String msg = e.getMessage() != null ? e.getMessage().lines().findFirst().orElse("") : "";
             return new TestSchema(
@@ -238,11 +238,12 @@ public final class CitrusTestChecks {
     }
 
     /**
-     * The test schema from the classpath (camel-launcher has the test plugin), else from the catalog jar of the version
-     * in the local Maven repository (where the test plugin put it when it was downloaded), or downloaded.
+     * A file of the Citrus catalog, such as the test schema, from the classpath (camel-launcher has the test plugin),
+     * else from the catalog jar of the version in the local Maven repository (where the test plugin put it when it was
+     * downloaded), or downloaded.
      */
-    private static String read(String version) throws Exception {
-        String entry = SCHEMA_DIR + version + "/" + SCHEMA_FILE;
+    static String read(String version, String file) throws Exception {
+        String entry = SCHEMA_DIR + version + "/" + file;
         try (InputStream is = CitrusTestChecks.class.getClassLoader().getResourceAsStream(entry)) {
             if (is != null) {
                 return new String(is.readAllBytes(), StandardCharsets.UTF_8);
@@ -538,10 +539,96 @@ public final class CitrusTestChecks {
             if ("camel".equals(name)) {
                 checkLogMessage(at);
             }
+            if ("send".equals(name) || "receive".equals(name)) {
+                checkEndpoint(keys.get(0).getValueNode(), "send".equals(name));
+            }
             for (List<String> path : schema.nested().getOrDefault(name, List.of())) {
                 forEachAction(keys.get(0).getValueNode(), path, 0, at + "/" + escape(name),
                         (n, p) -> checkAction(n, p, true));
             }
+        }
+
+        /**
+         * The endpoint of a send or receive: the options of an endpoint URI are keys of the endpoint type, not the
+         * options of the Camel component of the same name (q4k benchmark, qwen4, Dec 2026: kafka:orders?brokers=...
+         * failed at run time with "Unable to find parameter field on endpoint configuration 'brokers'"); and a send to
+         * Kafka sets the record key with citrus_kafka_messageKey (CamelKafkaKey reached the route as an empty key).
+         */
+        private void checkEndpoint(Node action, boolean send) {
+            if (!(action instanceof MappingNode map)) {
+                return;
+            }
+            Node endpoint = null;
+            Node message = null;
+            for (NodeTuple t : map.getValue()) {
+                String key = scalar(t.getKeyNode());
+                if ("endpoint".equals(key)) {
+                    endpoint = t.getValueNode();
+                } else if ("message".equals(key)) {
+                    message = t.getValueNode();
+                }
+            }
+            String uri = endpoint != null ? scalar(endpoint) : null;
+            if (uri == null || uri.isBlank()) {
+                return;
+            }
+            String type = null;
+            int colon = uri.indexOf(':');
+            if (colon > 0 && !uri.contains("${")) {
+                type = CitrusTestDocs.endpointType(uri.substring(0, colon).trim());
+                int query = uri.indexOf('?');
+                // http://host: the URL of a request; camel:direct:x: a Camel endpoint URI, whose options are Camel's
+                if (type != null && query > colon && !"http".equals(type) && !"camel".equals(type)) {
+                    List<String> keys = CitrusTestDocs.endpointKeys(type);
+                    for (String pair : uri.substring(query + 1).split("&")) {
+                        String option = pair.contains("=") ? pair.substring(0, pair.indexOf('=')) : pair;
+                        if (!option.isBlank() && !keys.contains(option)) {
+                            String closest = QuickFixes.closest(option, keys);
+                            add(line(endpoint), option + (closest != null ? " (did you mean " + closest + "?)" : "")
+                                                + " is not an option of a Citrus " + type + " endpoint URI, which"
+                                                + " takes " + String.join(", ", keys) + ". The options of the Camel "
+                                                + type + " component do not apply here; camel_catalog_doc"
+                                                + " name=citrus-test docPage=endpoints:" + type + " describes them");
+                        }
+                    }
+                }
+            } else if (!uri.contains(":")) {
+                type = namedEndpointType(uri.trim());
+            }
+            if (send && "kafka".equals(type) && message instanceof MappingNode m) {
+                for (NodeTuple t : m.getValue()) {
+                    if ("headers".equals(scalar(t.getKeyNode())) && t.getValueNode() instanceof SequenceNode headers) {
+                        for (Node h : headers.getValue()) {
+                            Node name = h instanceof MappingNode hm ? valueOf(hm, "name") : null;
+                            if (name != null && "CamelKafkaKey".equals(scalar(name))) {
+                                add(line(name), "Citrus sends CamelKafkaKey as a Kafka record header, not as the record"
+                                                + " key: the key of the record is the header citrus_kafka_messageKey");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        /** The endpoint type of an endpoint the test declares by name (endpoints: - kafka: name: orders), or null. */
+        private String namedEndpointType(String name) {
+            for (JsonNode item : tree.path("endpoints")) {
+                for (Map.Entry<String, JsonNode> e : item.properties()) {
+                    if (e.getValue().isObject() && name.equals(e.getValue().path("name").asString(null))) {
+                        return CitrusTestDocs.endpointType(e.getKey());
+                    }
+                }
+            }
+            return null;
+        }
+
+        private static Node valueOf(MappingNode map, String key) {
+            for (NodeTuple t : map.getValue()) {
+                if (key.equals(scalar(t.getKeyNode()))) {
+                    return t.getValueNode();
+                }
+            }
+            return null;
         }
 
         /** What is said of a key that is not a Citrus test action. */

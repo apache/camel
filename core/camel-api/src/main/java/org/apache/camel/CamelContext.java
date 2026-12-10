@@ -862,6 +862,22 @@ public interface CamelContext extends CamelContextLifecycle, RuntimeConfiguratio
     void removeRouteTemplatesFromResources(String pattern) throws Exception;
 
     /**
+     * Removes the route configurations that were loaded from a resource whose location matches the pattern, such as a
+     * route file, and keeps those without a resource, such as the route configurations of a Java
+     * {@code RouteConfigurationBuilder} added to the context. A route reload removes with this the route configurations
+     * of a file that was deleted, or that no longer declares them.
+     * <p/>
+     * The routes that use a removed route configuration keep it until they are created again.
+     *
+     * @param  pattern   pattern for the location of the resource, such as * for all, file:src/main/resources/cfg.yaml
+     *                   for the route configurations of that file, or file:src/main/resources/* for those of the files
+     *                   in that folder
+     * @throws Exception is thrown if error during removing route configurations
+     * @since            4.25
+     */
+    void removeRouteConfigurationsFromResources(String pattern) throws Exception;
+
+    /**
      * Adds the given route policy factory
      *
      * @param routePolicyFactory the factory

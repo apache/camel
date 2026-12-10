@@ -20,6 +20,7 @@ import java.io.ByteArrayInputStream;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import org.apache.camel.component.salesforce.SalesforceHttpClient;
 import org.apache.camel.component.salesforce.SalesforceLoginConfig;
@@ -35,8 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 
 /**
- * Verifies that {@link DefaultRestClient} keeps the request URL it builds on the configured Salesforce instance and
- * percent-encodes the record id placed in the request path.
+ * Verifies that {@link DefaultRestClient} keeps the request URL it builds on the configured Salesforce instance,
+ * percent-encodes the record id and the other values placed in the request path, and reports a null or empty record id
+ * through the response callback.
  */
 public class DefaultRestClientRequestUrlTest {
 
@@ -118,6 +120,79 @@ public class DefaultRestClientRequestUrlTest {
         client.getBlobField("Attachment", "001#x", "Body", Collections.emptyMap(), noop());
 
         assertEquals(DATA_URL + "/sobjects/Attachment/001%23x/Body", client.requestUrl);
+    }
+
+    @Test
+    public void getBlobFieldEncodesBlobFieldNameSegment() {
+        client.getBlobField("Attachment", "001", "Body/Part", Collections.emptyMap(), noop());
+
+        assertEquals(DATA_URL + "/sobjects/Attachment/001/Body%2FPart", client.requestUrl);
+    }
+
+    @Test
+    public void getEventSchemaBySchemaIdEncodesSchemaIdAndPayloadFormat() {
+        client.getEventSchemaBySchemaId("0TR/1", "JSON SCHEMA", Collections.emptyMap(), noop());
+
+        assertEquals(DATA_URL + "/event/eventSchema/0TR%2F1?payloadFormat=JSON%20SCHEMA", client.requestUrl);
+    }
+
+    @Test
+    public void getEventSchemaByEventNameEncodesPayloadFormat() {
+        client.getEventSchemaByEventName("My_Event__e", "JSON SCHEMA", Collections.emptyMap(), noop());
+
+        assertEquals(DATA_URL + "/sobjects/My_Event__e/eventSchema?payloadFormat=JSON%20SCHEMA", client.requestUrl);
+    }
+
+    @Test
+    public void queryMoreReportsNullInstanceUrlThroughCallback() {
+        client.setInstanceUrl(null);
+
+        final SalesforceException reported = queryMore("/services/data/v64.0/query/01g5000000AbcdEFGH-2000");
+
+        assertNotNull(reported);
+        assertNull(client.requestUrl);
+    }
+
+    @Test
+    public void getSObjectReportsNullIdThroughCallback() {
+        final SalesforceException reported = capture(
+                callback -> client.getSObject("Account", null, null, Collections.emptyMap(), callback));
+
+        assertNotNull(reported);
+        assertNull(client.requestUrl);
+    }
+
+    @Test
+    public void updateSObjectReportsEmptyIdThroughCallback() {
+        final SalesforceException reported = capture(callback -> client.updateSObject("Account", "",
+                new ByteArrayInputStream(new byte[0]), Collections.emptyMap(), callback));
+
+        assertNotNull(reported);
+        assertNull(client.requestUrl);
+    }
+
+    @Test
+    public void deleteSObjectReportsNullIdThroughCallback() {
+        final SalesforceException reported
+                = capture(callback -> client.deleteSObject("Account", null, Collections.emptyMap(), callback));
+
+        assertNotNull(reported);
+        assertNull(client.requestUrl);
+    }
+
+    @Test
+    public void getBlobFieldReportsNullIdThroughCallback() {
+        final SalesforceException reported
+                = capture(callback -> client.getBlobField("Attachment", null, "Body", Collections.emptyMap(), callback));
+
+        assertNotNull(reported);
+        assertNull(client.requestUrl);
+    }
+
+    private SalesforceException capture(Consumer<RestClient.ResponseCallback> invocation) {
+        final SalesforceException[] reported = new SalesforceException[1];
+        invocation.accept((response, headers, exception) -> reported[0] = exception);
+        return reported[0];
     }
 
     @Test

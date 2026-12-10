@@ -218,6 +218,23 @@ public interface AWS2S3Constants {
                             + " contain it after the prefix are grouped into common prefixes and not listed as objects.",
               javaType = "String")
     String DELIMITER = "CamelAwsS3Delimiter";
+    @Metadata(label = "producer",
+              description = "The continuation token of the listObjects and listBuckets operations. Set it to list the page"
+                            + " that follows the one a previous call returned. The producer sets it after the operation to"
+                            + " the token of the next page, and removes it when the page is the last one.",
+              javaType = "String")
+    String CONTINUATION_TOKEN = "CamelAwsS3ContinuationToken";
+    @Metadata(label = "producer",
+              description = "The maximum number of objects that one listObjects call returns, or of buckets that one"
+                            + " listBuckets call returns. Amazon S3 caps it at 1000 for listObjects and at 10000 for"
+                            + " listBuckets, and both caps are also the defaults.",
+              javaType = "Integer")
+    String MAX_KEYS = "CamelAwsS3MaxKeys";
+    @Metadata(label = "producer",
+              description = "Whether the listObjects or listBuckets answer was truncated, so that more pages follow. The"
+                            + " producer sets it after the operation.",
+              javaType = "Boolean")
+    String IS_TRUNCATED = "CamelAwsS3IsTruncated";
     @Metadata(description = "The getObject and copyObject operations get or copy the object only if its entity tag (ETag)"
                             + " is the one of this header; otherwise S3 answers with the status 412 (Precondition Failed).",
               javaType = "String")

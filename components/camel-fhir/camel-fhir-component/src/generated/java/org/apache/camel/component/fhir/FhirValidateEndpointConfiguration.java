@@ -23,13 +23,13 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class FhirValidateEndpointConfiguration extends FhirConfiguration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null"), @ApiMethod(methodName = "resource", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null", optional = true)})
     private java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to validate")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to validate", optional = true)})
     private org.hl7.fhir.instance.model.api.IBaseResource resource;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to validate, as JSON or XML text")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to validate, as JSON or XML text", optional = true)})
     private String resourceAsString;
 
     public java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> getExtraParameters() {

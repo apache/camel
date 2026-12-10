@@ -16,9 +16,18 @@
  */
 package org.apache.camel.processor;
 
+import java.util.concurrent.TimeUnit;
+
 import org.apache.camel.ContextTestSupport;
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class ToVariableReceiveTest extends ContextTestSupport {
 
@@ -35,6 +44,17 @@ public class ToVariableReceiveTest extends ContextTestSupport {
         assertMockEndpointsSatisfied();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "direct:missingRepo", "direct:dynamicMissingRepo" })
+    void testReceiveWithMissingRepository(String uri) throws Exception {
+        Exchange exchange = template.asyncSend(uri, e -> e.getMessage().setBody("World")).get(10, TimeUnit.SECONDS);
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertEquals("World", exchange.getMessage().getBody());
+        assertNull(exchange.getMessage().getHeader("foo"));
+        assertEquals(0, getMockEndpoint("mock:after").getReceivedCounter());
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -45,6 +65,14 @@ public class ToVariableReceiveTest extends ContextTestSupport {
                         .to("mock:after")
                         .setBody(variable("bye"))
                         .to("mock:result");
+
+                from("direct:missingRepo")
+                        .toV("direct:foo", null, "missing:bye")
+                        .to("mock:after");
+
+                from("direct:dynamicMissingRepo")
+                        .toD("direct:foo", null, "missing:bye")
+                        .to("mock:after");
 
                 from("direct:foo")
                         .setHeader("foo", constant("Foo was here"))

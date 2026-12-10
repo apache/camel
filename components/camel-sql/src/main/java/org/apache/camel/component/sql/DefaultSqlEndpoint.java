@@ -67,9 +67,9 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
                             + " the sum of the update counts.")
     private boolean batch;
     @UriParam(label = "consumer",
-              description = "The maximum number of rows that a poll reads. It is set as the maxRows of the JdbcTemplate"
-                            + " (Statement.setMaxRows), so the database returns at most this many rows, and it replaces"
-                            + " template.maxRows. 0 (the default) means no limit.")
+              description = "The maximum number of rows that a poll reads. When set, it is set as the maxRows of the"
+                            + " JdbcTemplate (Statement.setMaxRows), so the database returns at most this many rows, and it"
+                            + " replaces template.maxRows. 0 (the default) means no limit, other than template.maxRows.")
     private int maxMessagesPerPoll;
     @UriParam(label = "consumer,advanced",
               description = "A custom org.apache.camel.component.sql.SqlProcessingStrategy that runs the onConsume,"
@@ -127,7 +127,8 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
     @UriParam(defaultValue = "false", label = "producer,security", security = "insecure:dev", insecureValue = "true",
               description = "Whether to allow overriding the endpoint-configured SQL query with the CamelSqlQuery header."
                             + " Disabled by default; enable it only when the header source is trusted, since it lets a"
-                            + " message choose the executed SQL.")
+                            + " message choose the executed SQL, and the expression parameters in it (:#${...}) are"
+                            + " evaluated as Simple expressions.")
     private boolean allowQueryFromHeader;
     @UriParam(label = "advanced",
               description = "If enabled then the populateStatement method from org.apache.camel.component.sql.SqlPrepareStatementStrategy is always invoked, "
@@ -167,10 +168,13 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
                             + " does not change the body; the consumer puts each row (or the List of rows) in this header and"
                             + " leaves the body empty.")
     private String outputHeader;
-    @UriParam(label = "producer",
+    @UriParam(label = "producer,security", security = "insecure:dev", insecureValue = "true",
               description = "Whether the producer runs the SQL in the message body instead of the query of the endpoint. The"
                             + " placeholder is not replaced in it, so use ? for a parameter and :?name for a named one; the"
-                            + " parameter values are taken from the CamelSqlParameters header instead of the body.")
+                            + " parameter values are taken from the CamelSqlParameters header instead of the body. The"
+                            + " expression parameters in it (:?${...} and :?in:${...}) are evaluated as Simple expressions,"
+                            + " so enable it only when the message body is trusted, since it lets a message choose the"
+                            + " executed SQL.")
     private boolean useMessageBodyForSql;
     @UriParam(label = "advanced", defaultValue = "#",
               description = "The character that is replaced with ? in the SQL queries, as ? starts the options of the URI."
@@ -178,9 +182,9 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
                             + " replaced inside quoted strings.")
     private String placeholder = "#";
     @UriParam(label = "advanced", defaultValue = "true",
-              description = "Whether to replace the placeholder with ? in a query loaded from a resource (file: or"
-                            + " classpath:) and in the CamelSqlQuery header. The query in the URI and the onConsume queries"
-                            + " follow the usePlaceholder option of the component.")
+              description = "Whether to replace the placeholder with ? in the queries: the query of the endpoint (also"
+                            + " when it is loaded from a resource, such as file: or classpath:), the onConsume,"
+                            + " onConsumeFailed and onConsumeBatchComplete queries, and the CamelSqlQuery header.")
     private boolean usePlaceholder = true;
     @UriParam(label = "advanced", prefix = "template.", multiValue = true,
               description = "Properties of the Spring JdbcTemplate that runs the queries, such as template.maxRows,"

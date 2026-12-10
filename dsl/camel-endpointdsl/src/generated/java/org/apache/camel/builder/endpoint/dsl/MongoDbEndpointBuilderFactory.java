@@ -263,8 +263,10 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * A resume token of the change stream, as JSON text, that the change
-         * streams consumer resumes after when it starts. It takes precedence
-         * over the token stored in changeStreamTokenRepository.
+         * streams consumer resumes after when it starts. When
+         * changeStreamTokenRepository holds a token, the consumer resumes after
+         * that token instead, so this one is the starting point until a token
+         * has been stored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1514,11 +1516,13 @@ public interface MongoDbEndpointBuilderFactory {
          * The write concern of the producer: the acknowledgment it requests
          * from MongoDB for write operations. ACKNOWLEDGED uses the default
          * write concern of the server. Possible values are ACKNOWLEDGED, W1,
-         * W2, W3, UNACKNOWLEDGED, JOURNALED or MAJORITY.
+         * W2, W3, UNACKNOWLEDGED, JOURNALED or MAJORITY. When it is not set,
+         * the write concern of the client is used, such as the w option of the
+         * connectionUriString or the write concern of a MongoClient from the
+         * registry.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: ACKNOWLEDGED
          * Group: advanced
          * 
          * @param writeConcern the value to set
@@ -2767,11 +2771,13 @@ public interface MongoDbEndpointBuilderFactory {
          * The write concern of the producer: the acknowledgment it requests
          * from MongoDB for write operations. ACKNOWLEDGED uses the default
          * write concern of the server. Possible values are ACKNOWLEDGED, W1,
-         * W2, W3, UNACKNOWLEDGED, JOURNALED or MAJORITY.
+         * W2, W3, UNACKNOWLEDGED, JOURNALED or MAJORITY. When it is not set,
+         * the write concern of the client is used, such as the w option of the
+         * connectionUriString or the write concern of a MongoClient from the
+         * registry.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: ACKNOWLEDGED
          * Group: advanced
          * 
          * @param writeConcern the value to set
@@ -3978,11 +3984,13 @@ public interface MongoDbEndpointBuilderFactory {
          * The write concern of the producer: the acknowledgment it requests
          * from MongoDB for write operations. ACKNOWLEDGED uses the default
          * write concern of the server. Possible values are ACKNOWLEDGED, W1,
-         * W2, W3, UNACKNOWLEDGED, JOURNALED or MAJORITY.
+         * W2, W3, UNACKNOWLEDGED, JOURNALED or MAJORITY. When it is not set,
+         * the write concern of the client is used, such as the w option of the
+         * connectionUriString or the write concern of a MongoClient from the
+         * registry.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: ACKNOWLEDGED
          * Group: advanced
          * 
          * @param writeConcern the value to set

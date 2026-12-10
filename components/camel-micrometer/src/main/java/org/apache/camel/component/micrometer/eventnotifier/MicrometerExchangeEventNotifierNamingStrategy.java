@@ -24,11 +24,14 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.spi.CamelEvent.ExchangeEvent;
+import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.util.StringHelper;
 
 import static org.apache.camel.component.micrometer.MicrometerConstants.CAMEL_CONTEXT_TAG;
 import static org.apache.camel.component.micrometer.MicrometerConstants.DEFAULT_CAMEL_ROUTES_EXCHANGES_INFLIGHT;
 import static org.apache.camel.component.micrometer.MicrometerConstants.ENDPOINT_NAME;
+import static org.apache.camel.component.micrometer.MicrometerConstants.ERROR_TYPE_NONE;
+import static org.apache.camel.component.micrometer.MicrometerConstants.ERROR_TYPE_TAG;
 import static org.apache.camel.component.micrometer.MicrometerConstants.EVENT_TYPE_TAG;
 import static org.apache.camel.component.micrometer.MicrometerConstants.FAILED_TAG;
 import static org.apache.camel.component.micrometer.MicrometerConstants.KIND;
@@ -73,14 +76,30 @@ public interface MicrometerExchangeEventNotifierNamingStrategy {
             }
         }
 
-        String routeId = event.getExchange().getFromRouteId();
+        Exchange exchange = event.getExchange();
+        String routeId = exchange.getFromRouteId();
+        // the error type tag is always present (none when not failed),
+        // as Prometheus requires the same tag keys for all meters with the same name
+        Exception cause = exchange.getException();
         return Tags.of(
-                CAMEL_CONTEXT_TAG, event.getExchange().getContext().getName(),
+                CAMEL_CONTEXT_TAG, exchange.getContext().getName(),
                 KIND, KIND_EXCHANGE,
                 EVENT_TYPE_TAG, event.getClass().getSimpleName(),
                 ROUTE_ID_TAG, routeId != null ? routeId : "",
                 ENDPOINT_NAME, uri,
-                FAILED_TAG, Boolean.toString(event.getExchange().isFailed()));
+                FAILED_TAG, Boolean.toString(exchange.isFailed()),
+                ERROR_TYPE_TAG, cause != null ? getErrorType(cause) : ERROR_TYPE_NONE);
+    }
+
+    /**
+     * The value of the error type tag, as the OpenTelemetry <tt>error.type</tt> convention defines it: the HTTP status
+     * code when the exception has an HTTP response (such as <tt>503</tt>), otherwise the fully qualified class name of
+     * the exception (such as <tt>java.net.SocketTimeoutException</tt>), without the Camel wrapper exceptions, see
+     * {@link ExceptionHelper#unwrapCamelWrapperException(Throwable)}.
+     */
+    default String getErrorType(Exception cause) {
+        Integer code = ExceptionHelper.getHttpResponseCode(cause);
+        return code != null ? code.toString() : ExceptionHelper.unwrapCamelWrapperException(cause).getClass().getName();
     }
 
     default Tags getInflightExchangesTags(CamelContext camelContext, String routeId) {

@@ -131,7 +131,10 @@ public class JpaTest {
         assertTrue(value instanceof JpaEndpoint, "Should be a JPA endpoint but was: " + value);
         endpoint = (JpaEndpoint) value;
 
-        listEndpoint = camelContext.getEndpoint(getEndpointUri() + "&entityType=java.util.List", JpaEndpoint.class);
+        // entityType is a query parameter here, overriding the entity class of the path
+        String separator = getEndpointUri().contains("?") ? "&" : "?";
+        listEndpoint = camelContext.getEndpoint(getEndpointUri() + separator + "entityType=java.util.List",
+                JpaEndpoint.class);
 
         if (endpoint.getTransactionStrategy() instanceof DefaultTransactionStrategy strategy) {
             transactionTemplate = strategy.getTransactionTemplate();

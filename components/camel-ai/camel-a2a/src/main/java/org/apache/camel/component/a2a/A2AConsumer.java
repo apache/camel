@@ -18,6 +18,7 @@ package org.apache.camel.component.a2a;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,12 +26,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.Semaphore;
@@ -42,7 +46,9 @@ import org.apache.camel.Consumer;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.component.a2a.auth.A2AUserProfile;
+import org.apache.camel.component.a2a.card.AgentCardResolver;
 import org.apache.camel.component.a2a.extension.A2AExtensionHandler;
+import org.apache.camel.component.a2a.internal.TaskUpdate;
 import org.apache.camel.component.a2a.model.AgentCard;
 import org.apache.camel.component.a2a.model.AgentExtension;
 import org.apache.camel.component.a2a.model.ListPushNotificationConfigsResponse;
@@ -54,6 +60,7 @@ import org.apache.camel.component.a2a.model.SendMessageRequest;
 import org.apache.camel.component.a2a.model.SendMessageResponse;
 import org.apache.camel.component.a2a.model.StreamResponse;
 import org.apache.camel.component.a2a.model.Task;
+import org.apache.camel.component.a2a.model.TaskGetRequest;
 import org.apache.camel.component.a2a.model.TaskListRequest;
 import org.apache.camel.component.a2a.model.TaskPushNotificationConfig;
 import org.apache.camel.component.a2a.model.TaskState;
@@ -74,6 +81,7 @@ import org.apache.camel.spi.RestConfiguration;
 import org.apache.camel.spi.RestConsumerFactory;
 import org.apache.camel.support.DefaultConsumer;
 import org.apache.camel.support.service.ServiceHelper;
+import org.apache.camel.util.concurrent.Rejectable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.core.JacksonException;
@@ -96,10 +104,6 @@ public class A2AConsumer extends DefaultConsumer {
             = A2AConstants.CONTENT_TYPE + "," + A2AConstants.SSE_CONTENT_TYPE;
     private static final String JSONRPC_AND_SSE_CONTENT_TYPES
             = A2AConstants.JSONRPC_CONTENT_TYPE + "," + A2AConstants.SSE_CONTENT_TYPE;
-    private static final String CACHE_CONTROL_HEADER = "Cache-Control";
-    private static final String CONNECTION_HEADER = "Connection";
-    private static final String NO_CACHE = "no-cache";
-    private static final String KEEP_ALIVE = "keep-alive";
     private static final String STREAMING_CAPABILITY = "streaming";
     private static final String PUSH_NOTIFICATIONS_CAPABILITY = "pushNotifications";
     private static final String STREAMING_DISABLED_MESSAGE = "Streaming is not enabled for this agent";
@@ -132,7 +136,7 @@ public class A2AConsumer extends DefaultConsumer {
     protected void doStart() throws Exception {
         super.doStart();
 
-        AgentCard card = getEndpoint().getResolvedCard();
+        AgentCard card = getEndpoint().getConsumerCard();
         String agentName = card != null ? card.getName() : "unknown";
         LOG.debug("A2A Consumer starting for agent: {}", agentName);
 
@@ -348,7 +352,7 @@ public class A2AConsumer extends DefaultConsumer {
         try {
             submitAsyncTask(pending.taskId, pending.contextId, pending.processorExchange);
         } catch (Exception e) {
-            cleanupTaskSubmissionFailure(pending.taskId, null, null, null);
+            getEndpoint().getTaskStore().updateStatusAndNotify(pending.taskId, new TaskStatus(TaskState.FAILED));
             releasePermit();
             LOG.error("Failed to submit pending task {}", pending.taskId, e);
         }
@@ -361,15 +365,7 @@ public class A2AConsumer extends DefaultConsumer {
         A2ATaskStore store = getEndpoint().getTaskStore();
         PendingTask pending;
         while ((pending = pendingTaskQueue.poll()) != null) {
-            Task failedTask = Task.builder()
-                    .id(pending.taskId)
-                    .contextId(pending.contextId)
-                    .status(new TaskStatus(TaskState.FAILED))
-                    .build();
-            store.put(pending.taskId, failedTask);
-            store.notifySubscribers(pending.taskId,
-                    StreamResponse.ofStatusUpdate(buildStatusEvent(failedTask)));
-            forgetTaskOwner(pending.taskId);
+            store.updateStatusAndNotify(pending.taskId, new TaskStatus(TaskState.FAILED));
         }
     }
 
@@ -403,14 +399,25 @@ public class A2AConsumer extends DefaultConsumer {
         }
     }
 
+    // Camel's caller-runs policy signals rejection through Rejectable when the pool has shut down.
+    private static final class TaskFuture extends FutureTask<Void> implements Rejectable {
+        TaskFuture(Callable<Void> callable) {
+            super(callable);
+        }
+
+        @Override
+        public void reject() {
+            throw new RejectedExecutionException("A2A task executor rejected the submission");
+        }
+    }
+
     private record PendingTask(String taskId, String contextId, Exchange processorExchange) {
     }
 
     /**
-     * One run of a task on the async executor and the permit it holds. A follow-up message on a task that is still
-     * running starts a second run of the same task, which replaces the first one in {@code inFlightTasks}, so the
-     * permit belongs to the run and not to the map entry. Whoever ends the run first (its worker, its timeout, a cancel
-     * or the stop) releases the permit, exactly once, to the semaphore of the start of the consumer that gave it.
+     * One run of a task on the async executor and the permit it holds. Whoever ends the run first (its worker, its
+     * timeout, a cancel or the stop) releases the permit, exactly once, to the semaphore of the start of the consumer
+     * that gave it.
      */
     private static final class TaskRun {
         private final AtomicBoolean ended = new AtomicBoolean();
@@ -510,7 +517,7 @@ public class A2AConsumer extends DefaultConsumer {
                         exchange.getMessage().setHeader(A2AConstants.EXTENSIONS, extensionUris);
                     }
                     A2AUserProfile profile = getEndpoint().getAuthHandler()
-                            .validateConsumerAuth(exchange, getEndpoint().getResolvedCard());
+                            .validateConsumerAuth(exchange, getEndpoint().getConsumerCard());
                     if (profile != null) {
                         exchange.setProperty(A2AConstants.USER_PROFILE, profile.asMap());
                     }
@@ -605,7 +612,7 @@ public class A2AConsumer extends DefaultConsumer {
     }
 
     private Map<String, AgentExtension> supportedExtensionDeclarations() {
-        AgentCard card = getEndpoint().getResolvedCard();
+        AgentCard card = getEndpoint().getConsumerCard();
         if (card == null || card.getCapabilities() == null || card.getCapabilities().getExtensions() == null) {
             return Map.of();
         }
@@ -722,31 +729,16 @@ public class A2AConsumer extends DefaultConsumer {
             writeJsonRpcError(exchange, JsonRpcProtocol.METHOD_NOT_FOUND, "Method not found", requestId);
             return;
         }
-        if (operation == A2AOperations.MESSAGE_STREAM) {
-            LOG.debug("Entering handleJsonRpcStream for requestId={}", requestId);
-            try {
-                handleJsonRpcStream(exchange, params, requestId);
-                LOG.debug("handleJsonRpcStream completed, contentType={}",
-                        exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
-            } catch (Exception e) {
-                LOG.error("handleJsonRpcStream failed: {}", e.getMessage(), e);
-                writeJsonRpcError(exchange, JsonRpcProtocol.INTERNAL_ERROR, "Internal error", requestId);
-            }
-            return;
-        }
-        if (operation == A2AOperations.TASK_SUBSCRIBE) {
-            LOG.debug("Entering handleJsonRpcTaskSubscribe for requestId={}", requestId);
-            try {
-                handleJsonRpcTaskSubscribe(exchange, params, requestId);
-            } catch (Exception e) {
-                LOG.error("handleJsonRpcTaskSubscribe failed: {}", e.getMessage(), e);
-                writeJsonRpcError(exchange, JsonRpcProtocol.INTERNAL_ERROR, "Internal error", requestId);
-            }
-            return;
-        }
-
         Object result;
         try {
+            if (operation == A2AOperations.MESSAGE_STREAM) {
+                handleJsonRpcStream(exchange, params, requestId);
+                return;
+            }
+            if (operation == A2AOperations.TASK_SUBSCRIBE) {
+                handleJsonRpcTaskSubscribe(exchange, params, requestId);
+                return;
+            }
             result = dispatchJsonRpcMethod(method, params, exchange);
         } catch (ServerBusyException e) {
             writeJsonRpcA2AError(exchange, "ServerBusyError", e.getMessage(), requestId);
@@ -791,7 +783,9 @@ public class A2AConsumer extends DefaultConsumer {
             }
             case TASK_GET -> {
                 String taskId = requiredStringParam(params, "id");
-                yield processGetTask(taskId, exchange);
+                Task task = processGetTask(taskId, exchange);
+                TaskGetRequest request = A2AJsonMapper.convertValue(params, TaskGetRequest.class);
+                yield A2AListTasksSupport.limitHistory(task, request.getHistoryLength());
             }
             case TASK_CANCEL -> {
                 String taskId = requiredStringParam(params, "id");
@@ -853,30 +847,14 @@ public class A2AConsumer extends DefaultConsumer {
             return;
         }
 
-        // Parse and validate untrusted input BEFORE acquiring the permit to avoid leaking
-        // a permit if convertValue or contextId resolution throws.
-        SendMessageRequest request;
-        try {
-            request = A2AJsonMapper.convertValue(params, SendMessageRequest.class);
-            validateSendMessageRequest(request);
-            validateSendConfiguration(request.getConfiguration());
-        } catch (IllegalArgumentException e) {
-            writeJsonRpcError(exchange, JsonRpcProtocol.INVALID_PARAMS,
-                    "Invalid params: " + e.getMessage(), requestId);
-            return;
-        }
-        String contextId = contextIdOrNew(request.getMessage().contextId());
-
+        SendMessageRequest request = A2AJsonMapper.convertValue(params, SendMessageRequest.class);
+        validateSendMessageRequest(request);
+        Task existing = existingTaskForSend(request, exchange);
         if (!tryAcquirePermit()) {
-            writeJsonRpcA2AError(exchange, "ServerBusyError",
-                    "Agent at capacity: " + getEndpoint().getConfiguration().getMaxConcurrentTasks()
-                                                              + " concurrent tasks",
-                    requestId);
-            return;
+            throw serverBusy();
         }
-
         SseQueueInputStream inputStream = startMessageStream(
-                request, contextId, jsonRpcStreamEncoder(requestId), exchange);
+                request, existing, jsonRpcStreamEncoder(requestId), exchange);
         setSseResponse(exchange, inputStream);
     }
 
@@ -955,9 +933,42 @@ public class A2AConsumer extends DefaultConsumer {
     }
 
     void handleAgentCardRequest(Exchange exchange) throws Exception {
+        AgentCard card = getEndpoint().getConsumerCard();
+        Object requestUrl = exchange.getMessage().getHeader(Exchange.HTTP_URL);
         filterInboundHeaders(exchange);
-        AgentCard card = getEndpoint().getResolvedCard();
+        if (card.getSupportedInterfaces().isEmpty()) {
+            // The transport URL can vary per request. Use Vary because the default HTTP filters strip outbound Cache-Control.
+            exchange.getMessage().setHeader("Vary", "*");
+            URI discovery = exchange.getContext().getTypeConverter().tryConvertTo(URI.class, exchange, requestUrl);
+            if (!isUsableDiscoveryUrl(discovery)) {
+                writeRestError(exchange, 400, "InvalidParamsError",
+                        "Cannot derive the agent interface URL. Use an absolute HTTP(S) discovery URL"
+                                                                    + " or configure supportedInterfaces in the agent card.");
+                return;
+            }
+            // Keep the HTTP context path and basePath, dropping the well-known suffix and any query.
+            String base = discovery.resolve("..").toString();
+            if (!isJsonRpcBinding()) {
+                base = base.substring(0, base.length() - 1);
+            }
+            card = AgentCardResolver.withDefaultInterface(card, base, getEndpoint().getConfiguration().getProtocolBinding());
+        }
         writeJsonResponse(exchange, card);
+    }
+
+    private static boolean isUsableDiscoveryUrl(URI discovery) {
+        if (discovery == null || discovery.getRawPath() == null
+                || !discovery.getRawPath().endsWith(A2AConstants.WELL_KNOWN_PATH)
+                || !("http".equalsIgnoreCase(discovery.getScheme()) || "https".equalsIgnoreCase(discovery.getScheme()))) {
+            return false;
+        }
+        URI server = discovery;
+        String authority = discovery.getRawAuthority();
+        if (discovery.getHost() == null && authority != null && authority.contains("_")) {
+            // Validate service aliases with the JDK's DNS host parser, keeping the original authority in the card.
+            server = URI.create("//" + authority.replace('_', 'x'));
+        }
+        return server.getHost() != null && server.getRawUserInfo() == null && server.getPort() <= 65535;
     }
 
     void handleSendMessage(Exchange exchange) throws Exception {
@@ -978,10 +989,13 @@ public class A2AConsumer extends DefaultConsumer {
         try {
             response = processSendMessage(request, exchange);
         } catch (ServerBusyException e) {
-            writeServerBusyError(exchange);
+            writeRestError(exchange, 429, "ServerBusyError", e.getMessage());
             return;
         } catch (TaskNotFoundException e) {
             writeRestError(exchange, 404, "TaskNotFoundError", e.getMessage());
+            return;
+        } catch (TerminalTaskException e) {
+            writeRestError(exchange, 400, "UnsupportedOperationError", e.getMessage());
             return;
         } catch (IllegalArgumentException e) {
             writeRestError(exchange, 400, "InvalidParamsError", e.getMessage());
@@ -993,14 +1007,16 @@ public class A2AConsumer extends DefaultConsumer {
 
     void handleGetTask(Exchange exchange) throws Exception {
         String httpPath = exchange.getMessage().getHeader(Exchange.HTTP_PATH, String.class);
-        filterInboundHeaders(exchange);
         String taskId = extractTaskIdFromPath(httpPath);
-
         try {
+            Integer historyLength = A2AListTasksSupport.historyLengthFromQuery(exchange);
+            filterInboundHeaders(exchange);
             Task task = processGetTask(taskId, exchange);
-            writeJsonResponse(exchange, task);
+            writeJsonResponse(exchange, A2AListTasksSupport.limitHistory(task, historyLength));
         } catch (TaskNotFoundException e) {
             writeRestError(exchange, 404, "TaskNotFoundError", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            writeRestError(exchange, 400, "InvalidParamsError", e.getMessage());
         }
     }
 
@@ -1051,20 +1067,23 @@ public class A2AConsumer extends DefaultConsumer {
             return;
         }
 
-        if (resolveReturnImmediately(request, exchange)) {
-            writeRestError(exchange, 400, "UnsupportedOperationError",
-                    "returnImmediately is not supported for streaming operations per A2A spec");
-            return;
+        // returnImmediately has no effect on streaming operations (A2A spec 3.2.2), as with JSONRPC
+        try {
+            Task existing = existingTaskForSend(request, exchange);
+            if (!tryAcquirePermit()) {
+                writeServerBusyError(exchange);
+                return;
+            }
+            setSseResponse(exchange, startMessageStream(request, existing, null, exchange));
+        } catch (ServerBusyException e) {
+            writeRestError(exchange, 429, "ServerBusyError", e.getMessage());
+        } catch (TaskNotFoundException e) {
+            writeRestError(exchange, 404, "TaskNotFoundError", e.getMessage());
+        } catch (TerminalTaskException e) {
+            writeRestError(exchange, 400, "UnsupportedOperationError", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            writeRestError(exchange, 400, "InvalidParamsError", e.getMessage());
         }
-
-        if (!tryAcquirePermit()) {
-            writeServerBusyError(exchange);
-            return;
-        }
-
-        SseQueueInputStream inputStream = startMessageStream(
-                request, contextIdOrNew(request.getMessage().contextId()), null, exchange);
-        setSseResponse(exchange, inputStream);
     }
 
     void handleTaskSubscribe(Exchange exchange) throws Exception {
@@ -1100,77 +1119,73 @@ public class A2AConsumer extends DefaultConsumer {
             throws TaskNotFoundException {
         A2ATaskStore store = getEndpoint().getTaskStore();
 
-        Task task = store.get(taskId);
-        if (task == null) {
-            throw new TaskNotFoundException("Task not found: " + taskId);
-        }
-        assertTaskAccess(taskId, exchange);
-        int queueCapacity = sseQueueCapacity();
-        LinkedBlockingQueue<String> queue = new LinkedBlockingQueue<>(queueCapacity);
-        QueueStreamEmitter emitter = createQueueStreamEmitter(taskId, task.contextId(), queue, encoder);
-        SseQueueInputStream inputStream = createSseQueueInputStream(queue);
-
-        A2ATaskSubscriber subscriber = new StreamSubscriber(emitter);
-        store.addSubscriber(taskId, subscriber);
-
-        closeSubscriptionOnStreamClose(inputStream, store, taskId, subscriber, emitter);
-
-        Task latest = store.get(taskId);
-        if (latest == null) {
-            store.removeSubscriber(taskId, subscriber);
-            emitter.close();
-            throw new TaskNotFoundException("Task not found: " + taskId);
-        }
-        if (latest.status() != null && latest.status().state() != null && latest.status().state().isTerminal()) {
-            store.removeSubscriber(taskId, subscriber);
-            try {
-                inputStream.close();
-            } catch (IOException e) {
-                LOG.debug("Failed to close terminal task subscription stream for task {}: {}", taskId, e.getMessage());
+        try (var update = TaskUpdate.begin(store, taskId)) {
+            Task task = getStoredTask(store, taskId);
+            assertTaskAccess(taskId, exchange);
+            if (Task.isTerminal(task)) {
+                throw new IllegalStateException("Task is already terminal: " + task.status().state());
             }
-            emitter.close();
-            throw new IllegalStateException("Task is already terminal: " + latest.status().state());
+            LinkedBlockingQueue<String> queue = new LinkedBlockingQueue<>(sseQueueCapacity());
+            QueueStreamEmitter emitter = createQueueStreamEmitter(taskId, task.contextId(), queue, encoder);
+            SseQueueInputStream inputStream = createSseQueueInputStream(queue);
+            A2ATaskSubscriber subscriber = new StreamSubscriber(emitter);
+            emitter.emitTask(task);
+            closeSubscriptionOnStreamClose(inputStream, store, taskId, subscriber, emitter);
+            store.addSubscriber(taskId, subscriber);
+            // A registry store may also accept writes outside this process.
+            try {
+                Task latest = getStoredTask(store, taskId);
+                if (Task.isTerminal(latest)) {
+                    throw new IllegalStateException("Task is already terminal: " + latest.status().state());
+                }
+            } catch (TaskNotFoundException | RuntimeException e) {
+                cleanupFailedStream(taskId, subscriber, emitter, inputStream);
+                throw e;
+            }
+            return inputStream;
         }
-        emitter.emitTask(latest);
-        return inputStream;
     }
 
     private SseQueueInputStream startMessageStream(
-            SendMessageRequest request, String contextId, Function<StreamResponse, String> encoder,
+            SendMessageRequest request, Task existing, Function<StreamResponse, String> encoder,
             Exchange exchange)
             throws Exception {
-        boolean submitted = false;
+        boolean started = false;
+        Submission submission = null;
         SseQueueInputStream inputStream = null;
-        String taskId = null;
         QueueStreamEmitter emitter = null;
         A2ATaskSubscriber subscriber = null;
+        String taskId = existing == null ? UUID.randomUUID().toString() : existing.id();
+        String contextId = existing == null ? contextIdOrNew(request.getMessage().contextId()) : existing.contextId();
+        A2ATaskStore store = getEndpoint().getTaskStore();
         try {
-            taskId = UUID.randomUUID().toString();
+            try (var update = TaskUpdate.begin(store, taskId)) {
+                submission = storeSubmission(store, taskId, contextId, request.getMessage(), existing == null);
+                rememberTaskOwner(taskId, exchange);
+                int queueCapacity = sseQueueCapacity();
+                LinkedBlockingQueue<String> queue = new LinkedBlockingQueue<>(queueCapacity);
+                emitter = createQueueStreamEmitter(taskId, contextId, queue, encoder);
+                inputStream = createSseQueueInputStream(queue);
 
-            A2ATaskStore store = getEndpoint().getTaskStore();
-            Task submittedTask = newSubmittedTask(taskId, contextId);
-            store.put(taskId, submittedTask);
+                subscriber = new StreamSubscriber(emitter);
+                closeSubscriptionOnStreamClose(inputStream, store, taskId, subscriber, emitter);
 
-            rememberTaskOwner(taskId, exchange);
-            int queueCapacity = sseQueueCapacity();
-            LinkedBlockingQueue<String> queue = new LinkedBlockingQueue<>(queueCapacity);
-            emitter = createQueueStreamEmitter(taskId, contextId, queue, encoder);
-            inputStream = createSseQueueInputStream(queue);
-
-            subscriber = new StreamSubscriber(emitter);
-            store.addSubscriber(taskId, subscriber);
-            closeSubscriptionOnStreamClose(inputStream, store, taskId, subscriber, emitter);
-
-            emitter.emitTask(submittedTask);
+                emitter.emitTask(limitSendHistory(submission.accepted(), request.getConfiguration()));
+                store.addSubscriber(taskId, subscriber);
+            }
             submitStreamProcessing(taskId, contextId, request, emitter, exchange);
-            submitted = true;
+            started = true;
             return inputStream;
-        } catch (Exception e) {
-            cleanupTaskSubmissionFailure(taskId, subscriber, emitter, inputStream);
-            throw e;
         } finally {
-            if (!submitted) {
-                releasePermit();
+            if (!started) {
+                try {
+                    cleanupFailedStream(taskId, subscriber, emitter, inputStream);
+                    if (submission != null) {
+                        undoSubmission(store, submission);
+                    }
+                } finally {
+                    releasePermit();
+                }
             }
         }
     }
@@ -1210,16 +1225,11 @@ public class A2AConsumer extends DefaultConsumer {
         exchange.getExchangeExtension().setStreamCacheDisabled(true);
         exchange.getMessage().setBody(inputStream);
         exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, A2AConstants.SSE_CONTENT_TYPE);
-        exchange.getMessage().setHeader(CACHE_CONTROL_HEADER, NO_CACHE);
-        exchange.getMessage().setHeader(CONNECTION_HEADER, KEEP_ALIVE);
     }
 
     // ---- Shared processing logic (used by both REST and JSON-RPC paths) ----
 
     private SendMessageResponse processSendMessage(SendMessageRequest request, Exchange exchange) throws Exception {
-        validateSendMessageRequest(request);
-        validateSendConfiguration(request.getConfiguration());
-
         Exchange processorExchange = getEndpoint().createExchange();
         processorExchange.setProperty(A2AConstants.USER_PROFILE, exchange.getProperty(A2AConstants.USER_PROFILE));
         processorExchange.setProperty(A2AConstants.OAUTH_TOKEN_VALIDATION_RESULT,
@@ -1229,74 +1239,115 @@ public class A2AConsumer extends DefaultConsumer {
                 getEndpoint().getConfiguration().getDataFormat());
 
         A2ATaskStore store = getEndpoint().getTaskStore();
-        String taskId = request.getMessage().taskId();
-        String contextId = request.getMessage().contextId();
-        boolean createdTask = false;
-
-        if (taskId != null && !taskId.isEmpty()) {
-            Task existing = store.get(taskId);
-            if (existing == null) {
-                throw new TaskNotFoundException("Task not found: " + taskId);
-            }
-            assertTaskAccess(taskId, exchange);
-            if (contextId == null || contextId.isEmpty()) {
-                contextId = existing.contextId();
-            }
-        } else {
-            taskId = UUID.randomUUID().toString();
-            createdTask = true;
-        }
+        Task existing = existingTaskForSend(request, exchange);
+        boolean createdTask = existing == null;
+        String taskId = createdTask ? UUID.randomUUID().toString() : existing.id();
+        String contextId = createdTask ? contextIdOrNew(request.getMessage().contextId()) : existing.contextId();
         rememberTaskOwner(taskId, exchange);
-
-        contextId = contextIdOrNew(contextId);
 
         setTaskContext(processorExchange, taskId, contextId, A2AOperations.MESSAGE_SEND.getMethodName());
 
-        if (resolveReturnImmediately(request, exchange)) {
-            return processSendMessageAsync(processorExchange, taskId, contextId);
+        if (resolveReturnImmediately(request)) {
+            return applySendResponseConfiguration(processSendMessageAsync(processorExchange, taskId, contextId,
+                    request.getMessage(), createdTask), request.getConfiguration());
         }
 
         if (!tryAcquirePermit()) {
-            throw new ServerBusyException(
-                    "Agent at capacity: "
-                                          + getEndpoint().getConfiguration().getMaxConcurrentTasks() + " concurrent tasks");
+            throw serverBusy();
         }
         try {
-            if (createdTask) {
-                Task submittedTask = newSubmittedTask(taskId, contextId);
-                store.put(taskId, submittedTask);
-                store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(buildStatusEvent(submittedTask)));
-            }
-            invokeExtensionHandlersBeforeRoute(processorExchange);
-            getProcessor().process(processorExchange);
-            if (processorExchange.getException() != null) {
-                throw processorExchange.getException();
-            }
-            invokeExtensionHandlersAfterRoute(processorExchange);
-        } catch (Exception e) {
-            store.updateStatusAndNotify(taskId, new TaskStatus(TaskState.FAILED));
-            throw e;
+            storeSubmission(store, taskId, contextId, request.getMessage(), createdTask);
+            SendMessageResponse response = runTaskRoute(processorExchange, taskId, createdTask, false);
+            return applySendResponseConfiguration(response, request.getConfiguration());
         } finally {
             releasePermit();
         }
+    }
 
-        SendMessageResponse response = applySendResponseConfiguration(
-                (SendMessageResponse) messageSendOperation.buildResponse(processorExchange),
-                request.getConfiguration());
-
-        if (response.isTaskResponse()) {
-            Task task = response.getTask();
-            store.put(task.id(), task);
-            if (task.status() != null) {
-                store.notifySubscribers(task.id(),
-                        StreamResponse.ofStatusUpdate(buildStatusEvent(task)));
+    private SendMessageResponse runTaskRoute(
+            Exchange exchange, String taskId, boolean discardTaskOnMessageReply, boolean stream)
+            throws Exception {
+        A2ATaskStore store = getEndpoint().getTaskStore();
+        SendMessageResponse response;
+        try {
+            try (var update = TaskUpdate.begin(store, taskId)) {
+                Task current = getStoredTask(store, taskId);
+                if (Task.isTerminal(current)) {
+                    response = new SendMessageResponse();
+                    response.setTask(current);
+                    return response;
+                }
+                update.setRouting(true);
+                store.updateStatusAndNotify(taskId, new TaskStatus(TaskState.WORKING));
             }
-        } else if (createdTask) {
-            store.delete(taskId);
-            forgetTaskOwner(taskId);
+            invokeExtensionHandlersBeforeRoute(exchange);
+            getProcessor().process(exchange);
+            if (exchange.getException() != null) {
+                throw exchange.getException();
+            }
+            invokeExtensionHandlersAfterRoute(exchange);
+            response = (SendMessageResponse) messageSendOperation.buildResponse(exchange);
+        } catch (Exception | Error e) {
+            try (var update = TaskUpdate.begin(store, taskId)) {
+                update.setRouting(false);
+                store.updateStatusAndNotify(taskId, new TaskStatus(TaskState.FAILED));
+            }
+            throw e;
         }
+        try (var update = TaskUpdate.begin(store, taskId)) {
+            update.setRouting(false);
+            Task current = getStoredTask(store, taskId);
+            if (!Task.isTerminal(current)) {
+                if (discardTaskOnMessageReply && response.isMessageResponse()) {
+                    store.delete(taskId);
+                    forgetTaskOwner(taskId);
+                    return response;
+                }
+                Message reply = response.isTaskResponse() ? response.getTask().latest() : response.getMessage();
+                TaskStatus status
+                        = response.isTaskResponse() ? response.getTask().status() : new TaskStatus(TaskState.COMPLETED, reply);
+                Task saved = Task.builder(current).status(status)
+                        .appendHistory(List.of(reply), getEndpoint().getConfiguration().getMaxTaskHistory()).build();
+                if (store.putIfNotTerminal(taskId, saved)) {
+                    if (stream) {
+                        store.notifySubscribers(taskId, StreamResponse.ofMessage(reply));
+                    }
+                    store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(buildStatusEvent(saved)));
+                    if (response.isTaskResponse()) {
+                        response.setTask(saved);
+                    }
+                    return response;
+                }
+                current = getStoredTask(store, taskId);
+            }
+            response.setMessage(null);
+            response.setTask(current);
+            return response;
+        }
+    }
 
-        return response;
+    private Task existingTaskForSend(SendMessageRequest request, Exchange exchange) throws TaskNotFoundException {
+        String taskId = request.getMessage().taskId();
+        if (taskId == null || taskId.isEmpty()) {
+            return null;
+        }
+        Task task = processGetTask(taskId, exchange);
+        if (Task.isTerminal(task)) {
+            throw new TerminalTaskException(taskId);
+        }
+        String contextId = request.getMessage().contextId();
+        if (contextId != null && !contextId.isEmpty() && !contextId.equals(task.contextId())) {
+            throw new IllegalArgumentException("message.contextId does not match the referenced task");
+        }
+        return task;
+    }
+
+    private static Task getStoredTask(A2ATaskStore store, String taskId) throws TaskNotFoundException {
+        Task task = store.get(taskId);
+        if (task == null) {
+            throw new TaskNotFoundException("Task not found: " + taskId);
+        }
+        return task;
     }
 
     private static void setTaskContext(Exchange exchange, String taskId, String contextId, String operation) {
@@ -1308,105 +1359,124 @@ public class A2AConsumer extends DefaultConsumer {
         exchange.getMessage().setHeader(A2AConstants.REQUEST_OPERATION, operation);
     }
 
+    /**
+     * Refuse a full queue before storing a new task, which may evict a terminal task at capacity. Store SUBMITTED
+     * before offering to the queue: a worker can drain the entry and finish it as soon as the offer succeeds.
+     */
     private SendMessageResponse processSendMessageAsync(
-            Exchange processorExchange, String taskId, String contextId) {
+            Exchange processorExchange, String taskId, String contextId, Message message, boolean createdTask)
+            throws TaskNotFoundException {
         A2ATaskStore store = getEndpoint().getTaskStore();
-
-        Task submittedTask = newSubmittedTask(taskId, contextId);
-
-        if (tryAcquirePermit()) {
-            try {
-                store.put(taskId, submittedTask);
-                store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(buildStatusEvent(submittedTask)));
-                submitAsyncTask(taskId, contextId, processorExchange);
-            } catch (Exception e) {
-                cleanupTaskSubmissionFailure(taskId, null, null, null);
-                releasePermit();
-                throw e;
+        Submission submission;
+        LinkedBlockingQueue<PendingTask> queue = pendingTaskQueue;
+        boolean runNow = tryAcquirePermit();
+        if (!runNow && (queue == null || queue.remainingCapacity() == 0)) {
+            throw serverBusy();
+        }
+        try {
+            submission = storeSubmission(store, taskId, contextId, message, createdTask);
+            if (runNow) {
+                try {
+                    submitAsyncTask(taskId, contextId, processorExchange);
+                } catch (RuntimeException e) {
+                    undoSubmission(store, submission);
+                    throw e;
+                }
+            } else {
+                if (!queue.offer(new PendingTask(taskId, contextId, processorExchange))) {
+                    undoSubmission(store, submission);
+                    throw serverBusy();
+                }
+                // A run may have ended while this request was queueing and found the queue empty.
+                drainPendingQueue();
             }
-        } else if (queueTask(store, taskId, contextId, processorExchange, submittedTask)) {
-            store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(buildStatusEvent(submittedTask)));
-            LOG.debug("Task {} queued", taskId);
-            // a task that ended while this request was queueing found the queue empty and did not start this one
-            drainPendingQueue();
-        } else {
-            throw new ServerBusyException(
-                    "Agent at capacity: "
-                                          + getEndpoint().getConfiguration().getMaxConcurrentTasks() + " concurrent tasks");
+        } catch (RuntimeException | TaskNotFoundException e) {
+            if (runNow) {
+                releasePermit();
+            }
+            throw e;
         }
 
-        Task responseTask = newSubmittedTask(taskId, contextId);
-
         SendMessageResponse response = new SendMessageResponse();
-        response.setTask(responseTask);
+        response.setTask(submission.accepted());
         return response;
     }
 
-    /**
-     * Stores the task as SUBMITTED and queues it. The task is stored first: once it is queued, a task that ends on
-     * another thread can start it at once, and a SUBMITTED stored after its run would stay for good. A full queue is
-     * refused before the store is touched (a put of a new task can evict a terminal task once maxStoredTasks is
-     * reached); only when another request takes the last place in between is what was in the store put back.
-     *
-     * @return false if the queue is full (the store is then as before)
-     */
-    private boolean queueTask(
-            A2ATaskStore store, String taskId, String contextId, Exchange processorExchange, Task submittedTask) {
-        LinkedBlockingQueue<PendingTask> queue = pendingTaskQueue;
-        if (queue == null || queue.remainingCapacity() == 0) {
-            return false;
-        }
-        Task previous = store.get(taskId);
-        store.put(taskId, submittedTask);
-        if (queue.offer(new PendingTask(taskId, contextId, processorExchange))) {
-            return true;
-        }
-        if (previous == null) {
-            store.delete(taskId);
-        } else {
-            store.put(taskId, previous);
-        }
-        return false;
+    private record Submission(Task previous, Task accepted) {
     }
 
-    private static boolean isCanceled(Task task) {
-        return task != null && task.status() != null && task.status().state() == TaskState.CANCELED;
+    private Submission storeSubmission(
+            A2ATaskStore store, String taskId, String contextId, Message message, boolean createdTask)
+            throws TaskNotFoundException {
+        try (var update = TaskUpdate.begin(store, taskId)) {
+            Task previous = createdTask ? null : getStoredTask(store, taskId);
+            if (Task.isTerminal(previous)) {
+                throw new TerminalTaskException(taskId);
+            }
+            // Admission stores SUBMITTED without a message. A route returning SUBMITTED stores its reply in the status.
+            TaskStatus status = previous != null ? previous.status() : null;
+            boolean queued = status != null && status.state() == TaskState.SUBMITTED && status.message() == null;
+            if (queued || update.isRouting()) {
+                throw new ServerBusyException("A turn is already in progress for task " + taskId);
+            }
+            Task.Builder builder = createdTask ? Task.builder().id(taskId).contextId(contextId) : Task.builder(previous);
+            Task accepted = builder.status(new TaskStatus(TaskState.SUBMITTED))
+                    .appendHistory(List.of(message), getEndpoint().getConfiguration().getMaxTaskHistory()).build();
+            if (!store.putIfNotTerminal(taskId, accepted)) {
+                throw new TerminalTaskException(taskId);
+            }
+            store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(buildStatusEvent(accepted)));
+            return new Submission(previous, accepted);
+        }
+    }
+
+    private ServerBusyException serverBusy() {
+        return new ServerBusyException(
+                "Agent at capacity: " + getEndpoint().getConfiguration().getMaxConcurrentTasks() + " concurrent tasks");
+    }
+
+    private void undoSubmission(A2ATaskStore store, Submission submission) {
+        String id = submission.accepted().id();
+        Task restored;
+        try (var update = TaskUpdate.begin(store, id)) {
+            Task current = store.get(id);
+            if (current == null || !submission.accepted().status().equals(current.status())) {
+                return;
+            }
+            if (submission.previous() == null) {
+                store.delete(id);
+                forgetTaskOwner(id);
+                return;
+            }
+            Task.Builder builder = Task.builder(current).status(submission.previous().status());
+            // Restore messages displaced by this submission, retaining any progress appended since admission.
+            List<Message> history = current.history();
+            Message input = submission.accepted().latest();
+            if (Objects.equals(history, submission.accepted().history())) {
+                builder.history(submission.previous().history());
+            } else if (input != null && history != null) {
+                int index = history.lastIndexOf(input);
+                if (index >= 0) {
+                    builder.history(submission.previous().history()).appendHistory(history.subList(index + 1, history.size()),
+                            getEndpoint().getConfiguration().getMaxTaskHistory());
+                }
+            }
+            restored = builder.build();
+            if (store.putIfNotTerminal(id, restored)) {
+                store.notifySubscribers(id, StreamResponse.ofStatusUpdate(buildStatusEvent(restored)));
+            }
+        }
     }
 
     private void submitAsyncTask(String taskId, String contextId, Exchange processorExchange) {
         A2ATaskStore store = getEndpoint().getTaskStore();
 
         TaskRun run = new TaskRun(taskPermits);
-        FutureTask<Void> future = new FutureTask<>(() -> {
+        FutureTask<Void> future = new TaskFuture(() -> {
             try {
-                Task workingTask = store.get(taskId);
-                if (isCanceled(workingTask)) {
-                    // canceled before this run started, for example while the drain of the queue held it
-                    LOG.debug("Not running canceled task {}", taskId);
-                    return null;
-                }
-                if (workingTask != null) {
-                    store.updateStatusAndNotify(taskId, new TaskStatus(TaskState.WORKING));
-                }
-                invokeExtensionHandlersBeforeRoute(processorExchange);
-                getProcessor().process(processorExchange);
-                if (processorExchange.getException() != null) {
-                    throw processorExchange.getException();
-                }
-                invokeExtensionHandlersAfterRoute(processorExchange);
-                SendMessageResponse asyncResponse
-                        = (SendMessageResponse) messageSendOperation.buildResponse(processorExchange);
-                if (asyncResponse.isTaskResponse()) {
-                    Task completed = Task.builder(asyncResponse.getTask())
-                            .id(taskId)
-                            .contextId(contextId)
-                            .build();
-                    store.put(taskId, completed);
-                    store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(buildStatusEvent(completed)));
-                }
+                runTaskRoute(processorExchange, taskId, false, false);
             } catch (Exception e) {
                 LOG.error("Async task processing failed for taskId={}", taskId, e);
-                store.updateStatusAndNotify(taskId, new TaskStatus(TaskState.FAILED));
             } finally {
                 endRun(taskId, run);
             }
@@ -1433,8 +1503,11 @@ public class A2AConsumer extends DefaultConsumer {
                     if (run.end()) {
                         inFlightTasks.remove(taskId, run);
                         future.cancel(true);
-                        onTimeout.run();
-                        releasePermit(run, true);
+                        try {
+                            onTimeout.run();
+                        } finally {
+                            releasePermit(run, true);
+                        }
                     }
                 }, asyncTimeout, TimeUnit.MILLISECONDS);
             }
@@ -1458,7 +1531,7 @@ public class A2AConsumer extends DefaultConsumer {
         }
     }
 
-    private boolean resolveReturnImmediately(SendMessageRequest request, Exchange exchange) {
+    private boolean resolveReturnImmediately(SendMessageRequest request) {
         SendMessageConfiguration configuration = request.getConfiguration();
         if (configuration != null && configuration.getReturnImmediately() != null) {
             return configuration.getReturnImmediately();
@@ -1466,31 +1539,11 @@ public class A2AConsumer extends DefaultConsumer {
         if (configuration != null && configuration.getBlocking() != null) {
             return !configuration.getBlocking();
         }
-        Boolean header = exchange.getMessage().getHeader(A2AConstants.RETURN_IMMEDIATELY, Boolean.class);
-        if (header != null) {
-            return header;
-        }
         return getEndpoint().getConfiguration().isReturnImmediately();
     }
 
     private static String contextIdOrNew(String contextId) {
         return contextId == null || contextId.isEmpty() ? UUID.randomUUID().toString() : contextId;
-    }
-
-    private static Task newSubmittedTask(String taskId, String contextId) {
-        return Task.builder()
-                .id(taskId)
-                .contextId(contextId)
-                .status(new TaskStatus(TaskState.SUBMITTED))
-                .build();
-    }
-
-    private static void validateSendConfiguration(SendMessageConfiguration configuration) {
-        if (configuration != null
-                && configuration.getHistoryLength() != null
-                && configuration.getHistoryLength() < 0) {
-            throw new IllegalArgumentException("configuration.historyLength must be greater than or equal to zero");
-        }
     }
 
     private static void validateSendMessageRequest(SendMessageRequest request) {
@@ -1502,6 +1555,12 @@ public class A2AConsumer extends DefaultConsumer {
         }
         if (request.getMessage().parts() == null || request.getMessage().parts().isEmpty()) {
             throw new IllegalArgumentException("message.parts must contain at least one part");
+        }
+        SendMessageConfiguration configuration = request.getConfiguration();
+        if (configuration != null
+                && configuration.getHistoryLength() != null
+                && configuration.getHistoryLength() < 0) {
+            throw new IllegalArgumentException("configuration.historyLength must be greater than or equal to zero");
         }
     }
 
@@ -1533,19 +1592,14 @@ public class A2AConsumer extends DefaultConsumer {
 
     private static SendMessageResponse applySendResponseConfiguration(
             SendMessageResponse response, SendMessageConfiguration configuration) {
-        if (response == null || configuration == null || configuration.getHistoryLength() == null
-                || !response.isTaskResponse()) {
-            return response;
-        }
-
-        Task task = response.getTask();
-        if (task.history() != null) {
-            int fromIndex = Math.max(0, task.history().size() - configuration.getHistoryLength());
-            response.setTask(Task.builder(task)
-                    .history(task.history().subList(fromIndex, task.history().size()))
-                    .build());
+        if (response.isTaskResponse()) {
+            response.setTask(limitSendHistory(response.getTask(), configuration));
         }
         return response;
+    }
+
+    private static Task limitSendHistory(Task task, SendMessageConfiguration configuration) {
+        return configuration == null ? task : A2AListTasksSupport.limitHistory(task, configuration.getHistoryLength());
     }
 
     private Task processGetTask(String taskId, Exchange exchange) throws TaskNotFoundException {
@@ -1566,21 +1620,27 @@ public class A2AConsumer extends DefaultConsumer {
             throw new TaskNotFoundException("Task not found: " + taskId);
         }
         assertTaskAccess(taskId, exchange);
-        Task task = store.cancelIfNotTerminal(taskId);
-        if (task == null) {
-            throw new TaskNotFoundException("Task not found: " + taskId);
+        TaskRun stopped = null;
+        try (var update = TaskUpdate.begin(store, taskId)) {
+            Task task = store.cancelIfNotTerminal(taskId);
+            if (task == null) {
+                throw new TaskNotFoundException("Task not found: " + taskId);
+            }
+            TaskRun inFlight = inFlightTasks.remove(taskId);
+            if (inFlight != null && inFlight.end()) {
+                stopped = inFlight;
+                inFlight.cancel();
+            }
+            if (pendingTaskQueue != null) {
+                pendingTaskQueue.removeIf(pending -> taskId.equals(pending.taskId()));
+            }
+            store.notifySubscribers(taskId, StreamResponse.ofStatusUpdate(buildStatusEvent(task)));
+            return task;
+        } finally {
+            if (stopped != null) {
+                releasePermit(stopped, true);
+            }
         }
-        TaskRun inFlight = inFlightTasks.remove(taskId);
-        if (inFlight != null && inFlight.end()) {
-            inFlight.cancel();
-            releasePermit(inFlight, true);
-        }
-        if (pendingTaskQueue != null) {
-            pendingTaskQueue.removeIf(pending -> taskId.equals(pending.taskId()));
-        }
-        store.notifySubscribers(taskId,
-                StreamResponse.ofStatusUpdate(buildStatusEvent(task)));
-        return task;
     }
 
     private void submitStreamProcessing(
@@ -1597,43 +1657,44 @@ public class A2AConsumer extends DefaultConsumer {
 
         A2ATaskStore store = getEndpoint().getTaskStore();
         TaskRun run = new TaskRun(taskPermits);
-        FutureTask<Void> future = new FutureTask<>(() -> {
+        FutureTask<Void> future = new TaskFuture(() -> {
             try {
-                if (isCanceled(store.get(taskId))) {
-                    LOG.debug("Not running canceled streaming task {}", taskId);
-                    return null;
-                }
-                invokeExtensionHandlersBeforeRoute(processorExchange);
-                getProcessor().process(processorExchange);
-                if (processorExchange.getException() != null) {
-                    throw processorExchange.getException();
-                }
-                invokeExtensionHandlersAfterRoute(processorExchange);
-                SendMessageResponse streamResponse
-                        = (SendMessageResponse) messageSendOperation.buildResponse(processorExchange);
-                if (streamResponse.isTaskResponse()) {
-                    Task task = streamResponse.getTask();
-                    if (task.history() != null && !task.history().isEmpty()) {
-                        Message agentMessage = task.history().get(task.history().size() - 1);
-                        A2AProgress.emitMessage(processorExchange, agentMessage);
-                    }
-                }
-                store.updateStatusAndNotify(taskId, new TaskStatus(TaskState.COMPLETED));
+                runTaskRoute(processorExchange, taskId, false, true);
             } catch (Exception e) {
                 LOG.error("Stream processing failed for task {}: {}", taskId, e.getMessage(), e);
-                store.updateStatusAndNotify(taskId, new TaskStatus(TaskState.FAILED));
             } finally {
-                emitter.close();
-                endRun(taskId, run);
+                try {
+                    closeTaskStream(store, taskId, emitter);
+                } finally {
+                    endRun(taskId, run);
+                }
             }
             return null;
         });
         submitRun(taskId, run, future, () -> {
             store.updateStatusAndNotify(taskId, new TaskStatus(TaskState.FAILED));
-            emitter.close();
+            closeTaskStream(store, taskId, emitter);
             LOG.warn("Streaming task timed out after {}ms for taskId={}",
                     getEndpoint().getConfiguration().getAsyncTimeout(), taskId);
         });
+    }
+
+    private static void closeTaskStream(A2ATaskStore store, String taskId, QueueStreamEmitter emitter) {
+        try (var update = TaskUpdate.begin(store, taskId)) {
+            update.afterDelivery(() -> {
+                if (!emitter.isClosed()) {
+                    try {
+                        // Cancellation may have stored the terminal state before notifying this stream.
+                        Task task = store.get(taskId);
+                        if (Task.isTerminal(task)) {
+                            emitter.emit(StreamResponse.ofStatusUpdate(buildStatusEvent(task)));
+                        }
+                    } finally {
+                        emitter.close();
+                    }
+                }
+            });
+        }
     }
 
     private ListTasksResponse processListTasks(TaskListRequest request, Exchange exchange) {
@@ -1879,23 +1940,9 @@ public class A2AConsumer extends DefaultConsumer {
         }
     }
 
-    private void cleanupTaskSubmissionFailure(
+    private void cleanupFailedStream(
             String taskId, A2ATaskSubscriber subscriber, QueueStreamEmitter emitter, SseQueueInputStream inputStream) {
-        if (taskId == null) {
-            if (inputStream != null) {
-                try {
-                    inputStream.close();
-                } catch (IOException e) {
-                    LOG.debug("Failed to close rejected stream without task id: {}", e.getMessage());
-                }
-            } else if (emitter != null) {
-                emitter.close();
-            }
-            return;
-        }
         A2ATaskStore store = getEndpoint().getTaskStore();
-        // a run whose submission failed is removed by submitRun; a run in inFlightTasks belongs to another message of
-        // the same task
         if (subscriber != null) {
             store.removeSubscriber(taskId, subscriber);
         }
@@ -1908,8 +1955,6 @@ public class A2AConsumer extends DefaultConsumer {
         } else if (emitter != null) {
             emitter.close();
         }
-        store.delete(taskId);
-        forgetTaskOwner(taskId);
     }
 
     private void assertTaskAccess(String taskId, Exchange exchange) {
@@ -1956,7 +2001,7 @@ public class A2AConsumer extends DefaultConsumer {
     }
 
     private String resolveWwwAuthenticate() {
-        AgentCard card = getEndpoint().getResolvedCard();
+        AgentCard card = getEndpoint().getConsumerCard();
         if (card != null && card.getSecuritySchemes() != null) {
             for (SecurityScheme scheme : card.getSecuritySchemes().values()) {
                 String type = scheme.getType();
@@ -1972,7 +2017,7 @@ public class A2AConsumer extends DefaultConsumer {
     }
 
     private boolean isCapabilityEnabled(String capability) {
-        AgentCard card = getEndpoint().getResolvedCard();
+        AgentCard card = getEndpoint().getConsumerCard();
         if (card == null || card.getCapabilities() == null) {
             return false;
         }
@@ -1992,6 +2037,12 @@ public class A2AConsumer extends DefaultConsumer {
     @FunctionalInterface
     interface A2ARequestHandler {
         void handle(Exchange exchange) throws Exception;
+    }
+
+    private static class TerminalTaskException extends UnsupportedOperationException {
+        TerminalTaskException(String taskId) {
+            super("Cannot send a message to terminal task: " + taskId);
+        }
     }
 
     private static class TaskNotFoundException extends Exception {

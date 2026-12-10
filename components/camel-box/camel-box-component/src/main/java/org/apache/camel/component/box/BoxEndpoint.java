@@ -157,7 +157,7 @@ public class BoxEndpoint extends AbstractApiEndpoint<BoxApiName, BoxConfiguratio
             // get shared singleton connection from Component
             this.boxConnection = component.getBoxConnection();
         } else {
-            this.boxConnection = BoxConnectionHelper.createConnection(configuration);
+            this.boxConnection = BoxConnectionHelper.createConnection(getCamelContext(), configuration);
         }
     }
 

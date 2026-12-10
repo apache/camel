@@ -136,6 +136,7 @@ public interface SolrEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
+         * Default: 60000
          * Group: producer
          * 
          * @param connectionTimeout the value to set
@@ -152,6 +153,7 @@ public interface SolrEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
+         * Default: 60000
          * Group: producer
          * 
          * @param connectionTimeout the value to set
@@ -290,6 +292,7 @@ public interface SolrEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
+         * Default: 600000
          * Group: producer
          * 
          * @param requestTimeout the value to set
@@ -306,6 +309,7 @@ public interface SolrEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
+         * Default: 600000
          * Group: producer
          * 
          * @param requestTimeout the value to set
@@ -405,8 +409,9 @@ public interface SolrEndpointBuilderFactory {
         }
         /**
          * The password for HTTP basic authentication with Solr, used together
-         * with the username option by the client that Camel creates. Not used
-         * when the solrClient option is set.
+         * with the username option by the client that Camel creates. When only
+         * one of the two options is set, the endpoint fails at startup. Not
+         * used when the solrClient option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -461,8 +466,9 @@ public interface SolrEndpointBuilderFactory {
         }
         /**
          * The user name for HTTP basic authentication with Solr, used together
-         * with the password option by the client that Camel creates. Not used
-         * when the solrClient option is set.
+         * with the password option by the client that Camel creates. When only
+         * one of the two options is set, the endpoint fails at startup. Not
+         * used when the solrClient option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -544,7 +550,7 @@ public interface SolrEndpointBuilderFactory {
          * The option is a: <code>org.apache.solr.client.solrj.SolrClient</code>
          * type.
          * 
-         * Group: advanced
+         * Group: producer (advanced)
          * 
          * @param solrClient the value to set
          * @return the dsl builder
@@ -564,7 +570,7 @@ public interface SolrEndpointBuilderFactory {
          * The option will be converted to a
          * <code>org.apache.solr.client.solrj.SolrClient</code> type.
          * 
-         * Group: advanced
+         * Group: producer (advanced)
          * 
          * @param solrClient the value to set
          * @return the dsl builder
@@ -580,7 +586,7 @@ public interface SolrEndpointBuilderFactory {
          * Solr (camel-solr)
          * Index, search and delete documents in Apache Solr.
          * 
-         * Category: search,monitoring
+         * Category: search
          * Since: 4.8
          * Maven coordinates: org.apache.camel:camel-solr
          * 
@@ -593,7 +599,7 @@ public interface SolrEndpointBuilderFactory {
          * Solr (camel-solr)
          * Index, search and delete documents in Apache Solr.
          * 
-         * Category: search,monitoring
+         * Category: search
          * Since: 4.8
          * Maven coordinates: org.apache.camel:camel-solr
          * 
@@ -625,7 +631,7 @@ public interface SolrEndpointBuilderFactory {
          * Solr (camel-solr)
          * Index, search and delete documents in Apache Solr.
          * 
-         * Category: search,monitoring
+         * Category: search
          * Since: 4.8
          * Maven coordinates: org.apache.camel:camel-solr
          * 

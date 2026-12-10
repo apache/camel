@@ -121,10 +121,12 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
               description = "The SNMPv3 security name (the user of the USM) of the requests and traps. Required with"
                             + " snmpVersion 3, where the TRAP consumer receives only the traps of this user.")
     private String securityName;
-    @UriParam(enums = "MD5,SHA1", label = "security",
-              description = "The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96) or SHA1 (HMAC-SHA-96)."
-                            + " Without it, the user has no authentication. SNMP4J does not register these protocols by"
-                            + " default: add them to the SecurityProtocols of SNMP4J, for example with"
+    @UriParam(enums = "MD5,SHA1,HMAC128SHA224,HMAC192SHA256,HMAC256SHA384,HMAC384SHA512", label = "security",
+              description = "The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96), SHA1 (HMAC-SHA-96),"
+                            + " HMAC128SHA224 (HMAC-SHA-224), HMAC192SHA256 (HMAC-SHA-256), HMAC256SHA384 (HMAC-SHA-384)"
+                            + " or HMAC384SHA512 (HMAC-SHA-512), see RFC 7860. Without it, the user has no authentication."
+                            + " SNMP4J registers only the SHA-2 protocols by default: to use MD5 or SHA1, add them to the"
+                            + " SecurityProtocols of SNMP4J, for example with"
                             + " SecurityProtocols.getInstance().addAuthenticationProtocol(new AuthSHA()).")
     private String authenticationProtocol;
     @UriParam(label = "security", security = "secret",

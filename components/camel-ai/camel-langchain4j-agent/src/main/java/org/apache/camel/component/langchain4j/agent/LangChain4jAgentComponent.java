@@ -32,6 +32,7 @@ import static org.apache.camel.component.langchain4j.agent.LangChain4jAgent.SCHE
 
 @Component(SCHEME)
 public class LangChain4jAgentComponent extends DefaultComponent {
+
     @Metadata(description = "The configuration shared by the endpoints. Each endpoint starts from a copy of it.")
     LangChain4jAgentConfiguration configuration;
 

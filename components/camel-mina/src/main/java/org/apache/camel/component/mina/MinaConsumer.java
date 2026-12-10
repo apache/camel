@@ -26,7 +26,6 @@ import java.util.concurrent.ThreadPoolExecutor;
 
 import org.apache.camel.CamelException;
 import org.apache.camel.Exchange;
-import org.apache.camel.ExchangePattern;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Processor;
 import org.apache.camel.spi.CamelLogger;
@@ -80,11 +79,6 @@ public class MinaConsumer extends DefaultConsumer {
         super(endpoint, processor);
         this.configuration = endpoint.getConfiguration();
         this.noReplyLogger = new CamelLogger(LOG, configuration.getNoReplyLogLevel());
-        //
-        // All mina endpoints are InOut. The endpoints are asynchronous.
-        // Endpoints can send "n" messages and receive "m" messages.
-        //
-        this.getEndpoint().setExchangePattern(ExchangePattern.InOut);
 
         setupProtocol();
     }

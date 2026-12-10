@@ -88,6 +88,20 @@ public interface ComponentsBuilderFactory {
         return Activemq6ComponentBuilderFactory.activemq6();
     }
     /**
+     * AI Guardrail (camel-ai-guardrail)
+     * A Camel route that checks the user text before it reaches an AI model, or
+     * the answer of the model.
+     * 
+     * Category: ai
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-ai-guardrail
+     * 
+     * @return the dsl builder
+     */
+    static AiGuardrailComponentBuilderFactory.AiGuardrailComponentBuilder aiGuardrail() {
+        return AiGuardrailComponentBuilderFactory.aiGuardrail();
+    }
+    /**
      * AI Prompt (camel-ai-prompt)
      * Expose a Camel route as a prompt that MCP clients list and get through
      * the Camel MCP server.
@@ -2625,7 +2639,7 @@ public interface ComponentsBuilderFactory {
      * Recognize celebrities and tag the objects, scenes and concepts in images
      * with Huawei Cloud Image Recognition.
      * 
-     * Category: cloud,messaging
+     * Category: cloud,ai
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-imagerecognition
      * 
@@ -4994,7 +5008,7 @@ public interface ComponentsBuilderFactory {
      * Solr (camel-solr)
      * Index, search and delete documents in Apache Solr.
      * 
-     * Category: search,monitoring
+     * Category: search
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-solr
      * 

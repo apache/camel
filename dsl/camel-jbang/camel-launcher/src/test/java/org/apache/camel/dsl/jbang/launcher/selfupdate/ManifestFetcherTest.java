@@ -340,7 +340,7 @@ class ManifestFetcherTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "4.24.0-20261108.143653-24/../../x", "4.22.3-20261108.143653-24", "4.25.0-SNAPSHOT", "" })
+    @ValueSource(strings = { "4.25.0-20261108.143653-24/../../x", "4.22.3-20261108.143653-24", "4.25.0-SNAPSHOT", "" })
     void rejectsAnInvalidOrForeignBuild(String build) {
         byte[] metadata = versionMetadata("4.25.0-SNAPSHOT", build).getBytes(StandardCharsets.UTF_8);
 

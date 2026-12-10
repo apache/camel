@@ -41,7 +41,7 @@ public final class CamelBaseBulkConverterLoader implements TypeConverterLoader, 
 
     @Override
     public int size() {
-        return 133;
+        return 135;
     }
 
     @Override
@@ -371,6 +371,14 @@ public final class CamelBaseBulkConverterLoader implements TypeConverterLoader, 
             if (value instanceof java.lang.StringBuilder) {
                 return org.apache.camel.converter.ObjectConverter.toString((java.lang.StringBuilder) value);
             }
+        } else if (to == java.lang.StringBuffer.class) {
+            if (value instanceof java.lang.String) {
+                return org.apache.camel.converter.ObjectConverter.toStringBuffer((java.lang.String) value);
+            }
+        } else if (to == java.lang.StringBuilder.class) {
+            if (value instanceof java.lang.String) {
+                return org.apache.camel.converter.ObjectConverter.toStringBuilder((java.lang.String) value);
+            }
         } else if (to == java.math.BigDecimal.class) {
             if (value instanceof java.lang.Object) {
                 Object obj = org.apache.camel.converter.ObjectConverter.toBigDecimal(value);
@@ -648,6 +656,8 @@ public final class CamelBaseBulkConverterLoader implements TypeConverterLoader, 
         registry.addConverter(new TypeConvertible<>(java.lang.StringBuffer.class, java.lang.String.class), this);
         registry.addConverter(new TypeConvertible<>(java.io.ByteArrayOutputStream.class, java.lang.String.class), this);
         registry.addConverter(new TypeConvertible<>(java.lang.StringBuilder.class, java.lang.String.class), this);
+        registry.addConverter(new TypeConvertible<>(java.lang.String.class, java.lang.StringBuffer.class), this);
+        registry.addConverter(new TypeConvertible<>(java.lang.String.class, java.lang.StringBuilder.class), this);
         registry.addConverter(new TypeConvertible<>(java.lang.Object.class, java.math.BigDecimal.class), this);
         registry.addConverter(new TypeConvertible<>(java.lang.Object.class, java.math.BigInteger.class), this);
         registry.addConverter(new TypeConvertible<>(java.lang.CharSequence.class, java.net.URI.class), this);
@@ -982,6 +992,14 @@ public final class CamelBaseBulkConverterLoader implements TypeConverterLoader, 
                 return this;
             }
             if (from == java.lang.StringBuilder.class) {
+                return this;
+            }
+        } else if (to == java.lang.StringBuffer.class) {
+            if (from == java.lang.String.class) {
+                return this;
+            }
+        } else if (to == java.lang.StringBuilder.class) {
+            if (from == java.lang.String.class) {
                 return this;
             }
         } else if (to == java.math.BigDecimal.class) {

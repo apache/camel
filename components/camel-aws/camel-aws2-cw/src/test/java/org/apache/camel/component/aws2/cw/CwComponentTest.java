@@ -17,6 +17,8 @@
 package org.apache.camel.component.aws2.cw;
 
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.EndpointInject;
@@ -27,15 +29,16 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
-import software.amazon.awssdk.services.cloudwatch.CloudWatchClient;
 import software.amazon.awssdk.services.cloudwatch.model.DescribeAlarmsForMetricResponse;
 import software.amazon.awssdk.services.cloudwatch.model.DescribeAlarmsResponse;
+import software.amazon.awssdk.services.cloudwatch.model.DimensionFilter;
 import software.amazon.awssdk.services.cloudwatch.model.ListMetricsResponse;
 import software.amazon.awssdk.services.cloudwatch.model.StandardUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class CwComponentTest extends CamelTestSupport {
 
@@ -45,7 +48,7 @@ public class CwComponentTest extends CamelTestSupport {
     public static final Instant LATER = Instant.ofEpochMilli(NOW.getNano() + 1);
 
     @BindToRegistry("amazonCwClient")
-    private CloudWatchClient cloudWatchClient = new CloudWatchClientMock();
+    private CloudWatchClientMock cloudWatchClient = new CloudWatchClientMock();
 
     @EndpointInject("mock:result")
     private MockEndpoint mock;
@@ -79,6 +82,21 @@ public class CwComponentTest extends CamelTestSupport {
         assertEquals(2, response.metrics().size());
         assertEquals("TestMetric", response.metrics().get(0).metricName());
         assertFalse(exchange.getMessage().getHeader(Cw2Constants.IS_TRUNCATED, Boolean.class));
+    }
+
+    @Test
+    public void listMetricsKeepsANullDimensionValueToMatchAnyValue() {
+        Map<String, String> dimensions = new HashMap<>();
+        dimensions.put("InstanceId", null);
+        Exchange exchange = template.send("direct:listMetrics", ExchangePattern.InOut, e -> {
+            e.getIn().setHeader(Cw2Constants.METRIC_NAMESPACE, "TestNamespace");
+            e.getIn().setHeader(Cw2Constants.METRIC_DIMENSIONS, dimensions);
+        });
+
+        assertNull(exchange.getException(), "a null value is a filter on the name only, not an error");
+        DimensionFilter filter = cloudWatchClient.getLastListMetricsRequest().dimensions().get(0);
+        assertEquals("InstanceId", filter.name());
+        assertNull(filter.value(), "no value is sent, so the filter matches any value of the dimension");
     }
 
     @Test

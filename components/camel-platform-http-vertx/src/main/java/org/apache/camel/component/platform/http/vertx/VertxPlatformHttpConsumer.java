@@ -209,7 +209,7 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
             }
         }
         configureSecurityHandler(newRoute);
-        httpRequestBodyHandler.configureRoute(newRoute);
+        httpRequestBodyHandler.configureRoute(newRoute, getEndpoint().getConsumes());
         for (Handler<RoutingContext> handler : handlers) {
             newRoute.handler(handler);
         }
@@ -262,7 +262,7 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
                     }
                 }
                 configureSecurityHandler(sr);
-                httpRequestBodyHandler.configureRoute(sr);
+                httpRequestBodyHandler.configureRoute(sr, c);
                 for (Handler<RoutingContext> handler : handlers) {
                     sr.handler(handler);
                 }
@@ -292,7 +292,7 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
                     }
                 }
                 configureSecurityHandler(sr);
-                httpRequestBodyHandler.configureRoute(sr);
+                httpRequestBodyHandler.configureRoute(sr, null);
                 for (Handler<RoutingContext> handler : handlers) {
                     sr.handler(handler);
                 }
@@ -585,7 +585,8 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
     private void populateMultiFormData(
             RoutingContext ctx, Message message, HeaderFilterStrategy headerFilterStrategy) {
         final boolean isMultipartFormData = isMultiPartFormData(ctx);
-        if (isFormUrlEncoded(ctx) || isMultipartFormData) {
+        // a form body is not decoded, and has no form fields, when the consumes of the endpoint accepts no form
+        if (ctx.request().isExpectMultipart() && (isFormUrlEncoded(ctx) || isMultipartFormData)) {
             final MultiMap formData = ctx.request().formAttributes();
             final Map<String, Object> body = new HashMap<>();
             for (String key : formData.names()) {

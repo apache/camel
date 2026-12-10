@@ -40,6 +40,7 @@ public class RobotFrameworkEndpointConfigurer extends PropertyConfigurerSupport 
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
         case "combinedtagstats":
         case "combinedTagStats": target.getConfiguration().setCombinedTagStats(property(camelContext, java.lang.String.class, value)); return true;
+        case "console": target.getConfiguration().setConsole(property(camelContext, java.lang.String.class, value)); return true;
         case "criticaltags":
         case "criticalTags": target.getConfiguration().setCriticalTags(property(camelContext, java.lang.String.class, value)); return true;
         case "debugfile":
@@ -164,6 +165,7 @@ public class RobotFrameworkEndpointConfigurer extends PropertyConfigurerSupport 
         case "bridgeErrorHandler": return boolean.class;
         case "combinedtagstats":
         case "combinedTagStats": return java.lang.String.class;
+        case "console": return java.lang.String.class;
         case "criticaltags":
         case "criticalTags": return java.lang.String.class;
         case "debugfile":
@@ -289,6 +291,7 @@ public class RobotFrameworkEndpointConfigurer extends PropertyConfigurerSupport 
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
         case "combinedtagstats":
         case "combinedTagStats": return target.getConfiguration().getCombinedTagStats();
+        case "console": return target.getConfiguration().getConsole();
         case "criticaltags":
         case "criticalTags": return target.getConfiguration().getCriticalTags();
         case "debugfile":

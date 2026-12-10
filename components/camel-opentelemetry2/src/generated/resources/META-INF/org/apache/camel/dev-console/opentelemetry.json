@@ -20,16 +20,13 @@
       "group": "query",
       "label": "query",
       "required": false,
-      "type": "string",
-      "javaType": "java.lang.String",
-      "enum": [
-        "true",
-        "false"
-      ],
+      "type": "boolean",
+      "javaType": "java.lang.Boolean",
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Set to list the latest finished spans instead of the span count and capacity; any value, also false, lists them"
+      "defaultValue": false,
+      "description": "Whether to list the latest finished spans instead of the span count and capacity"
     },
     "limit": {
       "index": 1,

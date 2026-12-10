@@ -26,7 +26,7 @@ import org.apache.camel.dsl.jbang.core.common.InstallDetector;
 /**
  * The versions of the nightly builds of the launcher, which Apache publishes to its snapshot repository: a snapshot
  * version ({@code 4.25.0-SNAPSHOT}), the newest snapshot of main ({@code SNAPSHOT}), and one nightly build, named as
- * the snapshot repository names it ({@code 4.24.0-20261108.143653-24}: the timestamp and build number of the deploy).
+ * the snapshot repository names it ({@code 4.25.0-20261108.143653-24}: the timestamp and build number of the deploy).
  * <p>
  * A nightly build is not an Apache release. The web installer installs each nightly build in its own directory, named
  * after it, so a command that still runs from the previous build keeps its files.
@@ -70,7 +70,7 @@ public final class Nightly {
         return isLatest(value) ? LATEST : value;
     }
 
-    /** The release a snapshot version leads to: {@code 4.24.0} for {@code 4.25.0-SNAPSHOT}. */
+    /** The release a snapshot version leads to: {@code 4.25.0} for {@code 4.25.0-SNAPSHOT}. */
     public static String releaseOf(String snapshotVersion) {
         Matcher m = SNAPSHOT_VERSION.matcher(snapshotVersion);
         if (!m.matches()) {
@@ -79,7 +79,7 @@ public final class Nightly {
         return m.group(1);
     }
 
-    /** The snapshot version of a nightly build: {@code 4.25.0-SNAPSHOT} for {@code 4.24.0-20261108.143653-24}. */
+    /** The snapshot version of a nightly build: {@code 4.25.0-SNAPSHOT} for {@code 4.25.0-20261108.143653-24}. */
     public static String snapshotVersionOf(String build) {
         Matcher m = BUILD.matcher(build);
         if (!m.matches()) {

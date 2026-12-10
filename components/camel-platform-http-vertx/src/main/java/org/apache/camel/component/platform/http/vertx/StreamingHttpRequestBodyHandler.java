@@ -35,27 +35,38 @@ import static org.apache.camel.component.platform.http.vertx.VertxPlatformHttpSu
  * A {@link HttpRequestBodyHandler} that can handle large request bodies via {@link CachedOutputStream}.
  */
 class StreamingHttpRequestBodyHandler extends HttpRequestBodyHandler {
+    private static final String FORM_NOT_CONSUMED = StreamingHttpRequestBodyHandler.class.getName() + ".formNotConsumed";
+
     StreamingHttpRequestBodyHandler(Handler<RoutingContext> delegate) {
         super(delegate);
     }
 
     @Override
-    void configureRoute(Route route) {
-        // No configuration necessary for streaming
+    void configureRoute(Route route, String consumes) {
+        // The body is read when the request is handled. One handler serves all the routes of a rest-dsl contract-first
+        // consumer, so a route whose consumer accepts no form marks its requests, and their form body is streamed
+        // as it is, like a body of any other content type, instead of being decoded.
+        if (!consumesForm(consumes)) {
+            route.handler(routingContext -> {
+                routingContext.put(FORM_NOT_CONSUMED, Boolean.TRUE);
+                routingContext.next();
+            });
+        }
     }
 
     @Override
     Future<Void> handle(RoutingContext routingContext, Message message) {
+        boolean decodeForm = !Boolean.TRUE.equals(routingContext.get(FORM_NOT_CONSUMED));
         // Reject multipart requests if streaming enabled as we can't be sure when Vert.x has
         // fully written the attachments to disk after invoking the default body handler.
-        if (isMultiPartFormData(routingContext)) {
+        if (decodeForm && isMultiPartFormData(routingContext)) {
             return Future.failedFuture(
                     new IllegalStateException("Cannot process multipart/form-data requests when useStreaming=true"));
         }
 
         Promise<Void> promise = Promise.promise();
         HttpServerRequest request = routingContext.request();
-        if (isFormUrlEncoded(routingContext)) {
+        if (decodeForm && isFormUrlEncoded(routingContext)) {
             // Delegate body handling to the default body handler
             delegate.handle(routingContext);
             request.endHandler(promise::complete);

@@ -80,15 +80,15 @@ public class NatsConfiguration implements Cloneable {
     @UriParam(label = "common", defaultValue = "5000",
               description = "The interval in milliseconds at which the NATS client removes the requests that were"
                             + " cancelled or timed out. The client gives up on a request without a timeout of its own,"
-                            + " such as a request-reply message of the producer or an asynchronous JetStream publish,"
-                            + " after this interval (to twice that).")
+                            + " such as an asynchronous JetStream publish, after this interval (to twice that).")
     private int requestCleanupInterval = 5000;
     @UriParam(label = "producer", defaultValue = "20000",
               description = "The time in milliseconds that the producer waits for the reply of a request-reply message"
                             + " (exchangePattern=InOut) and, with JetStream, for the acknowledgement of a published"
-                            + " message. The NATS client also gives up on a reply, and with jetstreamAsync=true on the"
-                            + " acknowledgement, after requestCleanupInterval (to twice that), so a longer wait needs a"
-                            + " longer requestCleanupInterval too.")
+                            + " message. A request-reply message that gets no reply in time fails with an"
+                            + " ExchangeTimedOutException. With jetstreamAsync=true the NATS client also gives up on the"
+                            + " acknowledgement after requestCleanupInterval (to twice that), so a longer wait needs"
+                            + " a longer requestCleanupInterval too.")
     private long requestTimeout = 20000L;
     @UriParam(label = "producer",
               description = "The reply subject to set on the messages that the producer publishes without waiting for a"
@@ -224,7 +224,9 @@ public class NatsConfiguration implements Cloneable {
     private boolean traceConnection;
     @UriParam(label = "advanced",
               description = "To use a custom HeaderFilterStrategy to filter the headers that are sent to and received"
-                            + " from NATS.")
+                            + " from NATS. The default strategy keeps the Camel headers (names starting with Camel or"
+                            + " camel, in any case) out of NATS in both directions: they are not sent as NATS headers"
+                            + " and are not taken from incoming NATS messages; all other headers are mapped.")
     private HeaderFilterStrategy headerFilterStrategy = new DefaultHeaderFilterStrategy();
 
     public NatsConfiguration copy() {

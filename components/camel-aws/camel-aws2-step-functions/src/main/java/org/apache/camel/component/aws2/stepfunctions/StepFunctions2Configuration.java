@@ -34,7 +34,6 @@ public class StepFunctions2Configuration implements Cloneable, AwsCommonConfigur
     private String label;
     @UriParam(description = "The operation that the producer performs. The CamelAwsStepFunctionsOperation header replaces this"
                             + " option.")
-    @Metadata(required = true)
     private StepFunctions2Operations operation;
     @UriParam(label = "security", security = "secret",
               description = "The access key ID of the AWS credentials, used together with the secretKey option. It is"
@@ -96,13 +95,13 @@ public class StepFunctions2Configuration implements Cloneable, AwsCommonConfigur
                             + " http://localhost:4566 for a local emulator. It is used only when overrideEndpoint is true, and"
                             + " then the AWS SDK does not put the sync- prefix before its host for startSyncExecution.")
     private String uriEndpointOverride;
-    @UriParam(defaultValue = "false",
+    @UriParam(label = "security", defaultValue = "false",
               description = "Whether to load the credentials with the default credentials provider chain of the AWS SDK,"
                             + " which looks in system properties, environment variables, the shared credentials and config"
                             + " files, and the container or instance role. It takes precedence over the other credentials"
                             + " options.")
     private boolean useDefaultCredentialsProvider;
-    @UriParam(defaultValue = "false",
+    @UriParam(label = "security", defaultValue = "false",
               description = "Whether to load the credentials from a profile of the AWS shared credentials and config files,"
                             + " the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider"
                             + " is true, and it takes precedence over the session and static credentials.")
@@ -112,7 +111,8 @@ public class StepFunctions2Configuration implements Cloneable, AwsCommonConfigur
                             + " for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or"
                             + " useProfileCredentialsProvider is true.")
     private boolean useSessionCredentials;
-    @UriParam(description = "The name of the profile in the AWS shared credentials and config files, used when"
+    @UriParam(label = "security",
+              description = "The name of the profile in the AWS shared credentials and config files, used when"
                             + " useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which"
                             + " the AWS_PROFILE environment variable can change.")
     private String profileCredentialsName;

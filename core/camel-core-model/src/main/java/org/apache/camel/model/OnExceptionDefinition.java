@@ -107,16 +107,18 @@ public class OnExceptionDefinition extends OutputDefinition<OnExceptionDefinitio
     private String onExceptionOccurredRef;
     @XmlAttribute(name = "useOriginalMessage")
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
-              description = "If enabled, uses the original input message (body and headers) when the exchange"
-                            + " is moved to the dead letter queue after all redelivery attempts have been exhausted."
-                            + " Cannot be used together with useOriginalBody.")
+              description = "If enabled, the steps of this onException get the original input message (body and"
+                            + " headers) instead of the message as the route changed it before the failure, and so"
+                            + " does a dead letter queue. Inside a Splitter, the original message is the split message,"
+                            + " such as the line being processed. Cannot be used together with useOriginalBody.")
     private String useOriginalMessage;
     @XmlAttribute(name = "useOriginalBody")
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
-              description = "If enabled, uses the original input message body (but not headers) when the exchange"
-                            + " is moved to the dead letter queue after all redelivery attempts have been exhausted."
-                            + " This allows enriching the message with custom headers while keeping the original body."
-                            + " Cannot be used together with useOriginalMessage.")
+              description = "If enabled, the steps of this onException get the original input message body (but"
+                            + " not headers) instead of the body as the route changed it before the failure, and so does"
+                            + " a dead letter queue. Inside a Splitter, the original body is the split message, such as"
+                            + " the line being processed. This allows enriching the message with custom headers while"
+                            + " keeping the original body. Cannot be used together with useOriginalMessage.")
     private String useOriginalBody;
 
     public OnExceptionDefinition() {

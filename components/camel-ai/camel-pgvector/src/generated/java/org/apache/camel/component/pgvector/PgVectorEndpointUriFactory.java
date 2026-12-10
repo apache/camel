@@ -24,10 +24,11 @@ public class PgVectorEndpointUriFactory extends org.apache.camel.support.compone
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(6);
+        Set<String> props = new HashSet<>(7);
         props.add("action");
         props.add("collection");
         props.add("dataSource");
+        props.add("deleteFilter");
         props.add("dimension");
         props.add("distanceType");
         props.add("lazyStartProducer");

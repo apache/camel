@@ -49,8 +49,8 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * By default the consumer reads the content of an object into a byte array. With includeBody=false the body is the
- * stream of the content, which the consumer does not read, and which is closed when the exchange is done, also when it
- * fails, or when the exchange is not processed as the consumer stops.
+ * stream of the content, which the consumer does not read. The consumer closes the stream when the exchange is done,
+ * also when it fails. A consumer that stops during a poll gets only the object that it routes.
  */
 class OSSConsumerIncludeBodyTest extends CamelTestSupport {
 
@@ -151,7 +151,7 @@ class OSSConsumerIncludeBodyTest extends CamelTestSupport {
     }
 
     @Test
-    void streamsOfTheExchangesThatAreNotProcessedAreClosed() throws Exception {
+    void consumerThatStopsDuringAPollGetsOnlyTheObjectThatItRoutes() throws Exception {
         objects.put("a.bin", new byte[] { 0x41 });
         objects.put("b.bin", new byte[] { 0x42 });
         objects.put("c.bin", new byte[] { 0x43 });
@@ -162,8 +162,9 @@ class OSSConsumerIncludeBodyTest extends CamelTestSupport {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
+                // one poll only: a second poll that starts before the stop suspends the consumer gets b.bin and c.bin
                 from("alibaba-oss:bucket?ossClient=#ossClient&initialDelay=0&delay=10&deleteAfterRead=true"
-                     + "&includeBody=false").routeId("oss")
+                     + "&includeBody=false&repeatCount=1").routeId("oss")
                         .streamCache(false)
                         .process(e -> {
                             if (first.compareAndSet(true, false)) {
@@ -188,7 +189,7 @@ class OSSConsumerIncludeBodyTest extends CamelTestSupport {
         await().atMost(20, TimeUnit.SECONDS)
                 .until(() -> context.getRouteController().getRouteStatus("oss") == ServiceStatus.Stopped);
 
-        assertThat(streams.keySet()).containsExactlyInAnyOrder("a.bin", "b.bin", "c.bin");
+        assertThat(streams.keySet()).as("the objects that the consumer got").containsExactly("a.bin");
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(
                 () -> assertThat(streams.values()).allSatisfy(list -> assertThat(list)
                         .as("a stream of the batch is left open").allMatch(TrackingInputStream::isClosed)));

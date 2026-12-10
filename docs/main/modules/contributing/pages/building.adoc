@@ -1,4 +1,5 @@
 = Building Camel from Source
+:page-aliases: manual::building.adoc
 
 == Common Requirements
 

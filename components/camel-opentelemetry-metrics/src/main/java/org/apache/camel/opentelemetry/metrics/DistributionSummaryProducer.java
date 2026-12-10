@@ -69,6 +69,11 @@ public class DistributionSummaryProducer extends AbstractOpenTelemetryProducer<L
 
         if (finalValue != null) {
             summary.record(finalValue, attributes);
+        } else if (getEndpoint().getValue() != null) {
+            // a value is configured, but it did not give a number (such as a Map or null body)
+            throw new IllegalArgumentException(
+                    "The value (" + getEndpoint().getValue() + ") of summary " + metricsName
+                                               + " did not evaluate to a number");
         }
     }
 }

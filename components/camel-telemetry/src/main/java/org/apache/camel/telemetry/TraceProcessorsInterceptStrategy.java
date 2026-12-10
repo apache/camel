@@ -38,7 +38,7 @@ public class TraceProcessorsInterceptStrategy implements InterceptStrategy {
 
     private static final Logger LOG = LoggerFactory.getLogger(TraceProcessorsInterceptStrategy.class);
 
-    private Tracer tracer;
+    protected final Tracer tracer;
 
     public TraceProcessorsInterceptStrategy(Tracer tracer) {
         this.tracer = tracer;
@@ -52,8 +52,8 @@ public class TraceProcessorsInterceptStrategy implements InterceptStrategy {
         return new TraceProcessor(target, processorDefinition);
     }
 
-    private class TraceProcessor extends DelegateAsyncProcessor {
-        private final NamedNode processorDefinition;
+    protected class TraceProcessor extends DelegateAsyncProcessor {
+        protected final NamedNode processorDefinition;
 
         public TraceProcessor(Processor target, NamedNode processorDefinition) {
             super(target);
@@ -66,7 +66,7 @@ public class TraceProcessorsInterceptStrategy implements InterceptStrategy {
             if (shouldTrace(processorName, exchange)) {
                 tracer.beginProcessorSpan(exchange, processorName);
                 try {
-                    processor.process(exchange);
+                    processWithSpan(exchange);
                 } catch (Throwable e) {
                     // do not replace the exception of the processor with a failure to end the span
                     endProcessorSpanKeepingFailure(exchange, processorName);
@@ -78,8 +78,17 @@ public class TraceProcessorsInterceptStrategy implements InterceptStrategy {
                     tracer.endProcessorSpan(exchange, processorName);
                 }
             } else {
-                processor.process(exchange);
+                processWithSpan(exchange);
             }
+        }
+
+        protected void processWithSpan(Exchange exchange) throws Exception {
+            Span activeSpan = tracer.getSpanStorageManager().peek(exchange);
+            processWithActiveSpan(exchange, activeSpan);
+        }
+
+        protected void processWithActiveSpan(Exchange exchange, Span activeSpan) throws Exception {
+            processor.process(exchange);
         }
 
         @Override
@@ -96,7 +105,7 @@ public class TraceProcessorsInterceptStrategy implements InterceptStrategy {
             }
             // only end the span when it was begun, as ending pulls the span on top of the exchange's span stack
             final boolean end = started;
-            return processor.process(exchange, doneSync -> {
+            return processWithSpan(exchange, doneSync -> {
                 try {
                     if (end) {
                         // end the span before the route continues: when the processor completed on another thread (such
@@ -117,6 +126,15 @@ public class TraceProcessorsInterceptStrategy implements InterceptStrategy {
                     callback.done(doneSync);
                 }
             });
+        }
+
+        protected boolean processWithSpan(Exchange exchange, AsyncCallback callback) {
+            Span activeSpan = tracer.getSpanStorageManager().peek(exchange);
+            return processWithActiveSpan(exchange, callback, activeSpan);
+        }
+
+        protected boolean processWithActiveSpan(Exchange exchange, AsyncCallback callback, Span activeSpan) {
+            return processor.process(exchange, callback);
         }
 
         @Override

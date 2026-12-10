@@ -7233,7 +7233,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             types = org.apache.camel.model.InterceptDefinition.class,
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "Intercept",
-            description = "Intercepts each message at every processing step in the route, allowing cross-cutting logic such as logging or auditing",
+            description = "Intercepts each message at every processing step of the main route path, allowing cross-cutting logic such as logging or auditing",
             deprecated = false,
             properties = {
                     @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
@@ -10653,8 +10653,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "redeliveryPolicyRef", type = "string", description = "Sets a reference to a redelivery policy to lookup in the registry to be used.", displayName = "Redelivery Policy Ref"),
                     @YamlProperty(name = "retryWhile", type = "object:org.apache.camel.model.ExpressionSubElementDefinition", description = "Sets a predicate to control whether redelivery should continue. Redelivery continues as long as the predicate evaluates to true.", displayName = "Retry While"),
                     @YamlProperty(name = "steps", type = "array:org.apache.camel.model.ProcessorDefinition"),
-                    @YamlProperty(name = "useOriginalBody", type = "boolean", defaultValue = "false", description = "If enabled, uses the original input message body (but not headers) when the exchange is moved to the dead letter queue after all redelivery attempts have been exhausted. This allows enriching the message with custom headers while keeping the original body. Cannot be used together with useOriginalMessage.", displayName = "Use Original Body"),
-                    @YamlProperty(name = "useOriginalMessage", type = "boolean", defaultValue = "false", description = "If enabled, uses the original input message (body and headers) when the exchange is moved to the dead letter queue after all redelivery attempts have been exhausted. Cannot be used together with useOriginalBody.", displayName = "Use Original Message")
+                    @YamlProperty(name = "useOriginalBody", type = "boolean", defaultValue = "false", description = "If enabled, the steps of this onException get the original input message body (but not headers) instead of the body as the route changed it before the failure, and so does a dead letter queue. Inside a Splitter, the original body is the split message, such as the line being processed. This allows enriching the message with custom headers while keeping the original body. Cannot be used together with useOriginalMessage.", displayName = "Use Original Body"),
+                    @YamlProperty(name = "useOriginalMessage", type = "boolean", defaultValue = "false", description = "If enabled, the steps of this onException get the original input message (body and headers) instead of the message as the route changed it before the failure, and so does a dead letter queue. Inside a Splitter, the original message is the split message, such as the line being processed. Cannot be used together with useOriginalBody.", displayName = "Use Original Message")
             }
     )
     public static class OnExceptionDefinitionDeserializer extends YamlDeserializerBase<OnExceptionDefinition> {

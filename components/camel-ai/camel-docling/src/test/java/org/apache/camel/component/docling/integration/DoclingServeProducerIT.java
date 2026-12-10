@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 import ai.docling.core.DoclingDocument;
@@ -265,6 +266,34 @@ class DoclingServeProducerIT extends DoclingITestSupport {
     }
 
     @Test
+    void testSubmitAsyncConversionToDoclang() throws Exception {
+        Path testFile = createTestFile();
+
+        // DocLang is exported from the converted document, so the standard pipeline returns it too
+        Map<String, Object> headers = new HashMap<>();
+        headers.put(DoclingHeaders.INPUT_FILE_PATH, testFile.toString());
+        headers.put(DoclingHeaders.OUTPUT_FORMAT, "doclang");
+        String taskId = template.requestBodyAndHeaders("direct:submit-async", testFile.toString(), headers, String.class);
+
+        AtomicReference<ConversionStatus> statusRef = new AtomicReference<>();
+        Awaitility.await()
+                .atMost(Duration.ofSeconds(120))
+                .pollInterval(Duration.ofSeconds(1))
+                .untilAsserted(() -> {
+                    ConversionStatus s = template.requestBody("direct:check-status", taskId, ConversionStatus.class);
+                    assertThat(s.isFailed()).as("Task should not fail: " + s.getErrorMessage()).isFalse();
+                    statusRef.set(s);
+                    assertThat(s.isCompleted()).as("Task should complete").isTrue();
+                });
+
+        // the body comes from doclang_content: not empty, and not the Markdown of the default format
+        assertThat(statusRef.get().getResult())
+                .contains("Test Document")
+                .contains("<")
+                .doesNotContain("# Test Document");
+    }
+
+    @Test
     void testCustomAsyncWorkflow() throws Exception {
         Path testFile = createTestFile();
 
@@ -314,14 +343,14 @@ class DoclingServeProducerIT extends DoclingITestSupport {
 
     private Path createInvoicePdfFile() throws IOException {
         try (InputStream is = getClass().getClassLoader().getResourceAsStream("sample_invoice.pdf")) {
-            Path tempFile = Files.createTempFile("docling-test-invoice", ".pdf");
+            Path tempFile = Files.createTempFile(outputDir, "docling-test-invoice", ".pdf");
             Files.copy(is, tempFile.toAbsolutePath(), StandardCopyOption.REPLACE_EXISTING);
             return tempFile;
         }
     }
 
     private Path createTestFile() throws Exception {
-        Path tempFile = Files.createTempFile("docling-serve-test", ".md");
+        Path tempFile = Files.createTempFile(outputDir, "docling-serve-test", ".md");
         Files.writeString(tempFile,
                 """
                         # Test Document

@@ -23,12 +23,14 @@ import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
+import org.apache.camel.builder.NotifyBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
 
+import static org.apache.camel.test.junit6.TestSupport.assertFileExists;
 import static org.apache.camel.test.junit6.TestSupport.assertFileNotExists;
-import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FtpConsumerPostProcessingOnDisconnectIT extends FtpServerTestSupport {
     private static final String SAMPLE_FILE_NAME_1 = String.format("sample-1-%s.txt",
@@ -48,14 +50,18 @@ public class FtpConsumerPostProcessingOnDisconnectIT extends FtpServerTestSuppor
         mock.expectedMessageCount(1);
         mock.expectedBodiesReceived(SAMPLE_FILE_PAYLOAD);
 
+        NotifyBuilder notify = new NotifyBuilder(context).whenDone(1).create();
+
         context.getRouteController().startRoute("foo");
 
         // Check that expectations are satisfied
         MockEndpoint.assertIsSatisfied(context);
 
+        // Wait for post-processing to complete fully and deterministically
+        assertTrue(notify.matches(10, TimeUnit.SECONDS), "Exchange should be fully done");
+
         // File is deleted
-        await().atMost(250, TimeUnit.MILLISECONDS)
-                .untilAsserted(() -> assertFileNotExists(service.ftpFile(SAMPLE_FILE_NAME_1)));
+        assertFileNotExists(service.ftpFile(SAMPLE_FILE_NAME_1));
     }
 
     @Test
@@ -70,13 +76,19 @@ public class FtpConsumerPostProcessingOnDisconnectIT extends FtpServerTestSuppor
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
         mock.expectedBodiesReceived(SAMPLE_FILE_PAYLOAD);
-        // use mock to assert that the file will be moved there eventually
-        mock.expectedFileExists(service.ftpFile(movedFile));
+
+        NotifyBuilder notify = new NotifyBuilder(context).whenDone(1).create();
 
         context.getRouteController().startRoute("bar");
 
         // Check that expectations are satisfied
         MockEndpoint.assertIsSatisfied(context);
+
+        // Wait for post-processing to complete fully and deterministically
+        assertTrue(notify.matches(10, TimeUnit.SECONDS), "Exchange should be fully done");
+
+        // File is moved
+        assertFileExists(service.ftpFile(movedFile));
     }
 
     @Override

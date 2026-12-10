@@ -202,6 +202,102 @@ public class AiToolParameterHelperTest {
     }
 
     @Test
+    public void testBuildJsonSchemaWithIntegerEnum() {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("level", "integer");
+        params.put("level.enum", "1, 2, 3");
+
+        String schema = AiToolParameterHelper.buildJsonSchema(params);
+
+        assertThat(schema)
+                .as("Integer enum values should be JSON numbers")
+                .contains("\"enum\":[1,2,3]");
+    }
+
+    @Test
+    public void testBuildJsonSchemaWithEnumDeclaredBeforeType() {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("level.enum", "1,2,3");
+        params.put("level", "long");
+
+        String schema = AiToolParameterHelper.buildJsonSchema(params);
+
+        assertThat(schema)
+                .as("Enum values should follow the type whatever the option order")
+                .contains("\"enum\":[1,2,3]");
+    }
+
+    @Test
+    public void testBuildJsonSchemaWithNumberEnum() {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("ratio", "number");
+        params.put("ratio.enum", "0.5,1,2.25");
+
+        String schema = AiToolParameterHelper.buildJsonSchema(params);
+
+        assertThat(schema)
+                .as("Number enum values should be JSON numbers")
+                .contains("\"enum\":[0.5,1,2.25]");
+    }
+
+    @Test
+    public void testBuildJsonSchemaWithBooleanEnum() {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("active", "boolean");
+        params.put("active.enum", "true,FALSE");
+
+        String schema = AiToolParameterHelper.buildJsonSchema(params);
+
+        assertThat(schema)
+                .as("Boolean enum values should be JSON booleans")
+                .contains("\"enum\":[true,false]");
+    }
+
+    @Test
+    public void testBuildJsonSchemaWithNumericLookingStringEnum() {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("code", "string");
+        params.put("code.enum", "1,2,true");
+
+        String schema = AiToolParameterHelper.buildJsonSchema(params);
+
+        assertThat(schema)
+                .as("String enum values should stay JSON strings")
+                .contains("\"enum\":[\"1\",\"2\",\"true\"]");
+    }
+
+    @Test
+    public void testBuildJsonSchemaRejectsEnumValueOfAnotherType() {
+        Map<String, String> integer = new LinkedHashMap<>();
+        integer.put("level", "integer");
+        integer.put("level.enum", "1,high");
+        assertThatThrownBy(() -> AiToolParameterHelper.buildJsonSchema(integer))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Enum value 'high' of parameter 'level' is not a valid integer");
+
+        Map<String, String> fraction = new LinkedHashMap<>();
+        fraction.put("level", "integer");
+        fraction.put("level.enum", "1.5");
+        assertThatThrownBy(() -> AiToolParameterHelper.buildJsonSchema(fraction))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Enum value '1.5' of parameter 'level' is not a valid integer");
+
+        Map<String, String> number = new LinkedHashMap<>();
+        number.put("ratio", "number");
+        number.put("ratio.enum", "NaN");
+        assertThatThrownBy(() -> AiToolParameterHelper.buildJsonSchema(number))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Enum value 'NaN' of parameter 'ratio' is not a valid number");
+
+        Map<String, String> bool = new LinkedHashMap<>();
+        bool.put("active", "boolean");
+        bool.put("active.enum", "true,yes");
+        assertThatThrownBy(() -> AiToolParameterHelper.buildJsonSchema(bool))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Enum value 'yes' of parameter 'active' is not a valid boolean");
+    }
+
+    @Test
     public void testBuildJsonSchemaTypeMapping() throws DeserializationException {
         Map<String, String> params = new LinkedHashMap<>();
         params.put("count", "integer");

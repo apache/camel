@@ -31,6 +31,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.cxf.mtom_feature.Hello;
 import org.apache.camel.cxf.mtom_feature.HelloService;
 import org.apache.camel.test.AvailablePortFinder;
+import org.apache.cxf.BusFactory;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -90,6 +91,9 @@ public class CxfMtomRouterPayloadModeTest {
 
     @BeforeEach
     public void setUp() throws Exception {
+        // a failed first load of the Spring context (e.g. port collision) leaves its closed bus as the CXF default bus,
+        // and Endpoint.publish would then fail on a rerun with "has not been refreshed yet"
+        BusFactory.setDefaultBus(null);
         endpoint = Endpoint.publish("http://localhost:" + port2 + "/"
                                     + getClass().getSimpleName() + "/jaxws-mtom/hello",
                 getImpl());

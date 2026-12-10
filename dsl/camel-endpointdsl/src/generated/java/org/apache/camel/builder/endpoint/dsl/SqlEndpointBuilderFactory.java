@@ -302,10 +302,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of rows that a poll reads. It is set as the
-         * maxRows of the JdbcTemplate (Statement.setMaxRows), so the database
-         * returns at most this many rows, and it replaces template.maxRows. 0
-         * (the default) means no limit.
+         * The maximum number of rows that a poll reads. When set, it is set as
+         * the maxRows of the JdbcTemplate (Statement.setMaxRows), so the
+         * database returns at most this many rows, and it replaces
+         * template.maxRows. 0 (the default) means no limit, other than
+         * template.maxRows.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -319,10 +320,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of rows that a poll reads. It is set as the
-         * maxRows of the JdbcTemplate (Statement.setMaxRows), so the database
-         * returns at most this many rows, and it replaces template.maxRows. 0
-         * (the default) means no limit.
+         * The maximum number of rows that a poll reads. When set, it is set as
+         * the maxRows of the JdbcTemplate (Statement.setMaxRows), so the
+         * database returns at most this many rows, and it replaces
+         * template.maxRows. 0 (the default) means no limit, other than
+         * template.maxRows.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1464,10 +1466,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1482,10 +1484,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1812,46 +1814,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer runs the SQL in the message body instead of the
-         * query of the endpoint. The placeholder is not replaced in it, so use
-         * ? for a parameter and :?name for a named one; the parameter values
-         * are taken from the CamelSqlParameters header instead of the body.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useMessageBodyForSql the value to set
-         * @return the dsl builder
-         */
-        default SqlEndpointProducerBuilder useMessageBodyForSql(boolean useMessageBodyForSql) {
-            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
-            return this;
-        }
-        /**
-         * Whether the producer runs the SQL in the message body instead of the
-         * query of the endpoint. The placeholder is not replaced in it, so use
-         * ? for a parameter and :?name for a named one; the parameter values
-         * are taken from the CamelSqlParameters header instead of the body.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useMessageBodyForSql the value to set
-         * @return the dsl builder
-         */
-        default SqlEndpointProducerBuilder useMessageBodyForSql(String useMessageBodyForSql) {
-            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
-            return this;
-        }
-        /**
          * Whether to allow overriding the endpoint-configured SQL query with
          * the CamelSqlQuery header. Disabled by default; enable it only when
          * the header source is trusted, since it lets a message choose the
-         * executed SQL.
+         * executed SQL, and the expression parameters in it (:#${...}) are
+         * evaluated as Simple expressions.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1869,7 +1836,8 @@ public interface SqlEndpointBuilderFactory {
          * Whether to allow overriding the endpoint-configured SQL query with
          * the CamelSqlQuery header. Disabled by default; enable it only when
          * the header source is trusted, since it lets a message choose the
-         * executed SQL.
+         * executed SQL, and the expression parameters in it (:#${...}) are
+         * evaluated as Simple expressions.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1881,6 +1849,48 @@ public interface SqlEndpointBuilderFactory {
          */
         default SqlEndpointProducerBuilder allowQueryFromHeader(String allowQueryFromHeader) {
             doSetProperty("allowQueryFromHeader", allowQueryFromHeader);
+            return this;
+        }
+        /**
+         * Whether the producer runs the SQL in the message body instead of the
+         * query of the endpoint. The placeholder is not replaced in it, so use
+         * ? for a parameter and :?name for a named one; the parameter values
+         * are taken from the CamelSqlParameters header instead of the body. The
+         * expression parameters in it (:?${...} and :?in:${...}) are evaluated
+         * as Simple expressions, so enable it only when the message body is
+         * trusted, since it lets a message choose the executed SQL.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useMessageBodyForSql the value to set
+         * @return the dsl builder
+         */
+        default SqlEndpointProducerBuilder useMessageBodyForSql(boolean useMessageBodyForSql) {
+            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
+            return this;
+        }
+        /**
+         * Whether the producer runs the SQL in the message body instead of the
+         * query of the endpoint. The placeholder is not replaced in it, so use
+         * ? for a parameter and :?name for a named one; the parameter values
+         * are taken from the CamelSqlParameters header instead of the body. The
+         * expression parameters in it (:?${...} and :?in:${...}) are evaluated
+         * as Simple expressions, so enable it only when the message body is
+         * trusted, since it lets a message choose the executed SQL.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useMessageBodyForSql the value to set
+         * @return the dsl builder
+         */
+        default SqlEndpointProducerBuilder useMessageBodyForSql(String useMessageBodyForSql) {
+            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
             return this;
         }
     }
@@ -2179,10 +2189,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2197,10 +2207,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2666,10 +2676,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2684,10 +2694,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2833,7 +2843,6 @@ public interface SqlEndpointBuilderFactory {
          * Whether to retrieve the keys that the database generates for an
          * insert (Statement.RETURN_GENERATED_KEYS) into the
          * CamelSqlGeneratedKeyRows and CamelSqlGeneratedKeysRowCount headers.
-         * Not supported with outputType=StreamList.
          * 
          * The option is a: {@code Boolean} type.
          * 

@@ -65,11 +65,18 @@ public class DropboxConfiguration {
     @UriParam(label = "producer",
               description = "A file or folder on the local file system that the put operation uploads to Dropbox; it must"
                             + " exist. A folder is uploaded with all the files in it and in its subfolders. When neither"
-                            + " this option nor the CamelDropboxLocalPath header is set, put uploads the message body"
+                            + " this option nor the CamelDropboxLocalPath header (see allowLocalPathFromHeader) is set, put"
+                            + " uploads the message body"
                             + " instead. When remotePath is not set, this path is the Dropbox path as well, so it must then"
                             + " be an absolute path with / as separator. The component only reads local files, it never"
                             + " writes them.")
     private String localPath;
+    @UriParam(label = "producer,security", defaultValue = "false", security = "insecure:dev", insecureValue = "true",
+              description = "Whether the put operation may take the local file or folder to upload from the"
+                            + " CamelDropboxLocalPath header, instead of the localPath option. Disabled by default, and"
+                            + " then a put with this header fails. Enable it only when the source of the header is"
+                            + " trusted, since it lets a message choose the local file or folder that is uploaded.")
+    private boolean allowLocalPathFromHeader;
     //where to put files on dropbox
     @UriParam(label = "common",
               description = "The path on Dropbox, starting with /. put: where to upload to, by default the localPath;"
@@ -177,6 +184,14 @@ public class DropboxConfiguration {
 
     public void setLocalPath(String localPath) {
         this.localPath = localPath;
+    }
+
+    public boolean isAllowLocalPathFromHeader() {
+        return allowLocalPathFromHeader;
+    }
+
+    public void setAllowLocalPathFromHeader(boolean allowLocalPathFromHeader) {
+        this.allowLocalPathFromHeader = allowLocalPathFromHeader;
     }
 
     public String getRemotePath() {

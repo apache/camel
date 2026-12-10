@@ -36,6 +36,8 @@ import com.aliyun.eventbridge.models.Config;
 import com.aliyun.eventbridge.models.PutEventsResponse;
 import com.aliyun.eventbridge.models.PutEventsResponseEntry;
 import com.aliyun.eventbridge.util.EventBuilder;
+import com.aliyun.tea.TeaRequest;
+import com.aliyun.tea.TeaUnretryableException;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -49,6 +51,7 @@ import org.apache.camel.component.alibaba.eventbridge.models.AllowedEventBus;
 import org.apache.camel.component.alibaba.eventbridge.models.AllowedEventSource;
 import org.apache.camel.component.alibaba.eventbridge.models.ClientConfigurations;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.TimeUtils;
 
 public final class AlibabaEventBridgeUtils {
 
@@ -77,6 +80,10 @@ public final class AlibabaEventBridgeUtils {
     public static ClientConfigurations createClientConfigurations(AlibabaEventBridgeEndpoint endpoint, Exchange exchange) {
         String defaultBusName = OpenApiClientSupport.resolveString(
                 exchange, AlibabaEventBridgeProperties.EVENT_BUS_NAME, endpoint.getEventBusName());
+        boolean validateEventSource = resolveBoolean(exchange, AlibabaEventBridgeProperties.VALIDATE_EVENT_SOURCE,
+                endpoint.isValidateEventSource());
+        boolean validateEventType = resolveBoolean(exchange, AlibabaEventBridgeProperties.VALIDATE_EVENT_TYPE,
+                endpoint.isValidateEventType());
 
         return new ClientConfigurations(
                 OpenApiClientSupport.resolveString(exchange, AlibabaEventBridgeProperties.OPERATION, endpoint.getOperation()),
@@ -86,16 +93,93 @@ public final class AlibabaEventBridgeUtils {
                 OpenApiClientSupport.resolveString(exchange, AlibabaEventBridgeProperties.EVENT_TYPE, endpoint.getEventType()),
                 OpenApiClientSupport.resolveString(exchange, AlibabaEventBridgeProperties.EVENT_SUBJECT,
                         endpoint.getEventSubject()),
-                OpenApiClientSupport.resolveBoolean(exchange, AlibabaEventBridgeProperties.VALIDATE_EVENT_SOURCE,
-                        endpoint.isValidateEventSource()),
-                OpenApiClientSupport.resolveBoolean(exchange, AlibabaEventBridgeProperties.VALIDATE_EVENT_TYPE,
-                        endpoint.isValidateEventType()),
-                OpenApiClientSupport.resolveBoolean(exchange, AlibabaEventBridgeProperties.VALIDATE_EVENT_SPEC,
-                        endpoint.isValidateEventSpec()),
+                validateEventSource,
+                validateEventType,
+                resolveBoolean(exchange, AlibabaEventBridgeProperties.VALIDATE_EVENT_SPEC, endpoint.isValidateEventSpec()),
                 resolveAllowedEventBuses(exchange, AlibabaEventBridgeProperties.ALLOWED_EVENT_SOURCES,
                         endpoint.getAllowedEventSources(), defaultBusName),
-                OpenApiClientSupport.resolveLong(exchange, AlibabaEventBridgeProperties.EVENT_SOURCE_CACHE_TTL,
-                        endpoint.getEventSourceCacheTtl()));
+                // only the cloud validation uses the cache, so read the header and exchange property only for it
+                validateEventSource || validateEventType
+                        ? resolveEventSourceCacheTtl(exchange, endpoint.getEventSourceCacheTtl())
+                        : endpoint.getEventSourceCacheTtl());
+    }
+
+    /**
+     * The boolean of the header, of the exchange property of the same name, or of the option, in that order. A text
+     * other than true or false fails, as it does in the option.
+     */
+    private static boolean resolveBoolean(Exchange exchange, String name, boolean endpointValue) {
+        Boolean value = toBoolean(exchange, exchange.getIn().getHeader(name), name, "header");
+        if (value == null) {
+            value = toBoolean(exchange, exchange.getProperty(name), name, "exchange property");
+        }
+        return value != null ? value : endpointValue;
+    }
+
+    private static Boolean toBoolean(Exchange exchange, Object value, String name, String where) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof String text && !ObjectHelper.isBoolean(text)) {
+            throw new IllegalArgumentException(
+                    "The " + name + " " + where + " must be true or false, but it is " + text);
+        }
+        return exchange.getContext().getTypeConverter().convertTo(Boolean.class, exchange, value);
+    }
+
+    /**
+     * The TTL of the header, of the exchange property of the same name, or of the option, in that order. A text can be
+     * a number of milliseconds or a duration such as 5m, as in the option.
+     */
+    private static long resolveEventSourceCacheTtl(Exchange exchange, long endpointValue) {
+        Long ttl = toEventSourceCacheTtl(exchange,
+                exchange.getIn().getHeader(AlibabaEventBridgeProperties.EVENT_SOURCE_CACHE_TTL), "header");
+        if (ttl == null) {
+            ttl = toEventSourceCacheTtl(exchange,
+                    exchange.getProperty(AlibabaEventBridgeProperties.EVENT_SOURCE_CACHE_TTL), "exchange property");
+        }
+        return ttl != null ? ttl : endpointValue;
+    }
+
+    private static Long toEventSourceCacheTtl(Exchange exchange, Object value, String where) {
+        if (value == null) {
+            return null;
+        }
+        if (!(value instanceof String text)) {
+            // as before, a value of another type goes to the type converter, and a null result counts as not set
+            return exchange.getContext().getTypeConverter().convertTo(Long.class, exchange, value);
+        }
+        Long ttl = null;
+        if (!text.isBlank()) {
+            try {
+                ttl = TimeUtils.toMilliSeconds(text);
+            } catch (IllegalArgumentException e) {
+                // not a duration, but the type converter still reads a number such as +5000, as in the option
+                ttl = exchange.getContext().getTypeConverter().tryConvertTo(Long.class, exchange, text);
+            }
+        }
+        if (ttl == null) {
+            throw new IllegalArgumentException(
+                    "The " + AlibabaEventBridgeProperties.EVENT_SOURCE_CACHE_TTL + " " + where
+                                               + " must be a number of milliseconds or a duration such as 5m, but it is "
+                                               + text);
+        }
+        return ttl;
+    }
+
+    /**
+     * The message of an exception of the SDK client for an operation. After a network error, such as an unknown host,
+     * the SDK throws a TeaUnretryableException without a message or a cause. For that exception, the message names the
+     * operation and the host of the last request.
+     */
+    static String toErrorMessage(String operation, Exception e) {
+        if (!(e instanceof TeaUnretryableException unretryable) || e.getMessage() != null || e.getCause() != null) {
+            return e.getMessage();
+        }
+        TeaRequest request = unretryable.getLastRequest();
+        String host = request != null && request.headers != null ? request.headers.get("host") : null;
+        return "The " + operation + " request" + (ObjectHelper.isNotEmpty(host) ? " to " + host : "")
+               + " failed before a response arrived, and the SDK gives no cause";
     }
 
     public static List<CloudEvent> resolveCloudEvents(Exchange exchange, ClientConfigurations configuration) {
@@ -141,14 +225,16 @@ public final class AlibabaEventBridgeUtils {
                         "Event source, type and event bus name are required when the body is JSON text");
             }
 
+            // the SDK builder writes the ASCII form of the source, so check the text that the event carries
+            URI sourceUri = URI.create(configuration.eventSource());
             mapValidator.validateBusSourceAndType(
-                    configuration.eventBusName(), configuration.eventSource(), configuration.eventType(),
+                    configuration.eventBusName(), sourceUri.toASCIIString(), configuration.eventType(),
                     configuration, client);
 
             // the SDK client requires an id and generates none
             EventBuilder builder = EventBuilder.builder()
                     .withId(UUID.randomUUID().toString())
-                    .withSource(URI.create(configuration.eventSource()))
+                    .withSource(sourceUri)
                     .withType(configuration.eventType())
                     .withAliyunEventBus(configuration.eventBusName())
                     .withJsonStringData(json);
@@ -452,6 +538,7 @@ public final class AlibabaEventBridgeUtils {
             for (PutEventsResponseEntry entry : response.getEntryList()) {
                 Map<String, Object> entryMap = new HashMap<>();
                 entryMap.put(AlibabaEventBridgeConstants.EVENT_RESPONSE_ID, entry.getEventId());
+                entryMap.put(AlibabaEventBridgeConstants.EVENT_RESPONSE_TRACE_ID, entry.getTraceId());
                 entryMap.put(AlibabaEventBridgeConstants.EVENT_RESPONSE_ERROR_CODE, entry.getErrorCode());
                 entryMap.put(AlibabaEventBridgeConstants.EVENT_RESPONSE_ERROR_MESSAGE, entry.getErrorMessage());
                 entries.add(entryMap);

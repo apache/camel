@@ -94,6 +94,14 @@ abstract class FilterListPopup<T> {
     /** Enter, or a click, chose this entry; the popup is closed already. */
     protected abstract void chosen(T entry);
 
+    /**
+     * Whether confirming an entry should keep this popup open. Most filter popups navigate elsewhere and close;
+     * browsers with an inline detail pane can keep the list and its selection visible.
+     */
+    protected boolean keepOpenOnConfirm() {
+        return false;
+    }
+
     /** The entries that match the typed text; by default those {@link #matches(Object, String)} accepts. */
     protected List<T> filter(List<T> entries, String typed) {
         List<T> result = new ArrayList<>();
@@ -331,7 +339,9 @@ abstract class FilterListPopup<T> {
         Integer sel = listState.selected();
         if (sel != null && sel < shown().size()) {
             T entry = shown().get(sel);
-            close();
+            if (!keepOpenOnConfirm()) {
+                close();
+            }
             chosen(entry);
         }
     }
