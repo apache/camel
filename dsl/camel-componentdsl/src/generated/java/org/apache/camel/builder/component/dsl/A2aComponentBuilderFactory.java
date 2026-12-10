@@ -129,8 +129,12 @@ public interface A2aComponentBuilderFactory {
     
         
         /**
-         * Whether to use the CamelContext SSL configuration for producer
-         * requests when the endpoint has no sslContextParameters.
+         * Whether to use the CamelContext SSL configuration for HTTPS card
+         * discovery and producer calls when the endpoint has no
+         * sslContextParameters. Global TLS key managers restrict the initial
+         * producer destination to host or the HTTP(S) agentCardSource origin.
+         * Enabling followRedirects allows subsequent requests to other HTTPS
+         * origins.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

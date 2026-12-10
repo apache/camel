@@ -88,9 +88,11 @@ public class A2AConfiguration {
                             + " and the name, description and version options replace its fields in turn.")
     private AgentCard agentCard;
 
-    @UriParam(label = "producer,security")
-    @Metadata(description = "SSL configuration for loading the agent card and calling the remote agent over HTTPS."
-                            + " Configure key managers with a client key for mutual TLS.")
+    @UriParam(label = "security")
+    @Metadata(description = "SSL configuration for HTTPS card discovery on producers and consumers, and for producer calls."
+                            + " Configure key managers with a client key for mutual TLS. Any configured TLS key managers restrict"
+                            + " the initial producer destination to host or the HTTP(S) agentCardSource origin."
+                            + " Enabling followRedirects allows subsequent requests to other HTTPS origins.")
     private SSLContextParameters sslContextParameters;
 
     @UriParam(label = "security")

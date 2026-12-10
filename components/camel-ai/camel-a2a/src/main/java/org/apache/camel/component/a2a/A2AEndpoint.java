@@ -17,27 +17,28 @@
 package org.apache.camel.component.a2a;
 
 import java.io.IOException;
+import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.security.GeneralSecurityException;
-import java.security.Provider;
-import java.security.Security;
-import java.security.cert.X509Certificate;
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.function.Supplier;
 
-import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
-import javax.net.ssl.X509KeyManager;
+import javax.net.ssl.SSLSession;
 
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
+import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.a2a.auth.A2AAuthHandler;
 import org.apache.camel.component.a2a.auth.A2ASecuritySchemeHandler;
 import org.apache.camel.component.a2a.auth.ApiKeySchemeHandler;
@@ -66,6 +67,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.support.service.ServiceHelper;
+import org.apache.camel.util.function.Suppliers;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.async.CloseableHttpAsyncClient;
 import org.apache.hc.client5.http.impl.async.HttpAsyncClients;
@@ -166,7 +168,7 @@ public class A2AEndpoint extends DefaultEndpoint {
                             + " does not end with .json gets the path /.well-known/agent-card.json. The consumer serves"
                             + " the card as its own. The producer calls the URL that the card gives for protocolBinding,"
                             + " or this URL without the well-known path when the card gives none or when apiKey,"
-                            + " bearerToken or oauthProfile is set.")
+                            + " bearerToken, oauthProfile or TLS key managers are configured.")
     private String agentCardSource;
 
     @UriParam
@@ -183,7 +185,8 @@ public class A2AEndpoint extends DefaultEndpoint {
     private ExecutorService httpClientExecutor;
     private HttpClient httpClient;
     private boolean clientKeyManagersConfigured;
-    private boolean clientKeyAvailable;
+    private final Map<URI, Supplier<Boolean>> clientCertificateByOrigin = new ConcurrentHashMap<>();
+    private HttpClient discoveryClient;
     private CloseableHttpAsyncClient pushWebhookHttpClient;
     private Map<String, A2AExtensionHandler> extensionHandlers = Map.of();
     private boolean producerCreated;
@@ -223,24 +226,29 @@ public class A2AEndpoint extends DefaultEndpoint {
                     .newThreadPool(this, "A2AHttpClient", 1, 4);
 
             SSLContextParameters parameters = configuration.getSslContextParameters();
-            SSLContext sslContext = parameters != null ? parameters.createSSLContext(getCamelContext()) : null;
+            SSLContext sslContext;
+            try {
+                sslContext = parameters != null ? parameters.createSSLContext(getCamelContext()) : null;
+            } catch (GeneralSecurityException | IOException e) {
+                throw new IllegalArgumentException(
+                        "Cannot initialize A2A sslContextParameters. Check the TLS key and trust configuration.", e);
+            }
             clientKeyManagersConfigured = parameters != null && parameters.getKeyManagers() != null;
 
             // 1. Load card from file/classpath/URL
+            discoveryClient = createHttpClient(HttpClient.Redirect.NEVER, sslContext);
             AgentCardLoader loader = new AgentCardLoader(
-                    createHttpClient(HttpClient.Redirect.NEVER, sslContext),
+                    discoveryClient,
                     Duration.ofMillis(configuration.getConnectTimeout()));
-            AgentCard fileCard = loader.load(agentCardSource);
+            AgentCard fileCard = loader.load(agentCardSource,
+                    (uri, session) -> clientCertificateByOrigin.put(httpsOrigin(uri),
+                            Suppliers.constant(session.getLocalPrincipal() != null)));
 
             // 2. Resolve card with layered precedence: file < bean < URI params
             AgentCard declared = AgentCardResolver.merge(fileCard, configuration.getAgentCard(), agentCardSource,
                     configuration.getName(), configuration.getDescription(), configuration.getVersion());
             resolvedCard = AgentCardResolver.withDefaultInterface(declared, A2AConstants.PROTOCOL_REST);
             consumerCard = AgentCardResolver.withDefaultInterface(declared, configuration.getProtocolBinding());
-            clientKeyAvailable = clientKeyManagersConfigured && resolvedCard.getSecuritySchemes() != null
-                    && resolvedCard.getSecuritySchemes().values().stream()
-                            .anyMatch(scheme -> scheme != null && scheme.getMtlsSecurityScheme() != null)
-                    && hasClientKey(parameters);
 
             // 3. Create protocol
             // TODO: Consider a registry-based ProtocolFactory when a third protocol binding is added.
@@ -273,10 +281,8 @@ public class A2AEndpoint extends DefaultEndpoint {
             }
 
             // 5. Create shared HTTP client for producers
-            HttpClient.Redirect redirectPolicy = configuration.isFollowRedirects()
-                    ? HttpClient.Redirect.NORMAL
-                    : HttpClient.Redirect.NEVER;
-            httpClient = createHttpClient(redirectPolicy, sslContext);
+            httpClient = configuration.isFollowRedirects()
+                    ? createHttpClient(HttpClient.Redirect.NORMAL, sslContext) : discoveryClient;
 
             // 6. Create push notification dispatcher and wire to store for consumers
             if (initializeConsumerServices) {
@@ -358,30 +364,35 @@ public class A2AEndpoint extends DefaultEndpoint {
         return clientKeyManagersConfigured;
     }
 
-    boolean isClientKeyAvailable() {
-        return clientKeyAvailable;
-    }
-
-    private boolean hasClientKey(SSLContextParameters parameters) throws GeneralSecurityException, IOException {
-        String configuredAlias = getCamelContext().resolvePropertyPlaceholders(parameters.getCertAlias());
-        for (KeyManager manager : parameters.getKeyManagers().createKeyManagers()) {
-            if (manager instanceof X509KeyManager keys) {
-                String alias = configuredAlias != null ? configuredAlias : keys.chooseClientAlias(clientKeyTypes(), null, null);
-                if (alias == null || keys.getPrivateKey(alias) == null) {
-                    return false;
-                }
-                X509Certificate[] chain = keys.getCertificateChain(alias);
-                return chain != null && chain.length > 0;
-            }
+    boolean verifyMutualTlsAt(URI destination) {
+        if (!clientKeyManagersConfigured || !"https".equalsIgnoreCase(destination.getScheme())) {
+            return false;
         }
-        return false;
+        // Concurrent first calls share the probe outside the map lock. Only a completed handshake is cached.
+        return clientCertificateByOrigin.computeIfAbsent(httpsOrigin(destination),
+                origin -> Suppliers.memorize(() -> probeClientCertificate(origin))).get();
     }
 
-    private static String[] clientKeyTypes() {
-        // Preserve the provider's algorithm spelling for JSSE, including mixed case such as EdDSA.
-        return Arrays.stream(Security.getProviders()).flatMap(provider -> provider.getServices().stream())
-                .filter(service -> "KeyFactory".equals(service.getType())).map(Provider.Service::getAlgorithm)
-                .distinct().toArray(String[]::new);
+    private static URI httpsOrigin(URI uri) {
+        int port = uri.getPort();
+        return URI.create("https://" + uri.getHost() + (port == -1 || port == 443 ? "" : ":" + port) + "/");
+    }
+
+    private boolean probeClientCertificate(URI origin) {
+        // A file/bean card or an explicit host can select a peer other than the discovery peer.
+        // HEAD obtains its TLS session without invoking an A2A operation or following redirects.
+        HttpRequest probe = HttpRequest.newBuilder(origin)
+                .method("HEAD", HttpRequest.BodyPublishers.noBody())
+                .timeout(Duration.ofMillis(configuration.getConnectTimeout())).build();
+        try {
+            return discoveryClient.send(probe, HttpResponse.BodyHandlers.discarding()).sslSession()
+                    .map(SSLSession::getLocalPrincipal).isPresent();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeCamelException("Interrupted checking the A2A client certificate", e);
+        } catch (IOException e) {
+            throw new RuntimeCamelException("Cannot check the A2A client certificate at the configured HTTPS origin", e);
+        }
     }
 
     private HttpClient createHttpClient(HttpClient.Redirect redirectPolicy, SSLContext sslContext) {
@@ -433,11 +444,19 @@ public class A2AEndpoint extends DefaultEndpoint {
             getCamelContext().getExecutorServiceManager().shutdownNow(pushDispatcherExecutor);
             pushDispatcherExecutor = null;
         }
+        if (httpClient != null && httpClient != discoveryClient) {
+            httpClient.shutdownNow();
+        }
+        httpClient = null;
+        if (discoveryClient != null) {
+            discoveryClient.shutdownNow();
+            discoveryClient = null;
+        }
         if (httpClientExecutor != null) {
             getCamelContext().getExecutorServiceManager().shutdownGraceful(httpClientExecutor);
             httpClientExecutor = null;
         }
-        httpClient = null;
+        clientCertificateByOrigin.clear();
         protocol = null;
         authHandler = null;
         extensionHandlers = Map.of();

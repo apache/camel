@@ -30,8 +30,10 @@ import org.apache.camel.support.DefaultComponent;
 @Component(A2AConstants.SCHEME)
 public class A2AComponent extends DefaultComponent implements SSLContextParametersAware {
 
-    @Metadata(label = "producer,security", defaultValue = "false",
-              description = "Whether to use the CamelContext SSL configuration for producer requests when the endpoint has no sslContextParameters.")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Whether to use the CamelContext SSL configuration for HTTPS card discovery and producer calls when the endpoint has no sslContextParameters."
+                            + " Global TLS key managers restrict the initial producer destination to host or the HTTP(S) agentCardSource origin."
+                            + " Enabling followRedirects allows subsequent requests to other HTTPS origins.")
     private boolean useGlobalSslContextParameters;
 
     @Override

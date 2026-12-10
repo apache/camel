@@ -377,7 +377,7 @@ The built-in JSON-RPC consumer dispatches `SendMessage`, `SendStreamingMessage`,
 
 == Pluggable Authentication
 
-Authentication uses a strategy-per-scheme pattern via the `A2ASecuritySchemeHandler` SPI. One handler covers both producer (apply credentials) and consumer (validate credentials) for a given security scheme type.
+Authentication uses a strategy-per-scheme pattern via the `A2ASecuritySchemeHandler` SPI. Handlers apply producer credentials and validate consumer credentials. The producer handles mutual TLS during the HTTPS handshake.
 
 Default handlers:
 
@@ -402,33 +402,25 @@ Default handlers:
 | Same as OAuth2, stores OIDC discovery URL
 |===
 
-Override or extend by registering a custom handler bean:
+Register an `A2ASecuritySchemeHandler` bean to override the handler for its scheme type.
+For example, a route can supply its own bearer token provider while keeping the built-in consumer validation:
 
-._Java-only: implementing a custom A2ASecuritySchemeHandler_
 [source,java]
 ----
-@BindToRegistry("myCustomAuth")
-public class MutualTlsHandler implements A2ASecuritySchemeHandler {
-    public String schemeType() { return "mutualTls"; }
-
+context.getRegistry().bind("agentBearer", new HttpBearerSchemeHandler() {
+    @Override
     public void applyCredentials(Exchange exchange, SecurityScheme scheme,
             A2AConfiguration config, CamelContext context) {
-        // producer: the TLS handshake carries the client certificate,
-        // so this handler has no HTTP credential header to add
+        exchange.getMessage().setHeader(A2AConstants.HEADER_AUTHORIZATION,
+                "Bearer " + tokenProvider.get());
     }
-
-    public A2AUserProfile validateCredentials(Exchange exchange,
-            SecurityScheme scheme, A2AConfiguration config) {
-        // consumer: extract client certificate
-        return A2AUserProfile.fromMap(Map.of(
-                "scheme", "mutualTls",
-                "subject", "CN=client"));
-    }
-}
+});
 ----
 
-The producer sends only the `Authorization`, `Cookie` or `apiKey` header that a handler sets. A scheme without such a
-header, such as mutual TLS, cannot satisfy a security requirement of the card on the producer side.
+The producer copies only the credential header for the handler's scheme. It handles query API keys directly.
+For `mtls`, configure xref:others:a2a-producer.adoc[`sslContextParameters`] with the CA used to verify the agent and a client key.
+A registered `mtls` handler can validate the authenticated peer on the consumer side. Configure inbound client
+authentication on the underlying HTTP server.
 
 === Security Scheme Priority
 
@@ -439,7 +431,7 @@ When the agent card declares multiple security schemes, selection is based on co
 * `apiKey` configured → API key schemes tried first
 * No hint → schemes tried in agent card declaration order
 
-On the producer, the first matching handler applies credentials. On the consumer, all declared schemes are tried until one succeeds (or all fail with 401).
+The producer selects the first security requirement for which it can supply every credential. On the consumer, all declared schemes are tried until one succeeds (or all fail with 401).
 
 == Task State Machine
 

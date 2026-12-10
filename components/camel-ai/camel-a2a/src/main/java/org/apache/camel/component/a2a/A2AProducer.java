@@ -96,10 +96,9 @@ public class A2AProducer extends DefaultProducer {
         byte[] requestBody = protocol.wrapRequest(operationType.getMethodName(), requestPayload);
 
         String baseUrl = resolveBaseUrl();
-        boolean mutualTls = endpoint.isClientKeyAvailable() && "https".equalsIgnoreCase(URI.create(baseUrl).getScheme());
         A2AAuthHandler.ProducerAuth producerAuth
                 = endpoint.getAuthHandler().resolveProducerAuth(exchange, endpoint.getCamelContext(),
-                        endpoint.getResolvedCard(), mutualTls);
+                        endpoint.getResolvedCard(), () -> endpoint.verifyMutualTlsAt(URI.create(baseUrl)));
         String taskId = exchange.getMessage().getHeader(A2AConstants.TASK_ID, String.class);
         String path = protocol.resolvePath(operationType, resolveResourceId(exchange, operationType, taskId));
         String httpMethod = protocol.resolveHttpMethod(operationType);
@@ -314,7 +313,7 @@ public class A2AProducer extends DefaultProducer {
                 return cardSourceUrl;
             }
             throw new IllegalStateException(
-                    "Cannot send configured producer credentials without an explicit host or HTTP(S) agentCardSource");
+                    "Configured producer credentials (apiKey, bearerToken, oauthProfile or TLS key managers) require an explicit host or HTTP(S) agentCardSource");
         }
 
         // 2. Try supportedInterfaces from resolved card

@@ -23,6 +23,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -63,23 +64,24 @@ public class A2AAuthHandler {
      * Apply authentication headers to a producer exchange using the given card's security schemes.
      */
     public void applyProducerAuth(Exchange exchange, CamelContext context, AgentCard card) {
-        resolveProducerAuth(exchange, context, card, false, false);
+        resolveProducerAuth(exchange, context, card, false, () -> false);
     }
 
     /**
      * Resolves producer credentials without leaving secrets on the route exchange.
      */
     public ProducerAuth resolveProducerAuth(Exchange exchange, CamelContext context, AgentCard card) {
-        return resolveProducerAuth(exchange, context, card, false);
+        return resolveProducerAuth(exchange, context, card, () -> false);
     }
 
     /** Resolves credentials for a request whose HTTPS client can supply the indicated transport credential. */
-    public ProducerAuth resolveProducerAuth(Exchange exchange, CamelContext context, AgentCard card, boolean mutualTls) {
+    public ProducerAuth resolveProducerAuth(
+            Exchange exchange, CamelContext context, AgentCard card, BooleanSupplier mutualTls) {
         return resolveProducerAuth(exchange, context, card, true, mutualTls);
     }
 
     private ProducerAuth resolveProducerAuth(
-            Exchange exchange, CamelContext context, AgentCard card, boolean restoreHeaders, boolean mutualTls) {
+            Exchange exchange, CamelContext context, AgentCard card, boolean restoreHeaders, BooleanSupplier mutualTls) {
         List<SecurityRequirement> requirements = resolveRequirements(card);
         if (requirements.isEmpty()) {
             LOG.debug("No A2A security requirements found — request will be unauthenticated");
@@ -144,7 +146,8 @@ public class A2AAuthHandler {
     }
 
     private ProducerAuth applyProducerRequirement(
-            Exchange exchange, CamelContext context, AgentCard card, SecurityRequirement requirement, boolean mutualTls) {
+            Exchange exchange, CamelContext context, AgentCard card, SecurityRequirement requirement,
+            BooleanSupplier mutualTls) {
         Map<String, List<String>> requirementSchemes = requirement.asScopeMap();
         if (requirementSchemes.isEmpty()) {
             return ProducerAuth.empty();
@@ -156,7 +159,7 @@ public class A2AAuthHandler {
             boolean satisfied;
 
             if (scheme.getMtlsSecurityScheme() != null) {
-                satisfied = mutualTls;
+                satisfied = mutualTls.getAsBoolean();
             } else {
                 A2ASecuritySchemeHandler handler = resolveHandler(schemeName, scheme);
                 if (isQueryApiKey(scheme)) {

@@ -370,6 +370,46 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointConsumerBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointConsumerBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
          * Whether the consumer checks the credentials of each request, except
          * the request for the agent card, against the security requirements of
          * its agent card, with the apiKey, bearerToken or oauthProfile option.
@@ -1383,9 +1423,12 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
-         * SSL configuration for loading the agent card and calling the remote
-         * agent over HTTPS. Configure key managers with a client key for mutual
-         * TLS.
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1400,9 +1443,12 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
-         * SSL configuration for loading the agent card and calling the remote
-         * agent over HTTPS. Configure key managers with a client key for mutual
-         * TLS.
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1920,6 +1966,46 @@ public interface A2AEndpointBuilderFactory {
             doSetProperty("oauthProfile", oauthProfile);
             return this;
         }
+        /**
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
     }
 
     /**
@@ -2122,7 +2208,8 @@ public interface A2AEndpointBuilderFactory {
          * /.well-known/agent-card.json. The consumer serves the card as its
          * own. The producer calls the URL that the card gives for
          * protocolBinding, or this URL without the well-known path when the
-         * card gives none or when apiKey, bearerToken or oauthProfile is set.
+         * card gives none or when apiKey, bearerToken, oauthProfile or TLS key
+         * managers are configured.
          * 
          * @param path agentCardSource
          * @return the dsl builder
@@ -2150,7 +2237,8 @@ public interface A2AEndpointBuilderFactory {
          * /.well-known/agent-card.json. The consumer serves the card as its
          * own. The producer calls the URL that the card gives for
          * protocolBinding, or this URL without the well-known path when the
-         * card gives none or when apiKey, bearerToken or oauthProfile is set.
+         * card gives none or when apiKey, bearerToken, oauthProfile or TLS key
+         * managers are configured.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
