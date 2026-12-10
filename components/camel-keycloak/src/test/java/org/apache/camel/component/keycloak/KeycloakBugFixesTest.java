@@ -126,7 +126,7 @@ public class KeycloakBugFixesTest extends CamelTestSupport {
         ArgumentCaptor<String> clientIdCaptor = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<String> redirectUriCaptor = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<Integer> lifespanCaptor = ArgumentCaptor.forClass(Integer.class);
-        ArgumentCaptor<List> actionsCaptor = ArgumentCaptor.forClass(List.class);
+        ArgumentCaptor<List<String>> actionsCaptor = ArgumentCaptor.forClass(List.class);
 
         verify(userResource).executeActionsEmail(
                 clientIdCaptor.capture(),
@@ -158,7 +158,7 @@ public class KeycloakBugFixesTest extends CamelTestSupport {
         mock.assertIsSatisfied();
 
         // Verify the (List actions, Integer lifespan) overload was called
-        ArgumentCaptor<List> actionsCaptor = ArgumentCaptor.forClass(List.class);
+        ArgumentCaptor<List<String>> actionsCaptor = ArgumentCaptor.forClass(List.class);
         ArgumentCaptor<Integer> lifespanCaptor = ArgumentCaptor.forClass(Integer.class);
 
         verify(userResource).executeActionsEmail(actionsCaptor.capture(), lifespanCaptor.capture());
