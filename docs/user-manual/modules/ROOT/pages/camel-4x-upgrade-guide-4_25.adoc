@@ -1972,6 +1972,10 @@ certificate from the FTP server.
 * The `requestTimeout` option, with `NettyDockerCmdExecFactory`, also applies as a read timeout to long-running
   streaming commands such as the events stream, `waitcontainer`, log follow, attach and stats. These commands fail
   when no data arrives within the timeout. Leave `requestTimeout` unset for streaming endpoints.
+* The `CamelDockerRequestTimeout`, `CamelDockerMaxTotalConnections` and `CamelDockerMaxPerRouteConnections` headers
+  are now read through the same `allowConnectionAndCredentialsFromHeaders` gate as the other connection headers.
+  Before this change, these three headers could override the endpoint's connection settings on any exchange without
+  opting in. Set `allowConnectionAndCredentialsFromHeaders=true` on the endpoint to restore the previous behaviour.
 
 === camel-smb - the connection fails when encryption is requested but the session is not encrypted
 

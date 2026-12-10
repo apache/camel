@@ -99,6 +99,7 @@ class DockerClientFactoryTest extends CamelTestSupport {
                 Arguments.of(DockerConstants.DOCKER_CMD_EXEC_FACTORY, OTHER_CMD_EXEC_FACTORY),
                 Arguments.of(DockerConstants.DOCKER_USERNAME, OTHER_USERNAME),
                 Arguments.of(DockerConstants.DOCKER_PASSWORD, OTHER_PASSWORD),
+                Arguments.of(DockerConstants.DOCKER_EMAIL, "header-email@example.com"),
                 Arguments.of(DockerConstants.DOCKER_SERVER_ADDRESS, OTHER_REGISTRY),
                 Arguments.of(DockerConstants.DOCKER_MAX_TOTAL_CONNECTIONS, 200),
                 Arguments.of(DockerConstants.DOCKER_MAX_PER_ROUTE_CONNECTIONS, 200),

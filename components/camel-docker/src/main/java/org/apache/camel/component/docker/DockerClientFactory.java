@@ -67,8 +67,9 @@ public final class DockerClientFactory {
                 String.class, dockerConfiguration.getUsername());
         String password = DockerHelper.getProperty(DockerConstants.DOCKER_PASSWORD, dockerConfiguration, connectionHeaders,
                 String.class, dockerConfiguration.getPassword());
-        String email = DockerHelper.getProperty(DockerConstants.DOCKER_EMAIL, dockerConfiguration, message, String.class,
-                dockerConfiguration.getEmail());
+        String email
+                = DockerHelper.getProperty(DockerConstants.DOCKER_EMAIL, dockerConfiguration, connectionHeaders, String.class,
+                        dockerConfiguration.getEmail());
         Integer requestTimeout = DockerHelper.getProperty(DockerConstants.DOCKER_API_REQUEST_TIMEOUT, dockerConfiguration,
                 connectionHeaders, Integer.class,
                 dockerConfiguration.getRequestTimeout());

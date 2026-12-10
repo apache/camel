@@ -92,8 +92,6 @@ public class DockerHelperTest {
             Boolean secureResult
                     = DockerHelper.getProperty(DockerConstants.DOCKER_SECURE, configuration, message, Boolean.class);
             assertEquals(Boolean.TRUE, secureResult);
-
-            context.stop();
         }
     }
 
@@ -131,8 +129,6 @@ public class DockerHelperTest {
             Long nullResult = DockerHelper.getProperty(DockerConstants.DOCKER_INITIAL_RANGE + "Missing", configuration, context,
                     Long.class, null);
             assertNull(nullResult);
-
-            context.stop();
         }
     }
 

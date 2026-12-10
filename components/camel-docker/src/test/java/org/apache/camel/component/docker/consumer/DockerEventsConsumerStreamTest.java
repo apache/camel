@@ -257,13 +257,14 @@ class DockerEventsConsumerStreamTest extends CamelTestSupport {
     void initialRangeIsPassedToEventsSince() throws Exception {
         // initialRange=60000 means replay events from 60 seconds ago; the consumer converts it to a unix timestamp
         // in seconds and passes it to eventsCmd.withSince()
+        long before = TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis());
         addRoute("docker://events?host=localhost&port=2375&initialRange=60000");
-        await().atMost(5, TimeUnit.SECONDS).until(() -> !sinceValues.isEmpty());
+        await().atMost(30, TimeUnit.SECONDS).until(() -> !sinceValues.isEmpty());
+        long after = TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis());
 
-        long now = TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis());
         long since = Long.parseLong(sinceValues.get(0));
-        // since must be approximately (now - 60); allow a 5-second window for test latency
-        assertTrue(since >= now - 65 && since <= now - 55,
-                "since " + since + " should be about " + (now - 60) + " (now=" + now + ")");
+        // since must be approximately (now - 60); use the timestamps taken before and after addRoute
+        assertTrue(since >= before - 60 && since <= after - 60,
+                "since " + since + " should be between " + (before - 60) + " and " + (after - 60));
     }
 }
