@@ -332,8 +332,9 @@ public class LangChain4jIngestProducer extends DefaultProducer {
         // not sized from the List: a large or virtual one (Collections.nCopies, say) must not be
         // paid for before the cap has had its say
         List<TextSegment> segments = new ArrayList<>();
-        // the cap itself, not readLimit(): a sum is a long, and must be able to pass Integer.MAX_VALUE
-        int max = configuration.getMaxDocumentSize();
+        // the cap the service checks, taken at start, so a copy stopped here is always refused there;
+        // and the cap itself rather than readLimit(), as a sum is a long that can pass Integer.MAX_VALUE
+        int max = textService.maxDocumentSize();
         long length = 0;
         int index = 0;
         // iterated, not indexed: a LinkedList body must not cost a walk per element

@@ -181,6 +181,11 @@ class IngestService {
         return new IngestResult(pipeline, documentId, stamped.size(), IngestResult.Outcome.INGESTED);
     }
 
+    /** The cap in characters, 0 for none: a caller reading a body only up to it must use this same value. */
+    int maxDocumentSize() {
+        return maxDocumentSize;
+    }
+
     private void requireDocumentId(String documentId) {
         if (documentId == null || documentId.isBlank()) {
             throw new IllegalArgumentException("Ingestion pipeline '" + pipeline + "': documentId is required");

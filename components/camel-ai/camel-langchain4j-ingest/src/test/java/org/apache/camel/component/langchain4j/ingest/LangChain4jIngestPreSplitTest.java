@@ -321,6 +321,25 @@ class LangChain4jIngestPreSplitTest extends CamelTestSupport {
     }
 
     @Test
+    void capIsTheOneTakenAtStart() {
+        // the service checks the cap taken when the producer started, so the List must be read
+        // against that same cap: one changed on the endpoint afterwards must not cut the document
+        // short of a segment and still answer INGESTED
+        context.getEndpoints().stream()
+                .filter(LangChain4jIngestEndpoint.class::isInstance)
+                .map(LangChain4jIngestEndpoint.class::cast)
+                .filter(endpoint -> "presplit".equals(endpoint.getPipelineName()))
+                .forEach(endpoint -> endpoint.getConfiguration().setMaxDocumentSize(10));
+
+        IngestResult result = ingest("direct:ingest", "doc-late-cap",
+                List.of(TextSegment.from("six ch"), TextSegment.from("six ch"), TextSegment.from("six ch")));
+
+        assertThat(result.outcome()).isEqualTo(IngestResult.Outcome.INGESTED);
+        assertThat(result.segmentsWritten()).isEqualTo(3);
+        assertThat(store.writes.get(0)).hasSize(3);
+    }
+
+    @Test
     void oversizedListIsLookedAtOnlyUpToTheCap() {
         // a list of two billion segments is refused at the third, which crosses the cap: nothing
         // is copied, sized or checked past it
@@ -401,8 +420,10 @@ class LangChain4jIngestPreSplitTest extends CamelTestSupport {
 
     @Test
     void documentFilterSeesTheListAndReleasesTheClaim() {
-        List<TextSegment> withDraft = List.of(TextSegment.from("released text"),
-                TextSegment.from("work in progress", Metadata.from("status", "draft")));
+        // the element after the draft is invalid: the predicate stops at the draft and runs before
+        // the elements are checked, so the document is FILTERED rather than failed
+        List<Object> withDraft = List.of(TextSegment.from("released text"),
+                TextSegment.from("work in progress", Metadata.from("status", "draft")), "not a segment");
 
         IngestResult rejected = ingest("direct:predicate", "doc-draft", withDraft);
         assertThat(rejected.outcome()).isEqualTo(IngestResult.Outcome.FILTERED);

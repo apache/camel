@@ -16,7 +16,9 @@
  */
 package org.apache.camel.component.langchain4j.ingest;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.segment.TextSegment;
@@ -34,6 +36,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.infra.qdrant.services.QdrantService;
 import org.apache.camel.test.infra.qdrant.services.QdrantServiceFactory;
 import org.apache.camel.test.junit6.CamelTestSupport;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -49,7 +52,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class LangChain4jIngestQdrantIT extends CamelTestSupport {
 
     private static final String PIPELINE = "qdrant-endpoint";
-    private static final String COLLECTION = "ingest-endpoint-it";
+    /** Unique per run: a remote Qdrant instance keeps the collections of earlier runs. */
+    private static final String COLLECTION = "ingest-endpoint-it-" + UUID.randomUUID();
     /** all-MiniLM-L6-v2 produces 384-dimensional vectors. */
     private static final int DIMENSION = 384;
 
@@ -63,6 +67,10 @@ class LangChain4jIngestQdrantIT extends CamelTestSupport {
     private static final EmbeddingModel MODEL = new AllMiniLmL6V2EmbeddingModel();
 
     private EmbeddingStore<TextSegment> store;
+
+    /** The stores opened by this class, closed and their collections deleted after the tests. */
+    private final List<QdrantEmbeddingStore> openStores = new ArrayList<>();
+    private final List<String> createdCollections = new ArrayList<>();
 
     @Override
     protected CamelContext createCamelContext() throws Exception {
@@ -78,19 +86,35 @@ class LangChain4jIngestQdrantIT extends CamelTestSupport {
     }
 
     /** A store over a new collection: the collection must exist before the endpoint writes into it. */
-    private static EmbeddingStore<TextSegment> createStore(String collection) throws Exception {
-        try (QdrantClient client = new QdrantClient(
-                QdrantGrpcClient.newBuilder(QDRANT.host(), QDRANT.port(), false).build())) {
+    private EmbeddingStore<TextSegment> createStore(String collection) throws Exception {
+        try (QdrantClient client = client()) {
             client.createCollectionAsync(collection, Collections.VectorParams.newBuilder()
                     .setDistance(Collections.Distance.Cosine)
                     .setSize(DIMENSION)
                     .build()).get();
         }
-        return QdrantEmbeddingStore.builder()
+        createdCollections.add(collection);
+        QdrantEmbeddingStore created = QdrantEmbeddingStore.builder()
                 .host(QDRANT.host())
                 .port(QDRANT.port())
                 .collectionName(collection)
                 .build();
+        openStores.add(created);
+        return created;
+    }
+
+    @AfterAll
+    void closeStoresAndDeleteCollections() throws Exception {
+        openStores.forEach(QdrantEmbeddingStore::close);
+        try (QdrantClient client = client()) {
+            for (String collection : createdCollections) {
+                client.deleteCollectionAsync(collection).get();
+            }
+        }
+    }
+
+    private static QdrantClient client() {
+        return new QdrantClient(QdrantGrpcClient.newBuilder(QDRANT.host(), QDRANT.port(), false).build());
     }
 
     @Override

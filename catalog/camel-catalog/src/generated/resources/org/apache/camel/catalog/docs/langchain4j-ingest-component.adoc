@@ -349,8 +349,9 @@ in text mode, a `List` of LangChain4j `TextSegment` is one document that is alre
   as the headings or the page numbers the chunker found. Keeping every segment within what the
   embedding model accepts is up to the chunker.
 * *Checks:* every element must be a `TextSegment`. Any other element, `null` included, fails the
-  exchange with an `InvalidPayloadException` naming its index, before anything is embedded. A list
-  of Strings fails as well, as Strings carry no metadata and a list of texts is as often several
+  exchange with an `InvalidPayloadException` naming its index, before anything is embedded; with
+  `maxDocumentSize` set, the elements after the segment that crosses it are not looked at, as the
+  document is refused for its size. A list of Strings fails as well, as Strings carry no metadata and a list of texts is as often several
   documents as one: build the segments with `TextSegment.from(text, metadata)`, or send the
   document as text to have it split. The id patterns, the dedup claim and `documentFilter` act in
   the same order as for text, the predicate seeing the `List`. `maxDocumentSize` and

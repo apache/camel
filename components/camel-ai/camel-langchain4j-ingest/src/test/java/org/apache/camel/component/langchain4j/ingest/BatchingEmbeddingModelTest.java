@@ -35,13 +35,21 @@ class BatchingEmbeddingModelTest {
 
     @Test
     void batchesAreEmbeddedInOrderAndConcatenated() {
-        DeterministicEmbeddingModel delegate = new DeterministicEmbeddingModel(8);
+        List<Integer> batchSizes = new ArrayList<>();
+        DeterministicEmbeddingModel delegate = new DeterministicEmbeddingModel(8) {
+            @Override
+            public Response<List<Embedding>> embedAll(List<TextSegment> segments) {
+                batchSizes.add(segments.size());
+                return super.embedAll(segments);
+            }
+        };
         BatchingEmbeddingModel batching = new BatchingEmbeddingModel(delegate, 2, "pipe", "doc");
 
         List<Embedding> embeddings = batching.embedAll(SEGMENTS).content();
 
-        assertThat(delegate.embedAllCalls()).isEqualTo(3);
-        assertThat(embeddings).containsExactlyElementsOf(delegate.embedAll(SEGMENTS).content());
+        // no request carries more than the batch size
+        assertThat(batchSizes).containsExactly(2, 2, 1);
+        assertThat(embeddings).containsExactlyElementsOf(new DeterministicEmbeddingModel(8).embedAll(SEGMENTS).content());
         assertThat(batching.segmentsEmbedded()).isEqualTo(5);
     }
 
