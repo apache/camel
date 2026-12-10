@@ -272,7 +272,10 @@ public class UndertowComponent extends DefaultComponent
 
         if (!map.containsKey("undertowHttpBinding")) {
             // use the rest binding, if not using a custom http binding
+            // with the binding options of the endpoint, as UndertowEndpoint.getUndertowHttpBinding() applies them
             UndertowHttpBinding binding = new RestUndertowHttpBinding(endpoint.isUseStreaming());
+            binding.setHeaderFilterStrategy(endpoint.getHeaderFilterStrategy());
+            binding.setTransferException(endpoint.getTransferException());
             binding.setMuteException(endpoint.getMuteException());
             endpoint.setUndertowHttpBinding(binding);
         }
