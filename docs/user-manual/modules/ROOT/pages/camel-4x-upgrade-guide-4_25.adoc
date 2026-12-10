@@ -483,6 +483,21 @@ increments. When a decrement is used, the producer now logs a deprecation warnin
 For values that can both increase and decrease, use a gauge instead. The gauge type of the `camel-micrometer` component,
 or the `camel-opentelemetry-metrics` component, can track such values.
 
+=== camel-micrometer, camel-opentelemetry-metrics, camel-telemetry - error type on failed exchanges
+
+The meters of the `MicrometerExchangeEventNotifier` have a new tag `errorType`. When the exchange failed, the value
+is the HTTP status code (such as `503`) when the error has an HTTP response, otherwise the fully qualified class name
+of the exception, without the Camel wrapper exceptions `RuntimeCamelException` and `CamelExecutionException`.
+When the exchange did not fail, the value is `none`. As a result, failed exchanges are now split
+into one time series for each error type. Queries that select on the other tags, or that sum across tags, are not
+affected.
+
+The `OpenTelemetryExchangeEventNotifier` adds the attribute `errorType` with the same value, but only when the
+exchange failed.
+
+Failed spans from `camel-opentelemetry2` and `camel-micrometer-observability` have the attribute `error.type` with the
+same value, and the `error` span event has the attributes `exception.type` and `exception.message`.
+
 === camel-metrics - a counter header wins over both counter options
 
 On a `metrics:counter` endpoint, the `CamelMetricsCounterDecrement` header now decrements the counter also when the
