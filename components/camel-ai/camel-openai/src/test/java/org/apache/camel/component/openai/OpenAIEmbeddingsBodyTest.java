@@ -59,6 +59,7 @@ class OpenAIEmbeddingsBodyTest extends CamelTestSupport {
             .whenEmbedding("Costs fell").replyWithEmbedding(4).end()
             .whenEmbedding("Camel 4.25 released").replyWithEmbedding(4).end()
             .whenEmbedding("chars").replyWithEmbedding(4).end()
+            .whenEmbedding("caf\u00e9").replyWithEmbedding(4).end()
             .whenEmbedding("42").replyWithEmbedding(4).end()
             .whenEmbedding(ID.toString()).replyWithEmbedding(4).end()
             .whenEmbedding("{text=Revenue grew 12%}").replyWithEmbedding(4)
@@ -74,6 +75,20 @@ class OpenAIEmbeddingsBodyTest extends CamelTestSupport {
             @Override
             public <T> T convertTo(Class<T> type, Exchange exchange, Object value) throws TypeConversionException {
                 return type.cast(((Headline) value).text());
+            }
+        });
+        // as a @Converter(allowNull = true) method that returns null, such as the one of camel-mail for a Multipart
+        // without a text part
+        context.getTypeConverterRegistry().addTypeConverter(String.class, Blank.class, new TypeConverterSupport() {
+            @Override
+            public boolean allowNull() {
+                return true;
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            public <T> T convertTo(Class<T> type, Exchange exchange, Object value) throws TypeConversionException {
+                return (T) Void.class;
             }
         });
         return context;
@@ -205,6 +220,37 @@ class OpenAIEmbeddingsBodyTest extends CamelTestSupport {
     }
 
     @Test
+    void fileElementIsReadWithTheCharsetOfTheExchange() throws IOException {
+        File file = Files.writeString(dir.resolve("latin1.txt"), "caf\u00e9", StandardCharsets.ISO_8859_1).toFile();
+
+        Exchange exchange = template.request("direct:embedding", e -> {
+            e.setProperty(Exchange.CHARSET_NAME, StandardCharsets.ISO_8859_1.name());
+            e.getIn().setBody(List.of(file, "Hello world"));
+        });
+
+        assertThat(exchange.getException()).isNull();
+        assertThat(sentInputs()).containsExactly("caf\u00e9", "Hello world");
+    }
+
+    @Test
+    void valueThatCamelConvertsToNoTextFails() {
+        Exchange element = template.send("direct:embedding",
+                e -> e.getIn().setBody(List.of("Hello world", new Blank())));
+
+        assertThat(element.getException())
+                .isInstanceOf(InvalidPayloadException.class)
+                .hasMessageContaining("the element at index 1 of the List body is " + Blank.class.getName())
+                .hasMessageContaining("Camel converts this value to no text to embed");
+
+        Exchange body = template.send("direct:embedding", e -> e.getIn().setBody(new Blank()));
+
+        assertThat(body.getException())
+                .isInstanceOf(InvalidPayloadException.class)
+                .hasMessageContaining("Camel converts this value to no text to embed");
+        assertThat(openAIMock.getReceivedRequests()).isEmpty();
+    }
+
+    @Test
     void valuesWhoseTextIsTheirToStringAreSentAsText() {
         Exchange exchange = template.request("direct:embedding", e -> e.getIn().setBody(List.of(42, ID)));
 
@@ -278,5 +324,9 @@ class OpenAIEmbeddingsBodyTest extends CamelTestSupport {
 
     /** A type with its own type converter to String. */
     public record Headline(String text) {
+    }
+
+    /** A type whose type converter to String gives no text. */
+    public record Blank() {
     }
 }

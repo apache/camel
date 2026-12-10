@@ -30,6 +30,7 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
+import org.apache.camel.TypeConverter;
 import org.apache.camel.component.ai.observability.GenAiErrorSupport;
 import org.apache.camel.component.ai.observability.GenAiObservability;
 import org.apache.camel.component.ai.observability.GenAiObservation;
@@ -158,7 +159,10 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
         Object body = in.getBody();
         List<String> inputs = new ArrayList<>();
 
-        if (body instanceof List<?> list) {
+        if (body instanceof String text) {
+            inputs.add(text);
+        } else if (body instanceof List<?> list) {
+            TypeConverter converter = exchange.getContext().getTypeConverter();
             int index = 0;
             for (Object item : list) {
                 if (item == null) {
@@ -166,42 +170,48 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
                     throw new IllegalArgumentException(
                             "Element " + index + " of the List body must be text, but was: null");
                 }
-                inputs.add(toText(exchange, in, item, index++));
+                if (item instanceof String text) {
+                    inputs.add(text);
+                } else {
+                    inputs.add(checkText(exchange, in, item, converter.convertTo(String.class, exchange, item), index));
+                }
+                index++;
             }
+        } else if (body instanceof File file) {
+            inputs.add(Files.readString(file.toPath(), StandardCharsets.UTF_8));
         } else if (body != null) {
-            inputs.add(toText(exchange, in, body, -1));
+            inputs.add(checkText(exchange, in, body, in.getBody(String.class), -1));
         }
 
         return inputs;
     }
 
     /**
-     * The text to embed of a body, or of an element of a List body: a String as it is, a file as its content read as
-     * UTF-8, and any other value as the text Camel converts it to, such as bytes, a stream, a char[] or a value with
-     * its own type converter to String. A value Camel reads only as its toString(), such as a Map or a POJO, fails as
-     * an InvalidPayloadException instead of being embedded as that toString() (CAMEL-28226).
+     * Checks the text Camel converted a body, or an element of a List body, to, such as the text of bytes, a stream, a
+     * file, a char[] or a value with its own type converter to String. A value that Camel converts to no text, or reads
+     * only as its toString(), such as a Map or a POJO, fails as an InvalidPayloadException instead of being embedded as
+     * that toString() (CAMEL-28226).
      *
      * @param index the index of the element in a List body, or -1 for the body itself
      */
-    private static String toText(Exchange exchange, Message in, Object value, int index) throws Exception {
-        if (value instanceof String text) {
-            return text;
+    private static String checkText(Exchange exchange, Message in, Object value, String text, int index)
+            throws InvalidPayloadException {
+        String element = index < 0
+                ? "" : "the element at index " + index + " of the List body is " + value.getClass().getName() + "; ";
+        if (text == null) {
+            throw new InvalidPayloadException(
+                    exchange, String.class, in, element + "Camel converts this value to no text to embed");
         }
-        if (value instanceof File file) {
-            return Files.readString(file.toPath(), StandardCharsets.UTF_8);
-        }
-        String text = exchange.getContext().getTypeConverter().mandatoryConvertTo(String.class, exchange, value);
         if (BodyFacts.isOnlyToString(value, text)) {
-            String hint = index < 0
-                    ? "openai:embeddings embeds text, bytes, a stream, a file or another value Camel converts to its"
-                      + " text, such as a char[], but Camel reads this value only as its toString(); marshal it"
-                      + " first, such as with marshal().json(), or, when its toString() is the text to embed,"
-                      + " convert the body to text before the endpoint with convertBodyTo(String.class)"
-                    : "the element at index " + index + " of the List body is " + value.getClass().getName()
-                      + "; openai:embeddings embeds text, bytes, a stream, a file or another value Camel converts to"
-                      + " its text, such as a char[], but Camel reads this value only as its toString(); make the"
-                      + " List body a List of the texts to embed first, such as with a transform or a bean that"
-                      + " reads the text of each element";
+            String hint = element
+                          + "openai:embeddings embeds text, bytes, a stream, a file or another value Camel converts"
+                          + " to its text, such as a char[], but Camel reads this value only as its toString(); "
+                          + (index < 0
+                                  ? "marshal it first, such as with marshal().json(), or, when its toString() is the"
+                                    + " text to embed, convert the body to text before the endpoint with"
+                                    + " convertBodyTo(String.class)"
+                                  : "make the List body a List of the texts to embed first, such as with a transform"
+                                    + " or a bean that reads the text of each element");
             throw new InvalidPayloadException(exchange, String.class, in, hint);
         }
         return text;

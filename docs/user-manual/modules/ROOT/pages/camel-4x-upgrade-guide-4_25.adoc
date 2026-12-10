@@ -672,8 +672,11 @@ is an intentional trade-off that enables short-lived token refresh.
 
 The `embeddings` operation now reads each element of a `List` body as the text Camel converts it to. Before, an element
 that was not a `String` was embedded as its `toString()`: a `File` as its path, a `byte[]` as `[B@...`, an
-`InputStream` as `java.io.ByteArrayInputStream@...`. A `File` element is now read as UTF-8, as a `File` body already
-was, and a `byte[]`, a stream, a `char[]` or a type with its own type converter to `String` is embedded as its text.
+`InputStream` as `java.io.ByteArrayInputStream@...`. A `byte[]`, a stream, a `char[]` or a type with its own type
+converter to `String` is now embedded as its text. A `File` element is read with the charset of the exchange (the
+`CamelCharsetName` exchange property) or the default charset of the JVM; a `File` body is still read as UTF-8. A `URL`
+element is now read as the content at that address, as a `URL` body already was: convert it to a `String` first to
+embed the address.
 
 A body, or element of a `List` body, that Camel reads only as its `toString()`, such as a `Map` or a POJO, now fails
 the exchange with an `InvalidPayloadException`. Before, it was embedded as that `toString()`, for example
@@ -681,8 +684,10 @@ the exchange with an `InvalidPayloadException`. Before, it was embedded as that 
 chunking step, which gave vectors of no use. Marshal such a body before the endpoint, to JSON for example, or, when its
 `toString()` is the text to embed, add `convertBodyTo(String.class)`. For a `List` of such objects, set the body to a
 `List` of the texts to embed, or split it and set the body to the text of each element (for a camel-docling chunk,
-`${body.text}`). A `Set` and an array of texts fail too, as only a `java.util.List` is embedded as a batch. A number,
-a `UUID`, a `URI`, a `URL`, a `java.time` value or a `Date` is still embedded as its text.
+`${body.text}`). A type with its own type converter to `String` fails too when the text it gives is its `toString()`.
+A `Set` and an array of texts are not a batch: they are read as one value, and fail unless a type converter gives them
+a text other than their `toString()`. A number, a `UUID`, a `URI`, a `Date`, or a `java.time` date, time or duration
+is still embedded as its text.
 
 A `null` element of a `List` body now fails with an `IllegalArgumentException` that names its index. Before, it was
 embedded as the text `null`.
