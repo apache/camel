@@ -482,6 +482,7 @@
                                     <includes>
                                         <include>rest-dsl.adoc</include>
                                         <include>rest-dsl-binding.adoc</include>
+                                        <include>rest-dsl-configuration.adoc</include>
                                         <include>rest-dsl-validation.adoc</include>
                                         <include>rest-dsl-openapi.adoc</include>
                                     </includes>

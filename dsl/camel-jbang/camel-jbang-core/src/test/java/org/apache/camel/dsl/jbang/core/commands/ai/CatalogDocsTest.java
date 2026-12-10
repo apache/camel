@@ -381,6 +381,30 @@ class CatalogDocsTest {
         JsonObject binding
                 = catalogDoc(Map.of("name", "post", "kind", "eip", "docPage", "Binding to POJOs using data formats"));
         assertTrue(binding.getString("source").startsWith("rest-dsl-binding.adoc"), binding.toJson());
+        // q4k night (qwen4, Dec 2026): this section held the restConfiguration options and OAuth as subsections, and
+        // its answer was cut at 18000 characters; contracts-rest-code-first s2 read it again and again without a write
+        assertNull(binding.get("truncated"), "the binding section is answered whole");
+        assertFalse(binding.getString("doc").contains("apiContextPath"),
+                "the restConfiguration options are on their own page");
+        // the other sections of the binding page, to ask for next; not those of the other Rest DSL pages
+        assertTrue(binding.getCollection("pageSections").contains("The POJO type of a REST verb"), binding.toJson());
+        assertTrue(binding.getCollection("pageSections").contains("Enabling binding"), binding.toJson());
+        assertFalse(binding.getCollection("pageSections").contains("Binding to POJOs using data formats"));
+        assertFalse(binding.getCollection("pageSections").contains("Rest DSL configuration options"));
+
+        JsonObject pojoType = catalogDoc(Map.of("name", "rest-dsl", "docPage", "The POJO type of a REST verb"));
+        assertTrue(pojoType.getString("doc").contains("record"), pojoType.toJson());
+
+        // the contract-first section that a code-first step asked for (q4k): it points to the type of a verb
+        JsonObject contractFirst = catalogDoc(Map.of("name", "rest-dsl", "docPage", "Binding to POJO classes"));
+        assertTrue(contractFirst.getString("source").startsWith("rest-dsl-openapi.adoc"), contractFirst.toJson());
+        assertTrue(contractFirst.getString("doc").contains("The POJO type of a REST verb"), contractFirst.toJson());
+
+        JsonObject options = catalogDoc(Map.of("name", "rest-dsl", "docPage", "Rest DSL configuration options"));
+        assertTrue(options.getString("source").startsWith("rest-dsl-configuration.adoc"), options.toJson());
+        assertTrue(options.getString("doc").contains("apiContextPath"), options.toJson());
+        JsonObject oauth = catalogDoc(Map.of("name", "rest-dsl", "docPage", "OAuth Bearer token validation"));
+        assertTrue(oauth.getString("source").startsWith("rest-dsl-configuration.adoc"), oauth.toJson());
 
         // the page names as a model writes them
         JsonObject byPage = catalogDoc(Map.of("name", "rest-dsl", "docPage", "Returning an HTTP status code"));
