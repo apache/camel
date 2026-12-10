@@ -52,5 +52,6 @@ CREATE TABLE camel_ks.CAMEL_AGGREGATION (
 CREATE TABLE camel_ks.camel_keyvalue (
   key varchar,
   value blob,
+  value_type text,
   PRIMARY KEY (key)
 );

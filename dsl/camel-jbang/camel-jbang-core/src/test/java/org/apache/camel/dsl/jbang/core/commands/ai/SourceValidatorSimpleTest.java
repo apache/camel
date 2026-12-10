@@ -48,6 +48,71 @@ class SourceValidatorSimpleTest {
         assertThat(errors).isEmpty();
     }
 
+    /**
+     * The q4h night of the local-model benchmark (qwen4, Dec 2026), transform-groovy step 3: the functions of a
+     * resource: location are evaluated, so ${property.X} there fails when the route runs, and is reported when it is
+     * written.
+     */
+    @Test
+    void theFunctionsOfAResourceLocationAreChecked() {
+        String yaml
+                = """
+                        - from:
+                            uri: timer:orders
+                            steps:
+                              - setBody:
+                                  expression:
+                                    simple:
+                                      expression: "resource:file:${property.CamelTimerCounter == 1 ? 'order.json' : 'order-bad-email.json'}"
+                        """;
+        List<String> errors = SourceValidator.validateYamlSimple(yaml, catalog);
+        assertThat(errors).singleElement().satisfies(e -> assertThat(e)
+                .startsWith("Line 7: Simple syntax error in the location of resource: Unknown function:"
+                            + " property.CamelTimerCounter")
+                .contains("${exchangeProperty.CamelTimerCounter}"));
+        // the same with exchangeProperty, and a location without functions
+        assertThat(SourceValidator.validateYamlSimple(yaml.replace("${property.", "${exchangeProperty."), catalog))
+                .isEmpty();
+        assertThat(SourceValidator.validateYamlSimple(yaml.replace(
+                "resource:file:${property.CamelTimerCounter == 1 ? 'order.json' : 'order-bad-email.json'}",
+                "resource:file:order.json"), catalog)).isEmpty();
+    }
+
+    /**
+     * The q4h night of the local-model benchmark (qwen4, Dec 2026), route-batch-file step 3: a count of the lines
+     * written as ${variable.lines} + 1, which is text, or as ${variable.lines + 1}, a variable of that name.
+     */
+    @Test
+    void aSumWrittenWithPlusIsText() {
+        assertThat(SimpleChecks.sumAsText("${variable.lines} + 1"))
+                .startsWith("simple has no + operator: ${variable.lines} + 1 is text, such as \"0 + 1\"")
+                .contains("Write ${variable.lines}++ (or ${sum(${variable.lines},1)})");
+        assertThat(SimpleChecks.sumAsText("${variable.lineCount + 1}"))
+                .startsWith("simple has no + operator: ${variable.lineCount + 1} is a function of that name, not a sum")
+                .contains("Write ${variable.lineCount}++");
+        assertThat(SimpleChecks.sumAsText("${header.total} - 5")).contains("Write ${sum(${header.total},-5)}");
+        // a template, a header named x-1, a date offset, and ++ itself are left alone
+        assertThat(SimpleChecks.sumAsText("Order ${header.id} + 1")).isNull();
+        assertThat(SimpleChecks.sumAsText("${header.x-1}")).isNull();
+        assertThat(SimpleChecks.sumAsText("${date:now-1d}")).isNull();
+        assertThat(SimpleChecks.sumAsText("${variable.lines}++")).isNull();
+        assertThat(SimpleChecks.sumAsText("${variable.n == null ? 1 : variable.n + 1}")).isNull();
+
+        String yaml = """
+                - from:
+                    uri: timer:tick
+                    steps:
+                      - setVariable:
+                          name: lines
+                          simple: "${variable.lines} + 1"
+                      - log:
+                          message: "${variable.lines} + 1 lines"
+                """;
+        // the setVariable, not the text of the log
+        assertThat(SourceValidator.validateYamlSimple(yaml, catalog)).singleElement()
+                .satisfies(e -> assertThat(e).startsWith("Line 6: simple has no + operator"));
+    }
+
     @Test
     void invalidExpressionUnclosedBrace() {
         String yaml = """

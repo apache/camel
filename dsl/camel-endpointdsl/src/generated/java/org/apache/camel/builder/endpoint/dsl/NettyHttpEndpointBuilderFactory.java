@@ -1032,42 +1032,6 @@ public interface NettyHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum length in bytes of the content of a received HTTP
-         * message, whether it is sent in one piece or in chunks, which the
-         * Netty HttpObjectAggregator collects into one message. Applies to the
-         * requests of the consumer and the responses of the producer.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: consumer (advanced)
-         * 
-         * @param chunkedMaxContentLength the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder chunkedMaxContentLength(int chunkedMaxContentLength) {
-            doSetProperty("chunkedMaxContentLength", chunkedMaxContentLength);
-            return this;
-        }
-        /**
-         * The maximum length in bytes of the content of a received HTTP
-         * message, whether it is sent in one piece or in chunks, which the
-         * Netty HttpObjectAggregator collects into one message. Applies to the
-         * requests of the consumer and the responses of the producer.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: consumer (advanced)
-         * 
-         * @param chunkedMaxContentLength the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder chunkedMaxContentLength(String chunkedMaxContentLength) {
-            doSetProperty("chunkedMaxContentLength", chunkedMaxContentLength);
-            return this;
-        }
-        /**
          * Whether the consumer compresses the response body with the Netty
          * HttpContentCompressor, in an encoding that the client accepts in its
          * Accept-Encoding header: gzip, deflate or snappy, or brotli and zstd
@@ -1204,9 +1168,11 @@ public interface NettyHttpEndpointBuilderFactory {
         }
         /**
          * The HTTP methods that the consumer accepts, separated by comma, such
-         * as GET,POST. Other methods are answered with HTTP status code 405
-         * (Method Not Allowed), and OPTIONS with the methods that are allowed.
-         * By default all methods are accepted.
+         * as GET,POST. Each method is trimmed and compared ignoring case. Other
+         * methods are answered with HTTP status code 405 (Method Not Allowed),
+         * and OPTIONS with the methods that are allowed. Use all, or leave the
+         * option unset, to accept all methods. A blank value fails the consumer
+         * at startup.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1249,154 +1215,6 @@ public interface NettyHttpEndpointBuilderFactory {
          */
         default AdvancedNettyHttpEndpointConsumerBuilder logWarnOnBadRequest(String logWarnOnBadRequest) {
             doSetProperty("logWarnOnBadRequest", logWarnOnBadRequest);
-            return this;
-        }
-        /**
-         * Whether to map the HTTP headers to message headers: those of the
-         * request on the consumer, with its query parameters and form fields,
-         * and those of the response on the producer. When disabled, the Camel
-         * headers such as CamelHttpMethod and CamelHttpResponseCode are not set
-         * either, and the Netty HttpRequest or HttpResponse is available from
-         * the NettyHttpMessage with getHttpRequest() or getHttpResponse().
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer (advanced)
-         * 
-         * @param mapHeaders the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder mapHeaders(boolean mapHeaders) {
-            doSetProperty("mapHeaders", mapHeaders);
-            return this;
-        }
-        /**
-         * Whether to map the HTTP headers to message headers: those of the
-         * request on the consumer, with its query parameters and form fields,
-         * and those of the response on the producer. When disabled, the Camel
-         * headers such as CamelHttpMethod and CamelHttpResponseCode are not set
-         * either, and the Netty HttpRequest or HttpResponse is available from
-         * the NettyHttpMessage with getHttpRequest() or getHttpResponse().
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer (advanced)
-         * 
-         * @param mapHeaders the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder mapHeaders(String mapHeaders) {
-            doSetProperty("mapHeaders", mapHeaders);
-            return this;
-        }
-        /**
-         * The maximum length of the content or each chunk. If the content
-         * length (or the length of each chunk) exceeds this value, the content
-         * or chunk will be split into multiple
-         * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
-         * at maximum. See io.netty.handler.codec.http.HttpObjectDecoder.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 8192
-         * Group: consumer (advanced)
-         * 
-         * @param maxChunkSize the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder maxChunkSize(int maxChunkSize) {
-            doSetProperty("maxChunkSize", maxChunkSize);
-            return this;
-        }
-        /**
-         * The maximum length of the content or each chunk. If the content
-         * length (or the length of each chunk) exceeds this value, the content
-         * or chunk will be split into multiple
-         * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
-         * at maximum. See io.netty.handler.codec.http.HttpObjectDecoder.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 8192
-         * Group: consumer (advanced)
-         * 
-         * @param maxChunkSize the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder maxChunkSize(String maxChunkSize) {
-            doSetProperty("maxChunkSize", maxChunkSize);
-            return this;
-        }
-        /**
-         * The maximum length of all headers. If the sum of the length of each
-         * header exceeds this value, a
-         * io.netty.handler.codec.TooLongFrameException will be raised.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 8192
-         * Group: consumer (advanced)
-         * 
-         * @param maxHeaderSize the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder maxHeaderSize(int maxHeaderSize) {
-            doSetProperty("maxHeaderSize", maxHeaderSize);
-            return this;
-        }
-        /**
-         * The maximum length of all headers. If the sum of the length of each
-         * header exceeds this value, a
-         * io.netty.handler.codec.TooLongFrameException will be raised.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 8192
-         * Group: consumer (advanced)
-         * 
-         * @param maxHeaderSize the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder maxHeaderSize(String maxHeaderSize) {
-            doSetProperty("maxHeaderSize", maxHeaderSize);
-            return this;
-        }
-        /**
-         * The maximum length of the initial line (e.g. GET / HTTP/1.0 or
-         * HTTP/1.0 200 OK) If the length of the initial line exceeds this
-         * value, a TooLongFrameException will be raised. See
-         * io.netty.handler.codec.http.HttpObjectDecoder.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 4096
-         * Group: consumer (advanced)
-         * 
-         * @param maxInitialLineLength the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder maxInitialLineLength(int maxInitialLineLength) {
-            doSetProperty("maxInitialLineLength", maxInitialLineLength);
-            return this;
-        }
-        /**
-         * The maximum length of the initial line (e.g. GET / HTTP/1.0 or
-         * HTTP/1.0 200 OK) If the length of the initial line exceeds this
-         * value, a TooLongFrameException will be raised. See
-         * io.netty.handler.codec.http.HttpObjectDecoder.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 4096
-         * Group: consumer (advanced)
-         * 
-         * @param maxInitialLineLength the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder maxInitialLineLength(String maxInitialLineLength) {
-            doSetProperty("maxInitialLineLength", maxInitialLineLength);
             return this;
         }
         /**
@@ -1764,6 +1582,42 @@ public interface NettyHttpEndpointBuilderFactory {
             return this;
         }
         /**
+         * The maximum length in bytes of the content of a received HTTP
+         * message, whether it is sent in one piece or in chunks, which the
+         * Netty HttpObjectAggregator collects into one message. Applies to the
+         * requests of the consumer and the responses of the producer.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 1048576
+         * Group: advanced
+         * 
+         * @param chunkedMaxContentLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointConsumerBuilder chunkedMaxContentLength(int chunkedMaxContentLength) {
+            doSetProperty("chunkedMaxContentLength", chunkedMaxContentLength);
+            return this;
+        }
+        /**
+         * The maximum length in bytes of the content of a received HTTP
+         * message, whether it is sent in one piece or in chunks, which the
+         * Netty HttpObjectAggregator collects into one message. Applies to the
+         * requests of the consumer and the responses of the producer.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 1048576
+         * Group: advanced
+         * 
+         * @param chunkedMaxContentLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointConsumerBuilder chunkedMaxContentLength(String chunkedMaxContentLength) {
+            doSetProperty("chunkedMaxContentLength", chunkedMaxContentLength);
+            return this;
+        }
+        /**
          * To use a custom configured NettyHttpConfiguration for configuring
          * this endpoint.
          * 
@@ -1865,6 +1719,172 @@ public interface NettyHttpEndpointBuilderFactory {
          */
         default AdvancedNettyHttpEndpointConsumerBuilder headerFilterStrategy(String headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
+            return this;
+        }
+        /**
+         * Whether to map the HTTP headers to message headers: those of the
+         * request on the consumer, with its query parameters and form fields,
+         * and those of the response on the producer. When disabled, the Camel
+         * headers such as CamelHttpMethod and CamelHttpResponseCode are not set
+         * either, and the Netty HttpRequest or HttpResponse is available from
+         * the NettyHttpMessage with getHttpRequest() or getHttpResponse().
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param mapHeaders the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointConsumerBuilder mapHeaders(boolean mapHeaders) {
+            doSetProperty("mapHeaders", mapHeaders);
+            return this;
+        }
+        /**
+         * Whether to map the HTTP headers to message headers: those of the
+         * request on the consumer, with its query parameters and form fields,
+         * and those of the response on the producer. When disabled, the Camel
+         * headers such as CamelHttpMethod and CamelHttpResponseCode are not set
+         * either, and the Netty HttpRequest or HttpResponse is available from
+         * the NettyHttpMessage with getHttpRequest() or getHttpResponse().
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param mapHeaders the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointConsumerBuilder mapHeaders(String mapHeaders) {
+            doSetProperty("mapHeaders", mapHeaders);
+            return this;
+        }
+        /**
+         * The maximum length of the content or each chunk. If the content
+         * length (or the length of each chunk) exceeds this value, the content
+         * or chunk will be split into multiple
+         * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
+         * at maximum. Applies to the requests that the consumer receives and to
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxChunkSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointConsumerBuilder maxChunkSize(int maxChunkSize) {
+            doSetProperty("maxChunkSize", maxChunkSize);
+            return this;
+        }
+        /**
+         * The maximum length of the content or each chunk. If the content
+         * length (or the length of each chunk) exceeds this value, the content
+         * or chunk will be split into multiple
+         * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
+         * at maximum. Applies to the requests that the consumer receives and to
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxChunkSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointConsumerBuilder maxChunkSize(String maxChunkSize) {
+            doSetProperty("maxChunkSize", maxChunkSize);
+            return this;
+        }
+        /**
+         * The maximum length of all headers. If the sum of the length of each
+         * header exceeds this value, a
+         * io.netty.handler.codec.TooLongFrameException will be raised. Applies
+         * to the requests that the consumer receives and to the responses that
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxHeaderSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointConsumerBuilder maxHeaderSize(int maxHeaderSize) {
+            doSetProperty("maxHeaderSize", maxHeaderSize);
+            return this;
+        }
+        /**
+         * The maximum length of all headers. If the sum of the length of each
+         * header exceeds this value, a
+         * io.netty.handler.codec.TooLongFrameException will be raised. Applies
+         * to the requests that the consumer receives and to the responses that
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxHeaderSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointConsumerBuilder maxHeaderSize(String maxHeaderSize) {
+            doSetProperty("maxHeaderSize", maxHeaderSize);
+            return this;
+        }
+        /**
+         * The maximum length of the initial line (e.g. GET / HTTP/1.0 or
+         * HTTP/1.0 200 OK) If the length of the initial line exceeds this
+         * value, a TooLongFrameException will be raised. Applies to the
+         * requests that the consumer receives and to the responses that the
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 4096
+         * Group: advanced
+         * 
+         * @param maxInitialLineLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointConsumerBuilder maxInitialLineLength(int maxInitialLineLength) {
+            doSetProperty("maxInitialLineLength", maxInitialLineLength);
+            return this;
+        }
+        /**
+         * The maximum length of the initial line (e.g. GET / HTTP/1.0 or
+         * HTTP/1.0 200 OK) If the length of the initial line exceeds this
+         * value, a TooLongFrameException will be raised. Applies to the
+         * requests that the consumer receives and to the responses that the
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 4096
+         * Group: advanced
+         * 
+         * @param maxInitialLineLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointConsumerBuilder maxInitialLineLength(String maxInitialLineLength) {
+            doSetProperty("maxInitialLineLength", maxInitialLineLength);
             return this;
         }
         /**
@@ -2159,40 +2179,6 @@ public interface NettyHttpEndpointBuilderFactory {
          */
         default AdvancedNettyHttpEndpointConsumerBuilder shutdownTimeout(String shutdownTimeout) {
             doSetProperty("shutdownTimeout", shutdownTimeout);
-            return this;
-        }
-        /**
-         * Whether the producer processes the exchange synchronously: the
-         * calling thread waits for the response, instead of the routing
-         * continuing asynchronously when the response arrives.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: advanced
-         * 
-         * @param synchronous the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder synchronous(boolean synchronous) {
-            doSetProperty("synchronous", synchronous);
-            return this;
-        }
-        /**
-         * Whether the producer processes the exchange synchronously: the
-         * calling thread waits for the response, instead of the routing
-         * continuing asynchronously when the response arrives.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: advanced
-         * 
-         * @param synchronous the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointConsumerBuilder synchronous(String synchronous) {
-            doSetProperty("synchronous", synchronous);
             return this;
         }
         /**
@@ -3513,6 +3499,40 @@ public interface NettyHttpEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether the producer processes the exchange synchronously: the
+         * calling thread waits for the response, instead of the routing
+         * continuing asynchronously when the response arrives.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: producer (advanced)
+         * 
+         * @param synchronous the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder synchronous(boolean synchronous) {
+            doSetProperty("synchronous", synchronous);
+            return this;
+        }
+        /**
+         * Whether the producer processes the exchange synchronously: the
+         * calling thread waits for the response, instead of the routing
+         * continuing asynchronously when the response arrives.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: producer (advanced)
+         * 
+         * @param synchronous the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder synchronous(String synchronous) {
+            doSetProperty("synchronous", synchronous);
+            return this;
+        }
+        /**
          * Whether the producer sends the request target as the path and query
          * only, such as /foo?a=b, instead of the absolute URL.
          * 
@@ -3612,6 +3632,42 @@ public interface NettyHttpEndpointBuilderFactory {
          */
         default AdvancedNettyHttpEndpointProducerBuilder channelGroup(String channelGroup) {
             doSetProperty("channelGroup", channelGroup);
+            return this;
+        }
+        /**
+         * The maximum length in bytes of the content of a received HTTP
+         * message, whether it is sent in one piece or in chunks, which the
+         * Netty HttpObjectAggregator collects into one message. Applies to the
+         * requests of the consumer and the responses of the producer.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 1048576
+         * Group: advanced
+         * 
+         * @param chunkedMaxContentLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder chunkedMaxContentLength(int chunkedMaxContentLength) {
+            doSetProperty("chunkedMaxContentLength", chunkedMaxContentLength);
+            return this;
+        }
+        /**
+         * The maximum length in bytes of the content of a received HTTP
+         * message, whether it is sent in one piece or in chunks, which the
+         * Netty HttpObjectAggregator collects into one message. Applies to the
+         * requests of the consumer and the responses of the producer.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 1048576
+         * Group: advanced
+         * 
+         * @param chunkedMaxContentLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder chunkedMaxContentLength(String chunkedMaxContentLength) {
+            doSetProperty("chunkedMaxContentLength", chunkedMaxContentLength);
             return this;
         }
         /**
@@ -3716,6 +3772,172 @@ public interface NettyHttpEndpointBuilderFactory {
          */
         default AdvancedNettyHttpEndpointProducerBuilder headerFilterStrategy(String headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
+            return this;
+        }
+        /**
+         * Whether to map the HTTP headers to message headers: those of the
+         * request on the consumer, with its query parameters and form fields,
+         * and those of the response on the producer. When disabled, the Camel
+         * headers such as CamelHttpMethod and CamelHttpResponseCode are not set
+         * either, and the Netty HttpRequest or HttpResponse is available from
+         * the NettyHttpMessage with getHttpRequest() or getHttpResponse().
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param mapHeaders the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder mapHeaders(boolean mapHeaders) {
+            doSetProperty("mapHeaders", mapHeaders);
+            return this;
+        }
+        /**
+         * Whether to map the HTTP headers to message headers: those of the
+         * request on the consumer, with its query parameters and form fields,
+         * and those of the response on the producer. When disabled, the Camel
+         * headers such as CamelHttpMethod and CamelHttpResponseCode are not set
+         * either, and the Netty HttpRequest or HttpResponse is available from
+         * the NettyHttpMessage with getHttpRequest() or getHttpResponse().
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param mapHeaders the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder mapHeaders(String mapHeaders) {
+            doSetProperty("mapHeaders", mapHeaders);
+            return this;
+        }
+        /**
+         * The maximum length of the content or each chunk. If the content
+         * length (or the length of each chunk) exceeds this value, the content
+         * or chunk will be split into multiple
+         * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
+         * at maximum. Applies to the requests that the consumer receives and to
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxChunkSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder maxChunkSize(int maxChunkSize) {
+            doSetProperty("maxChunkSize", maxChunkSize);
+            return this;
+        }
+        /**
+         * The maximum length of the content or each chunk. If the content
+         * length (or the length of each chunk) exceeds this value, the content
+         * or chunk will be split into multiple
+         * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
+         * at maximum. Applies to the requests that the consumer receives and to
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxChunkSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder maxChunkSize(String maxChunkSize) {
+            doSetProperty("maxChunkSize", maxChunkSize);
+            return this;
+        }
+        /**
+         * The maximum length of all headers. If the sum of the length of each
+         * header exceeds this value, a
+         * io.netty.handler.codec.TooLongFrameException will be raised. Applies
+         * to the requests that the consumer receives and to the responses that
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxHeaderSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder maxHeaderSize(int maxHeaderSize) {
+            doSetProperty("maxHeaderSize", maxHeaderSize);
+            return this;
+        }
+        /**
+         * The maximum length of all headers. If the sum of the length of each
+         * header exceeds this value, a
+         * io.netty.handler.codec.TooLongFrameException will be raised. Applies
+         * to the requests that the consumer receives and to the responses that
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxHeaderSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder maxHeaderSize(String maxHeaderSize) {
+            doSetProperty("maxHeaderSize", maxHeaderSize);
+            return this;
+        }
+        /**
+         * The maximum length of the initial line (e.g. GET / HTTP/1.0 or
+         * HTTP/1.0 200 OK) If the length of the initial line exceeds this
+         * value, a TooLongFrameException will be raised. Applies to the
+         * requests that the consumer receives and to the responses that the
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 4096
+         * Group: advanced
+         * 
+         * @param maxInitialLineLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder maxInitialLineLength(int maxInitialLineLength) {
+            doSetProperty("maxInitialLineLength", maxInitialLineLength);
+            return this;
+        }
+        /**
+         * The maximum length of the initial line (e.g. GET / HTTP/1.0 or
+         * HTTP/1.0 200 OK) If the length of the initial line exceeds this
+         * value, a TooLongFrameException will be raised. Applies to the
+         * requests that the consumer receives and to the responses that the
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 4096
+         * Group: advanced
+         * 
+         * @param maxInitialLineLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointProducerBuilder maxInitialLineLength(String maxInitialLineLength) {
+            doSetProperty("maxInitialLineLength", maxInitialLineLength);
             return this;
         }
         /**
@@ -4010,40 +4232,6 @@ public interface NettyHttpEndpointBuilderFactory {
          */
         default AdvancedNettyHttpEndpointProducerBuilder shutdownTimeout(String shutdownTimeout) {
             doSetProperty("shutdownTimeout", shutdownTimeout);
-            return this;
-        }
-        /**
-         * Whether the producer processes the exchange synchronously: the
-         * calling thread waits for the response, instead of the routing
-         * continuing asynchronously when the response arrives.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: advanced
-         * 
-         * @param synchronous the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointProducerBuilder synchronous(boolean synchronous) {
-            doSetProperty("synchronous", synchronous);
-            return this;
-        }
-        /**
-         * Whether the producer processes the exchange synchronously: the
-         * calling thread waits for the response, instead of the routing
-         * continuing asynchronously when the response arrives.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: advanced
-         * 
-         * @param synchronous the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointProducerBuilder synchronous(String synchronous) {
-            doSetProperty("synchronous", synchronous);
             return this;
         }
         /**
@@ -4912,6 +5100,42 @@ public interface NettyHttpEndpointBuilderFactory {
             return this;
         }
         /**
+         * The maximum length in bytes of the content of a received HTTP
+         * message, whether it is sent in one piece or in chunks, which the
+         * Netty HttpObjectAggregator collects into one message. Applies to the
+         * requests of the consumer and the responses of the producer.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 1048576
+         * Group: advanced
+         * 
+         * @param chunkedMaxContentLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointBuilder chunkedMaxContentLength(int chunkedMaxContentLength) {
+            doSetProperty("chunkedMaxContentLength", chunkedMaxContentLength);
+            return this;
+        }
+        /**
+         * The maximum length in bytes of the content of a received HTTP
+         * message, whether it is sent in one piece or in chunks, which the
+         * Netty HttpObjectAggregator collects into one message. Applies to the
+         * requests of the consumer and the responses of the producer.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 1048576
+         * Group: advanced
+         * 
+         * @param chunkedMaxContentLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointBuilder chunkedMaxContentLength(String chunkedMaxContentLength) {
+            doSetProperty("chunkedMaxContentLength", chunkedMaxContentLength);
+            return this;
+        }
+        /**
          * To use a custom configured NettyHttpConfiguration for configuring
          * this endpoint.
          * 
@@ -5013,6 +5237,172 @@ public interface NettyHttpEndpointBuilderFactory {
          */
         default AdvancedNettyHttpEndpointBuilder headerFilterStrategy(String headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
+            return this;
+        }
+        /**
+         * Whether to map the HTTP headers to message headers: those of the
+         * request on the consumer, with its query parameters and form fields,
+         * and those of the response on the producer. When disabled, the Camel
+         * headers such as CamelHttpMethod and CamelHttpResponseCode are not set
+         * either, and the Netty HttpRequest or HttpResponse is available from
+         * the NettyHttpMessage with getHttpRequest() or getHttpResponse().
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param mapHeaders the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointBuilder mapHeaders(boolean mapHeaders) {
+            doSetProperty("mapHeaders", mapHeaders);
+            return this;
+        }
+        /**
+         * Whether to map the HTTP headers to message headers: those of the
+         * request on the consumer, with its query parameters and form fields,
+         * and those of the response on the producer. When disabled, the Camel
+         * headers such as CamelHttpMethod and CamelHttpResponseCode are not set
+         * either, and the Netty HttpRequest or HttpResponse is available from
+         * the NettyHttpMessage with getHttpRequest() or getHttpResponse().
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param mapHeaders the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointBuilder mapHeaders(String mapHeaders) {
+            doSetProperty("mapHeaders", mapHeaders);
+            return this;
+        }
+        /**
+         * The maximum length of the content or each chunk. If the content
+         * length (or the length of each chunk) exceeds this value, the content
+         * or chunk will be split into multiple
+         * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
+         * at maximum. Applies to the requests that the consumer receives and to
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxChunkSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointBuilder maxChunkSize(int maxChunkSize) {
+            doSetProperty("maxChunkSize", maxChunkSize);
+            return this;
+        }
+        /**
+         * The maximum length of the content or each chunk. If the content
+         * length (or the length of each chunk) exceeds this value, the content
+         * or chunk will be split into multiple
+         * io.netty.handler.codec.http.HttpContents whose length is maxChunkSize
+         * at maximum. Applies to the requests that the consumer receives and to
+         * the responses that the producer receives. A consumer that uses a
+         * shared server applies the limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxChunkSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointBuilder maxChunkSize(String maxChunkSize) {
+            doSetProperty("maxChunkSize", maxChunkSize);
+            return this;
+        }
+        /**
+         * The maximum length of all headers. If the sum of the length of each
+         * header exceeds this value, a
+         * io.netty.handler.codec.TooLongFrameException will be raised. Applies
+         * to the requests that the consumer receives and to the responses that
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxHeaderSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointBuilder maxHeaderSize(int maxHeaderSize) {
+            doSetProperty("maxHeaderSize", maxHeaderSize);
+            return this;
+        }
+        /**
+         * The maximum length of all headers. If the sum of the length of each
+         * header exceeds this value, a
+         * io.netty.handler.codec.TooLongFrameException will be raised. Applies
+         * to the requests that the consumer receives and to the responses that
+         * the producer receives. A consumer that uses a shared server applies
+         * the limits of the shared server instead.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 8192
+         * Group: advanced
+         * 
+         * @param maxHeaderSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointBuilder maxHeaderSize(String maxHeaderSize) {
+            doSetProperty("maxHeaderSize", maxHeaderSize);
+            return this;
+        }
+        /**
+         * The maximum length of the initial line (e.g. GET / HTTP/1.0 or
+         * HTTP/1.0 200 OK) If the length of the initial line exceeds this
+         * value, a TooLongFrameException will be raised. Applies to the
+         * requests that the consumer receives and to the responses that the
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 4096
+         * Group: advanced
+         * 
+         * @param maxInitialLineLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointBuilder maxInitialLineLength(int maxInitialLineLength) {
+            doSetProperty("maxInitialLineLength", maxInitialLineLength);
+            return this;
+        }
+        /**
+         * The maximum length of the initial line (e.g. GET / HTTP/1.0 or
+         * HTTP/1.0 200 OK) If the length of the initial line exceeds this
+         * value, a TooLongFrameException will be raised. Applies to the
+         * requests that the consumer receives and to the responses that the
+         * producer receives. A consumer that uses a shared server applies the
+         * limits of the shared server instead. See
+         * io.netty.handler.codec.http.HttpObjectDecoder.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 4096
+         * Group: advanced
+         * 
+         * @param maxInitialLineLength the value to set
+         * @return the dsl builder
+         */
+        default AdvancedNettyHttpEndpointBuilder maxInitialLineLength(String maxInitialLineLength) {
+            doSetProperty("maxInitialLineLength", maxInitialLineLength);
             return this;
         }
         /**
@@ -5307,40 +5697,6 @@ public interface NettyHttpEndpointBuilderFactory {
          */
         default AdvancedNettyHttpEndpointBuilder shutdownTimeout(String shutdownTimeout) {
             doSetProperty("shutdownTimeout", shutdownTimeout);
-            return this;
-        }
-        /**
-         * Whether the producer processes the exchange synchronously: the
-         * calling thread waits for the response, instead of the routing
-         * continuing asynchronously when the response arrives.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: advanced
-         * 
-         * @param synchronous the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointBuilder synchronous(boolean synchronous) {
-            doSetProperty("synchronous", synchronous);
-            return this;
-        }
-        /**
-         * Whether the producer processes the exchange synchronously: the
-         * calling thread waits for the response, instead of the routing
-         * continuing asynchronously when the response arrives.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: advanced
-         * 
-         * @param synchronous the value to set
-         * @return the dsl builder
-         */
-        default AdvancedNettyHttpEndpointBuilder synchronous(String synchronous) {
-            doSetProperty("synchronous", synchronous);
             return this;
         }
         /**
@@ -5649,8 +6005,11 @@ public interface NettyHttpEndpointBuilderFactory {
         public static final NettyHttpHeaderNameBuilder INSTANCE = new NettyHttpHeaderNameBuilder();
 
         /**
-         * If the user was authenticated using HTTP Basic then this header is
-         * added with the value Basic.
+         * Set by the consumer to the value Basic when Camel checked the HTTP
+         * Basic login of the request (the endpoint has a securityConfiguration
+         * with the Basic constraint and the resource is restricted). It is not
+         * set when Camel did not check the login, also when the request has an
+         * Authorization header.
          * 
          * The option is a: {@code String} type.
          * 
@@ -5748,7 +6107,6 @@ public interface NettyHttpEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Default: GET
          * Group: common
          * 
          * @return the name of the header {@code HttpMethod}.

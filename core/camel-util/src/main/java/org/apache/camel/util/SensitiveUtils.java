@@ -53,6 +53,7 @@ public final class SensitiveUtils {
                     "apitoken",
                     "apiuser",
                     "apiusername",
+                    "authenticationparams",
                     "authenticationtoken",
                     "authkey",
                     "authorization",
@@ -73,6 +74,7 @@ public final class SensitiveUtils {
                     "connectionstring",
                     "consumerkey",
                     "consumersecret",
+                    "customerkeyid",
                     "databasepassword",
                     "databasesslkeystorepassword",
                     "databasesslpassword",
@@ -88,8 +90,6 @@ public final class SensitiveUtils {
                     "keystorePassword",
                     "keystorepassword",
                     "knownhosts",
-                    "knownhostsfile",
-                    "knownhostsuri",
                     "mongodbpassword",
                     "oauthclientid",
                     "oauthclientsecret",
@@ -212,6 +212,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qapitoken\\E"
                                                     + "|\\Qapiuser\\E"
                                                     + "|\\Qapiusername\\E"
+                                                    + "|\\Qauthenticationparams\\E"
                                                     + "|\\Qauthenticationtoken\\E"
                                                     + "|\\Qauthkey\\E"
                                                     + "|\\Qauthorization\\E"
@@ -232,6 +233,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qconnectionstring\\E"
                                                     + "|\\Qconsumerkey\\E"
                                                     + "|\\Qconsumersecret\\E"
+                                                    + "|\\Qcustomerkeyid\\E"
                                                     + "|\\Qdatabasepassword\\E"
                                                     + "|\\Qdatabasesslkeystorepassword\\E"
                                                     + "|\\Qdatabasesslpassword\\E"
@@ -247,8 +249,6 @@ public final class SensitiveUtils {
                                                     + "|\\QkeystorePassword\\E"
                                                     + "|\\Qkeystorepassword\\E"
                                                     + "|\\Qknownhosts\\E"
-                                                    + "|\\Qknownhostsfile\\E"
-                                                    + "|\\Qknownhostsuri\\E"
                                                     + "|\\Qmongodbpassword\\E"
                                                     + "|\\Qoauthclientid\\E"
                                                     + "|\\Qoauthclientsecret\\E"

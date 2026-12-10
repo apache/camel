@@ -55,14 +55,14 @@ public interface NettyHttpComponentBuilderFactory {
          * this component creates; each endpoint gets a copy of it.
          * 
          * The option is a:
-         * &lt;code&gt;org.apache.camel.component.netty.NettyConfiguration&lt;/code&gt; type.
+         * &lt;code&gt;org.apache.camel.component.netty.http.NettyHttpConfiguration&lt;/code&gt; type.
          * 
          * Group: common
          * 
          * @param configuration the value to set
          * @return the dsl builder
          */
-        default NettyHttpComponentBuilder configuration(org.apache.camel.component.netty.NettyConfiguration configuration) {
+        default NettyHttpComponentBuilder configuration(org.apache.camel.component.netty.http.NettyHttpConfiguration configuration) {
             doSetProperty("configuration", configuration);
             return this;
         }
@@ -1601,7 +1601,7 @@ public interface NettyHttpComponentBuilderFactory {
                 String name,
                 Object value) {
             switch (name) {
-            case "configuration": ((NettyHttpComponent) component).setConfiguration((org.apache.camel.component.netty.NettyConfiguration) value); return true;
+            case "configuration": ((NettyHttpComponent) component).setConfiguration((org.apache.camel.component.netty.http.NettyHttpConfiguration) value); return true;
             case "disconnect": getOrCreateConfiguration((NettyHttpComponent) component).setDisconnect((boolean) value); return true;
             case "keepAlive": getOrCreateConfiguration((NettyHttpComponent) component).setKeepAlive((boolean) value); return true;
             case "reuseAddress": getOrCreateConfiguration((NettyHttpComponent) component).setReuseAddress((boolean) value); return true;

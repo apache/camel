@@ -37,6 +37,9 @@ public class MNSProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(MNSProducer.class);
 
+    // whether the endpoint counts this producer, so that doStop releases the client only after doStart retained it
+    private volatile boolean clientRetained;
+
     public MNSProducer(MNSEndpoint endpoint) {
         super(endpoint);
     }
@@ -45,6 +48,8 @@ public class MNSProducer extends DefaultProducer {
     @SuppressWarnings("deprecation")
     @Override
     public void process(Exchange exchange) throws Exception {
+        // the request ID of an earlier call must not stay, also when this one fails
+        exchange.removeProperty(MNSProperties.REQUEST_ID);
         MNSEndpoint endpoint = getEndpoint();
         MNSClient client = endpoint.initClient();
 
@@ -131,5 +136,24 @@ public class MNSProducer extends DefaultProducer {
     @Override
     public MNSEndpoint getEndpoint() {
         return (MNSEndpoint) super.getEndpoint();
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        getEndpoint().retainClient();
+        clientRetained = true;
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        try {
+            if (clientRetained) {
+                clientRetained = false;
+                getEndpoint().releaseClient();
+            }
+        } finally {
+            super.doStop();
+        }
     }
 }

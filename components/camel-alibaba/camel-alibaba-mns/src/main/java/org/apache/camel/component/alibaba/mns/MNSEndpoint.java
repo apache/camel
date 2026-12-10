@@ -133,6 +133,9 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
 
     private boolean autowiredMnsClient;
 
+    // the number of producers and consumers of this endpoint that are started and use its client, guarded by lock
+    private int clientUsers;
+
     private boolean topicEndpoint;
 
     public MNSEndpoint() {
@@ -185,18 +188,57 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return MNSUtils.createClient(this);
     }
 
+    /**
+     * Counts a producer or consumer of this endpoint that starts and uses its client. A stop of this endpoint closes
+     * the client it created only when none of them runs, or when Camel stops.
+     */
+    void retainClient() {
+        lock.lock();
+        try {
+            clientUsers++;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Removes from the count a producer or consumer of this endpoint that stops. The last of them closes the client
+     * that this endpoint created, if this endpoint is stopping or stopped by then.
+     */
+    void releaseClient() {
+        lock.lock();
+        try {
+            if (--clientUsers == 0 && isStoppingOrStopped()) {
+                closeClient();
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
     @Override
     protected void doStop() throws Exception {
         lock.lock();
         try {
-            if (mnsClient != null && !autowiredMnsClient) {
-                mnsClient.close();
-                mnsClient = null;
+            // removing a route that consumes from this endpoint stops it, also when other routes still use its client.
+            // Then the last producer or consumer that stops closes the client. While Camel stops, this endpoint closes
+            // the client also if a producer still uses it. Camel may stop that producer later, or never. An open
+            // client can keep the JVM from exiting, as its I/O threads are not daemon threads
+            if (clientUsers == 0 || getCamelContext().isStopping()) {
+                closeClient();
             }
         } finally {
             lock.unlock();
         }
         super.doStop();
+    }
+
+    // called with the lock of this endpoint held
+    private void closeClient() {
+        if (mnsClient != null && !autowiredMnsClient) {
+            mnsClient.close();
+            mnsClient = null;
+        }
     }
 
     public boolean isTopicEndpoint() {

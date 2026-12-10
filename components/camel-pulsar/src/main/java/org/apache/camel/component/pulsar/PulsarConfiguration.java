@@ -51,7 +51,8 @@ public class PulsarConfiguration implements Cloneable {
     @UriParam(label = "common",
               description = "The parameters of the authentication plugin set in authenticationClass, as one string in the "
                             + "format that the plugin reads. Only used together with authenticationClass, and not when a "
-                            + "pulsarClient is given.")
+                            + "pulsarClient is given.",
+              security = "secret")
     private String authenticationParams;
     @UriParam(label = "security")
     private String tlsTrustCertsFilePath;
@@ -169,11 +170,11 @@ public class PulsarConfiguration implements Cloneable {
               description = "The number of threads that receive and process the messages of each consumer, when "
                             + "messageListener is disabled.")
     private int numberOfConsumerThreads = 1;
-    @UriParam(label = "consumer", enums = "AUTO_SPLIT,STICKY",
+    @UriParam(label = "consumer", enums = "AUTO_SPLIT",
               description = "The key shared policy of the consumers, for the KEY_SHARED subscription type. AUTO_SPLIT has "
-                            + "the broker split the hash range of the message keys over the consumers. STICKY needs hash "
-                            + "ranges assigned to each consumer, which Camel does not set, so the Pulsar client rejects it and "
-                            + "the consumer fails to start.")
+                            + "the broker split the hash range of the message keys over the consumers. The STICKY policy of "
+                            + "the Pulsar client needs hash ranges assigned to each consumer, which Camel does not set, so it "
+                            + "is not supported.")
     private String keySharedPolicy;
     @UriParam(label = "producer", defaultValue = "30000",
               description = "The time in milliseconds within which the broker must acknowledge a sent message, otherwise the "
@@ -194,18 +195,20 @@ public class PulsarConfiguration implements Cloneable {
               defaultValue = "50000",
               description = "The maximum number of pending messages across all the partitions of a partitioned topic, each "
                             + "partition having its own queue of pending messages. The maxPendingMessages value is reduced if "
-                            + "(number of partitions * maxPendingMessages) exceeds this value. Must be at least "
-                            + "maxPendingMessages.")
+                            + "(number of partitions * maxPendingMessages) exceeds this value. When it is lower than "
+                            + "maxPendingMessages, maxPendingMessages is used.")
+    @Metadata(deprecationNote = "The Pulsar client deprecates it, as it limits the memory used by the pending messages of"
+                                + " all the producers of a client instead")
     @Deprecated
     private int maxPendingMessagesAcrossPartitions = 50000;
     @UriParam(label = "producer",
               defaultValue = "1000",
               description = "The maximum time in microseconds that the producer holds the messages to send them in one "
-                            + "batch, when batchingEnabled is true. Must be at least 1000 (1 millisecond).")
+                            + "batch. Only used when batchingEnabled is true, and then it must be at least 1000 "
+                            + "(1 millisecond).")
     private long batchingMaxPublishDelayMicros = TimeUnit.MILLISECONDS.toMicros(1);
     @UriParam(label = "producer", defaultValue = "1000",
-              description = "The maximum number of messages in a batch. Currently not passed to the Pulsar client: the "
-                            + "producer uses the maxPendingMessages value as the maximum number of messages in a batch.")
+              description = "The maximum number of messages in a batch, when batchingEnabled is true.")
     private int batchingMaxMessages = 1000;
     @UriParam(label = "producer",
               defaultValue = "true",

@@ -110,7 +110,8 @@ public class OpensearchConfiguration {
     private int scrollKeepAliveMs = OpensearchConstants.DEFAULT_SCROLL_KEEP_ALIVE_MS;
     @UriParam(label = "advanced",
               description = "Whether to start the Sniffer of the OpenSearch REST client, which reads the nodes of the"
-                            + " cluster from its Nodes Info API at an interval and updates the nodes that the client uses. Not"
+                            + " cluster from its Nodes Info API at an interval and updates the nodes that the client uses. The"
+                            + " nodes it finds get the scheme of the configured hosts: https when enableSSL is set. Not"
                             + " used when the client option of the component or the openSearchClient option is set.")
     private boolean enableSniffer;
     @UriParam(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_SNIFFER_INTERVAL,
@@ -123,8 +124,14 @@ public class OpensearchConfiguration {
                             + " Sniffer, so this option has no effect.")
     private int sniffAfterFailureDelay = OpensearchConstants.DEFAULT_AFTER_FAILURE_DELAY;
     @UriParam(label = "advanced", defaultValue = "ObjectNode",
-              description = "The class to use when deserializing the documents.")
+              description = "The class to use when deserializing the documents. The CamelOpensearchDocumentClass header"
+                            + " replaces this option when allowDocumentClassFromHeader is enabled.")
     private Class<?> documentClass = ObjectNode.class;
+    @UriParam(label = "advanced", defaultValue = "false", security = "insecure:serialization",
+              description = "Whether the CamelOpensearchDocumentClass header, when set, is used instead of the"
+                            + " documentClass option as the class to use when deserializing the documents. The header is"
+                            + " ignored by default. Enable it only when the routes control the value of the header.")
+    private boolean allowDocumentClassFromHeader;
     @UriParam(label = "advanced",
               description = "The HostnameVerifier to use for the HTTPS connections, when enableSSL is set. By default none is"
                             + " set, and the HTTP client checks the host name itself.")
@@ -317,6 +324,14 @@ public class OpensearchConfiguration {
 
     public void setDocumentClass(Class<?> documentClass) {
         this.documentClass = documentClass;
+    }
+
+    public boolean isAllowDocumentClassFromHeader() {
+        return allowDocumentClassFromHeader;
+    }
+
+    public void setAllowDocumentClassFromHeader(boolean allowDocumentClassFromHeader) {
+        this.allowDocumentClassFromHeader = allowDocumentClassFromHeader;
     }
 
     public HostnameVerifier getHostnameVerifier() {

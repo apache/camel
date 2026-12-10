@@ -36,7 +36,8 @@ public class KubernetesConfigMapVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Whether to reload the CamelContext when a Kubernetes config map listed in configmaps is updated. Camel watches
+     * Whether to reload the CamelContext when a Kubernetes config map is updated: one listed in configmaps, or one that
+     * a configmap or configmap-binary property placeholder looked up through the Kubernetes API server. Camel watches
      * the config maps of the namespace of its Kubernetes client.
      */
     public void setRefreshEnabled(boolean refreshEnabled) {
@@ -49,7 +50,8 @@ public class KubernetesConfigMapVaultConfiguration extends VaultConfiguration {
 
     /**
      * The Kubernetes config maps to watch, separated by comma: a config map matches when its name contains the value,
-     * or matches it as a wildcard or regular expression pattern. Only these config maps trigger the reload.
+     * or matches it as a wildcard or regular expression pattern. These config maps trigger the reload in addition to
+     * the ones that configmap and configmap-binary property placeholders look up through the Kubernetes API server.
      */
     public void setConfigmaps(@Nullable String configmaps) {
         this.configmaps = configmaps;

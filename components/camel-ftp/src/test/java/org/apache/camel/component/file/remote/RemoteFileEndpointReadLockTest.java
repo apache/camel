@@ -172,6 +172,44 @@ class RemoteFileEndpointReadLockTest extends CamelTestSupport {
         assertEquals("none", readLock.get("defaultValue"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "ftp", "ftps", "sftp" })
+    void readLockDefaultsInTheCatalogAreTheRemoteDefaults(String scheme) throws Exception {
+        // the remote endpoints wait longer for a read lock than the file component (1000/10000), as each check is a
+        // request to the server: the catalog must show the defaults that the endpoint actually uses
+        JsonObject properties = parameters(scheme);
+        RemoteFileEndpoint<?> endpoint = context.getEndpoint(scheme + "://localhost/inbox", RemoteFileEndpoint.class);
+
+        assertEquals(5000L, endpoint.getReadLockCheckInterval());
+        assertEquals(20000L, endpoint.getReadLockTimeout());
+        assertEquals(5000L, ((Number) ((JsonObject) properties.get("readLockCheckInterval")).get("defaultValue")).longValue());
+        assertEquals(20000L, ((Number) ((JsonObject) properties.get("readLockTimeout")).get("defaultValue")).longValue());
+        assertEquals(3L, ((Number) ((JsonObject) properties.get("maximumReconnectAttempts")).get("defaultValue")).longValue());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "ftp", "ftps", "sftp" })
+    void readLockMarkerFileIsNotAnOption(String scheme) throws Exception {
+        // the read locks of the remote components never create a marker file, so the option is not offered, but an
+        // existing uri that sets it still works (the setter of GenericFileEndpoint is still there, and has no effect)
+        assertNull(parameters(scheme).get("readLockMarkerFile"));
+        assertNotNull(context.getEndpoint(scheme + "://localhost/inbox?readLockMarkerFile=false"));
+    }
+
+    @Test
+    void readLockIntervalAndTimeoutCanBeSet() {
+        RemoteFileEndpoint<?> endpoint = context.getEndpoint(
+                "sftp://localhost/inbox?readLockCheckInterval=250&readLockTimeout=1000", RemoteFileEndpoint.class);
+
+        assertEquals(250L, endpoint.getReadLockCheckInterval());
+        assertEquals(1000L, endpoint.getReadLockTimeout());
+    }
+
+    private JsonObject parameters(String scheme) throws Exception {
+        String json = ((CatalogCamelContext) context).getComponentParameterJsonSchema(scheme);
+        return (JsonObject) ((JsonObject) Jsoner.deserialize(json)).get("properties");
+    }
+
     private Object ftpReadLock(String readLock) {
         FtpEndpoint<?> endpoint = context.getEndpoint("ftp://localhost/inbox?readLock=" + readLock, FtpEndpoint.class);
         return ((GenericFileProcessStrategySupport<?>) endpoint.createGenericFileStrategy()).getExclusiveReadLockStrategy();

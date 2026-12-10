@@ -27,8 +27,8 @@ public final class AlibabaOtsHeaders {
     public static final String OPERATION = AlibabaOtsProperties.OPERATION;
 
     @Metadata(label = "producer",
-              description = "The request ID that Tablestore returns in the response to the operation. The producer sets it when"
-                            + " the operation succeeds.",
+              description = "The request ID that Tablestore returns in the response to the operation. The producer removes it"
+                            + " before a request, and sets it from the response.",
               javaType = "String")
     public static final String REQUEST_ID = AlibabaOtsProperties.REQUEST_ID;
 

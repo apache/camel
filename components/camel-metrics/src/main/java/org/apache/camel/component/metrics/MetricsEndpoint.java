@@ -46,8 +46,8 @@ public class MetricsEndpoint extends DefaultEndpoint {
 
     protected final MetricRegistry registry;
 
-    @UriPath(description = "The type of the metric. If the URI gives only a name, as in metrics:myName, the type is meter.")
-    @Metadata(required = true)
+    @UriPath(description = "The type of the metric. If the URI gives only a name, as in metrics:myName, the type is meter.",
+             defaultValue = "meter")
     protected final MetricsType metricsType;
     @UriPath(description = "The name of the metric in the MetricRegistry. A CamelMetricsName header that is not empty"
                            + " replaces this option.")
@@ -65,9 +65,9 @@ public class MetricsEndpoint extends DefaultEndpoint {
                             + " warning and does not update the histogram. The CamelMetricsHistogramValue header replaces"
                             + " this option.")
     private Long value;
-    @UriParam(description = "For the counter type: the amount to add to the counter. It wins over decrement, and if neither is"
-                            + " set the counter is incremented by one. The CamelMetricsCounterIncrement header replaces this"
-                            + " option.")
+    @UriParam(description = "For the counter type: the amount to add to the counter. It wins over the decrement option, and if"
+                            + " neither is set the counter is incremented by one. The CamelMetricsCounterIncrement header"
+                            + " replaces this option, and a CamelMetricsCounterDecrement header wins over it.")
     private Long increment;
     @UriParam(description = "For the counter type: the amount to subtract from the counter, used only when no increment is set"
                             + " by the option or the CamelMetricsCounterIncrement header. The CamelMetricsCounterDecrement"

@@ -43,6 +43,7 @@ import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogDoc;
 import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogKamelet;
 import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogLanguage;
 import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogOther;
+import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogRecipe;
 import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogTransformer;
 import org.apache.camel.dsl.jbang.core.commands.config.ConfigCommand;
 import org.apache.camel.dsl.jbang.core.commands.config.ConfigGet;
@@ -309,7 +310,8 @@ public class CamelJBangMain implements Command<CommandInvocation> {
                     .addSubcommand("kamelet", CommandTree.lazy(() -> cmd(new CatalogKamelet())))
                     .addSubcommand("transformer", CommandTree.lazy(() -> cmd(new CatalogTransformer())))
                     .addSubcommand("language", CommandTree.lazy(() -> cmd(new CatalogLanguage())))
-                    .addSubcommand("other", CommandTree.lazy(() -> cmd(new CatalogOther()))));
+                    .addSubcommand("other", CommandTree.lazy(() -> cmd(new CatalogOther())))
+                    .addSubcommand("recipe", CommandTree.lazy(() -> cmd(new CatalogRecipe()))));
         }
         if (shouldCreate(only, "cmd")) {
             commandLine.addSubcommand("cmd", new CommandTree(cmd(new CamelAction()))

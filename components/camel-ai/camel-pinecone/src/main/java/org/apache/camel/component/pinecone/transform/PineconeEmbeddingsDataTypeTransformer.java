@@ -24,7 +24,6 @@ import com.google.protobuf.Value;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import org.apache.camel.Message;
-import org.apache.camel.ai.CamelLangchain4jAttributes;
 import org.apache.camel.component.pinecone.PineconeVectorDbHeaders;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
@@ -32,6 +31,7 @@ import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.DataType;
 import org.apache.camel.spi.DataTypeTransformer;
 import org.apache.camel.spi.Transformer;
+import org.apache.camel.support.EmbeddingHelper;
 
 /**
  * Maps a LangChain4j Embeddings to a Pinecone InsertParam/Upsert Param to write an embeddings vector on a Pinecone
@@ -55,12 +55,7 @@ public class PineconeEmbeddingsDataTypeTransformer extends Transformer {
 
     @Override
     public void transform(Message message, DataType fromType, DataType toType) {
-        Embedding embedding = message.getHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR, Embedding.class);
-        if (embedding == null) {
-            throw new IllegalArgumentException(
-                    "Missing embedding vector header '" + CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR
-                                               + "'. Ensure the langchain4j-embeddings component is called before this transformer.");
-        }
+        Embedding embedding = EmbeddingHelper.getMandatoryEmbeddingVector(message, Embedding.class);
         TextSegment text = message.getBody(TextSegment.class);
         String indexId = message.getHeader(PineconeVectorDbHeaders.INDEX_ID, UUID.randomUUID(), String.class);
         // the index name is left unset when the route does not set it, so that the producer uses the indexName

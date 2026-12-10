@@ -22,5 +22,6 @@ public enum PgVectorAction {
     DROP_TABLE,
     UPSERT,
     DELETE,
+    DELETE_BY_FILTER,
     SIMILARITY_SEARCH
 }

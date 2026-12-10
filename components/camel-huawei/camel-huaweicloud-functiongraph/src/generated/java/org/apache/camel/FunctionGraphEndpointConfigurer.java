@@ -27,6 +27,8 @@ public class FunctionGraphEndpointConfigurer extends PropertyConfigurerSupport i
         case "accesskey":
         case "accessKey": target.setAccessKey(property(camelContext, java.lang.String.class, value)); return true;
         case "endpoint": target.setEndpoint(property(camelContext, java.lang.String.class, value)); return true;
+        case "functiongraphclient":
+        case "functionGraphClient": target.setFunctionGraphClient(property(camelContext, com.huaweicloud.sdk.functiongraph.v2.FunctionGraphClient.class, value)); return true;
         case "functionname":
         case "functionName": target.setFunctionName(property(camelContext, java.lang.String.class, value)); return true;
         case "functionpackage":
@@ -60,6 +62,8 @@ public class FunctionGraphEndpointConfigurer extends PropertyConfigurerSupport i
         case "accesskey":
         case "accessKey": return java.lang.String.class;
         case "endpoint": return java.lang.String.class;
+        case "functiongraphclient":
+        case "functionGraphClient": return com.huaweicloud.sdk.functiongraph.v2.FunctionGraphClient.class;
         case "functionname":
         case "functionName": return java.lang.String.class;
         case "functionpackage":
@@ -94,6 +98,8 @@ public class FunctionGraphEndpointConfigurer extends PropertyConfigurerSupport i
         case "accesskey":
         case "accessKey": return target.getAccessKey();
         case "endpoint": return target.getEndpoint();
+        case "functiongraphclient":
+        case "functionGraphClient": return target.getFunctionGraphClient();
         case "functionname":
         case "functionName": return target.getFunctionName();
         case "functionpackage":

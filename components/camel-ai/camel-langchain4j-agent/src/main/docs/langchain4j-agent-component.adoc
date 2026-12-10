@@ -277,6 +277,126 @@ AgentConfiguration configuration = new AgentConfiguration()
 
 The customizer runs in `AbstractAgent.configureBuilder()` after all standard Camel wiring (tool providers, MCP, guardrails, RAG, and the first-class tool-calling options above) and before `build()` is called.
 
+==== Route guardrails
+
+With the `guardrailTags` option, Camel routes check the prompt and the answer of the agent: the routes that start from
+an xref:ai-guardrail-component.adoc[AI Guardrail] endpoint with one of the tags. The `input` routes run before the
+model is called, the `output` routes on its answer. A route passes the text (outcome `success`), replaces it
+(`rewrite`) or rejects it (`failure` or `fatal`, LangChain4j then throws an `InputGuardrailException` or
+`OutputGuardrailException`). The outcome is required: a route that sets none rejects the text, unless its endpoint
+sets `implicitSuccess=true`.
+
+The option is used by agents defined in YAML or XML. Outside this component, attach the
+`CamelRouteInputGuardrail` and `CamelRouteOutputGuardrail` classes of `camel-langchain4j-core` to the AI service
+(see the xref:ai-guardrail-component.adoc[AI Guardrail] component). An agent without `guardrailTags` is not guarded
+by routes.
+
+A tag may have `input` routes, `output` routes or both: once the context has started all routes, the agent checks the
+prompt with the tags that have an `input` route, and the answer with the tags that have an `output` route. The rules:
+
+* *Startup check*: a tag with no route at all fails the start of the agent route when it starts with the context, or
+at each start with the supervising route controller, so the agent is never silently unguarded. The startup logs one
+`INFO` line per tag and producer (two routes that send to the same endpoint URI each log it):
++
+----
+ai-guardrail: agent support: tag 'support': input=1 route(s), output=0 route(s)
+----
+* *Late routes*: the split by type is made once all routes are started (or at the first call of an agent route added
+or restarted later), and made again at the next call once a tag has a route of a type it had none of. So the
+guardrail routes may be defined after the agent route, or added later; one with `autoStartup=false` counts, and fails
+the calls closed until it starts. A call before all routes are started checks both types for every tag, so a type
+with no route yet fails it closed. The calls of an agent route added later fail closed until the tag has a route.
+* *Removed guardrail routes*: a type is not dropped while the agent endpoint exists: once all guardrail routes of a
+type of a tag are removed, the calls fail closed until one is added again, also after the agent route restarts.
+* *Removed agent route*: removing the agent route removes its endpoint: when it is added again, only the types the
+tags have routes of at that time are checked.
+* *Empty value*: an empty `guardrailTags` (for example a property placeholder that resolves to empty) fails the
+startup.
+* *Inline agents only*: the option requires `camel-ai-guardrail` on the classpath, and only works when Camel creates
+the agent (from `agentConfiguration` or `provider`). An endpoint with `agent`, `agentFactory` or an `Agent` bean from
+the registry (autowired, or looked up by the agent id) fails the startup, also when `guardrailTags` is set on the
+component: remove that agent, or put the guardrails into it.
+* *lazyStartProducer*: with `lazyStartProducer=true` these startup errors surface at the first call instead, which
+fails.
+
+._Java DSL: reject a prompt with a US social security number_
+[source,java]
+----
+from("direct:support")
+    .to("langchain4j-agent:support?agentConfiguration=#supportAgentConfig&guardrailTags=support");
+
+from("ai-guardrail:no-ssn?type=input&tags=support")
+    .choice()
+        .when(body().regex("(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*"))
+            .setHeader("CamelAiGuardrailOutcome", constant("failure"))
+            .setHeader("CamelAiGuardrailMessage", constant("SSN is not allowed"))
+        .otherwise()
+            .setHeader("CamelAiGuardrailOutcome", constant("success"))
+    .end();
+----
+
+._YAML DSL: the same agent and guardrail route_
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:support
+      steps:
+        - to:
+            uri: langchain4j-agent:support
+            parameters:
+              agentConfiguration: "#supportAgentConfig"
+              guardrailTags: support
+- route:
+    from:
+      uri: ai-guardrail:no-ssn
+      parameters:
+        type: input
+        tags: support
+      steps:
+        - choice:
+            when:
+              - simple: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+                steps:
+                  - setHeader:
+                      name: CamelAiGuardrailOutcome
+                      constant: failure
+                  - setHeader:
+                      name: CamelAiGuardrailMessage
+                      constant: SSN is not allowed
+            otherwise:
+              steps:
+                - setHeader:
+                    name: CamelAiGuardrailOutcome
+                    constant: success
+----
+
+The route guardrails run before the guardrail classes of the `AgentConfiguration` (`withInputGuardrailClasses`,
+`withOutputGuardrailClasses`), which get the rewritten text. They replace the guardrail instances that an
+`aiServicesCustomizer` sets, only for the types (input, output) that the tags have routes of.
+
+An `output` route can also return `retry` or `reprompt` (text in `CamelAiGuardrailReprompt`): the agent then calls
+the model again (see the xref:ai-guardrail-component.adoc[AI Guardrail] component). The `guardrailMaxRetries` option
+sets how many times the output guardrails check an answer, the first one included: `3` allows two retries, `0` or `1`
+disables them. When it is not set, the value of an `aiServicesCustomizer` (`outputGuardrailsConfig`) applies, else
+the LangChain4j default (`2`, one retry), or on Quarkus `quarkus.langchain4j.guardrails.max-retries` (default `3`).
+On Quarkus, a customizer that uses `OutputGuardrailsConfig.builder()` can be overridden by
+`quarkus.langchain4j.guardrails.max-retries`.
+When it is set, it wins over both. When the retries are exhausted, the call fails with an `OutputGuardrailException`.
+The option also applies to the guardrail classes of the `AgentConfiguration`. It only works when Camel creates the
+agent (`agentConfiguration` or `provider`): with `agent`, `agentFactory` or an `Agent` bean from the registry, the
+producer fails to start. A negative value fails the startup.
+
+[source,yaml]
+----
+- to:
+    uri: langchain4j-agent:support
+    parameters:
+      agentConfiguration: "#supportAgentConfig"
+      guardrailTags: support
+      guardrailMaxRetries: 3
+----
+
 ==== Concurrent tool execution
 
 When the LLM requests multiple tools in a single turn, LangChain4j can invoke them in parallel via `AgentConfiguration.withExecuteToolsConcurrently()`. Camel route tools (`ai-tool:` consumers discovered through `tags`) run each invocation on an isolated exchange copy, so concurrent execution does not corrupt the producer exchange.

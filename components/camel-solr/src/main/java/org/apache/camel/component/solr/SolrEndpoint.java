@@ -52,7 +52,7 @@ import org.slf4j.LoggerFactory;
  * Index, search and delete documents in Apache Solr.
  */
 @UriEndpoint(firstVersion = "4.8.0", scheme = "solr", title = "Solr", syntax = "solr:host:port/basePath", producerOnly = true,
-             category = { Category.SEARCH, Category.MONITORING }, headersClass = SolrConstants.class)
+             category = { Category.SEARCH }, headersClass = SolrConstants.class)
 @BodyTypes(producerIn = @BodyType(value = Carrier.ANY,
                                   byOption = @BodyType.When(option = "operation", value = "DELETE",
                                                             carriers = { Carrier.TEXT, Carrier.LIST }),
@@ -151,7 +151,7 @@ public class SolrEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         final HttpJdkSolrClient.Builder builder = new HttpJdkSolrClient.Builder(configuration.getSolrBaseUrl());
         builder.withConnectionTimeout(configuration.getConnectionTimeout(), TimeUnit.MILLISECONDS);
         builder.withRequestTimeout(configuration.getRequestTimeout(), TimeUnit.MILLISECONDS);
-        if (ObjectHelper.isNotEmpty(configuration.getUsername()) && ObjectHelper.isNotEmpty(configuration.getPassword())) {
+        if (checkCredentials()) {
             builder.withBasicAuthCredentials(configuration.getUsername(), configuration.getPassword());
         }
         if (checkSslConfiguration()) {
@@ -165,6 +165,26 @@ public class SolrEndpoint extends DefaultEndpoint implements EndpointServiceLoca
             builder.withDefaultCollection(configuration.getCollection());
         }
         return builder.build();
+    }
+
+    /**
+     * Checks that the username and password options of the client that Camel creates are set together, as the client
+     * sends credentials only when both are set.
+     *
+     * @return true when both are set, so the client uses HTTP basic authentication
+     */
+    private boolean checkCredentials() {
+        final boolean username = ObjectHelper.isNotEmpty(configuration.getUsername());
+        final boolean password = ObjectHelper.isNotEmpty(configuration.getPassword());
+        if (username != password) {
+            throw new IllegalArgumentException(
+                    "The " + (username ? "username" : "password") + " option is set, but the "
+                                               + (username ? "password" : "username")
+                                               + " option is not, so the client would send no credentials to Solr. Set"
+                                               + " both options for HTTP basic authentication, or neither, on endpoint: "
+                                               + URISupport.sanitizeUri(getEndpointUri()));
+        }
+        return username;
     }
 
     /**

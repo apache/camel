@@ -39,7 +39,8 @@ public @interface ApiParam {
     ApiMethod[] apiMethods();
 
     /**
-     * Whether the parameter is optional (in some rare circumstances the parameter may be required)
+     * Whether the parameter is optional for every api method that has it. Whether it is optional for a given api method
+     * is {@link ApiMethod#optional()}, as a parameter can be required for one method and optional for another.
      */
     boolean optional() default false;
 

@@ -136,7 +136,10 @@ class KameletToolsTest {
         assertThat(binary.body()).startsWith("bytes");
         assertThat(s3.dataTypes()).anyMatch(dt -> "aws2-s3:application-cloudevents".equals(dt.format())
                 && dt.body().startsWith("unchanged"));
-        // a Kamelet without data types has none
-        assertThat(tools.camel_catalog_kamelet_doc("log-sink", null).dataTypes()).isNull();
+        // a sink takes its body in: log-sink takes any body (since Kamelets 4.24 each Kamelet has its data types)
+        KameletTools.KameletDataTypeInfo log = tools.camel_catalog_kamelet_doc("log-sink", null).dataTypes().stream()
+                .filter(KameletTools.KameletDataTypeInfo::defaultType).findFirst().orElseThrow();
+        assertThat(log.direction()).isEqualTo("in");
+        assertThat(log.name()).isEqualTo("unchanged");
     }
 }

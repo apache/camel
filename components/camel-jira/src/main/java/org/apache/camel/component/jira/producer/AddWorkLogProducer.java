@@ -38,10 +38,8 @@ public class AddWorkLogProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) {
-        String issueKey = exchange.getIn().getHeader(ISSUE_KEY, String.class);
-        if (issueKey == null) {
-            throw new IllegalArgumentException("Missing exchange input header named " + ISSUE_KEY);
-        }
+        String issueKey = JiraIssueKeys.requireIssueKey(exchange,
+                "Missing exchange input header named " + ISSUE_KEY);
         String comment = exchange.getIn().getBody(String.class);
         if (comment == null) {
             throw new IllegalArgumentException("Missing exchange body, it should specify the string comment.");

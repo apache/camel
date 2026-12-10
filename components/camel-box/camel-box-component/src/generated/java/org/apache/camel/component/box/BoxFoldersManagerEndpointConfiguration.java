@@ -29,40 +29,40 @@ public final class BoxFoldersManagerEndpointConfiguration extends BoxConfigurati
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "copyFolder", description="The id of the destination folder"), @ApiMethod(methodName = "moveFolder", description="The id of the destination folder")})
     private String destinationFolderId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getFolderInfo", description="The information fields to retrieve, such as name or size; if null the standard fields are retrieved."), @ApiMethod(methodName = "getFolderItems", description="The item fields to retrieve for each child item; if null the standard fields are retrieved.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getFolderInfo", description="The information fields to retrieve, such as name or size; if null the standard fields are retrieved.", optional = true), @ApiMethod(methodName = "getFolderItems", description="The item fields to retrieve for each child item; if null the standard fields are retrieved.", optional = true)})
     private String[] fields;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "copyFolder", description="The id of folder to copy"), @ApiMethod(methodName = "createFolderSharedLink", description="The id of folder to create shared link on"), @ApiMethod(methodName = "deleteFolder", description="The id of folder to delete"), @ApiMethod(methodName = "getFolderInfo", description="The id of folder"), @ApiMethod(methodName = "getFolderItems", description="The id of folder"), @ApiMethod(methodName = "moveFolder", description="The id of folder to move"), @ApiMethod(methodName = "renameFolder", description="The id of folder to rename"), @ApiMethod(methodName = "updateFolderInfo", description="The id of folder to update")})
     private String folderId;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createFolder", description="The name of the folder to create; use path instead to create several levels of folders")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createFolder", description="The name of the folder to create; use path instead to create several levels of folders", optional = true)})
     private String folderName;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "updateFolderInfo", description="The Info object with the new values of the fields to change: only the fields set on it are sent to Box")})
     private com.box.sdk.BoxFolder.Info info;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getFolderItems", description="The maximum number of children to retrieve after the offset; used only together with offset, else all child items are retrieved.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getFolderItems", description="The maximum number of children to retrieve after the offset; used only together with offset, else all child items are retrieved.", optional = true)})
     private Long limit;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "renameFolder", description="The new name of folder")})
     private String newFolderName;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "copyFolder", description="The new name for copied folder; if newName is null, the copied folder has same name as the original."), @ApiMethod(methodName = "moveFolder", description="The new name of moved folder; if newName is null, the moved folder has same name as the original.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "copyFolder", description="The new name for copied folder; if newName is null, the copied folder has same name as the original.", optional = true), @ApiMethod(methodName = "moveFolder", description="The new name of moved folder; if newName is null, the moved folder has same name as the original.", optional = true)})
     private String newName;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getFolderItems", description="The index of first child item to retrieve; used only together with limit, else all child items are retrieved.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getFolderItems", description="The index of first child item to retrieve; used only together with limit, else all child items are retrieved.", optional = true)})
     private Long offset;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createFolder", description="The id of parent folder")})
     private String parentFolderId;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createFolder", description="The folder names of the path from the parent folder to the folder to return, used instead of folderName; the folders that do not exist yet are created"), @ApiMethod(methodName = "getFolder", description="Sequence of Box folder names from root folder to returned folder; if null or empty, the root folder is returned.")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createFolder", description="The folder names of the path from the parent folder to the folder to return, used instead of folderName; the folders that do not exist yet are created", optional = true), @ApiMethod(methodName = "getFolder", description="Sequence of Box folder names from root folder to returned folder; if null or empty, the root folder is returned.")})
     private String[] path;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createFolderSharedLink", description="The permissions of the shared link: whether it allows to download and preview the files; the method fails when it is not set.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createFolderSharedLink", description="The permissions of the shared link: whether it allows to download and preview the files; if not set, the field is not sent and the default permissions of the access level apply.", optional = true)})
     private com.box.sdk.BoxSharedLink.Permissions permissions;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "createFolderSharedLink", description="The date and time at which the shared link expires; the method fails when it is not set.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createFolderSharedLink", description="The date and time at which the shared link expires; if not set, the field is not sent and Box applies its default (for a new link, no expiry date).", optional = true)})
     private java.util.Date unshareDate;
 
     public com.box.sdk.BoxSharedLink.Access getAccess() {

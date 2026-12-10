@@ -86,6 +86,10 @@ public final class HashicorpVaultClient implements Closeable {
     private static final String AWS_SDK_CLASS = "software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider";
     // a class of the Google Cloud IAM Credentials library that the gcp-iam login needs
     private static final String GCP_IAM_CLASS = "com.google.cloud.iam.credentials.v1.IamCredentialsClient";
+    // the gcp-iam login, created by name: this class must not refer to it, nor to anything of the Google library
+    private static final String GCP_IAM_LOGIN = "org.apache.camel.component.hashicorp.vault.HashicorpVaultGcpIam";
+    private static final String GCP_IAM_MISSING = "The gcp-iam login needs the Google Cloud IAM Credentials library: add"
+                                                  + " the com.google.cloud:google-cloud-iamcredentials dependency";
     // the resource of the Azure login in the documentation of HashiCorp Vault
     static final String DEFAULT_AZURE_RESOURCE = "https://management.azure.com/";
     private static final String RENEWAL_THREAD = "HashicorpVaultTokenRenewal";
@@ -262,9 +266,7 @@ public final class HashicorpVaultClient implements Closeable {
             case GCP_IAM -> {
                 validateRole(settings, "gcp-iam");
                 if (ObjectHelper.loadClass(GCP_IAM_CLASS, HashicorpVaultClient.class.getClassLoader()) == null) {
-                    throw new IllegalArgumentException(
-                            "The gcp-iam login needs the Google Cloud IAM Credentials library: add the"
-                                                       + " com.google.cloud:google-cloud-iamcredentials dependency");
+                    throw new IllegalArgumentException(GCP_IAM_MISSING);
                 }
             }
             default -> throw new IllegalStateException("Unexpected login: " + settings.getAuthentication());
@@ -320,9 +322,25 @@ public final class HashicorpVaultClient implements Closeable {
             case AWS_IAM -> HashicorpVaultAwsIam.authentication(settings, loginClient, closeOnStop);
             case AZURE_MSI -> new AzureMsiAuthentication(azureMsiOptions(settings), loginClient, metadataClient());
             case GCP_GCE -> new GcpComputeAuthentication(gcpComputeOptions(settings), loginClient, metadataClient());
-            // in a class of its own, as it needs the Google Cloud IAM Credentials library, an optional dependency
-            case GCP_IAM -> HashicorpVaultGcpIam.authentication(settings, loginClient);
+            // created by name, as it needs the Google Cloud IAM Credentials library, an optional dependency
+            case GCP_IAM -> gcpIamLogin().authentication(settings, loginClient);
         };
+    }
+
+    /**
+     * The gcp-iam login, created by name
+     *
+     * @throws IllegalArgumentException when the Google Cloud IAM Credentials library is missing
+     */
+    private static HashicorpVaultLogin gcpIamLogin() {
+        try {
+            // from the loader of this class, as the login must implement its HashicorpVaultLogin; and not with
+            // Class.forName of a constant, which a native image would resolve at build time
+            Class<?> type = HashicorpVaultClient.class.getClassLoader().loadClass(GCP_IAM_LOGIN);
+            return (HashicorpVaultLogin) type.getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException | LinkageError e) {
+            throw new IllegalArgumentException(GCP_IAM_MISSING, e);
+        }
     }
 
     static AppRoleAuthenticationOptions appRoleOptions(HashicorpVaultClientSettings settings) {

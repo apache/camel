@@ -37,7 +37,7 @@ import org.apache.camel.support.DefaultEndpoint;
  */
 @UriEndpoint(firstVersion = "3.12.0", scheme = "hwcloud-imagerecognition", title = "Huawei Cloud Image Recognition",
              syntax = "hwcloud-imagerecognition:operation",
-             category = { Category.CLOUD, Category.MESSAGING }, producerOnly = true)
+             category = { Category.CLOUD, Category.AI }, producerOnly = true)
 @BodyTypes(producerIn = @BodyType(value = Carrier.ANY,
                                   description = "Not used, not even for the image: the image comes from the imageContent option"
                                                 + " or the CamelHwCloudImageContent exchange property as base64, or from the"
@@ -56,7 +56,7 @@ import org.apache.camel.support.DefaultEndpoint;
 public class ImageRecognitionEndpoint extends DefaultEndpoint {
     @UriPath(description = "The operation that the producer performs: celebrityRecognition to recognize the celebrities in"
                            + " the image, or tagRecognition to return tags for the objects, scenes and concepts in the image.",
-             displayName = "Operation name", label = "producer")
+             displayName = "Operation name", label = "producer", enums = "celebrityRecognition,tagRecognition")
     @Metadata(required = true)
     private String operation;
 
@@ -70,13 +70,13 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
     @UriParam(description = "The access key ID (AK) of the Huawei Cloud account, which signs the requests to Image Recognition."
                             + " If not set, the accessKey of the serviceKeys option is used.",
               displayName = "Account access key (AK)", security = "secret")
-    @Metadata(required = true)
+    @Metadata(required = false)
     private String accessKey;
 
     @UriParam(description = "The secret access key (SK) of the Huawei Cloud account, which signs the requests to Image"
                             + " Recognition. If not set, the secretKey of the serviceKeys option is used.",
               displayName = "Account secret key (SK)", security = "secret")
-    @Metadata(required = true)
+    @Metadata(required = false)
     private String secretKey;
 
     @UriParam(description = "The ID of the Huawei Cloud project that the requests to Image Recognition are made in.",
@@ -118,7 +118,7 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
                             + " the producer looks up the endpoint of this region in the Huawei Cloud SDK, and fails for a"
                             + " region that the SDK does not know.",
               displayName = "Service region")
-    @Metadata(required = true)
+    @Metadata(required = false)
     private String region;
 
     @UriParam(description = "The URL of Image Recognition, for example https://image.cn-north-4.myhuaweicloud.com. If set,"
@@ -145,7 +145,7 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
     @UriParam(description = "The language of the tags that tagRecognition returns: zh for Chinese or en for English. The"
                             + " CamelHwCloudImageTagLanguage exchange property replaces this option. The producer rejects"
                             + " any other value.",
-              displayName = "Tag Language", defaultValue = "zh")
+              displayName = "Tag Language", defaultValue = "zh", enums = "zh,en")
     @Metadata(required = false)
     private String tagLanguage = ImageRecognitionConstants.TAG_LANGUAGE_ZH;
 
@@ -163,6 +163,11 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
     @Metadata(required = false)
     private int tagLimit = ImageRecognitionConstants.DEFAULT_TAG_LIMIT;
 
+    @UriParam(description = "An existing ImageClient for the producer to use, usually a reference to a bean in the registry."
+                            + " When it is set, the producer does not create a client, so the endpoint, region, proxy and"
+                            + " ignoreSslVerification options do not configure one, and the accessKey, secretKey and"
+                            + " serviceKeys options are not needed.",
+              displayName = "Image client", label = "advanced")
     private ImageClient imageClient;
 
     public ImageRecognitionEndpoint() {

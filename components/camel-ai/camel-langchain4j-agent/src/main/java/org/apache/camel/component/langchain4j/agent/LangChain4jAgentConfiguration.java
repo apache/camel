@@ -84,6 +84,29 @@ public class LangChain4jAgentConfiguration implements Cloneable {
                             + " removes tags from this list for one message.")
     private String tags;
 
+    @UriParam(description = "A comma-separated list of guardrail tags. The agent checks each message with the routes that"
+                            + " start from an ai-guardrail endpoint with one of these tags: the input routes before the"
+                            + " model is called, the output routes on its answer. A tag may have input routes, output"
+                            + " routes or both. A tag without any route fails the startup when the agent starts"
+                            + " with the context; for an agent route added later, its calls fail until the tag has a"
+                            + " route. Requires"
+                            + " camel-ai-guardrail on the classpath."
+                            + " Only works when Camel creates the agent, from agentConfiguration or provider: an endpoint"
+                            + " with agent or agentFactory, or with an Agent bean from the registry (autowired or looked up"
+                            + " by the agent id), fails to start, also when the option is set on the component.")
+    private String guardrailTags;
+
+    @UriParam
+    @Metadata(description = "The maximum number of times the output guardrails check an answer of the model, the first"
+                            + " one included: a retry or reprompt outcome calls the model again at most this value minus"
+                            + " one times. 0 or 1 disable retries. When not set, the max retries of the agentConfiguration"
+                            + " (aiServicesCustomizer) apply, else the default of the AI framework: 2 (one retry) in"
+                            + " LangChain4j, quarkus.langchain4j.guardrails.max-retries (3) on Quarkus. When set, it wins"
+                            + " over both. Only works when Camel creates the agent, from agentConfiguration or provider:"
+                            + " with agent, agentFactory or an Agent bean from the registry, the producer fails to start."
+                            + " A negative value is rejected.")
+    private Integer guardrailMaxRetries;
+
     @UriParam(description = "The MCP (Model Context Protocol) clients, of type dev.langchain4j.mcp.client.McpClient, whose"
                             + " tools are offered to the model, as references to beans in the registry, for example"
                             + " #myMcpClient1,#myMcpClient2. The producer does not close them.",
@@ -177,6 +200,26 @@ public class LangChain4jAgentConfiguration implements Cloneable {
 
     public void setTags(String tags) {
         this.tags = tags;
+    }
+
+    public String getGuardrailTags() {
+        return guardrailTags;
+    }
+
+    public void setGuardrailTags(String guardrailTags) {
+        this.guardrailTags = guardrailTags;
+    }
+
+    public Integer getGuardrailMaxRetries() {
+        return guardrailMaxRetries;
+    }
+
+    public void setGuardrailMaxRetries(Integer guardrailMaxRetries) {
+        if (guardrailMaxRetries != null && guardrailMaxRetries < 0) {
+            throw new IllegalArgumentException(
+                    "guardrailMaxRetries must be zero or positive, but was: " + guardrailMaxRetries);
+        }
+        this.guardrailMaxRetries = guardrailMaxRetries;
     }
 
     public String getProvider() {

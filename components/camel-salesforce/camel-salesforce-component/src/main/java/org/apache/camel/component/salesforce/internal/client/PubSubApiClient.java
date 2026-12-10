@@ -59,6 +59,7 @@ import org.apache.avro.io.DecoderFactory;
 import org.apache.avro.io.EncoderFactory;
 import org.apache.avro.reflect.ReflectDatumReader;
 import org.apache.avro.reflect.ReflectDatumWriter;
+import org.apache.avro.specific.SpecificData;
 import org.apache.avro.specific.SpecificDatumReader;
 import org.apache.avro.specific.SpecificDatumWriter;
 import org.apache.avro.specific.SpecificRecord;
@@ -279,10 +280,11 @@ public class PubSubApiClient extends ServiceSupport {
         }
         byte[] bytes;
         if (body instanceof IndexedRecord indexedRecord) {
-            if (body instanceof GenericRecord genericRecord) {
+            if (body instanceof SpecificRecord specificRecord) {
+                bytes = getBytes(body, new SpecificDatumWriter<>(
+                        specificRecord.getSchema(), SpecificData.getForClass(specificRecord.getClass())));
+            } else if (body instanceof GenericRecord genericRecord) {
                 bytes = getBytes(body, new GenericDatumWriter<>(genericRecord.getSchema()));
-            } else if (body instanceof SpecificRecord) {
-                bytes = getBytes(body, new SpecificDatumWriter<>());
             } else {
                 throw new IllegalArgumentException(
                         "Body is of unexpected type: " + indexedRecord.getClass().getName());
@@ -329,6 +331,9 @@ public class PubSubApiClient extends ServiceSupport {
             this.consumer = consumer;
             this.eventClassMap = consumer.getEventClassMap();
             this.pojoClass = consumer.getPojoClass();
+            if (pojoClass != null) {
+                PubSubAvroClassTrust.trustReflectClass(pojoClass);
+            }
             this.initialReplayPreset = initialReplayPreset;
             this.initialReplayId = initialReplayId;
             this.fallbackToLatestReplayId = fallbackToLatestReplayId;
