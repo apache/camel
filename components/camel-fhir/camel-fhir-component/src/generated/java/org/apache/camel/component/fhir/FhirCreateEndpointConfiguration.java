@@ -23,19 +23,19 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class FhirCreateEndpointConfiguration extends FhirConfiguration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null"), @ApiMethod(methodName = "resource", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null", optional = true)})
     private java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION_OUTCOME (an OperationOutcome), or null to send no Prefer header"), @ApiMethod(methodName = "resource", description="The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION_OUTCOME (an OperationOutcome), or null to send no Prefer header")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION_OUTCOME (an OperationOutcome), or null to send no Prefer header", optional = true)})
     private ca.uhn.fhir.rest.api.PreferReturnEnum preferReturn;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to create")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to create", optional = true)})
     private org.hl7.fhir.instance.model.api.IBaseResource resource;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to create, as JSON or XML text")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to create, as JSON or XML text", optional = true)})
     private String resourceAsString;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="A search URL of the form [ResourceType]?[Parameters], such as Patient?identifier=123, which makes it a conditional create: the server creates the resource only if no resource matches the URL. May be null"), @ApiMethod(methodName = "resource", description="A search URL of the form [ResourceType]?[Parameters], such as Patient?identifier=123, which makes it a conditional create: the server creates the resource only if no resource matches the URL. May be null")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="A search URL of the form [ResourceType]?[Parameters], such as Patient?identifier=123, which makes it a conditional create: the server creates the resource only if no resource matches the URL. May be null", optional = true)})
     private String url;
 
     public java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> getExtraParameters() {

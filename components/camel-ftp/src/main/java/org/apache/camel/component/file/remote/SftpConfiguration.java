@@ -35,10 +35,9 @@ public class SftpConfiguration extends BaseSftpConfiguration {
                             + " such as aes128-gcm@openssh.com,aes256-ctr. The names are those of JSch. If not set, the"
                             + " default list of JSch is used.")
     private String ciphers;
-    @UriParam(defaultValue = "WARN", enums = "TRACE,DEBUG,INFO,WARN,ERROR,OFF",
-              description = "The logging level for the log messages of JSch. WARN by default, as JSch logs a lot at INFO"
-                            + " level. JSch has one logger for all the SFTP endpoints, so the level of the endpoint that"
-                            + " connected last applies.")
+    @UriParam(label = "common", defaultValue = "WARN", enums = "TRACE,DEBUG,INFO,WARN,ERROR,OFF",
+              description = "The logging level for the log messages of JSch for the connections of this endpoint. WARN by"
+                            + " default, as JSch logs a lot at INFO level.")
     private LoggingLevel jschLoggingLevel = LoggingLevel.WARN;
     @UriParam(label = "advanced", defaultValue = "true",
               description = "Whether to check if a directory exists by listing it (ls) instead of changing into it (cd),"

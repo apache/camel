@@ -29,6 +29,11 @@ import com.fasterxml.jackson.annotation.JsonAnySetter;
 import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.TagConstants;
 
+/**
+ * @deprecated use camel-opentelemetry2 instead: <tt>camel run --observe</tt> keeps the spans in memory, and
+ *             <tt>camel cmd span</tt> shows them.
+ */
+@Deprecated(since = "4.25")
 public class DevSpanAdapter implements Span {
 
     // ConcurrentHashMap: tags (including isDone) are written from exchange threads and read

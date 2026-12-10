@@ -30,7 +30,10 @@ public class IggyComponent extends DefaultComponent implements SSLContextParamet
     @Metadata
     private IggyConfiguration configuration = new IggyConfiguration();
 
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Not supported: when true and a global SSLContextParameters is configured, the endpoints fail to"
+                            + " start, as the Iggy Java client has no option for these TLS settings. Use tlsEnabled and"
+                            + " tlsCertificatePath instead.")
     private boolean useGlobalSslContextParameters;
 
     @Override
@@ -65,7 +68,8 @@ public class IggyComponent extends DefaultComponent implements SSLContextParamet
     }
 
     /**
-     * Enable usage of global SSL context parameters.
+     * Not supported: when true and a global SSLContextParameters is configured, the endpoints fail to start, as the
+     * Iggy Java client has no option for these TLS settings. Use tlsEnabled and tlsCertificatePath instead.
      */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {

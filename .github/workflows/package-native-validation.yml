@@ -53,6 +53,7 @@ jobs:
   # ── macOS / Linux (POSIX validators) ──────────────────────────────
   posix-validator:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       matrix:
         os: [macos-latest, ubuntu-latest]

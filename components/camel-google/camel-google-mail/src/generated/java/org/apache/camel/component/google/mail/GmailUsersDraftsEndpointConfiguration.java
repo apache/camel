@@ -26,28 +26,28 @@ public final class GmailUsersDraftsEndpointConfiguration extends GoogleMailConfi
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The draft to create, whose message holds the email as a base64url-encoded RFC 2822 string in its raw field"), @ApiMethod(methodName = "send", description="The draft to send, identified by its id"), @ApiMethod(methodName = "update", description="The new content of the draft, whose message holds the email as a base64url-encoded RFC 2822 string in its raw field")})
     private com.google.api.services.gmail.model.Draft content;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="The format to return the draft in: minimal, full, raw or metadata, default full")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="The format to return the draft in: minimal, full, raw or metadata, default full", optional = true)})
     private java.lang.String format;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The ID of the draft to delete"), @ApiMethod(methodName = "get", description="The ID of the draft to retrieve"), @ApiMethod(methodName = "update", description="The ID of the draft to update")})
     private String id;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Include drafts from SPAM and TRASH in the results")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Include drafts from SPAM and TRASH in the results", optional = true)})
     private java.lang.Boolean includeSpamTrash;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of drafts to return, default 100, at most 500")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of drafts to return, default 100, at most 500", optional = true)})
     private java.lang.Long maxResults;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content"), @ApiMethod(methodName = "send", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content"), @ApiMethod(methodName = "update", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content", optional = true), @ApiMethod(methodName = "send", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content", optional = true), @ApiMethod(methodName = "update", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content", optional = true)})
     private com.google.api.client.http.AbstractInputStreamContent mediaContent;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token to retrieve a specific page of results in the list")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token to retrieve a specific page of results in the list", optional = true)})
     private java.lang.String pageToken;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return draft messages matching the specified query")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return draft messages matching the specified query", optional = true)})
     private java.lang.String q;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "create", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "delete", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "get", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "list", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "send", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "send", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "update", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "update", description="The user's email address, or the special value me for the authenticated user")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "delete", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "get", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "list", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "send", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "update", description="The user's email address, or the special value me for the authenticated user")})
     private String userId;
 
     public com.google.api.services.gmail.model.Draft getContent() {

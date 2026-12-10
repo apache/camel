@@ -2015,6 +2015,19 @@
         ]
     },
     {
+        "cve": "CVE-2026-110471",
+        "date": "2026-12-03T10:00:00+01:00",
+        "severity": "MEDIUM",
+        "summary": "Camel-PQC: shared secret confusion between concurrent exchanges - one KeyGenerator instance, and for the hybrid operations one KeyAgreement instance, was shared across concurrent key encapsulation operations without synchronization, so an operation could return the encapsulation and the secret key of another exchange",
+        "affected": "Apache Camel 4.12.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.2. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.2 and 4.24.0",
+        "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.2. Users on the 4.18.x LTS release stream should upgrade to 4.18.6. The fixed releases use a new KeyGenerator (and, for the hybrid operations, a new KeyAgreement) for every operation when Camel creates the instance itself, and a configured instance is used by one exchange at a time. For deployments that cannot upgrade immediately, restrict the affected route to a single concurrent consumer so that no two exchanges use the instance at once.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-110471.html",
+        "components": [
+            "camel-pqc"
+        ]
+    },
+    {
         "cve": "CVE-2026-110477",
         "date": "2026-12-02T10:00:00+01:00",
         "severity": "MEDIUM",

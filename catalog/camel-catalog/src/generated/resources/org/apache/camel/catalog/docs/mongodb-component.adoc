@@ -1325,6 +1325,9 @@ If no route id is configured, Camel falls back to the endpoint URI.
 
 The resume token is a BSON document. It is persisted as a serialized JSON string and parsed back to a `BsonDocument` when restored.
 
+When both options are set, the token stored in the repository wins, and `changeStreamToken` is only used until a token
+has been stored. To start again from `changeStreamToken`, remove the stored token from the repository.
+
 The following example configures endpoint-level token persistence:
 
 [source,java]

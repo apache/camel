@@ -32,13 +32,14 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 @HazelcastTest
 class JCacheKeyValueRepositoryTest extends CamelTestSupport {
 
-    private JCacheManager<String, KeyValueTtlValue> cacheManager;
-    private Cache<String, KeyValueTtlValue> cache;
+    private JCacheManager<String, String> cacheManager;
+    private Cache<String, String> cache;
     private JCacheKeyValueRepository repository;
 
     @Override
@@ -205,14 +206,92 @@ class JCacheKeyValueRepositoryTest extends CamelTestSupport {
     }
 
     @Test
-    void testStoresDifferentValueTypes() {
-        repository.put("string", "hello", null);
-        repository.put("integer", 42, null);
-        repository.put("boolean", Boolean.TRUE, null);
+    void testStoredNullIsAValue() {
+        repository.put("null", null, null);
 
-        assertThat(repository.get("string")).isEqualTo("hello");
-        assertThat(repository.get("integer")).isEqualTo(42);
-        assertThat(repository.get("boolean")).isEqualTo(Boolean.TRUE);
+        // a stored null is kept by putIfAbsent, and matches an expected null, which a missing key does not
+        assertThat(repository.putIfAbsent("null", "x", null)).isNull();
+        assertThat(repository.get("null")).isNull();
+        assertThat(repository.contains("null")).isTrue();
+        assertThat(repository.replace("missing", null, "x", null)).isFalse();
+        assertThat(repository.contains("missing")).isFalse();
+        assertThat(repository.replace("null", null, new byte[] { 1 }, Duration.ofMinutes(1))).isTrue();
+        assertThat(repository.get("null")).isEqualTo(new byte[] { 1 });
+        repository.put("null2", null, null);
+        assertThat(repository.delete("null2", null)).isTrue();
+        assertThat(repository.contains("null2")).isFalse();
+    }
+
+    @Test
+    void testOverwriteChangesTheType() {
+        repository.put("key", "text", null);
+
+        assertThat(repository.put("key", new byte[] { 1 }, null)).isEqualTo("text");
+        assertThat(repository.get("key")).isInstanceOf(byte[].class).isEqualTo(new byte[] { 1 });
+        assertThat(repository.put("key", null, null)).isEqualTo(new byte[] { 1 });
+        assertThat(repository.contains("key")).isTrue();
+        assertThat(repository.put("key", "text", null)).isNull();
+        assertThat(repository.get("key")).isEqualTo("text");
+    }
+
+    @Test
+    void testReplaceRejectsANewValueOfAnotherType() {
+        repository.put("key", "value", null);
+
+        assertThatThrownBy(() -> repository.replace("key", "value", 42, null)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(repository.get("key")).isEqualTo("value");
+    }
+
+    @Test
+    void testCompareAndSwapWithTtlComparesBytesByContent() {
+        repository.put("binary", new byte[] { 1, 2 }, null);
+
+        assertThat(repository.replace("binary", new byte[] { 1, 2 }, new byte[] { 3 }, Duration.ofMinutes(1))).isTrue();
+        assertThat(repository.get("binary")).isEqualTo(new byte[] { 3 });
+    }
+
+    @Test
+    void testValuesKeepTheirType() {
+        repository.put("text", "{\"id\":\"C-1\",\"name\":\"Zo\u00eb\"}", null);
+        repository.put("binary", new byte[] { 0, (byte) 0xAC, (byte) 0xED }, null);
+        repository.put("null", null, null);
+
+        assertThat(repository.get("text")).isInstanceOf(String.class).isEqualTo("{\"id\":\"C-1\",\"name\":\"Zo\u00eb\"}");
+        assertThat(repository.get("binary")).isInstanceOf(byte[].class).isEqualTo(new byte[] { 0, (byte) 0xAC, (byte) 0xED });
+        assertThat(repository.get("null")).isNull();
+        assertThat(repository.contains("null")).isTrue();
+    }
+
+    @Test
+    void testOtherValueTypesAreRejected() {
+        assertThatThrownBy(() -> repository.put("integer", 42, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The value must be a String or byte[], but was Integer");
+        assertThatThrownBy(() -> repository.putIfAbsent("boolean", Boolean.TRUE, null))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        assertThat(repository.contains("integer")).isFalse();
+        assertThat(repository.contains("boolean")).isFalse();
+    }
+
+    @Test
+    void testCompareAndSwapComparesBytesByContent() {
+        repository.put("binary", new byte[] { 1, 2 }, null);
+
+        // another array with the same content, as a value read back from the store is
+        assertThat(repository.replace("binary", new byte[] { 1, 2 }, new byte[] { 3 }, null)).isTrue();
+        assertThat(repository.get("binary")).isEqualTo(new byte[] { 3 });
+        assertThat(repository.delete("binary", new byte[] { 3 })).isTrue();
+        assertThat(repository.contains("binary")).isFalse();
+    }
+
+    @Test
+    void testTextNeverEqualsTheSameBytes() {
+        repository.put("text", "a", null);
+
+        assertThat(repository.replace("text", new byte[] { 'a' }, "b", null)).isFalse();
+        assertThat(repository.delete("text", new byte[] { 'a' })).isFalse();
+        assertThat(repository.get("text")).isEqualTo("a");
     }
 
     @Test
@@ -235,7 +314,7 @@ class JCacheKeyValueRepositoryTest extends CamelTestSupport {
         repository.put("key1", "value1", Duration.ofMillis(100));
         // wait on the cache itself, as reading through the repository would remove the expired entry
         await().atMost(2, TimeUnit.SECONDS)
-                .until(() -> cache.get("key1").isExpired());
+                .until(() -> KeyValueTtlValue.decode(cache.get("key1"), "key1").isExpired());
 
         assertThat(repository.putIfAbsent("key1", "value2", null)).isNull();
         assertThat(repository.get("key1")).isEqualTo("value2");

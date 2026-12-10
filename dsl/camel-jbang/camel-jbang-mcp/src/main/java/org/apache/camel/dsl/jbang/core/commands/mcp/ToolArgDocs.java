@@ -29,7 +29,9 @@ final class ToolArgDocs {
     static final String RUNTIME_REQUIRED = "Runtime: main | spring-boot | quarkus";
 
     /** Camel version for catalog lookups. */
-    static final String CAMEL_VERSION = "Camel version (e.g., 4.17.0); defaults to catalog version.";
+    static final String CAMEL_VERSION
+            = "Camel version to answer for; leave it out for the catalog's own, unless the project runs another Camel"
+              + " version";
 
     /** Multi-runtime version selector; for quarkus use the Quarkus Platform version. */
     static final String VERSION_QUERY = "Version: main/spring-boot uses Camel version (e.g., 4.17.0); "

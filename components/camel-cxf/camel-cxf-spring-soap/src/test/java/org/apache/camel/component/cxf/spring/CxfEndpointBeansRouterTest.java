@@ -34,6 +34,8 @@ import org.apache.cxf.transport.http.HTTPException;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.Timeout.ThreadMode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -96,13 +98,18 @@ public class CxfEndpointBeansRouterTest extends AbstractSpringBeanTestSupport {
         assertEquals(uri2, endpoint2.getEndpointKey(), "Get a wrong endpoint key.");
     }
 
+    // CAMEL-28155: a hang fails only this test instead of the whole fork (camel.surefire.forkTimeout),
+    // and junit-platform.properties prints a thread dump to show where it hangs
     @Test
+    @Timeout(value = 30, threadMode = ThreadMode.SEPARATE_THREAD)
     public void testCxfBusConfiguration() throws Exception {
         // get the camelContext from application context
         CamelContext camelContext = ctx.getBean("camel", CamelContext.class);
         ProducerTemplate template = camelContext.createProducerTemplate();
 
-        Exchange reply = template.request("cxf:bean:serviceEndpoint", new Processor() {
+        // CAMEL-28155: synchronous=true, as nothing listens on the address of serviceEndpoint and with the CXF async
+        // client the callback sometimes never completes when the connection is refused (CXF-9272)
+        Exchange reply = template.request("cxf:bean:serviceEndpoint?synchronous=true", new Processor() {
             public void process(final Exchange exchange) {
                 final List<String> params = new ArrayList<>();
                 params.add("hello");

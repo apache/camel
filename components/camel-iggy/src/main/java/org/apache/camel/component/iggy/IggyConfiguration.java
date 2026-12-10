@@ -132,8 +132,9 @@ public class IggyConfiguration implements Cloneable {
                             + " the Iggy server. If not set, the client uses the default trust store of the JVM.")
     private String tlsCertificatePath;
     @UriParam(label = "security",
-              description = "SSL configuration using an org.apache.camel.support.jsse.SSLContextParameters instance."
-                            + " This takes precedence over tlsEnabled and tlsCertificatePath when configured.")
+              description = "Not supported: the Iggy Java client has no option for the TLS settings of an"
+                            + " SSLContextParameters (trust store, key store, protocols and cipher suites), so the endpoint"
+                            + " fails to start when this option is set. Use tlsEnabled and tlsCertificatePath instead.")
     private SSLContextParameters sslContextParameters;
 
     public IggyConfiguration copy() {
@@ -349,8 +350,9 @@ public class IggyConfiguration implements Cloneable {
     }
 
     /**
-     * SSL configuration using an org.apache.camel.support.jsse.SSLContextParameters instance. This takes precedence
-     * over tlsEnabled and tlsCertificatePath when configured.
+     * Not supported: the Iggy Java client has no option for the TLS settings of an SSLContextParameters (trust store,
+     * key store, protocols and cipher suites), so the endpoint fails to start when this option is set. Use tlsEnabled
+     * and tlsCertificatePath instead.
      */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;

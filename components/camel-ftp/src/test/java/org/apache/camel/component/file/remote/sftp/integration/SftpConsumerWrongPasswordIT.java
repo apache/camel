@@ -154,9 +154,9 @@ class SftpConsumerWrongPasswordIT extends CamelTestSupport {
             });
 
             await().atMost(30, TimeUnit.SECONDS).until(() -> polls.countAtPoll.size() >= 2);
-            // the connections the server accepted by the end of the first and the second poll: maximumReconnectAttempts
-            // (3) per poll
-            assertEquals(List.of(3, 6), polls.countAtPoll.subList(0, 2));
+            // the connections the server accepted by the end of the first and the second poll: the first attempt and
+            // maximumReconnectAttempts (3) more per poll
+            assertEquals(List.of(4, 8), polls.countAtPoll.subList(0, 2));
 
             assertEquals(List.of("Cannot connect/login to: sftp://admin@localhost:" + server.getPort()
                                  + " due to: connection is closed by foreign host. Will skip this poll."),

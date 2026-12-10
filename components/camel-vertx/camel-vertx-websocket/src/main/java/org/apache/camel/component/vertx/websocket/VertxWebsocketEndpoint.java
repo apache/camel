@@ -200,7 +200,8 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
     /**
      * The lock under which the client consumers of this endpoint connect ({@code consumeAsClient=true}). It belongs to
      * the endpoint and not to the consumer, because a route that is stopped and started again gets a new consumer while
-     * a reconnect attempt of the previous one can still be waiting for its handshake.
+     * a reconnect attempt of the previous one can still be running: a stop cancels its pending connect, but an attempt
+     * that was already scheduled can still take the lock.
      */
     Lock getClientConsumerConnectLock() {
         return clientConsumerConnectLock;
@@ -269,6 +270,19 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
      * knows which branch it took.
      */
     WebSocket getWebSocket(BiConsumer<WebSocket, Boolean> setupCallback) throws Exception {
+        return getWebSocket(setupCallback, null);
+    }
+
+    /**
+     * Like {@link #getWebSocket(BiConsumer)}, but {@code onPending} receives the future of a new connect before the
+     * caller waits for it. Cancelling that future ends the wait at once: the connect is abandoned, this call throws a
+     * {@link java.util.concurrent.CancellationException}, and a handshake that completes later closes its WebSocket.
+     * {@code onPending} may be {@code null}, and is not called when the WebSocket is already open.
+     */
+    WebSocket getWebSocket(
+            BiConsumer<WebSocket, Boolean> setupCallback,
+            java.util.function.Consumer<CompletableFuture<WebSocket>> onPending)
+            throws Exception {
         if (client == null) {
             resolvedClientOptions = configuration.getClientOptions();
             if (resolvedClientOptions == null) {
@@ -311,6 +325,9 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
                     future.completeExceptionally(result.cause());
                 }
             });
+            if (onPending != null) {
+                onPending.accept(future);
+            }
             try {
                 webSocket = future.get(resolvedClientOptions.getConnectTimeout(), TimeUnit.MILLISECONDS);
             } catch (Exception e) {

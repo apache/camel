@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.ibm.secrets.manager.vault;
 
+import java.lang.reflect.Field;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -92,6 +93,16 @@ class IBMEventStreamReloadTriggerTaskTest {
                 .anyMatch(event -> event.getLevel() == Level.WARN
                         && event.getMessage().getFormattedMessage().contains("SaslAuthenticationException")),
                 "the failed poll was not logged at WARN");
+    }
+
+    @Test
+    void matchSecretTrimsTheConfiguredNamesAndSkipsEmptyOnes() throws Exception {
+        IBMEventStreamReloadTriggerTask task = new IBMEventStreamReloadTriggerTask();
+        Field secrets = IBMEventStreamReloadTriggerTask.class.getDeclaredField("secrets");
+        secrets.setAccessible(true);
+        secrets.set(task, "alpha,, beta");
+        assertTrue(task.matchSecret("beta"));
+        assertFalse(task.matchSecret("other"));
     }
 
     /**

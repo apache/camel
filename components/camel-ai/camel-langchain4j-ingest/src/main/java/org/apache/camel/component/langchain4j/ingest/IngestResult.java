@@ -26,7 +26,7 @@ public record IngestResult(String pipeline, String documentId, int segmentsWritt
     public enum Outcome {
         /** Segments written. */
         INGESTED,
-        /** Blank document, nothing written. */
+        /** Blank document, or an empty List of segments; nothing written. */
         EMPTY,
         /** Already ingested under the same key, nothing written. */
         SKIPPED,

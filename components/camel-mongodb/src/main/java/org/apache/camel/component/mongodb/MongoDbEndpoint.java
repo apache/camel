@@ -19,7 +19,7 @@ package org.apache.camel.component.mongodb;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -66,12 +66,8 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.apache.camel.component.mongodb.MongoDbOperation.command;
-import static org.apache.camel.component.mongodb.MongoDbOperation.findAll;
 import static org.apache.camel.component.mongodb.MongoDbOperation.getDbStats;
 import static org.apache.camel.component.mongodb.MongoDbOperation.valueOf;
-import static org.apache.camel.component.mongodb.MongoDbOutputType.Document;
-import static org.apache.camel.component.mongodb.MongoDbOutputType.DocumentList;
-import static org.apache.camel.component.mongodb.MongoDbOutputType.MongoIterable;
 
 /**
  * Insert, query, update and delete documents in MongoDB collections, and receive new documents or change events from a
@@ -264,10 +260,12 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     //Write concern
     @UriParam(description = "The write concern of the producer: the acknowledgment it requests from MongoDB for write"
                             + " operations. ACKNOWLEDGED uses the default write concern of the server. Possible values are"
-                            + " ACKNOWLEDGED, W1, W2, W3, UNACKNOWLEDGED, JOURNALED or MAJORITY.",
-              label = "advanced", defaultValue = "ACKNOWLEDGED",
+                            + " ACKNOWLEDGED, W1, W2, W3, UNACKNOWLEDGED, JOURNALED or MAJORITY. When it is not set, the"
+                            + " write concern of the client is used, such as the w option of the connectionUriString or"
+                            + " the write concern of a MongoClient from the registry.",
+              label = "advanced",
               enums = "ACKNOWLEDGED,W1,W2,W3,UNACKNOWLEDGED,JOURNALED,MAJORITY")
-    private String writeConcern = "ACKNOWLEDGED";
+    private String writeConcern;
     //Read Preference
     @UriParam(description = "How the driver routes read operations to the members of a replica set: PRIMARY,"
                             + " PRIMARY_PREFERRED, SECONDARY, SECONDARY_PREFERRED or NEAREST.",
@@ -313,7 +311,7 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     @UriParam(description = "The state repository where the change streams consumer stores the resume token of the last change it routed (under the key routeId/collection), to resume after it when it starts again.",
               label = "consumer")
     private StateRepository<String, String> changeStreamTokenRepository;
-    @UriParam(description = "A resume token of the change stream, as JSON text, that the change streams consumer resumes after when it starts. It takes precedence over the token stored in changeStreamTokenRepository.",
+    @UriParam(description = "A resume token of the change stream, as JSON text, that the change streams consumer resumes after when it starts. When changeStreamTokenRepository holds a token, the consumer resumes after that token instead, so this one is the starting point until a token has been stored.",
               label = "consumer")
     private String changeStreamToken;
     @UriParam(description = "The whole MongoDB connection string of the endpoint. When set, the endpoint creates"
@@ -375,13 +373,7 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
-        validateConsumerOptions();
-
-        // we never create the collection
-        createCollection = false;
-        initializeConnection();
-
-        // select right consumer type
+        // select right consumer type, before validating the options, as the tailable options depend on it
         try {
             dbConsumerType = ObjectHelper.isEmpty(consumerType)
                     ? MongoDbConsumerType.tailable
@@ -389,6 +381,12 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         } catch (Exception e) {
             throw new CamelMongoDbException("Consumer type not supported: " + consumerType, e);
         }
+
+        validateConsumerOptions();
+
+        // we never create the collection
+        createCollection = false;
+        initializeConnection();
 
         Consumer consumer;
 
@@ -407,35 +405,16 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return consumer;
     }
 
-    /**
-     * Check if outputType is compatible with operation. DbCursor and DocumentList applies to findAll. Document applies
-     * to others.
-     */
-    @SuppressWarnings("unused")
-    // TODO: validate Output on createProducer method.
-    private void validateOutputType() {
-        if (!ObjectHelper.isEmpty(outputType)) {
-            if (DocumentList.equals(outputType) && !(findAll.equals(operation))) {
-                throw new IllegalArgumentException("outputType DocumentList is only compatible with operation findAll");
-            }
-            if (MongoIterable.equals(outputType) && !(findAll.equals(operation))) {
-                throw new IllegalArgumentException("outputType MongoIterable is only compatible with operation findAll");
-            }
-            if (Document.equals(outputType) && (findAll.equals(operation))) {
-                throw new IllegalArgumentException("outputType Document is not compatible with operation findAll");
-            }
-        }
-    }
-
     private void validateProducerOptions() throws IllegalArgumentException {
         // make our best effort to validate, options with defaults are checked
         // against their defaults, which is not always a guarantee that
         // they haven't been explicitly set, but it is enough
-        if (!ObjectHelper.isEmpty(dbConsumerType) || persistentTailTracking || !ObjectHelper.isEmpty(tailTrackDb)
+        if (!ObjectHelper.isEmpty(consumerType) || !ObjectHelper.isEmpty(dbConsumerType) || persistentTailTracking
+                || !ObjectHelper.isEmpty(tailTrackDb)
                 || !ObjectHelper.isEmpty(tailTrackCollection)
                 || !ObjectHelper.isEmpty(tailTrackField) || cursorRegenerationDelay != 1000L) {
             throw new IllegalArgumentException(
-                    "dbConsumerType, tailTracking, cursorRegenerationDelay options cannot appear on a producer endpoint");
+                    "consumerType, tailTracking, cursorRegenerationDelay options cannot appear on a producer endpoint");
         }
     }
 
@@ -531,10 +510,11 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
             List<Bson> indexList = new ArrayList<>();
 
             if (ObjectHelper.isNotEmpty(collectionIndex)) {
-                HashMap<String, String> indexMap
-                        = JsonMapper.builderWithJackson2Defaults().build().readValue(collectionIndex, HashMap.class);
+                // keep the order of the JSON object
+                Map<String, Object> indexMap
+                        = JsonMapper.builderWithJackson2Defaults().build().readValue(collectionIndex, LinkedHashMap.class);
 
-                for (Map.Entry<String, String> set : indexMap.entrySet()) {
+                for (Map.Entry<String, Object> set : indexMap.entrySet()) {
                     Document index = new Document();
                     // MongoDB 2.4 upwards is restrictive about the type of the
                     // 'single field index' being
@@ -627,9 +607,11 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         if (connectionUriString != null) {
             connectionUri = connectionUriString;
         } else {
-            String credentials = username == null ? "" : username;
+            // the username and password are percent-encoded, so characters such as @ : / ? % reach the server as
+            // they are, as SslAwareMongoClient does
+            String credentials = username == null ? "" : SslAwareMongoClient.encode(username);
             if (!credentials.isEmpty()) {
-                credentials += this.password == null ? "@" : ":" + password + "@";
+                credentials += this.password == null ? "@" : ":" + SslAwareMongoClient.encode(password) + "@";
             }
             String connectionOptions = authSource == null ? "" : "/?authSource=" + authSource;
             connectionUri = String.format("mongodb://%s%s%s", credentials, hosts, connectionOptions);
@@ -1073,7 +1055,14 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return this.writeConcern;
     }
 
+    /**
+     * The write concern set with the writeConcern option, or null when it is not set, so that the write concern of the
+     * client is used.
+     */
     public WriteConcern getWriteConcernBean() {
+        if (ObjectHelper.isEmpty(getWriteConcern())) {
+            return null;
+        }
         WriteConcern writeConcernBean = WriteConcern.valueOf(getWriteConcern());
         if (writeConcernBean == null) {
             throw new IllegalArgumentException(String.format("Unknown WriteConcern configuration %s", getWriteConcern()));

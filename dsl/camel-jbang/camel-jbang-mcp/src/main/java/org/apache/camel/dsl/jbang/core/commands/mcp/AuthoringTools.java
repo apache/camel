@@ -39,6 +39,7 @@ import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.ToolGuardrails;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.ai.CatalogDocs;
+import org.apache.camel.dsl.jbang.core.commands.ai.RepeatedToolCalls;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolContext;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolExecutionException;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolRegistry;
@@ -65,7 +66,8 @@ public class AuthoringTools {
     private static final Logger LOG = Logger.getLogger(AuthoringTools.class);
 
     private static final String NAME_DESC = "Integration name or pid (default: the only one running)";
-    private static final String VERSION_DESC = "Camel version to answer for (default: the CLI's own)";
+    private static final String VERSION_DESC
+            = "Camel version to answer for; leave it out for the CLI's own, unless the project runs another Camel version";
     private static final String DIRECTORY_DESC = "Project directory with the source files (absolute path)";
     /**
      * How long a file tool waits for the client's roots, at most: the server's own timeout
@@ -94,11 +96,14 @@ public class AuthoringTools {
                         + "unknown or invalid options, missing path. An EIP alias such as fan-out or dedup finds the EIP. "
                         + "includeHeaders=true adds the message headers of a component, includeDoc=true the AsciiDoc "
                         + "page, docPage one of its sections. A component option carries its application.properties "
-                        + "key (configKey); a full key (camel.server.port, camel.jbang.dependencies) lists its group.")
+                        + "key (configKey); a full key (camel.server.port, camel.jbang.dependencies) lists its group. "
+                        + "name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its "
+                        + "actions or endpoints (docPage=endpoints:kafka); name=rest-dsl the Rest DSL pages of the "
+                        + "user manual.")
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_doc(
             McpConnection connection,
-            @ToolArg(description = "Name, e.g. kafka, json (a data format by its YAML name or artifact), simple, timer, choice, split, Exchange",
+            @ToolArg(description = "Name, e.g. kafka, json (a data format by its YAML name or artifact), simple, timer, choice, split, Exchange, rest-dsl, citrus-test",
                      required = false) String name,
             @ToolArg(description = "Endpoint URI to check, e.g. kafka:orders?brokers=host:9092",
                      required = false) String endpoint,
@@ -141,16 +146,16 @@ public class AuthoringTools {
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
-          description = "A validated YAML DSL sample of an EIP or file entry (onException, aggregate, split, rest, beans), "
-                        + "a component (kafka, file), a data format (csv) or a language (jq) from the docs, with where "
-                        + "it goes (a top-level entry, a step, an endpoint uri, a marshal step, an expression). Use "
-                        + "before writing one the first time or after a 'not defined in the schema' error.")
+          description = "For multi-step Camel outcomes, omit name for the recipe index, then use name=recipe:<id> for the full route, options and pitfalls. "
+                        + "Use named EIP, component, data format or language samples only for building-block requests or after a "
+                        + "'not defined in the schema' error. Check options with camel_catalog_doc and validate with camel_validate_source; "
+                        + "with no kind, exact recipe IDs take precedence.")
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_sample(
             McpConnection connection,
-            @ToolArg(description = "EIP, component, data format or language name, or what to do (read file, call "
-                                   + "service, retry, batch)",
-                     required = true) String name,
+            @ToolArg(description = "Omit for a problem-level recipe index; pass recipe:<id> for the full recipe. Pass a "
+                                   + "building-block name only for an explicit named request or a schema correction.",
+                     required = false) String name,
             @ToolArg(description = "eip, component, dataformat or language; needed only when a name is in several "
                                    + "(avro, file)",
                      required = false) String kind,
@@ -207,6 +212,7 @@ public class AuthoringTools {
                         + "An integration running in dev mode reloads the change, otherwise restart it with "
                         + "camel_control.")
     public JsonObject camel_write_file(
+            McpConnection connection,
             Roots roots,
             @ToolArg(description = DIRECTORY_DESC, required = false) String directory,
             @ToolArg(description = "File path relative to the directory (subdirectories are created)",
@@ -214,6 +220,7 @@ public class AuthoringTools {
             @ToolArg(description = "The complete new content", required = true) String content,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
         refuseRedacted(content);
+        recordWrite(connection);
         return call("camel_write_file", args("directory", directory, "file", file, "content", content,
                 "camelVersion", camelVersion), null, clientRoot(roots));
     }
@@ -225,6 +232,7 @@ public class AuthoringTools {
                         + "camel_write_file for a new one. A change to several places of the file is given at once in "
                         + "edits, so the file is written and reloaded once, not half done.")
     public JsonObject camel_edit_file(
+            McpConnection connection,
             Roots roots,
             @ToolArg(description = DIRECTORY_DESC, required = false) String directory,
             @ToolArg(description = "File path relative to the directory", required = true) String file,
@@ -250,7 +258,18 @@ public class AuthoringTools {
             // of a YAML line) then deleted the text it was to replace (CAMEL-26932)
             arguments.put("replace", replace);
         }
+        recordWrite(connection);
         return call("camel_edit_file", arguments, null, clientRoot(roots));
+    }
+
+    /**
+     * A write or change of a file, also one the checks refuse: the model is working on the content, so its catalog
+     * reads are counted from zero again.
+     */
+    private void recordWrite(McpConnection connection) {
+        if (repeatedCalls != null) {
+            repeatedCalls.recordWrite(connection);
+        }
     }
 
     /**
@@ -537,13 +556,32 @@ public class AuthoringTools {
     /** As {@link #callDeterministic(McpConnection, String, Map)}, with what the tool's context gets beside the args. */
     JsonObject callDeterministic(
             McpConnection connection, String tool, Map<String, String> args, Consumer<ToolContext> configure) {
+        // many catalog reads in a row without a write: the answer also says to write the file (the note of a
+        // repeated call says so already)
+        String readNote = repeatedCalls != null ? repeatedCalls.readNote(connection, tool) : null;
         JsonObject repeat = repeatedCalls != null ? repeatedCalls.repeatOf(connection, tool, args) : null;
         if (repeat != null) {
+            // a catalog read asked again after its note: a tool error, which looks different from every answer before
+            // it (a note that is the same text each time did not stop a small model)
+            if (Boolean.TRUE.equals(repeat.get(RepeatedToolCalls.REFUSED))) {
+                throw new ToolCallException(repeat.getString("note"));
+            }
             return repeat;
         }
         JsonObject result = call(tool, args, catalogService, configure);
         if (repeatedCalls != null) {
+            // the same answer as an earlier call with other arguments counts as that call
+            JsonObject same = repeatedCalls.sameAnswerOf(connection, tool, args, result);
+            if (same != null) {
+                if (Boolean.TRUE.equals(same.get(RepeatedToolCalls.REFUSED))) {
+                    throw new ToolCallException(same.getString("note"));
+                }
+                return same;
+            }
             repeatedCalls.recordSuccessfulAnswer(connection, tool, args, result);
+        }
+        if (readNote != null) {
+            result.put("nextStep", readNote);
         }
         return result;
     }
@@ -579,7 +617,7 @@ public class AuthoringTools {
                     // Set the version first: setCamelVersion() on a fresh context nulls out any previously set catalog,
                     // so the catalog must be set after (or the version set before, so it is a no-op when they match).
                     if (camelVersion != null && !camelVersion.isBlank()) {
-                        ctx.setCamelVersion(camelVersion.trim());
+                        ctx.setCamelVersionOfCall(camelVersion.trim());
                     }
                     CamelCatalog catalog = catalogService.loadCatalog(null, camelVersion, null);
                     ctx.setCatalog(catalog);

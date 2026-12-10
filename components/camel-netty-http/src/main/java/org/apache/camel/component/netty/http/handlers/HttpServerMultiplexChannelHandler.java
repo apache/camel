@@ -20,7 +20,6 @@ import java.nio.channels.ClosedChannelException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.stream.Collectors;
@@ -36,12 +35,14 @@ import io.netty.handler.codec.http.HttpResponse;
 import io.netty.util.Attribute;
 import io.netty.util.AttributeKey;
 import org.apache.camel.Exchange;
+import org.apache.camel.component.netty.NettyServerBootstrapFactory;
 import org.apache.camel.component.netty.http.HttpServerConsumerChannelFactory;
 import org.apache.camel.component.netty.http.InboundStreamHttpRequest;
 import org.apache.camel.component.netty.http.NettyHttpConfiguration;
 import org.apache.camel.component.netty.http.NettyHttpConstants;
 import org.apache.camel.component.netty.http.NettyHttpConsumer;
 import org.apache.camel.support.RestConsumerContextPathMatcher;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.UnsafeUriCharactersEncoder;
 import org.slf4j.Logger;
@@ -115,6 +116,38 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
     }
 
     @Override
+    public void channelActive(ChannelHandlerContext ctx) throws Exception {
+        // keep track of the accepted connection, so the server closes it when it stops, as ServerChannelHandler does in
+        // camel-netty. Otherwise the connection is only closed when the server shuts down a worker group it created
+        // itself, and a connection on a configured workerGroup stays open after the consumer has stopped
+        NettyServerBootstrapFactory factory = serverBootstrapFactory();
+        if (factory != null) {
+            factory.addChannel(ctx.channel());
+        }
+        super.channelActive(ctx);
+    }
+
+    @Override
+    public void channelInactive(ChannelHandlerContext ctx) throws Exception {
+        NettyServerBootstrapFactory factory = serverBootstrapFactory();
+        if (factory != null) {
+            factory.removeChannel(ctx.channel());
+        }
+        super.channelInactive(ctx);
+    }
+
+    private NettyServerBootstrapFactory serverBootstrapFactory() {
+        // the consumers of this handler listen on the same address, so they share the same server bootstrap factory
+        for (HttpServerChannelHandler handler : consumers) {
+            NettyServerBootstrapFactory factory = handler.getConsumer().getNettyServerBootstrapFactory();
+            if (factory != null) {
+                return factory;
+            }
+        }
+        return null;
+    }
+
+    @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) throws Exception {
         // store request, as this channel handler is created per pipeline
         HttpRequest request;
@@ -130,8 +163,8 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
         if (handler != null) {
 
             // special if its an OPTIONS request
-            boolean isRestrictedToOptions = handler.getConsumer().getEndpoint().getHttpMethodRestrict() != null
-                    && handler.getConsumer().getEndpoint().getHttpMethodRestrict().contains("OPTIONS");
+            boolean isRestrictedToOptions
+                    = HttpMethodRestrictHelper.isListed(handler.getConsumer().getEndpoint().getHttpMethodRestrict(), "OPTIONS");
             if ("OPTIONS".equals(request.method().name()) && !isRestrictedToOptions) {
                 String allowedMethods
                         = METHODS.stream().filter(m -> isHttpMethodAllowed(request, m)).collect(Collectors.joining(","));
@@ -290,7 +323,7 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
     }
 
     private static boolean matchRestMethod(String method, String restrict) {
-        return restrict == null || restrict.toLowerCase(Locale.ENGLISH).contains(method.toLowerCase(Locale.ENGLISH));
+        return HttpMethodRestrictHelper.isMethodAllowed(restrict, method);
     }
 
 }

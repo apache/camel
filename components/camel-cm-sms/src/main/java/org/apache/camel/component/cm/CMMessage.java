@@ -18,9 +18,9 @@ package org.apache.camel.component.cm;
 
 /**
  * Valid message to be serialized and sent to CM Endpoints. If the message only uses GSM 7-bit characters, then 160
- * characters will fit in 1 SMS part, and 153*n characters will fit in n SMS parts for n>1. If the message contains
- * other characters, then only 70 characters will fit in 1 SMS part, and 67*n characters will fit in n SMS parts for
- * n>1. <br>
+ * septets will fit in 1 SMS part, and 153*n septets will fit in n SMS parts for n>1, where an extension character, such
+ * as the euro sign, takes two septets. If the message contains other characters, then only 70 characters will fit in 1
+ * SMS part, and 67*n characters will fit in n SMS parts for n>1. <br>
  * <br>
  * {@link https://dashboard.onlinesmsgateway.com/docs} <br>
  * {@link http://support.telerivet.com/customer/portal/articles/1957426-multipart-unicode-sms-messages}
@@ -100,20 +100,8 @@ public class CMMessage {
         // Set UNICODE and MULTIPART
         final String msg = getMessage();
         if (CMUtils.isGsm0338Encodeable(msg)) {
-
-            // Not Unicode is Multipart?
-            if (msg.length() > CMConstants.MAX_GSM_MESSAGE_LENGTH) {
-
-                // Multiparts. 153 characters max per part
-                int parts = msg.length() / CMConstants.MAX_GSM_MESSAGE_LENGTH_PER_PART_IF_MULTIPART;
-                if (msg.length() % CMConstants.MAX_GSM_MESSAGE_LENGTH_PER_PART_IF_MULTIPART != 0) {
-                    parts++;
-                }
-
-                setMultiparts((parts > defaultMaxNumberOfParts) ? defaultMaxNumberOfParts : parts);
-            } else { // Otherwise multipart = 1
-                setMultiparts(1);
-            }
+            final int parts = gsmParts(msg);
+            setMultiparts((parts > defaultMaxNumberOfParts) ? defaultMaxNumberOfParts : parts);
         } else {
             // Unicode Message
             setUnicode(true);
@@ -131,6 +119,26 @@ public class CMMessage {
                 setMultiparts(1);
             }
         }
+    }
+
+    /**
+     * An extension character takes two septets, which must be sent in the same part, so a part may hold one septet less
+     * than the maximum.
+     */
+    private static int gsmParts(final String msg) {
+        int septets = 0;
+        int parts = 1;
+        int septetsInPart = 0;
+        for (char c : msg.toCharArray()) {
+            final int charSeptets = CMConstants.GSM_0338_EXTENSION_CHARACTERS.indexOf(c) < 0 ? 1 : 2;
+            if (septetsInPart + charSeptets > CMConstants.MAX_GSM_MESSAGE_LENGTH_PER_PART_IF_MULTIPART) {
+                parts++;
+                septetsInPart = 0;
+            }
+            septetsInPart += charSeptets;
+            septets += charSeptets;
+        }
+        return septets > CMConstants.MAX_GSM_MESSAGE_LENGTH ? parts : 1;
     }
 
     public void setMultiparts(final int multipart) {

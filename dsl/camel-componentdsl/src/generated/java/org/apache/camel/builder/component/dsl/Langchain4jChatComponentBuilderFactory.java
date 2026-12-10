@@ -94,6 +94,27 @@ public interface Langchain4jChatComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * A JSON schema (a JSON object) that the answer must follow (structured
+         * output), sent as a JSON response format. Inline JSON, or a resource
+         * such as resource:classpath:schema.json. Camel does not validate the
+         * answer against it. Cannot be combined with responseFormat.
+         * 
+         * This option can also be loaded from an existing file, by prefixing
+         * with file: or classpath: followed by the location of the file.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * @param jsonSchema the value to set
+         * @return the dsl builder
+         */
+        default Langchain4jChatComponentBuilder jsonSchema(java.lang.String jsonSchema) {
+            doSetProperty("jsonSchema", jsonSchema);
+            return this;
+        }
+    
         
         /**
          * Whether the producer should be started lazy (on the first message).
@@ -116,6 +137,24 @@ public interface Langchain4jChatComponentBuilderFactory {
          */
         default Langchain4jChatComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
+            return this;
+        }
+    
+        /**
+         * The LangChain4j response format to request from the model. Supply a
+         * ResponseFormat bean, for example one containing a JSON Schema, by
+         * referencing it from the endpoint (responseFormat=#myResponseFormat).
+         * 
+         * The option is a:
+         * &lt;code&gt;dev.langchain4j.model.chat.request.ResponseFormat&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * @param responseFormat the value to set
+         * @return the dsl builder
+         */
+        default Langchain4jChatComponentBuilder responseFormat(dev.langchain4j.model.chat.request.ResponseFormat responseFormat) {
+            doSetProperty("responseFormat", responseFormat);
             return this;
         }
     
@@ -334,7 +373,9 @@ public interface Langchain4jChatComponentBuilderFactory {
             switch (name) {
             case "chatOperation": getOrCreateConfiguration((LangChain4jChatComponent) component).setChatOperation((org.apache.camel.component.langchain4j.chat.LangChain4jChatOperations) value); return true;
             case "configuration": ((LangChain4jChatComponent) component).setConfiguration((org.apache.camel.component.langchain4j.chat.LangChain4jChatConfiguration) value); return true;
+            case "jsonSchema": getOrCreateConfiguration((LangChain4jChatComponent) component).setJsonSchema((java.lang.String) value); return true;
             case "lazyStartProducer": ((LangChain4jChatComponent) component).setLazyStartProducer((boolean) value); return true;
+            case "responseFormat": getOrCreateConfiguration((LangChain4jChatComponent) component).setResponseFormat((dev.langchain4j.model.chat.request.ResponseFormat) value); return true;
             case "autowiredEnabled": ((LangChain4jChatComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "chatModel": getOrCreateConfiguration((LangChain4jChatComponent) component).setChatModel((dev.langchain4j.model.chat.ChatModel) value); return true;
             case "baseUrl": getOrCreateConfiguration((LangChain4jChatComponent) component).setBaseUrl((java.lang.String) value); return true;

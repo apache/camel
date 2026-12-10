@@ -148,7 +148,7 @@ class MinaSftpAuthRetryIT {
         // Stop the server so the client gets a connection failure (SshException wrapping ConnectException)
         sshd.stop(true);
 
-        // maximumReconnectAttempts=2, reconnectDelay=0 → task runs atLeastOnce(2) = max 2 iterations
+        // maximumReconnectAttempts=2, reconnectDelay=0 → the first attempt and up to 2 more
         MinaSftpConfiguration config = buildConfiguration();
         MinaSftpEndpoint endpoint = buildEndpoint(config, 2, 0);
         MinaSftpOperations operations = new MinaSftpOperations();

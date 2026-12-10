@@ -76,31 +76,6 @@ public interface FreemarkerComponentBuilderFactory {
     
         
         /**
-         * Whether the producer reads the CamelFreemarkerResourceUri,
-         * CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If
-         * false, the producer ignores all three headers. A template from a
-         * header can do all that FreeMarker allows, such as calling the methods
-         * of the objects in the data model and, with the default settings of
-         * FreeMarker, running commands with the ?new built-in, and the
-         * CamelFreemarkerResourceUri header can name any resource, such as a
-         * file or an http URL. Enable it only when the route sets these
-         * headers, not a message sender.
-         * 
-         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
-         */
-        default FreemarkerComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
-            doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
-            return this;
-        }
-    
-        
-        /**
          * Whether the endpoints of the component cache their template, unless
          * the contentCache option of the endpoint says otherwise. The producer
          * reads a resourceUri with a scheme, such as classpath: or file:, once
@@ -211,6 +186,33 @@ public interface FreemarkerComponentBuilderFactory {
             doSetProperty("configuration", configuration);
             return this;
         }
+    
+        
+        /**
+         * Whether the producer reads the CamelFreemarkerResourceUri,
+         * CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If
+         * false, the producer ignores all three headers. A template from a
+         * header uses the SAFER class resolver of FreeMarker for the ?new
+         * built-in, unless the Configuration has a class resolver other than
+         * the default, and can do all else that FreeMarker allows, such as
+         * calling the methods of the objects in the data model and including
+         * other templates. The CamelFreemarkerResourceUri header can name any
+         * resource, such as a file or an http URL, and selects only the
+         * template: the options of the endpoint stay as they are. Enable it
+         * only when the route sets these headers, not a message sender.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowTemplateFromHeader the value to set
+         * @return the dsl builder
+         */
+        default FreemarkerComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
+            doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
+            return this;
+        }
     }
 
     class FreemarkerComponentBuilderImpl
@@ -227,12 +229,12 @@ public interface FreemarkerComponentBuilderFactory {
                 Object value) {
             switch (name) {
             case "allowContextMapAll": ((FreemarkerComponent) component).setAllowContextMapAll((boolean) value); return true;
-            case "allowTemplateFromHeader": ((FreemarkerComponent) component).setAllowTemplateFromHeader((boolean) value); return true;
             case "contentCache": ((FreemarkerComponent) component).setContentCache((boolean) value); return true;
             case "lazyStartProducer": ((FreemarkerComponent) component).setLazyStartProducer((boolean) value); return true;
             case "localizedLookup": ((FreemarkerComponent) component).setLocalizedLookup((boolean) value); return true;
             case "autowiredEnabled": ((FreemarkerComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "configuration": ((FreemarkerComponent) component).setConfiguration((freemarker.template.Configuration) value); return true;
+            case "allowTemplateFromHeader": ((FreemarkerComponent) component).setAllowTemplateFromHeader((boolean) value); return true;
             default: return false;
             }
         }
