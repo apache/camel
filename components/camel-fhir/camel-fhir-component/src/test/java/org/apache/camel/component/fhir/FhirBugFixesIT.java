@@ -20,7 +20,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import ca.uhn.fhir.context.FhirContext;
-import ca.uhn.fhir.rest.api.SummaryEnum;
 import ca.uhn.fhir.rest.client.api.IGenericClient;
 import ca.uhn.fhir.rest.client.api.ServerValidationModeEnum;
 import org.apache.camel.builder.RouteBuilder;
@@ -52,7 +51,8 @@ public class FhirBugFixesIT extends AbstractFhirTestSupport {
         final Map<String, Object> headers = new HashMap<>();
 
         // Create a versioned ID
-        IdType versionedId = new IdType(patient.getIdElement().getResourceType(),
+        IdType versionedId = new IdType(
+                patient.getIdElement().getResourceType(),
                 patient.getIdElement().getIdPart(), "1");
 
         headers.put("CamelFhir.id", versionedId);
