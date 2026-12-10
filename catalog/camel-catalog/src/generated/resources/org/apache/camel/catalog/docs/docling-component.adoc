@@ -991,6 +991,13 @@ YAML::
 ----
 ====
 
+This split embeds only the text of each chunk: its file name, page numbers and headings are lost. To store them as
+the metadata of each chunk, map the chunks with a data type transformer: `langchain4j-embeddings:docling-chunks` to
+LangChain4j `TextSegment`s (see xref:langchain4j-embeddings-component.adoc#_docling_chunks[LangChain4j Embeddings]),
+or `spring-ai-vector-store:docling-chunks` to Spring AI `Document`s (see
+xref:spring-ai-vector-store-component.adoc#_add_docling_chunks[Spring AI Vector Store]). Both pages have an ingest
+route and the metadata keys.
+
 === Hierarchical Chunking
 
 Use hierarchical chunking when you want to preserve complete structural units without token limits:
