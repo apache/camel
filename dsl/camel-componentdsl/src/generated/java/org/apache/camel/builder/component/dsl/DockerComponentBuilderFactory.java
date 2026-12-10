@@ -380,11 +380,13 @@ public interface DockerComponentBuilderFactory {
          * the endpoint with the CamelDockerHost, CamelDockerPort,
          * CamelDockerSocketEnabled, CamelDockerSecure, CamelDockerTlsVerify,
          * CamelDockerCertPath, CamelDockerCmdExecFactory, CamelDockerUsername,
-         * CamelDockerPassword and CamelDockerServerAddress headers. Disabled by
-         * default; enable it only when the header source is trusted, since it
-         * lets a message choose the Docker daemon that the client connects to
-         * and how, and the registry that receives the username and password of
-         * the endpoint.
+         * CamelDockerPassword, CamelDockerEmail, CamelDockerServerAddress,
+         * CamelDockerRequestTimeout, CamelDockerMaxTotalConnections and
+         * CamelDockerMaxPerRouteConnections headers. Disabled by default;
+         * enable it only when the header source is trusted, since it lets a
+         * message choose the Docker daemon that the client connects to and how,
+         * and the registry that receives the username and password of the
+         * endpoint.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

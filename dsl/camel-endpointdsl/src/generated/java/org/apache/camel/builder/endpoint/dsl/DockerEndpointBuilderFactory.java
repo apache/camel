@@ -774,11 +774,13 @@ public interface DockerEndpointBuilderFactory {
          * the endpoint with the CamelDockerHost, CamelDockerPort,
          * CamelDockerSocketEnabled, CamelDockerSecure, CamelDockerTlsVerify,
          * CamelDockerCertPath, CamelDockerCmdExecFactory, CamelDockerUsername,
-         * CamelDockerPassword and CamelDockerServerAddress headers. Disabled by
-         * default; enable it only when the header source is trusted, since it
-         * lets a message choose the Docker daemon that the client connects to
-         * and how, and the registry that receives the username and password of
-         * the endpoint.
+         * CamelDockerPassword, CamelDockerEmail, CamelDockerServerAddress,
+         * CamelDockerRequestTimeout, CamelDockerMaxTotalConnections and
+         * CamelDockerMaxPerRouteConnections headers. Disabled by default;
+         * enable it only when the header source is trusted, since it lets a
+         * message choose the Docker daemon that the client connects to and how,
+         * and the registry that receives the username and password of the
+         * endpoint.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -797,11 +799,13 @@ public interface DockerEndpointBuilderFactory {
          * the endpoint with the CamelDockerHost, CamelDockerPort,
          * CamelDockerSocketEnabled, CamelDockerSecure, CamelDockerTlsVerify,
          * CamelDockerCertPath, CamelDockerCmdExecFactory, CamelDockerUsername,
-         * CamelDockerPassword and CamelDockerServerAddress headers. Disabled by
-         * default; enable it only when the header source is trusted, since it
-         * lets a message choose the Docker daemon that the client connects to
-         * and how, and the registry that receives the username and password of
-         * the endpoint.
+         * CamelDockerPassword, CamelDockerEmail, CamelDockerServerAddress,
+         * CamelDockerRequestTimeout, CamelDockerMaxTotalConnections and
+         * CamelDockerMaxPerRouteConnections headers. Disabled by default;
+         * enable it only when the header source is trusted, since it lets a
+         * message choose the Docker daemon that the client connects to and how,
+         * and the registry that receives the username and password of the
+         * endpoint.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1823,9 +1827,13 @@ public interface DockerEndpointBuilderFactory {
         public static final DockerHeaderNameBuilder INSTANCE = new DockerHeaderNameBuilder();
 
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response, as
-         * the requestTimeout option.
+         * The timeout in milliseconds to connect to the Docker daemon and to
+         * wait for data of a response, as the requestTimeout option. With
+         * NettyDockerCmdExecFactory (the default), this also applies as a read
+         * timeout to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats. This header is ignored
+         * unless the endpoint enables
+         * allowConnectionAndCredentialsFromHeaders=true (disabled by default).
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -2023,7 +2031,9 @@ public interface DockerEndpointBuilderFactory {
             return "CamelDockerImageId";
         }
         /**
-         * The email address associated with the user.
+         * The email address associated with the user. This header is ignored
+         * unless the endpoint enables
+         * allowConnectionAndCredentialsFromHeaders=true (disabled by default).
          * 
          * The option is a: {@code String} type.
          * 
@@ -2752,9 +2762,13 @@ public interface DockerEndpointBuilderFactory {
         }
         /**
          * For containercreate: the host configuration of the container. When
-         * set, it is applied first, then the CamelDockerCapAdd,
-         * CamelDockerCapDrop, CamelDockerCpuShares and CamelDockerDns headers
-         * apply their values on top of it.
+         * set, it is applied first, then the individual host-config headers
+         * (CamelDockerCapAdd, CamelDockerCapDrop, CamelDockerCpuShares,
+         * CamelDockerDns, CamelDockerMemoryLimit, CamelDockerMemorySwap,
+         * CamelDockerBinds and CamelDockerVolumesFrom) apply their values on
+         * top of it. Note that these headers modify the HostConfig object
+         * in-place; if the same object is shared across exchanges, changes from
+         * one exchange carry over to the next.
          * 
          * The option is a: {@code com.github.dockerjava.api.model.HostConfig}
          * type.
