@@ -2,8 +2,8 @@
   "other": {
     "kind": "other",
     "name": "xml-jaxb",
-    "title": "Xml Jaxb",
-    "description": "Camel XML JAXB",
+    "title": "XML JAXB",
+    "description": "Dump routes, beans and data formats as XML, and read XML into the route model, using JAXB",
     "deprecated": false,
     "firstVersion": "3.1.0",
     "label": "dsl",
