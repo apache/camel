@@ -202,13 +202,14 @@ public interface AzureFunctionsComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The runtime version of the function app that createFunctionApp
-         * creates. Not used yet: createFunctionApp always sets the Functions
-         * runtime version 4.
+         * creates, such as 4 or 3. Defaults to 4.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default: ~4
          * Group: producer
          * 
          * @param runtimeVersion the value to set

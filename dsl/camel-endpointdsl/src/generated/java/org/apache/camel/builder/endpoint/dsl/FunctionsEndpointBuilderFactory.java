@@ -200,11 +200,11 @@ public interface FunctionsEndpointBuilderFactory {
         }
         /**
          * The runtime version of the function app that createFunctionApp
-         * creates. Not used yet: createFunctionApp always sets the Functions
-         * runtime version 4.
+         * creates, such as 4 or 3. Defaults to 4.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: ~4
          * Group: producer
          * 
          * @param runtimeVersion the value to set
