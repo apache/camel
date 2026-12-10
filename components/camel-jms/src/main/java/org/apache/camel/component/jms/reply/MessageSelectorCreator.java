@@ -68,7 +68,8 @@ public class MessageSelectorCreator {
                     if (!first) {
                         expression.append(" OR ").append(correlationProperty).append("='");
                     }
-                    expression.append(value).append("'");
+                    // a single quote inside a string literal of a JMS message selector is written as two single quotes
+                    expression.append(value.replace("'", "''")).append("'");
                     if (first) {
                         first = false;
                     }
