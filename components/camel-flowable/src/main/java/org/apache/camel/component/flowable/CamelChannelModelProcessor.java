@@ -104,12 +104,12 @@ public class CamelChannelModelProcessor implements ChannelModelProcessor {
         EventRegistryEngineConfiguration eventRegistryEngineConfiguration = CommandContextUtil.getEventRegistryConfiguration();
         String destination = resolve(channelModel.getDestination());
         try {
-            // Reuse existing endpoint if one exists for this channel key, to avoid conflicts with user-defined consumers
+            // Reuse existing endpoint if one exists for this channel key, to avoid replacing an endpoint
+            // that a user-defined producer (to("flowable:<key>")) may already hold a reference to.
             String endpointUri = "flowable:" + channelModel.getKey();
-            FlowableEndpoint existingEndpoint = (FlowableEndpoint) camelContext.hasEndpoint(endpointUri);
             final FlowableEndpoint endpoint;
-            if (existingEndpoint != null) {
-                endpoint = existingEndpoint;
+            if (camelContext.hasEndpoint(endpointUri) instanceof FlowableEndpoint fe) {
+                endpoint = fe;
             } else {
                 endpoint = new FlowableEndpoint(channelModel, eventRegistryEngineConfiguration);
                 camelContext.addEndpoint(endpointUri, endpoint);
