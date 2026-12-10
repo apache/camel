@@ -570,8 +570,8 @@ class ConsulClusterViewRecoveryTest {
 
             // verify acquireLock (via putValue with PutOptions) was called with the correct session and datacenter
             verify(keyValueClient, timeout(5000).atLeastOnce()).putValue(eq(PATH), eq(""), anyLong(),
-                    argThat((PutOptions opts) -> opts.getAcquire().isPresent()
-                            && opts.getDc().map("dc2"::equals).orElse(false)));
+                    argThat((PutOptions po) -> po.getAcquire().isPresent()
+                            && po.getDc().map("dc2"::equals).orElse(false)));
         } finally {
             otherContext.stop();
             // verify destroySession was called with the datacenter on shutdown
