@@ -18,6 +18,7 @@ package org.apache.camel.component.langchain4j.ingest;
 
 import java.util.List;
 
+import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel;
@@ -120,7 +121,25 @@ class LangChain4jIngestQdrantIT extends CamelTestSupport {
         assertTopMatch("How do I integrate two applications with messaging?", "routing.txt");
     }
 
-    private void assertTopMatch(String question, String expectedDocumentId) {
+    @Test
+    void segmentsAlreadySplitKeepTheirBoundariesAndMetadataInARealStore() {
+        List<TextSegment> segments = List.of(
+                TextSegment.from("Knead the dough for ten minutes, until it is smooth and elastic.",
+                        new Metadata().put("heading", "Kneading").put("page", 3)),
+                TextSegment.from("Bake the loaf at 220 degrees, until the crust sounds hollow when tapped.",
+                        new Metadata().put("heading", "Baking").put("page", 4)));
+
+        IngestResult result = template.requestBodyAndHeader("direct:ingest", segments,
+                LangChain4jIngestHeaders.DOCUMENT_ID, "bread.md", IngestResult.class);
+
+        assertThat(result).isEqualTo(new IngestResult(PIPELINE, "bread.md", 2, IngestResult.Outcome.INGESTED));
+        EmbeddingMatch<TextSegment> top = assertTopMatch("At what temperature should the bread be baked?", "bread.md");
+        assertThat(top.embedded().text()).isEqualTo(segments.get(1).text());
+        assertThat(top.embedded().metadata().getString("heading")).isEqualTo("Baking");
+        assertThat(top.embedded().metadata().getInteger("page")).isEqualTo(4);
+    }
+
+    private EmbeddingMatch<TextSegment> assertTopMatch(String question, String expectedDocumentId) {
         List<EmbeddingMatch<TextSegment>> matches = store.search(EmbeddingSearchRequest.builder()
                 .queryEmbedding(MODEL.embed(question).content())
                 .maxResults(3)
@@ -133,5 +152,6 @@ class LangChain4jIngestQdrantIT extends CamelTestSupport {
                 .isEqualTo(expectedDocumentId);
         assertThat(top.embedded().metadata().getString(LangChain4jIngest.METADATA_PIPELINE))
                 .isEqualTo(PIPELINE);
+        return top;
     }
 }

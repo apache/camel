@@ -24,6 +24,8 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -46,7 +48,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Splits the message body into segments, embeds them in batches and writes them to the embedding store; the message
- * body is replaced with the {@link IngestResult}. With {@link IngestModality#MEDIA} the body is embedded whole instead.
+ * body is replaced with the {@link IngestResult}. A {@code List} of {@code TextSegment}s is a document that is already
+ * split, written with its segments as they are. With {@link IngestModality#MEDIA} the body is embedded whole instead.
  *
  * <p>
  * With an {@code idempotentRepository} configured, the producer claims the document id before writing: a duplicate
@@ -310,7 +313,40 @@ public class LangChain4jIngestProducer extends DefaultProducer {
             }
             return mediaService.ingest(documentId, mediaBody(exchange), mimeType, medium);
         }
+        if (exchange.getMessage().getBody() instanceof List<?> list) {
+            return textService.ingestSegments(documentId, segmentsBody(exchange, list));
+        }
         return textService.ingest(documentId, textBody(exchange));
+    }
+
+    /**
+     * A List body is one document that is already split, so every element must be a {@code TextSegment}; each is
+     * checked before anything is embedded, and a wrong one fails naming its index. A List of Strings is refused as
+     * well: Strings carry no metadata, the one thing the segments of a chunker add, and a List of texts is as likely
+     * the aggregated or unmarshalled output of a route as the chunks of one document, so ingesting it unsplit under a
+     * single id would be a guess. The elements are copied, so the List can change after the check without effect.
+     */
+    private List<TextSegment> segmentsBody(Exchange exchange, List<?> list) throws InvalidPayloadException {
+        List<TextSegment> segments = new ArrayList<>(list.size());
+        int index = 0;
+        // iterated, not indexed: a LinkedList body must not cost a walk per element
+        for (Object element : list) {
+            if (!(element instanceof TextSegment segment)) {
+                String found = element == null ? "null" : "a " + element.getClass().getName();
+                throw new InvalidPayloadException(
+                        exchange, TextSegment.class, exchange.getMessage(),
+                        "ingestion pipeline '" + endpoint.getPipelineName() + "' reads a List body as the segments"
+                                                                            + " of one document that is already split,"
+                                                                            + " but element " + index + " is " + found
+                                                                            + ", not a TextSegment. Build each segment"
+                                                                            + " with TextSegment.from(text, metadata),"
+                                                                            + " or send the document as text to have"
+                                                                            + " it split");
+            }
+            segments.add(segment);
+            index++;
+        }
+        return segments;
     }
 
     /**
@@ -330,8 +366,9 @@ public class LangChain4jIngestProducer extends DefaultProducer {
             throw new InvalidPayloadException(
                     exchange, String.class, exchange.getMessage(),
                     "ingestion pipeline '" + endpoint.getPipelineName() + "' reads text, bytes, a stream, a Reader, a"
-                                                                   + " file, a TextSegment or a Document; convert the body"
-                                                                   + " to text before the endpoint");
+                                                                   + " file, a TextSegment, a Document or a List of"
+                                                                   + " TextSegments; convert the body to text before the"
+                                                                   + " endpoint");
         }
         return readText(exchange, body);
     }
