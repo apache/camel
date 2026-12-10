@@ -6834,21 +6834,29 @@
         "index" : 8,
         "group" : "common"
       }, {
+        "name" : "transacted",
+        "type" : "object",
+        "ref" : "transacted",
+        "displayName" : "Transacted",
+        "kind" : "element",
+        "index" : 9,
+        "group" : "common"
+      }, {
+        "name" : "saga",
+        "type" : "object",
+        "ref" : "saga",
+        "displayName" : "Saga",
+        "kind" : "element",
+        "index" : 10,
+        "group" : "common"
+      }, {
         "name" : "precondition",
         "type" : "string",
         "displayName" : "Precondition",
         "kind" : "attribute",
-        "index" : 9,
+        "index" : 11,
         "group" : "advanced",
         "label" : "advanced"
-      }, {
-        "name" : "saga",
-        "type" : "object",
-        "ref" : "saga"
-      }, {
-        "name" : "transacted",
-        "type" : "object",
-        "ref" : "transacted"
       } ]
     },
     "routeContextRef" : {

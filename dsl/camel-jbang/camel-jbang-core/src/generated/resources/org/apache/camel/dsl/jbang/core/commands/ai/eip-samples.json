@@ -1240,6 +1240,10 @@
     },
     {
       "source": "route-configuration.adoc",
+      "yaml": "- routeConfiguration:\n    id: tx\n    transacted:\n      ref: PROPAGATION_REQUIRED\n"
+    },
+    {
+      "source": "route-configuration.adoc",
       "yaml": "- routeConfiguration:\n    id: \"yamlError\"\n    onException:\n    - onException:\n        handled:\n          constant: \"true\"\n        exception:\n          - \"java.lang.Exception\"\n        steps:\n          - log:\n              message: \"YAML WARN ${exception.message}\"\n"
     },
     {
