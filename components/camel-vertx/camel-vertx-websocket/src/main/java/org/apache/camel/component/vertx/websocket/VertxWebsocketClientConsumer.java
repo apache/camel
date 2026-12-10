@@ -69,18 +69,25 @@ public class VertxWebsocketClientConsumer extends DefaultConsumer {
      * the client consumers of the endpoint (a route that is stopped and started again gets a new consumer): a start and
      * a reconnect attempt that both find no open WebSocket would each open one.
      *
-     * @param reconnect whether this is a reconnect attempt. A reconnect attempt that opened a WebSocket and finds the
-     *                  consumer no longer started closes that WebSocket and returns {@code null}. This is done while
-     *                  the lock is held: a start that waits for the lock then finds the WebSocket closed and connects
-     *                  again, instead of taking over a WebSocket that is about to be closed. A stop cancels the pending
-     *                  connect of a reconnect attempt, which then fails with a CancellationException instead of holding
-     *                  the lock until the connect timeout: {@code null} is only returned when the handshake completed
-     *                  before the cancel.
+     * @param reconnect whether this is a reconnect attempt. A reconnect attempt that gets the lock after its consumer
+     *                  was stopped returns {@code null} without touching the WebSocket of the endpoint. A stop that
+     *                  comes after that check waits for the lock, and then detaches the handlers this attempt set. A
+     *                  reconnect attempt that opened a WebSocket and finds the consumer no longer started closes that
+     *                  WebSocket and returns {@code null}. This is done while the lock is held: a start that waits for
+     *                  the lock then finds the WebSocket closed and connects again, instead of taking over a WebSocket
+     *                  that is about to be closed. A stop cancels the pending connect of a reconnect attempt, which
+     *                  then fails with a CancellationException instead of holding the lock until the connect timeout:
+     *                  {@code null} is only returned when the handshake completed before the cancel.
      */
     private WebSocket connect(boolean reconnect) throws Exception {
         Lock connectLock = getEndpoint().getClientConsumerConnectLock();
         connectLock.lock();
         try {
+            if (reconnect && !isStarted()) {
+                // Stopped before this attempt got the lock. The WebSocket of the endpoint may now belong to the
+                // consumer of a restarted route, or to a producer: do not attach the handlers of this consumer to it.
+                return null;
+            }
             // Use the BiConsumer overload: getWebSocket tells the callback whether the socket was already open.
             // This avoids a racy external isWebSocketOpen() check: a producer (which does not hold connectLock)
             // could open and cache a WebSocket between that check and getWebSocket(), causing the consumer to

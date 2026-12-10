@@ -28,6 +28,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.ReentrantLock;
 
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServer;
@@ -297,6 +298,47 @@ class VertxWebsocketConsumerAsClientSlowReconnectTest extends VertxWebSocketTest
         assertAll(
                 () -> assertEquals(2, handshakes.get() - handshakesBefore, "no further handshake after the restart"),
                 () -> assertEquals(1, open.size(), "WebSockets the consumer has open after the message"));
+    }
+
+    @Test
+    void reconnectThatGetsTheLockAfterRestartLeavesTheNewConsumerHandlers() throws Exception {
+        awaitOpenWebSockets(1);
+
+        VertxWebsocketEndpoint endpoint = (VertxWebsocketEndpoint) context.getRoute("client").getEndpoint();
+        Consumer stopped = context.getRoute("client").getConsumer();
+        ReentrantLock connectLock = (ReentrantLock) endpoint.getClientConsumerConnectLock();
+        Queue<Object> received = new ConcurrentLinkedQueue<>();
+        Consumer restarted = endpoint.createConsumer(exchange -> received.add(exchange.getMessage().getBody()));
+
+        // The test thread holds the connect lock: the reconnect attempt of the consumer waits for it. The lock is
+        // reentrant, so the test thread can still stop the consumer and start a new one, as a restart of the route
+        // does while that attempt is delayed.
+        connectLock.lock();
+        try {
+            closeOpenWebSockets();
+            await().atMost(30, TimeUnit.SECONDS).until(connectLock::hasQueuedThreads);
+
+            stopped.stop();
+            restarted.start();
+            awaitOpenWebSockets(1);
+        } finally {
+            connectLock.unlock();
+        }
+        try {
+            // the reconnect attempt of the stopped consumer got the lock and gave up
+            await().atMost(30, TimeUnit.SECONDS).until(() -> !connectLock.hasQueuedThreads() && !connectLock.isLocked());
+
+            // the WebSocket of the new consumer still has its handlers, not those of the stopped consumer
+            MockEndpoint mock = getMockEndpoint("mock:result");
+            mock.expectedMessageCount(0);
+            List.copyOf(open).forEach(webSocket -> webSocket.writeTextMessage("Hello"));
+            await().atMost(30, TimeUnit.SECONDS).untilAsserted(
+                    () -> assertEquals(List.of("Hello"), List.copyOf(received), "messages of the new consumer"));
+            mock.assertIsSatisfied();
+            assertEquals(1, open.size(), "WebSockets open after the restart");
+        } finally {
+            restarted.stop();
+        }
     }
 
     private static boolean isStarting(Consumer consumer, Consumer stopped) {
