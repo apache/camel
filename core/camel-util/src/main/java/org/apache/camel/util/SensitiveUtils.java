@@ -74,6 +74,7 @@ public final class SensitiveUtils {
                     "connectionstring",
                     "consumerkey",
                     "consumersecret",
+                    "customerkeyid",
                     "databasepassword",
                     "databasesslkeystorepassword",
                     "databasesslpassword",
@@ -232,6 +233,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qconnectionstring\\E"
                                                     + "|\\Qconsumerkey\\E"
                                                     + "|\\Qconsumersecret\\E"
+                                                    + "|\\Qcustomerkeyid\\E"
                                                     + "|\\Qdatabasepassword\\E"
                                                     + "|\\Qdatabasesslkeystorepassword\\E"
                                                     + "|\\Qdatabasesslpassword\\E"

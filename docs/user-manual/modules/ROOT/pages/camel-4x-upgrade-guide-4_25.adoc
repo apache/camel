@@ -443,6 +443,15 @@ A DELETE without ids, in the body or in the `CamelSpringAiVectorStoreDocumentIds
 option or the `CamelSpringAiVectorStoreFilterExpression` header was set. DELETE does not delete by filter; the filter
 is only used by SIMILARITY_SEARCH.
 
+=== camel-aws2-s3 - the customerKeyId option is masked in logs and management output
+
+The `customerKeyId` option of `camel-aws2-s3`, which holds the customer-provided key for server-side encryption
+with a customer key (SSE-C), is now marked as a secret. Camel masks the values of secret options wherever it
+renders an endpoint URI, so the key now appears as `xxxxxx` in route and startup logging, JMX attributes, the
+developer console, the Camel CLI and endpoint error messages. The `customerKeyMD5` checksum and the
+`customerAlgorithm` name are not key material and are still shown as they are. No route configuration changes;
+tooling that read the `customerKeyId` value from one of these surfaces no longer finds it there.
+
 === camel-micrometer - counter decrement is deprecated
 
 The `decrement` option and the `CamelMetricsCounterDecrement` header of the counter type are deprecated. Micrometer
