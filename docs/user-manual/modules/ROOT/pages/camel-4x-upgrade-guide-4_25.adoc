@@ -448,6 +448,15 @@ A route whose enum lists a value that is not of the declared type (for example `
 `enum=yes,no` on a `boolean`) now fails to start with an `IllegalArgumentException` that names the parameter and the
 value. Correct the values, or declare the parameter as `string`.
 
+=== camel-langchain4j-embeddings - a Docling chunk is embedded with its metadata
+
+When camel-docling is on the classpath, `langchain4j-embeddings` converts a Docling `Chunk` body, or a `Chunk` element
+of a `List` body, to a `TextSegment` of the text of the chunk (`Chunk.getText()`) with its file name, chunk index, page
+numbers and headings as metadata. Before, such a body failed with an `InvalidPayloadException`, unless the application
+had its own type converter from `Chunk` to `String`, whose text was then embedded without metadata: the new converter
+to `TextSegment` now comes first. To keep embedding the text of an own converter, convert each chunk to `String` before
+the endpoint, for example with `convertBodyTo(String.class)` after a split.
+
 === camel-spring-ai-vector-store - ADD of a vector adds no metadata, and DELETE without ids does not look at the filter
 
 ADD of a `float[]` or a List of `float[]` body (the output of spring-ai-embeddings) no longer puts the vector in the
