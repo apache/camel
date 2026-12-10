@@ -124,12 +124,12 @@ public final class DockerHelper {
      * Attempts to locate a given property name within a URI parameter, using the CamelContext's TypeConverter for type
      * conversions. This overload is for callers that do not have a Message, such as consumers.
      *
-     * @param  name
-     * @param  configuration
-     * @param  context
-     * @param  clazz
-     * @param  defaultValue
-     * @return
+     * @param  name          the header/property name (e.g. {@code DockerConstants.DOCKER_API_REQUEST_TIMEOUT})
+     * @param  configuration the Docker endpoint configuration (URI params are checked first)
+     * @param  context       the CamelContext whose TypeConverter is used for String-to-T conversion
+     * @param  clazz         the target type
+     * @param  defaultValue  the value to return when the property is absent or cannot be converted
+     * @return               the resolved value, or {@code defaultValue} when not found
      */
     @SuppressWarnings("unchecked")
     public static <T> T getProperty(
