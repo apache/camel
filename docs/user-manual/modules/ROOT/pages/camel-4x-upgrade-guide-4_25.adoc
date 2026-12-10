@@ -909,6 +909,16 @@ A route that connects to a local server that does not use TLS, such as Pinecone 
 explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
 unaffected: it still uses the scheme of the `host` option.
 
+=== camel-pgvector - UPSERT of a List of vectors stores a batch
+
+UPSERT of `camel-pgvector` now takes a batch: a `List` body with an element that is itself a `List` or an array, such
+as a `List<List<Float>>` or a `List<float[]>`, stores one record per vector, in one transaction, and returns the
+`List<String>` of their IDs. Before, such a body failed with an `IllegalArgumentException`, as its elements are not
+numbers. A batch reads the IDs, texts and metadata of its records from the new `CamelPgVectorRecordIds`,
+`CamelPgVectorTextContents` and `CamelPgVectorMetadatas` headers, and not from `CamelPgVectorRecordId` and
+`CamelPgVectorTextContent`. A `List` of numbers, a `float[]` and a `double[]` are still a single vector, which returns
+its ID as a `String`. See the xref:components::pgvector-component.adoc[PGVector] component page.
+
 === camel-alibaba-ots - a BINARY value of a row arrives as a byte[]
 
 A row operation of the `alibaba-ots` producer now gives a `BINARY` value of the row as a `byte[]`. This holds for a

@@ -338,9 +338,10 @@ public interface PgVectorEndpointBuilderFactory {
             return "CamelPgVectorAction";
         }
         /**
-         * The id of the record, of at most 36 characters. UPSERT inserts the
-         * record with this id or replaces it, and uses a random UUID when the
-         * header is not set. DELETE requires it.
+         * The id of the record, of at most 36 characters. UPSERT of a single
+         * vector inserts the record with this id or replaces it, and uses a
+         * random UUID when the header is not set. DELETE requires it. UPSERT of
+         * a batch does not read it, but CamelPgVectorRecordIds.
          * 
          * The option is a: {@code String} type.
          * 
@@ -365,7 +366,9 @@ public interface PgVectorEndpointBuilderFactory {
             return "CamelPgVectorQueryTopK";
         }
         /**
-         * The text that UPSERT stores in the text_content column of the record.
+         * The text that UPSERT of a single vector stores in the text_content
+         * column of the record. UPSERT of a batch does not read it, but
+         * CamelPgVectorTextContents.
          * 
          * The option is a: {@code String} type.
          * 
@@ -378,7 +381,9 @@ public interface PgVectorEndpointBuilderFactory {
         }
         /**
          * The metadata that UPSERT stores in the metadata column of the record,
-         * a TEXT column. The producer does not check the value; the
+         * a TEXT column. For a batch, it is the metadata of every row that has
+         * none in the CamelPgVectorMetadatas header, such as the source of the
+         * chunks of a document. The producer does not check the value; the
          * pgvector:embeddings transformer sets it as a JSON object.
          * 
          * The option is a: {@code String} type.
@@ -391,13 +396,60 @@ public interface PgVectorEndpointBuilderFactory {
             return "CamelPgVectorMetadata";
         }
         /**
-         * Filter condition for similarity search. Applied as a SQL WHERE clause
-         * on the text_content and metadata columns. Supports parameterized
-         * queries using ? placeholders with values provided via the
-         * CamelPgVectorFilterParams header. WARNING: When not using
-         * parameterized queries, the filter value is appended directly as SQL.
-         * Never use untrusted input as the filter value without
-         * parameterization, as this could lead to SQL injection.
+         * The ids of the rows of a batch UPSERT, a List with one id of at most
+         * 36 characters per vector of the body, in the same order. A missing
+         * header, or a null element, gets a random UUID. The ids must be
+         * distinct. A single vector with this header fails.
+         * 
+         * The option is a: {@code java.util.List<String>} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code PgVectorRecordIds}.
+         */
+        public String pgVectorRecordIds() {
+            return "CamelPgVectorRecordIds";
+        }
+        /**
+         * The texts of the rows of a batch UPSERT, a List with one text per
+         * vector of the body, in the same order, such as the chunks that were
+         * embedded. A null element stores no text. A single vector with this
+         * header fails.
+         * 
+         * The option is a: {@code java.util.List<String>} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code PgVectorTextContents}.
+         */
+        public String pgVectorTextContents() {
+            return "CamelPgVectorTextContents";
+        }
+        /**
+         * The metadata of the rows of a batch UPSERT, a List with one value per
+         * vector of the body, in the same order. A row whose element is null
+         * takes the CamelPgVectorMetadata header, if set. The
+         * pgvector:batch-embeddings transformer sets JSON objects. A single
+         * vector with this header fails.
+         * 
+         * The option is a: {@code java.util.List<String>} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code PgVectorMetadatas}.
+         */
+        public String pgVectorMetadatas() {
+            return "CamelPgVectorMetadatas";
+        }
+        /**
+         * The SQL predicate of SIMILARITY_SEARCH, as its WHERE clause, and of
+         * DELETE_BY_FILTER, which deletes every row it matches and fails
+         * without it. It reads the id, text_content and metadata columns, such
+         * as metadata::jsonb-&gt;&gt;'source' = ?, with the values of its ?
+         * placeholders in the CamelPgVectorFilterParams header. WARNING: the
+         * producer appends the predicate to the SQL as it is: set it in the
+         * route, and pass a value from a message only as a parameter, never in
+         * the predicate, as this could lead to SQL injection.
          * 
          * The option is a: {@code String} type.
          * 
@@ -413,6 +465,7 @@ public interface PgVectorEndpointBuilderFactory {
          * in order. For example the filter text_content LIKE ? AND
          * metadata::jsonb-&gt;&gt;'category' = ? with the List [%hello%,
          * science]. The producer reads it only when that header is set.
+         * DELETE_BY_FILTER fails when it is not a List or an array.
          * 
          * The option is a: {@code java.util.List} type.
          * 
