@@ -322,6 +322,20 @@ scheme to every node.
 
 The `user` and `password` are now only offered to the nodes whose scheme is one of the schemes of the configured hosts.
 
+=== camel-keycloak - JWKS public key resolution rate limiting
+
+`KeycloakSecurityPolicy` now rate limits the refresh of the public keys from the JWKS endpoint of Keycloak
+(`/protocol/openid-connect/certs`), so that a burst of tokens with unknown `kid` headers, or a key rotation, no longer
+contacts the endpoint once per request.
+
+The new option `minJwksRefreshInterval` is the minimum interval in seconds between two refresh attempts, `10` by
+default. A token with an unknown `kid` triggers a refresh only when no attempt was made within that interval. Otherwise
+the token is rejected, because its key is not in the cache, and the endpoint is contacted again only once the interval
+has elapsed. A failed attempt counts as an attempt.
+
+The cached keys are refreshed on a request once they are older than the new option `jwksRefreshInterval`, in seconds
+and `300` by default. There is no background refresh.
+
 == Upgrading from 4.18.5 to 4.18.6
 
 === camel-aws2-sns - string array message attributes
