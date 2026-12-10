@@ -362,6 +362,7 @@ camel.beans.pushConfig.url = https://my-server:8090/webhook
 
 The full push notification config CRUD is also available. `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE` require both `CamelA2ATaskId` and `CamelA2APushConfigId`, with both bindings. With `HTTP+JSON`, a `CamelA2ATaskId` written as `taskId:configId` is also accepted.
 With `HTTP+JSON`, a task id that contains `:` is read as `taskId:configId` by `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE`.
+With `HTTP+JSON` the producer percent-encodes the task id and the config id in the path, so set the headers to the plain ids.
 
 [source,yaml]
 ----
