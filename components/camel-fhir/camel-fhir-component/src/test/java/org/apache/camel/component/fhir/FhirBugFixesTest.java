@@ -28,6 +28,7 @@ import org.apache.camel.component.fhir.api.FhirOperation;
 import org.apache.camel.component.fhir.api.FhirRead;
 import org.hl7.fhir.instance.model.api.IBaseParameters;
 import org.hl7.fhir.instance.model.api.IBaseResource;
+import org.hl7.fhir.instance.model.api.IIdType;
 import org.hl7.fhir.r4.model.IdType;
 import org.hl7.fhir.r4.model.Parameters;
 import org.hl7.fhir.r4.model.Patient;
@@ -99,15 +100,16 @@ public class FhirBugFixesTest {
         IOperation operationFluent = mock(IOperation.class);
         IOperationUnnamed operationUnnamed = mock(IOperationUnnamed.class);
         IOperationUntyped operationUntyped = mock(IOperationUntyped.class);
-        IOperationUntypedWithInput operationUntypedWithInput = mock(IOperationUntypedWithInput.class);
+        IOperationUntypedWithInput<IBaseParameters> operationUntypedWithInput = mock(IOperationUntypedWithInput.class);
+        IOperationUntypedWithInput<IBaseResource> operationUntypedWithInputGet = mock(IOperationUntypedWithInput.class);
 
         when(client.operation()).thenReturn(operationFluent);
-        when(operationFluent.onInstance(any(org.hl7.fhir.instance.model.api.IIdType.class)))
+        when(operationFluent.onInstance(any(IIdType.class)))
                 .thenReturn(operationUnnamed);
         when(operationUnnamed.named(any())).thenReturn(operationUntyped);
         when(operationUntyped.withNoParameters(any())).thenReturn(operationUntypedWithInput);
-        when(operationUntypedWithInput.useHttpGet()).thenReturn(operationUntypedWithInput);
-        when(operationUntypedWithInput.execute()).thenReturn(new Parameters());
+        when(operationUntypedWithInput.useHttpGet()).thenReturn(operationUntypedWithInputGet);
+        when(operationUntypedWithInputGet.execute()).thenReturn(new Parameters());
 
         FhirOperation fhirOperation = new FhirOperation(client);
         IdType versionedId = new IdType("Patient", "123", "1");

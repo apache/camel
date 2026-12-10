@@ -17,6 +17,7 @@
 package org.apache.camel.component.fhir;
 
 import ca.uhn.fhir.context.FhirContext;
+import ca.uhn.fhir.context.PerformanceOptionsEnum;
 import ca.uhn.fhir.rest.client.api.IRestfulClientFactory;
 import org.apache.camel.CamelContext;
 import org.apache.camel.component.fhir.internal.FhirHelper;
@@ -24,7 +25,7 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Unit tests for CAMEL-27969 bug fixes in FhirHelper.
@@ -38,7 +39,7 @@ public class FhirHelperTest {
      */
     @Test
     public void testUserProvidedContextTimeoutsAreApplied() {
-        FhirContext sharedContext = FhirContext.forR4Cached();
+        FhirContext sharedContext = FhirContext.forR4();
         int originalTimeout = sharedContext.getRestfulClientFactory().getConnectTimeout();
 
         FhirConfiguration config = new FhirConfiguration();
@@ -62,7 +63,7 @@ public class FhirHelperTest {
     @Test
     public void testUserProvidedContextDeferModelScanningNotApplied() {
         // Create a fresh context and check its performance options before the call
-        FhirContext sharedContext = FhirContext.forR4Cached();
+        FhirContext sharedContext = FhirContext.forR4();
 
         FhirConfiguration config = new FhirConfiguration();
         config.setFhirContext(sharedContext);
@@ -72,12 +73,9 @@ public class FhirHelperTest {
         CamelContext camelContext = new DefaultCamelContext();
         FhirHelper.createClient(config, camelContext);
 
-        // deferModelScanning changes PerformanceOptions on the context — it must NOT be set
-        // for a user-provided context.  HAPI has no public getter for this; the absence of an
-        // exception and correct factory behaviour are sufficient here.  The important invariant
-        // is that the FhirContext object handed in by the user is not silently reconfigured.
-        assertNotNull(sharedContext.getRestfulClientFactory(),
-                "Factory must still exist after createClient");
+        // deferModelScanning must NOT be applied to a user-provided context
+        assertFalse(sharedContext.getPerformanceOptions().contains(PerformanceOptionsEnum.DEFERRED_MODEL_SCANNING),
+                "deferModelScanning must not be applied to user-provided FhirContext");
     }
 
     /**
@@ -86,8 +84,8 @@ public class FhirHelperTest {
      */
     @Test
     public void testUserProvidedContextWithCustomClientFactory() {
-        FhirContext sharedContext = FhirContext.forR4Cached();
-        IRestfulClientFactory customFactory = FhirContext.forR4Cached().getRestfulClientFactory();
+        FhirContext sharedContext = FhirContext.forR4();
+        IRestfulClientFactory customFactory = FhirContext.forR4().getRestfulClientFactory();
 
         FhirConfiguration config = new FhirConfiguration();
         config.setFhirContext(sharedContext);

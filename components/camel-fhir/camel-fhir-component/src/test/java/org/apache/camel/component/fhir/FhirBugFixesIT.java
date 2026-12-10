@@ -21,8 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 import ca.uhn.fhir.context.FhirContext;
+import ca.uhn.fhir.context.PerformanceOptionsEnum;
 import ca.uhn.fhir.rest.client.api.IGenericClient;
-import ca.uhn.fhir.rest.client.api.ServerValidationModeEnum;
 import ca.uhn.fhir.rest.client.interceptor.BasicAuthInterceptor;
 import ca.uhn.fhir.rest.client.interceptor.BearerTokenAuthInterceptor;
 import org.apache.camel.builder.RouteBuilder;
@@ -39,6 +39,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
@@ -99,33 +100,21 @@ public class FhirBugFixesIT extends AbstractFhirTestSupport {
     }
 
     @Test
-    public void testSharedFhirContextNotMutated() {
-        // CAMEL-27969 Bug 3: User-provided FhirContext should not be mutated
+    public void testSharedFhirContextDeferModelScanningNotApplied() {
+        // CAMEL-27969 Bug 3: deferModelScanning must not be applied to a user-provided FhirContext
         FhirContext sharedContext = FhirContext.forR4();
-        ServerValidationModeEnum originalMode = sharedContext.getRestfulClientFactory().getServerValidationMode();
 
-        // Create configuration with shared context and different settings
-        FhirConfiguration config1 = new FhirConfiguration();
-        config1.setFhirContext(sharedContext);
-        config1.setServerUrl(service.getServiceBaseURL());
-        config1.setConnectionTimeout(5000);
+        FhirConfiguration config = new FhirConfiguration();
+        config.setFhirContext(sharedContext);
+        config.setServerUrl(service.getServiceBaseURL());
+        config.setDeferModelScanning(true); // requested but must be ignored for user contexts
 
-        FhirConfiguration config2 = new FhirConfiguration();
-        config2.setFhirContext(sharedContext);
-        config2.setServerUrl(service.getServiceBaseURL());
-        config2.setConnectionTimeout(10000);
+        IGenericClient client = FhirHelper.createClient(config, context);
 
-        // Create clients
-        IGenericClient client1 = FhirHelper.createClient(config1, context);
-        IGenericClient client2 = FhirHelper.createClient(config2, context);
-
-        // The shared context's client factory should not have been modified
-        // since it was user-provided
-        assertEquals(originalMode, sharedContext.getRestfulClientFactory().getServerValidationMode(),
-                "Shared FhirContext should not be mutated");
-
-        assertNotNull(client1, "Client 1 should be created");
-        assertNotNull(client2, "Client 2 should be created");
+        assertNotNull(client, "Client should be created");
+        // The deferModelScanning option must NOT modify the user-provided context's performance options
+        assertFalse(sharedContext.getPerformanceOptions().contains(PerformanceOptionsEnum.DEFERRED_MODEL_SCANNING),
+                "deferModelScanning must not be applied to user-provided FhirContext");
     }
 
     @Test

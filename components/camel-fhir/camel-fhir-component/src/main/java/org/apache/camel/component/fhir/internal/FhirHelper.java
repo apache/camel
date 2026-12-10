@@ -73,16 +73,8 @@ public final class FhirHelper {
         // on the fhirContext option.
         IRestfulClientFactory restfulClientFactory = fhirContext.getRestfulClientFactory();
         configureClientFactory(config, restfulClientFactory, camelContext);
-        // When a custom client factory is set, call its newGenericClient() directly.
-        // FhirContext.newRestfulGenericClient() creates a GenericClient internally and
-        // does NOT delegate to the factory's newGenericClient(), so the custom factory
-        // would be bypassed.
-        IGenericClient genericClient;
-        if (config.getClientFactory() != null) {
-            genericClient = config.getClientFactory().newGenericClient(config.getServerUrl());
-        } else {
-            genericClient = fhirContext.newRestfulGenericClient(config.getServerUrl());
-        }
+
+        IGenericClient genericClient = fhirContext.newRestfulGenericClient(config.getServerUrl());
         genericClient.setPrettyPrint(config.isPrettyPrint());
         EncodingEnum encoding = config.getEncoding();
         SummaryEnum summary = config.getSummary();

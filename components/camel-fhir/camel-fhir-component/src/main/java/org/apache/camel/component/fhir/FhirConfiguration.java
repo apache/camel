@@ -104,7 +104,8 @@ public class FhirConfiguration {
               defaultValue = "ONCE", label = "advanced", javaType = "java.lang.String")
     private ServerValidationModeEnum validationMode;
     @UriParam(description = "Whether the FhirContext scans a model class for its children only when they are first"
-                            + " accessed, rather than up front. This makes the startup faster.",
+                            + " accessed, rather than up front. This makes the startup faster."
+                            + " Not applied when fhirContext is set.",
               defaultValue = "false", label = "advanced")
     private boolean deferModelScanning;
     @UriParam(description = "The timeout in milliseconds to establish the TCP connection to the server.", label = "advanced",
