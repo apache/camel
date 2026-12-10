@@ -34,11 +34,16 @@ final class BatchingEmbeddingModel implements EmbeddingModel {
 
     private final EmbeddingModel delegate;
     private final int batchSize;
+    private final String pipeline;
+    private final String documentId;
     private int segmentsEmbedded;
 
-    BatchingEmbeddingModel(EmbeddingModel delegate, int batchSize) {
+    /** The pipeline and the document id only name the ingestion in a failure. */
+    BatchingEmbeddingModel(EmbeddingModel delegate, int batchSize, String pipeline, String documentId) {
         this.delegate = delegate;
         this.batchSize = batchSize;
+        this.pipeline = pipeline;
+        this.documentId = documentId;
     }
 
     // the delegate responses' token usage is deliberately not aggregated into the rebuilt
@@ -48,8 +53,19 @@ final class BatchingEmbeddingModel implements EmbeddingModel {
         segmentsEmbedded += segments.size();
         List<Embedding> embeddings = new ArrayList<>(segments.size());
         for (int from = 0; from < segments.size(); from += batchSize) {
-            embeddings.addAll(
-                    delegate.embedAll(segments.subList(from, Math.min(from + batchSize, segments.size()))).content());
+            List<TextSegment> batch = segments.subList(from, Math.min(from + batchSize, segments.size()));
+            List<Embedding> batchEmbeddings = delegate.embedAll(batch).content();
+            // checked per batch, as the batches are concatenated: a batch answered one embedding
+            // short and a later one answered one too many would add up to the right total, and the
+            // store would pair vectors with the wrong segments
+            if (batchEmbeddings == null || batchEmbeddings.size() != batch.size()) {
+                throw new IllegalStateException(
+                        "Ingestion pipeline '" + pipeline + "': the embedding model returned "
+                                                + (batchEmbeddings == null ? 0 : batchEmbeddings.size())
+                                                + " embeddings for a batch of " + batch.size()
+                                                + " segments of document '" + documentId + "'");
+            }
+            embeddings.addAll(batchEmbeddings);
         }
         return Response.from(embeddings);
     }

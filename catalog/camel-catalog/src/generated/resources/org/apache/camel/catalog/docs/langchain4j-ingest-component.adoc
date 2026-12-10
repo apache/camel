@@ -432,8 +432,8 @@ delivers and should set the cap.
 The cap counts the text handed to the endpoint, in characters, before splitting — a route
 with a parse step in front should bound the raw payload as well, since a parse is itself
 memory- and CPU-expensive and a small file can still parse into a lot of text. For a `List` of
-segments it counts the sum of their texts; the list is in memory already, so the cap then bounds
-what is embedded, not what is read. An oversized
+segments it counts the sum of their texts, and the list is looked at only up to the segment that
+crosses the cap. An oversized
 document fails the exchange like any other error (see below) and releases its dedup claim, so
 a trimmed re-delivery under the same id still ingests.
 

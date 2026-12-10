@@ -114,7 +114,7 @@ class IngestService {
         Map<String, Object> identity = identity(documentId);
 
         // one ingestor per call: the batching decorator carries this ingestion's segment count
-        BatchingEmbeddingModel batching = new BatchingEmbeddingModel(model, embeddingBatchSize);
+        BatchingEmbeddingModel batching = new BatchingEmbeddingModel(model, embeddingBatchSize, pipeline, documentId);
         EmbeddingStoreIngestor.builder()
                 .documentSplitter(splitter)
                 .textSegmentTransformer(segment -> ensureIdentityMetadata(segment, identity))
@@ -142,7 +142,9 @@ class IngestService {
      * The segments are embedded in batches and written with a single {@code addAll} once every batch has succeeded, so
      * a failed batch writes nothing; the write itself is no more atomic than the store makes it.
      *
-     * @param segments never null, and every element a {@code TextSegment}: the producer checks them before calling
+     * @param segments never null, and every element a {@code TextSegment}: the producer checks them before calling.
+     *                 Like a stream, an oversized list may be handed over only up to the segment that crosses
+     *                 maxDocumentSize, enough for the check here to refuse it
      */
     public IngestResult ingestSegments(String documentId, List<TextSegment> segments) {
         requireDocumentId(documentId);
@@ -154,8 +156,7 @@ class IngestService {
         if (maxDocumentSize > 0 && length > maxDocumentSize) {
             throw new IllegalArgumentException(
                     "Ingestion pipeline '" + pipeline + "': document '" + documentId + "' exceeds maxDocumentSize ("
-                                               + length + " > " + maxDocumentSize + " characters, the sum of its "
-                                               + segments.size() + " segments)");
+                                               + length + " > " + maxDocumentSize + " characters)");
         }
         if (segments.isEmpty()) {
             return new IngestResult(pipeline, documentId, 0, IngestResult.Outcome.EMPTY);
@@ -170,15 +171,9 @@ class IngestService {
             stamped.add(stampPreSplit(segment, identity));
         }
 
-        List<Embedding> embeddings = new BatchingEmbeddingModel(model, embeddingBatchSize).embedAll(stamped).content();
-        // the ingestor leaves this to the store, but a store that pairs the two lists by index
-        // without checking would write vectors under the wrong segments
-        if (embeddings == null || embeddings.size() != stamped.size()) {
-            throw new IllegalStateException(
-                    "Ingestion pipeline '" + pipeline + "': the embedding model returned "
-                                            + (embeddings == null ? 0 : embeddings.size()) + " embeddings for the "
-                                            + stamped.size() + " segments of document '" + documentId + "'");
-        }
+        // the decorator checks every batch, so the embeddings pair with the segments by index
+        List<Embedding> embeddings = new BatchingEmbeddingModel(model, embeddingBatchSize, pipeline, documentId)
+                .embedAll(stamped).content();
         store.addAll(embeddings, stamped);
 
         LOG.debug("Ingestion pipeline '{}': wrote {} pre-split segment(s) of document '{}'", pipeline, stamped.size(),

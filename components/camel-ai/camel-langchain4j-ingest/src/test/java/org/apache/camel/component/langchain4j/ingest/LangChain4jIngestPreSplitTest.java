@@ -16,10 +16,12 @@
  */
 package org.apache.camel.component.langchain4j.ingest;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.document.DocumentSplitter;
@@ -160,6 +162,24 @@ class LangChain4jIngestPreSplitTest extends CamelTestSupport {
     }
 
     @Test
+    void segmentWithTheRightIdentityIsCopiedAsWell() {
+        // nothing to correct, yet the written segment must not share the caller's mutable Metadata
+        Metadata metadata = new Metadata()
+                .put(LangChain4jIngest.METADATA_PIPELINE, "presplit")
+                .put(LangChain4jIngest.METADATA_DOCUMENT_ID, "canonical.md")
+                .put("heading", "original");
+        TextSegment canonical = TextSegment.from("A segment already carrying its own identity.", metadata);
+
+        IngestResult result = ingest("direct:ingest", "canonical.md", List.of(canonical));
+        metadata.put("heading", "changed by the caller afterwards");
+
+        assertThat(result.outcome()).isEqualTo(IngestResult.Outcome.INGESTED);
+        TextSegment written = store.writes.get(0).get(0);
+        assertThat(written).isNotSameAs(canonical);
+        assertThat(written.metadata().getString("heading")).isEqualTo("original");
+    }
+
+    @Test
     void theSplitterDoesNotRun() {
         IngestResult result = ingest("direct:custom-splitter", "doc-custom",
                 List.of(TextSegment.from("alpha"), TextSegment.from("beta")));
@@ -199,28 +219,37 @@ class LangChain4jIngestPreSplitTest extends CamelTestSupport {
     void embeddingCountMismatchFailsBeforeTheWrite() throws Exception {
         // a model that returns one embedding fewer than it is asked for; bound after the start, as
         // the other endpoints autowire the single model of the registry
-        context.getRegistry().bind("shortModel", new DeterministicEmbeddingModel(16) {
+        // a model whose first batch is answered one embedding short and the second one too many:
+        // the total matches, the pairing would not. Bound after the start, as the other endpoints
+        // autowire the single model of the registry
+        AtomicInteger calls = new AtomicInteger();
+        context.getRegistry().bind("skewedModel", new DeterministicEmbeddingModel(16) {
             @Override
             public Response<List<Embedding>> embedAll(List<TextSegment> segments) {
-                List<Embedding> embeddings = super.embedAll(segments).content();
-                return Response.from(embeddings.subList(0, embeddings.size() - 1));
+                List<Embedding> embeddings = new ArrayList<>(super.embedAll(segments).content());
+                if (calls.incrementAndGet() == 1) {
+                    embeddings.remove(0);
+                } else {
+                    embeddings.add(embeddings.get(0));
+                }
+                return Response.from(embeddings);
             }
         });
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("direct:short-model")
-                        .to("langchain4j-ingest:short-model?embeddingModel=#bean:shortModel"
+                from("direct:skewed-model")
+                        .to("langchain4j-ingest:skewed-model?embeddingModel=#bean:skewedModel&embeddingBatchSize=2"
                             + "&idempotentRepository=#bean:register");
             }
         });
 
-        assertThatThrownBy(() -> ingest("direct:short-model", "doc-short",
-                List.of(TextSegment.from("alpha"), TextSegment.from("beta"))))
+        assertThatThrownBy(() -> ingest("direct:skewed-model", "doc-skewed", List.of(TextSegment.from("alpha"),
+                TextSegment.from("beta"), TextSegment.from("gamma"), TextSegment.from("delta"))))
                 .isInstanceOf(CamelExecutionException.class)
-                .hasStackTraceContaining("returned 1 embeddings for the 2 segments of document 'doc-short'");
+                .hasStackTraceContaining("returned 1 embeddings for a batch of 2 segments of document 'doc-skewed'");
         assertThat(store.writes).isEmpty();
-        assertThat(register.contains("doc-short")).isFalse();
+        assertThat(register.contains("doc-skewed")).isFalse();
     }
 
     @Test
@@ -292,6 +321,53 @@ class LangChain4jIngestPreSplitTest extends CamelTestSupport {
     }
 
     @Test
+    void oversizedListIsLookedAtOnlyUpToTheCap() {
+        // a list of two billion segments is refused at the third, which crosses the cap: nothing
+        // is copied, sized or checked past it
+        AtomicInteger handedOut = new AtomicInteger();
+        assertThatThrownBy(() -> ingest("direct:capped", "doc-huge", huge(TextSegment.from("ten chars!"), handedOut)))
+                .isInstanceOf(CamelExecutionException.class)
+                .hasStackTraceContaining("exceeds maxDocumentSize (30 > 20 characters)");
+        assertThat(handedOut.get()).isEqualTo(3);
+
+        // an element past the crossing one is not reached either: the document is refused for its size
+        assertThatThrownBy(() -> ingest("direct:capped", "doc-over-then-invalid",
+                Arrays.asList(TextSegment.from("twelve chars"), TextSegment.from("ten chars!"), "not a segment")))
+                .isInstanceOf(CamelExecutionException.class)
+                .hasStackTraceContaining("exceeds maxDocumentSize (22 > 20 characters)");
+
+        // without a cap, nothing is reserved from the size of the list before its first element is checked
+        handedOut.set(0);
+        assertThatThrownBy(() -> ingest("direct:ingest", "doc-huge-invalid", huge("not a segment", handedOut)))
+                .isInstanceOf(CamelExecutionException.class)
+                .hasStackTraceContaining("element 0 is a java.lang.String");
+        assertThat(handedOut.get()).isEqualTo(1);
+        assertThat(model.embedAllCalls()).isZero();
+        assertThat(store.writes).isEmpty();
+    }
+
+    /** A list of Integer.MAX_VALUE times the same element, counting the elements it hands out. */
+    private static List<Object> huge(Object element, AtomicInteger handedOut) {
+        return new AbstractList<>() {
+            @Override
+            public Object get(int index) {
+                handedOut.incrementAndGet();
+                return element;
+            }
+
+            @Override
+            public int size() {
+                return Integer.MAX_VALUE;
+            }
+
+            @Override
+            public String toString() {
+                return "a list of " + size() + " times " + element;
+            }
+        };
+    }
+
+    @Test
     void minDocumentSizeCountsTheSumAndReleasesTheClaim() {
         IngestResult tooShort = ingest("direct:min", "doc-min", List.of(TextSegment.from("short"),
                 TextSegment.from("texts")));
@@ -309,11 +385,15 @@ class LangChain4jIngestPreSplitTest extends CamelTestSupport {
 
     @Test
     void idPatternsActBeforeTheClaimAndTheElementCheck() {
+        // already claimed: a claim taken before the id patterns would answer SKIPPED
+        register.add("notes/todo.md");
+
         // a rejected id is answered FILTERED before its body is looked at, even an invalid one
         IngestResult filtered = ingest("direct:globs", "notes/todo.md", List.of("not a segment"));
 
         assertThat(filtered.outcome()).isEqualTo(IngestResult.Outcome.FILTERED);
-        assertThat(register.contains("notes/todo.md")).isFalse();
+        // and the existing claim is left alone, not released as a filtered claim would be
+        assertThat(register.contains("notes/todo.md")).isTrue();
 
         IngestResult accepted = ingest("direct:globs", "docs/guide.md", List.of(TextSegment.from("the guide")));
         assertThat(accepted.outcome()).isEqualTo(IngestResult.Outcome.INGESTED);

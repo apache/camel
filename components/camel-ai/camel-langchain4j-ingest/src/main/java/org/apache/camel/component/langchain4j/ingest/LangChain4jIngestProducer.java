@@ -324,10 +324,17 @@ public class LangChain4jIngestProducer extends DefaultProducer {
      * checked before anything is embedded, and a wrong one fails naming its index. A List of Strings is refused as
      * well: Strings carry no metadata, the one thing the segments of a chunker add, and a List of texts is as likely
      * the aggregated or unmarshalled output of a route as the chunks of one document, so ingesting it unsplit under a
-     * single id would be a guess. The elements are copied, so the List can change after the check without effect.
+     * single id would be a guess. The elements are copied, so the List can change after the check without effect. With
+     * maxDocumentSize set, the copy stops at the segment whose text crosses it, as a stream is read only one character
+     * past it: the size check then refuses the document without the rest being looked at.
      */
     private List<TextSegment> segmentsBody(Exchange exchange, List<?> list) throws InvalidPayloadException {
-        List<TextSegment> segments = new ArrayList<>(list.size());
+        // not sized from the List: a large or virtual one (Collections.nCopies, say) must not be
+        // paid for before the cap has had its say
+        List<TextSegment> segments = new ArrayList<>();
+        // the cap itself, not readLimit(): a sum is a long, and must be able to pass Integer.MAX_VALUE
+        int max = configuration.getMaxDocumentSize();
+        long length = 0;
         int index = 0;
         // iterated, not indexed: a LinkedList body must not cost a walk per element
         for (Object element : list) {
@@ -344,6 +351,10 @@ public class LangChain4jIngestProducer extends DefaultProducer {
                                                                             + " it split");
             }
             segments.add(segment);
+            length += segment.text().length();
+            if (max > 0 && length > max) {
+                break;
+            }
             index++;
         }
         return segments;
