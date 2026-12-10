@@ -19,6 +19,7 @@ package org.apache.camel.component.langchain4j.core;
 import dev.langchain4j.model.chat.request.json.JsonArraySchema;
 import dev.langchain4j.model.chat.request.json.JsonEnumSchema;
 import dev.langchain4j.model.chat.request.json.JsonObjectSchema;
+import dev.langchain4j.model.chat.request.json.JsonReferenceSchema;
 import dev.langchain4j.model.chat.request.json.JsonStringSchema;
 import org.junit.jupiter.api.Test;
 
@@ -59,6 +60,38 @@ class LangChain4jJsonSchemasTest {
         assertThat(schema.properties().get("status")).isInstanceOf(JsonEnumSchema.class);
         JsonEnumSchema status = (JsonEnumSchema) schema.properties().get("status");
         assertThat(status.enumValues()).containsExactly("new", "active");
+    }
+
+    @Test
+    void retainsDefinitionsAndReferencesWhenRootMetadataIsPresent() {
+        JsonObjectSchema schema = LangChain4jJsonSchemas.parseObjectSchema("""
+                {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "$defs": {
+                    "Person": {
+                      "type": "object",
+                      "properties": {
+                        "name": { "type": "string" }
+                      },
+                      "required": ["name"]
+                    }
+                  },
+                  "type": "object",
+                  "properties": {
+                    "person": { "$ref": "#/$defs/Person" }
+                  },
+                  "required": ["person"]
+                }
+                """);
+
+        assertThat(schema.definitions()).containsKey("Person");
+        assertThat(schema.definitions().get("Person")).isInstanceOf(JsonObjectSchema.class);
+        JsonObjectSchema person = (JsonObjectSchema) schema.definitions().get("Person");
+        assertThat(person.properties().get("name")).isInstanceOf(JsonStringSchema.class);
+
+        assertThat(schema.properties().get("person")).isInstanceOf(JsonReferenceSchema.class);
+        JsonReferenceSchema personReference = (JsonReferenceSchema) schema.properties().get("person");
+        assertThat(personReference.reference()).isEqualTo("Person");
     }
 
     @Test

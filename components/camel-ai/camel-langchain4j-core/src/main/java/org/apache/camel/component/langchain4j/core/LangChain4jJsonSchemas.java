@@ -86,7 +86,8 @@ public final class LangChain4jJsonSchemas {
         JsonObject copy = new JsonObject();
         for (Map.Entry<String, Object> entry : root.entrySet()) {
             String key = entry.getKey();
-            if ("$schema".equals(key) || "$id".equals(key) || "$defs".equals(key) || "definitions".equals(key)) {
+            // Keep schema definitions intact; only remove metadata/annotation keywords.
+            if ("$schema".equals(key) || "$id".equals(key) || "title".equals(key) || "$comment".equals(key)) {
                 continue;
             }
             copy.put(key, entry.getValue());
