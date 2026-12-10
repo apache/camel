@@ -520,6 +520,12 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         // and skip both when it is set
         obsConfiguration.setValidateCertificate(!isIgnoreSslVerification());
         obsConfiguration.setIsStrictHostnameVerification(!isIgnoreSslVerification());
+        if (!isIgnoreSslVerification()) {
+            // the SDK's strict path, when no host-name verifier is set, installs one that rejects every connection
+            // (it delegates to the JDK default verifier, which denies), so supply a real verifier that checks the host
+            // against the certificate; when ignoreSslVerification is set, strict verification is off and none is needed
+            obsConfiguration.setHostnameVerifier(ObsHostNameVerifier.INSTANCE);
+        }
 
         return obsConfiguration;
     }

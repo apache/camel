@@ -23,11 +23,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The OBS configuration the endpoint builds verifies the server certificate and the server host name by default, and
- * verifies neither when {@code ignoreSslVerification} is set.
+ * verifies neither when {@code ignoreSslVerification} is set. The host-name verifier must be set together with the
+ * strict flag: the SDK's strict path rejects every connection when no verifier is supplied.
  */
 class ObsTlsHostnameVerificationTest {
 
@@ -49,6 +52,8 @@ class ObsTlsHostnameVerificationTest {
         ObsConfiguration configuration = endpoint("").buildObsConfiguration();
         assertTrue(configuration.isStrictHostnameVerification());
         assertTrue(configuration.isValidateCertificate());
+        // the strict flag alone makes the SDK reject every connection, so a real verifier must be set with it
+        assertInstanceOf(ObsHostNameVerifier.class, configuration.getHostnameVerifier());
     }
 
     @Test
@@ -56,5 +61,7 @@ class ObsTlsHostnameVerificationTest {
         ObsConfiguration configuration = endpoint("&ignoreSslVerification=true").buildObsConfiguration();
         assertFalse(configuration.isStrictHostnameVerification());
         assertFalse(configuration.isValidateCertificate());
+        // strict verification is off, so no verifier is needed and none is set
+        assertNull(configuration.getHostnameVerifier());
     }
 }
