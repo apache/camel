@@ -19,6 +19,7 @@ package org.apache.camel.component.docker;
 import java.lang.reflect.Array;
 import java.util.Locale;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.Message;
 import org.apache.camel.util.StringHelper;
 import org.apache.commons.lang3.BooleanUtils;
@@ -112,6 +113,35 @@ public final class DockerHelper {
                     return (T) BooleanUtils.toBooleanObject((String) prop, "true", "false", "null");
                 }
             }
+        } else if (defaultValue != null) {
+            return defaultValue;
+        }
+
+        return null;
+    }
+
+    /**
+     * Attempts to locate a given property name within a URI parameter, using the CamelContext's TypeConverter for type
+     * conversions. This overload is for callers that do not have a Message, such as consumers.
+     *
+     * @param  name
+     * @param  configuration
+     * @param  context
+     * @param  clazz
+     * @param  defaultValue
+     * @return
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> T getProperty(
+            String name, DockerConfiguration configuration, CamelContext context, Class<T> clazz, T defaultValue) {
+
+        Object prop = configuration.getParameters().get(transformFromHeaderName(name));
+
+        if (prop != null) {
+            if (clazz.isAssignableFrom(prop.getClass())) {
+                return (T) prop;
+            }
+            return context.getTypeConverter().convertTo(clazz, prop);
         } else if (defaultValue != null) {
             return defaultValue;
         }

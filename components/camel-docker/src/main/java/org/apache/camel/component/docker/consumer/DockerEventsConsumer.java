@@ -82,7 +82,8 @@ public class DockerEventsConsumer extends DefaultConsumer {
     private long processInitialEvent() {
         long currentTime = System.currentTimeMillis();
         Long initialRange
-                = DockerHelper.getProperty(DockerConstants.DOCKER_INITIAL_RANGE, endpoint.getConfiguration(), null, Long.class);
+                = DockerHelper.getProperty(DockerConstants.DOCKER_INITIAL_RANGE, endpoint.getConfiguration(),
+                        endpoint.getCamelContext(), Long.class, null);
         if (initialRange != null) {
             currentTime = currentTime - initialRange;
         }

@@ -365,8 +365,9 @@ public final class DockerConstants {
     public static final String DOCKER_DNS = "CamelDockerDns";
     @Metadata(description = "For containercreate: the entrypoint, as a String[] or a String", javaType = "String or String[]")
     public static final String DOCKER_ENTRYPOINT = "CamelDockerEntryPoint";
-    @Metadata(description = "For containercreate: the host configuration of the container. It replaces the one that"
-                            + " CamelDockerCapAdd, CamelDockerCapDrop, CamelDockerCpuShares and CamelDockerDns configure",
+    @Metadata(description = "For containercreate: the host configuration of the container. When set, it is applied first,"
+                            + " then the CamelDockerCapAdd, CamelDockerCapDrop, CamelDockerCpuShares and CamelDockerDns"
+                            + " headers apply their values on top of it.",
               javaType = "com.github.dockerjava.api.model.HostConfig")
     public static final String DOCKER_HOST_CONFIG = "CamelDockerHostConfig";
     @Metadata(description = "For containercreate: the image to create the container from", javaType = "String")

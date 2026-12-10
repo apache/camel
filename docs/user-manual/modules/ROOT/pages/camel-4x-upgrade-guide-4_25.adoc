@@ -1200,3 +1200,17 @@ file, so tools no longer mask their values.
 * The ftps client no longer calls `setNeedClientAuth(true)` when `ftpClient.keyStore.*` is set: this setting of Apache
 Commons Net only applies when the client works in server mode (`ftpClient.useClientMode=false`), where it required a
 certificate from the FTP server.
+
+=== camel-docker - URI type conversion, HostConfig overwrites, and connection options
+
+* The `CamelDockerHostConfig` header for `containercreate` no longer drops the individual `CamelDockerCapAdd`,
+  `CamelDockerCapDrop`, `CamelDockerCpuShares` and `CamelDockerDns` headers. When `CamelDockerHostConfig` is set,
+  it is applied first, and then the individual headers apply their values on top of it.
+* The `initialRange` option of the events consumer now works correctly: it converts to `Long` and replays past events.
+  Before, the conversion silently failed and `initialRange` was ignored.
+* The `maxTotalConnections` and `maxPerRouteConnections` options are now applied when using
+  `JerseyDockerCmdExecFactory`. The default of 100 for each now takes effect. Before, the component did not pass these
+  values to the factory, so the number of connections was unlimited.
+* The `requestTimeout` option, with `NettyDockerCmdExecFactory`, also applies as a read timeout to long-running
+  streaming commands such as the events stream, `waitcontainer`, log follow, attach and stats. These commands fail
+  when no data arrives within the timeout. Leave `requestTimeout` unset for streaming endpoints.
