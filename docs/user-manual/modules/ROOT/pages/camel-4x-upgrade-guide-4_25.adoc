@@ -714,6 +714,33 @@ Additionally, a misconfigured `oauthProfile` on the OpenAI API client (the `oaut
 itself, not on a nested `mcpServer.*`) will only be reported on the first exchange rather than at route startup. This
 is an intentional trade-off that enables short-lived token refresh.
 
+=== camel-openai - embeddings fails a Map or POJO body, or List element, instead of embedding its toString()
+
+The `embeddings` operation now reads each element of a `List` body as the text Camel converts it to. Before, an element
+that was not a `String` was embedded as its `toString()`: a `File` as its path, a `byte[]` as `[B@...`, an
+`InputStream` as `java.io.ByteArrayInputStream@...`. A `byte[]`, a stream, a `char[]` or a type with its own type
+converter to `String` is now embedded as its text. A `File` element is read with the charset of the exchange (the
+`CamelCharsetName` header or exchange property) or the default charset of the JVM, and fails when the file does not
+exist; a `File` body is still read as UTF-8. A `URL` element is now read as the content at that address, as a `URL`
+body already was: to embed the address, set the element to `URL.toExternalForm()` first.
+
+A body, or element of a `List` body, that Camel reads only as its `toString()`, such as a `Map` or a POJO, now fails
+the exchange with an `InvalidPayloadException`. Before, it was embedded as that `toString()`, for example
+`{text=Revenue grew 12%}`, or the `Chunk(filename=..., chunkIndex=..., text=...)` of each chunk of a camel-docling
+chunking step, which gave vectors of no use. Marshal such a body before the endpoint, to JSON for example, or, when its
+`toString()` is the text to embed, add `convertBodyTo(String.class)`. For a `List` of such objects, set the body to a
+`List` of the texts to embed, or split it and set the body to the text of each element (for a camel-docling chunk,
+`${body.text}`). A class of your own with a type converter to `String` fails too when the text the converter gives is
+its `toString()`, or when the converter gives no text (`null`). A `Set` and an array of texts are not a batch: they are
+read as one value, and fail unless a type converter gives them a text other than their `toString()`.
+
+A number, a `UUID`, a `URI`, a `Date`, and a `java.time` value that is a `Temporal` or a `TemporalAmount` (such as a
+`LocalDate`, an `Instant` or a `Duration`) are still embedded as their text, and so is a `java.time` enum such as
+`Month`, as its name. Some other `java.time` values, such as a `ZoneId` or a `MonthDay`, now fail as a POJO does.
+
+A `null` element of a `List` body now fails with an `IllegalArgumentException` that names its index. Before, it was
+embedded as the text `null`.
+
 === camel-docling - the OAuth token of oauthProfile is resolved per request
 
 With `oauthProfile`, the endpoint used to resolve the access token once at startup and bake it into the
