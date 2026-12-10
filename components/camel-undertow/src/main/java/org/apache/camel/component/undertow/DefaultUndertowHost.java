@@ -22,6 +22,8 @@ import java.util.concurrent.locks.ReentrantLock;
 
 import jakarta.servlet.ServletException;
 
+import javax.net.ssl.SSLContext;
+
 import io.undertow.Undertow;
 import io.undertow.UndertowOptions;
 import io.undertow.server.HttpHandler;
@@ -32,6 +34,7 @@ import org.apache.camel.component.undertow.handlers.CamelRootHandler;
 import org.apache.camel.component.undertow.handlers.NotFoundHandler;
 import org.apache.camel.component.undertow.handlers.RestRootHandler;
 import org.apache.camel.component.undertow.spi.UndertowSecurityProvider;
+import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,6 +54,9 @@ public class DefaultUndertowHost implements UndertowHost {
     private DeploymentManager deploymentManager;
     // the rest or the root handler, depending on the first endpoint registered on the server
     private HttpHandler serverHandler;
+    // the SSLContext of the running server, which decides whether its listener uses TLS. It comes from the endpoint that
+    // starts the server, so that a server started again, after all its endpoints were removed, follows its new endpoint
+    private SSLContext serverSslContext;
     // the server handler, or the servlet deployment around it once an endpoint needs a servlet context
     private volatile HttpHandler entryHandler;
 
@@ -83,10 +89,21 @@ public class DefaultUndertowHost implements UndertowHost {
             HttpHandler handler) {
         lock.lock();
         try {
+            final SSLContext sslContext = endpoint != null ? endpoint.getSslContext() : key.getSslContext();
+            if (endpoint != null) {
+                validateSslConfiguration(endpoint, sslContext);
+            }
             if (undertow == null) {
+                serverSslContext = sslContext;
                 Undertow.Builder builder = Undertow.builder();
-                if (key.getSslContext() != null) {
-                    builder.addHttpsListener(key.getPort(), key.getHost(), key.getSslContext());
+                if (serverSslContext != null) {
+                    if (endpoint != null && !isSecureScheme(endpoint)) {
+                        LOG.warn("The Undertow server on {}:{} uses https, as the endpoint {} has an SSL configuration"
+                                 + " (sslContextParameters, or useGlobalSslContextParameters) although its URI uses {}",
+                                key.getHost(), key.getPort(), URISupport.sanitizeUri(endpoint.getEndpointUri()),
+                                endpoint.getHttpURI().getScheme());
+                    }
+                    builder.addHttpsListener(key.getPort(), key.getHost(), serverSslContext);
                 } else {
                     builder.addHttpListener(key.getPort(), key.getHost());
                 }
@@ -117,7 +134,7 @@ public class DefaultUndertowHost implements UndertowHost {
                     deployServletContext();
                 }
                 undertow = builder.setHandler(exchange -> entryHandler.handleRequest(exchange)).build();
-                LOG.info("Starting Undertow server on {}://{}:{}", key.getSslContext() != null ? "https" : "http",
+                LOG.info("Starting Undertow server on {}://{}:{}", serverSslContext != null ? "https" : "http",
                         key.getHost(),
                         key.getPort());
 
@@ -129,7 +146,7 @@ public class DefaultUndertowHost implements UndertowHost {
                     undertow.start();
                 } catch (RuntimeException e) {
                     LOG.warn("Failed to start Undertow server on {}://{}:{}, reason: {}",
-                            key.getSslContext() != null ? "https" : "http", key.getHost(), key.getPort(), e.getMessage());
+                            serverSslContext != null ? "https" : "http", key.getHost(), key.getPort(), e.getMessage());
 
                     // Cleanup any resource that may have been created during start
                     // and reset the instance so a subsequent start will trigger the
@@ -158,6 +175,35 @@ public class DefaultUndertowHost implements UndertowHost {
         } finally {
             lock.unlock();
         }
+    }
+
+    /**
+     * Checks that the endpoint can be served with the SSL configuration it has: an https or wss endpoint needs an
+     * SSLContext, and the endpoints of a running server must all use TLS, or none.
+     */
+    private void validateSslConfiguration(UndertowEndpoint endpoint, SSLContext sslContext) {
+        if (isSecureScheme(endpoint) && sslContext == null) {
+            throw new IllegalArgumentException(
+                    "The endpoint " + URISupport.sanitizeUri(endpoint.getEndpointUri()) + " uses "
+                                               + endpoint.getHttpURI().getScheme()
+                                               + " but has no SSL configuration: set sslContextParameters on the endpoint or"
+                                               + " the component, or useGlobalSslContextParameters=true with global SSL"
+                                               + " context parameters");
+        }
+        if (undertow != null && (sslContext != null) != (serverSslContext != null)) {
+            throw new IllegalArgumentException(
+                    "The endpoint " + URISupport.sanitizeUri(endpoint.getEndpointUri()) + " "
+                                               + (sslContext != null ? "has" : "has no")
+                                               + " SSL configuration, but the Undertow server on " + key.getHost() + ":"
+                                               + key.getPort() + " already runs with "
+                                               + (serverSslContext != null ? "https" : "http")
+                                               + ": the endpoints on the same port must all use TLS, or none");
+        }
+    }
+
+    private static boolean isSecureScheme(UndertowEndpoint endpoint) {
+        String scheme = endpoint.getHttpURI().getScheme();
+        return "https".equalsIgnoreCase(scheme) || UndertowConstants.WSS_PROTOCOL.equalsIgnoreCase(scheme);
     }
 
     /**
@@ -193,7 +239,7 @@ public class DefaultUndertowHost implements UndertowHost {
             entryHandler = manager.start();
         } catch (ServletException e) {
             LOG.warn("Failed to start the servlet context of the Undertow server on {}://{}:{}, reason: {}",
-                    key.getSslContext() != null ? "https" : "http", key.getHost(), key.getPort(), e.getMessage());
+                    serverSslContext != null ? "https" : "http", key.getHost(), key.getPort(), e.getMessage());
             manager.undeploy();
             throw new RuntimeException(e);
         }
@@ -223,7 +269,7 @@ public class DefaultUndertowHost implements UndertowHost {
                     deploymentManager.undeploy();
                     deploymentManager = null;
                 }
-                LOG.info("Stopping Undertow server on {}://{}:{}", key.getSslContext() != null ? "https" : "http",
+                LOG.info("Stopping Undertow server on {}://{}:{}", serverSslContext != null ? "https" : "http",
                         key.getHost(),
                         key.getPort());
                 undertow.stop();

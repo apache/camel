@@ -122,10 +122,12 @@ public class UndertowEndpoint extends DefaultEndpoint
     @UriParam(label = "consumer,websocket", defaultValue = "false")
     private boolean fireWebSocketChannelEvents;
     @UriParam(label = "consumer,advanced",
-              description = "Specifies a comma-delimited set of io.undertow.server.HttpHandler instances to lookup in"
-                            + " your Registry. These handlers are added to the Undertow handler chain (for example, to add security)."
-                            + " Important: You can not use different handlers with different Undertow endpoints using the same port number."
-                            + " The handlers is associated to the port number. If you need different handlers, then use different port numbers.")
+              description = "A comma-separated list of the names of beans in the registry that implement"
+                            + " CamelUndertowHttpHandler, an io.undertow.server.HttpHandler with a next handler, for example"
+                            + " to add security. The consumer wraps its handler with them: the last one in the list is the"
+                            + " outermost, so it handles a request first. On a WebSocket endpoint, they handle the upgrade"
+                            + " request. A handler bean can be shared by several endpoints: a request then continues with the"
+                            + " handlers, the options and the route of the endpoint it was sent to.")
     private String handlers;
     @UriParam(
               label = "producer", defaultValue = "true",
