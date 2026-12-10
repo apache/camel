@@ -54,6 +54,12 @@
             <artifactId>camel-core-engine</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- the file language, for the tests that start a route (the default move to .camel uses it) -->
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-core-languages</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.awaitility</groupId>
             <artifactId>awaitility</artifactId>
