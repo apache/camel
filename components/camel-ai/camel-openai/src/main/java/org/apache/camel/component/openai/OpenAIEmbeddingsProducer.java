@@ -30,6 +30,7 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
+import org.apache.camel.TypeConversionException;
 import org.apache.camel.TypeConverter;
 import org.apache.camel.component.ai.observability.GenAiErrorSupport;
 import org.apache.camel.component.ai.observability.GenAiObservability;
@@ -173,7 +174,7 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
                 if (item instanceof String text) {
                     inputs.add(text);
                 } else {
-                    inputs.add(checkText(exchange, in, item, converter.convertTo(String.class, exchange, item), index));
+                    inputs.add(checkText(exchange, in, item, convertElement(exchange, in, converter, item, index), index));
                 }
                 index++;
             }
@@ -187,6 +188,24 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
     }
 
     /**
+     * Converts an element of a List body to text, and names the element when its type converter fails, such as for a
+     * file that does not exist.
+     */
+    private static String convertElement(
+            Exchange exchange, Message in, TypeConverter converter, Object item, int index)
+            throws InvalidPayloadException {
+        try {
+            return converter.convertTo(String.class, exchange, item);
+        } catch (TypeConversionException e) {
+            InvalidPayloadException failure = new InvalidPayloadException(
+                    exchange, String.class, in,
+                    elementOf(item, index) + "Camel could not convert it to text: " + e.getMessage());
+            failure.initCause(e);
+            throw failure;
+        }
+    }
+
+    /**
      * Checks the text Camel converted a body, or an element of a List body, to, such as the text of bytes, a stream, a
      * file, a char[] or a value with its own type converter to String. A value that Camel converts to no text, or reads
      * only as its toString(), such as a Map or a POJO, fails as an InvalidPayloadException instead of being embedded as
@@ -196,8 +215,7 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
      */
     private static String checkText(Exchange exchange, Message in, Object value, String text, int index)
             throws InvalidPayloadException {
-        String element = index < 0
-                ? "" : "the element at index " + index + " of the List body is " + value.getClass().getName() + "; ";
+        String element = elementOf(value, index);
         if (text == null) {
             throw new InvalidPayloadException(
                     exchange, String.class, in, element + "Camel converts this value to no text to embed");
@@ -215,6 +233,15 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
             throw new InvalidPayloadException(exchange, String.class, in, hint);
         }
         return text;
+    }
+
+    /**
+     * Where a value that fails is in the body, for the message of the exception: the index and the type of an element
+     * of a List body, or nothing for the body itself.
+     */
+    private static String elementOf(Object value, int index) {
+        return index < 0
+                ? "" : "the element at index " + index + " of the List body is " + value.getClass().getName() + "; ";
     }
 
     private void setResponseHeaders(Message message, CreateEmbeddingResponse response, List<List<Float>> embeddings) {

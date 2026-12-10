@@ -22,6 +22,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
@@ -61,6 +63,7 @@ class OpenAIEmbeddingsBodyTest extends CamelTestSupport {
             .whenEmbedding("chars").replyWithEmbedding(4).end()
             .whenEmbedding("caf\u00e9").replyWithEmbedding(4).end()
             .whenEmbedding("42").replyWithEmbedding(4).end()
+            .whenEmbedding("2026-12-10").replyWithEmbedding(4).end()
             .whenEmbedding(ID.toString()).replyWithEmbedding(4).end()
             .whenEmbedding("{text=Revenue grew 12%}").replyWithEmbedding(4)
             .build();
@@ -259,6 +262,21 @@ class OpenAIEmbeddingsBodyTest extends CamelTestSupport {
     }
 
     @Test
+    void temporalIsSentAsItsTextAndOtherJavaTimeValuesFail() {
+        Exchange date = template.request("direct:embedding",
+                e -> e.getIn().setBody(List.of(LocalDate.of(2026, 12, 10), "Hello world")));
+
+        assertThat(date.getException()).isNull();
+        assertThat(sentInputs()).containsExactly("2026-12-10", "Hello world");
+
+        Exchange monthDay = template.send("direct:embedding", e -> e.getIn().setBody(MonthDay.of(12, 10)));
+
+        assertThat(monthDay.getException())
+                .isInstanceOf(InvalidPayloadException.class)
+                .hasMessageContaining("Camel reads this value only as its toString()");
+    }
+
+    @Test
     void typeWithItsOwnConverterToStringIsSentAsThatText() {
         Exchange single = template.request("direct:embedding",
                 e -> e.getIn().setBody(new Headline("Camel 4.25 released")));
@@ -275,14 +293,33 @@ class OpenAIEmbeddingsBodyTest extends CamelTestSupport {
     }
 
     @Test
-    void fileBodyIsSentAsItsContent() throws IOException {
-        File file = Files.writeString(dir.resolve("revenue.txt"), "Revenue grew 12%", StandardCharsets.UTF_8).toFile();
+    void fileBodyIsReadAsUtf8() throws IOException {
+        File file = Files.writeString(dir.resolve("utf8.txt"), "caf\u00e9", StandardCharsets.UTF_8).toFile();
 
-        Exchange exchange = template.request("direct:embedding", e -> e.getIn().setBody(file));
+        // a File body is read as UTF-8 whatever the charset of the exchange, as before CAMEL-28226
+        Exchange exchange = template.request("direct:embedding", e -> {
+            e.setProperty(Exchange.CHARSET_NAME, StandardCharsets.ISO_8859_1.name());
+            e.getIn().setBody(file);
+        });
 
         assertThat(exchange.getException()).isNull();
-        assertThat(sentInputs()).containsExactly("Revenue grew 12%");
-        assertThat(exchange.getMessage().getHeader(OpenAIConstants.ORIGINAL_TEXT)).isEqualTo("Revenue grew 12%");
+        assertThat(sentInputs()).containsExactly("caf\u00e9");
+        assertThat(exchange.getMessage().getHeader(OpenAIConstants.ORIGINAL_TEXT)).isEqualTo("caf\u00e9");
+    }
+
+    @Test
+    void elementThatCamelFailsToConvertNamesItsIndex() {
+        File missing = dir.resolve("missing.txt").toFile();
+
+        Exchange exchange = template.send("direct:embedding",
+                e -> e.getIn().setBody(List.of("Hello world", missing)));
+
+        assertThat(exchange.getException())
+                .isInstanceOf(InvalidPayloadException.class)
+                .hasMessageContaining("the element at index 1 of the List body is java.io.File")
+                .hasMessageContaining("Camel could not convert it to text")
+                .hasCauseInstanceOf(TypeConversionException.class);
+        assertThat(openAIMock.getReceivedRequests()).isEmpty();
     }
 
     @Test

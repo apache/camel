@@ -61,17 +61,22 @@ The text to embed is read from the message body, and from each element of a `jav
 
 * a `String` is embedded as it is;
 * a `File` body is read as UTF-8, and a `File` element of a `List` is read with the charset of the exchange (the
-  `CamelCharsetName` exchange property), or the default charset of the JVM;
+  `CamelCharsetName` header, else the `CamelCharsetName` exchange property), or the default charset of the JVM;
 * any other value is embedded as the text Camel converts it to, such as a `byte[]`, an `InputStream`, a `Reader`, a
   `char[]`, a number, a `UUID`, or a type with its own type converter to `String` whose text is not its `toString()`.
-  A `URL` is read as the content at that address: to embed the address itself, convert it to a `String` first.
+  A `URL` is read as the content at that address: to embed the address itself, set the text to
+  `URL.toExternalForm()` first, as `convertBodyTo(String.class)` reads the content too.
 
 A body, or element of a `List` body, that Camel reads only as its `toString()`, such as a `Map` or a POJO, fails the
-exchange with an `InvalidPayloadException`, rather than embedding text like `{text=...}` or `MyChunk@1b6d3586`. So does
-a value that Camel converts to no text. Marshal such a body first, for example with `marshal().json()`, or, when its
-`toString()` is the text to embed, add `convertBodyTo(String.class)` before the endpoint. For a `List` of such objects,
-set the body to a `List` of the texts to embed, or split the `List` and set the body to the text of each element, as
-the chunking example of the xref:ROOT:docling-component.adoc[Docling] component does with `${body.text}`.
+exchange with an `InvalidPayloadException`, rather than embedding text like `{text=...}` or `MyChunk@1b6d3586`. Marshal
+such a body first, for example with `marshal().json()`, or, when its `toString()` is the text to embed, add
+`convertBodyTo(String.class)` before the endpoint. For a `List` of such objects, set the body to a `List` of the texts
+to embed, or split the `List` and set the body to the text of each element, as the chunking example of the
+xref:ROOT:docling-component.adoc[Docling] component does with `${body.text}`.
+
+A value that Camel converts to no text, or fails to convert (such as a `File` that does not exist), fails with an
+`InvalidPayloadException` too: set the body to the text to embed first. For an element of a `List`, the message of the
+exception names its index and type.
 
 Only a `java.util.List` is embedded as a batch. A `Set` or an array of texts is read as one value, which Camel reads
 only as its `toString()` unless a type converter gives it another text, so it fails as above. A `null` element of a
