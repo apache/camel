@@ -426,7 +426,7 @@
         <nimbus-jose-jwt>10.10</nimbus-jose-jwt>
         <olingo2-version>2.0.13</olingo2-version>
         <olingo4-version>5.0.0</olingo4-version>
-        <onnxruntime-version>1.31.1</onnxruntime-version>
+        <onnxruntime-version>1.32.0</onnxruntime-version>
         <opa-version>2.1.1</opa-version>
         <!-- camel-opa prepares each pooled WASM instance once (CAMEL-26839): after a bump, run its ITs (-Pit, they
              compile the fixtures with the OPA container) to confirm the SDK still rewinds to the data boundary -->
