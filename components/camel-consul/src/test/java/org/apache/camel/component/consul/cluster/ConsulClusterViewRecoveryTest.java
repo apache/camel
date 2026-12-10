@@ -521,26 +521,46 @@ class ConsulClusterViewRecoveryTest {
     void usesBlockSecondsAndDatacenterInQueryOptions() throws Exception {
         // The blockSeconds and datacenter options must be passed to the blocking watch query and to all session
         // operations (createSession, renewSession, destroySession, acquireLock, releaseLock).
+        //
+        // Local mocks are used (not the class-level sessionClient/keyValueClient) to prevent cross-contamination
+        // with the setUp() context that runs concurrently on the same shared mocks.
+        SessionClient localSession = mock(SessionClient.class);
+        KeyValueClient localKv = mock(KeyValueClient.class);
+        List<ConsulResponseCallback<Optional<Value>>> localQueries = new CopyOnWriteArrayList<>();
+
+        // createSession(session, dc)
+        when(localSession.createSession(any(Session.class), eq("dc2")))
+                .thenAnswer(inv -> ImmutableSessionCreatedResponse.builder().id("session-dc2").build());
+        // renewSession(dc, sid)
+        when(localSession.renewSession(eq("dc2"), eq("session-dc2")))
+                .thenReturn(Optional.of(mock(SessionInfo.class)));
+        // getSessionInfo(sid, dc)
+        when(localSession.getSessionInfo(eq("session-dc2"), eq("dc2")))
+                .thenReturn(Optional.of(mock(SessionInfo.class)));
+        // acquireLock: putValue with acquire PutOptions (session + dc)
+        when(localKv.putValue(eq(PATH), eq(""), eq(0L),
+                argThat((PutOptions po) -> po.getAcquire().map("session-dc2"::equals).orElse(false)
+                        && po.getDc().map("dc2"::equals).orElse(false))))
+                .thenReturn(true);
+        // releaseLock: putValue with release PutOptions (session + dc)
+        when(localKv.putValue(eq(PATH), eq(""), eq(0L),
+                argThat((PutOptions po) -> po.getRelease().map("session-dc2"::equals).orElse(false)
+                        && po.getDc().map("dc2"::equals).orElse(false))))
+                .thenReturn(true);
+        // capture watch callbacks so we can deliver answers
+        doAnswer(inv -> {
+            localQueries.add(inv.getArgument(2));
+            return null;
+        }).when(localKv).getValue(eq(PATH), any(QueryOptions.class), any());
+
         CamelContext otherContext = new DefaultCamelContext();
         try {
-            // stub the dc-aware variants that the production code now calls
-            when(sessionClient.createSession(any(Session.class), eq("dc2")))
-                    .thenAnswer(inv -> ImmutableSessionCreatedResponse.builder().id("session-dc2").build());
-            when(sessionClient.renewSession(eq("dc2"), eq("session-dc2")))
-                    .thenReturn(Optional.of(mock(SessionInfo.class)));
-            when(sessionClient.getSessionInfo(eq("session-dc2"), eq("dc2")))
-                    .thenReturn(Optional.of(mock(SessionInfo.class)));
-            when(keyValueClient.putValue(eq(PATH), eq(""), eq(0L),
-                    argThat((PutOptions opts) -> opts.getAcquire().map("session-dc2"::equals).orElse(false)
-                            && opts.getDc().map("dc2"::equals).orElse(false))))
-                    .thenReturn(true);
-
             ConsulClusterConfiguration cfg = new ConsulClusterConfiguration() {
                 @Override
                 public Consul createConsulClient(CamelContext camelContext) {
                     Consul consul = mock(Consul.class);
-                    when(consul.sessionClient()).thenReturn(sessionClient);
-                    when(consul.keyValueClient()).thenReturn(keyValueClient);
+                    when(consul.sessionClient()).thenReturn(localSession);
+                    when(consul.keyValueClient()).thenReturn(localKv);
                     return consul;
                 }
             };
@@ -555,11 +575,11 @@ class ConsulClusterViewRecoveryTest {
             svc.getView(NAMESPACE);
 
             // verify createSession was called with the datacenter
-            verify(sessionClient, timeout(5000).atLeastOnce()).createSession(any(Session.class), eq("dc2"));
+            verify(localSession, timeout(5000).atLeastOnce()).createSession(any(Session.class), eq("dc2"));
 
             // capture the QueryOptions passed to the first watch and verify blockSeconds + datacenter
             ArgumentCaptor<QueryOptions> captor = ArgumentCaptor.forClass(QueryOptions.class);
-            verify(keyValueClient, timeout(5000).atLeastOnce()).getValue(eq(PATH), captor.capture(), any());
+            verify(localKv, timeout(5000).atLeastOnce()).getValue(eq(PATH), captor.capture(), any());
 
             QueryOptions opts = captor.getValue();
             // blockSeconds is passed as a wait parameter (e.g. "42s")
@@ -568,14 +588,23 @@ class ConsulClusterViewRecoveryTest {
             assertEquals(Optional.of("dc2"), opts.getDatacenter(),
                     "Expected datacenter 'dc2' but got: " + opts.getDatacenter());
 
-            // verify acquireLock (via putValue with PutOptions) was called with the correct session and datacenter
-            verify(keyValueClient, timeout(5000).atLeastOnce()).putValue(eq(PATH), eq(""), anyLong(),
+            // deliver a watch answer with no lock holder: the view calls acquireLock()
+            await().atMost(5, TimeUnit.SECONDS).until(() -> !localQueries.isEmpty());
+            deliver(() -> localQueries.get(localQueries.size() - 1).onComplete(
+                    new ConsulResponse<>(Optional.empty(), 0, true, BigInteger.ONE, null, null)));
+
+            // verify acquireLock (via putValue with acquire PutOptions) was called with the correct session and datacenter
+            verify(localKv, timeout(5000).atLeastOnce()).putValue(eq(PATH), eq(""), anyLong(),
                     argThat((PutOptions po) -> po.getAcquire().isPresent()
                             && po.getDc().map("dc2"::equals).orElse(false)));
         } finally {
             otherContext.stop();
+            // verify releaseLock (via putValue with release PutOptions) was called with the correct session and datacenter
+            verify(localKv, timeout(5000).atLeastOnce()).putValue(eq(PATH), eq(""), anyLong(),
+                    argThat((PutOptions po) -> po.getRelease().isPresent()
+                            && po.getDc().map("dc2"::equals).orElse(false)));
             // verify destroySession was called with the datacenter on shutdown
-            verify(sessionClient, timeout(5000).atLeastOnce()).destroySession(anyString(), eq("dc2"));
+            verify(localSession, timeout(5000).atLeastOnce()).destroySession(anyString(), eq("dc2"));
         }
     }
 
