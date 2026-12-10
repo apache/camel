@@ -32,6 +32,8 @@ public class XmlSignerComponentConfigurer extends PropertyConfigurerSupport impl
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "addkeyinforeference":
         case "addKeyInfoReference": getOrCreateSignerConfiguration(target).setAddKeyInfoReference(property(camelContext, java.lang.Boolean.class, value)); return true;
+        case "allowschemafromheader":
+        case "allowSchemaFromHeader": getOrCreateSignerConfiguration(target).setAllowSchemaFromHeader(property(camelContext, boolean.class, value)); return true;
         case "autowiredenabled":
         case "autowiredEnabled": target.setAutowiredEnabled(property(camelContext, boolean.class, value)); return true;
         case "baseuri":
@@ -96,6 +98,8 @@ public class XmlSignerComponentConfigurer extends PropertyConfigurerSupport impl
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "addkeyinforeference":
         case "addKeyInfoReference": return java.lang.Boolean.class;
+        case "allowschemafromheader":
+        case "allowSchemaFromHeader": return boolean.class;
         case "autowiredenabled":
         case "autowiredEnabled": return boolean.class;
         case "baseuri":
@@ -161,6 +165,8 @@ public class XmlSignerComponentConfigurer extends PropertyConfigurerSupport impl
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "addkeyinforeference":
         case "addKeyInfoReference": return getOrCreateSignerConfiguration(target).getAddKeyInfoReference();
+        case "allowschemafromheader":
+        case "allowSchemaFromHeader": return getOrCreateSignerConfiguration(target).isAllowSchemaFromHeader();
         case "autowiredenabled":
         case "autowiredEnabled": return target.isAutowiredEnabled();
         case "baseuri":

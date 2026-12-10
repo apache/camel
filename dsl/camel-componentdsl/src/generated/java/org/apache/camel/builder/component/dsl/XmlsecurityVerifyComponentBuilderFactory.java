@@ -269,7 +269,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * enveloped and enveloping case. If set, then the XML document is
          * validated with the specified XML schema. The schema resource URI can
          * be overwritten by the header
-         * XmlSignatureConstants#HEADER_SCHEMA_RESOURCE_URI.
+         * XmlSignatureConstants#HEADER_SCHEMA_RESOURCE_URI when
+         * allowSchemaFromHeader is enabled.
          * 
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
@@ -383,6 +384,28 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
     
         
         /**
+         * Whether a message can replace the schema of the endpoint with the
+         * CamelXmlSignatureSchemaResourceUri header. The header value is loaded
+         * from the classpath when it has no scheme, and may use only the
+         * classpath:, file:, http: and https: schemes. An empty header value is
+         * ignored. Enable it only when the route sets this header, not when it
+         * is taken from incoming messages.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param allowSchemaFromHeader the value to set
+         * @return the dsl builder
+         */
+        default XmlsecurityVerifyComponentBuilder allowSchemaFromHeader(boolean allowSchemaFromHeader) {
+            doSetProperty("allowSchemaFromHeader", allowSchemaFromHeader);
+            return this;
+        }
+    
+        
+        /**
          * Whether autowiring is enabled. This is used for automatic autowiring
          * options (the option must be marked as autowired) by looking up in the
          * registry to find if there is a single instance of matching type,
@@ -476,6 +499,7 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
             case "validationFailedHandler": getOrCreateConfiguration((XmlVerifierComponent) component).setValidationFailedHandler((org.apache.camel.component.xmlsecurity.api.ValidationFailedHandler) value); return true;
             case "xmlSignature2Message": getOrCreateConfiguration((XmlVerifierComponent) component).setXmlSignature2Message((org.apache.camel.component.xmlsecurity.api.XmlSignature2Message) value); return true;
             case "xmlSignatureChecker": getOrCreateConfiguration((XmlVerifierComponent) component).setXmlSignatureChecker((org.apache.camel.component.xmlsecurity.api.XmlSignatureChecker) value); return true;
+            case "allowSchemaFromHeader": getOrCreateConfiguration((XmlVerifierComponent) component).setAllowSchemaFromHeader((boolean) value); return true;
             case "autowiredEnabled": ((XmlVerifierComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "uriDereferencer": getOrCreateConfiguration((XmlVerifierComponent) component).setUriDereferencer((javax.xml.crypto.URIDereferencer) value); return true;
             case "verifierConfiguration": ((XmlVerifierComponent) component).setVerifierConfiguration((org.apache.camel.component.xmlsecurity.processor.XmlVerifierConfiguration) value); return true;
