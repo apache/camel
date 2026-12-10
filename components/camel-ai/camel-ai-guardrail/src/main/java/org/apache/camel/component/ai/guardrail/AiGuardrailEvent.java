@@ -26,8 +26,9 @@ import java.util.List;
 import org.apache.camel.ai.AiEvent;
 
 /**
- * Fired when a guardrail call ends with a {@code failure} or a {@code fatal} result, so operators can alert on rejected
- * texts and on guardrails that fail closed (with an {@code EventNotifier}, JMX or a micrometer counter).
+ * Fired when a guardrail call ends with a {@code failure}, {@code fatal}, {@code retry} or {@code reprompt} result, so
+ * operators can alert on rejected texts, on retried answers and on guardrails that fail closed (with an
+ * {@code EventNotifier}, JMX or a micrometer counter).
  * <p>
  * It carries only the guardrail name, its tags and type, the outcome and a {@link Reason}: never the checked text, the
  * message of the route or the exception, which may quote the text. It is an {@link AiEvent} without an exchange for the
@@ -41,13 +42,17 @@ public final class AiGuardrailEvent extends EventObject implements AiEvent {
     private static final long serialVersionUID = 1L;
 
     /**
-     * Why the call failed. The first two are the outcomes the route returned; the others are fail-closed cases.
+     * Why the call failed. The first four are the outcomes the route returned; the others are fail-closed cases.
      */
     public enum Reason {
         /** The route returned {@code failure}. */
         FAILURE,
         /** The route returned {@code fatal}. */
         FATAL,
+        /** The route returned {@code retry}. */
+        RETRY,
+        /** The route returned {@code reprompt}. */
+        REPROMPT,
         /** The route threw an exception, or handled one and set no outcome. */
         ROUTE_ERROR,
         /** The call waited longer than the timeout. */
@@ -66,12 +71,14 @@ public final class AiGuardrailEvent extends EventObject implements AiEvent {
         NO_OUTCOME,
         /** The outcome header was set to null or blank. */
         BLANK_OUTCOME,
-        /** The outcome header has an unknown or not yet supported value. */
+        /** The outcome header has an unknown value, or retry or reprompt on an input guardrail. */
         UNSUPPORTED_OUTCOME,
         /** A circuit breaker call was unsuccessful and the route set no outcome. */
         CIRCUIT_BREAKER,
         /** The route returned {@code rewrite} without a body. */
         REWRITE_WITHOUT_BODY,
+        /** The route returned {@code reprompt} without a reprompt text. */
+        REPROMPT_WITHOUT_TEXT,
         /** A tag of the call has no guardrail route of the type: the name is {@code null}. */
         NO_ROUTE
     }
@@ -114,7 +121,10 @@ public final class AiGuardrailEvent extends EventObject implements AiEvent {
         return guardrailType;
     }
 
-    /** {@code failure} or {@code fatal}, as the values of {@link AiGuardrailConstants#OUTCOME}. */
+    /**
+     * {@code failure}, {@code fatal}, {@code retry} or {@code reprompt}, as the values of
+     * {@link AiGuardrailConstants#OUTCOME}.
+     */
     public String getOutcome() {
         return outcome;
     }

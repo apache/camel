@@ -50,8 +50,11 @@ import org.slf4j.LoggerFactory;
  * is still fatal. Otherwise an explicit outcome wins. The body of the route is the new text only when the route sets
  * {@link AiGuardrailConstants#OUTCOME} to {@code rewrite}. Bodies are never logged.
  * <p>
- * Each call is counted on its consumer, and a {@code failure} or {@code fatal} result fires an
- * {@link AiGuardrailEvent}, which never carries the text.
+ * An output route may return {@code retry} or {@code reprompt} ({@link AiGuardrailResult.Retry}): the AI framework then
+ * calls the model again. On an input route, or a reprompt without its text, it is fatal.
+ * <p>
+ * Each call is counted on its consumer, and a {@code failure}, {@code fatal}, {@code retry} or {@code reprompt} result
+ * fires an {@link AiGuardrailEvent}, which never carries the text.
  *
  * @since 4.25
  */
@@ -68,8 +71,10 @@ public final class AiGuardrailExecutor {
      * Runs the guardrails of the given type under the given tags, by order, with the chain rules of LangChain4j: a
      * rewrite passes the new text to the next guardrail; a failure is collected and the next guardrail still runs, on
      * the current text; the first fatal stops the chain at once. The collected failures make one
-     * {@link AiGuardrailResult.Failure}. A tag with no guardrail route of the given type is fatal, and so is a stopped
-     * or suspended guardrail route.
+     * {@link AiGuardrailResult.Failure}. A retry or reprompt stops the chain too and drops the failures collected
+     * before it, as LangChain4j does: the next answer of the model is checked by all guardrails again. After a rewrite
+     * of the chain, a retry or reprompt is fatal, as LangChain4j does not allow it after a rewritten output. A tag with
+     * no guardrail route of the given type is fatal, and so is a stopped or suspended guardrail route.
      */
     public static AiGuardrailResult execute(
             CamelContext context, Collection<String> tags, AiGuardrailType type, AiGuardrailRequest request) {
@@ -93,6 +98,12 @@ public final class AiGuardrailExecutor {
                 rejections.addAll(failure.rejections());
             } else if (result instanceof AiGuardrailResult.Fatal) {
                 return result;
+            } else if (result instanceof AiGuardrailResult.Retry retry) {
+                // the failures collected before are dropped, as in LangChain4j
+                return rewritten
+                        ? new AiGuardrailResult.Fatal(
+                                retry.guardrail(), "Retry or reprompt is not allowed after a rewritten output", null)
+                        : retry;
             }
         }
         if (!rejections.isEmpty()) {
@@ -115,8 +126,12 @@ public final class AiGuardrailExecutor {
         }
         consumer.count(call.result(), call.reason());
         if (call.reason() != null) {
-            String outcome = call.reason() == Reason.FAILURE
-                    ? AiGuardrailConstants.OUTCOME_FAILURE : AiGuardrailConstants.OUTCOME_FATAL;
+            String outcome = switch (call.reason()) {
+                case FAILURE -> AiGuardrailConstants.OUTCOME_FAILURE;
+                case RETRY -> AiGuardrailConstants.OUTCOME_RETRY;
+                case REPROMPT -> AiGuardrailConstants.OUTCOME_REPROMPT;
+                default -> AiGuardrailConstants.OUTCOME_FATAL;
+            };
             fireEvent(consumer.getEndpoint().getCamelContext(), spec.getName(), spec.getTags(), spec.getType(), outcome,
                     call.reason());
         }
@@ -225,7 +240,14 @@ public final class AiGuardrailExecutor {
             return new Call(SUCCESS, null);
         }
         String text = message.getHeader(AiGuardrailConstants.MESSAGE, String.class);
-        switch (outcome.trim().toLowerCase(Locale.ROOT)) {
+        String value = outcome.trim().toLowerCase(Locale.ROOT);
+        boolean retry = AiGuardrailConstants.OUTCOME_RETRY.equals(value)
+                || AiGuardrailConstants.OUTCOME_REPROMPT.equals(value);
+        if (retry && spec.getType() != AiGuardrailType.output) {
+            // LangChain4j cannot retry an input guardrail: fail closed
+            return fatal(name, Reason.UNSUPPORTED_OUTCOME, "returned " + value + " on an input guardrail", null);
+        }
+        switch (value) {
             case AiGuardrailConstants.OUTCOME_SUCCESS:
                 return new Call(SUCCESS, null);
             case AiGuardrailConstants.OUTCOME_REWRITE:
@@ -243,8 +265,22 @@ public final class AiGuardrailExecutor {
                         new AiGuardrailResult.Fatal(
                                 name, text != null ? text : "Guardrail '" + name + "' rejected the text", null),
                         Reason.FATAL);
+            case AiGuardrailConstants.OUTCOME_RETRY:
+                return new Call(
+                        new AiGuardrailResult.Retry(
+                                name, text != null ? text : "Guardrail '" + name + "' rejected the text", null),
+                        Reason.RETRY);
+            case AiGuardrailConstants.OUTCOME_REPROMPT:
+                String reprompt = message.getHeader(AiGuardrailConstants.REPROMPT, String.class);
+                if (reprompt == null || reprompt.isBlank()) {
+                    return fatal(name, Reason.REPROMPT_WITHOUT_TEXT, "returned reprompt without a reprompt text", null);
+                }
+                return new Call(
+                        new AiGuardrailResult.Retry(
+                                name, text != null ? text : "Guardrail '" + name + "' rejected the text", reprompt),
+                        Reason.REPROMPT);
             default:
-                // retry and reprompt are not supported yet: fail closed like any unknown outcome
+                // fail closed like any unknown outcome
                 return fatal(name, Reason.UNSUPPORTED_OUTCOME, "returned the unsupported outcome '" + outcome + "'",
                         null);
         }
