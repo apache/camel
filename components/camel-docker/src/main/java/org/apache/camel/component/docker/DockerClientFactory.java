@@ -161,12 +161,8 @@ public final class DockerClientFactory {
                             .withConnectTimeout(clientProfile.getRequestTimeout())
                             .withReadTimeout(clientProfile.getRequestTimeout());
                 }
-                if (clientProfile.getMaxTotalConnections() != null) {
-                    nettyFactory.withMaxTotalConnections(clientProfile.getMaxTotalConnections());
-                }
-                if (clientProfile.getMaxPerRouteConnections() != null) {
-                    nettyFactory.withMaxPerRouteConnections(clientProfile.getMaxPerRouteConnections());
-                }
+                // Note: NettyDockerCmdExecFactory does not support withMaxTotalConnections/withMaxPerRouteConnections;
+                // those options are only available on JerseyDockerCmdExecFactory.
             } else {
                 Class<DockerCmdExecFactory> clazz
                         = camelContext.getClassResolver().resolveMandatoryClass(cmdExecFactory, DockerCmdExecFactory.class);
