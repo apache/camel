@@ -541,6 +541,7 @@ public final class CitrusTestChecks {
             itemNodes.put(at, item);
             if ("camel".equals(name)) {
                 checkLogMessage(at);
+                checkRunResources(at);
             }
             if ("send".equals(name) || "receive".equals(name)) {
                 checkEndpoint(keys.get(0).getValueNode(), "send".equals(name));
@@ -597,6 +598,12 @@ public final class CitrusTestChecks {
                 }
             } else if (!uri.contains(":")) {
                 type = namedEndpointType(uri.trim());
+            }
+            Node select = valueOf(map, "select");
+            String selected = select != null ? scalar(select) : null;
+            if (!send && "kafka".equals(type) && selected != null && !isKafkaSelect(selected)) {
+                add(line(select), "select: " + selected + " is not a selector of a Kafka record. "
+                                  + CitrusTestDocs.KAFKA_SELECT_NOTE);
             }
             if (send && "kafka".equals(type) && message instanceof MappingNode m) {
                 for (NodeTuple t : m.getValue()) {
@@ -671,6 +678,47 @@ public final class CitrusTestChecks {
                 }
             }
             return false;
+        }
+
+        /**
+         * Whether a select can pick a Kafka record: a key or a header, with the window back in time Citrus needs for it
+         * (an XPath expression failed with an ArrayIndexOutOfBoundsException, a key without the window with "Cannot
+         * find Kafka messages without offset limitation").
+         */
+        private static boolean isKafkaSelect(String select) {
+            return select.contains("event-lookback-window") && (select.contains("citrus_kafka_messageKey")
+                    || select.contains("key-filter-value") || select.contains("header-filter-key"));
+        }
+
+        /**
+         * The resources of camel cli run are given to camel run in the folder of the integration, while its file is
+         * relative to the test: ../Order.java, written as the file is, failed with "File does not exist".
+         */
+        private void checkRunResources(String at) {
+            String run = at + "/camel/cli/run";
+            JsonNode resources = tree.at(run + "/resources");
+            String file = tree.at(run + "/integration/file").asString("");
+            if (testDir == null || !resources.isArray() || file.isBlank()) {
+                return;
+            }
+            Path folder = testDir.resolve(file).normalize().getParent();
+            for (int i = 0; i < resources.size(); i++) {
+                String resource = resources.get(i).asString("");
+                try {
+                    if (resource.isBlank() || folder == null || Files.exists(folder.resolve(resource))) {
+                        continue;
+                    }
+                    Path fromTest = testDir.resolve(resource).normalize();
+                    String fix = Files.exists(fromTest)
+                            ? " Write " + folder.relativize(fromTest).toString().replace('\\', '/') + "." : "";
+                    add(YamlPointerLines.line(root, run + "/resources/" + i, null),
+                            "resources: " + resource + " is not a file of the folder of the integration. "
+                                                                                    + CitrusTestDocs.RESOURCES_NOTE
+                                                                                    + fix);
+                } catch (InvalidPathException e) {
+                    // not a path: camel run says so
+                }
+            }
         }
 
         /** The endpoint type of an endpoint the test declares by name (endpoints: - kafka: name: orders), or null. */
