@@ -16,8 +16,11 @@
  */
 package org.apache.camel.component.dhis2;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.RuntimeCamelException;
+import org.apache.camel.impl.DefaultCamelContext;
 import org.hisp.dhis.integration.sdk.Dhis2ClientBuilder;
+import org.hisp.dhis.integration.sdk.api.Dhis2Client;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -97,5 +100,30 @@ public class Dhis2ComponentTestCase {
         IllegalArgumentException exception
                 = assertThrows(IllegalArgumentException.class, () -> dhis2Component.getClient(dhis2Configuration));
         assertEquals("baseApiUrl must be set when client is not provided", exception.getMessage());
+    }
+
+    @Test
+    void testSharedClientIsReturnedForEndpointsWithSameConnectionSettings() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            Dhis2Component component = new Dhis2Component(context);
+
+            Dhis2Configuration config = new Dhis2Configuration();
+            config.setBaseApiUrl("https://play.dhis2.org/40.2.2/api");
+            config.setUsername("admin");
+            config.setPassword("district");
+            component.setConfiguration(config);
+
+            context.addComponent("dhis2", component);
+            context.start();
+
+            Dhis2Endpoint e1 = context.getEndpoint("dhis2://get/resource?path=organisationUnits", Dhis2Endpoint.class);
+            Dhis2Endpoint e2 = context.getEndpoint("dhis2://get/resource?path=dataElements", Dhis2Endpoint.class);
+
+            Dhis2Client client1 = e1.getClient();
+            Dhis2Client client2 = e2.getClient();
+
+            assertSame(client1, client2,
+                    "Two endpoints with identical connection settings should share the same Dhis2Client instance");
+        }
     }
 }

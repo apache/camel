@@ -60,7 +60,13 @@ public class Dhis2ResourceTables {
         }
 
         Map<String, Object> webMessage = postOperation.transfer().returnAs(Map.class);
+        if (webMessage == null || webMessage.get("response") == null) {
+            throw new RuntimeCamelException("DHIS2 analytics task did not return a valid response");
+        }
         String taskId = (String) ((Map<String, Object>) webMessage.get("response")).get("id");
+        if (taskId == null) {
+            throw new RuntimeCamelException("DHIS2 analytics task response did not include a task ID");
+        }
 
         if (async == null || !async) {
             Map<String, Object> notification = null;
@@ -75,7 +81,7 @@ public class Dhis2ResourceTables {
                         taskId).withoutPaging().transfer().returnAs(Map.class);
                 if (notifications.iterator().hasNext()) {
                     notification = notifications.iterator().next();
-                    if (notification.get("level").equals("ERROR")) {
+                    if ("ERROR".equals(notification.get("level"))) {
                         throw new RuntimeCamelException("Analytics failed => " + notification);
                     }
                 }
