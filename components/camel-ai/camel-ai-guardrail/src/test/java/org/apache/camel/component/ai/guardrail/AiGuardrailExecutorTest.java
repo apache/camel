@@ -744,9 +744,9 @@ class AiGuardrailExecutorTest extends CamelTestSupport {
     @Test
     void timeoutAcceptsADuration() {
         assertThat(context.getEndpoint("ai-guardrail:duration?type=input&tags=duration&timeout=2s", AiGuardrailEndpoint.class)
-                .getTimeout()).isEqualTo(2000);
+                .getConfiguration().getTimeout()).isEqualTo(2000);
         assertThat(context.getEndpoint("ai-guardrail:millis?type=input&tags=millis&timeout=1500", AiGuardrailEndpoint.class)
-                .getTimeout()).isEqualTo(1500);
+                .getConfiguration().getTimeout()).isEqualTo(1500);
     }
 
     @Test

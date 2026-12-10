@@ -222,9 +222,9 @@ Show routes sorted by slowest mean processing time with `camel top route`:
 ----
 camel top route
   PID   NAME     ID                     FROM                                 STATUS    AGE    TOTAL  FAILED  INFLIGHT  MEAN  MIN  MAX  SINCE-LAST
- 22104  chuck    chuck-norris-source-1  timer://chuck?period=10000           Started     10s      1       0         0   163  163  163          9s
+ 22104  chuck    timer-source-1         timer://tick?period=10000            Started     10s      1       0         0   163  163  163          9s
  22116  bar      route1                 timer://yaml2?period=1000            Started      7s      7       0         0     1    0   11          0s
- 22104  chuck    chuck                  kamelet://chuck-norris-source        Started     10s      1       0         0     0    0    0          9s
+ 22104  chuck    chuck                  kamelet://timer-source               Started     10s      1       0         0     0    0    0          9s
  22104  chuck    log-sink-2             kamelet://source?routeId=log-sink-2  Started     10s      1       0         0     0    0    0          9s
  14242  MyCamel  hello                  timer://hello?period=2000            Started  31m41s    948       0         0     0    0    4          0s
 ----

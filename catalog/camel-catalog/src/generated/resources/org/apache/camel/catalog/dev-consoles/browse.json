@@ -114,7 +114,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Returns only the last N of the browsed messages. Without freshSize only the first limit messages are browsed, so the last N are taken from those"
+      "description": "Returns only the last N messages of the endpoint, and no more than limit of them. All the messages of the endpoint are browsed to find them, as with freshSize"
     }
   },
   "response": {
@@ -131,7 +131,7 @@
             },
             "queueSize": {
               "type": "integer",
-              "description": "Number of messages on the endpoint (when messages are dumped without freshSize, it is at most the limit)"
+              "description": "Number of messages on the endpoint (when messages are dumped without freshSize or tail, it is at most the limit)"
             },
             "limit": {
               "type": "integer",

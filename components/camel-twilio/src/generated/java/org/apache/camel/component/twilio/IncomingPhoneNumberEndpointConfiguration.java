@@ -23,16 +23,16 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class IncomingPhoneNumberEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The area code in which Twilio buys any available phone number, a three-digit US or Canada area code; used instead of phoneNumber")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The area code in which Twilio buys any available phone number, a three-digit US or Canada area code; used instead of phoneNumber", optional = true)})
     private String areaCode;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "updater", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "updater", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true)})
     private String pathAccountSid;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the phone number (IncomingPhoneNumber)"), @ApiMethod(methodName = "fetcher", description="The SID of the phone number (IncomingPhoneNumber)"), @ApiMethod(methodName = "updater", description="The SID of the phone number (IncomingPhoneNumber)")})
     private String pathSid;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The phone number to buy, in E.164 format")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The phone number to buy, in E.164 format", optional = true)})
     private com.twilio.type.PhoneNumber phoneNumber;
 
     public String getAreaCode() {

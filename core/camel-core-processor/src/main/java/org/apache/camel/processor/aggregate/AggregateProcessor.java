@@ -2059,7 +2059,9 @@ public class AggregateProcessor extends BaseProcessorSupport
                                 RedeliveryData data = redeliveryState.get(exchange.getExchangeId());
 
                                 // if we are exhausted, then move to dead letter channel
-                                if (data != null && recoverable.getMaximumRedeliveries() > 0
+                                // (without a dead letter channel there is no limit, so keep redelivering)
+                                if (data != null && recoverable.getDeadLetterUri() != null
+                                        && recoverable.getMaximumRedeliveries() > 0
                                         && data.redeliveryCounter >= recoverable.getMaximumRedeliveries()) {
                                     LOG.warn("The recovered exchange is exhausted after {} attempts, will now be moved to "
                                              + "dead letter channel: {}",
@@ -2101,7 +2103,7 @@ public class AggregateProcessor extends BaseProcessorSupport
 
                                     // set redelivery counter
                                     exchange.getIn().setHeader(Exchange.REDELIVERY_COUNTER, data.redeliveryCounter);
-                                    if (recoverable.getMaximumRedeliveries() > 0) {
+                                    if (recoverable.getDeadLetterUri() != null && recoverable.getMaximumRedeliveries() > 0) {
                                         exchange.getIn().setHeader(Exchange.REDELIVERY_MAX_COUNTER,
                                                 recoverable.getMaximumRedeliveries());
                                     }
@@ -2277,6 +2279,10 @@ public class AggregateProcessor extends BaseProcessorSupport
                         throw new NoSuchEndpointException(recoverable.getDeadLetterUri());
                     }
                     deadLetterProducerTemplate = camelContext.createProducerTemplate();
+                } else if (recoverable.getMaximumRedeliveries() > 0) {
+                    LOG.info("No deadLetterUri is configured, so maximumRedeliveries: {} has no effect, and recovered"
+                             + " Exchanges are redelivered until they succeed",
+                            recoverable.getMaximumRedeliveries());
                 }
             }
         }

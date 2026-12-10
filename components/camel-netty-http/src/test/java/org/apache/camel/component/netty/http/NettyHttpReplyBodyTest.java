@@ -27,6 +27,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.TypeConversionException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.support.TypeConverterSupport;
+import org.apache.camel.test.AvailablePortFinder;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
@@ -39,6 +40,7 @@ import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.apache.hc.core5.util.Timeout;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -48,6 +50,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * reply that cannot be built is answered with a 500.
  */
 public class NettyHttpReplyBodyTest extends BaseNettyTestSupport {
+
+    // the routes with disableStreamCache=true use their own port, as the routes on the same port must use the same
+    // options
+    @RegisterExtension
+    AvailablePortFinder.Port streamPort = AvailablePortFinder.find();
 
     private final AtomicReference<ByteBuf> requestBody = new AtomicReference<>();
 
@@ -101,7 +108,7 @@ public class NettyHttpReplyBodyTest extends BaseNettyTestSupport {
     }
 
     private HttpPost post(String path, String body) {
-        HttpPost post = new HttpPost("http://localhost:" + getPort() + path);
+        HttpPost post = new HttpPost("http://localhost:" + streamPort.getPort() + path);
         post.setEntity(new StringEntity(body, ContentType.TEXT_PLAIN));
         return post;
     }
@@ -148,14 +155,15 @@ public class NettyHttpReplyBodyTest extends BaseNettyTestSupport {
                 from("netty-http:http://0.0.0.0:{{port}}/thing")
                         .process(exchange -> exchange.getMessage().setBody(new Thing()));
 
-                from("netty-http:http://0.0.0.0:{{port}}/echoBadHeader?disableStreamCache=true")
+                String streamUri = "netty-http:http://0.0.0.0:" + streamPort.getPort();
+                from(streamUri + "/echoBadHeader?disableStreamCache=true")
                         .process(exchange -> requestBody.set(exchange.getMessage().getBody(ByteBuf.class)))
                         .setHeader("X-Bad", constant("line one\nline two"));
 
-                from("netty-http:http://0.0.0.0:{{port}}/echo?disableStreamCache=true")
+                from(streamUri + "/echo?disableStreamCache=true")
                         .process(exchange -> requestBody.set(exchange.getMessage().getBody(ByteBuf.class)));
 
-                from("netty-http:http://0.0.0.0:{{port}}/echoThreads?disableStreamCache=true")
+                from(streamUri + "/echoThreads?disableStreamCache=true")
                         .process(exchange -> requestBody.set(exchange.getMessage().getBody(ByteBuf.class)))
                         .threads(1);
             }

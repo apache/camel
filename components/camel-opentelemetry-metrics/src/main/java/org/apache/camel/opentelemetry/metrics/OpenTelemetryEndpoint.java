@@ -82,7 +82,8 @@ public class OpenTelemetryEndpoint extends DefaultEndpoint {
               defaultValue = "MILLISECONDS")
     private TimeUnit unit = TimeUnit.MILLISECONDS;
     @UriParam(description = "The value to record in the distribution summary. Only used with the summary type. Can be a"
-                            + " Simple expression, which must give a whole number. If not set, nothing is recorded.")
+                            + " Simple expression, which must give a whole number. If not set, nothing is recorded."
+                            + " If set but it does not give a number, the exchange fails.")
     @Metadata(supportSimpleExpression = true)
     private String value;
     @UriParam(description = "The amount to add to the counter. Only used with the counter type. Can be a Simple"

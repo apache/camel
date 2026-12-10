@@ -182,7 +182,7 @@ public class MinaSftpOperations
 
             BlockingTask task = Tasks.foregroundTask()
                     .withBudget(Budgets.iterationBudget()
-                            .withMaxIterations(Budgets.atLeastOnce(endpoint.getMaximumReconnectAttempts()))
+                            .withMaxIterations(endpoint.maximumConnectAttempts())
                             .withInterval(Duration.ofMillis(endpoint.getReconnectDelay()))
                             .build())
                     .build();

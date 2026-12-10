@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.ai;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -774,5 +775,47 @@ class WriteNotesTest {
                               - log: "Order ${body[orderId]} is a duplicate, skipped"
                 """;
         assertThat(WriteNotes.duplicateMessageNotes(after)).isEmpty();
+    }
+
+    /** route-filter-and-multicast step 2 of the local-model benchmark, as qwen4 wrote it (q4jl-1, Dec 2026). */
+    private static final String LIST_IN_LOG = """
+            - route:
+                id: warehouse-route
+                from:
+                  uri: direct:warehouse
+                  steps:
+                    - log:
+                        message: "Warehouse: pick ${body[lines]} line(s) for ${body[orderId]}"
+            - route:
+                id: invoicing-route
+                from:
+                  uri: direct:invoicing
+                  steps:
+                    - log: "Invoicing: bill customer ${body[customer]} for ${body[orderId]}"
+            """;
+
+    @Test
+    void aLogMessageThatLogsAListOfMaps() {
+        List<String> output = List.of(
+                "Order ORD-1001 received, status paid",
+                "Warehouse: pick [{sku=CAMEL-TSHIRT, qty=2, price=19.95}, {sku=CAMEL-MUG, qty=1, price=9.5}] line(s)"
+                                                        + " for ORD-1001",
+                "Invoicing: bill customer C-482 for ORD-1001",
+                "... 2 more lines: camel_get_log shows them");
+        assertThat(WriteNotes.listInLogNotes(LIST_IN_LOG, output)).singleElement().isEqualTo(
+                "Line 6: this log message logs ${body[lines]} as a list of 2 maps (\"[{sku=CAMEL-TSHIRT, qty=2,"
+                                                                                             + " price=19.95}, {sku=CAMEL-MUG, qty=1, price=9.5}]\")."
+                                                                                             + " For the number of items write ${body[lines].size()}; for a field of the"
+                                                                                             + " first, ${body[lines][0][name]}; to log each one, split on"
+                                                                                             + " ${body[lines]}.");
+        // the count, as asked: no note
+        assertThat(WriteNotes.listInLogNotes(LIST_IN_LOG.replace("${body[lines]}", "${body[lines].size()}"),
+                List.of("Warehouse: pick 2 line(s) for ORD-1001"))).isEmpty();
+        // a list of text, or a map alone, is not a list of maps
+        assertThat(WriteNotes.listInLogNotes(LIST_IN_LOG, List.of("Warehouse: pick [MUG, CAP] line(s) for X",
+                "Warehouse: pick {sku=MUG} line(s) for X"))).isEmpty();
+        assertThat(WriteNotes.mapsInList("[{a=1, b={c=2}}, {d=[1, 2]}]")).isEqualTo(2);
+        assertThat(WriteNotes.mapsInList("[{a=1}, x]")).isZero();
+        assertThat(WriteNotes.mapsInList("[[{a=1}]]")).isZero();
     }
 }

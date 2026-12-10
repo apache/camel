@@ -109,7 +109,7 @@ Camel provides the following `KeyValueRepository` implementations out of the box
 | `RedisKeyValueRepository`
 | `camel-redis`
 | Native key expiry
-| Partial (CAS yes, CAS+TTL not atomic)
+| Yes (Lua scripts)
 
 | *Infinispan*
 | `InfinispanRemoteKeyValueRepository`
@@ -139,8 +139,9 @@ repo.setDataSource(myDataSource);
 repo.setTableName("MY_KEYVALUE");  // optional, defaults to "CAMEL_KEYVALUE"
 ----
 
-The table is auto-created on startup if it does not exist. TTL is stored as an `EXPIRES_AT`
-epoch-millis column; expired entries are cleaned lazily on read.
+The table is auto-created on startup if it does not exist. The value is stored as it is in the
+`ITEM_VALUE` column (text as UTF-8), and its type in the `VALUE_TYPE` column (see <<_value_types,Value types>>).
+TTL is stored as an `EXPIRES_AT` epoch-millis column; expired entries are cleaned lazily on read.
 
 === JPA
 
@@ -152,7 +153,8 @@ JpaKeyValueRepository repo = new JpaKeyValueRepository();
 repo.setEntityManagerFactory(myEmf);
 ----
 
-Uses a `KeyValueEntry` entity mapped to a `CAMEL_KEYVALUE` table. Add the entity to your
+Uses a `KeyValueEntry` entity mapped to a `CAMEL_KEYVALUE` table, with the same columns as the JDBC
+backend (`ITEM_KEY`, `ITEM_VALUE`, `VALUE_TYPE` and `EXPIRES_AT`). Add the entity to your
 `persistence.xml` persistence unit.
 
 === Cassandra
@@ -167,7 +169,13 @@ repo.setTable("camel_keyvalue");  // optional, defaults to "camel_keyvalue"
 ----
 
 TTL uses Cassandra's native `USING TTL` (converted from `Duration` to seconds).
-The table is not created by the repository; create it beforehand.
+The table is not created by the repository; create it beforehand, with a `value_type` column for the
+type of the value:
+
+[source,sql]
+----
+CREATE TABLE camel_keyvalue (key text PRIMARY KEY, value blob, value_type text);
+----
 
 === Kafka
 
@@ -181,10 +189,9 @@ repo.setTopic("camel-kvr");  // optional
 ----
 
 Entries are replayed from the topic on startup into an in-memory `ConcurrentHashMap` cache.
-TTL is stored as an epoch-millis timestamp in the value envelope.
-A put read from the topic whose value cannot be deserialized (for example a class that is not on the classpath, or
-that the `deserializationFilter` does not allow, see Serialization below) is skipped with a WARN, and the cache keeps
-what it has for that key.
+Each put record holds the type of the value, an epoch-millis expiry timestamp, and the value as it is.
+A put written by Camel 4.23 or 4.24, whose value is Java-serialized, is skipped with a WARN, and the cache
+keeps what it has for that key: clear the topic, or use a new one, when you upgrade.
 
 === Caffeine
 
@@ -209,8 +216,9 @@ repo.setCacheManager(myCacheManager);
 repo.setCacheName("camel-kvr");
 ----
 
-TTL is managed via a wrapper with lazy eviction on read (Ehcache 3 does not support
-per-entry TTL natively).
+TTL is managed by storing the expiry time with each value, with lazy eviction on read (Ehcache 3 does
+not support per-entry TTL natively). A cache configured in the `CacheManager` must have `String` keys
+and `String` values.
 
 === JCache (JSR-107)
 
@@ -246,9 +254,8 @@ RedisKeyValueRepository repo = new RedisKeyValueRepository("localhost:6379");
 repo.setKeyPrefix("camel-kvr:");  // optional, defaults to "camel-kvr:"
 ----
 
-Atomic CAS via `RBucket.compareAndSet()`. Note: when using `replace()` with a TTL, the CAS
-and TTL are applied as two separate Redis calls -- there is a brief window where the new value
-exists without its TTL.
+Each write to an entry is a Lua script run by Redis, so `putIfAbsent`, `replace` and
+`delete(key, expected)` are atomic, including the TTL that `replace` sets.
 
 === Infinispan
 
@@ -263,40 +270,74 @@ repo.setCacheName("camel-kvr");  // optional
 
 Fully atomic CAS operations including `replace` with TTL in a single native call.
 
-== Serialization
+== Value types
 
-The persistent backends (JDBC, JPA, Cassandra, Kafka, Hazelcast, Redis and Infinispan) store values
-as bytes produced by plain Java serialization, via the shared `KeyValueRepositoryHelper`. Values must
-therefore implement `java.io.Serializable`.
+A `KeyValueRepository` stores a `String`, a `byte[]` or `null`, and nothing else: every backend, in
+memory or not, rejects a value of another type with an `IllegalArgumentException`, such as
+`The value must be a String or byte[], but was Integer`.
 
-Because the byte store behind those backends is shared infrastructure -- a database table, a Kafka
-topic, a Redis instance, a data grid -- reading an entry back is a deserialization of data that Camel
-did not necessarily write. Every read therefore installs a JEP-290 `java.io.ObjectInputFilter`,
-exactly as the aggregation repositories do.
+The persistent backends (JDBC, JPA, Cassandra, Kafka, Hazelcast, Redis and Infinispan) never use Java
+serialization: they store a `String` as its UTF-8 text, so that another application, a SQL query or
+`redis-cli` reads a JSON or XML value as it is, and a `byte[]` as it is. Each backend keeps the type of
+the value next to it, so a value is read back with the type it was stored with, and so do the Ehcache
+and JCache backends, whose caches may be off-heap, on disk or on other nodes as well:
 
-By default the filter denies `java.net.*` and otherwise allows `java.*`, `javax.*` and
-`org.apache.camel.*`, with the JEP-290 graph-shape limits `maxdepth`, `maxrefs` and `maxbytes` applied
-as defense-in-depth. If the JVM-wide `jdk.serialFilter` system property is set, it takes precedence
-over the Camel default.
+[cols="1,3"]
+|===
+| Backend | Where the type is kept
 
-This means that storing instances of your *own* classes requires widening the filter through the
-`deserializationFilter` option, which every persistent backend exposes:
+| JDBC, JPA | the `VALUE_TYPE` column (`TEXT`, `BINARY` or `NULL`)
+| Cassandra | the `value_type` column
+| Redis | each entry is a hash: the field `v` holds the value and the field `t` its type (read it with `HGET <keyPrefix><key> v`, such as `HGET camel-kvr:mykey v`)
+| Kafka | the first byte of each put record
+| Hazelcast, Infinispan | the value itself, stored as a `String` or `byte[]` with the built-in serializers of the data grid; `null` is stored as `Boolean.FALSE`
+| Ehcache, JCache | a `String` of the form `<expiresAt>:<type>:<value>`, with the text of a `String`, the Base64 of a `byte[]`, or nothing for `null` (such as `9223372036854775807:TEXT:hello`)
+|===
 
-[source,java]
+Compare-and-swap operations (`replace` and `delete(key, value)`) compare a `byte[]` by its content, and a
+`String` never equals a `byte[]` with the same bytes.
+
+The Ehcache and JCache backends keep the expiry time of each value in the cache with it, as these caches
+have no time to live per entry, so their caches hold `String` values only. A cache that stores the values
+by value (the JCache default), off-heap, on disk or on other nodes copies a `String` with the copier or
+serializer of the provider (most store it natively), so it never serializes or deserializes an object of
+another class, and compares two of them by their text in its compare-and-swap operations. Configure such a
+cache with `String` keys and `String` values.
+
+`KeyValueIdempotentRepository` stores the text `1` as the value of each key. `KeyValueAggregationRepository`
+keeps each exchange as a `DefaultExchangeHolder` object in a `MemoryKeyValueRepository` (its default). In any
+other store, it stores the exchange as JSON text, without Java serialization: the exchange id, the body,
+the headers, the exchange properties and the variables, each value with its Java type, so that it is read
+back with the type it was stored with:
+
+[source,json]
 ----
-RedisKeyValueRepository repo = new RedisKeyValueRepository("localhost:6379");
-repo.setDeserializationFilter("com.mycompany.model.**;java.**;javax.**;org.apache.camel.**;!*");
+{"version":1,"exchangeId":"...","body":{"type":"list","value":[{"type":"string","value":"A"}]},
+ "headers":{"orderId":{"type":"long","value":"42"}},"properties":{"CamelAggregatedSize":{"type":"int","value":"1"}}}
 ----
 
-The pattern uses the same syntax as `jdk.serialFilter`. Keep it as narrow as possible: a permissive
-pattern such as `*` re-opens the repository to arbitrary gadget classes.
+The body must be `null`, a `String` (or another `CharSequence`, stored as a `String`), a `byte[]`, a number
+(`Integer`, `Long`, `Short`, `Byte`, `Double`, `Float`, `BigInteger` or `BigDecimal`), a `Boolean`, a
+`Character`, a `Date` (a subclass such as `java.sql.Timestamp` is read back as a `Date`), or a collection
+(a `Set` is read back as a `LinkedHashSet`, another collection as an `ArrayList`) or a map with `String` keys
+(read back as a `LinkedHashMap`) of these. A stream body is stored as its text (a `Reader`) or its bytes,
+which become the body of the exchange as well. A body of another type, such as a class of your application
+or a `File`, fails the exchange with a `RuntimeExchangeException` that names its type: convert it in the
+aggregation strategy, for example to JSON text with a data format, or use a `MemoryKeyValueRepository`,
+which keeps any `Serializable` body.
 
-The same applies indirectly when a persistent backend is used through `KeyValueAggregationRepository`:
-the aggregated exchange is stored as a `DefaultExchangeHolder`, so the message body and any serialized
-header types must be covered by the filter as well.
+A header, an exchange property or a variable is kept when it is a `String`, a number, a `Character`, a
+`Boolean` or a `Date`, or an exception for a property or a variable. With `allowSerializedHeaders`, a
+`byte[]`, a collection or a map of these is kept as well: set it with an aggregation strategy that keeps its
+group in an exchange property, such as `GroupedBodyAggregationStrategy` (its `CamelGroupedExchange`
+property). Any other value is skipped: with a DEBUG log when its type is not accepted, as for the other
+aggregation repositories, and with a WARN when it is accepted but has no JSON form (DEBUG for a key that
+starts with `Camel`, except `CamelGroupedExchange`). An exception is stored as its class name and message,
+without its stack trace or cause, and read back as a `RuntimeCamelException` with the message
+`<class name>: <message>`.
 
-The in-memory backends (Memory, Caffeine, Ehcache, JCache) keep object references and do not
-serialize, so they have no `deserializationFilter` option.
+An entry that the store returns but that is not such JSON text (for example a `byte[]`) is ignored with a
+WARN. The entries written by Camel 4.23 or 4.24 must be cleared, as described in the upgrade guide.
 
 == Usage with Camel Patterns
 

@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
+import org.quartz.Scheduler;
 
 public class QuartzAddDynamicRouteTest extends BaseQuartzTest {
     protected MockEndpoint resultEndpoint;
@@ -37,17 +38,21 @@ public class QuartzAddDynamicRouteTest extends BaseQuartzTest {
         // reset and add a new dynamic route
         resultEndpoint.reset();
         resultEndpoint.expectedMessageCount(2);
+        // the scheduler is already running, so the trigger is scheduled when the endpoint starts, before the consumer
+        // starts: a job that fires in between is lost. Keep the scheduler in standby until the route has started
+        Scheduler scheduler = context.getComponent("quartz", QuartzComponent.class).getScheduler();
+        scheduler.standby();
 
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                // use a reasonable interval (200ms) so that the Quartz
-                // scheduler can reliably fire both triggers on loaded CI
-                // machines (2ms was far too tight for reliable scheduling)
                 from("quartz://myGroup/myTimerName?trigger.repeatInterval=200&trigger.repeatCount=1").routeId("myRoute")
                         .to("direct:foo");
             }
         });
+
+        // the route has started: the triggers can fire now
+        scheduler.start();
 
         MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
     }

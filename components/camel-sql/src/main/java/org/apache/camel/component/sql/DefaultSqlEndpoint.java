@@ -127,7 +127,8 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
     @UriParam(defaultValue = "false", label = "producer,security", security = "insecure:dev", insecureValue = "true",
               description = "Whether to allow overriding the endpoint-configured SQL query with the CamelSqlQuery header."
                             + " Disabled by default; enable it only when the header source is trusted, since it lets a"
-                            + " message choose the executed SQL.")
+                            + " message choose the executed SQL, and the expression parameters in it (:#${...}) are"
+                            + " evaluated as Simple expressions.")
     private boolean allowQueryFromHeader;
     @UriParam(label = "advanced",
               description = "If enabled then the populateStatement method from org.apache.camel.component.sql.SqlPrepareStatementStrategy is always invoked, "
@@ -167,10 +168,13 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
                             + " does not change the body; the consumer puts each row (or the List of rows) in this header and"
                             + " leaves the body empty.")
     private String outputHeader;
-    @UriParam(label = "producer",
+    @UriParam(label = "producer,security", security = "insecure:dev", insecureValue = "true",
               description = "Whether the producer runs the SQL in the message body instead of the query of the endpoint. The"
                             + " placeholder is not replaced in it, so use ? for a parameter and :?name for a named one; the"
-                            + " parameter values are taken from the CamelSqlParameters header instead of the body.")
+                            + " parameter values are taken from the CamelSqlParameters header instead of the body. The"
+                            + " expression parameters in it (:?${...} and :?in:${...}) are evaluated as Simple expressions,"
+                            + " so enable it only when the message body is trusted, since it lets a message choose the"
+                            + " executed SQL.")
     private boolean useMessageBodyForSql;
     @UriParam(label = "advanced", defaultValue = "#",
               description = "The character that is replaced with ? in the SQL queries, as ? starts the options of the URI."

@@ -68,6 +68,8 @@ public final class MicrometerConstants {
     public static final String ROUTE_ID_TAG = "routeId";
     public static final String NODE_ID_TAG = "nodeId";
     public static final String FAILED_TAG = "failed";
+    public static final String ERROR_TYPE_TAG = "errorType";
+    public static final String ERROR_TYPE_NONE = "none";
     public static final String CAMEL_CONTEXT_TAG = "camelContext";
     public static final String EVENT_TYPE_TAG = "eventType";
     public static final String METRICS_REGISTRY_NAME = "metricsRegistry";

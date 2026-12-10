@@ -18,6 +18,7 @@ package org.apache.camel.component.netty;
 
 import java.net.InetSocketAddress;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
@@ -33,6 +34,7 @@ import io.netty.handler.codec.bytes.ByteArrayDecoder;
 import org.apache.camel.builder.RouteBuilder;
 import org.junit.jupiter.api.Test;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -65,7 +67,7 @@ public class NettyUDPByteArrayProviderTest extends BaseNettyTest {
     }
 
     public void stop() {
-        group.shutdownGracefully().syncUninterruptibly();
+        group.shutdownGracefully(0, 1, TimeUnit.SECONDS).syncUninterruptibly();
     }
 
     @Test
@@ -75,8 +77,10 @@ public class NettyUDPByteArrayProviderTest extends BaseNettyTest {
         for (int i = 0; i < SEND_COUNT; ++i) {
             template.sendBody("direct:in", fromHexString(SEND_STRING));
         }
+        // the receiver reads the datagrams on its own event loop: wait for them before stopping it
+        await().atMost(10, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertTrue(receivedCount > 0, "We should have received some datagrams"));
         stop();
-        assertTrue(receivedCount > 0, "We should have received some datagrams");
     }
 
     @Override

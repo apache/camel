@@ -52,7 +52,6 @@ public interface ImageRecognitionEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param accessKey the value to set
@@ -212,7 +211,6 @@ public interface ImageRecognitionEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param region the value to set
@@ -229,7 +227,6 @@ public interface ImageRecognitionEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param secretKey the value to set
@@ -450,6 +447,44 @@ public interface ImageRecognitionEndpointBuilderFactory {
             doSetProperty("lazyStartProducer", lazyStartProducer);
             return this;
         }
+        /**
+         * An existing ImageClient for the producer to use, usually a reference
+         * to a bean in the registry. When it is set, the producer does not
+         * create a client, so the endpoint, region, proxy and
+         * ignoreSslVerification options do not configure one, and the
+         * accessKey, secretKey and serviceKeys options are not needed.
+         * 
+         * The option is a:
+         * <code>com.huaweicloud.sdk.image.v2.ImageClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param imageClient the value to set
+         * @return the dsl builder
+         */
+        default AdvancedImageRecognitionEndpointBuilder imageClient(com.huaweicloud.sdk.image.v2.ImageClient imageClient) {
+            doSetProperty("imageClient", imageClient);
+            return this;
+        }
+        /**
+         * An existing ImageClient for the producer to use, usually a reference
+         * to a bean in the registry. When it is set, the producer does not
+         * create a client, so the endpoint, region, proxy and
+         * ignoreSslVerification options do not configure one, and the
+         * accessKey, secretKey and serviceKeys options are not needed.
+         * 
+         * The option will be converted to a
+         * <code>com.huaweicloud.sdk.image.v2.ImageClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param imageClient the value to set
+         * @return the dsl builder
+         */
+        default AdvancedImageRecognitionEndpointBuilder imageClient(String imageClient) {
+            doSetProperty("imageClient", imageClient);
+            return this;
+        }
     }
 
     public interface ImageRecognitionBuilders {
@@ -458,7 +493,7 @@ public interface ImageRecognitionEndpointBuilderFactory {
          * Recognize celebrities and tag the objects, scenes and concepts in
          * images with Huawei Cloud Image Recognition.
          * 
-         * Category: cloud,messaging
+         * Category: cloud,ai
          * Since: 3.12
          * Maven coordinates:
          * org.apache.camel:camel-huaweicloud-imagerecognition
@@ -469,6 +504,8 @@ public interface ImageRecognitionEndpointBuilderFactory {
          * The operation that the producer performs: celebrityRecognition to
          * recognize the celebrities in the image, or tagRecognition to return
          * tags for the objects, scenes and concepts in the image.
+         * There are 2 enums and the value can be one of: celebrityRecognition,
+         * tagRecognition
          * 
          * @param path operation
          * @return the dsl builder
@@ -481,7 +518,7 @@ public interface ImageRecognitionEndpointBuilderFactory {
          * Recognize celebrities and tag the objects, scenes and concepts in
          * images with Huawei Cloud Image Recognition.
          * 
-         * Category: cloud,messaging
+         * Category: cloud,ai
          * Since: 3.12
          * Maven coordinates:
          * org.apache.camel:camel-huaweicloud-imagerecognition
@@ -492,6 +529,8 @@ public interface ImageRecognitionEndpointBuilderFactory {
          * The operation that the producer performs: celebrityRecognition to
          * recognize the celebrities in the image, or tagRecognition to return
          * tags for the objects, scenes and concepts in the image.
+         * There are 2 enums and the value can be one of: celebrityRecognition,
+         * tagRecognition
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name

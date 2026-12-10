@@ -118,7 +118,7 @@ public class SslAwareMongoClient implements MongoClient {
         return builder.build();
     }
 
-    private static String encode(String value) {
+    static String encode(String value) {
         // the driver decodes a + as a +, not as a space: a space must be %20 (URLEncoder writes a + as %2B)
         return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
     }

@@ -23,6 +23,7 @@ import org.apache.camel.CatalogCamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy;
 import org.apache.camel.component.file.GenericFileProcessStrategy;
+import org.apache.camel.component.file.remote.RemoteFileEndpoint;
 import org.apache.camel.component.file.remote.mina.strategy.MinaSftpChangedExclusiveReadLockStrategy;
 import org.apache.camel.component.file.strategy.GenericFileNoOpProcessStrategy;
 import org.apache.camel.component.file.strategy.GenericFileProcessStrategySupport;
@@ -115,5 +116,23 @@ class MinaSftpEndpointReadLockTest extends CamelTestSupport {
 
         assertEquals(new JsonArray(List.of("none", "rename", "changed")), readLock.get("enum"));
         assertEquals("none", readLock.get("defaultValue"));
+    }
+
+    @Test
+    void readLockMetadataOfTheRemoteComponent() throws Exception {
+        // the read locks never create a marker file, so the option is not offered, but a uri that sets it still works;
+        // and the catalog shows the read lock defaults that the endpoint actually uses
+        String json = ((CatalogCamelContext) context).getComponentParameterJsonSchema("mina-sftp");
+        JsonObject properties = (JsonObject) ((JsonObject) Jsoner.deserialize(json)).get("properties");
+
+        assertNull(properties.get("readLockMarkerFile"));
+        assertNotNull(context.getEndpoint("mina-sftp://localhost/inbox?readLockMarkerFile=false"));
+        RemoteFileEndpoint<?> endpoint = context.getEndpoint("mina-sftp://localhost/inbox", RemoteFileEndpoint.class);
+        assertEquals(endpoint.getReadLockCheckInterval(),
+                ((Number) ((JsonObject) properties.get("readLockCheckInterval")).get("defaultValue")).longValue());
+        assertEquals(endpoint.getReadLockTimeout(),
+                ((Number) ((JsonObject) properties.get("readLockTimeout")).get("defaultValue")).longValue());
+        assertEquals(5000L, endpoint.getReadLockCheckInterval());
+        assertEquals(20000L, endpoint.getReadLockTimeout());
     }
 }

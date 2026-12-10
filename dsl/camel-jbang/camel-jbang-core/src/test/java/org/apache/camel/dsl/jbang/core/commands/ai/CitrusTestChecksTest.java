@@ -806,4 +806,66 @@ class CitrusTestChecksTest {
         return SourceValidator.validate(file.getFileName().toString(), Files.readString(file), new DefaultCamelCatalog(),
                 null);
     }
+
+    /**
+     * q4k benchmark (qwen4, Dec 2026), connect-service-kafka-orders step 4: the test sent to kafka:orders?brokers=...
+     * with the header CamelKafkaKey. The write was taken, and camel test run failed with "Unable to find parameter
+     * field on endpoint configuration 'brokers'"; with the right option, CamelKafkaKey reached the route as an empty
+     * record key.
+     */
+    @Test
+    void theOptionsOfAnEndpointUriAndTheKafkaRecordKey() {
+        String test = """
+                name: kafka-orders-test
+                actions:
+                  - send:
+                      endpoint: "kafka:orders?brokers=localhost:9092"
+                      message:
+                        headers:
+                          - name: "CamelKafkaKey"
+                            value: "ORD-2001"
+                        body:
+                          data: '{"orderId": "ORD-2001"}'
+                """;
+        List<String> problems = CitrusTestChecks.validate(test);
+        assertThat(problems).hasSize(2);
+        assertThat(problems.get(0)).startsWith("Line 4: brokers")
+                .contains("is not an option of a Citrus kafka endpoint URI, which takes", "server", "topic",
+                        "docPage=endpoints:kafka");
+        assertThat(problems.get(1)).isEqualTo("Line 7: Citrus sends CamelKafkaKey as a Kafka record header, not as the"
+                                              + " record key: the key of the record is the header"
+                                              + " citrus_kafka_messageKey");
+
+        // the options of the Citrus kafka endpoint, and the key header of Citrus: as the reference test passed
+        String right = test.replace("brokers=", "server=").replace("CamelKafkaKey", "citrus_kafka_messageKey")
+                .replace("?server", "?consumerGroup=citrus&server");
+        assertThat(CitrusTestChecks.validate(right)).isEmpty();
+
+        // a named endpoint of the test: its type says it is Kafka
+        String named = """
+                name: kafka-orders-test
+                endpoints:
+                  - kafka:
+                      name: ordersTopic
+                      topic: orders
+                      server: localhost:9092
+                actions:
+                  - send:
+                      endpoint: ordersTopic
+                      message:
+                        headers:
+                          - name: CamelKafkaKey
+                            value: ORD-2001
+                        body:
+                          data: hello
+                """;
+        assertThat(CitrusTestChecks.validate(named)).singleElement().asString().startsWith("Line 12: Citrus sends");
+
+        // other endpoints: an HTTP URL, a Camel endpoint URI with Camel's options, a header CamelKafkaKey to JMS
+        for (String endpoint : List.of("http://localhost:8080/orders?id=1", "camel:direct:orders?timeout=1000",
+                "jms:queue:orders")) {
+            assertThat(CitrusTestChecks.validate(test.replace("kafka:orders?brokers=localhost:9092", endpoint)))
+                    .as(endpoint).isEmpty();
+        }
+    }
 }

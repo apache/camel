@@ -17,7 +17,7 @@
 package org.apache.camel.component.a2a.streaming;
 
 import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 
 import org.apache.camel.component.a2a.model.Artifact;
@@ -25,7 +25,6 @@ import org.apache.camel.component.a2a.model.Message;
 import org.apache.camel.component.a2a.model.StreamResponse;
 import org.apache.camel.component.a2a.model.Task;
 import org.apache.camel.component.a2a.model.TaskState;
-import org.apache.camel.component.a2a.model.TaskStatus;
 import org.apache.camel.component.a2a.protocol.SseCodec;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,7 +45,8 @@ public class QueueStreamEmitter implements A2AStreamEmitter {
     private final String contextId;
     private final BlockingQueue<String> queue;
     private final Function<StreamResponse, String> encoder;
-    private final AtomicBoolean closed = new AtomicBoolean(false);
+    private final ReentrantLock writeLock = new ReentrantLock();
+    private volatile boolean closed;
 
     public QueueStreamEmitter(String taskId, String contextId, BlockingQueue<String> queue) {
         this(taskId, contextId, queue, SseCodec::encode);
@@ -83,43 +83,41 @@ public class QueueStreamEmitter implements A2AStreamEmitter {
     }
 
     public void emit(StreamResponse response) {
-        if (response == null || closed.get()) {
+        if (response == null || closed) {
             return;
         }
         String frame = encoder.apply(response);
-        if (isTerminalStatus(response)) {
-            closeWithTerminalFrame(frame);
-        } else {
-            offerFrame(frame, false);
-        }
+        writeFrame(frame, response.getStatusUpdate() != null && response.getStatusUpdate().isFinal());
     }
 
     @Override
     public boolean isClosed() {
-        return closed.get();
+        return closed;
     }
 
     public void close() {
-        if (closed.compareAndSet(false, true)) {
-            offerFrame(SseQueueInputStream.EOF_MARKER, true);
-        }
+        writeFrame(null, true);
     }
 
-    private void closeWithTerminalFrame(String frame) {
-        if (closed.compareAndSet(false, true)) {
-            reserveRequiredSlots(2);
-            offerFrame(frame, true);
-            offerFrame(SseQueueInputStream.EOF_MARKER, true);
+    private void writeFrame(String frame, boolean closing) {
+        writeLock.lock();
+        try {
+            if (closed) {
+                return;
+            }
+            if (closing) {
+                if (frame != null) {
+                    reserveRequiredSlots(2);
+                    offerFrame(frame, true);
+                }
+                offerFrame(SseQueueInputStream.EOF_MARKER, true);
+                closed = true;
+            } else {
+                offerFrame(frame, false);
+            }
+        } finally {
+            writeLock.unlock();
         }
-    }
-
-    private static boolean isTerminalStatus(StreamResponse response) {
-        if (response.getStatusUpdate() == null) {
-            return false;
-        }
-        TaskStatus status = response.getStatusUpdate().status();
-        TaskState state = status != null ? status.state() : null;
-        return state != null && state.isTerminal();
     }
 
     private void reserveRequiredSlots(int slots) {

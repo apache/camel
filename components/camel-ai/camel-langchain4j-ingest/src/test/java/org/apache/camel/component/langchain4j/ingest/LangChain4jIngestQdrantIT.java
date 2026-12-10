@@ -16,8 +16,11 @@
  */
 package org.apache.camel.component.langchain4j.ingest;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
+import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel;
@@ -33,6 +36,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.infra.qdrant.services.QdrantService;
 import org.apache.camel.test.infra.qdrant.services.QdrantServiceFactory;
 import org.apache.camel.test.junit6.CamelTestSupport;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -48,7 +52,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class LangChain4jIngestQdrantIT extends CamelTestSupport {
 
     private static final String PIPELINE = "qdrant-endpoint";
-    private static final String COLLECTION = "ingest-endpoint-it";
+    /** Unique per run: a remote Qdrant instance keeps the collections of earlier runs. */
+    private static final String COLLECTION = "ingest-endpoint-it-" + UUID.randomUUID();
     /** all-MiniLM-L6-v2 produces 384-dimensional vectors. */
     private static final int DIMENSION = 384;
 
@@ -63,30 +68,53 @@ class LangChain4jIngestQdrantIT extends CamelTestSupport {
 
     private EmbeddingStore<TextSegment> store;
 
+    /** The stores opened by this class, closed and their collections deleted after the tests. */
+    private final List<QdrantEmbeddingStore> openStores = new ArrayList<>();
+    private final List<String> createdCollections = new ArrayList<>();
+
     @Override
     protected CamelContext createCamelContext() throws Exception {
         CamelContext context = super.createCamelContext();
 
-        // the collection must exist before the endpoint writes into it
-        try (QdrantClient client = new QdrantClient(
-                QdrantGrpcClient.newBuilder(QDRANT.host(), QDRANT.port(), false).build())) {
-            client.createCollectionAsync(COLLECTION, Collections.VectorParams.newBuilder()
-                    .setDistance(Collections.Distance.Cosine)
-                    .setSize(DIMENSION)
-                    .build()).get();
-        }
-
-        store = QdrantEmbeddingStore.builder()
-                .host(QDRANT.host())
-                .port(QDRANT.port())
-                .collectionName(COLLECTION)
-                .build();
+        store = createStore(COLLECTION);
 
         // one bean of each type in the registry, discovered by the endpoint's autowiring
         context.getRegistry().bind("store", store);
         context.getRegistry().bind("model", MODEL);
 
         return context;
+    }
+
+    /** A store over a new collection: the collection must exist before the endpoint writes into it. */
+    private EmbeddingStore<TextSegment> createStore(String collection) throws Exception {
+        try (QdrantClient client = client()) {
+            client.createCollectionAsync(collection, Collections.VectorParams.newBuilder()
+                    .setDistance(Collections.Distance.Cosine)
+                    .setSize(DIMENSION)
+                    .build()).get();
+        }
+        createdCollections.add(collection);
+        QdrantEmbeddingStore created = QdrantEmbeddingStore.builder()
+                .host(QDRANT.host())
+                .port(QDRANT.port())
+                .collectionName(collection)
+                .build();
+        openStores.add(created);
+        return created;
+    }
+
+    @AfterAll
+    void closeStoresAndDeleteCollections() throws Exception {
+        openStores.forEach(QdrantEmbeddingStore::close);
+        try (QdrantClient client = client()) {
+            for (String collection : createdCollections) {
+                client.deleteCollectionAsync(collection).get();
+            }
+        }
+    }
+
+    private static QdrantClient client() {
+        return new QdrantClient(QdrantGrpcClient.newBuilder(QDRANT.host(), QDRANT.port(), false).build());
     }
 
     @Override
@@ -116,11 +144,41 @@ class LangChain4jIngestQdrantIT extends CamelTestSupport {
 
         // no shared vocabulary with the documents on purpose: only a real embedding model
         // finds these by meaning
-        assertTopMatch("Which animal survives long journeys through hot sand?", "camels.txt");
-        assertTopMatch("How do I integrate two applications with messaging?", "routing.txt");
+        assertTopMatch(store, "Which animal survives long journeys through hot sand?", "camels.txt");
+        assertTopMatch(store, "How do I integrate two applications with messaging?", "routing.txt");
     }
 
-    private void assertTopMatch(String question, String expectedDocumentId) {
+    @Test
+    void segmentsAlreadySplitKeepTheirBoundariesAndMetadataInARealStore() throws Exception {
+        // a collection of its own, so neither test ranks its questions against the other's documents.
+        // Bound after the start, as the other endpoint autowires the single store of the registry
+        EmbeddingStore<TextSegment> presplitStore = createStore(COLLECTION + "-presplit");
+        context.getRegistry().bind("presplitStore", presplitStore);
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:presplit").to("langchain4j-ingest:" + PIPELINE + "?embeddingStore=#bean:presplitStore");
+            }
+        });
+        List<TextSegment> segments = List.of(
+                TextSegment.from("Knead the dough for ten minutes, until it is smooth and elastic.",
+                        new Metadata().put("heading", "Kneading").put("page", 3)),
+                TextSegment.from("Bake the loaf at 220 degrees, until the crust sounds hollow when tapped.",
+                        new Metadata().put("heading", "Baking").put("page", 4)));
+
+        IngestResult result = template.requestBodyAndHeader("direct:presplit", segments,
+                LangChain4jIngestHeaders.DOCUMENT_ID, "bread.md", IngestResult.class);
+
+        assertThat(result).isEqualTo(new IngestResult(PIPELINE, "bread.md", 2, IngestResult.Outcome.INGESTED));
+        EmbeddingMatch<TextSegment> top
+                = assertTopMatch(presplitStore, "At what temperature should the bread be baked?", "bread.md");
+        assertThat(top.embedded().text()).isEqualTo(segments.get(1).text());
+        assertThat(top.embedded().metadata().getString("heading")).isEqualTo("Baking");
+        assertThat(top.embedded().metadata().getInteger("page")).isEqualTo(4);
+    }
+
+    private static EmbeddingMatch<TextSegment> assertTopMatch(
+            EmbeddingStore<TextSegment> store, String question, String expectedDocumentId) {
         List<EmbeddingMatch<TextSegment>> matches = store.search(EmbeddingSearchRequest.builder()
                 .queryEmbedding(MODEL.embed(question).content())
                 .maxResults(3)
@@ -133,5 +191,6 @@ class LangChain4jIngestQdrantIT extends CamelTestSupport {
                 .isEqualTo(expectedDocumentId);
         assertThat(top.embedded().metadata().getString(LangChain4jIngest.METADATA_PIPELINE))
                 .isEqualTo(PIPELINE);
+        return top;
     }
 }

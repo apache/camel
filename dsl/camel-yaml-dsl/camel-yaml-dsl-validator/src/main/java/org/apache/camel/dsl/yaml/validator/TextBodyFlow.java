@@ -300,7 +300,8 @@ final class TextBodyFlow {
             Map<String, Map<String, String>> operations, Map<String, Map<String, List<String>>> requestFields,
             Map<String, ProjectFacts.Observed> observed, CatalogBodyTypes bodyTypes,
             Map<String, ProjectFacts.KameletDataTypes> kamelets, Map<String, Body> variables, Set<String> jsonArrays,
-            Map<String, ProjectFacts.JsonFields> jsonFields, Map<String, List<Body>> sent, Set<String> pathParameters) {
+            Map<String, ProjectFacts.JsonFields> jsonFields, Map<String, List<Body>> sent, Set<String> pathParameters,
+            Handled handled) {
 
         /**
          * The walk of a route a step calls: for its outcome alone, and the variables of the message it changes. The
@@ -309,14 +310,25 @@ final class TextBodyFlow {
         Walk called() {
             return new Walk(
                     null, byFrom, null, seen, false, operations, requestFields, observed, bodyTypes, kamelets, variables,
-                    jsonArrays, jsonFields, sent, pathParameters);
+                    jsonArrays, jsonFields, sent, pathParameters, handled);
         }
 
         /** The walk of the steps of a block: what a branch puts in a variable stays in the branch. */
         Walk branch() {
             return new Walk(
                     routeId, byFrom, errors, seen, post, operations, requestFields, observed, bodyTypes, kamelets,
-                    new HashMap<>(variables), jsonArrays, jsonFields, sent, pathParameters);
+                    new HashMap<>(variables), jsonArrays, jsonFields, sent, pathParameters, handled);
+        }
+    }
+
+    /**
+     * What the routes of the file hold where an error can happen, for the steps of an onException, which get the
+     * message as it is there: the first parsed data a route has, and the variables the routes set.
+     */
+    private record Handled(List<Parsed> parsed, Map<String, Body> variables) {
+
+        Handled() {
+            this(new ArrayList<>(), new HashMap<>());
         }
     }
 
@@ -351,6 +363,7 @@ final class TextBodyFlow {
                 byFrom.put(normalize(uri), entry);
             }
         }
+        Handled handled = new Handled();
         for (int i = 0; i < target.size(); i++) {
             JsonNode entry = target.get(i);
             JsonNode from = from(entry);
@@ -396,7 +409,7 @@ final class TextBodyFlow {
             Body end = walk(steps, start, at, new Walk(
                     id, byFrom, errors, new HashSet<>(), post, operations,
                     requestFields, observed, bodyTypes, kamelets, variables, jsonArrays, jsonFields, sent,
-                    pathParameters.getOrDefault(normalize(uri), Set.of())));
+                    pathParameters.getOrDefault(normalize(uri), Set.of()), handled));
             // the body at the end of the route of a consumer that replies with text (platform-http), or of the route of
             // a REST call, is the reply
             boolean rest = uri != null && restReplies.contains(normalize(uri));
@@ -430,13 +443,416 @@ final class TextBodyFlow {
                     new Walk(
                             route.routeId(), byFrom, found, new HashSet<>(), route.post(), operations, requestFields,
                             observed, bodyTypes, kamelets, new HashMap<>(), jsonArrays, jsonFields, new HashMap<>(),
-                            pathParameters.getOrDefault(route.uri(), Set.of())));
+                            pathParameters.getOrDefault(route.uri(), Set.of()), null));
             for (Error e : found) {
                 if (String.valueOf(e.getMessage()).contains(NO_FIELD)) {
                     errors.add(e);
                 }
             }
         }
+        onExceptions(target, path, handled, errors, byFrom, bodyTypes, observed, kamelets, jsonArrays, jsonFields);
+        skippedLines(target, path, errors);
+        for (int i = 0; i < target.size(); i++) {
+            JsonNode entry = target.get(i);
+            String id = entry.has("route") && entry.get("route").has("id") ? entry.get("route").get("id").asString("") : null;
+            variablesOfSplitParts(entry, path.append(i), id, errors);
+        }
+    }
+
+    /**
+     * Where a route keeps a value of the message: the step that sets it, the words for it, and how simple reads it.
+     */
+    private record Kept(String step, String word, String reader, String readPattern) {
+
+        Pattern reads(String name) {
+            return Pattern.compile("\\$\\{" + readPattern + "[.:\\[]" + Pattern.quote(name) + "(?![\\w])");
+        }
+    }
+
+    private static final List<Kept> KEPT = List.of(
+            new Kept("setVariable", "the variable", "variable", "variables?"),
+            new Kept("setProperty", "the exchange property", "exchangeProperty", "exchangePropert(?:y|ies)"),
+            new Kept("setHeader", "the header", "header", "(?:in\\.)?headers?"));
+
+    /** The exchange properties a split sets on each of its parts, and only there. */
+    private static final List<String> SPLIT_PROPERTIES = List.of("CamelSplitIndex", "CamelSplitSize", "CamelSplitComplete");
+
+    /**
+     * How simple reads a property of the split: as an exchange property, or as a header, which falls back to the
+     * exchange property of that name.
+     */
+    private static final Kept SPLIT_PROPERTY = new Kept(
+            "setProperty", "the exchange property", "exchangeProperty",
+            "(?:exchangePropert(?:y|ies)|(?:in\\.)?headers?)");
+
+    /** What to do instead of reading a value of the parts after the split, or of counting in the parts. */
+    private static final String ONCE_SPLIT = "To act once the whole input is split, do it in the split on the last part,"
+                                             + " with a filter on ${exchangeProperty.CamelSplitComplete}, where"
+                                             + " ${exchangeProperty.CamelSplitSize} is the number of parts; or give the"
+                                             + " split an aggregationStrategy";
+
+    /**
+     * The values of the parts of a split, read where they are not there. Each part of a split runs on a copy of the
+     * message, and without an aggregationStrategy the message after the split is the one before it:
+     * <ul>
+     * <li>a variable, exchange property or header that the steps of the split set has, after the split, the value it
+     * had before the split. In the local-model benchmark (qwen4, Dec 2026) 7 of 26 failed runs of route-batch-file step
+     * 3 counted the lines in a variable this way and logged "done: 0 lines" after the split; after the check of the
+     * variable, the q4i night counted in an exchange property instead;</li>
+     * <li>a value that a step of the split sets from its own value, a counter, starts again from the value before the
+     * split on each part: "done: 1 lines" (q4i);</li>
+     * <li>the properties of the split, such as CamelSplitSize, are on the parts only: after the split they are empty
+     * ("done: lines", q4i), also when read as a header, which falls back to the exchange property.</li>
+     * </ul>
+     */
+    static void variablesOfSplitParts(JsonNode node, NodePath at, String routeId, List<Error> errors) {
+        if (node == null) {
+            return;
+        }
+        String route = routeId != null ? "route " + routeId + ": " : "";
+        if (node.isArray()) {
+            for (int j = 0; j < node.size(); j++) {
+                JsonNode step = node.get(j);
+                JsonNode split = step != null && step.isObject() ? step.get("split") : null;
+                if (split != null && split.isObject() && !split.has("aggregationStrategy")) {
+                    for (Kept kept : KEPT) {
+                        Set<String> counters = new TreeSet<>();
+                        counters(split.get("steps"), at.append(j).append("split").append("steps"), kept, route,
+                                counters, new HashSet<>(), errors);
+                        Set<String> set = new TreeSet<>();
+                        setValues(split, kept.step(), set);
+                        for (String name : set) {
+                            NodePath read = counters.contains(name) ? null : readAfter(node, j + 1, kept, name, at);
+                            if (read != null) {
+                                errors.add(error(read, route + "${" + kept.reader() + "." + name + "} is read after the"
+                                                       + " split, but " + kept.word() + " " + name + " is set in the"
+                                                       + " steps of the split, which run on a copy of the message for"
+                                                       + " each part: after the split the message has " + name
+                                                       + " as it was before the split. " + ONCE_SPLIT));
+                            }
+                        }
+                    }
+                    for (String property : SPLIT_PROPERTIES) {
+                        NodePath read = readAfter(node, j + 1, SPLIT_PROPERTY, property, at);
+                        if (read != null) {
+                            errors.add(error(read, route + property + " is read after the split, but the split sets"
+                                                   + " the exchange property " + property + " on its parts only, in its"
+                                                   + " steps: after the split it is empty. " + ONCE_SPLIT));
+                        }
+                    }
+                }
+                variablesOfSplitParts(step, at.append(j), routeId, errors);
+            }
+            return;
+        }
+        if (node.isObject()) {
+            for (var it = node.propertyNames().iterator(); it.hasNext();) {
+                String key = it.next();
+                variablesOfSplitParts(node.get(key), at.append(key), routeId, errors);
+            }
+        }
+    }
+
+    private static Error error(NodePath at, String message) {
+        return Error.builder()
+                .keyword("type")
+                .instanceLocation(at)
+                .messageKey("type")
+                .format(new MessageFormat("{0}"))
+                .arguments(message)
+                .build();
+    }
+
+    /**
+     * Reports the steps of a split that set a value from its own value, such as a setProperty lines with
+     * ${exchangeProperty.lines}++, and adds their names. Not in a loop or a nested split, whose steps run more than
+     * once on the same copy, and not after a step of the part that set the value from something else (the part counts
+     * on its own).
+     */
+    private static void counters(
+            JsonNode steps, NodePath at, Kept kept, String route, Set<String> names, Set<String> setInPart,
+            List<Error> errors) {
+        if (steps == null || !steps.isArray()) {
+            return;
+        }
+        for (int i = 0; i < steps.size(); i++) {
+            JsonNode step = steps.get(i);
+            if (step == null || !step.isObject() || !step.propertyNames().iterator().hasNext()) {
+                continue;
+            }
+            String name = step.propertyNames().iterator().next();
+            JsonNode value = step.get(name);
+            if (kept.step().equals(name) && value != null && value.isObject()) {
+                String counter = fixedName(value.get("name"));
+                List<String> texts = new ArrayList<>();
+                simpleExpressions(value, texts);
+                // from its own value and something more, such as ++ or a sum: not a copy of the value to itself
+                boolean fromItself = counter != null && texts.stream().anyMatch(t -> kept.reads(counter).matcher(t).find()
+                        && !Pattern.compile(kept.reads(counter).pattern() + "[^}]*}").matcher(t).replaceAll("").isBlank());
+                if (counter != null && !fromItself) {
+                    setInPart.add(counter);
+                }
+                if (fromItself && !counter.contains(":") && !names.contains(counter) && !setInPart.contains(counter)) {
+                    names.add(counter);
+                    errors.add(error(at.append(i).append(name), route + kept.word() + " " + counter + " is set from"
+                                                                + " its own value in the steps of the split, but each"
+                                                                + " part runs on a copy of the message made before the"
+                                                                + " split: every part starts from the value " + counter
+                                                                + " had before the split, so the count does not add"
+                                                                + " up, also not after the split. The number of the"
+                                                                + " part is ${exchangeProperty.CamelSplitIndex} (from"
+                                                                + " 0). " + ONCE_SPLIT));
+                }
+            }
+            if ("loop".equals(name) || "split".equals(name) || value == null || !value.isContainer()) {
+                continue;
+            }
+            for (var it = value.propertyNames().iterator(); it.hasNext();) {
+                String key = it.next();
+                JsonNode child = value.get(key);
+                if ("steps".equals(key)) {
+                    counters(child, at.append(i).append(name).append(key), kept, route, names, setInPart, errors);
+                } else if (child != null && child.isArray()) {
+                    // the when blocks of a choice, the doCatch blocks of a doTry
+                    for (int w = 0; w < child.size(); w++) {
+                        JsonNode block = child.get(w);
+                        if (block != null && block.isObject() && block.has("steps")) {
+                            counters(block.get("steps"), at.append(i).append(name).append(key).append(w).append("steps"),
+                                    kept, route, names, setInPart, errors);
+                        }
+                    }
+                } else if (child != null && child.isObject() && child.has("steps")) {
+                    // the otherwise of a choice, the doFinally of a doTry
+                    counters(child.get("steps"), at.append(i).append(name).append(key).append("steps"), kept, route,
+                            names, setInPart, errors);
+                }
+            }
+        }
+    }
+
+    /**
+     * The names of the values that a step (setVariable, setProperty or setHeader) sets in the node, at any depth; not
+     * the global: or route: ones.
+     */
+    private static void setValues(JsonNode node, String setStep, Set<String> names) {
+        if (node == null) {
+            return;
+        }
+        if (node.isArray()) {
+            node.forEach(n -> setValues(n, setStep, names));
+            return;
+        }
+        if (!node.isObject()) {
+            return;
+        }
+        for (var it = node.propertyNames().iterator(); it.hasNext();) {
+            String key = it.next();
+            JsonNode child = node.get(key);
+            if (setStep.equals(key) && child.isObject()) {
+                String name = fixedName(child.get("name"));
+                if (name != null && !name.contains(":")) {
+                    names.add(name);
+                }
+            }
+            setValues(child, setStep, names);
+        }
+    }
+
+    /**
+     * The first step from index start of the steps that reads the value with simple, in its own expressions or in the
+     * steps in it, before a step sets it again; null when none does.
+     */
+    private static NodePath readAfter(JsonNode steps, int start, Kept kept, String value, NodePath at) {
+        Pattern read = kept.reads(value);
+        for (int k = start; k < steps.size(); k++) {
+            JsonNode step = steps.get(k);
+            if (step == null || !step.isObject() || !step.propertyNames().iterator().hasNext()) {
+                continue;
+            }
+            String name = step.propertyNames().iterator().next();
+            if ("split".equals(name) && SPLIT_PROPERTIES.contains(value)) {
+                // a later split sets its properties on its own parts
+                return null;
+            }
+            List<String> texts = new ArrayList<>();
+            allTexts(step, texts);
+            if (texts.stream().anyMatch(t -> read.matcher(t).find())) {
+                return at.append(k).append(name);
+            }
+            Set<String> again = new TreeSet<>();
+            setValues(step, kept.step(), again);
+            if (again.contains(value)) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /** The simple expressions and templates of a node and of the steps in it. */
+    private static void allTexts(JsonNode node, List<String> answer) {
+        if (node == null || !node.isContainer()) {
+            return;
+        }
+        if (node.isArray()) {
+            node.forEach(child -> allTexts(child, answer));
+            return;
+        }
+        for (var it = node.propertyNames().iterator(); it.hasNext();) {
+            String key = it.next();
+            JsonNode child = node.get(key);
+            if ("simple".equals(key)) {
+                String text = expressionText(child);
+                if (text != null) {
+                    answer.add(text);
+                }
+            } else {
+                templates(key, child).forEach(t -> answer.add(t.text()));
+                allTexts(child, answer);
+            }
+        }
+    }
+
+    /**
+     * An unmarshal with csv and skipHeaderRecord in the steps of a split by lines. The option skips the first record of
+     * each unmarshal, and each unmarshal there gets one line: every line is skipped, and the body is an empty List. In
+     * the local-model benchmark (qwen4, Dec 2026) 4 runs of route-batch-file step 1 failed this way, with the first
+     * element of the empty List out of bounds at runtime.
+     */
+    static void skippedLines(JsonNode node, NodePath at, List<Error> errors) {
+        if (node == null) {
+            return;
+        }
+        if (node.isArray()) {
+            for (int i = 0; i < node.size(); i++) {
+                skippedLines(node.get(i), at.append(i), errors);
+            }
+            return;
+        }
+        if (!node.isObject()) {
+            return;
+        }
+        for (var it = node.propertyNames().iterator(); it.hasNext();) {
+            String key = it.next();
+            JsonNode child = node.get(key);
+            if ("split".equals(key) && splitsLines(child)) {
+                skipsEachLine(child.get("steps"), at.append(key).append("steps"), errors);
+            }
+            skippedLines(child, at.append(key), errors);
+        }
+    }
+
+    /**
+     * Reports an unmarshal with csv and skipHeaderRecord in the steps of a split by lines, also in a block of them (a
+     * filter, a choice), but not in a split inside it, which splits something else.
+     */
+    private static void skipsEachLine(JsonNode node, NodePath at, List<Error> errors) {
+        if (node == null) {
+            return;
+        }
+        if (node.isArray()) {
+            for (int i = 0; i < node.size(); i++) {
+                skipsEachLine(node.get(i), at.append(i), errors);
+            }
+            return;
+        }
+        if (!node.isObject()) {
+            return;
+        }
+        for (var it = node.propertyNames().iterator(); it.hasNext();) {
+            String key = it.next();
+            JsonNode child = node.get(key);
+            if ("split".equals(key)) {
+                continue;
+            }
+            JsonNode skip = "unmarshal".equals(key) ? child.path("csv").get("skipHeaderRecord") : null;
+            if (skip != null && (skip.isBoolean() && skip.booleanValue() || "true".equalsIgnoreCase(skip.asString("")))) {
+                errors.add(Error.builder()
+                        .keyword("type")
+                        .instanceLocation(at.append(key))
+                        .messageKey("type")
+                        .format(new MessageFormat("{0}"))
+                        .arguments("unmarshal: csv with skipHeaderRecord: true skips the first record of each"
+                                   + " unmarshal, and in this split each unmarshal gets one line: every line is skipped,"
+                                   + " and the body is an empty List. Skip the header line once, with skipFirst: true on"
+                                   + " the tokenize of the split, and leave out skipHeaderRecord")
+                        .build());
+            } else if (child.isArray() || child.isObject()) {
+                skipsEachLine(child, at.append(key), errors);
+            }
+        }
+    }
+
+    /** Whether a split splits the text by lines: a tokenize with a line break as its token. */
+    private static boolean splitsLines(JsonNode split) {
+        if (split == null || !split.isObject()) {
+            return false;
+        }
+        JsonNode tokenize = split.has("tokenize") ? split.get("tokenize") : split.path("expression").get("tokenize");
+        if (tokenize == null) {
+            return false;
+        }
+        String token = tokenize.isObject() ? tokenize.path("token").asString("") : tokenize.asString("");
+        return "\n".equals(token) || "\r\n".equals(token) || "\\n".equals(token) || "\\r\\n".equals(token);
+    }
+
+    /**
+     * The steps of each onException of the file, with the body they get when an error happens where a route holds
+     * parsed data. In the local-model benchmark (qwen4, Dec 2026) a model was asked to write each line of a CSV file
+     * that cannot be read to a rejects file, as it is in the file. In 6 of 10 runs its onException wrote the parsed row
+     * (a Map) instead, as ${body} or a variable set after the unmarshal, and the file endpoint cannot write a Map. No
+     * run was told: the steps of an onException were not walked. With useOriginalBody (or useOriginalMessage) the steps
+     * get the body as it came into the route, so they are not judged by the data.
+     */
+    private static void onExceptions(
+            JsonNode target, NodePath path, Handled handled, List<Error> errors, Map<String, JsonNode> byFrom,
+            CatalogBodyTypes bodyTypes, Map<String, ProjectFacts.Observed> observed,
+            Map<String, ProjectFacts.KameletDataTypes> kamelets, Set<String> jsonArrays,
+            Map<String, ProjectFacts.JsonFields> jsonFields) {
+        if (handled.parsed().isEmpty()) {
+            return;
+        }
+        Parsed data = handled.parsed().get(0);
+        for (int i = 0; i < target.size(); i++) {
+            JsonNode onException = target.get(i).get("onException");
+            if (onException == null || !onException.isObject() || original(onException)) {
+                continue;
+            }
+            Parsed where = new Parsed(
+                    "the steps of an onException get the message as it is where the error happened (" + data.origin()
+                                      + ")",
+                    data.format(), data.list(), data.fields());
+            List<Error> found = new ArrayList<>();
+            walk(onException.get("steps"), where, path.append(i).append("onException").append("steps"),
+                    new Walk(
+                            null, byFrom, found, new HashSet<>(), false, Map.of(), Map.of(), observed, bodyTypes,
+                            kamelets, new HashMap<>(handled.variables()), jsonArrays, jsonFields, new HashMap<>(),
+                            Set.of(), null));
+            for (Error e : found) {
+                errors.add(Error.builder()
+                        .keyword("type")
+                        .instanceLocation(e.getInstanceLocation())
+                        .messageKey("type")
+                        .format(new MessageFormat("{0}"))
+                        .arguments(e.getMessage() + ORIGINAL_BODY)
+                        .build());
+            }
+        }
+    }
+
+    /** How the steps of an onException get the body as it came into the route, which a report about them adds. */
+    static final String ORIGINAL_BODY = ". Or, for the body as it came into the route, set useOriginalBody: true on the"
+                                        + " onException: inside a split its steps then get the part the split made,"
+                                        + " such as a line of the file as it was read";
+
+    /** Whether an onException gives its steps the body as it came into the route. */
+    private static boolean original(JsonNode onException) {
+        for (String key : List.of("useOriginalBody", "useOriginalMessage")) {
+            JsonNode v = onException.get(key);
+            if (v != null && (v.isBoolean() && v.booleanValue() || "true".equalsIgnoreCase(v.asString("")))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The components a route of the file is reached through, with the body of its caller. */
@@ -550,6 +966,9 @@ final class TextBodyFlow {
             if (w.errors() != null) {
                 recordSend(name, value, body, w);
             }
+            if (body instanceof Parsed parsed && w.handled() != null && w.handled().parsed().isEmpty()) {
+                w.handled().parsed().add(parsed);
+            }
             boolean splitWalked = false;
             if (w.errors() != null && parsesData(name, value, body, here, w)) {
                 // the unmarshal fails at runtime, so what comes after it is not run: one report
@@ -578,6 +997,20 @@ final class TextBodyFlow {
                             w.errors().add(emptyPostError(here, w.routeId(), post, text));
                         }
                     }
+                } else if (body instanceof Parsed parsed && parsed.list() && "convertBodyTo".equals(name)
+                        && toMap(value)) {
+                    w.errors().add(Error.builder()
+                            .keyword("type")
+                            .instanceLocation(here)
+                            .messageKey("type")
+                            .format(new MessageFormat("{0}"))
+                            .arguments((w.routeId() != null ? "route " + w.routeId() + ": " : "")
+                                       + "convertBodyTo a Map, but the body here is a List, and there is no conversion"
+                                       + " of a List to a Map - " + parsed.origin()
+                                       + ": setBody with simple ${body[0]} makes its first element the body")
+                            .build());
+                    body = null;
+                    continue;
                 } else if (body instanceof Parsed parsed && parsed.list()
                         && (listRead(value) != null || templateRead(name, value, LIST_PROPERTIES) != null)) {
                     String read = listRead(value);
@@ -617,8 +1050,15 @@ final class TextBodyFlow {
             }
             if (w.errors() != null) {
                 readsOfVariables(name, value, here, w);
+                Error javaText = javaText(name, value, body, here, w);
+                if (javaText != null) {
+                    w.errors().add(javaText);
+                }
             }
             remember(name, value, body, w);
+            if (w.handled() != null) {
+                w.variables().forEach(w.handled().variables()::putIfAbsent);
+            }
             body = after(name, value, body, w);
         }
         return body;
@@ -679,6 +1119,14 @@ final class TextBodyFlow {
         }
         switch (name) {
             case "setBody", "transform" -> {
+                String whole = wholeRead(value);
+                if ("${body}".equals(whole)) {
+                    return body;
+                }
+                Matcher variable = whole != null ? WHOLE_VARIABLE.matcher(whole) : null;
+                if (variable != null && variable.matches()) {
+                    return w.variables().get(variable.group(1));
+                }
                 Text text = setBodyText(value);
                 if (text != null || !(body instanceof Parsed parsed)) {
                     return text;
@@ -898,7 +1346,16 @@ final class TextBodyFlow {
             return null;
         }
         CatalogBodyTypes.Answer out = bodyTypes.unmarshalOut(format, value.get(format));
-        return out != null && out.data() ? new Parsed("unmarshal: " + format + " turns the text into data", format) : null;
+        if (out == null || !out.data()) {
+            return null;
+        }
+        // csv makes a List of the rows, also of one line, as the body types of the catalog say
+        boolean list = out.carriers().equals(List.of("list"));
+        return new Parsed(
+                list
+                        ? "unmarshal: " + format + " turns the text into a List of its rows, also of one line"
+                        : "unmarshal: " + format + " turns the text into data",
+                format, list);
     }
 
     /**
@@ -1083,6 +1540,83 @@ final class TextBodyFlow {
         setBody.set(language, node.get(language));
         Text text = setBodyText(setBody);
         return text != null ? new Text(text.origin().replace("setBody", "setVariable"), text.format()) : null;
+    }
+
+    /** The steps that set the body, a variable or a header with an expression. */
+    private static final Set<String> SETS_A_VALUE = Set.of("setBody", "transform", "setVariable", "setHeader",
+            "setProperty");
+
+    /**
+     * A step that makes text of parsed data with a conversion to String: a resultType of String on ${body} or a whole
+     * variable that holds the data, or convertBodyTo String. The text is Java's text of a Map or a List,
+     * {orderId=ORD-1, status=paid}, which is neither the text the data was parsed from nor JSON. In the local-model
+     * benchmark (qwen4, Dec 2026) 4 of 10 runs of route-batch-file step 2 wrote the rejected line of a CSV file this
+     * way, and no check said a word: the step makes text, and text is what the file endpoint needs.
+     */
+    private static Error javaText(String name, JsonNode value, Body body, NodePath at, Walk w) {
+        Body read = null;
+        String what = null;
+        if ("convertBodyTo".equals(name)) {
+            String type = value != null && value.isObject() && value.has("type") ? value.get("type").asString("")
+                    : value != null && value.isString() ? value.asString() : "";
+            if ("String".equals(type) || "java.lang.String".equals(type)) {
+                read = body;
+                what = "convertBodyTo " + type;
+            }
+        } else if (SETS_A_VALUE.contains(name) && value != null && value.isObject()) {
+            JsonNode node = value.has("expression") ? value.get("expression") : value;
+            JsonNode simple = node != null && node.isObject() ? node.get("simple") : null;
+            String type = simple != null && simple.isObject() && simple.has("resultType")
+                    ? simple.get("resultType").asString("") : null;
+            String expression = type != null ? expressionText(simple) : null;
+            if (expression != null && ("String".equals(type) || "java.lang.String".equals(type))) {
+                expression = expression.trim();
+                Matcher variable = WHOLE_VARIABLE.matcher(expression);
+                read = "${body}".equals(expression) ? body : variable.matches() ? w.variables().get(variable.group(1)) : null;
+                what = name + " with simple " + expression + " and resultType " + type;
+            }
+        }
+        if (!(read instanceof Parsed parsed)) {
+            return null;
+        }
+        String format = parsed.format();
+        return Error.builder()
+                .keyword("type")
+                .instanceLocation(at)
+                .messageKey("type")
+                .format(new MessageFormat("{0}"))
+                .arguments((w.routeId() != null ? "route " + w.routeId() + ": " : "") + what
+                           + " makes Java's text of parsed data (a Map or a List), such as {orderId=ORD-1, status=paid},"
+                           + " not " + (format != null ? format + " text" : "the text it was parsed from") + " - "
+                           + parsed.origin() + ": "
+                           + (format != null
+                                   ? "marshal: " + format + " writes the data as " + format + " text"
+                                   : "a marshal with the data format of the payload writes the data as text"))
+                .build();
+    }
+
+    /** Whether a convertBodyTo converts to a Map. */
+    private static boolean toMap(JsonNode value) {
+        String type = value != null && value.isObject() && value.has("type") ? value.get("type").asString("")
+                : value != null && value.isString() ? value.asString() : "";
+        return "Map".equals(type) || "java.util.Map".equals(type) || type.endsWith("HashMap");
+    }
+
+    /** A simple expression that is a whole variable, which a setBody of it makes the body: ${variable.line}. */
+    private static final Pattern WHOLE_VARIABLE = Pattern.compile("\\$\\{variables?[.:]([A-Za-z_]\\w*)}");
+
+    /**
+     * The simple expression of a setBody that is the whole body or a whole variable, as it is (${body},
+     * ${variable.line}); null for any other, and for one with a resultType, which converts it.
+     */
+    private static String wholeRead(JsonNode value) {
+        JsonNode node = value != null && value.has("expression") ? value.get("expression") : value;
+        JsonNode simple = node != null && node.isObject() ? node.get("simple") : null;
+        if (simple == null || simple.isObject() && simple.has("resultType")) {
+            return null;
+        }
+        String expression = expressionText(simple);
+        return expression != null ? expression.trim() : null;
     }
 
     /** Puts what is known about a variable, or forgets it when nothing is. */
@@ -1688,6 +2222,19 @@ final class TextBodyFlow {
         List<String> named = w.pathParameters().stream()
                 .filter(p -> lower.endsWith(p.toLowerCase(Locale.ROOT)) || p.toLowerCase(Locale.ROOT).endsWith(lower))
                 .toList();
+        if ("csv".equals(parsed.format())) {
+            return Error.builder()
+                    .keyword("type")
+                    .instanceLocation(at)
+                    .messageKey("type")
+                    .format(new MessageFormat("{0}"))
+                    .arguments((w.routeId() != null ? "route " + w.routeId() + ": " : "") + read
+                               + ", but the body here is a List of rows, not one row, and a List has no field " + field
+                               + " - " + parsed.origin() + ". ${body[0][" + field + "]} reads the first row; for a"
+                               + " line that a split made, set the body to its row after the unmarshal (setBody with"
+                               + " simple ${body[0]}), and read ${body[" + field + "]} after that")
+                    .build();
+        }
         String header = named.contains(field) || named.size() != 1 ? field : named.get(0);
         String value = named.contains(header)
                 ? "is the path parameter " + header

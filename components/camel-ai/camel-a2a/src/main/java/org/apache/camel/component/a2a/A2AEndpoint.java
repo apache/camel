@@ -23,7 +23,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
@@ -162,8 +161,8 @@ public class A2AEndpoint extends DefaultEndpoint {
     @UriParam
     private A2AConfiguration configuration;
 
-    private final AtomicReference<AgentCard> resolvedCard = new AtomicReference<>();
-    private AgentCard consumerCard;
+    private volatile AgentCard resolvedCard;
+    private volatile AgentCard consumerCard;
     private A2AProtocol protocol;
     private A2ATaskStore taskStore;
     private boolean taskStoreOwned;
@@ -217,18 +216,10 @@ public class A2AEndpoint extends DefaultEndpoint {
             AgentCard fileCard = loader.load(agentCardSource);
 
             // 2. Resolve card with layered precedence: file < bean < URI params
-            AgentCard declared = AgentCardResolver.merge(
-                    fileCard,
-                    configuration.getAgentCard(),
-                    agentCardSource,
-                    configuration.getName(),
-                    configuration.getDescription(),
-                    configuration.getVersion());
-
-            // A legacy URL on a remote card retains its REST fallback. We know the binding of our own consumer.
-            resolvedCard.set(AgentCardResolver.withDefaultInterface(declared, declared.getUrl(), A2AConstants.PROTOCOL_REST));
-            consumerCard
-                    = AgentCardResolver.withDefaultInterface(declared, declared.getUrl(), configuration.getProtocolBinding());
+            AgentCard declared = AgentCardResolver.merge(fileCard, configuration.getAgentCard(), agentCardSource,
+                    configuration.getName(), configuration.getDescription(), configuration.getVersion());
+            resolvedCard = AgentCardResolver.withDefaultInterface(declared, A2AConstants.PROTOCOL_REST);
+            consumerCard = AgentCardResolver.withDefaultInterface(declared, configuration.getProtocolBinding());
 
             // 3. Create protocol
             // TODO: Consider a registry-based ProtocolFactory when a third protocol binding is added.
@@ -315,11 +306,13 @@ public class A2AEndpoint extends DefaultEndpoint {
         return configuration;
     }
 
+    /** The resolved card used by producers, including the REST fallback for a legacy URL. */
     public AgentCard getResolvedCard() {
-        return resolvedCard.get();
+        return resolvedCard;
     }
 
-    AgentCard getConsumerCard() {
+    /** The local card with the binding configured on the consumer. */
+    public AgentCard getConsumerCard() {
         return consumerCard;
     }
 
@@ -363,11 +356,6 @@ public class A2AEndpoint extends DefaultEndpoint {
 
     private void cleanupEndpointResources() {
         if (taskStoreOwned && taskStore != null) {
-            // Clean up the cached lock before stopping the store. Only owned stores
-            // (InMemoryTaskStore) can appear in STORE_LOCKS — registry-discovered stores
-            // are wrapped in GuardedTaskStore, which provides its own lock via getLock()
-            // and never enters the static map.
-            A2AProgress.removeStoreLock(taskStore);
             try {
                 ServiceHelper.stopService(taskStore);
             } catch (Exception e) {

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2999-01/schema",
+  "type": "object",
+  "properties": {
+    "value": { "type": "string" }
+  },
+  "required": ["value"],
+  "additionalProperties": false
+}

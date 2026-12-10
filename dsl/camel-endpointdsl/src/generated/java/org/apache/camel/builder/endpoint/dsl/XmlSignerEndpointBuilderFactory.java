@@ -611,7 +611,7 @@ public interface XmlSignerEndpointBuilderFactory {
          * schema also declares which attributes are of type ID, so it is
          * required for a detached signature and when a reference URI points to
          * an ID. The CamelXmlSignatureSchemaResourceUri header replaces this
-         * option.
+         * option when allowSchemaFromHeader is enabled.
          * 
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.
@@ -813,6 +813,46 @@ public interface XmlSignerEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether a message can replace the schema of the endpoint with the
+         * CamelXmlSignatureSchemaResourceUri header. The header value is loaded
+         * from the classpath when it has no scheme, and may use only the
+         * classpath:, file:, http: and https: schemes. An empty header value is
+         * ignored. Enable it only when the route sets this header, not when it
+         * is taken from incoming messages.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param allowSchemaFromHeader the value to set
+         * @return the dsl builder
+         */
+        default AdvancedXmlSignerEndpointBuilder allowSchemaFromHeader(boolean allowSchemaFromHeader) {
+            doSetProperty("allowSchemaFromHeader", allowSchemaFromHeader);
+            return this;
+        }
+        /**
+         * Whether a message can replace the schema of the endpoint with the
+         * CamelXmlSignatureSchemaResourceUri header. The header value is loaded
+         * from the classpath when it has no scheme, and may use only the
+         * classpath:, file:, http: and https: schemes. An empty header value is
+         * ignored. Enable it only when the route sets this header, not when it
+         * is taken from incoming messages.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param allowSchemaFromHeader the value to set
+         * @return the dsl builder
+         */
+        default AdvancedXmlSignerEndpointBuilder allowSchemaFromHeader(String allowSchemaFromHeader) {
+            doSetProperty("allowSchemaFromHeader", allowSchemaFromHeader);
+            return this;
+        }
+        /**
          * To use a custom javax.xml.crypto.URIDereferencer that resolves the
          * URIs of the references, for example to control which resources can be
          * read. If not set, the dereferencer of the XML signature provider is
@@ -997,7 +1037,8 @@ public interface XmlSignerEndpointBuilderFactory {
         }
         /**
          * The XML schema that the message body is validated against while it is
-         * parsed. Replaces the schemaResourceUri option.
+         * parsed. Replaces the schemaResourceUri option. Used only when the
+         * allowSchemaFromHeader option is enabled.
          * 
          * The option is a: {@code String} type.
          * 

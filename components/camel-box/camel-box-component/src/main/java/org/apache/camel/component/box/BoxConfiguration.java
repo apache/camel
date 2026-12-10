@@ -127,7 +127,9 @@ public class BoxConfiguration {
                             + " use this proxy.")
     private Map<String, Object> httpParams;
     @UriParam(label = "security",
-              description = "To configure security using SSLContextParameters.")
+              description = "To configure TLS using SSLContextParameters, for example a trust store with the certificate"
+                            + " authority of a proxy in between. The Box API connections use its trust managers, and the"
+                            + " login page requests of STANDARD_AUTHENTICATION use the whole SSLContext.")
     private SSLContextParameters sslContextParameters;
 
     public BoxApiName getApiName() {

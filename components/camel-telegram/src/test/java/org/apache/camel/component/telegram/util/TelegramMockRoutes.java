@@ -35,6 +35,13 @@ import tools.jackson.databind.json.JsonMapper;
 public class TelegramMockRoutes extends RouteBuilder {
     private static final Logger LOG = LoggerFactory.getLogger(TelegramMockRoutes.class);
 
+    /**
+     * The netty-http options of the mock routes: they accept requests with media larger than the 1 MB that netty-http
+     * accepts by default. A route that a test adds on the same port must use the same options, as netty-http requires
+     * identical options for consumers that share a port.
+     */
+    public static final String CONSUMER_OPTIONS = "chunkedMaxContentLength=" + (16 * 1024 * 1024);
+
     private final int port;
     private final Map<String, MockProcessor<?>> mocks = new LinkedHashMap<>();
 
@@ -56,9 +63,8 @@ public class TelegramMockRoutes extends RouteBuilder {
     public void configure() {
 
         mocks.forEach((key, value) -> {
-            // accepts requests with media larger than the 1 MB that netty-http accepts by default
             from("netty-http:http://localhost:" + port + "/botmock-token/" + key + "?httpMethodRestrict=" + value.method
-                 + "&chunkedMaxContentLength=" + (16 * 1024 * 1024))
+                 + "&" + CONSUMER_OPTIONS)
                     .process(value);
         });
 

@@ -31,88 +31,99 @@ import org.apache.solr.client.solrj.SolrClient;
 @UriParams
 public class SolrConfiguration {
 
-    @UriPath(description = "The host name of the Solr server. Set it to default to use the host option of the component, or"
+    @UriPath(label = "producer",
+             description = "The host name of the Solr server. Set it to default to use the host option of the component, or"
                            + " localhost when that is not set.")
     @Metadata(required = true)
     private String host;
-    @UriPath(defaultValue = "" + SolrConstants.DEFAULT_PORT,
+    @UriPath(label = "producer", defaultValue = "" + SolrConstants.DEFAULT_PORT,
              description = "The port of the Solr server. If not set, the port option of the component is used, or 8983 when"
                            + " that is not set.")
     private int port = -1;
-    @UriPath(defaultValue = SolrConstants.DEFAULT_BASE_PATH,
+    @UriPath(label = "producer", defaultValue = SolrConstants.DEFAULT_BASE_PATH,
              description = "The base path of the Solr server. A path that starts with /solr/ sets the collection and the request"
                            + " handler instead: in /solr/products/update, products is the collection and /update the request"
                            + " handler.")
     private String basePath;
-    @UriParam(label = "security", security = "secret",
+    @UriParam(label = "producer,security", security = "secret",
               description = "The user name for HTTP basic authentication with Solr, used together with the password option by"
-                            + " the client that Camel creates. Not used when the solrClient option is set.")
+                            + " the client that Camel creates. When only one of the two options is set, the endpoint fails at"
+                            + " startup. Not used when the solrClient option is set.")
     private String username;
-    @UriParam(label = "security", security = "secret",
+    @UriParam(label = "producer,security", security = "secret",
               description = "The password for HTTP basic authentication with Solr, used together with the username option by"
-                            + " the client that Camel creates. Not used when the solrClient option is set.")
+                            + " the client that Camel creates. When only one of the two options is set, the endpoint fails at"
+                            + " startup. Not used when the solrClient option is set.")
     private String password;
-    @UriParam(description = "The operation that the producer performs. The CamelSolrOperation header replaces this option, and a"
+    @UriParam(label = "producer",
+              description = "The operation that the producer performs. The CamelSolrOperation header replaces this option, and a"
                             + " body that is a SolrJ request, such as a SolrQuery or an UpdateRequest, replaces both. If none is"
                             + " set, the body and the headers decide, for example a Map body inserts a document.")
     private SolrOperation operation;
-    @UriParam(description = "Whether the producer adds the commit=true parameter to each request, so that Solr commits an insert"
+    @UriParam(label = "producer",
+              description = "Whether the producer adds the commit=true parameter to each request, so that Solr commits an insert"
                             + " or a delete at once.")
     private boolean autoCommit;
-    @UriParam(description = "The maximum number of documents that a search returns, which is the rows parameter of Solr (10 by"
+    @UriParam(label = "producer",
+              description = "The maximum number of documents that a search returns, which is the rows parameter of Solr (10 by"
                             + " default in Solr). The CamelSolrSize header replaces this option. Not used for a QueryRequest"
                             + " body.")
     private Integer size;
-    @UriParam(description = "The index of the first document that a search returns, which is the start parameter of Solr (0 by"
+    @UriParam(label = "producer",
+              description = "The index of the first document that a search returns, which is the start parameter of Solr (0 by"
                             + " default in Solr). The CamelSolrFrom header replaces this option. Not used for a QueryRequest"
                             + " body.")
     private Integer from;
-    @UriParam(description = "The name of the collection that the requests go to. The CamelSolrCollection header replaces this"
+    @UriParam(label = "producer",
+              description = "The name of the collection that the requests go to. The CamelSolrCollection header replaces this"
                             + " option. If not set, the defaultCollection option of the component is used, or the default"
                             + " collection of the solrClient.")
     private String collection;
-    @UriParam(description = "The path of the request handler, for example /update/json. An insert or a delete sends the update"
+    @UriParam(label = "producer",
+              description = "The path of the request handler, for example /update/json. An insert or a delete sends the update"
                             + " request to it (/update when not set), and a search sends it as the qt parameter. The"
                             + " CamelSolrRequestHandler header replaces this option.")
     private String requestHandler;
-    @UriParam(defaultValue = "false",
+    @UriParam(label = "producer", defaultValue = "false",
               description = "Whether a DELETE takes the body as a query, or a collection of queries, instead of the id of the"
                             + " documents to delete. The CamelSolrDeleteByQuery header replaces this option.")
     private boolean deleteByQuery;
-    @UriParam(label = "security",
+    @UriParam(label = "producer,security",
               description = "Whether the client that Camel creates connects to Solr with HTTPS instead of HTTP. It must be"
                             + " enabled to use the certificatePath or sslContextParameters option, otherwise the endpoint"
                             + " fails at startup.")
     private boolean enableSSL;
-    @UriParam(label = "security",
+    @UriParam(label = "producer,security",
               description = "The X.509 certificate of the certificate authority that the client that Camel creates trusts for"
                             + " HTTPS (the enableSSL option must be enabled). It is loaded from the classpath by default, or"
                             + " with the classpath:, file: or https: prefix; an http: URL is refused. Not used when the"
                             + " sslContextParameters option is set.")
     @Metadata(supportFileReference = true)
     private String certificatePath;
-    @UriParam(label = "security",
+    @UriParam(label = "producer,security",
               description = "The TLS configuration (key store, trust store, protocols, cipher suites, named groups) of the client"
                             + " that Camel creates, which is used when the enableSSL option is enabled. It takes precedence"
                             + " over the certificatePath option. If not set, the global SSL context parameters are used when"
                             + " the useGlobalSslContextParameters option of the component is enabled.")
     private SSLContextParameters sslContextParameters;
-    @UriParam(description = "The time in milliseconds that the client that Camel creates waits for the response to a request. If"
+    @UriParam(label = "producer", defaultValue = "" + SolrConstants.DEFAULT_REQUEST_TIMEOUT,
+              description = "The time in milliseconds that the client that Camel creates waits for the response to a request. If"
                             + " not set, the requestTimeout option of the component is used.")
     private Long requestTimeout;
-    @UriParam(description = "The time in milliseconds that the client that Camel creates waits to connect to Solr. If not set,"
+    @UriParam(label = "producer", defaultValue = "" + SolrConstants.DEFAULT_CONNECT_TIMEOUT,
+              description = "The time in milliseconds that the client that Camel creates waits to connect to Solr. If not set,"
                             + " the connectionTimeout option of the component is used.")
     private Long connectionTimeout;
-    @UriParam(defaultValue = "true",
+    @UriParam(label = "producer", defaultValue = "true",
               description = "Whether the producer sends the requests asynchronously. This needs a client that extends"
                             + " HttpSolrClientBase, such as the HttpJdkSolrClient that Camel creates; with another client the"
                             + " producer sends the requests synchronously.")
     private boolean async = true;
-    @UriParam(description = "To use a custom org.apache.solr.client.solrj.SolrClient. When set, the host, port, basePath,"
+    @UriParam(label = "producer,advanced",
+              description = "To use a custom org.apache.solr.client.solrj.SolrClient. When set, the host, port, basePath,"
                             + " username, password, enableSSL, certificatePath, sslContextParameters, connectionTimeout and"
                             + " requestTimeout options do not configure the client. If not set, Camel creates an"
                             + " HttpJdkSolrClient for the endpoint. Camel does not close a client that is set.")
-    @Metadata(label = "advanced")
     private SolrClient solrClient;
 
     /**
@@ -141,10 +152,14 @@ public class SolrConfiguration {
         }
         String userInfo = uri.getUserInfo();
         if (userInfo != null) {
-            String[] parts = uri.getUserInfo().split(":");
+            // the user name ends at the first colon, so a password can contain a colon
+            String[] parts = userInfo.split(":", 2);
             if (parts.length == 2) {
                 setUsername(parts[0]);
-                setPassword(parts[1]);
+                // admin:@host has no password, as admin@host, so a password set on the component still applies
+                if (!parts[1].isEmpty()) {
+                    setPassword(parts[1]);
+                }
             } else {
                 setUsername(userInfo);
             }
