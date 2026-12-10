@@ -20,6 +20,7 @@ import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.SocketAddress;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashMap;
@@ -255,17 +256,67 @@ public final class BoxConnectionHelper {
      */
     static Proxy createProxy(BoxConfiguration configuration) {
         final Map<String, Object> httpParams = configuration.getHttpParams();
-        if (httpParams != null && httpParams.get("http.route.default-proxy") != null) {
-            final HttpHost proxyHost = (HttpHost) httpParams.get("http.route.default-proxy");
-            final Boolean socksProxy = (Boolean) httpParams.get("http.route.socks-proxy");
-            SocketAddress proxyAddr = new InetSocketAddress(proxyHost.getHostName(), proxyHost.getPort());
-            if (socksProxy != null && socksProxy) {
-                return new Proxy(Proxy.Type.SOCKS, proxyAddr);
-            } else {
-                return new Proxy(Proxy.Type.HTTP, proxyAddr);
-            }
+        if (httpParams == null) {
+            return null;
         }
-        return null;
+        final Object proxyValue = httpParams.get("http.route.default-proxy");
+        if (proxyValue == null) {
+            return null;
+        }
+        final HttpHost proxyHost;
+        if (proxyValue instanceof HttpHost host) {
+            proxyHost = host;
+        } else if (proxyValue instanceof String hostSpec) {
+            if (hostSpec.isBlank()) {
+                throw new IllegalArgumentException("Invalid 'http.route.default-proxy' value: must not be blank");
+            }
+            try {
+                proxyHost = HttpHost.create(hostSpec.trim());
+            } catch (URISyntaxException e) {
+                throw new IllegalArgumentException(
+                        "Invalid 'http.route.default-proxy' value '" + hostSpec + "': " + e.getMessage(), e);
+            }
+        } else {
+            throw new IllegalArgumentException(
+                    "Invalid 'http.route.default-proxy' value: expected HttpHost or String, but got "
+                                               + proxyValue.getClass().getName());
+        }
+        if (proxyHost.getHostName() == null || proxyHost.getHostName().isBlank()) {
+            throw new IllegalArgumentException("Invalid 'http.route.default-proxy' host: " + proxyValue);
+        }
+        if (proxyHost.getPort() <= 0) {
+            throw new IllegalArgumentException(
+                    "Invalid 'http.route.default-proxy' port for '" + proxyHost + "': port must be specified");
+        }
+
+        final Object socksValue = httpParams.get("http.route.socks-proxy");
+        final boolean socksProxy;
+        if (socksValue == null) {
+            socksProxy = false;
+        } else if (socksValue instanceof Boolean flag) {
+            socksProxy = flag;
+        } else if (socksValue instanceof String flagText) {
+            String trimmed = flagText.trim();
+            if ("true".equalsIgnoreCase(trimmed)) {
+                socksProxy = true;
+            } else if ("false".equalsIgnoreCase(trimmed)) {
+                socksProxy = false;
+            } else {
+                throw new IllegalArgumentException(
+                        "Invalid 'http.route.socks-proxy' value '" + flagText + "': expected true or false");
+            }
+        } else {
+            throw new IllegalArgumentException(
+                    "Invalid 'http.route.socks-proxy' value: expected Boolean or String, but got "
+                                               + socksValue.getClass().getName());
+        }
+
+        SocketAddress proxyAddr = new InetSocketAddress(proxyHost.getHostName(), proxyHost.getPort());
+        if (socksProxy) {
+            return new Proxy(Proxy.Type.SOCKS, proxyAddr);
+        } else {
+            return new Proxy(Proxy.Type.HTTP, proxyAddr);
+        }
     }
 
     /**

@@ -363,18 +363,22 @@ public class BoxFoldersManager {
      *
      * @param  folderId    - the id of folder to create shared link on.
      * @param  access      - the access level of the shared link: DEFAULT, OPEN, COMPANY or COLLABORATORS.
-     * @param  unshareDate - the date and time at which the shared link expires.
-     * @param  permissions - the permissions of the shared link: whether it allows to download and preview the files.
+     * @param  unshareDate - the date and time at which the shared link expires; if not set, the field is not sent and
+     *                     Box applies its default (for a new link, no expiry date).
+     * @param  permissions - the permissions of the shared link: whether it allows to download and preview the files; if
+     *                     not set, the field is not sent and the default permissions of the access level apply.
      * @return             The created shared link.
      */
     public BoxSharedLink createFolderSharedLink(
             String folderId, BoxSharedLink.Access access, Date unshareDate,
             BoxSharedLink.Permissions permissions) {
         try {
-            LOG.debug("Creating shared link for folder(id={}) with access={} {}{}",
-                    folderId, access,
-                    unshareDate == null ? "" : " unsharedDate=" + DateFormat.getDateTimeInstance().format(unshareDate),
-                    permissions == null ? "" : " permissions=" + permissions);
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Creating shared link for folder(id={}) with access={}{}{}",
+                        folderId, access,
+                        unshareDate == null ? "" : " unsharedDate=" + DateFormat.getDateTimeInstance().format(unshareDate),
+                        permissions == null ? "" : " permissions=" + permissions);
+            }
 
             BoxHelper.notNull(folderId, FOLDER_ID);
             BoxHelper.notNull(access, BoxHelper.ACCESS);

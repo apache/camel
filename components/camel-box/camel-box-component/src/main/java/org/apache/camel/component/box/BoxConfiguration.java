@@ -122,9 +122,9 @@ public class BoxConfiguration {
 
     @UriParam(label = "advanced",
               description = "The proxy for Box connections: the entry http.route.default-proxy (an HttpHost of Apache"
-                            + " HttpComponents 5) is the proxy of the Box API connections and of the requests to the Box"
-                            + " login page of STANDARD_AUTHENTICATION, and the entry http.route.socks-proxy set to true"
-                            + " makes it a SOCKS proxy.")
+                            + " HttpComponents 5 or a host:port String) is the proxy of the Box API connections and of"
+                            + " the requests to the Box login page of STANDARD_AUTHENTICATION, and the entry"
+                            + " http.route.socks-proxy set to true makes it a SOCKS proxy.")
     private Map<String, Object> httpParams;
     @UriParam(label = "security",
               description = "To configure TLS using SSLContextParameters, for example a trust store with the certificate"

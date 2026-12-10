@@ -1789,6 +1789,12 @@ authentication types (`STANDARD_AUTHENTICATION`, `APP_USER_AUTHENTICATION` and `
 starting from the first token request. Routes that configure `httpParams` now send Box API calls through that proxy as
 well.
 
+=== camel-box - getAllEnterpriseOrExternalUsers honors fields without filterTerm
+
+The `getAllEnterpriseOrExternalUsers` operation of the `users` API now forwards the `fields` parameter even when
+`filterTerm` is not set. Before, `fields` was ignored unless `filterTerm` was also provided, so callers passing
+`fields` without `filterTerm` now receive only the requested fields instead of the default fields.
+
 === camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
 
 The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the

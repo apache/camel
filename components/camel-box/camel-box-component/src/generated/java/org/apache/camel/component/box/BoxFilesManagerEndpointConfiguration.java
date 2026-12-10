@@ -77,7 +77,7 @@ public final class BoxFilesManagerEndpointConfiguration extends BoxConfiguration
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "checkUpload", description="The id of parent folder"), @ApiMethod(methodName = "uploadFile", description="The id of parent folder")})
     private String parentFolderId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createFileSharedLink", description="The permissions of the shared link: whether it allows to download, preview and edit the file.", optional = true)})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createFileSharedLink", description="The permissions of the shared link: whether it allows to download, preview and edit the file; if not set, the field is not sent and the default permissions of the access level apply.", optional = true)})
     private com.box.sdk.BoxSharedLink.Permissions permissions;
     @UriParam
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "downloadFile", description="The byte offset in file at which to stop the download, inclusive, or 0 to download to the end of the file; used only together with rangeStart, else the entire contents of file will be downloaded.", optional = true)})
@@ -92,7 +92,7 @@ public final class BoxFilesManagerEndpointConfiguration extends BoxConfiguration
     @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createFileMetadata", description="The name of the metadata template; if null the properties template of the global scope is used. Any other template is one of the enterprise scope.", optional = true), @ApiMethod(methodName = "getFileMetadata", description="The name of the metadata template; if null the properties template of the global scope is used. Any other template is one of the enterprise scope.", optional = true)})
     private String typeName;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createFileSharedLink", description="The date and time at which the shared link expires", optional = true)})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "createFileSharedLink", description="The date and time at which the shared link expires; if not set, the field is not sent and Box applies its default (for a new link, no expiry date).", optional = true)})
     private java.util.Date unshareDate;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleteFileVersion", description="The version to delete: its index, starting at 0, in the list of previous versions of the file that getFileVersions returns."), @ApiMethod(methodName = "downloadPreviousFileVersion", description="The version to download: its index, starting at 0, in the list of previous versions of the file that getFileVersions returns."), @ApiMethod(methodName = "promoteFileVersion", description="The version to promote: its index, starting at 0, in the list of previous versions of the file that getFileVersions returns.")})

@@ -52,6 +52,8 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.hc.core5.http.HttpHost;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -59,6 +61,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BoxConnectionHelperHttpParamsProxyTest {
+
+    private static final Logger LOG = LoggerFactory.getLogger(BoxConnectionHelperHttpParamsProxyTest.class);
 
     @TempDir
     Path tempDir;
@@ -81,6 +85,54 @@ class BoxConnectionHelperHttpParamsProxyTest {
         Proxy socksProxy = BoxConnectionHelper.createProxy(socksConfig);
         assertEquals(Proxy.Type.SOCKS, socksProxy.type());
         assertEquals(new InetSocketAddress("127.0.0.1", 1080), socksProxy.address());
+
+        BoxConfiguration stringConfig = new BoxConfiguration();
+        stringConfig.setHttpParams(Map.of(
+                "http.route.default-proxy", "127.0.0.1:9999",
+                "http.route.socks-proxy", "true"));
+        Proxy stringProxy = BoxConnectionHelper.createProxy(stringConfig);
+        assertEquals(Proxy.Type.SOCKS, stringProxy.type());
+        assertEquals(new InetSocketAddress("127.0.0.1", 9999), stringProxy.address());
+    }
+
+    @Test
+    void createProxyRejectsInvalidHttpParamsWithIllegalArgumentException() throws Exception {
+        BoxConfiguration wrongProxyType = new BoxConfiguration();
+        wrongProxyType.setHttpParams(Map.of("http.route.default-proxy", 12345));
+        IllegalArgumentException typeEx = assertThrows(IllegalArgumentException.class,
+                () -> BoxConnectionHelper.createProxy(wrongProxyType));
+        assertTrue(typeEx.getMessage().contains("http.route.default-proxy"), typeEx.getMessage());
+
+        BoxConfiguration missingPort = new BoxConfiguration();
+        missingPort.setHttpParams(Map.of("http.route.default-proxy", "127.0.0.1"));
+        IllegalArgumentException portEx = assertThrows(IllegalArgumentException.class,
+                () -> BoxConnectionHelper.createProxy(missingPort));
+        assertTrue(portEx.getMessage().contains("port"), portEx.getMessage());
+
+        BoxConfiguration invalidSocks = new BoxConfiguration();
+        invalidSocks.setHttpParams(Map.of(
+                "http.route.default-proxy", "127.0.0.1:8888",
+                "http.route.socks-proxy", "maybe"));
+        IllegalArgumentException socksEx = assertThrows(IllegalArgumentException.class,
+                () -> BoxConnectionHelper.createProxy(invalidSocks));
+        assertTrue(socksEx.getMessage().contains("http.route.socks-proxy"), socksEx.getMessage());
+
+        Path keyFile = writeTestPrivateKeyPem(tempDir.resolve("invalid_proxy_key.pem"));
+        try (CamelContext camelContext = new DefaultCamelContext()) {
+            camelContext.start();
+            BoxConfiguration jwtConfig = new BoxConfiguration();
+            jwtConfig.setAuthenticationType(BoxConfiguration.APP_USER_AUTHENTICATION);
+            jwtConfig.setUserId("12345");
+            jwtConfig.setClientId("client-id");
+            jwtConfig.setClientSecret("client-secret");
+            jwtConfig.setPublicKeyId("public-key-id");
+            jwtConfig.setPrivateKeyFile(keyFile.toString());
+            jwtConfig.setEncryptionAlgorithm(EncryptionAlgorithm.RSA_SHA_256);
+            jwtConfig.setHttpParams(Map.of("http.route.default-proxy", 12345));
+
+            assertThrows(IllegalArgumentException.class,
+                    () -> BoxConnectionHelper.createConnection(camelContext, jwtConfig));
+        }
     }
 
     @Test
@@ -184,7 +236,7 @@ class BoxConnectionHelperHttpParamsProxyTest {
                         out.flush();
                     } catch (IOException e) {
                         if (!serverSocket.isClosed()) {
-                            // ignore transient accept errors on shutdown
+                            LOG.debug("Ignoring transient proxy server accept error", e);
                         }
                     }
                 }

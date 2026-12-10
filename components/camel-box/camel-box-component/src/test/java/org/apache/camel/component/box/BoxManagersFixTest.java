@@ -17,28 +17,18 @@
 package org.apache.camel.component.box;
 
 import java.io.ByteArrayInputStream;
-import java.io.FileInputStream;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.security.KeyStore;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
-
-import javax.net.ssl.KeyManagerFactory;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.TrustManagerFactory;
-import javax.net.ssl.X509TrustManager;
 
 import com.box.sdk.BoxAPIConnection;
 import com.box.sdk.BoxAPIRequest;
@@ -59,6 +49,7 @@ import org.apache.camel.component.box.internal.BoxApiCollection;
 import org.apache.camel.component.box.internal.BoxApiName;
 import org.apache.camel.component.box.internal.BoxFilesManagerApiMethod;
 import org.apache.camel.component.box.internal.BoxFoldersManagerApiMethod;
+import org.apache.camel.component.box.internal.BoxTestTlsHelper;
 import org.apache.camel.support.component.ApiMethod;
 import org.apache.camel.support.component.ApiMethodHelper;
 import org.junit.jupiter.api.Test;
@@ -71,8 +62,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BoxManagersFixTest {
-
-    private static final String KEYSTORE_PASSWORD = "changeit";
 
     @TempDir
     Path tempDir;
@@ -143,7 +132,7 @@ class BoxManagersFixTest {
     void uploadNewFileVersionUsesFileSizeAndListenerWhenModifiedIsNull() throws Exception {
         byte[] payload = "hello-camel-box-version".getBytes(StandardCharsets.UTF_8);
         AtomicReference<String> requestBody = new AtomicReference<>();
-        TlsFixture tls = createTlsFixture(tempDir);
+        BoxTestTlsHelper.TlsFixture tls = BoxTestTlsHelper.createTlsFixture(tempDir);
 
         HttpsServer server = HttpsServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.setHttpsConfigurator(new HttpsConfigurator(tls.serverContext()));
@@ -249,8 +238,17 @@ class BoxManagersFixTest {
         assertTrue(previewMethods.contains(BoxFilesManagerApiMethod.GET_FILE_PREVIEW_LINK),
                 "Alias 'preview' should resolve to getFilePreviewLink: " + previewMethods);
 
+        List<ApiMethod> fileLinkMethods = filesHelper.filterMethods(
+                filesHelper.getCandidateMethods("createFileSharedLink"),
+                ApiMethodHelper.MatchType.SUPER_SET,
+                List.of("fileId", "access"));
+        assertTrue(fileLinkMethods.contains(BoxFilesManagerApiMethod.CREATE_FILE_SHARED_LINK),
+                "createFileSharedLink should allow omitting nullable unshareDate and permissions: " + fileLinkMethods);
+
         ApiMethodHelper<? extends ApiMethod> foldersHelper = BoxApiCollection.getCollection().getHelper(BoxApiName.FOLDERS);
-        List<ApiMethod> linkMethods = foldersHelper.getCandidateMethods("createFolderSharedLink",
+        List<ApiMethod> linkMethods = foldersHelper.filterMethods(
+                foldersHelper.getCandidateMethods("createFolderSharedLink"),
+                ApiMethodHelper.MatchType.SUPER_SET,
                 List.of("folderId", "access"));
         assertTrue(linkMethods.contains(BoxFoldersManagerApiMethod.CREATE_FOLDER_SHARED_LINK),
                 "createFolderSharedLink should allow omitting nullable unshareDate and permissions: " + linkMethods);
@@ -264,56 +262,5 @@ class BoxManagersFixTest {
                         .add("url", url)
                         .add("access", "open"));
         return new BoxJSONResponse(200, request.getMethod(), request.getUrl().toString(), Map.of(), body);
-    }
-
-    private record TlsFixture(SSLContext serverContext, X509TrustManager trustManager) {
-    }
-
-    private static TlsFixture createTlsFixture(Path dir) throws Exception {
-        Path keyStorePath = dir.resolve("server.p12");
-        Path trustStorePath = dir.resolve("trust.p12");
-        Path certPath = dir.resolve("server.crt");
-        keytool("-genkeypair", "-alias", "server", "-keyalg", "EC", "-groupname", "secp256r1",
-                "-dname", "CN=localhost", "-ext", "SAN=dns:localhost,ip:127.0.0.1", "-validity", "2",
-                "-keystore", keyStorePath.toString(), "-storetype", "PKCS12", "-storepass", KEYSTORE_PASSWORD);
-        keytool("-exportcert", "-alias", "server", "-file", certPath.toString(),
-                "-keystore", keyStorePath.toString(), "-storetype", "PKCS12", "-storepass", KEYSTORE_PASSWORD);
-        keytool("-importcert", "-noprompt", "-alias", "server", "-file", certPath.toString(),
-                "-keystore", trustStorePath.toString(), "-storetype", "PKCS12", "-storepass", KEYSTORE_PASSWORD);
-
-        KeyStore keyStore = KeyStore.getInstance("PKCS12");
-        try (InputStream in = new FileInputStream(keyStorePath.toFile())) {
-            keyStore.load(in, KEYSTORE_PASSWORD.toCharArray());
-        }
-        KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
-        kmf.init(keyStore, KEYSTORE_PASSWORD.toCharArray());
-        SSLContext serverContext = SSLContext.getInstance("TLS");
-        serverContext.init(kmf.getKeyManagers(), null, null);
-
-        KeyStore trustStore = KeyStore.getInstance("PKCS12");
-        try (InputStream in = new FileInputStream(trustStorePath.toFile())) {
-            trustStore.load(in, KEYSTORE_PASSWORD.toCharArray());
-        }
-        TrustManagerFactory tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-        tmf.init(trustStore);
-        X509TrustManager x509TrustManager = null;
-        for (TrustManager tm : tmf.getTrustManagers()) {
-            if (tm instanceof X509TrustManager x509) {
-                x509TrustManager = x509;
-                break;
-            }
-        }
-        assertNotNull(x509TrustManager);
-        return new TlsFixture(serverContext, x509TrustManager);
-    }
-
-    private static void keytool(String... args) throws Exception {
-        List<String> command = new ArrayList<>();
-        command.add(Path.of(System.getProperty("java.home"), "bin", "keytool").toString());
-        command.addAll(List.of(args));
-        Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
-        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertTrue(process.waitFor(60, TimeUnit.SECONDS), "keytool did not finish");
-        assertEquals(0, process.exitValue(), output);
     }
 }
