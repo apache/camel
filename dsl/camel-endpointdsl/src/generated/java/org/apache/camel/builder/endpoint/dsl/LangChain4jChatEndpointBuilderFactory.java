@@ -92,6 +92,26 @@ public interface LangChain4jChatEndpointBuilderFactory {
             return this;
         }
         /**
+         * A JSON schema (a JSON object) that the answer must follow (structured
+         * output), sent as a JSON response format. Inline JSON, or a resource
+         * such as resource:classpath:schema.json. Camel does not validate the
+         * answer against it. Cannot be combined with responseFormat.
+         * 
+         * This option can also be loaded from an existing file, by prefixing
+         * with file: or classpath: followed by the location of the file.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param jsonSchema the value to set
+         * @return the dsl builder
+         */
+        default LangChain4jChatEndpointBuilder jsonSchema(String jsonSchema) {
+            doSetProperty("jsonSchema", jsonSchema);
+            return this;
+        }
+        /**
          * The LangChain4j response format to request from the model. Supply a
          * ResponseFormat bean, for example one containing a JSON Schema, by
          * referencing it from the endpoint (responseFormat=#myResponseFormat).

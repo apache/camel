@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.langchain4j.chat;
 
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
@@ -25,6 +26,8 @@ import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.request.ResponseFormat;
+import dev.langchain4j.model.chat.request.ResponseFormatType;
+import dev.langchain4j.model.chat.request.json.JsonSchema;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.input.Prompt;
 import dev.langchain4j.model.input.PromptTemplate;
@@ -42,8 +45,10 @@ import org.apache.camel.component.ai.observability.GenAiObservation;
 import org.apache.camel.component.ai.observability.GenAiObservationContext;
 import org.apache.camel.component.ai.observability.GenAiOperationName;
 import org.apache.camel.component.ai.observability.GenAiUsage;
+import org.apache.camel.component.langchain4j.core.LangChain4jJsonSchemas;
 import org.apache.camel.component.langchain4j.core.LangChain4jTracing;
 import org.apache.camel.support.DefaultProducer;
+import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.util.ObjectHelper;
 
 import static org.apache.camel.component.langchain4j.chat.LangChain4jChatHeaders.AUGMENTED_DATA;
@@ -53,6 +58,8 @@ public class LangChain4jChatProducer extends DefaultProducer {
     private final LangChain4jChatEndpoint endpoint;
 
     private ChatModel chatModel;
+
+    private ResponseFormat responseFormat;
 
     public LangChain4jChatProducer(LangChain4jChatEndpoint endpoint) {
         super(endpoint);
@@ -112,8 +119,36 @@ public class LangChain4jChatProducer extends DefaultProducer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-        this.chatModel = this.endpoint.getConfiguration().getChatModel();
+        LangChain4jChatConfiguration configuration = endpoint.getConfiguration();
+        this.chatModel = configuration.getChatModel();
         ObjectHelper.notNull(chatModel, "chatModel");
+
+        if (ObjectHelper.isNotEmpty(configuration.getJsonSchema())) {
+            if (configuration.getResponseFormat() != null) {
+                throw new IllegalArgumentException("Set either responseFormat or jsonSchema, not both");
+            }
+            String schemaText = loadSchema(configuration.getJsonSchema());
+            this.responseFormat = ResponseFormat.builder()
+                    .type(ResponseFormatType.JSON)
+                    .jsonSchema(JsonSchema.builder()
+                            .name("camel_schema")
+                            .rootElement(LangChain4jJsonSchemas.parseObjectSchema(schemaText))
+                            .build())
+                    .build();
+        } else {
+            this.responseFormat = configuration.getResponseFormat();
+        }
+    }
+
+    private String loadSchema(String schema) throws Exception {
+        String resolved = endpoint.getCamelContext().resolvePropertyPlaceholders(schema);
+        if (ResourceHelper.hasScheme(resolved)) {
+            try (InputStream inputStream = ResourceHelper.resolveMandatoryResourceAsInputStream(
+                    endpoint.getCamelContext(), resolved)) {
+                return endpoint.getCamelContext().getTypeConverter().mandatoryConvertTo(String.class, inputStream);
+            }
+        }
+        return resolved;
     }
 
     private void populateResponse(String response, Exchange exchange) {
@@ -238,7 +273,6 @@ public class LangChain4jChatProducer extends DefaultProducer {
     }
 
     private ChatResponse chat(ChatMessage chatMessage) {
-        ResponseFormat responseFormat = endpoint.getConfiguration().getResponseFormat();
         if (responseFormat == null) {
             return chatModel.chat(chatMessage);
         }
@@ -250,7 +284,6 @@ public class LangChain4jChatProducer extends DefaultProducer {
     }
 
     private ChatResponse chat(List<ChatMessage> chatMessages) {
-        ResponseFormat responseFormat = endpoint.getConfiguration().getResponseFormat();
         if (responseFormat == null) {
             return chatModel.chat(chatMessages);
         }

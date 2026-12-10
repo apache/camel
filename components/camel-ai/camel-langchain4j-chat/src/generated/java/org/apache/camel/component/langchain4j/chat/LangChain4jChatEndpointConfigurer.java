@@ -34,6 +34,8 @@ public class LangChain4jChatEndpointConfigurer extends PropertyConfigurerSupport
         case "chatOperation": target.getConfiguration().setChatOperation(property(camelContext, org.apache.camel.component.langchain4j.chat.LangChain4jChatOperations.class, value)); return true;
         case "customprovider":
         case "customProvider": target.getConfiguration().setCustomProvider(property(camelContext, java.lang.String.class, value)); return true;
+        case "jsonschema":
+        case "jsonSchema": target.getConfiguration().setJsonSchema(property(camelContext, java.lang.String.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
         case "modelname":
@@ -67,6 +69,8 @@ public class LangChain4jChatEndpointConfigurer extends PropertyConfigurerSupport
         case "chatOperation": return org.apache.camel.component.langchain4j.chat.LangChain4jChatOperations.class;
         case "customprovider":
         case "customProvider": return java.lang.String.class;
+        case "jsonschema":
+        case "jsonSchema": return java.lang.String.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
         case "modelname":
@@ -96,6 +100,8 @@ public class LangChain4jChatEndpointConfigurer extends PropertyConfigurerSupport
         case "chatOperation": return target.getConfiguration().getChatOperation();
         case "customprovider":
         case "customProvider": return target.getConfiguration().getCustomProvider();
+        case "jsonschema":
+        case "jsonSchema": return target.getConfiguration().getJsonSchema();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
         case "modelname":

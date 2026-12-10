@@ -34,6 +34,8 @@ public class LangChain4jChatConfigurationConfigurer extends org.apache.camel.sup
         case "chatOperation": target.setChatOperation(property(camelContext, org.apache.camel.component.langchain4j.chat.LangChain4jChatOperations.class, value)); return true;
         case "customprovider":
         case "customProvider": target.setCustomProvider(property(camelContext, java.lang.String.class, value)); return true;
+        case "jsonschema":
+        case "jsonSchema": target.setJsonSchema(property(camelContext, java.lang.String.class, value)); return true;
         case "modelname":
         case "modelName": target.setModelName(property(camelContext, java.lang.String.class, value)); return true;
         case "modelproperties":
@@ -60,6 +62,8 @@ public class LangChain4jChatConfigurationConfigurer extends org.apache.camel.sup
         case "chatOperation": return org.apache.camel.component.langchain4j.chat.LangChain4jChatOperations.class;
         case "customprovider":
         case "customProvider": return java.lang.String.class;
+        case "jsonschema":
+        case "jsonSchema": return java.lang.String.class;
         case "modelname":
         case "modelName": return java.lang.String.class;
         case "modelproperties":
@@ -87,6 +91,8 @@ public class LangChain4jChatConfigurationConfigurer extends org.apache.camel.sup
         case "chatOperation": return target.getChatOperation();
         case "customprovider":
         case "customProvider": return target.getCustomProvider();
+        case "jsonschema":
+        case "jsonSchema": return target.getJsonSchema();
         case "modelname":
         case "modelName": return target.getModelName();
         case "modelproperties":
