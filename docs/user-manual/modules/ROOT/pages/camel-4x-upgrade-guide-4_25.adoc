@@ -1917,3 +1917,15 @@ A timer with `fixedRate=true` and a `period` of 0 or less used to fail when the 
 `java.util.Timer` rejects such a fixed-rate schedule. It now fires once, as a timer without `fixedRate` already does.
 `runLoggingLevel=OFF` now also turns off the "Timer task started" and "Timer task completed" lines, which were
 logged at TRACE before.
+
+=== camel-mina - the exchange pattern follows sync, and the consumer keeps it
+
+The exchange pattern of a `mina` endpoint now follows the `sync` option of the endpoint uri: `InOut` with `sync=true`
+(the default) and `InOnly` with `sync=false`. An `exchangePattern` in the uri takes precedence. Before, the pattern was
+set before the uri options were applied, so it followed only the `sync` of the component configuration, and was
+`InOut` even with `sync=false` in the uri. The consumer also no longer sets the exchange pattern of its endpoint to
+`InOut`.
+
+As a result, the exchanges of a consumer with `sync=false` are now `InOnly`. A route that relies on them being `InOut`,
+for example to wait for the reply of a request-reply endpoint such as `jms`, must set `exchangePattern=InOut` on the
+consumer. Whether the consumer replies still depends only on `sync`, as before.

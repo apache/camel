@@ -13841,6 +13841,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: protocol (required)
      * The transport protocol: tcp, udp or vm (a pipe within the same JVM).
+     * There are 3 enums and the value can be one of: tcp, udp, vm
      * 
      * Path parameter: host (required)
      * The host name or IP address. A consumer listens on this address (use
@@ -13871,6 +13872,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: protocol (required)
      * The transport protocol: tcp, udp or vm (a pipe within the same JVM).
+     * There are 3 enums and the value can be one of: tcp, udp, vm
      * 
      * Path parameter: host (required)
      * The host name or IP address. A consumer listens on this address (use
