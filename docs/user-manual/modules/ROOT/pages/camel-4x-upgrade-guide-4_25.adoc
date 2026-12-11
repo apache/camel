@@ -2338,3 +2338,18 @@ when `consumes` names only the other form content type than the one of the reque
 `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes`
 accepts no form with 415 before the body is read, as before; a contract-first API with
 `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
+
+=== camel-rss - the feed is read with timeouts, and the data format writes in the encoding of the feed
+
+The `rss` consumer now reads the feed with a connect timeout and a read timeout, set with the new `connectTimeout` and
+`readTimeout` endpoint options, which default to 30 seconds each. Before, the consumer had no timeouts, so a server that
+did not answer blocked the poll thread forever. A poll now fails when the server does not connect or send data within
+these timeouts. The new defaults take precedence over the `sun.net.client.defaultConnectTimeout` and `sun.net.client.defaultReadTimeout`
+system properties. Set the options to 0 to keep the previous behaviour, where these system properties apply, and
+without them there is no limit. As the endpoint has lenient properties, a uri that
+already had a `connectTimeout` or `readTimeout` query parameter for the server of the feed now sets these options
+instead, and the parameter is no longer sent to the server.
+
+The `rss` data format now writes the XML in the encoding of the feed (`SyndFeed.getEncoding()`), or in UTF-8 when the
+feed has no encoding. Before, it used the default charset of the JVM, so a feed with another encoding got an XML prolog
+that did not match its bytes.

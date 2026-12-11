@@ -45,6 +45,76 @@ public interface RssEndpointBuilderFactory {
         }
 
         /**
+         * The timeout in milliseconds to connect to the server of the feed. 0
+         * or less uses the default of the JVM, which is no timeout unless the
+         * sun.net.client.defaultConnectTimeout system property is set.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 30000
+         * Group: consumer
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default RssEndpointBuilder connectTimeout(int connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
+         * The timeout in milliseconds to connect to the server of the feed. 0
+         * or less uses the default of the JVM, which is no timeout unless the
+         * sun.net.client.defaultConnectTimeout system property is set.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 30000
+         * Group: consumer
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default RssEndpointBuilder connectTimeout(String connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
+         * The timeout in milliseconds to wait for data from the server of the
+         * feed once connected. 0 or less uses the default of the JVM, which is
+         * no timeout unless the sun.net.client.defaultReadTimeout system
+         * property is set.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 30000
+         * Group: consumer
+         * 
+         * @param readTimeout the value to set
+         * @return the dsl builder
+         */
+        default RssEndpointBuilder readTimeout(int readTimeout) {
+            doSetProperty("readTimeout", readTimeout);
+            return this;
+        }
+        /**
+         * The timeout in milliseconds to wait for data from the server of the
+         * feed once connected. 0 or less uses the default of the JVM, which is
+         * no timeout unless the sun.net.client.defaultReadTimeout system
+         * property is set.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 30000
+         * Group: consumer
+         * 
+         * @param readTimeout the value to set
+         * @return the dsl builder
+         */
+        default RssEndpointBuilder readTimeout(String readTimeout) {
+            doSetProperty("readTimeout", readTimeout);
+            return this;
+        }
+        /**
          * If the polling consumer did not poll any files, you can enable this
          * option to send an empty message (no body) instead.
          * 
