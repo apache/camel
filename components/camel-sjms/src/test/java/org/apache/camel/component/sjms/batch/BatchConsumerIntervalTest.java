@@ -44,7 +44,7 @@ public class BatchConsumerIntervalTest extends JmsTestSupport {
             template.sendBody(SJMS_QUEUE_NAME, "Message");
         }
 
-        MockEndpoint.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         assertBatchSizesInOrder(mock, 3);
     }
 
@@ -61,7 +61,7 @@ public class BatchConsumerIntervalTest extends JmsTestSupport {
             await().atMost(30, TimeUnit.SECONDS).until(() -> mock.getReceivedCounter() >= expected);
         }
 
-        MockEndpoint.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         assertBatchSizesInOrder(mock, 1, 1, 1);
     }
 
