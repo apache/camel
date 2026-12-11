@@ -1801,6 +1801,25 @@ generated id, and still applied to routes with `routeConfigurationId="*"` or a p
 `getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
 returns the first global route configuration.
 
+=== camel-keycloak
+
+==== executeActionsEmail requires clientId with a redirect URI
+
+The `executeActionsEmail` operation now requires the `CamelKeycloakClientId` header when a redirect URI is provided,
+matching the Keycloak API signature `executeActionsEmail(clientId, redirectUri, lifespan, actions)`.
+
+==== Bulk operations count unmatched usernames in total
+
+`bulkDeleteUsers` and `bulkAssignRoleToUsers` now correctly track all unmatched usernames in the `not_found` count
+and the `total`, instead of only the last one. With two or more unknown usernames, `not_found` and `total` were
+previously too low.
+
+==== Introspection cache options deprecated
+
+The `introspectionCacheEnabled` and `introspectionCacheTtl` endpoint options are deprecated and have no effect.
+The token introspector was always recreated per exchange, so the cache was never active.
+Remove these options from your endpoint URIs; the caching behaviour is unchanged.
+
 === camel-mongodb - consumer validation, writeConcern, findDistinct and the change stream token
 
 * A tailable consumer (the default `consumerType`) now fails to start without `tailTrackIncreasingField`, and with

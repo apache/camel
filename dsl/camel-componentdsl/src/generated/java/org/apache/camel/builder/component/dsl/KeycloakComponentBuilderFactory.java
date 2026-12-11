@@ -292,9 +292,7 @@ public interface KeycloakComponentBuilderFactory {
     
         
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -304,6 +302,7 @@ public interface KeycloakComponentBuilderFactory {
          * @param introspectionCacheEnabled the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakComponentBuilder introspectionCacheEnabled(boolean introspectionCacheEnabled) {
             doSetProperty("introspectionCacheEnabled", introspectionCacheEnabled);
             return this;
@@ -311,7 +310,7 @@ public interface KeycloakComponentBuilderFactory {
     
         
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -321,6 +320,7 @@ public interface KeycloakComponentBuilderFactory {
          * @param introspectionCacheTtl the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakComponentBuilder introspectionCacheTtl(long introspectionCacheTtl) {
             doSetProperty("introspectionCacheTtl", introspectionCacheTtl);
             return this;
@@ -557,8 +557,7 @@ public interface KeycloakComponentBuilderFactory {
         
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.

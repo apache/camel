@@ -270,9 +270,7 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -282,14 +280,13 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheEnabled the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointConsumerBuilder introspectionCacheEnabled(boolean introspectionCacheEnabled) {
             doSetProperty("introspectionCacheEnabled", introspectionCacheEnabled);
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -299,12 +296,13 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheEnabled the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointConsumerBuilder introspectionCacheEnabled(String introspectionCacheEnabled) {
             doSetProperty("introspectionCacheEnabled", introspectionCacheEnabled);
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -314,12 +312,13 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheTtl the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointConsumerBuilder introspectionCacheTtl(long introspectionCacheTtl) {
             doSetProperty("introspectionCacheTtl", introspectionCacheTtl);
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -329,6 +328,7 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheTtl the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointConsumerBuilder introspectionCacheTtl(String introspectionCacheTtl) {
             doSetProperty("introspectionCacheTtl", introspectionCacheTtl);
             return this;
@@ -619,8 +619,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option is a: <code>boolean</code> type.
@@ -637,8 +636,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -1586,9 +1584,7 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1598,14 +1594,13 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheEnabled the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointProducerBuilder introspectionCacheEnabled(boolean introspectionCacheEnabled) {
             doSetProperty("introspectionCacheEnabled", introspectionCacheEnabled);
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1615,12 +1610,13 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheEnabled the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointProducerBuilder introspectionCacheEnabled(String introspectionCacheEnabled) {
             doSetProperty("introspectionCacheEnabled", introspectionCacheEnabled);
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1630,12 +1626,13 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheTtl the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointProducerBuilder introspectionCacheTtl(long introspectionCacheTtl) {
             doSetProperty("introspectionCacheTtl", introspectionCacheTtl);
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1645,6 +1642,7 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheTtl the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointProducerBuilder introspectionCacheTtl(String introspectionCacheTtl) {
             doSetProperty("introspectionCacheTtl", introspectionCacheTtl);
             return this;
@@ -1935,8 +1933,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option is a: <code>boolean</code> type.
@@ -1953,8 +1950,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -2304,9 +2300,7 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2316,14 +2310,13 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheEnabled the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointBuilder introspectionCacheEnabled(boolean introspectionCacheEnabled) {
             doSetProperty("introspectionCacheEnabled", introspectionCacheEnabled);
             return this;
         }
         /**
-         * Not used by this endpoint: introspectToken does not cache its
-         * results. Caching of introspection results is set on
-         * KeycloakSecurityPolicy.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2333,12 +2326,13 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheEnabled the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointBuilder introspectionCacheEnabled(String introspectionCacheEnabled) {
             doSetProperty("introspectionCacheEnabled", introspectionCacheEnabled);
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -2348,12 +2342,13 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheTtl the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointBuilder introspectionCacheTtl(long introspectionCacheTtl) {
             doSetProperty("introspectionCacheTtl", introspectionCacheTtl);
             return this;
         }
         /**
-         * Not used by this endpoint, see introspectionCacheEnabled.
+         * Deprecated. Not used. The introspector is recreated per exchange.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -2363,6 +2358,7 @@ public interface KeycloakEndpointBuilderFactory {
          * @param introspectionCacheTtl the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KeycloakEndpointBuilder introspectionCacheTtl(String introspectionCacheTtl) {
             doSetProperty("introspectionCacheTtl", introspectionCacheTtl);
             return this;
@@ -2653,8 +2649,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option is a: <code>boolean</code> type.
@@ -2671,8 +2666,7 @@ public interface KeycloakEndpointBuilderFactory {
         }
         /**
          * Not used by this endpoint: no operation of the endpoint validates
-         * tokens, and introspectToken always calls the token introspection
-         * endpoint of Keycloak. Token introspection for routes is set on
+         * tokens. Token introspection for routes is set on
          * KeycloakSecurityPolicy.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -2930,7 +2924,8 @@ public interface KeycloakEndpointBuilderFactory {
             return "CamelKeycloakGroupName";
         }
         /**
-         * The client ID of the client that createClient creates.
+         * The client ID of the client that createClient creates. Also required
+         * by executeActionsEmail when a redirect URI is provided.
          * 
          * The option is a: {@code String} type.
          * 

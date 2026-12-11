@@ -157,19 +157,19 @@ public class KeycloakConfiguration implements Cloneable {
     private String resourcePath;
 
     // Token introspection configuration options
-    @UriParam(description = "Not used by this endpoint: no operation of the endpoint validates tokens, and introspectToken"
-                            + " always calls the token introspection endpoint of Keycloak. Token introspection for routes is"
-                            + " set on KeycloakSecurityPolicy.",
+    @UriParam(description = "Not used by this endpoint: no operation of the endpoint validates tokens. Token introspection for"
+                            + " routes is set on KeycloakSecurityPolicy.",
               defaultValue = "false")
     private boolean useTokenIntrospection = false;
 
-    @UriParam(description = "Not used by this endpoint: introspectToken does not cache its results. Caching of introspection"
-                            + " results is set on KeycloakSecurityPolicy.",
+    @UriParam(description = "Deprecated. Not used. The introspector is recreated per exchange.",
               defaultValue = "true")
+    @Deprecated
     private boolean introspectionCacheEnabled = true;
 
-    @UriParam(description = "Not used by this endpoint, see introspectionCacheEnabled.",
+    @UriParam(description = "Deprecated. Not used. The introspector is recreated per exchange.",
               defaultValue = "60")
+    @Deprecated
     private long introspectionCacheTtl = 60;
 
     public String getLabel() {
@@ -421,18 +421,22 @@ public class KeycloakConfiguration implements Cloneable {
         this.useTokenIntrospection = useTokenIntrospection;
     }
 
+    @Deprecated
     public boolean isIntrospectionCacheEnabled() {
         return introspectionCacheEnabled;
     }
 
+    @Deprecated
     public void setIntrospectionCacheEnabled(boolean introspectionCacheEnabled) {
         this.introspectionCacheEnabled = introspectionCacheEnabled;
     }
 
+    @Deprecated
     public long getIntrospectionCacheTtl() {
         return introspectionCacheTtl;
     }
 
+    @Deprecated
     public void setIntrospectionCacheTtl(long introspectionCacheTtl) {
         this.introspectionCacheTtl = introspectionCacheTtl;
     }

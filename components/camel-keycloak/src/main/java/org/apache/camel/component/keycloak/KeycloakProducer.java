@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -1460,7 +1461,8 @@ public class KeycloakProducer extends DefaultProducer {
                 realmName,
                 getConfiguration().getClientId(),
                 getConfiguration().getClientSecret(),
-                false, 0);
+                getConfiguration().isIntrospectionCacheEnabled(),
+                getConfiguration().getIntrospectionCacheTtl());
 
         try {
             KeycloakTokenIntrospector.IntrospectionResult result = introspector.introspect(token);
@@ -2341,11 +2343,21 @@ public class KeycloakProducer extends DefaultProducer {
 
         Integer lifespan = exchange.getIn().getHeader(KeycloakConstants.LIFESPAN, Integer.class);
         String redirectUri = exchange.getIn().getHeader(KeycloakConstants.REDIRECT_URI, String.class);
+        String clientId = exchange.getIn().getHeader(KeycloakConstants.CLIENT_ID, String.class);
 
-        if (lifespan != null && redirectUri != null) {
-            keycloakClient.realm(realmName).users().get(userId).executeActionsEmail(redirectUri, lifespan.toString(), actions);
-        } else if (redirectUri != null) {
-            keycloakClient.realm(realmName).users().get(userId).executeActionsEmail(actions);
+        if (redirectUri != null) {
+            // A redirect URI requires a client ID
+            if (ObjectHelper.isEmpty(clientId)) {
+                throw new IllegalArgumentException("Client ID must be specified when redirect URI is set");
+            }
+            if (lifespan != null) {
+                keycloakClient.realm(realmName).users().get(userId).executeActionsEmail(clientId, redirectUri, lifespan,
+                        actions);
+            } else {
+                keycloakClient.realm(realmName).users().get(userId).executeActionsEmail(clientId, redirectUri, actions);
+            }
+        } else if (lifespan != null) {
+            keycloakClient.realm(realmName).users().get(userId).executeActionsEmail(actions, lifespan);
         } else {
             keycloakClient.realm(realmName).users().get(userId).executeActionsEmail(actions);
         }
@@ -2451,6 +2463,10 @@ public class KeycloakProducer extends DefaultProducer {
         }
 
         List<String> userIds = exchange.getIn().getHeader(KeycloakConstants.USER_IDS, List.class);
+        boolean usernamesProvided = false;
+        Map<String, String> idToUsername = new LinkedHashMap<>();
+        List<String> notFoundUsernames = new ArrayList<>();
+
         if (userIds == null || userIds.isEmpty()) {
             // Try usernames
             List<String> usernames = exchange.getIn().getHeader(KeycloakConstants.USERNAMES, List.class);
@@ -2464,12 +2480,20 @@ public class KeycloakProducer extends DefaultProducer {
                 }
             } else {
                 // Convert usernames to user IDs
+                usernamesProvided = true;
                 userIds = new ArrayList<>();
                 for (String username : usernames) {
                     List<UserRepresentation> foundUsers
                             = keycloakClient.realm(realmName).users().searchByUsername(username, true);
                     if (!foundUsers.isEmpty()) {
-                        userIds.add(foundUsers.get(0).getId());
+                        String userId = foundUsers.get(0).getId();
+                        userIds.add(userId);
+                        idToUsername.put(userId, username);
+                    } else {
+                        // Track username with no match — not a processing failure,
+                        // just a lookup miss, so it does not stop the batch even
+                        // when continueOnError is false.
+                        notFoundUsernames.add(username);
                     }
                 }
             }
@@ -2480,10 +2504,26 @@ public class KeycloakProducer extends DefaultProducer {
         List<Map<String, Object>> results = new ArrayList<>();
         int successCount = 0;
         int failureCount = 0;
+        int notFoundCount = 0;
+
+        // Process not-found usernames first
+        if (usernamesProvided) {
+            for (String username : notFoundUsernames) {
+                Map<String, Object> result = new HashMap<>();
+                result.put("username", username);
+                result.put("status", "not_found");
+                result.put("error", "User not found: " + username);
+                results.add(result);
+                notFoundCount++;
+            }
+        }
 
         for (String userId : userIds) {
             Map<String, Object> result = new HashMap<>();
             result.put("userId", userId);
+            if (usernamesProvided && idToUsername.containsKey(userId)) {
+                result.put("username", idToUsername.get(userId));
+            }
             try {
                 Response response = checkResponse(keycloakClient.realm(realmName).users().delete(userId), "deleteUser");
                 result.put("status", "success");
@@ -2504,9 +2544,11 @@ public class KeycloakProducer extends DefaultProducer {
         }
 
         Map<String, Object> summary = new HashMap<>();
-        summary.put("total", userIds.size());
+        int totalRequested = userIds.size() + notFoundCount;
+        summary.put("total", totalRequested);
         summary.put("success", successCount);
         summary.put("failed", failureCount);
+        summary.put("not_found", notFoundCount);
         summary.put("results", results);
 
         Message message = getMessageForResponse(exchange);
@@ -2602,6 +2644,10 @@ public class KeycloakProducer extends DefaultProducer {
         }
 
         List<String> userIds = exchange.getIn().getHeader(KeycloakConstants.USER_IDS, List.class);
+        boolean usernamesProvided = false;
+        Map<String, String> idToUsername = new LinkedHashMap<>();
+        List<String> notFoundUsernames = new ArrayList<>();
+
         if (userIds == null || userIds.isEmpty()) {
             // Try usernames
             List<String> usernames = exchange.getIn().getHeader(KeycloakConstants.USERNAMES, List.class);
@@ -2615,12 +2661,20 @@ public class KeycloakProducer extends DefaultProducer {
                 }
             } else {
                 // Convert usernames to user IDs
+                usernamesProvided = true;
                 userIds = new ArrayList<>();
                 for (String username : usernames) {
                     List<UserRepresentation> foundUsers
                             = keycloakClient.realm(realmName).users().searchByUsername(username, true);
                     if (!foundUsers.isEmpty()) {
-                        userIds.add(foundUsers.get(0).getId());
+                        String userId = foundUsers.get(0).getId();
+                        userIds.add(userId);
+                        idToUsername.put(userId, username);
+                    } else {
+                        // Track username with no match — not a processing failure,
+                        // just a lookup miss, so it does not stop the batch even
+                        // when continueOnError is false.
+                        notFoundUsernames.add(username);
                     }
                 }
             }
@@ -2631,10 +2685,26 @@ public class KeycloakProducer extends DefaultProducer {
         List<Map<String, Object>> results = new ArrayList<>();
         int successCount = 0;
         int failureCount = 0;
+        int notFoundCount = 0;
+
+        // Process not-found usernames first
+        if (usernamesProvided) {
+            for (String username : notFoundUsernames) {
+                Map<String, Object> result = new HashMap<>();
+                result.put("username", username);
+                result.put("status", "not_found");
+                result.put("error", "User not found: " + username);
+                results.add(result);
+                notFoundCount++;
+            }
+        }
 
         for (String userId : userIds) {
             Map<String, Object> result = new HashMap<>();
             result.put("userId", userId);
+            if (usernamesProvided && idToUsername.containsKey(userId)) {
+                result.put("username", idToUsername.get(userId));
+            }
             try {
                 keycloakClient.realm(realmName).users().get(userId).roles().realmLevel().add(List.of(role));
                 result.put("status", "success");
@@ -2651,9 +2721,11 @@ public class KeycloakProducer extends DefaultProducer {
         }
 
         Map<String, Object> summary = new HashMap<>();
-        summary.put("total", userIds.size());
+        int totalRequested = userIds.size() + notFoundCount;
+        summary.put("total", totalRequested);
         summary.put("success", successCount);
         summary.put("failed", failureCount);
+        summary.put("not_found", notFoundCount);
         summary.put("roleName", roleName);
         summary.put("results", results);
 
