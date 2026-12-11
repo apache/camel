@@ -470,7 +470,7 @@
         <plexus-xml-version>3.1.0</plexus-xml-version>
         <pooled-jms-version>3.2.6</pooled-jms-version>
         <properties-maven-plugin-version>1.4.0</properties-maven-plugin-version>
-        <proto-google-common-protos-version>2.79.0</proto-google-common-protos-version>
+        <proto-google-common-protos-version>2.83.0</proto-google-common-protos-version>
         <!-- the protobuf-java runtime: at least the gencode version of the protobuf classes in the libraries that Camel manages,
              such as the Apicurio Registry protobuf serdes -->
         <protobuf-version>4.36.2</protobuf-version>
