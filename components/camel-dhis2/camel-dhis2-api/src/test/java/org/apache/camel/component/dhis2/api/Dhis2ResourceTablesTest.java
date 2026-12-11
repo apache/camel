@@ -37,7 +37,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class Dhis2ResourceTablesTestCase {
+class Dhis2ResourceTablesTest {
 
     @Mock
     private Dhis2Client dhis2Client;

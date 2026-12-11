@@ -42,7 +42,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class Dhis2GetTestCase {
+public class Dhis2GetTest {
     @Mock
     private Dhis2Client dhis2Client;
 
@@ -348,6 +348,69 @@ public class Dhis2GetTestCase {
         dhis2Get.collection("bunnies", "bunnies", null, null, List.of("id:in:[id1,id2]", "code:eq:code1"), null, null);
         verify(getOperation, times(1)).withFilter("id:in:[id1,id2]");
         verify(getOperation, times(1)).withFilter("code:eq:code1");
+    }
+
+    @Test
+    public void testResourceGivenNonStringQueryParams() {
+        Dhis2Response dhis2Response = new Dhis2Response() {
+            @Override
+            public <T> T returnAs(Class<T> responseType) {
+                return null;
+            }
+
+            @Override
+            public InputStream read() {
+                return new ByteArrayInputStream(new byte[] {});
+            }
+
+            @Override
+            public void close() {
+
+            }
+
+            @Override
+            public String getUrl() {
+                return "";
+            }
+        };
+        when(getOperation.withParameter(any(), any())).thenReturn(getOperation);
+        when(getOperation.transfer()).thenReturn(dhis2Response);
+        Dhis2Get dhis2Get = new Dhis2Get(dhis2Client);
+        dhis2Get.resource(null, null, null, null, Map.of("pageSize", 10, "enabled", true));
+        verify(getOperation, times(1)).withParameter("pageSize", "10");
+        verify(getOperation, times(1)).withParameter("enabled", "true");
+    }
+
+    @Test
+    public void testResourceGivenListOfNonStringQueryParams() {
+        Dhis2Response dhis2Response = new Dhis2Response() {
+            @Override
+            public <T> T returnAs(Class<T> responseType) {
+                return null;
+            }
+
+            @Override
+            public InputStream read() {
+                return new ByteArrayInputStream(new byte[] {});
+            }
+
+            @Override
+            public void close() {
+
+            }
+
+            @Override
+            public String getUrl() {
+                return "";
+            }
+        };
+        when(getOperation.withParameter(any(), any())).thenReturn(getOperation);
+        when(getOperation.transfer()).thenReturn(dhis2Response);
+        Dhis2Get dhis2Get = new Dhis2Get(dhis2Client);
+        dhis2Get.resource(null, null, null, null, Map.of("ids", List.of(1, 2, 3)));
+        verify(getOperation, times(1)).withParameter("ids", "1");
+        verify(getOperation, times(1)).withParameter("ids", "2");
+        verify(getOperation, times(1)).withParameter("ids", "3");
     }
 
 }
