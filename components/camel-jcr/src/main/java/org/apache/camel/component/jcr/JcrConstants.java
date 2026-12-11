@@ -39,9 +39,9 @@ public final class JcrConstants {
               description = "The operation to perform: " + JCR_INSERT + " stores the message headers as the properties"
                             + " of a node below the base node, adds the mix:referenceable mixin to it, and sets its"
                             + " identifier as the message body; " + JCR_GET_BY_ID + " reads the node whose identifier is"
-                            + " the message body, and sets its properties as message headers. Numbers are not converted:"
-                            + " a header with a number value is not stored, and a LONG or DOUBLE property is set as a"
-                            + " null header.",
+                            + " the message body, and sets its properties as message headers. Integer and Long headers are"
+                            + " stored as LONG, Double as DOUBLE, and BigDecimal as DECIMAL. Single-valued LONG, DOUBLE and"
+                            + " DECIMAL properties are returned as Long, Double and BigDecimal headers respectively.",
               javaType = "String", defaultValue = JCR_INSERT)
     public static final String JCR_OPERATION = "CamelJcrOperation";
     @Metadata(label = "producer",

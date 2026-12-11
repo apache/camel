@@ -121,8 +121,8 @@ public interface JcrEndpointBuilderFactory {
         /**
          * A comma separated list of node type names, such as nt:folder. When
          * set, the consumer only receives the events whose associated parent
-         * node has one of these node types, or a subtype of one. The entries
-         * are not trimmed, so do not put spaces around the commas.
+         * node has one of these node types, or a subtype of one. Whitespace
+         * around entries is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -174,10 +174,10 @@ public interface JcrEndpointBuilderFactory {
             return this;
         }
         /**
-         * The delay between the session checks of the consumer. When a check
-         * finds that the session is no longer live, the consumer logs in again
-         * and registers a new event listener. In milliseconds, or a duration
-         * such as 1m; must be positive.
+         * The delay between the session checks of the consumer. If the session
+         * is not live or listener registration failed, the consumer logs in
+         * again and registers a new event listener. In milliseconds, or a
+         * duration such as 1m; must be positive.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -192,10 +192,10 @@ public interface JcrEndpointBuilderFactory {
             return this;
         }
         /**
-         * The delay between the session checks of the consumer. When a check
-         * finds that the session is no longer live, the consumer logs in again
-         * and registers a new event listener. In milliseconds, or a duration
-         * such as 1m; must be positive.
+         * The delay between the session checks of the consumer. If the session
+         * is not live or listener registration failed, the consumer logs in
+         * again and registers a new event listener. In milliseconds, or a
+         * duration such as 1m; must be positive.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -265,8 +265,7 @@ public interface JcrEndpointBuilderFactory {
         /**
          * A comma separated list of node identifiers (UUIDs). When set, the
          * consumer only receives the events whose associated parent node has
-         * one of these identifiers. The entries are not trimmed, so do not put
-         * spaces around the commas.
+         * one of these identifiers. Whitespace around entries is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -526,8 +525,8 @@ public interface JcrEndpointBuilderFactory {
         /**
          * A comma separated list of node type names, such as nt:folder. When
          * set, the consumer only receives the events whose associated parent
-         * node has one of these node types, or a subtype of one. The entries
-         * are not trimmed, so do not put spaces around the commas.
+         * node has one of these node types, or a subtype of one. Whitespace
+         * around entries is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -579,10 +578,10 @@ public interface JcrEndpointBuilderFactory {
             return this;
         }
         /**
-         * The delay between the session checks of the consumer. When a check
-         * finds that the session is no longer live, the consumer logs in again
-         * and registers a new event listener. In milliseconds, or a duration
-         * such as 1m; must be positive.
+         * The delay between the session checks of the consumer. If the session
+         * is not live or listener registration failed, the consumer logs in
+         * again and registers a new event listener. In milliseconds, or a
+         * duration such as 1m; must be positive.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -597,10 +596,10 @@ public interface JcrEndpointBuilderFactory {
             return this;
         }
         /**
-         * The delay between the session checks of the consumer. When a check
-         * finds that the session is no longer live, the consumer logs in again
-         * and registers a new event listener. In milliseconds, or a duration
-         * such as 1m; must be positive.
+         * The delay between the session checks of the consumer. If the session
+         * is not live or listener registration failed, the consumer logs in
+         * again and registers a new event listener. In milliseconds, or a
+         * duration such as 1m; must be positive.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -670,8 +669,7 @@ public interface JcrEndpointBuilderFactory {
         /**
          * A comma separated list of node identifiers (UUIDs). When set, the
          * consumer only receives the events whose associated parent node has
-         * one of these identifiers. The entries are not trimmed, so do not put
-         * spaces around the commas.
+         * one of these identifiers. Whitespace around entries is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -896,8 +894,8 @@ public interface JcrEndpointBuilderFactory {
         /**
          * A comma separated list of node type names, such as nt:folder. When
          * set, the consumer only receives the events whose associated parent
-         * node has one of these node types, or a subtype of one. The entries
-         * are not trimmed, so do not put spaces around the commas.
+         * node has one of these node types, or a subtype of one. Whitespace
+         * around entries is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -949,10 +947,10 @@ public interface JcrEndpointBuilderFactory {
             return this;
         }
         /**
-         * The delay between the session checks of the consumer. When a check
-         * finds that the session is no longer live, the consumer logs in again
-         * and registers a new event listener. In milliseconds, or a duration
-         * such as 1m; must be positive.
+         * The delay between the session checks of the consumer. If the session
+         * is not live or listener registration failed, the consumer logs in
+         * again and registers a new event listener. In milliseconds, or a
+         * duration such as 1m; must be positive.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -967,10 +965,10 @@ public interface JcrEndpointBuilderFactory {
             return this;
         }
         /**
-         * The delay between the session checks of the consumer. When a check
-         * finds that the session is no longer live, the consumer logs in again
-         * and registers a new event listener. In milliseconds, or a duration
-         * such as 1m; must be positive.
+         * The delay between the session checks of the consumer. If the session
+         * is not live or listener registration failed, the consumer logs in
+         * again and registers a new event listener. In milliseconds, or a
+         * duration such as 1m; must be positive.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1040,8 +1038,7 @@ public interface JcrEndpointBuilderFactory {
         /**
          * A comma separated list of node identifiers (UUIDs). When set, the
          * consumer only receives the events whose associated parent node has
-         * one of these identifiers. The entries are not trimmed, so do not put
-         * spaces around the commas.
+         * one of these identifiers. Whitespace around entries is ignored.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1205,9 +1202,10 @@ public interface JcrEndpointBuilderFactory {
          * as the properties of a node below the base node, adds the
          * mix:referenceable mixin to it, and sets its identifier as the message
          * body; CamelJcrGetById reads the node whose identifier is the message
-         * body, and sets its properties as message headers. Numbers are not
-         * converted: a header with a number value is not stored, and a LONG or
-         * DOUBLE property is set as a null header.
+         * body, and sets its properties as message headers. Integer and Long
+         * headers are stored as LONG, Double as DOUBLE, and BigDecimal as
+         * DECIMAL. Single-valued LONG, DOUBLE and DECIMAL properties are
+         * returned as Long, Double and BigDecimal headers respectively.
          * 
          * The option is a: {@code String} type.
          * 

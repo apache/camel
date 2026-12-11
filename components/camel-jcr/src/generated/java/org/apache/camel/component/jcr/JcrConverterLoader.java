@@ -60,9 +60,33 @@ public final class JcrConverterLoader implements TypeConverterLoader, CamelConte
                 }
                 return answer;
             });
+        addTypeConverter(registry, java.lang.Double.class, javax.jcr.Value.class, false,
+            (type, exchange, value) -> {
+                Object answer = org.apache.camel.component.jcr.JcrConverter.toDouble((javax.jcr.Value) value);
+                if (false && answer == null) {
+                    answer = Void.class;
+                }
+                return answer;
+            });
+        addTypeConverter(registry, java.lang.Long.class, javax.jcr.Value.class, false,
+            (type, exchange, value) -> {
+                Object answer = org.apache.camel.component.jcr.JcrConverter.toLong((javax.jcr.Value) value);
+                if (false && answer == null) {
+                    answer = Void.class;
+                }
+                return answer;
+            });
         addTypeConverter(registry, java.lang.String.class, javax.jcr.Value.class, false,
             (type, exchange, value) -> {
                 Object answer = org.apache.camel.component.jcr.JcrConverter.toString((javax.jcr.Value) value);
+                if (false && answer == null) {
+                    answer = Void.class;
+                }
+                return answer;
+            });
+        addTypeConverter(registry, java.math.BigDecimal.class, javax.jcr.Value.class, false,
+            (type, exchange, value) -> {
+                Object answer = org.apache.camel.component.jcr.JcrConverter.toBigDecimal((javax.jcr.Value) value);
                 if (false && answer == null) {
                     answer = Void.class;
                 }
@@ -92,9 +116,41 @@ public final class JcrConverterLoader implements TypeConverterLoader, CamelConte
                 }
                 return answer;
             });
+        addTypeConverter(registry, javax.jcr.Value.class, java.lang.Double.class, false,
+            (type, exchange, value) -> {
+                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.Double) value);
+                if (false && answer == null) {
+                    answer = Void.class;
+                }
+                return answer;
+            });
+        addTypeConverter(registry, javax.jcr.Value.class, java.lang.Integer.class, false,
+            (type, exchange, value) -> {
+                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.Integer) value);
+                if (false && answer == null) {
+                    answer = Void.class;
+                }
+                return answer;
+            });
+        addTypeConverter(registry, javax.jcr.Value.class, java.lang.Long.class, false,
+            (type, exchange, value) -> {
+                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.Long) value);
+                if (false && answer == null) {
+                    answer = Void.class;
+                }
+                return answer;
+            });
         addTypeConverter(registry, javax.jcr.Value.class, java.lang.String.class, false,
             (type, exchange, value) -> {
                 Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.String) value);
+                if (false && answer == null) {
+                    answer = Void.class;
+                }
+                return answer;
+            });
+        addTypeConverter(registry, javax.jcr.Value.class, java.math.BigDecimal.class, false,
+            (type, exchange, value) -> {
+                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.math.BigDecimal) value);
                 if (false && answer == null) {
                     answer = Void.class;
                 }
