@@ -581,7 +581,7 @@ public class SourceAssist {
         return items;
     }
 
-    public void addPrefixedCompletions(
+    protected void addPrefixedCompletions(
             List<CompletionItem> items,
             CamelCatalog catalog, String keyPrefix, String prefix,
             List<String> names,
@@ -615,7 +615,7 @@ public class SourceAssist {
         }
     }
 
-    public void addSpringBootCompletions(List<CompletionItem> items, String keyPrefix) {
+    protected void addSpringBootCompletions(List<CompletionItem> items, String keyPrefix) {
         // collect next-level sub-groups under this prefix
         Set<String> subGroups = new java.util.TreeSet<>();
         List<Map.Entry<String, BaseOptionModel>> directOptions = new ArrayList<>();
@@ -665,7 +665,7 @@ public class SourceAssist {
         }
     }
 
-    public void addSpringBootTopLevelGroups(
+    protected void addSpringBootTopLevelGroups(
             List<CompletionItem> items, String keyPrefix) {
         if (springBootGroupsCache == null || springBootGroupsCache.isEmpty()) {
             return;
@@ -750,7 +750,7 @@ public class SourceAssist {
         return items;
     }
 
-    public List<CompletionItem> lookupSpringBootHints(String key) {
+    protected List<CompletionItem> lookupSpringBootHints(String key) {
         List<CompletionItem> items = new ArrayList<>();
         if (springBootHintsCache != null) {
             List<String> hintValues = springBootHintsCache.get(key);
@@ -1807,7 +1807,7 @@ public class SourceAssist {
         return null;
     }
 
-    public void ensureMainOptionsCache(CamelCatalog catalog) {
+    protected void ensureMainOptionsCache(CamelCatalog catalog) {
         String version = project.camelVersion();
         if (version != null && !version.equals(propsCatalogVersion)) {
             mainOptionsCache = null;
@@ -1842,7 +1842,7 @@ public class SourceAssist {
         }
     }
 
-    public void ensureSpringBootMetadataCache() {
+    protected void ensureSpringBootMetadataCache() {
         if (springBootMetadataLoaded) {
             // check if async loading completed
             if (springBootMetadataFuture != null && springBootMetadataFuture.isDone()) {
@@ -1863,7 +1863,7 @@ public class SourceAssist {
         }
     }
 
-    public void applySpringBootMetadataResult(SpringBootMetadata result) {
+    protected void applySpringBootMetadataResult(SpringBootMetadata result) {
         if (result == null) {
             return;
         }

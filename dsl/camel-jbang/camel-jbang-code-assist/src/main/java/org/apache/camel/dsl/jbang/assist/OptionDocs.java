@@ -30,6 +30,13 @@ public final class OptionDocs {
     private OptionDocs() {
     }
 
+    /**
+     * The short doc of an option.
+     *
+     * @param  doc the option, with its description, type, whether it is required and its default value
+     * @return     the first sentence of the description (at most 80 characters), then the type, required and the
+     *             default value in parentheses; null when the option has none of them
+     */
     public static String formatOptionDoc(BaseOptionModel doc) {
         StringBuilder sb = new StringBuilder();
         if (doc.getDescription() != null && !doc.getDescription().isEmpty()) {
