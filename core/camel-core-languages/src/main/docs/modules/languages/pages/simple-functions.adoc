@@ -1216,11 +1216,13 @@ TIP: Camel will automatically detect the content-type of the attachment.
 The payload of the attachment can also refer to resources from the file system, or classpath by prefixing with `resource:` as follows
 `${setAttachment(mydata2.xml,resource:file:/inbox/mydata2.xml)}`
 
-To make the file name dynamic you can store the name in a variable such as: `${setAttachment(mydata2.xml,resource:file:${variable.attchmentName})}`
+To make the file name dynamic you can store the name in a variable such as: `${setAttachment(mydata2.xml,resource:file:${variable.attachmentName})}`
 
 NOTE: The value of the expression is always the content of the attachment. A `String` value is stored as its text, also
 when the text starts with `file:`, `classpath:` or `resource:`. To load the content from a file or the classpath, write
-`resource:` in the function, as in the examples above.
+`resource:` in the function, as in the examples above. The content of a `resource:` location is read as text and
+evaluated as a Simple expression. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]`
+or a stream as the value, for example `${setAttachment(mydata.pdf,${variable.myFile})}`.
 
 
 === Base64 Functions

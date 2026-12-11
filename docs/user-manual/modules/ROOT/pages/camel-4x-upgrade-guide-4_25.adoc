@@ -185,8 +185,13 @@ value is now stored as its text, like any other `String`.
 Loading the content from a file or the classpath by writing `resource:` in the function works as before, with a fixed
 location such as `+${setAttachment(mydata.xml,resource:file:/inbox/mydata.xml)}+` or with one built from a variable
 such as `+${setAttachment(mydata.xml,resource:file:${variable.fileName})}+`. A route that wrote a location without
-the `resource:` prefix, such as `+${setAttachment(mydata.xml,file:/inbox/mydata.xml)}+`, now stores that text, and
-needs the prefix to keep loading the file.
+the `resource:` prefix, such as `+${setAttachment(mydata.xml,file:/inbox/mydata.xml)}+`, now stores that text.
+
+Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the
+removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without
+`${...}` in it: a binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${...}` in the file is
+evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value
+instead, for example `+${setAttachment(mydata.pdf,${variable.myFile})}+`.
 
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
