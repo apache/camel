@@ -794,7 +794,7 @@ public interface FhirEndpointBuilderFactory {
         }
         /**
          * The password for HTTP basic authentication, used when username is
-         * set.
+         * set. Not used when accessToken is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -809,7 +809,7 @@ public interface FhirEndpointBuilderFactory {
         }
         /**
          * The user name for HTTP basic authentication. The password option is
-         * used with it.
+         * used with it. Not used when accessToken is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1156,7 +1156,9 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
+         * fhirVersion is not used. Timeout, proxy and validationMode options
+         * are applied to the shared context's client factory, so endpoints
+         * sharing one context also share those settings.
          * 
          * The option is a: <code>ca.uhn.fhir.context.FhirContext</code> type.
          * 
@@ -1172,7 +1174,9 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
+         * fhirVersion is not used. Timeout, proxy and validationMode options
+         * are applied to the shared context's client factory, so endpoints
+         * sharing one context also share those settings.
          * 
          * The option will be converted to a
          * <code>ca.uhn.fhir.context.FhirContext</code> type.
@@ -1534,7 +1538,7 @@ public interface FhirEndpointBuilderFactory {
         }
         /**
          * The password for HTTP basic authentication, used when username is
-         * set.
+         * set. Not used when accessToken is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1549,7 +1553,7 @@ public interface FhirEndpointBuilderFactory {
         }
         /**
          * The user name for HTTP basic authentication. The password option is
-         * used with it.
+         * used with it. Not used when accessToken is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1788,7 +1792,9 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
+         * fhirVersion is not used. Timeout, proxy and validationMode options
+         * are applied to the shared context's client factory, so endpoints
+         * sharing one context also share those settings.
          * 
          * The option is a: <code>ca.uhn.fhir.context.FhirContext</code> type.
          * 
@@ -1804,7 +1810,9 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
+         * fhirVersion is not used. Timeout, proxy and validationMode options
+         * are applied to the shared context's client factory, so endpoints
+         * sharing one context also share those settings.
          * 
          * The option will be converted to a
          * <code>ca.uhn.fhir.context.FhirContext</code> type.
@@ -2167,7 +2175,7 @@ public interface FhirEndpointBuilderFactory {
         }
         /**
          * The password for HTTP basic authentication, used when username is
-         * set.
+         * set. Not used when accessToken is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2182,7 +2190,7 @@ public interface FhirEndpointBuilderFactory {
         }
         /**
          * The user name for HTTP basic authentication. The password option is
-         * used with it.
+         * used with it. Not used when accessToken is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2378,7 +2386,9 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
+         * fhirVersion is not used. Timeout, proxy and validationMode options
+         * are applied to the shared context's client factory, so endpoints
+         * sharing one context also share those settings.
          * 
          * The option is a: <code>ca.uhn.fhir.context.FhirContext</code> type.
          * 
@@ -2394,7 +2404,9 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
+         * fhirVersion is not used. Timeout, proxy and validationMode options
+         * are applied to the shared context's client factory, so endpoints
+         * sharing one context also share those settings.
          * 
          * The option will be converted to a
          * <code>ca.uhn.fhir.context.FhirContext</code> type.
