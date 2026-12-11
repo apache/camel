@@ -33,6 +33,9 @@ package org.apache.camel.dsl.jbang.assist;
 public record CompletionItem(String key, String description, String type, Object defaultValue,
         boolean deprecated, String deprecationNote, String group, boolean required, String insert) {
 
+    /** The group of the properties of a Kamelet, followed by its name: they are listed before the other options. */
+    public static final String KAMELET_GROUP = "kamelet ";
+
     public CompletionItem(String key, String description, String type, Object defaultValue,
                           boolean deprecated, String deprecationNote, String group, boolean required) {
         this(key, description, type, defaultValue, deprecated, deprecationNote, group, required, null);

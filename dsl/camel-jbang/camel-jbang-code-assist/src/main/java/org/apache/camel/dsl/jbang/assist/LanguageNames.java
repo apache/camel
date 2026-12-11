@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.List;
 
@@ -24,7 +24,7 @@ import org.apache.camel.tooling.model.LanguageModel;
 /**
  * The languages to offer when completing camel.language.<name>.<option>.
  */
-final class LanguageNames {
+public final class LanguageNames {
 
     private LanguageNames() {
     }
@@ -32,7 +32,7 @@ final class LanguageNames {
     /**
      * The languages that have options of their own, as camel.language.<name>.<option> of any other fails at startup.
      */
-    static List<String> withOptions(CamelCatalog catalog) {
+    public static List<String> withOptions(CamelCatalog catalog) {
         return catalog.findLanguageNames().stream()
                 .filter(name -> {
                     LanguageModel model = catalog.languageModel(name);

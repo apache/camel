@@ -83,7 +83,7 @@ class AutocompletePopup {
     private int dividerAt = -1;
     private String dividerLabel = KAMELET_COMPONENT_OPTIONS;
 
-    static final String KAMELET_GROUP = "kamelet ";
+    static final String KAMELET_GROUP = CompletionItem.KAMELET_GROUP;
     static final String KAMELET_COMPONENT_OPTIONS = "kamelet component options";
 
     AutocompletePopup(List<CompletionItem> items, String initialPrefix, String lineKeyText) {

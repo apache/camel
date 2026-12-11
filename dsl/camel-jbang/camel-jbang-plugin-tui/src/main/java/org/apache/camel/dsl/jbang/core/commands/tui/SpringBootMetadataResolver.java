@@ -30,6 +30,7 @@ import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
+import org.apache.camel.dsl.jbang.assist.SpringBootMetadata;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -43,10 +44,7 @@ final class SpringBootMetadataResolver {
     private SpringBootMetadataResolver() {
     }
 
-    record MetadataResult(Map<String, JsonObject> properties, Map<String, List<String>> hints) {
-    }
-
-    static MetadataResult loadFromPom(Path pomFile, String camelVersion) {
+    static SpringBootMetadata loadFromPom(Path pomFile, String camelVersion) {
         Map<String, JsonObject> properties = new HashMap<>();
         Map<String, List<String>> hints = new HashMap<>();
 
@@ -80,7 +78,7 @@ final class SpringBootMetadataResolver {
             }
         }
 
-        return new MetadataResult(properties, hints);
+        return new SpringBootMetadata(properties, hints);
     }
 
     private static void resolveStarterTransitives(

@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.Map;
 import java.util.Set;
@@ -27,23 +27,16 @@ import org.apache.camel.dsl.jbang.run.common.CatalogLoader;
  * Lazily loads and caches a {@link CamelCatalog} per Camel version. A version whose catalog fails to load is remembered
  * so the (slow) download is not retried on every render.
  */
-final class CatalogCache {
+public final class CatalogCache {
 
     private final Map<String, CamelCatalog> cache = new ConcurrentHashMap<>();
     private final Set<String> failed = ConcurrentHashMap.newKeySet();
 
     /**
-     * Returns the catalog matching the Camel version of the given integration, or null if unknown or unavailable.
-     */
-    CamelCatalog get(IntegrationInfo info) {
-        return info != null ? get(info.camelVersion) : null;
-    }
-
-    /**
      * Returns the catalog for the given Camel version, or null if the version is unknown or the catalog cannot be
      * loaded.
      */
-    CamelCatalog get(String version) {
+    public CamelCatalog get(String version) {
         if (version == null) {
             return null;
         }
