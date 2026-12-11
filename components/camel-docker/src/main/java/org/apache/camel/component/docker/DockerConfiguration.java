@@ -51,10 +51,14 @@ public class DockerConfiguration implements Cloneable {
     @UriParam(label = "advanced", defaultValue = "https://index.docker.io/v1/",
               description = "The server address of the Docker registry.")
     private String serverAddress = "https://index.docker.io/v1/";
-    @UriParam(description = "The timeout in milliseconds to connect to the Docker daemon, and with JerseyDockerCmdExecFactory"
-                            + " also to wait for data of a response. Not used with a cmdExecFactory other than"
-                            + " NettyDockerCmdExecFactory and JerseyDockerCmdExecFactory. When not set, the defaults of"
-                            + " the transport apply.")
+    @UriParam(description = "The timeout in milliseconds to connect to the Docker daemon, and also to wait for data of a"
+                            + " response with JerseyDockerCmdExecFactory and NettyDockerCmdExecFactory."
+                            + " Not used with other cmdExecFactory implementations. When not set, the defaults of"
+                            + " the transport apply."
+                            + " Note: with NettyDockerCmdExecFactory, the read timeout also applies to long-running"
+                            + " streaming commands such as the events stream, waitcontainer, log follow, attach and stats;"
+                            + " these will fail when no data arrives within the timeout. Leave requestTimeout unset for"
+                            + " streaming endpoints.")
     private Integer requestTimeout;
     @UriParam(label = "security",
               description = "Whether to connect to the Docker daemon with TLS (HTTPS), using the certificates in certPath,"
@@ -66,10 +70,12 @@ public class DockerConfiguration implements Cloneable {
                             + " cert.pem and key.pem), used when secure or tlsVerify is enabled.")
     private String certPath;
     @UriParam(label = "advanced", defaultValue = "100",
-              description = "Not used: the component does not pass this value to the DockerCmdExecFactory.")
+              description = "The maximum number of connections across all routes when using JerseyDockerCmdExecFactory."
+                            + " Not used with NettyDockerCmdExecFactory or other factories.")
     private Integer maxTotalConnections = 100;
     @UriParam(label = "advanced", defaultValue = "100",
-              description = "Not used: the component does not pass this value to the DockerCmdExecFactory.")
+              description = "The maximum number of connections per route when using JerseyDockerCmdExecFactory."
+                            + " Not used with NettyDockerCmdExecFactory or other factories.")
     private Integer maxPerRouteConnections = 100;
     @UriParam(label = "advanced")
     @Metadata(deprecationNote = "Not used: nothing reads this option when the Docker client is built")
@@ -277,10 +283,10 @@ public class DockerConfiguration implements Cloneable {
     /**
      * Whether to allow overriding the connection and credential settings of the endpoint with the CamelDockerHost,
      * CamelDockerPort, CamelDockerSocketEnabled, CamelDockerSecure, CamelDockerTlsVerify, CamelDockerCertPath,
-     * CamelDockerCmdExecFactory, CamelDockerUsername, CamelDockerPassword and CamelDockerServerAddress headers.
-     * Disabled by default; enable it only when the header source is trusted, since it lets a message choose the Docker
-     * daemon that the client connects to and how, and the registry that receives the username and password of the
-     * endpoint.
+     * CamelDockerCmdExecFactory, CamelDockerUsername, CamelDockerPassword, CamelDockerEmail, CamelDockerServerAddress,
+     * CamelDockerRequestTimeout, CamelDockerMaxTotalConnections and CamelDockerMaxPerRouteConnections headers. Disabled
+     * by default; enable it only when the header source is trusted, since it lets a message choose the Docker daemon
+     * that the client connects to and how, and the registry that receives the username and password of the endpoint.
      */
     public void setAllowConnectionAndCredentialsFromHeaders(boolean allowConnectionAndCredentialsFromHeaders) {
         this.allowConnectionAndCredentialsFromHeaders = allowConnectionAndCredentialsFromHeaders;
