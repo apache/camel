@@ -99,6 +99,21 @@ dfm.registerDestinationFactory(CamelTransportFactory.TRANSPORT_ID, camelTranspor
 BusFactory.setDefaultBus(bus);
 ----
 
+=== Message headers
+
+The Camel transport passes the headers of the Camel message to CXF as
+protocol headers of the CXF message (`Message.PROTOCOL_HEADERS`), through
+the `HeaderFilterStrategy` of the `CamelTransportFactory`, which you can
+set with its `headerFilterStrategy` property. This applies to the request
+that a route sends to a CXF service published on a `camel://` address, and
+to the reply that a route returns to a CXF client that uses a `camel://`
+address. The `Content-Type` and `CamelHttpResponseCode` headers also set
+the content type and the response code of the CXF message.
+
+The headers are not copied into the properties of the CXF message. Set the
+CXF properties that a service or a client needs on the CXF endpoint, for
+example with `<jaxws:properties>`, or in a CXF interceptor.
+
 [[CamelTransportforCXF-ConfigurethedestinationandconduitwithSpring]]
 == Configure the destination and conduit with Spring
 
