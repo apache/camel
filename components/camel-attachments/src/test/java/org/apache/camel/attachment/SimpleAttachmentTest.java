@@ -17,6 +17,7 @@
 package org.apache.camel.attachment;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 
 import jakarta.activation.DataHandler;
 
@@ -249,6 +250,29 @@ public class SimpleAttachmentTest extends LanguageTestSupport {
 
         assertExpression("${attachments.size}", 1);
         assertExpression("${attachmentContentAsText(data.txt)}", "resource:classpath:log4j2.properties");
+    }
+
+    @Test
+    public void testSetAttachmentFileTextInRouteKeepsText() throws Exception {
+        exchange.getMessage(AttachmentMessage.class).clearAttachments();
+
+        assertExpression("${setAttachment(data.txt,file:src/test/resources/log4j2.properties)}", null);
+
+        assertExpression("${attachments.size}", 1);
+        assertExpression("${attachmentContentAsText(data.txt)}", "file:src/test/resources/log4j2.properties");
+    }
+
+    @Test
+    public void testSetAttachmentFromBodyWithNonAsciiTextIsUtf8() throws Exception {
+        exchange.getMessage(AttachmentMessage.class).clearAttachments();
+        String text = "Gr\u00fc\u00dfe \u65e5\u672c";
+        exchange.getMessage().setBody(text);
+
+        assertExpression("${setAttachment(data.txt)}", null);
+
+        var map = exchange.getMessage(AttachmentMessage.class).getAttachments();
+        byte[] data = context.getTypeConverter().convertTo(byte[].class, map.get("data.txt").getInputStream());
+        Assertions.assertArrayEquals(text.getBytes(StandardCharsets.UTF_8), data);
     }
 
     @Test

@@ -17,6 +17,7 @@
 package org.apache.camel.attachment;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 
 import jakarta.activation.DataHandler;
@@ -251,7 +252,7 @@ public class AttachmentExpressionBuilder {
                         if (value instanceof File f) {
                             ds = new CamelFileDataSource(f, attachmentName);
                         } else if (value instanceof String str) {
-                            ds = new ByteArrayDataSource(attachmentName, str.getBytes());
+                            ds = new ByteArrayDataSource(attachmentName, str.getBytes(StandardCharsets.UTF_8));
                         } else {
                             byte[] data = exchange.getContext().getTypeConverter().convertTo(byte[].class, value);
                             ds = new ByteArrayDataSource(attachmentName, data);
