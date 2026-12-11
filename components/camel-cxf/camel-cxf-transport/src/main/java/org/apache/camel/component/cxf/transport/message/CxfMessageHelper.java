@@ -52,6 +52,8 @@ public final class CxfMessageHelper {
             exchange.setProperty(CamelTransportConstants.CXF_EXCHANGE, cxfExchange);
         }
 
+        // the Camel headers reach CXF as protocol headers, through the header filter strategy;
+        // they are not copied into the properties of the CXF message
         CxfHeaderHelper.propagateCamelToCxf(headerFilterStrategy, message.getHeaders(), answer, exchange);
 
         // body can be empty in case of GET etc.
@@ -63,7 +65,6 @@ public final class CxfMessageHelper {
             answer.setContent(Object.class, message.getBody());
         }
 
-        answer.putAll(message.getHeaders());
         answer.setExchange(cxfExchange);
         cxfExchange.setInMessage(answer);
         return answer;
