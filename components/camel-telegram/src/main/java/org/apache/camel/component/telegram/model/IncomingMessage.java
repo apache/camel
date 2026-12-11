@@ -76,6 +76,8 @@ public class IncomingMessage implements Serializable {
 
     private IncomingVoice voice;
 
+    private IncomingContact contact;
+
     @JsonProperty("successful_payment")
     private SuccessfulPayment successfulPayment;
 
@@ -221,6 +223,14 @@ public class IncomingMessage implements Serializable {
         this.voice = voice;
     }
 
+    public IncomingContact getContact() {
+        return contact;
+    }
+
+    public void setContact(IncomingContact contact) {
+        this.contact = contact;
+    }
+
     public SuccessfulPayment getSuccessfulPayment() {
         return successfulPayment;
     }
@@ -257,6 +267,7 @@ public class IncomingMessage implements Serializable {
         sb.append(", replyMarkup=").append(replyMarkup);
         sb.append(", game=").append(game);
         sb.append(", voice=").append(voice);
+        sb.append(", contact=").append(contact);
         sb.append(", successfulPayment=").append(successfulPayment);
         sb.append(", refundedPayment=").append(refundedPayment);
         sb.append('}');

@@ -2370,3 +2370,11 @@ instead, and the parameter is no longer sent to the server.
 The `rss` data format now writes the XML in the encoding of the feed (`SyndFeed.getEncoding()`), or in UTF-8 when the
 feed has no encoding. Before, it used the default charset of the JVM, so a feed with another encoding got an XML prolog
 that did not match its bytes.
+
+=== camel-telegram - a callback query sets the CamelTelegramChatId header
+
+The `telegram` consumer now sets the `CamelTelegramChatId` header for a callback query, from a button of an inline
+keyboard of a message, to the chat of that message. Before, the header was set only for a received message or channel
+post. A route that sends a reply to a `telegram` producer with a `chatId` option now sends it to the chat of the button,
+as the header takes precedence over the option. Remove the header before the producer to keep sending to the chat of
+the `chatId` option.

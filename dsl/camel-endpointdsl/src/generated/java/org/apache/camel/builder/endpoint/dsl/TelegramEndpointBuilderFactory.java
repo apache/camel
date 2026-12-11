@@ -1610,13 +1610,14 @@ public interface TelegramEndpointBuilderFactory {
 
         /**
          * The identifier of the chat. The consumer sets it for a received
-         * message or channel post. The producer sends to this chat when the
-         * message in the body has no chat id, and uses the chatId option when
-         * this header is not set either.
+         * message or channel post, and for a callback query from a button of a
+         * message. The producer sends to this chat when the message in the body
+         * has no chat id, and uses the chatId option when this header is not
+         * set either.
          * 
          * The option is a: {@code Object} type.
          * 
-         * Group: producer
+         * Group: common
          * 
          * @return the name of the header {@code TelegramChatId}.
          */
@@ -1699,6 +1700,22 @@ public interface TelegramEndpointBuilderFactory {
          */
         public String messageTimestamp() {
             return "CamelMessageTimestamp";
+        }
+        /**
+         * The bot command at the start of a received message or channel post,
+         * such as /start, with the name of the bot after it when the command
+         * has one. The consumer sets it from the first bot_command entity of
+         * the message; the arguments of the command are in the text of the
+         * message.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code TelegramCommand}.
+         */
+        public String telegramCommand() {
+            return "CamelTelegramCommand";
         }
         /**
          * The secret token that Telegram sends with each webhook request, an

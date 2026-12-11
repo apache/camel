@@ -24,10 +24,10 @@ import org.apache.camel.spi.Metadata;
  */
 public final class TelegramConstants {
 
-    @Metadata(label = "producer",
-              description = "The identifier of the chat. The consumer sets it for a received message or channel post. The"
-                            + " producer sends to this chat when the message in the body has no chat id, and uses the chatId"
-                            + " option when this header is not set either.",
+    @Metadata(description = "The identifier of the chat. The consumer sets it for a received message or channel post, and"
+                            + " for a callback query from a button of a message. The producer sends to this chat when the"
+                            + " message in the body has no chat id, and uses the chatId option when this header is not set"
+                            + " either.",
               javaType = "Object")
     public static final String TELEGRAM_CHAT_ID = "CamelTelegramChatId";
     @Metadata(description = "The type of the media that the producer sends from a body of binary data, such as a byte array, a"
@@ -53,6 +53,13 @@ public final class TelegramConstants {
                             + " sets it.",
               javaType = "long")
     public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
+    @Metadata(label = "consumer",
+              description = "The bot command at the start of a received message or channel post, such as /start, with the"
+                            + " name of the bot after it when the command has one. The consumer sets it from the first"
+                            + " bot_command entity of the message; the arguments of the command are in the text of the"
+                            + " message.",
+              javaType = "String")
+    public static final String TELEGRAM_COMMAND = "CamelTelegramCommand";
     @Metadata(label = "consumer",
               description = "The secret token that Telegram sends with each webhook request, an HTTP header. The webhook"
                             + " consumer compares it with the webhookSecretToken when the token is enabled, and removes the"

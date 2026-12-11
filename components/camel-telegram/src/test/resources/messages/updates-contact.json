@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "update_id": 375228820,
+      "message": {
+        "message_id": 313,
+        "from": {
+          "id": 1585844777,
+          "is_bot": false,
+          "first_name": "John",
+          "last_name": "Doe",
+          "username": "JohnDoe",
+          "language_code": "en"
+        },
+        "chat": {
+          "id": 1585844777,
+          "first_name": "John",
+          "last_name": "Doe",
+          "username": "JohnDoe",
+          "type": "private"
+        },
+        "date": 1743068183,
+        "contact": {
+          "phone_number": "71234567890",
+          "first_name": "FirstName",
+          "last_name": "LastName",
+          "user_id": 1585844777,
+          "vcard": "BEGIN:VCARD\nVERSION:3.0\nFN:FirstName LastName\nEND:VCARD"
+        }
+      }
+    }
+  ]
+}
