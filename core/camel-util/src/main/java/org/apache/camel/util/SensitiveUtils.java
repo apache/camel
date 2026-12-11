@@ -98,6 +98,7 @@ public final class SensitiveUtils {
                     "passphrase",
                     "passphrasebyte",
                     "password",
+                    "personalaccesstoken",
                     "postmanapikey",
                     "privatekey",
                     "privatekeyfile",
@@ -255,6 +256,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qpassphrase\\E"
                                                     + "|\\Qpassphrasebyte\\E"
                                                     + "|\\Qpassword\\E"
+                                                    + "|\\Qpersonalaccesstoken\\E"
                                                     + "|\\Qpostmanapikey\\E"
                                                     + "|\\Qprivatekey\\E"
                                                     + "|\\Qprivatekeyfile\\E"
