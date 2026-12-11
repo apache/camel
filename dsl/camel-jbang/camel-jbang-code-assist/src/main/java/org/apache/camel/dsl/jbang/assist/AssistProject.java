@@ -22,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
 
 /**
  * The project a {@link SourceAssist} completes and documents the files of: the Camel version it runs with, the catalog
@@ -65,6 +66,8 @@ public interface AssistProject {
     static AssistProject of(String camelVersion) {
         CatalogCache catalogs = new CatalogCache();
         return new AssistProject() {
+            private volatile CamelCatalog cliCatalog;
+
             @Override
             public String camelVersion() {
                 return camelVersion;
@@ -72,7 +75,15 @@ public interface AssistProject {
 
             @Override
             public CamelCatalog catalog() {
-                return catalogs.get(camelVersion);
+                if (camelVersion != null) {
+                    return catalogs.get(camelVersion);
+                }
+                CamelCatalog answer = cliCatalog;
+                if (answer == null) {
+                    answer = new DefaultCamelCatalog();
+                    cliCatalog = answer;
+                }
+                return answer;
             }
         };
     }
