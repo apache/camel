@@ -45,7 +45,7 @@ public class RouteConfigurationDefinition extends OptionalIdentifiedDefinition<R
 
     @XmlTransient
     private Resource resource;
-    @XmlElement
+    @XmlElement(name = "errorHandler")
     @Metadata(description = "Error handler to use for routes that have not already been configured with an error handler.")
     private ErrorHandlerDefinition errorHandler;
     @XmlElement(name = "intercept")
@@ -63,7 +63,7 @@ public class RouteConfigurationDefinition extends OptionalIdentifiedDefinition<R
     @XmlElement(name = "onCompletion")
     @Metadata(description = "On completion callbacks for custom routing when the exchange is complete.")
     private List<OnCompletionDefinition> onCompletions = new ArrayList<>();
-    @XmlElement
+    @XmlElement(name = "transacted")
     @Metadata(description = "Transacted policy that wraps the routes in a transaction (for routes that do not have a transacted of their own). It only holds the settings of the transacted policy, it cannot have steps.")
     private TransactedDefinition transacted;
     @XmlAttribute
