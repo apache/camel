@@ -99,7 +99,7 @@ public class Dhis2Component extends AbstractApiComponent<Dhis2ApiName, Dhis2Conf
             }
 
             if (configuration.getBaseApiUrl() == null || configuration.getBaseApiUrl().trim().isEmpty()) {
-                throw new IllegalArgumentException(
+                throw new RuntimeCamelException(
                         "baseApiUrl must be set when client is not provided");
             }
 
