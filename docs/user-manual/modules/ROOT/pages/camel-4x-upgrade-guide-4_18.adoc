@@ -323,6 +323,23 @@ values of the first route:
 Set these options to the same values on all routes that use the same port. Routes that use the `nettySharedHttpServer`
 option are not checked.
 
+=== camel-netty-http - securityConstraint below a context path that ends with a slash, and the path that selects the route
+
+The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the
+context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on
+`netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/`
+or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start
+with a slash, such as `/*` and `/admin/*`, did not match it. The relative path now keeps its leading slash, and the
+patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern
+restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix
+with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
+
+The route of a request is now selected by the path of its request target only: the path of the URI for an
+absolute-form target (`GET http://host:8080/api/x HTTP/1.1`), and the target itself for an origin-form target
+(`GET /api/x HTTP/1.1`). Before, the consumer removed the part of the request target up to the first `:` followed by
+its port, which is meant for the host and port of an absolute-form target, also from an origin-form target. An
+absolute-form target that is not a valid URI now answers with status 404.
+
 === camel-undertow - https and wss endpoints need an SSL configuration, shared handler beans, rest-dsl binding options
 
 A consumer, or a WebSocket producer, with an `https` or `wss` URI now fails to start when it has no SSL
