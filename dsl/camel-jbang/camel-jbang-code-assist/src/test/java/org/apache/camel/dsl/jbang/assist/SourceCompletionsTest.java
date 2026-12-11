@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.camel.dsl.jbang.assist.SourceCompletions.Completions;
+import org.apache.camel.dsl.jbang.assist.SourceCompletions.Edit;
 import org.apache.camel.dsl.jbang.assist.SourceCompletions.Kind;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -124,5 +125,113 @@ class SourceCompletionsTest {
         assertThat(at("route.camel.yaml", "    id: my|")).isNull();
         assertThat(at("application.properties", "# camel.main.na|")).isNull();
         assertThat(at("README.md", "camel|")).isNull();
+    }
+
+    @Test
+    void theStepsOfAYamlRouteAreListItems() {
+        Completions c = at("route.camel.yaml",
+                "- route:",
+                "    from:",
+                "      uri: timer:tick",
+                "      steps:",
+                "        - |");
+        assertThat(c.kind()).isEqualTo(Kind.YAML_KEY);
+        assertThat(c.listItem()).isTrue();
+        assertThat(c.items()).extracting(CompletionItem::key).contains("log", "setBody", "to");
+        assertThat(c.editFor(item(c, "log")).text()).startsWith("        - log:");
+    }
+
+    @Test
+    void theOptionsOfAYamlEndpointUnderItsParameters() {
+        Completions c = at("route.camel.yaml",
+                "- route:",
+                "    from:",
+                "      uri: timer:tick",
+                "      steps:",
+                "        - to:",
+                "            uri: kafka:orders",
+                "            parameters:",
+                "              bro|");
+        assertThat(c.kind()).isEqualTo(Kind.YAML_KEY);
+        assertThat(c.title()).isEqualTo("kafka options");
+        assertThat(c.matching()).extracting(CompletionItem::key).contains("brokers");
+        assertThat(c.editFor(item(c, "brokers")).text()).isEqualTo("              brokers: ");
+    }
+
+    @Test
+    void theComponentOfAYamlUri() {
+        Completions c = at("route.camel.yaml",
+                "- route:",
+                "    from:",
+                "      uri: timer:tick",
+                "      steps:",
+                "        - to:",
+                "            uri: kaf|");
+        assertThat(c.kind()).isEqualTo(Kind.YAML_VALUE);
+        assertThat(c.title()).isEqualTo("Components");
+        // the line is written again at its indent
+        Edit edit = c.editFor(item(c, "kafka"));
+        assertThat(edit.text()).isEqualTo("            uri: kafka");
+        assertThat(edit.start()).isZero();
+        assertThat(edit.caret()).isEqualTo(edit.text().length());
+    }
+
+    @Test
+    void aYamlValueOfAListItemKeepsItsDash() {
+        Completions c = at("route.camel.yaml",
+                "- route:",
+                "    from:",
+                "      uri: timer:tick",
+                "      steps:",
+                "        - to: kaf|");
+        assertThat(c.kind()).isEqualTo(Kind.YAML_VALUE);
+        assertThat(c.editFor(item(c, "kafka")).text()).startsWith("        - to: kafka");
+    }
+
+    @Test
+    void aSimpleFunctionThenTheHeaderNames() {
+        Completions c = at("route.camel.yaml",
+                "- route:",
+                "    from:",
+                "      uri: timer:tick",
+                "      steps:",
+                "        - setBody:",
+                "            simple: \"${heade|\"");
+        assertThat(c.kind()).isEqualTo(Kind.SIMPLE);
+        assertThat(c.title()).isEqualTo("Simple functions");
+        // a function that ends with a dot (header.) opens the names after it next
+        CompletionItem stem = c.matching().stream().filter(i -> i.insertText().endsWith(".")).findFirst().orElseThrow();
+        assertThat(c.editFor(stem).reopen()).isTrue();
+    }
+
+    @Test
+    void aMethodOfTheJavaRouteChain() {
+        Completions c = at("MyRoute.java",
+                "public class MyRoute extends RouteBuilder {",
+                "    public void configure() {",
+                "        from(\"timer:tick\")",
+                "            .lo|",
+                "    }",
+                "}");
+        assertThat(c.kind()).isEqualTo(Kind.JAVA);
+        assertThat(c.title()).isEqualTo("Java DSL");
+        Edit edit = c.editFor(item(c, "log"));
+        assertThat(edit.text()).startsWith("log(");
+        // the cursor inside the parentheses
+        assertThat(edit.caret()).isLessThan(edit.text().length());
+        assertThat(edit.apply("            .lo")).startsWith("            .log(");
+    }
+
+    @Test
+    void anElementOfAnXmlRoute() {
+        Completions c = at("routes.xml",
+                "<routes xmlns=\"http://camel.apache.org/schema/xml-io\">",
+                "    <route>",
+                "        <from uri=\"timer:tick\"/>",
+                "        <|",
+                "    </route>",
+                "</routes>");
+        assertThat(c.kind()).isEqualTo(Kind.XML);
+        assertThat(c.matching()).extracting(CompletionItem::key).contains("to", "log");
     }
 }
