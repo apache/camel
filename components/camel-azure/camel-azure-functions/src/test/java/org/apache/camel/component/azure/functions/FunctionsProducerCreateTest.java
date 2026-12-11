@@ -33,7 +33,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -185,6 +188,33 @@ class FunctionsProducerCreateTest {
         verify(storageAccounts).getByResourceGroup(RESOURCE_GROUP, "myaccount");
         // Verify the looked-up account was passed to the builder
         verify(withCreate).withExistingStorageAccount(storageAccount);
+        // Verify the original connection string is still set as AzureWebJobsStorage
+        verify(withCreate).withAppSetting("AzureWebJobsStorage", STORAGE_CONNECTION_STRING);
+    }
+
+    // -------------------------------------------------------------------------
+    // Tests for parseAccountNameFromConnectionString (static helper)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void parseAccountNameIsCaseInsensitive() {
+        // Azure connection strings can use lowercase 'accountname=' key
+        String cs = "DefaultEndpointsProtocol=https;accountname=myaccount;AccountKey=abc123;EndpointSuffix=core.windows.net";
+        assertEquals("myaccount", FunctionsProducer.parseAccountNameFromConnectionString(cs));
+    }
+
+    @Test
+    void parseAccountNameThrowsForSasConnectionStringAndDoesNotLeakIt() {
+        // A SAS connection string has no AccountName segment; the error must not contain the string
+        String sasCs = "BlobEndpoint=https://myaccount.blob.core.windows.net;"
+                       + "SharedAccessSignature=sv=2021-06-08&ss=b&srt=sco&sp=rwdlacupiytfx&se=2099-01-01T00:00:00Z"
+                       + "&st=2024-01-01T00:00:00Z&spr=https&sig=SECRETTOKEN";
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> FunctionsProducer.parseAccountNameFromConnectionString(sasCs));
+        // The error message must not expose the connection string (which may contain a SAS token / account key)
+        assertNotNull(ex.getMessage());
+        assertFalse(ex.getMessage().contains(sasCs),
+                "Error message must not contain the connection string");
     }
 
     // -------------------------------------------------------------------------

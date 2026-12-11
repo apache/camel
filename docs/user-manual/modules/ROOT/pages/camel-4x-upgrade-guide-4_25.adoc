@@ -231,6 +231,10 @@ account by name within the function app's resource group via `storageAccounts().
 The credential used by the component must have read access to the storage account and permission to list its keys.
 The `storageAccountConnectionString` is still set as the `AzureWebJobsStorage` app setting on the created function app.
 
+A connection string without an `AccountName` segment — such as a SAS URL (`BlobEndpoint=...;SharedAccessSignature=...`)
+or `UseDevelopmentStorage=true` — will cause `createFunctionApp` to fail with an `IllegalArgumentException`.
+Only standard account-key connection strings (`DefaultEndpointsProtocol=...;AccountName=...;AccountKey=...`) are supported.
+
 === camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing
