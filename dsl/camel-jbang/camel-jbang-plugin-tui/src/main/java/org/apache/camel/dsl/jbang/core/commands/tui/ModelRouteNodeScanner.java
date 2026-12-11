@@ -27,7 +27,7 @@ import java.util.function.Supplier;
 import org.apache.camel.LineNumberAware;
 import org.apache.camel.NamedNode;
 import org.apache.camel.catalog.CamelCatalog;
-import org.apache.camel.dsl.jbang.core.commands.ai.RouteModel;
+import org.apache.camel.dsl.jbang.assist.RouteModel;
 import org.apache.camel.dsl.jbang.core.commands.tui.YamlRouteNodeScanner.EntryKind;
 import org.apache.camel.dsl.jbang.core.commands.tui.YamlRouteNodeScanner.NodeEntry;
 import org.apache.camel.model.ChoiceDefinition;

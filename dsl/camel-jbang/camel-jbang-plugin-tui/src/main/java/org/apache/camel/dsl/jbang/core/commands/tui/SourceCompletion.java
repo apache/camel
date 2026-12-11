@@ -30,12 +30,12 @@ import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.MouseEvent;
 import dev.tamboui.widgets.input.TextAreaState;
 import org.apache.camel.dsl.jbang.assist.CompletionItem;
+import org.apache.camel.dsl.jbang.assist.EndpointPathCompletions;
 import org.apache.camel.dsl.jbang.assist.EndpointUriContext;
 import org.apache.camel.dsl.jbang.assist.JavaChainContext;
 import org.apache.camel.dsl.jbang.assist.SimpleCompletionContext;
 import org.apache.camel.dsl.jbang.assist.XmlCompletionContext;
 import org.apache.camel.dsl.jbang.assist.XmlCompletions;
-import org.apache.camel.dsl.jbang.core.commands.ai.EndpointPathCompletions;
 
 import static org.apache.camel.dsl.jbang.core.commands.tui.YamlSourceContext.*;
 

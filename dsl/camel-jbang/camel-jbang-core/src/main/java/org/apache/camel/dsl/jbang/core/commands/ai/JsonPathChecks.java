@@ -25,9 +25,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.assist.SimpleChecks;
 
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.countLeadingSpaces;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.extractYamlValue;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.countLeadingSpaces;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.extractYamlValue;
 
 /**
  * Checks on the jsonpath expressions of a YAML route. A comparison written on the path ($.status == 'paid') is a

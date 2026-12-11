@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,18 +29,18 @@ import org.apache.camel.spi.SimpleLanguageFunctionFactory;
 import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.util.StringHelper;
 
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.countLeadingSpaces;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.extractEipFromLine;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.extractYamlValue;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.findParentEip;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.findParentEipLine;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.findSiblingValue;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.countLeadingSpaces;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.extractEipFromLine;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.extractYamlValue;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.findParentEip;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.findParentEipLine;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.findSiblingValue;
 
 /**
  * The Simple language check of {@link SourceValidator}: every simple: value and log message parsed by the catalog, as a
  * predicate where the EIP takes one, with the aggregate-aware hints.
  */
-final class SimpleChecks {
+public final class SimpleChecks {
 
     private SimpleChecks() {
     }
@@ -151,7 +151,7 @@ final class SimpleChecks {
      * local-model benchmark (qwen4, Dec 2026) 5 failed runs of route-batch-file step 3 counted the lines this way. The
      * message, or null for any other text.
      */
-    static String sumAsText(String text) {
+    public static String sumAsText(String text) {
         Matcher outside = SUM_OUTSIDE.matcher(text);
         Matcher inside = outside.matches() ? null : SUM_INSIDE.matcher(text);
         String function;
@@ -188,7 +188,7 @@ final class SimpleChecks {
      * @param logMessage  whether the text is the message of a log, where a ? followed by a : is most often a sentence
      * @param inAggregate whether the text is inside an aggregate, for the hint on the size of the group
      */
-    static void checkText(
+    public static void checkText(
             List<String> errors, CamelCatalog catalog, String text, int lineNum, boolean predicate, boolean logMessage,
             boolean inAggregate) {
         if (text.startsWith("resource:")) {
@@ -365,7 +365,7 @@ final class SimpleChecks {
      * @param  text the simple text
      * @return      the message, or null when no function has such a filter
      */
-    static String filterInFunction(String text) {
+    public static String filterInFunction(String text) {
         if (text == null || !text.contains("${")) {
             return null;
         }
@@ -514,7 +514,7 @@ final class SimpleChecks {
      * @param  camelVersion the Camel version the text is for, or null for the CLI's own
      * @return              the message, or null when the text has no such operator
      */
-    static String elvisInsideFunction(String text, String camelVersion) {
+    public static String elvisInsideFunction(String text, String camelVersion) {
         if (text == null || !text.contains("?:") || !text.contains("${")) {
             return null;
         }
@@ -632,7 +632,7 @@ final class SimpleChecks {
      * @param  text the simple expression
      * @return      the message to report, or <tt>null</tt> when the expression has no top-level ternary
      */
-    static String topLevelTernary(String text) {
+    public static String topLevelTernary(String text) {
         if (text == null || !text.contains("${")) {
             return null;
         }
@@ -887,7 +887,7 @@ final class SimpleChecks {
      * A function served by a language or a component that is not on the classpath of the check (${jsonpath(...)},
      * ${a2a:text}): the route works when the dependency is there, which the check cannot know, so it is not reported.
      */
-    static boolean isMissingDependency(String error) {
+    public static boolean isMissingDependency(String error) {
         return error.startsWith("No language could be found for:")
                 || error.contains("requires camel-semantic")
                 || error.startsWith("No " + SimpleLanguageFunctionFactory.FACTORY + "/")
@@ -901,7 +901,7 @@ final class SimpleChecks {
      * of onException, the completionPredicate of aggregate). loop is the one EIP a flag on the option cannot describe:
      * its expression is a predicate only when doWhile is true.
      */
-    static boolean isPredicate(CamelCatalog catalog, String[] lines, int lineIdx, int lineIndent) {
+    public static boolean isPredicate(CamelCatalog catalog, String[] lines, int lineIdx, int lineIndent) {
         int parentIdx = findParentEipLine(lines, lineIdx, lineIndent);
         if (parentIdx < 0) {
             return false;

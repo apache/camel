@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +31,7 @@ import org.apache.camel.tooling.model.ComponentModel;
  * multi-value option gets the prefix the catalog gives it ({@code schedulerProperties("delay", 10)} is
  * {@code scheduler.delay=10}); an option the component does not have is reported.
  */
-final class CatalogEndpointDslResolver implements EndpointDslResolver {
+public final class CatalogEndpointDslResolver implements EndpointDslResolver {
 
     private final CamelCatalog catalog;
 

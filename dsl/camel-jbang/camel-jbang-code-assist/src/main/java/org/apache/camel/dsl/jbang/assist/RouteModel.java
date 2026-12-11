@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -264,7 +264,7 @@ public final class RouteModel {
     }
 
     /** Whether a value in the model is one the Java DSL parser did not know, written ?{source text}. */
-    static boolean hasUnknownValue(String value) {
+    public static boolean hasUnknownValue(String value) {
         if (value == null) {
             return false;
         }

@@ -21,6 +21,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.camel.dsl.jbang.assist.YamlLines;
+
 /**
  * A YAML code block of an AI answer, made into something the YAML DSL schema can check (CAMEL-26960). The code of an
  * answer is mostly a fragment: a {@code from:} without its route, a list of steps, one EIP. Checked as a route file,

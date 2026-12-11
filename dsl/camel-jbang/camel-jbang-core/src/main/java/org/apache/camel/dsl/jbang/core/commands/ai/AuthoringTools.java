@@ -51,6 +51,9 @@ import java.util.stream.Collectors;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.DeprecationChecks;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
+import org.apache.camel.dsl.jbang.assist.YamlLines;
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
 import org.apache.camel.dsl.jbang.run.common.LogFileReader;
 import org.apache.camel.dsl.jbang.run.common.PreviousRun;

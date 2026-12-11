@@ -22,6 +22,8 @@ import java.util.List;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.RouteModel;
+import org.apache.camel.dsl.jbang.assist.RouteNodes;
 import org.apache.camel.dsl.jbang.core.commands.ai.RouteAssist.Diagnostic;
 import org.apache.camel.dsl.jbang.core.commands.ai.RouteAssist.Severity;
 import org.junit.jupiter.api.BeforeAll;

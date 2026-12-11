@@ -37,6 +37,8 @@ import java.util.stream.Stream;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.EndpointChecks;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.tooling.model.ArtifactModel;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.yaml.snakeyaml.LoaderOptions;

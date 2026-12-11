@@ -33,8 +33,8 @@
     <packaging>jar</packaging>
 
     <name>Camel :: JBang :: Code Assist</name>
-    <description>Camel CLI Code Assist: completions, quick docs and refactorings for Camel routes in Java, XML and YAML,
-        as plain data for any editor, without aesh or jline</description>
+    <description>Camel CLI Code Assist: route analysis, checks, completions, quick docs and refactorings for Camel routes
+        in Java, XML and YAML, as plain data for any editor, without aesh or jline</description>
 
     <properties>
         <firstVersion>4.25.0</firstVersion>
@@ -60,6 +60,24 @@
         <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-jbang-run</artifactId>
+        </dependency>
+        <!-- reading routes without running them: Java (LwJavaParser), XML and YAML -->
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-java-io</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-xml-io</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-yaml-dsl-validator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+            <version>${snakeyaml-version}</version>
         </dependency>
 
         <!-- test dependencies -->

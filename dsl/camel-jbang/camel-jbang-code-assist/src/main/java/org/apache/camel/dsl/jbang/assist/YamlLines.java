@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,16 +29,16 @@ import org.apache.camel.util.json.Jsoner;
  * Line-level helpers over a YAML source shared by the checks of {@link SourceValidator}: the enclosing EIP of a line,
  * the value of a key, quotes, indentation.
  */
-final class YamlLines {
+public final class YamlLines {
 
     private YamlLines() {
     }
 
-    static final Pattern YAML_URI_PATTERN = Pattern.compile(
+    public static final Pattern YAML_URI_PATTERN = Pattern.compile(
             "^\\s*-?\\s*(?:uri|from|to|toD|wireTap|enrich|pollEnrich|deadLetterChannel):\\s*\"?([a-zA-Z][a-zA-Z0-9+.-]*(?::[^\"\\s]*)?)");
 
     /** Whether a line reads as text rather than code: no braces, semicolons or annotations, and more than two words. */
-    static boolean looksLikeProse(String line) {
+    public static boolean looksLikeProse(String line) {
         String t = line.trim();
         if (t.isEmpty() || t.startsWith("//") || t.startsWith("/*") || t.startsWith("*") || t.startsWith("@")) {
             return false;
@@ -132,7 +132,7 @@ final class YamlLines {
      * Whether a ${...} value is a property key wearing Simple's syntax (${welcome.period}, ${properties:x}) rather than
      * a Simple expression (${body.id}, ${date:now:yyyy}): the first segment is not a Simple root (CAMEL-24857).
      */
-    static boolean isPropertyKeyInSimpleSyntax(String value) {
+    public static boolean isPropertyKeyInSimpleSyntax(String value) {
         if (value == null) {
             return false;
         }
@@ -144,7 +144,7 @@ final class YamlLines {
     }
 
     /** The key of such a value: welcome.period for ${welcome.period} or ${properties:welcome.period}. */
-    static String propertyKeyOf(String value) {
+    public static String propertyKeyOf(String value) {
         return value.startsWith("${properties:")
                 ? value.substring("${properties:".length(), value.length() - 1)
                 : value.substring(2, value.length() - 1);
@@ -201,7 +201,7 @@ final class YamlLines {
                 .collect(java.util.stream.Collectors.joining(sep)).trim();
     }
 
-    static String extractYamlValue(String trimmed, String key) {
+    public static String extractYamlValue(String trimmed, String key) {
         String prefix = key + ":";
         if (!trimmed.startsWith(prefix)) {
             return null;
@@ -214,7 +214,7 @@ final class YamlLines {
      * quoted scalar keeps a # inside its quotes. A quoted scalar ends at its closing quote, as YAML reads it: '' inside
      * single quotes and \" inside double quotes are a quote of the text.
      */
-    static String stripComment(String val) {
+    public static String stripComment(String val) {
         if (val.isEmpty()) {
             return val;
         }
@@ -250,7 +250,7 @@ final class YamlLines {
      * The value of a quoted scalar: inside double quotes YAML reads \\ as one backslash and \" as a quote (so
      * ".*\\.pdf" is the regex .*\.pdf), inside single quotes a backslash is a backslash and '' is a quote.
      */
-    static String unquote(String val) {
+    public static String unquote(String val) {
         if (val.length() >= 2 && val.startsWith("\"") && val.endsWith("\"")) {
             String inner = val.substring(1, val.length() - 1);
             if (inner.indexOf('\\') < 0) {
@@ -271,11 +271,11 @@ final class YamlLines {
     }
 
     /** The text as a quoted YAML value: in single quotes when it holds a double quote, as the YAML validator quotes. */
-    static String quoted(String text) {
+    public static String quoted(String text) {
         return text.contains("\"") || text.contains("\\") ? "'" + text.replace("'", "''") + "'" : "\"" + text + "\"";
     }
 
-    static int countLeadingSpaces(String line) {
+    public static int countLeadingSpaces(String line) {
         int count = 0;
         for (int i = 0; i < line.length(); i++) {
             if (line.charAt(i) == ' ') {

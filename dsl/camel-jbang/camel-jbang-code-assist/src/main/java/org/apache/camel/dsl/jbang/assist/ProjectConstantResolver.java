@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,7 +38,7 @@ import org.apache.camel.tooling.model.ComponentModel;
  * so no component needs to be on the class path. The files are read, and the catalog's headers indexed, only when a
  * constant is asked for.
  */
-final class ProjectConstantResolver implements ConstantResolver {
+public final class ProjectConstantResolver implements ConstantResolver {
 
     private static final Pattern PACKAGE = Pattern.compile("(?m)^\\s*package\\s+([\\w.]+)\\s*;");
     private static volatile Map<String, String> headerConstants;
@@ -56,7 +56,7 @@ final class ProjectConstantResolver implements ConstantResolver {
      * @param javaSources the project's Java sources by path, read when first needed
      * @param catalog     for the component header constants, may be null
      */
-    ProjectConstantResolver(Map<String, Supplier<String>> javaSources, CamelCatalog catalog) {
+    public ProjectConstantResolver(Map<String, Supplier<String>> javaSources, CamelCatalog catalog) {
         this.catalog = catalog;
         javaSources.forEach((path, content) -> {
             String file = path.substring(path.lastIndexOf('/') + 1);

@@ -14,18 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
-import java.nio.file.Path;
 import java.util.List;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
-import org.apache.camel.util.json.JsonArray;
-import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -175,26 +171,6 @@ class DeprecationChecksTest {
         assertThat(notes).containsExactly(
                 "Line 4: the option parallelAggregate of multicast is deprecated",
                 "Line 5: the option forceWrites of file is deprecated");
-    }
-
-    @Test
-    void theMcpToolsSayItAsANoteAndTheFileStaysValid(@TempDir Path dir) {
-        String route = """
-                - route:
-                    from:
-                      uri: timer:tick
-                      steps:
-                        - to: paho:mytopic
-                """;
-        JsonObject validated = AuthoringTools.validate(new ToolContext(), dir, "route.camel.yaml", route);
-        assertThat(validated).containsEntry("valid", true);
-        JsonArray notes = validated.getCollection("notes");
-        assertThat(notes).contains("Line 5: the paho component is deprecated");
-
-        JsonObject written = AuthoringTools.writeFile(new ToolContext(), dir, "route.camel.yaml", route, true);
-        assertThat(written.getString("status")).isEqualTo("created");
-        notes = written.getCollection("notes");
-        assertThat(notes).contains("Line 5: the paho component is deprecated");
     }
 
     @Test

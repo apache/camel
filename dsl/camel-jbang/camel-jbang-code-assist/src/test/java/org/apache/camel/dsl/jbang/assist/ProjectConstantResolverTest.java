@@ -14,11 +14,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.Map;
 import java.util.function.Supplier;
 
+import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,6 +30,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * component header constants and enum values (CAMEL-25148).
  */
 class ProjectConstantResolverTest {
+
+    private static final CamelCatalog CATALOG = new DefaultCamelCatalog();
 
     @Test
     void projectFilesAndTheCatalog() {
@@ -39,7 +43,7 @@ class ProjectConstantResolverTest {
                 """;
         ProjectConstantResolver r = new ProjectConstantResolver(
                 Map.of("src/main/java/com/acme/Names.java", names),
-                ProjectOverviewTest.CATALOG);
+                CATALOG);
         assertThat(r.constant("com.acme.Names", "QUEUE")).isEqualTo("orders");
         assertThat(r.constant("com.other.Names", "QUEUE")).as("another package").isNull();
         // a header constant of a component

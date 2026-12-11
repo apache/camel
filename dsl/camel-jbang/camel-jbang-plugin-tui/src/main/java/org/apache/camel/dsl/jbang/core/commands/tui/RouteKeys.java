@@ -26,8 +26,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes;
 
 /**
  * The source routes of a project and the running routes, as one (CAMEL-25148). A route without an id in the source is

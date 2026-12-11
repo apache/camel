@@ -30,10 +30,10 @@ import dev.tamboui.style.Style;
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectCapabilities.Capabilities;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectCapabilities.Group;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes;
 
 /**
  * The mini panel of the architecture view (CAMEL-25147): the inside of the selected group, as a tree from where

@@ -29,8 +29,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Route;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.Overview;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Route;
 
 /**
  * Puts route descriptions and notes (typically ones an AI suggested) into the route sources, so they become part of the
