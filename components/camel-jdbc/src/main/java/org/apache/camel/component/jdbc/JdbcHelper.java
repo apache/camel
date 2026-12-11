@@ -17,11 +17,13 @@
 package org.apache.camel.component.jdbc;
 
 import java.sql.SQLException;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.apache.camel.CamelContext;
-import org.apache.camel.support.PropertyBindingSupport;
+import org.apache.camel.spi.BeanIntrospection;
+import org.apache.camel.support.PluginHelper;
 
 public final class JdbcHelper {
 
@@ -44,7 +46,18 @@ public final class JdbcHelper {
             properties.put(name, value);
         }
         try {
-            PropertyBindingSupport.bindProperties(camelContext, answer, properties);
+            // the values are data read from the database, not endpoint options: set them as given (converted to the
+            // type of the property), without resolving property placeholders or # references in them. Each value is
+            // set with the bean introspection and no reference name, and removed from the properties once it is set
+            BeanIntrospection beanIntrospection = PluginHelper.getBeanIntrospection(camelContext);
+            Iterator<Map.Entry<String, Object>> it = properties.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<String, Object> property = it.next();
+                if (beanIntrospection.setProperty(camelContext, camelContext.getTypeConverter(), answer,
+                        property.getKey(), property.getValue(), null, true, true, false)) {
+                    it.remove();
+                }
+            }
         } catch (Exception e) {
             throw new SQLException("Error setting properties on output class " + outputClass, e);
         }
