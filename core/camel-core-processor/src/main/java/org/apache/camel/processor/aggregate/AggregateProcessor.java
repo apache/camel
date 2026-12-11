@@ -58,6 +58,7 @@ import org.apache.camel.processor.BaseProcessorSupport;
 import org.apache.camel.spi.AggregationRepository;
 import org.apache.camel.spi.ExceptionHandler;
 import org.apache.camel.spi.IdAware;
+import org.apache.camel.spi.InflightRepository;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spi.OptimisticLockingAggregationRepository;
 import org.apache.camel.spi.ReactiveExecutor;
@@ -2399,7 +2400,20 @@ public class AggregateProcessor extends BaseProcessorSupport
         if (completeAllOnStop) {
             // we want to regard all pending exchanges in the repo as inflight
             Set<String> keys = getAggregationRepository().getKeys();
-            return keys != null ? keys.size() : 0;
+            int size = keys != null ? keys.size() : 0;
+            if (size > 0 && completionInterval <= 0 && completionTimeout <= 0 && completionTimeoutExpression == null
+                    && camelContext.getStatus().isStopping()) {
+                InflightRepository inflight = camelContext.getInflightRepository();
+                if ((routeId != null ? inflight.size(routeId) : inflight.size()) == 0) {
+                    // no interval or timeout completion can complete these groups during the wait, and the route is
+                    // idle, so they were formed during the wait of the shutdown strategy (such as by a deferred seda
+                    // consumer), as prepareShutdown completed the groups held when the stop started. Let the strategy
+                    // end its wait (it still waits for the queue of the consumer and for the other routes), as it then
+                    // prepares the services again, which completes these groups.
+                    return 0;
+                }
+            }
+            return size;
         } else {
             return 0;
         }
