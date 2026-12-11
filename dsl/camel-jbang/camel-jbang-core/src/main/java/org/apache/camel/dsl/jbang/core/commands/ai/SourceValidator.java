@@ -69,6 +69,9 @@ import static org.apache.camel.dsl.jbang.core.commands.ai.JavaChecks.withSibling
  */
 public final class SourceValidator {
 
+    /** The code of the diagnostics of the source validator. */
+    public static final String CODE = "source";
+
     private static final String BUILTIN_VERSION = new DefaultCamelCatalog().getCatalogVersion();
     private static volatile YamlValidator yamlValidator;
     /** The schema validators of other Camel versions, by version (CAMEL-24711). */
@@ -112,9 +115,6 @@ public final class SourceValidator {
             String fileName, String content, CamelCatalog catalog, Function<String, String> extraPropertyLine) {
         return validate(fileName, content, catalog, extraPropertyLine, null);
     }
-
-    /** The code of the diagnostics of the source validator. */
-    public static final String CODE = "source";
 
     /**
      * The messages of {@link #validate(String, String, CamelCatalog, Function)} as diagnostics: errors of code
