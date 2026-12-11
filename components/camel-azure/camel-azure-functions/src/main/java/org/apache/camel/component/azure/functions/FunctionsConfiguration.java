@@ -42,7 +42,8 @@ public class FunctionsConfiguration implements Cloneable {
     // Security parameters
     @UriParam(label = "security", security = "secret",
               description = "The ID of the Azure subscription of the function app, used by the management operations. Required when the"
-                            + " operation of the endpoint is a management operation (any operation other than invokeFunction).")
+                            + " operation of the endpoint is a management operation (any operation other than invokeFunction),"
+                            + " unless appServiceManager is set.")
     private String subscriptionId;
 
     @UriParam(label = "security",
@@ -133,14 +134,15 @@ public class FunctionsConfiguration implements Cloneable {
                             + " no FUNCTIONS_WORKER_RUNTIME.")
     private String runtime;
 
-    @UriParam(label = "producer",
-              description = "The runtime version of the function app that createFunctionApp creates. Not used yet: createFunctionApp"
-                            + " always sets the Functions runtime version ~4.")
-    private String runtimeVersion;
+    @UriParam(label = "producer", defaultValue = "~4",
+              description = "The runtime version of the function app that createFunctionApp creates, such as '~4'. Defaults to '~4'.")
+    private String runtimeVersion = "~4";
 
     @UriParam(label = "producer", security = "secret",
-              description = "The connection string of the storage account of the function app that createFunctionApp creates, set as"
-                            + " the AzureWebJobsStorage app setting. Required for createFunctionApp.")
+              description = "The connection string of the storage account of the function app that createFunctionApp creates."
+                            + " The account name is parsed from the connection string and used to look up the storage account via"
+                            + " the Azure SDK; the connection string is then set as the AzureWebJobsStorage app setting."
+                            + " Required for createFunctionApp.")
     private String storageAccountConnectionString;
 
     // Advanced parameters

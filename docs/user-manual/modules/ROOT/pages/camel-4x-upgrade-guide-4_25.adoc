@@ -593,6 +593,28 @@ Previously no checkpoint was written, so after a restart the task started at `Ev
 secret values when it starts). Now a restart replays the `SecretNewVersionCreated` events since the last checkpoint,
 up to the retention of the hub, and a matching event triggers a context reload right after startup.
 
+=== camel-azure-functions - runtimeVersion now defaults to '~4' and is sent to the SDK
+
+The `runtimeVersion` option and the `CamelAzureFunctionsRuntimeVersion` header of the `createFunctionApp` operation
+were previously documented as "Not used yet": `createFunctionApp` always set Functions runtime version 4 regardless of
+the option value. They are now fully wired into the Azure SDK builder.
+
+If a route already sets `runtimeVersion` or the header to a non-`~4` value, that value will be passed to the SDK on
+the next restart and will create the app on a different runtime. Remove the option (or the header) to keep the
+default `~4` behaviour, or leave it and ensure the value is the one you want.
+
+The `createFunctionApp` operation now also requires the storage account named in the
+`storageAccountConnectionString` connection string to already exist in the same resource group as the function app.
+Previously the SDK silently created a new STANDARD_LRS storage account; that extra account is no longer created.
+A storage account in a different resource group or subscription is not supported: `createFunctionApp` looks up the
+account by name within the function app's resource group via `storageAccounts().getByResourceGroup()`.
+The credential used by the component must have read access to the storage account and permission to list its keys.
+The `storageAccountConnectionString` is still set as the `AzureWebJobsStorage` app setting on the created function app.
+
+A connection string without an `AccountName` segment — such as a SAS URL (`BlobEndpoint=...;SharedAccessSignature=...`)
+or `UseDevelopmentStorage=true` — will cause `createFunctionApp` to fail with an `IllegalArgumentException`.
+Only standard account-key connection strings (`DefaultEndpointsProtocol=...;AccountName=...;AccountKey=...`) are supported.
+
 === camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing

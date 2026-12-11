@@ -200,11 +200,11 @@ public interface FunctionsEndpointBuilderFactory {
         }
         /**
          * The runtime version of the function app that createFunctionApp
-         * creates. Not used yet: createFunctionApp always sets the Functions
-         * runtime version 4.
+         * creates, such as '~4'. Defaults to '~4'.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: ~4
          * Group: producer
          * 
          * @param runtimeVersion the value to set
@@ -216,8 +216,10 @@ public interface FunctionsEndpointBuilderFactory {
         }
         /**
          * The connection string of the storage account of the function app that
-         * createFunctionApp creates, set as the AzureWebJobsStorage app
-         * setting. Required for createFunctionApp.
+         * createFunctionApp creates. The account name is parsed from the
+         * connection string and used to look up the storage account via the
+         * Azure SDK; the connection string is then set as the
+         * AzureWebJobsStorage app setting. Required for createFunctionApp.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -396,7 +398,8 @@ public interface FunctionsEndpointBuilderFactory {
         /**
          * The ID of the Azure subscription of the function app, used by the
          * management operations. Required when the operation of the endpoint is
-         * a management operation (any operation other than invokeFunction).
+         * a management operation (any operation other than invokeFunction),
+         * unless appServiceManager is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -852,7 +855,7 @@ public interface FunctionsEndpointBuilderFactory {
         }
         /**
          * The runtime version of the function app that createFunctionApp
-         * creates. Not used yet.
+         * creates. Overrides the runtimeVersion option.
          * 
          * The option is a: {@code String} type.
          * 
