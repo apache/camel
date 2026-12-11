@@ -41,9 +41,9 @@ public class ReactiveStreamsComponent extends DefaultComponent {
     private String threadPoolName = "CamelReactiveStreamsWorker";
     @Metadata(label = "common", defaultValue = "10",
               description = "The core number of threads of the worker thread pool of the built-in engine. The pool"
-                            + " creates threads up to this number before queuing additional tasks. It must not be"
-                            + " higher than threadPoolMaxSize. Not used when reactiveStreamsEngineConfiguration is"
-                            + " set, when the engine is a bean of the registry, or with another engine (see serviceType).")
+                            + " creates threads up to this number before queuing additional tasks. It is capped at "
+                            + "threadPoolMaxSize. Not used when reactiveStreamsEngineConfiguration is set, when the engine"
+                            + " is a bean of the registry, or with another engine (see serviceType).")
     private int threadPoolMinSize = 10;
     @Metadata(label = "common", defaultValue = "10",
               description = "The maximum number of threads of the worker thread pool of the built-in engine. It must not"

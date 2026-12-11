@@ -28,6 +28,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsBackpressureStrategy;
+import org.apache.camel.component.reactive.streams.ReactiveStreamsComponent;
+import org.apache.camel.component.reactive.streams.ReactiveStreamsConstants;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsEndpoint;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsHelper;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsNoActiveSubscriptionsException;
@@ -55,8 +57,18 @@ public class CamelPublisher implements Publisher<Exchange>, AutoCloseable {
 
     private ReactiveStreamsProducer producer;
 
+    @Deprecated(since = "4.25")
     public CamelPublisher(ExecutorService workerPool, CamelContext context, String name) {
-        this(workerPool, ReactiveStreamsBackpressureStrategy.BUFFER, name);
+        this(workerPool, backpressureStrategyOf(context), name);
+    }
+
+    private static ReactiveStreamsBackpressureStrategy backpressureStrategyOf(CamelContext context) {
+        ReactiveStreamsComponent component
+                = context.getComponent(ReactiveStreamsConstants.SCHEME, ReactiveStreamsComponent.class);
+
+        return component != null
+                ? component.getBackpressureStrategy()
+                : ReactiveStreamsBackpressureStrategy.BUFFER;
     }
 
     public CamelPublisher(
@@ -65,7 +77,7 @@ public class CamelPublisher implements Publisher<Exchange>, AutoCloseable {
                           String name) {
 
         this.workerPool = workerPool;
-        this.backpressureStrategy = backpressureStrategy;
+        this.backpressureStrategy = Objects.requireNonNull(backpressureStrategy, "backpressureStrategy");
         this.name = name;
     }
 

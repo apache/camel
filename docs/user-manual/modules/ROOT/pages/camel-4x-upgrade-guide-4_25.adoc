@@ -1006,6 +1006,7 @@ effective core pool size is adjusted to match the maximum pool size.
 
 Idle core threads can still time out after 60 seconds with the default executor
 configuration.
+
 === camel-pulsar - batchingMaxMessages, keySharedPolicy and the client of the endpoint
 
 * The producer now passes `batchingMaxMessages` as the maximum number of messages in a batch. Previously it passed

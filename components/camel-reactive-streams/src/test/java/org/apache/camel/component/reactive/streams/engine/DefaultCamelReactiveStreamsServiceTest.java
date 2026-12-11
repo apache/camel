@@ -16,8 +16,11 @@
  */
 package org.apache.camel.component.reactive.streams.engine;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadPoolExecutor;
 
+import org.apache.camel.component.reactive.streams.ReactiveStreamsBackpressureStrategy;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsComponent;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsConstants;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -67,6 +70,24 @@ public class DefaultCamelReactiveStreamsServiceTest {
             assertEquals(5, workerPool.getMaximumPoolSize());
         } finally {
             context.stop();
+        }
+    }
+
+    @Test
+    void testDeprecatedConstructorUsesConfiguredBackpressureStrategy() {
+        DefaultCamelContext context = new DefaultCamelContext();
+        ReactiveStreamsComponent component = new ReactiveStreamsComponent();
+        component.setBackpressureStrategy(ReactiveStreamsBackpressureStrategy.LATEST);
+        context.addComponent(ReactiveStreamsConstants.SCHEME, component);
+
+        ExecutorService workerPool = Executors.newSingleThreadExecutor();
+
+        try {
+            CamelPublisher publisher = new CamelPublisher(workerPool, context, "test-stream");
+
+            assertEquals(ReactiveStreamsBackpressureStrategy.LATEST, publisher.getBackpressureStrategy());
+        } finally {
+            workerPool.shutdownNow();
         }
     }
 }

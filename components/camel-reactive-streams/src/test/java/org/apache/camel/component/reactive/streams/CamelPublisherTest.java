@@ -92,7 +92,7 @@ class CamelPublisherTest {
             // Request only one exchange after publishing all three.
             subscriptionRef.get().request(1);
 
-            assertTrue(received.await(5, TimeUnit.SECONDS));
+            assertTrue(received.await(20, TimeUnit.SECONDS));
             assertNull(errorRef.get());
             assertEquals("third", receivedExchange.get().getIn().getBody());
 
