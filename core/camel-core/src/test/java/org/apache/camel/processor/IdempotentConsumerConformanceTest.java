@@ -18,13 +18,18 @@ package org.apache.camel.processor;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spi.IdempotentRepository;
 import org.apache.camel.support.KeyValueIdempotentRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -49,6 +54,15 @@ class IdempotentConsumerConformanceTest extends ContextTestSupport {
     // whether the repository has the key when the step of that name runs
     private final Map<String, Boolean> stored = new ConcurrentHashMap<>();
     private final AtomicInteger failures = new AtomicInteger();
+    // the slow exchange of notEagerFailureRemovesTheKeyOfAConcurrentExchange waits in the block until it is released
+    private final CountDownLatch slowInBlock = new CountDownLatch(1);
+    private final CountDownLatch releaseSlow = new CountDownLatch(1);
+
+    @AfterEach
+    void releaseTheSlowExchange() {
+        // a slow exchange still waiting in the block ends now, also when an assertion failed before the release
+        releaseSlow.countDown();
+    }
 
     @Override
     protected RouteBuilder createRouteBuilder() {
@@ -77,6 +91,17 @@ class IdempotentConsumerConformanceTest extends ContextTestSupport {
                         .end()
                         .process(e -> record(e, "after"));
 
+                from("direct:notSkipDuplicate")
+                        .idempotentConsumer(header("messageId"), repository).skipDuplicate(false)
+                            .to("mock:call")
+                        .end();
+
+                from("direct:notEagerConcurrent")
+                        .idempotentConsumer(header("messageId"), repository).eager(false)
+                            .process(e -> failWhenSlow(e))
+                            .to("mock:call")
+                        .end();
+
                 for (boolean eager : new boolean[] { true, false }) {
                     for (boolean removeOnFailure : new boolean[] { true, false }) {
                         from("direct:failed-" + eager + "-" + removeOnFailure)
@@ -97,6 +122,14 @@ class IdempotentConsumerConformanceTest extends ContextTestSupport {
 
     private void failFirstAttempts() {
         if (failures.getAndDecrement() > 0) {
+            throw new IllegalStateException("Forced failure");
+        }
+    }
+
+    private void failWhenSlow(Exchange exchange) throws InterruptedException {
+        if ("slow".equals(exchange.getIn().getBody(String.class))) {
+            slowInBlock.countDown();
+            releaseSlow.await(20, TimeUnit.SECONDS);
             throw new IllegalStateException("Forced failure");
         }
     }
@@ -205,5 +238,62 @@ class IdempotentConsumerConformanceTest extends ContextTestSupport {
         assertEquals(Boolean.TRUE, duplicate.getProperty(Exchange.DUPLICATE_MESSAGE));
         assertFalse(duplicate.isFailed());
         assertTrue(repository.contains("1"));
+    }
+
+    /**
+     * Model: idempotent consumer, drops. Step: with skipDuplicate=false a duplicate is not dropped: it gets the
+     * duplicate property and goes on through the steps of the block, so the call gets both messages.
+     */
+    @Test
+    void notSkipDuplicateRoutesTheDuplicateThroughTheBlock() throws Exception {
+        MockEndpoint call = getMockEndpoint("mock:call");
+        call.expectedBodiesReceived("body-1", "body-1");
+
+        Exchange first = send("direct:notSkipDuplicate", "1");
+        Exchange duplicate = send("direct:notSkipDuplicate", "1");
+
+        assertMockEndpointsSatisfied();
+        assertNull(first.getException());
+        assertNull(duplicate.getException());
+        assertNull(call.getReceivedExchanges().get(0).getProperty(Exchange.DUPLICATE_MESSAGE));
+        assertEquals(Boolean.TRUE, call.getReceivedExchanges().get(1).getProperty(Exchange.DUPLICATE_MESSAGE));
+        assertTrue(repository.contains("1"));
+    }
+
+    /**
+     * Model: idempotent consumer, ack. Step: with eager=false two exchanges with the same key both find no key and run
+     * the block. When one of them completes, its key is stored; when the other then fails, removeOnFailure (true by
+     * default) removes that key, although the failed exchange never stored it. So the same message sent again runs the
+     * block and the call again.
+     */
+    @Test
+    void notEagerFailureRemovesTheKeyOfAConcurrentExchange() throws Exception {
+        getMockEndpoint("mock:call").expectedBodiesReceived("fast", "again");
+
+        Future<Exchange> slow = template.asyncSend("direct:notEagerConcurrent", exchange -> {
+            exchange.getIn().setBody("slow");
+            exchange.getIn().setHeader("messageId", "1");
+        });
+        assertTrue(slowInBlock.await(20, TimeUnit.SECONDS), "The slow exchange should be in the block");
+
+        Exchange fast = template.send("direct:notEagerConcurrent", exchange -> {
+            exchange.getIn().setBody("fast");
+            exchange.getIn().setHeader("messageId", "1");
+        });
+        assertNull(fast.getException());
+        assertTrue(repository.contains("1"), "The key should be stored when the fast exchange completes");
+
+        releaseSlow.countDown();
+        assertNotNull(slow.get(20, TimeUnit.SECONDS).getException());
+        assertFalse(repository.contains("1"), "The failure of the slow exchange should remove the key");
+
+        Exchange again = template.send("direct:notEagerConcurrent", exchange -> {
+            exchange.getIn().setBody("again");
+            exchange.getIn().setHeader("messageId", "1");
+        });
+
+        assertMockEndpointsSatisfied();
+        assertNull(again.getException());
+        assertNull(again.getProperty(Exchange.DUPLICATE_MESSAGE));
     }
 }
