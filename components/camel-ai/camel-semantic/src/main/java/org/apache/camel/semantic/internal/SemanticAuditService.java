@@ -674,7 +674,8 @@ public final class SemanticAuditService extends ServiceSupport {
             Object breadcrumb = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID);
             if (breadcrumb == null && Boolean.TRUE.equals(exchange.getContext().isUseBreadcrumb())) {
                 // the header may be gone (headers removed, or the original message restored): use the breadcrumb that
-                // the exchange keeps, as it is, so nothing is converted here either
+                // the unit of work keeps on the exchange. It is read as it is, and on purpose not with
+                // ExchangeHelper.getBreadcrumbId, as that converts to a String and the audit must not convert
                 breadcrumb = exchange.getProperty(ExchangePropertyKey.BREADCRUMB_ID);
             }
             // Preserve Camel's exact identifier; auditing must not generate or rewrite it.
