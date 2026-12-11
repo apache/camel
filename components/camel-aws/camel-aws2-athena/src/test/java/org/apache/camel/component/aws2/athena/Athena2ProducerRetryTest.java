@@ -16,8 +16,10 @@
  */
 package org.apache.camel.component.aws2.athena;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import org.apache.camel.EndpointInject;
 import org.apache.camel.builder.RouteBuilder;
@@ -47,6 +49,7 @@ public class Athena2ProducerRetryTest extends CamelTestSupport {
     private MockEndpoint mockResult;
 
     private final List<String> capturedClientRequestTokens = new ArrayList<>();
+    private final List<StartQueryExecutionRequest> capturedStartRequests = new ArrayList<>();
     private int queryExecutionCallCount = 0;
 
     @Test
@@ -62,10 +65,13 @@ public class Athena2ProducerRetryTest extends CamelTestSupport {
         mockResult.assertIsSatisfied();
 
         // Verify that we captured multiple tokens (original + retries)
+        // First attempt sends the token unchanged; retries use a UUID derived from token + attempt number
         assertThat(capturedClientRequestTokens).hasSize(3);
-        assertThat(capturedClientRequestTokens.get(0)).isEqualTo("my-token-attempt-0");
-        assertThat(capturedClientRequestTokens.get(1)).isEqualTo("my-token-attempt-1");
-        assertThat(capturedClientRequestTokens.get(2)).isEqualTo("my-token-attempt-2");
+        assertThat(capturedClientRequestTokens.get(0)).isEqualTo("my-token");
+        assertThat(capturedClientRequestTokens.get(1))
+                .isEqualTo(UUID.nameUUIDFromBytes("my-token#1".getBytes(StandardCharsets.UTF_8)).toString());
+        assertThat(capturedClientRequestTokens.get(2))
+                .isEqualTo(UUID.nameUUIDFromBytes("my-token#2".getBytes(StandardCharsets.UTF_8)).toString());
     }
 
     @Test
@@ -88,6 +94,10 @@ public class Athena2ProducerRetryTest extends CamelTestSupport {
         template.sendBody("direct:start-no-output-location", "SELECT * FROM table");
 
         mockResult.assertIsSatisfied();
+
+        // No output location means no resultConfiguration should be set on the request
+        assertThat(capturedStartRequests).hasSize(1);
+        assertThat(capturedStartRequests.get(0).resultConfiguration()).isNull();
     }
 
     @Override
@@ -101,28 +111,31 @@ public class Athena2ProducerRetryTest extends CamelTestSupport {
                         .to("aws2-athena://test?amazonAthenaClient=#athenaClient"
                             + "&maxAttempts=3"
                             + "&retry=always"
-                            + "&waitTimeout=10"
+                            + "&waitTimeout=10000"
                             + "&delay=1"
                             + "&initialDelay=1"
-                            + "&outputLocation=s3://bucket/path")
+                            + "&outputLocation=s3://bucket/path"
+                            + "&useMessageBodyForSql=true")
                         .to("mock:result");
 
                 from("direct:start-no-token")
                         .to("aws2-athena://test?amazonAthenaClient=#athenaClient"
                             + "&maxAttempts=3"
                             + "&retry=always"
-                            + "&waitTimeout=10"
+                            + "&waitTimeout=10000"
                             + "&delay=1"
                             + "&initialDelay=1"
-                            + "&outputLocation=s3://bucket/path")
+                            + "&outputLocation=s3://bucket/path"
+                            + "&useMessageBodyForSql=true")
                         .to("mock:result");
 
                 from("direct:start-no-output-location")
                         .to("aws2-athena://test?amazonAthenaClient=#athenaClient"
                             + "&maxAttempts=1"
-                            + "&waitTimeout=10"
+                            + "&waitTimeout=10000"
                             + "&delay=1"
-                            + "&initialDelay=1")
+                            + "&initialDelay=1"
+                            + "&useMessageBodyForSql=true")
                         .to("mock:result");
 
                 getContext().getRegistry().bind("athenaClient", athenaClient);
@@ -133,10 +146,11 @@ public class Athena2ProducerRetryTest extends CamelTestSupport {
     private AthenaClient createMockAthenaClient() {
         AthenaClient athenaClient = mock(AthenaClient.class);
 
-        // Mock startQueryExecution to capture the clientRequestToken
+        // Mock startQueryExecution to capture the clientRequestToken and request
         when(athenaClient.startQueryExecution(any(StartQueryExecutionRequest.class)))
                 .thenAnswer(invocation -> {
                     StartQueryExecutionRequest request = invocation.getArgument(0);
+                    capturedStartRequests.add(request);
                     if (request.clientRequestToken() != null) {
                         capturedClientRequestTokens.add(request.clientRequestToken());
                     }
@@ -175,6 +189,7 @@ public class Athena2ProducerRetryTest extends CamelTestSupport {
     @Override
     public void doPreSetup() {
         capturedClientRequestTokens.clear();
+        capturedStartRequests.clear();
         queryExecutionCallCount = 0;
     }
 }
