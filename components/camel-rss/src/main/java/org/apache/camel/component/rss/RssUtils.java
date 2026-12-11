@@ -55,11 +55,23 @@ public final class RssUtils {
     private static SyndFeed createSyndFeed(String feedUri, int connectTimeout, int readTimeout)
             throws IOException, FeedException {
         URLConnection connection = URI.create(feedUri).toURL().openConnection();
-        connection.setConnectTimeout(connectTimeout);
-        connection.setReadTimeout(readTimeout);
-        // XmlReader reads the charset from the Content-Type header for http, as XmlReader(URL) did
-        // for http, the Content-Type header can give the charset of the feed, as XmlReader(URL) did; the stream is
-        // a resource of its own, so it is closed also when the XmlReader constructor fails
+        // 0 or less keeps the default of the JVM (the sun.net.client.defaultConnectTimeout and defaultReadTimeout
+        // system properties, else no timeout)
+        if (connectTimeout > 0) {
+            connection.setConnectTimeout(connectTimeout);
+        }
+        if (readTimeout > 0) {
+            connection.setReadTimeout(readTimeout);
+        }
+        if (connection instanceof HttpURLConnection) {
+            // the same User-Agent as XmlReader(URL) sent
+            Package pkg = XmlReader.class.getPackage();
+            String agent = pkg.getImplementationTitle() != null && pkg.getImplementationVersion() != null
+                    ? pkg.getImplementationTitle() + "/" + pkg.getImplementationVersion() : "ROME";
+            connection.setRequestProperty("User-Agent", agent);
+        }
+        // the stream is a resource of its own, so it is closed also when the XmlReader constructor fails;
+        // for http, XmlReader takes the charset from the Content-Type header, as XmlReader(URL) did
         try (InputStream in = connection.getInputStream();
              XmlReader reader = connection instanceof HttpURLConnection
                      ? new XmlReader(in, connection.getContentType(), true)

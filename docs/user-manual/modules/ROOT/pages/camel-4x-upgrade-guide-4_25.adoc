@@ -2125,7 +2125,9 @@ accepts no form with 415 before the body is read, as before; a contract-first AP
 The `rss` consumer now reads the feed with a connect timeout and a read timeout, set with the new `connectTimeout` and
 `readTimeout` endpoint options, which default to 30 seconds each. Before, the consumer had no timeouts, so a server that
 did not answer blocked the poll thread forever. A poll now fails when the server does not connect or send data within
-these timeouts. Set them to 0 to wait without a limit, as before. As the endpoint has lenient properties, a uri that
+these timeouts. The new defaults take precedence over the `sun.net.client.defaultConnectTimeout` and `sun.net.client.defaultReadTimeout`
+system properties. Set the options to 0 to keep the previous behaviour, where these system properties apply, and
+without them there is no limit. As the endpoint has lenient properties, a uri that
 already had a `connectTimeout` or `readTimeout` query parameter for the server of the feed now sets these options
 instead, and the parameter is no longer sent to the server.
 

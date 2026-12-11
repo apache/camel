@@ -52,11 +52,14 @@ public class RssEndpoint extends FeedEndpoint implements EndpointServiceLocation
     protected static final Logger LOG = LoggerFactory.getLogger(RssEndpoint.class);
 
     @UriParam(defaultValue = "30000",
-              description = "The timeout in milliseconds to connect to the server of the feed. 0 means no timeout.")
+              description = "The timeout in milliseconds to connect to the server of the feed. 0 or less uses the"
+                            + " default of the JVM, which is no timeout unless the sun.net.client.defaultConnectTimeout"
+                            + " system property is set.")
     private int connectTimeout = 30000;
     @UriParam(defaultValue = "30000",
               description = "The timeout in milliseconds to wait for data from the server of the feed once connected. 0"
-                            + " means no timeout.")
+                            + " or less uses the default of the JVM, which is no timeout unless the"
+                            + " sun.net.client.defaultReadTimeout system property is set.")
     private int readTimeout = 30000;
 
     public RssEndpoint() {
