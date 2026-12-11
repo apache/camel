@@ -49,10 +49,10 @@ class SourceAssistTest {
             """.split("\\n"));
 
     @Test
-    void aProjectOfNoKnownVersionUsesTheCatalogOfTheCli() {
+    void aProjectOfNoGivenVersionUsesTheCatalogOfTheCli() {
         SourceAssist assist = new SourceAssist(AssistProject.of(null));
-        assertThat(assist.getCatalog()).isNull();
-        assertThat(assist.validationCatalog()).isNotNull();
+        assertThat(assist.getCatalog()).isNotNull();
+        assertThat(assist.validationCatalog()).isSameAs(assist.getCatalog());
         // the components a from can consume from, and a to send to
         assertThat(assist.provideComponentNameCompletions("consumer")).extracting(CompletionItem::key)
                 .contains("timer", "kafka").doesNotContain("log");
