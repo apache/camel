@@ -64,7 +64,8 @@ for comp in ${COMPLIST[*]}; do
 done
 YAML_DSL_JAR="${DOWNLOAD}/${VERSION}/camel-yaml-dsl-${VERSION}.jar"
 wget --no-check-certificate -O "${YAML_DSL_JAR}" \
-  "https://repository.apache.org/content/repositories/releases/org/apache/camel/camel-yaml-dsl/${VERSION}/camel-yaml-dsl-${VERSION}.jar"
+  "https://repository.apache.org/content/repositories/releases/org/apache/camel/camel-yaml-dsl/${VERSION}/camel-yaml-dsl-${VERSION}.jar" \
+  || { echo "ERROR: failed to download camel-yaml-dsl-${VERSION}.jar"; exit 1; }
 echo
 
 echo "################################################################################"
@@ -86,7 +87,7 @@ for comp in ${COMPLIST[*]}; do
   # update_latest_released_schema("${SITE_DIR}/content/schema/${dest}/")
 done
 mkdir -p ${SITE_DIR}/${VERSION}/camel-website/static/schema/yaml-dsl/
-for schema in ${YAML_SCHEMAS[*]}; do
+for schema in "${YAML_SCHEMAS[@]}"; do
   if unzip -l "${YAML_DSL_JAR}" "schema/${schema}.json" > /dev/null 2>&1; then
     unzip -p "${YAML_DSL_JAR}" "schema/${schema}.json" > "${SITE_DIR}/${VERSION}/camel-website/static/schema/yaml-dsl/${schema}-${VERSION}.json"
   else
