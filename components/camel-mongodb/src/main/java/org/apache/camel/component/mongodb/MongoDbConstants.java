@@ -81,7 +81,8 @@ public final class MongoDbConstants {
     public static final String COLLECTION = "CamelMongoDbCollection";
     @Metadata(label = "producer",
               description = "The indexes to create on the collection of the CamelMongoDbCollection header, instead of"
-                            + " those of collectionIndex. Used only when dynamicity is enabled.",
+                            + " those of collectionIndex. The producer creates each index once per collection, and again"
+                            + " after it is restarted. Used only when dynamicity is enabled.",
               javaType = "List<org.bson.conversions.Bson>")
     public static final String COLLECTION_INDEX = "CamelMongoDbCollectionIndex";
     @Metadata(label = "producer findAll", description = "The maximum number of documents that findAll returns.",

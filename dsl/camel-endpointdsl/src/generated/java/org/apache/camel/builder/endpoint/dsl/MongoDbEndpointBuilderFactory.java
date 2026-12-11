@@ -4184,8 +4184,9 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * The indexes to create on the collection of the CamelMongoDbCollection
-         * header, instead of those of collectionIndex. Used only when
-         * dynamicity is enabled.
+         * header, instead of those of collectionIndex. The producer creates
+         * each index once per collection, and again after it is restarted. Used
+         * only when dynamicity is enabled.
          * 
          * The option is a: {@code List<org.bson.conversions.Bson>} type.
          * 

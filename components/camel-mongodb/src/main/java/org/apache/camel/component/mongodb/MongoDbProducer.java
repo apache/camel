@@ -101,6 +101,8 @@ public class MongoDbProducer extends DefaultProducer {
     // the indexes this producer created on the collections of the CamelMongoDbCollection header, so that it does not
     // ask the server to create them again on every exchange; bounded, as a header can name any number of collections
     private final Map<String, Boolean> createdIndexes = LRUCacheFactory.newLRUCache(MAX_CREATED_INDEXES);
+    // the indexes of the collectionIndex option, parsed once when the producer starts
+    private List<Bson> collectionIndexes = List.of();
 
     {
         bind(MongoDbOperation.aggregate, createDoAggregate());
@@ -125,6 +127,14 @@ public class MongoDbProducer extends DefaultProducer {
     public MongoDbProducer(MongoDbEndpoint endpoint) {
         super(endpoint);
         this.endpoint = endpoint;
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        if (endpoint.isDynamicity()) {
+            collectionIndexes = endpoint.createIndex();
+        }
+        super.doStart();
     }
 
     @Override
@@ -244,7 +254,7 @@ public class MongoDbProducer extends DefaultProducer {
                 dbCol = db.getCollection(dynamicCollection, Document.class);
 
                 // on the fly add index
-                ensureIndexOnce(dbCol, dynamicIndex == null ? endpoint.createIndex() : dynamicIndex);
+                ensureIndexOnce(dbCol, dynamicIndex == null ? collectionIndexes : dynamicIndex);
             }
         }
 

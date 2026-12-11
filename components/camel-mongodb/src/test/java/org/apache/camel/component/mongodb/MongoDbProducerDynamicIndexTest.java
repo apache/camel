@@ -27,6 +27,7 @@ import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Indexes;
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelExecutionException;
+import org.apache.camel.Exchange;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
@@ -39,6 +40,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -94,6 +96,29 @@ class MongoDbProducerDynamicIndexTest extends CamelTestSupport {
         send(headers);
 
         verify(one, times(2)).createIndex(new Document("a", 1));
+    }
+
+    @Test
+    void collectionIndexIsParsedOnceWhenTheProducerStarts() throws Exception {
+        MongoDbEndpoint endpoint
+                = spy(context.getEndpoints().stream().filter(MongoDbEndpoint.class::isInstance).map(MongoDbEndpoint.class::cast)
+                        .findFirst().orElseThrow());
+        MongoDbProducer producer = new MongoDbProducer(endpoint);
+        producer.start();
+        try {
+            for (String collection : List.of("one", "one", "two")) {
+                Exchange exchange = endpoint.createExchange();
+                exchange.getIn().setHeader(MongoDbConstants.COLLECTION, collection);
+                exchange.getIn().setBody("{\"a\": 1}");
+                producer.process(exchange);
+            }
+        } finally {
+            producer.stop();
+        }
+
+        verify(endpoint, times(1)).createIndex();
+        verify(one, times(1)).createIndex(new Document("a", 1));
+        verify(two, times(1)).createIndex(new Document("a", 1));
     }
 
     @Test
