@@ -42,7 +42,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class Dhis2GetTestCase {
+public class Dhis2GetTest {
     @Mock
     private Dhis2Client dhis2Client;
 

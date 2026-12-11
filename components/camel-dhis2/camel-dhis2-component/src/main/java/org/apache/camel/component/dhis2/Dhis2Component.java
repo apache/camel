@@ -66,54 +66,49 @@ public class Dhis2Component extends AbstractApiComponent<Dhis2ApiName, Dhis2Conf
     }
 
     public Dhis2Client getClient(Dhis2Configuration endpointConfiguration) {
-        if (this.configuration != null && endpointConfiguration.sameConnection(this.configuration)) {
+        Dhis2Configuration componentConfiguration = getConfiguration();
+        if (componentConfiguration != null && endpointConfiguration.sameConnection(componentConfiguration)) {
             lock.lock();
             try {
                 if (this.dhis2Client == null) {
-                    if (endpointConfiguration.getClient() != null) {
-                        this.dhis2Client = endpointConfiguration.getClient();
-                    } else if (isNotEmpty(endpointConfiguration.getPersonalAccessToken())) {
-                        this.dhis2Client = Dhis2ClientBuilder.newClient(endpointConfiguration.getBaseApiUrl(),
-                                endpointConfiguration.getPersonalAccessToken()).build();
-                    } else {
-                        this.dhis2Client = Dhis2ClientBuilder.newClient(endpointConfiguration.getBaseApiUrl(),
-                                endpointConfiguration.getUsername(), endpointConfiguration.getPassword()).build();
-                    }
+                    this.dhis2Client = createClient(endpointConfiguration);
                 }
             } finally {
                 lock.unlock();
             }
-
             return this.dhis2Client;
         } else {
-            if (endpointConfiguration.getClient() != null) {
-                if (endpointConfiguration.getBaseApiUrl() != null || endpointConfiguration.getPersonalAccessToken() != null
-                        || endpointConfiguration.getUsername() != null || endpointConfiguration.getPassword() != null) {
-                    throw new RuntimeCamelException(
-                            "Bad DHIS2 endpoint configuration: client option is mutually exclusive to baseApiUrl, username, password, and personalAccessToken. Either set (1) `client`, or (2) `baseApiUrl` and `username` and `password`, or (3) `baseApiUrl` and `personalAccessToken`");
-                }
+            return createClient(endpointConfiguration);
+        }
+    }
 
-                return endpointConfiguration.getClient();
+    private static Dhis2Client createClient(Dhis2Configuration configuration) {
+        if (configuration.getClient() != null) {
+            if (configuration.getBaseApiUrl() != null || configuration.getPersonalAccessToken() != null
+                    || configuration.getUsername() != null || configuration.getPassword() != null) {
+                throw new RuntimeCamelException(
+                        "Bad DHIS2 endpoint configuration: client option is mutually exclusive to baseApiUrl, username, password, and personalAccessToken. Either set (1) `client`, or (2) `baseApiUrl` and `username` and `password`, or (3) `baseApiUrl` and `personalAccessToken`");
+            }
+            return configuration.getClient();
+        } else {
+            if (isNotEmpty(configuration.getPersonalAccessToken())
+                    && (isNotEmpty(configuration.getUsername())
+                            || isNotEmpty(configuration.getPassword()))) {
+                throw new RuntimeCamelException(
+                        "Bad DHIS2 authentication configuration: Personal access token authentication and basic authentication are mutually exclusive. Either set `personalAccessToken` or both `username` and `password`");
+            }
+
+            if (configuration.getBaseApiUrl() == null || configuration.getBaseApiUrl().trim().isEmpty()) {
+                throw new IllegalArgumentException(
+                        "baseApiUrl must be set when client is not provided");
+            }
+
+            if (isNotEmpty(configuration.getPersonalAccessToken())) {
+                return Dhis2ClientBuilder.newClient(configuration.getBaseApiUrl(),
+                        configuration.getPersonalAccessToken()).build();
             } else {
-                if (isNotEmpty(endpointConfiguration.getPersonalAccessToken())
-                        && (isNotEmpty(endpointConfiguration.getUsername())
-                                || isNotEmpty(endpointConfiguration.getPassword()))) {
-                    throw new RuntimeCamelException(
-                            "Bad DHIS2 authentication configuration: Personal access token authentication and basic authentication are mutually exclusive. Either set `personalAccessToken` or both `username` and `password`");
-                }
-
-                if (endpointConfiguration.getBaseApiUrl() == null || endpointConfiguration.getBaseApiUrl().trim().isEmpty()) {
-                    throw new IllegalArgumentException(
-                            "baseApiUrl must be set when client is not provided");
-                }
-
-                if (isNotEmpty(endpointConfiguration.getPersonalAccessToken())) {
-                    return Dhis2ClientBuilder.newClient(endpointConfiguration.getBaseApiUrl(),
-                            endpointConfiguration.getPersonalAccessToken()).build();
-                } else {
-                    return Dhis2ClientBuilder.newClient(endpointConfiguration.getBaseApiUrl(),
-                            endpointConfiguration.getUsername(), endpointConfiguration.getPassword()).build();
-                }
+                return Dhis2ClientBuilder.newClient(configuration.getBaseApiUrl(),
+                        configuration.getUsername(), configuration.getPassword()).build();
             }
         }
     }

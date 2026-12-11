@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class Dhis2ComponentTestCase {
+public class Dhis2ComponentTest {
     @Test
     public void testGetClientThrowsExceptionGivenDhis2ConfigurationWithDhis2ClientAndBaseApiUrl() {
         Dhis2Configuration dhis2Configuration = new Dhis2Configuration();
