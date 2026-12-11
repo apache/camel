@@ -29,6 +29,8 @@ import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.CamelCommand;
+import org.apache.camel.dsl.jbang.core.commands.ai.DeprecationChecks;
+import org.apache.camel.dsl.jbang.core.commands.ai.RouteAssist;
 import org.apache.camel.dsl.jbang.core.commands.ai.SourceValidator;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.JsonOutput;
@@ -50,7 +52,7 @@ public class SourceValidateCommand extends CamelCommand {
     CatalogVersionMixin catalogVersion;
 
     @Option(name = "json", hasValue = false,
-            description = "Output in JSON Format: valid, file and errors of each file, as the MCP tool"
+            description = "Output in JSON Format: valid, file, errors and notes of each file, as the MCP tool"
                           + " camel_validate_source answers")
     boolean jsonOutput;
 
@@ -61,6 +63,7 @@ public class SourceValidateCommand extends CamelCommand {
         CamelCatalog catalog = loaded.catalog();
         YamlValidator schemaValidator = loaded.camelVersion() != null ? catalogVersion.yamlValidator(loaded, false) : null;
         Map<String, List<String>> reports = new LinkedHashMap<>();
+        Map<String, List<String>> notes = new LinkedHashMap<>();
         for (String n : files) {
             File f = new File(n);
             if (!SourceValidator.isValidatableFile(n)) {
@@ -71,6 +74,14 @@ public class SourceValidateCommand extends CamelCommand {
             File parent = f.getAbsoluteFile().getParentFile();
             reports.put(n, SourceValidator.validate(f.getName(), content, catalog, null,
                     parent != null ? parent.toPath() : null, schemaValidator));
+            // what is deprecated is a note: the route works, so the file stays valid (CAMEL-28275)
+            List<String> deprecated = SourceValidator.isCitrusTest(n)
+                    ? List.of()
+                    : DeprecationChecks.notes(f.getName(), content, catalog,
+                            RouteAssist.javaSources(parent != null ? parent.toPath() : null));
+            if (!deprecated.isEmpty()) {
+                notes.put(n, deprecated);
+            }
         }
         if (reports.isEmpty()) {
             // before, "Validation success (files:0)" with exit code 0
@@ -79,7 +90,9 @@ public class SourceValidateCommand extends CamelCommand {
         int count = reports.values().stream().mapToInt(List::size).sum();
         if (jsonOutput) {
             JsonOutput.printList(printer(),
-                    reports.entrySet().stream().map(e -> ValidateJson.file(e.getKey(), e.getValue())).toList());
+                    reports.entrySet().stream()
+                            .map(e -> ValidateJson.file(e.getKey(), e.getValue(), notes.get(e.getKey())))
+                            .toList());
             return count > 0 ? 1 : 0;
         }
         if (count > 0) {
@@ -95,9 +108,28 @@ public class SourceValidateCommand extends CamelCommand {
                 }
             }
             printer().println(sb.toString());
+            printNotes(notes);
             return 1;
         }
         printer().println("Validation success (files:" + reports.size() + ")");
+        printNotes(notes);
         return 0;
+    }
+
+    /** The notes of the files: what works but is deprecated. They do not change the exit code. */
+    private void printNotes(Map<String, List<String>> notes) {
+        if (notes.isEmpty()) {
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("\nNotes (notes:").append(notes.values().stream().mapToInt(List::size).sum()).append(")\n\n");
+        for (var e : notes.entrySet()) {
+            sb.append("\tFile: ").append(e.getKey()).append("\n");
+            for (String msg : e.getValue()) {
+                sb.append("\t\t").append(msg).append("\n");
+            }
+            sb.append("\n");
+        }
+        printer().println(sb.toString());
     }
 }

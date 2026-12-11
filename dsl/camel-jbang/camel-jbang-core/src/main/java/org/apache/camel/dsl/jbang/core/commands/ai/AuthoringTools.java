@@ -684,6 +684,7 @@ public final class AuthoringTools {
         result.put("errors", new JsonArray(errors));
         putKameletGuide(result, file, errors);
         putFileNotes(result, file, content);
+        putDeprecationNotes(result, dir, file, content, ctx.catalog());
         // the problems whose fix is certain, as edits an agent can apply (camel_edit_file find/replace)
         JsonArray fixes = new JsonArray();
         String[] lines = content.split("\n", -1);
@@ -1642,6 +1643,23 @@ public final class AuthoringTools {
         }
     }
 
+    /**
+     * The deprecated components, endpoint options, EIPs and EIP options a route file uses, added to its notes: the
+     * route works, so they do not refuse a write (CAMEL-28275).
+     */
+    private static void putDeprecationNotes(
+            JsonObject result, Path dir, String file, String content, CamelCatalog catalog) {
+        if (file == null || SourceValidator.isCitrusTest(file)) {
+            return;
+        }
+        List<String> deprecated = DeprecationChecks.notes(file, content, catalog, RouteAssist.javaSources(dir));
+        if (!deprecated.isEmpty()) {
+            JsonArray notes = result.get("notes") instanceof JsonArray existing ? existing : new JsonArray();
+            notes.addAll(deprecated);
+            result.put("notes", notes);
+        }
+    }
+
     private static final Pattern JAVA_PACKAGE = Pattern.compile("^\\s*package\\s+([\\w.]+)\\s*;", Pattern.MULTILINE);
 
     /** The package a Java source declares, or the empty string for none. */
@@ -1942,6 +1960,7 @@ public final class AuthoringTools {
         List<WriteNotes.UnusedProperty> unusedProperties = List.of();
         if (validate && !citrusTest) {
             putFileNotes(result, file, content);
+            putDeprecationNotes(result, dir, file, content, ctx.catalog());
             String lower = file.toLowerCase(Locale.ROOT);
             boolean yaml = lower.endsWith(".yaml") || lower.endsWith(".yml");
             boolean kamelet = lower.endsWith(".kamelet.yaml") || lower.endsWith(".kamelet.yml");

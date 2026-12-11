@@ -40,7 +40,6 @@ import java.util.regex.Pattern;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.ai.KameletChecks;
-import org.apache.camel.dsl.jbang.core.commands.ai.KameletDefinitions;
 import org.apache.camel.dsl.jbang.core.commands.ai.RouteAssist;
 import org.apache.camel.dsl.jbang.core.commands.ai.RouteNodes;
 import org.apache.camel.dsl.jbang.core.commands.ai.SourceValidator;
@@ -915,6 +914,11 @@ final class SourceEditAssist {
             return provideComponentNameCompletions(context.substring(9));
         }
 
+        // the path of a uri: the Kamelet of kamelet:, the api and method of an API component (CAMEL-28275)
+        if (context.startsWith("yaml-path:")) {
+            return EndpointPathAssist.pathCompletions(validationCatalog(), context.substring(10), directory, rootDir);
+        }
+
         // tree-driven YAML DSL completion (EIPs, expressions, languages, data formats, route options, top-level)
         if (context.startsWith("yaml-tree:")) {
             return provideTreeCompletions(context.substring(10));
@@ -973,7 +977,7 @@ final class SourceEditAssist {
 
         List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
         if ("kamelet".equals(componentName)) {
-            items.addAll(kameletPropertyCompletions(uri, directory, existingKeys));
+            items.addAll(EndpointPathAssist.kameletPropertyCompletions(uri, directory, existingKeys));
         }
         for (ComponentModel.EndpointOptionModel opt : model.getEndpointOptions()) {
             if (!includeEndpointOption(opt, isConsumer)) {
@@ -993,39 +997,6 @@ final class SourceEditAssist {
                 .thenComparing(i -> i.group() == null || !i.group().startsWith(AutocompletePopup.KAMELET_GROUP))
                 .thenComparing((a, b) -> Boolean.compare(b.required(), a.required()))
                 .thenComparing(AutocompletePopup.CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
-        return items;
-    }
-
-    /**
-     * The properties of the Kamelet a kamelet: uri names, the ones not set yet: what goes under parameters: beside the
-     * options of the kamelet component itself (routeId, timeout...), which are all a model or a user saw before.
-     */
-    static List<AutocompletePopup.CompletionItem> kameletPropertyCompletions(
-            String uri, Path directory, Set<String> existingKeys) {
-        if (uri == null || !uri.startsWith("kamelet:")) {
-            return List.of();
-        }
-        String name = uri.substring("kamelet:".length());
-        int end = name.length();
-        for (char c : new char[] { '?', '/' }) {
-            int i = name.indexOf(c);
-            if (i >= 0) {
-                end = Math.min(end, i);
-            }
-        }
-        KameletDefinitions.Definition def = KameletDefinitions.find(name.substring(0, end).trim(), directory);
-        if (def == null) {
-            return List.of();
-        }
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
-        for (KameletDefinitions.Property p : def.properties()) {
-            if (existingKeys.contains(p.name())) {
-                continue;
-            }
-            items.add(new AutocompletePopup.CompletionItem(
-                    p.name(), p.description(), p.type() != null ? p.type() : "string", p.defaultValue(), false, null,
-                    AutocompletePopup.KAMELET_GROUP + def.name(), p.required()));
-        }
         return items;
     }
 
@@ -1283,6 +1254,11 @@ final class SourceEditAssist {
         }
         String nodeName = parts[0];
         String optionName = parts[1];
+
+        // the name of the kamelet EIP is a Kamelet (CAMEL-28275)
+        if ("kamelet".equals(nodeName.substring(nodeName.lastIndexOf('/') + 1)) && "name".equals(optionName)) {
+            return EndpointPathAssist.kameletNames(rootDir);
+        }
 
         JsonObject node = getTreeNode(nodeName);
         if (node == null) {

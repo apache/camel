@@ -72,7 +72,6 @@ class SourceSizeTest {
             OverviewTab.renderThroughputChart 158
             SendMessagePopup.doSend 156
             SendMessagePopup.handleKeyEvent 220
-            SourceEditAssist.java 2006
             SourceViewer.handleEditKeyEvent 231
             SourceViewer.java 2942
             SourceViewer.renderContent 207
