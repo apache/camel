@@ -21,11 +21,9 @@ import java.net.URI;
 import com.atlassian.jira.rest.client.api.IssueRestClient;
 import com.atlassian.jira.rest.client.api.JiraRestClient;
 import com.atlassian.jira.rest.client.api.domain.Comment;
-import com.atlassian.jira.rest.client.api.domain.Issue;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.jira.JiraEndpoint;
 import org.apache.camel.support.DefaultProducer;
-import org.joda.time.DateTime;
 
 public class AddCommentProducer extends DefaultProducer {
 
@@ -41,14 +39,15 @@ public class AddCommentProducer extends DefaultProducer {
         if (commentStr == null) {
             throw new IllegalArgumentException("Missing exchange body, it should specify the string comment.");
         }
-        JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
+        JiraEndpoint endpoint = (JiraEndpoint) getEndpoint();
+        JiraRestClient client = endpoint.getClient();
         IssueRestClient issueClient = client.getIssueClient();
-        Issue issue = issueClient.getIssue(issueKey).claim();
-        URI commentsUri = issue.getCommentsUri();
-        DateTime now = DateTime.now();
+        // read the issue first, so that an issue that does not exist fails the exchange
+        issueClient.getIssue(issueKey).claim();
+        URI commentsUri = JiraIssueUris.commentsUri(endpoint.getConfiguration().getJiraUrl(), issueKey);
         // there is a bug in addComment, it doesn't use the author parameter to add the comment
         // it uses the authenticated username. https://ecosystem.atlassian.net/browse/JRJC-241
-        Comment comment = new Comment(issue.getSelf(), commentStr, null, null, now, null, null, null);
+        Comment comment = Comment.valueOf(commentStr);
         issueClient.addComment(commentsUri, comment);
     }
 }

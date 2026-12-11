@@ -68,7 +68,7 @@ public class OAuthAsynchronousHttpClientFactory {
 
         final HttpClient httpClient = defaultHttpClientFactory.create(options);
 
-        return new OAuthHttpClientDecorator(httpClient, authenticationHandler) {
+        return new OAuthHttpClientDecorator(httpClient, authenticationHandler, serverUri) {
             @Override
             public void destroy() throws Exception {
                 defaultHttpClientFactory.dispose(httpClient);
