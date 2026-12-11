@@ -52,6 +52,23 @@ public interface Dhis2ComponentBuilderFactory {
      */
     interface Dhis2ComponentBuilder extends ComponentBuilder<Dhis2Component> {
     
+        /**
+         * The base URL of the DHIS2 Web API, such as
+         * https://play.dhis2.org/2.39.1.1/api. The path of each call is
+         * resolved against it. Required unless the client option is set.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: common
+         * 
+         * @param baseApiUrl the value to set
+         * @return the dsl builder
+         */
+        default Dhis2ComponentBuilder baseApiUrl(java.lang.String baseApiUrl) {
+            doSetProperty("baseApiUrl", baseApiUrl);
+            return this;
+        }
+    
         
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
@@ -128,7 +145,27 @@ public interface Dhis2ComponentBuilderFactory {
         }
     
         /**
-         * Component configuration.
+         * A custom org.hisp.dhis.integration.sdk.api.Dhis2Client of the DHIS2
+         * Java SDK to use, instead of one built from baseApiUrl and the
+         * credentials. Cannot be combined with the baseApiUrl, username,
+         * password and personalAccessToken options.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.hisp.dhis.integration.sdk.api.Dhis2Client&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param client the value to set
+         * @return the dsl builder
+         */
+        default Dhis2ComponentBuilder client(org.hisp.dhis.integration.sdk.api.Dhis2Client client) {
+            doSetProperty("client", client);
+            return this;
+        }
+    
+        /**
+         * The shared configuration, whose options are the defaults of every
+         * endpoint of this component.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.dhis2.Dhis2Configuration&lt;/code&gt; type.
@@ -142,6 +179,56 @@ public interface Dhis2ComponentBuilderFactory {
             doSetProperty("configuration", configuration);
             return this;
         }
+    
+        /**
+         * The password of the DHIS2 user given by the username option, for HTTP
+         * Basic authentication.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * @param password the value to set
+         * @return the dsl builder
+         */
+        default Dhis2ComponentBuilder password(java.lang.String password) {
+            doSetProperty("password", password);
+            return this;
+        }
+    
+        /**
+         * The personal access token to authenticate with DHIS2, sent as an
+         * ApiToken in the Authorization header. Cannot be combined with
+         * username and password.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * @param personalAccessToken the value to set
+         * @return the dsl builder
+         */
+        default Dhis2ComponentBuilder personalAccessToken(java.lang.String personalAccessToken) {
+            doSetProperty("personalAccessToken", personalAccessToken);
+            return this;
+        }
+    
+        /**
+         * The username of the DHIS2 user to call the API as, with HTTP Basic
+         * authentication together with the password option. Cannot be combined
+         * with personalAccessToken.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * @param username the value to set
+         * @return the dsl builder
+         */
+        default Dhis2ComponentBuilder username(java.lang.String username) {
+            doSetProperty("username", username);
+            return this;
+        }
     }
 
     class Dhis2ComponentBuilderImpl
@@ -151,16 +238,27 @@ public interface Dhis2ComponentBuilderFactory {
         protected Dhis2Component buildConcreteComponent() {
             return new Dhis2Component();
         }
+        private org.apache.camel.component.dhis2.Dhis2Configuration getOrCreateConfiguration(Dhis2Component component) {
+            if (component.getConfiguration() == null) {
+                component.setConfiguration(new org.apache.camel.component.dhis2.Dhis2Configuration());
+            }
+            return component.getConfiguration();
+        }
         @Override
         protected boolean setPropertyOnComponent(
                 Component component,
                 String name,
                 Object value) {
             switch (name) {
+            case "baseApiUrl": getOrCreateConfiguration((Dhis2Component) component).setBaseApiUrl((java.lang.String) value); return true;
             case "bridgeErrorHandler": ((Dhis2Component) component).setBridgeErrorHandler((boolean) value); return true;
             case "lazyStartProducer": ((Dhis2Component) component).setLazyStartProducer((boolean) value); return true;
             case "autowiredEnabled": ((Dhis2Component) component).setAutowiredEnabled((boolean) value); return true;
+            case "client": getOrCreateConfiguration((Dhis2Component) component).setClient((org.hisp.dhis.integration.sdk.api.Dhis2Client) value); return true;
             case "configuration": ((Dhis2Component) component).setConfiguration((org.apache.camel.component.dhis2.Dhis2Configuration) value); return true;
+            case "password": getOrCreateConfiguration((Dhis2Component) component).setPassword((java.lang.String) value); return true;
+            case "personalAccessToken": getOrCreateConfiguration((Dhis2Component) component).setPersonalAccessToken((java.lang.String) value); return true;
+            case "username": getOrCreateConfiguration((Dhis2Component) component).setUsername((java.lang.String) value); return true;
             default: return false;
             }
         }
