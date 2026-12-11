@@ -81,6 +81,15 @@ looked up a parameter named after the value of the header.
 * With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
 * This change comes with `camel-sql` itself, in addition to the components listed in the `camel-core` note above.
 
+=== camel-jdbc, camel-spring-jdbc - with outputClass, the column values are set on the bean as given
+
+With `outputClass`, the `jdbc` and `spring-jdbc` producers now set the value of each column on the bean as the JDBC
+driver returns it, converted to the type of the property, with every `outputType`. Before, the row was bound onto the
+bean like endpoint options, so a text value with `{{` `}}` or a value that starts with `#` was resolved as a property
+placeholder or a bean reference: for example `#bean:name` or `#name` was replaced by the bean of that name in the
+registry, and a value with a placeholder of a property that does not exist failed the exchange. A route that needs
+such a value resolved does it after the `jdbc` endpoint, for example in a processor.
+
 === camel-openai, camel-spring-ai-chat - the path of the mcpServer url is the endpoint of the MCP server
 
 With `transportType=streamableHttp` (camel-openai) or `transportType=sse` (camel-openai and camel-spring-ai-chat), the
