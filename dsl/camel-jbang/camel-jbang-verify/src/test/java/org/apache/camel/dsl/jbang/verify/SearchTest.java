@@ -1,0 +1,169 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.dsl.jbang.verify;
+
+import java.util.List;
+import java.util.Map;
+
+import org.apache.camel.dsl.jbang.verify.Result.Verdict;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * The search and the environment: a shortest counterexample, the state limit, the graceful stop, the bound of failed
+ * calls, and the same run every time.
+ */
+class SearchTest {
+
+    private static final RemoteSend API = new RemoteSend("http:api").label("the API");
+    private static final Route FILE_TO_API = Route.of(new FileConsumer("in"), API);
+    private static final Route E1_IN_MEMORY = Route.of(new FileConsumer("in"),
+            new IdempotentConsumer("${body}", Repository.memory("keys"), API));
+    private static final Bounds THREE = Bounds.of(new Message("f1", "A"), new Message("f2", "A"), new Message("f3", "B"));
+
+    @Test
+    void findsAShortestCounterexample() {
+        Result result = Verifier.check(E1_IN_MEMORY, THREE);
+
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.FAILED);
+        assertThat(result.steps(Property.NO_DUPLICATE_EFFECT)).isEqualTo(shortestDuplicate(E1_IN_MEMORY, THREE, 12));
+        assertThat(result.story(Property.NO_DUPLICATE_EFFECT)).containsExactly(
+                "  1. f1 (body A) is read. Key A is stored. The API is called with A.",
+                "  2. The JVM crashes. f1 stays in the inbox. The keys in keys are gone.",
+                "  3. The application starts again. f1 is read again.",
+                "  4. Key A is stored. The API is called with A.",
+                "  So f1 calls the API twice.");
+    }
+
+    /**
+     * The fewest steps to a state with a duplicate effect, by a depth-first search of every run up to {@code max}
+     * steps, independent of the order of the breadth-first search.
+     */
+    private static int shortestDuplicate(Route route, Bounds bounds, int max) {
+        Program program = new Program(route, bounds, Map.of());
+        Search search = new Search(program, bounds);
+        Outcome outcome = new Outcome(program);
+        for (int depth = 0; depth <= max; depth++) {
+            if (reaches(search, outcome, search.start(), depth)) {
+                return depth;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean reaches(Search search, Outcome outcome, State s, int depth) {
+        if (outcome.duplicate(s) != null) {
+            return true;
+        }
+        return depth > 0 && search.successors(s).stream().anyMatch(c -> reaches(search, outcome, c.state(), depth - 1));
+    }
+
+    @Test
+    void givesNoVerdictPastTheStateLimit() {
+        Result result = Verifier.check(E1_IN_MEMORY, THREE.withStateLimit(10));
+
+        assertThat(result.states()).isEqualTo(10);
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.UNKNOWN);
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.UNKNOWN);
+        assertThat(result.guarantee()).isEqualTo("unknown");
+        assertThat(result.explanation()).isEqualTo("the state limit of 10 states was reached");
+        assertThat(TextReport.render(E1_IN_MEMORY, THREE.withStateLimit(10)))
+                .contains("NoLoss              unknown  the state limit of 10 states was reached, so there is no verdict");
+    }
+
+    @Test
+    void aGracefulStopReadsNoNewFileAndExitsWhenNothingIsInFlight() {
+        Walk walk = new Walk(FILE_TO_API, Bounds.of(new Message("f1", "A")).withCrashes(0).withStops(1))
+                .take(Event.Stop.class);
+
+        assertThat(walk.next()).containsExactly("Down");
+        walk.take(Event.Down.class);
+        assertThat(walk.events).singleElement().isInstanceOfSatisfying(Event.Down.class,
+                down -> assertThat(down.kind()).isEqualTo(Event.Down.Kind.EXIT));
+        assertThat(walk.next()).containsExactly("Restart");
+    }
+
+    @Test
+    void aGracefulStopDrainsOrTimesOut() {
+        Walk walk = new Walk(FILE_TO_API, Bounds.of(new Message("f1", "A")).withCrashes(0).withStops(1))
+                .take(Event.Read.class).take(Event.Stop.class);
+
+        // the exchange in flight can go on, fail, or be abandoned when the timeout runs out
+        assertThat(walk.next()).containsExactly("Done", "CallFailed", "Down");
+        Result result = Verifier.check(FILE_TO_API, Bounds.of(new Message("f1", "A")).withCrashes(0).withStops(1));
+        assertThat(result.guarantee()).isEqualTo("at least once");
+        assertThat(result.explanation())
+                .isEqualTo("a stop that times out after the call and before the exchange completes calls the API twice");
+    }
+
+    @Test
+    void failsAtMostTheBoundOfFailedCalls() {
+        Walk walk = new Walk(FILE_TO_API, Bounds.of(new Message("f1", "A")).withCrashes(0))
+                .take(Event.Read.class).take(Event.CallFailed.class).take(Event.Stays.class).take(Event.Read.class);
+
+        assertThat(walk.next()).containsExactly("Done");
+    }
+
+    @Test
+    void theEndOfARouteWithoutAnEffectStandsInForIt() {
+        Route plain = Route.of(new FileConsumer("in"), LocalStep.log());
+        Route idempotent = Route.of(new FileConsumer("in").option("idempotent", "true")
+                .idempotentRepository(Repository.persistent("names")),
+                new IdempotentConsumer("${body}", Repository.persistent("keys"), LocalStep.log()));
+
+        assertThat(Verifier.check(plain, Bounds.of(new Message("f1", "A"))).guarantee()).isEqualTo("effectively once");
+        // a crash after the name is stored leaves the file in the inbox, skipped: it never reaches the end of the route
+        Result result = Verifier.check(idempotent, Bounds.of(new Message("f1", "A")));
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        assertThat(String.join(" ", result.story(Property.NO_LOSS)).replaceAll(" +", " "))
+                .contains("f1 never reached the end of the route, and no step meant to drop it.");
+    }
+
+    @Test
+    void aSendMarkedIdempotentGivesEffectivelyOnce() {
+        Bounds one = Bounds.of(new Message("f1", "A"));
+
+        Result result = Verifier.check(Route.of(new FileConsumer("in"), API.asIdempotent()), one);
+
+        // a crash after the call reads the file again and calls the API twice, which an idempotent send allows
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.OK);
+        assertThat(result.guarantee()).isEqualTo("effectively once");
+        assertThat(Verifier.check(FILE_TO_API, one).guarantee()).isEqualTo("at least once");
+    }
+
+    @Test
+    void findsTheSameRunEveryTime() {
+        List<String> first = Verifier.check(E1AcceptanceTest.E1, E1AcceptanceTest.BOUNDS).story(Property.NO_LOSS);
+
+        for (int i = 0; i < 3; i++) {
+            assertThat(Verifier.check(E1AcceptanceTest.E1, E1AcceptanceTest.BOUNDS).story(Property.NO_LOSS))
+                    .isEqualTo(first);
+        }
+    }
+
+    @Test
+    void printsTheBounds() {
+        assertThat(THREE.withStops(1).withFailedCalls(2).text())
+                .isEqualTo("3 files (2 with the same body), at most 1 crash, at most 1 graceful stop, at most 2 failed calls");
+        assertThat(Bounds.of(new Message("f1", "A")).withCrashes(0).withFailedCalls(0).text()).isEqualTo("1 file");
+        assertThatThrownBy(() -> Bounds.of(new Message("f1", "A"), new Message("f1", "B")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+}

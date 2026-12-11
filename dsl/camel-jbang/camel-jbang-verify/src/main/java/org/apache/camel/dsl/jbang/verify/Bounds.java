@@ -1,0 +1,97 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.dsl.jbang.verify;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * The bounds of the search: the messages, which are in the inbox of the consumer when the application starts, and how
+ * many crashes, graceful stops and failed calls the environment may add. The search is exhaustive within them, and
+ * gives no verdict past its state limit.
+ *
+ * @param messages    the files in the inbox at the start
+ * @param crashes     the crashes of the JVM, at most
+ * @param stops       the graceful stops of the application, at most; each drains or times out
+ * @param failedCalls the failed remote calls, at most
+ * @param stateLimit  the states the search visits, at most
+ */
+public record Bounds(List<Message> messages, int crashes, int stops, int failedCalls, int stateLimit) {
+
+    public static final int DEFAULT_STATE_LIMIT = 100_000;
+
+    public Bounds {
+        messages = List.copyOf(messages);
+        if (messages.stream().map(Message::name).distinct().count() != messages.size()) {
+            throw new IllegalArgumentException("Two messages have the same name: " + messages);
+        }
+    }
+
+    /**
+     * The given messages, at most one crash, no graceful stop and at most one failed call.
+     */
+    public static Bounds of(Message... messages) {
+        return new Bounds(List.of(messages), 1, 0, 1, DEFAULT_STATE_LIMIT);
+    }
+
+    public Bounds withCrashes(int crashes) {
+        return new Bounds(messages, crashes, stops, failedCalls, stateLimit);
+    }
+
+    public Bounds withStops(int stops) {
+        return new Bounds(messages, crashes, stops, failedCalls, stateLimit);
+    }
+
+    public Bounds withFailedCalls(int failedCalls) {
+        return new Bounds(messages, crashes, stops, failedCalls, stateLimit);
+    }
+
+    public Bounds withStateLimit(int stateLimit) {
+        return new Bounds(messages, crashes, stops, failedCalls, stateLimit);
+    }
+
+    /**
+     * The bounds as the Bounds line prints them, such as "3 files (2 with the same body), at most 1 crash".
+     */
+    public String text() {
+        List<String> parts = new ArrayList<>();
+        Map<String, Long> bodies = messages.stream().collect(Collectors.groupingBy(Message::body, Collectors.counting()));
+        List<Long> repeated = bodies.values().stream().filter(n -> n > 1).toList();
+        long same = repeated.stream().mapToLong(Long::longValue).sum();
+        String files = messages.size() + (messages.size() == 1 ? " file" : " files");
+        if (repeated.size() == 1) {
+            files += " (" + same + " with the same body)";
+        } else if (repeated.size() > 1) {
+            files += " (" + same + " with a body another file has)";
+        }
+        parts.add(files);
+        Function<Integer, String> most = n -> "at most " + n + " ";
+        if (crashes > 0) {
+            parts.add(most.apply(crashes) + (crashes == 1 ? "crash" : "crashes"));
+        }
+        if (stops > 0) {
+            parts.add(most.apply(stops) + (stops == 1 ? "graceful stop" : "graceful stops"));
+        }
+        if (failedCalls > 0) {
+            parts.add(most.apply(failedCalls) + (failedCalls == 1 ? "failed call" : "failed calls"));
+        }
+        return String.join(", ", parts);
+    }
+}

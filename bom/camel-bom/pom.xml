@@ -1424,6 +1424,11 @@
       </dependency>
       <dependency>
         <groupId>org.apache.camel</groupId>
+        <artifactId>camel-jbang-verify</artifactId>
+        <version>4.25.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.camel</groupId>
         <artifactId>camel-jbang-wsdl</artifactId>
         <version>4.25.0-SNAPSHOT</version>
       </dependency>
