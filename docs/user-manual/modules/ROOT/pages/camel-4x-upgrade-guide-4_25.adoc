@@ -98,6 +98,23 @@ those characters, such as the UUIDs that the camel-a2a consumer creates, are sen
 written as `taskId:configId` is still split at its first colon, and each of the two ids is encoded. If a route
 percent-encoded the ids itself, remove that encoding, as the `%` is now encoded again.
 
+=== camel-fhir
+
+The `camel-fhir` component has the following behavior changes in Camel 4.25:
+
+* `FhirOperation.onInstance()` now calls HAPI's `onInstance(id)` which strips the version from the resource URL.
+  Previously it called `onInstanceVersion(id)`, which kept the version and caused servers without versioned-operation support to reject the request.
+  If you need the old behavior (sending a versioned resource URL), use `onInstanceVersion` instead.
+
+* `FhirRead.resourceById()` and related methods no longer call `ifVersionMatches()` when none of `returnNull`, `returnResource` or `throwError` is set.
+  Previously, setting `throwError=false` with an `ifVersionMatches` value still sent an `If-None-Match` header, causing a `NotModifiedException` on a 304 response.
+
+* When both `username`/`password` and `accessToken` are configured on a FHIR endpoint, only the bearer token (`accessToken`) is sent.
+  Previously both a `BasicAuthInterceptor` and a `BearerTokenAuthInterceptor` were registered, sending two `Authorization` headers which is invalid per the HTTP specification.
+  Remove the `username`/`password` options if `accessToken` is set.
+
+* The `deferModelScanning` option has no effect when a user-provided `fhirContext` is set. The user controls the performance options of their own context.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an
