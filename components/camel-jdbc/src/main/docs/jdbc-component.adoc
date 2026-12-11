@@ -62,6 +62,11 @@ list of rows and the `Map` objects contain each row with the `String`
 key as the column name. You can use the option `outputType` to control
 the result.
 
+With `outputClass`, each row is a new instance of that class instead of a `Map`. The value of each column is set on the
+property that `beanRowMapper` maps the column name to, as the JDBC driver returns it, converted to the type of the
+property. A text with `{{` `}}` or a text that starts with `#` is set as it is: it is not resolved as a property
+placeholder or a bean reference.
+
 *Note:* This component fetches `ResultSetMetaData` to be able to return
 the column name as the key in the `Map`.
 
