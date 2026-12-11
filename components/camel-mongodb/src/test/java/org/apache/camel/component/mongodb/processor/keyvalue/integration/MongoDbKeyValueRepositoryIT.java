@@ -24,6 +24,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -76,7 +77,8 @@ public class MongoDbKeyValueRepositoryIT extends AbstractMongoDbITSupport {
         repository.put("b", "2", Duration.ofHours(1));
         repository.put("c", "3", Duration.ofMillis(1));
 
-        await().untilAsserted(() -> assertThat(repository.keys()).containsExactlyInAnyOrder("a", "b"));
+        await().atMost(10, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertThat(repository.keys()).containsExactlyInAnyOrder("a", "b"));
         assertThat(repository.size()).isEqualTo(2);
 
         repository.clear();
@@ -160,10 +162,10 @@ public class MongoDbKeyValueRepositoryIT extends AbstractMongoDbITSupport {
 
     @Test
     public void entryExpires() {
-        repository.put("key", "value", Duration.ofMillis(300));
+        repository.put("key", "value", Duration.ofSeconds(2));
         assertThat(repository.get("key")).isEqualTo("value");
 
-        await().untilAsserted(() -> assertThat(repository.get("key")).isNull());
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertThat(repository.get("key")).isNull());
     }
 
     @Test
@@ -301,7 +303,7 @@ public class MongoDbKeyValueRepositoryIT extends AbstractMongoDbITSupport {
         template.sendBodyAndHeader("direct:aggregate", "second", "id", "1");
 
         mock.assertIsSatisfied();
-        await().untilAsserted(() -> assertThat(repository.size()).isZero());
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertThat(repository.size()).isZero());
     }
 
     private static Document stored(String key) {

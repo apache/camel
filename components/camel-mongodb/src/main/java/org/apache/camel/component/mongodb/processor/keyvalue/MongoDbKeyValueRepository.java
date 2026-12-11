@@ -45,6 +45,8 @@ import org.apache.camel.util.StringHelper;
 import org.bson.Document;
 import org.bson.conversions.Bson;
 import org.bson.types.Binary;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static com.mongodb.client.model.Filters.and;
 import static com.mongodb.client.model.Filters.eq;
@@ -77,6 +79,8 @@ import static org.apache.camel.component.mongodb.MongoDbConstants.MONGO_ID;
 @ManagedResource(description = "MongoDB based key-value repository")
 public class MongoDbKeyValueRepository extends ServiceSupport implements KeyValueRepository {
 
+    private static final Logger LOG = LoggerFactory.getLogger(MongoDbKeyValueRepository.class);
+
     static final String VALUE = "value";
     static final String EXPIRES_AT = "expiresAt";
 
@@ -97,7 +101,8 @@ public class MongoDbKeyValueRepository extends ServiceSupport implements KeyValu
               description = "Whether to create the TTL index on the expiresAt field when the repository starts, if it does not"
                             + " exist. MongoDB uses the index to remove the expired entries. Without it, they are ignored but"
                             + " stay in the collection. Turn it off when the user of the MongoClient may not create an index,"
-                            + " and create the index yourself.",
+                            + " and create the index yourself, or when the collection already has an index on expiresAt with"
+                            + " other options, as the repository then fails to start.",
               defaultValue = "true")
     private boolean createTtlIndex = true;
 
@@ -119,7 +124,7 @@ public class MongoDbKeyValueRepository extends ServiceSupport implements KeyValu
     @Override
     @ManagedOperation(description = "Get value by key")
     public Object get(String key) {
-        return valueOf(findLive(key));
+        return valueOf(findLive(key), key);
     }
 
     @Override
@@ -129,7 +134,7 @@ public class MongoDbKeyValueRepository extends ServiceSupport implements KeyValu
         for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
             try {
                 Document previous = collection.findOneAndReplace(eq(MONGO_ID, key), entry, upsert());
-                return isExpired(previous) ? null : valueOf(previous);
+                return previousValueOf(previous, key);
             } catch (MongoServerException e) {
                 // another client inserted the key at the same time: try again, which replaces its entry
                 rethrowUnlessDuplicateKey(e);
@@ -142,7 +147,7 @@ public class MongoDbKeyValueRepository extends ServiceSupport implements KeyValu
     @ManagedOperation(description = "Delete a key")
     public Object delete(String key) {
         Document previous = collection.findOneAndDelete(eq(MONGO_ID, key));
-        return isExpired(previous) ? null : valueOf(previous);
+        return previousValueOf(previous, key);
     }
 
     @Override
@@ -182,7 +187,7 @@ public class MongoDbKeyValueRepository extends ServiceSupport implements KeyValu
             }
             Document existing = findLive(key);
             if (existing != null) {
-                return valueOf(existing);
+                return valueOf(existing, key);
             }
             // the entry expired or was removed in between: try again
         }
@@ -305,9 +310,33 @@ public class MongoDbKeyValueRepository extends ServiceSupport implements KeyValu
         return expiresAt != null && !expiresAt.after(new Date());
     }
 
-    private static Object valueOf(Document entry) {
-        Object value = entry != null ? entry.get(VALUE) : null;
-        return value instanceof Binary binary ? binary.getData() : value;
+    private static Object valueOf(Document entry, String key) {
+        if (entry == null) {
+            return null;
+        }
+        Object value = entry.get(VALUE);
+        if (value instanceof Binary binary) {
+            return binary.getData();
+        }
+        if (value instanceof String || value == null) {
+            return value;
+        }
+        throw new IllegalStateException(
+                "The entry '" + key + "' has a value that is not a string, binary data or null ("
+                                        + value.getClass().getSimpleName() + "): it was not written by this repository");
+    }
+
+    // the value that a put or delete replaced: an entry that cannot be read does not make the write fail
+    private static Object previousValueOf(Document entry, String key) {
+        if (isExpired(entry)) {
+            return null;
+        }
+        try {
+            return valueOf(entry, key);
+        } catch (IllegalStateException e) {
+            LOG.warn("Replaced an entry that cannot be read: {}", e.getMessage());
+            return null;
+        }
     }
 
     private static FindOneAndReplaceOptions upsert() {

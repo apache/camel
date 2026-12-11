@@ -168,6 +168,27 @@ class MongoDbKeyValueRepositoryTest {
     }
 
     @Test
+    void aValueThatAnotherApplicationWroteIsRejected() {
+        when(found.first()).thenReturn(new Document("_id", "key").append("value", 42));
+        when(collection.findOneAndReplace(any(Bson.class), any(), any())).thenThrow(error(DUPLICATE_KEY));
+
+        assertThatThrownBy(() -> repository.get("key")).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("'key'").hasMessageContaining("Integer");
+        assertThatThrownBy(() -> repository.putIfAbsent("key", "new", null)).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("'key'");
+    }
+
+    @Test
+    void aValueThatAnotherApplicationWroteCanBeReplacedAndDeleted() {
+        Document foreign = new Document("_id", "key").append("value", new Document("a", 1));
+        when(collection.findOneAndReplace(any(Bson.class), any(), any())).thenReturn(foreign);
+        when(collection.findOneAndDelete(any(Bson.class))).thenReturn(foreign);
+
+        assertThat(repository.put("key", "new", null)).isNull();
+        assertThat(repository.delete("key")).isNull();
+    }
+
+    @Test
     void otherValueTypesAreRejected() {
         assertThatIllegalArgumentException().isThrownBy(() -> repository.put("key", 42, null))
                 .withMessage("The value must be a String or byte[], but was Integer");

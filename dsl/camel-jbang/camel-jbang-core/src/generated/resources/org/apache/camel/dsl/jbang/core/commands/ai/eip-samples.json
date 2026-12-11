@@ -606,6 +606,10 @@
     },
     {
       "source": "keyValueRepository.adoc",
+      "yaml": "- beans:\n    - name: mongoKvr\n      type: org.apache.camel.component.mongodb.processor.keyvalue.MongoDbKeyValueRepository\n      properties:\n        mongoClient: \"#bean:mongoClient\"\n        dbName: myapp\n        collectionName: product_cache\n"
+    },
+    {
+      "source": "keyValueRepository.adoc",
       "yaml": "- beans:\n    - name: kafkaKvr\n      type: org.apache.camel.processor.keyvalue.kafka.KafkaKeyValueRepository\n      properties:\n        topic: camel-kvr-products\n        bootstrapServers: \"kafka1:9092,kafka2:9092\"\n        maxCacheSize: 50000\n        groupId: camel-kvr-consumer\n"
     },
     {
