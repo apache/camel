@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.List;
 
@@ -50,7 +50,7 @@ class XmlQuickDocTest {
 
     private static List<String> doc(int row, String on) {
         int col = ROUTE.get(row).indexOf(on) + 2;
-        return XmlQuickDoc.at(catalog, ROUTE, row, col).stream().map(SourceViewer.DocEntry::text).toList();
+        return XmlQuickDoc.at(catalog, ROUTE, row, col).stream().map(DocEntry::text).toList();
     }
 
     @Test

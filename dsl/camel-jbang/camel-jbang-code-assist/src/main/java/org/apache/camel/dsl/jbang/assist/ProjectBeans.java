@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
  * doc can say where it is. Bean names come from {@code @BindToRegistry}, {@code @Named}, {@code @Component},
  * {@code @Service} and {@code @Bean} in Java, and from the beans of YAML and XML files.
  */
-final class ProjectBeans {
+public final class ProjectBeans {
 
     /**
      * Where a bean or class is declared.
@@ -45,10 +45,10 @@ final class ProjectBeans {
      * @param filePath the file it is declared in
      * @param line     the line of the declaration, from 0
      */
-    record Location(String label, String type, String filePath, int line) {
+    public record Location(String label, String type, String filePath, int line) {
     }
 
-    static final ProjectBeans NONE = new ProjectBeans(Map.of(), Map.of());
+    public static final ProjectBeans NONE = new ProjectBeans(Map.of(), Map.of());
 
     private static final Pattern PACKAGE = Pattern.compile("^\\s*package\\s+([\\w.]+)\\s*;");
     private static final Pattern CLASS = Pattern.compile(
@@ -78,14 +78,14 @@ final class ProjectBeans {
     }
 
     /** The beans the files declare by name, sorted by name. */
-    List<Location> beans() {
+    public List<Location> beans() {
         List<Location> found = new ArrayList<>(byName.values());
         found.sort(Comparator.comparing(Location::label, String.CASE_INSENSITIVE_ORDER));
         return found;
     }
 
     /** Reads the beans and classes the files declare. */
-    static ProjectBeans scan(List<Path> files) {
+    public static ProjectBeans scan(List<Path> files) {
         Map<String, Location> byName = new HashMap<>();
         Map<String, Location> byClass = new HashMap<>();
         for (Path file : files) {
@@ -194,7 +194,7 @@ final class ProjectBeans {
     }
 
     /** The bean or class a line of a route refers to and the project declares, or null. */
-    Location refOn(String line) {
+    public Location refOn(String line) {
         if (line == null || (byName.isEmpty() && byClass.isEmpty())) {
             return null;
         }
@@ -239,7 +239,7 @@ final class ProjectBeans {
     }
 
     /** The quick doc of a bean: what it is and where, and that Enter goes there. */
-    static String describe(Location l) {
+    public static String describe(Location l) {
         String file = Path.of(l.filePath()).getFileName().toString();
         String type = l.type() != null && !l.type().equals(l.label()) ? " (" + l.type() + ")" : "";
         return l.label() + type + " is declared in " + file + ":" + (l.line() + 1) + " — Enter goes there";

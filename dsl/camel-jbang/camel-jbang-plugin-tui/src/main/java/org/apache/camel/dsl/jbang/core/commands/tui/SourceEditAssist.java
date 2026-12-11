@@ -39,6 +39,16 @@ import java.util.regex.Pattern;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
+import org.apache.camel.dsl.jbang.assist.DocEntry;
+import org.apache.camel.dsl.jbang.assist.JavaChainContext;
+import org.apache.camel.dsl.jbang.assist.JavaDslCompletions;
+import org.apache.camel.dsl.jbang.assist.SimpleCompletionContext;
+import org.apache.camel.dsl.jbang.assist.SimpleCompletions;
+import org.apache.camel.dsl.jbang.assist.SimpleQuickDoc;
+import org.apache.camel.dsl.jbang.assist.XmlCompletionContext;
+import org.apache.camel.dsl.jbang.assist.XmlCompletions;
+import org.apache.camel.dsl.jbang.assist.XmlQuickDoc;
 import org.apache.camel.dsl.jbang.core.commands.ai.KameletChecks;
 import org.apache.camel.dsl.jbang.core.commands.ai.RouteAssist;
 import org.apache.camel.dsl.jbang.core.commands.ai.RouteNodes;
@@ -71,7 +81,7 @@ final class SourceEditAssist {
 
     // ---- Property placeholder loading ----
 
-    private List<AutocompletePopup.CompletionItem> placeholderCache;
+    private List<CompletionItem> placeholderCache;
     private long placeholderCacheTime;
     private Path placeholderCacheDir;
 
@@ -96,8 +106,8 @@ final class SourceEditAssist {
 
     // Component name completion cache (keyed by catalog version)
     private String componentsCatalogVersion;
-    private List<AutocompletePopup.CompletionItem> consumerComponents;
-    private List<AutocompletePopup.CompletionItem> producerComponents;
+    private List<CompletionItem> consumerComponents;
+    private List<CompletionItem> producerComponents;
 
     // YAML DSL completion tree (loaded from generated schema)
     private JsonObject completionTree;
@@ -158,7 +168,7 @@ final class SourceEditAssist {
         return catalog;
     }
 
-    List<SourceViewer.DocEntry> provideEditQuickDoc(List<String> lines, int cursorRow) {
+    List<DocEntry> provideEditQuickDoc(List<String> lines, int cursorRow) {
         CamelCatalog catalog = validationCatalog();
         if (catalog == null || lines == null || cursorRow < 0 || cursorRow >= lines.size()) {
             return List.of();
@@ -176,24 +186,24 @@ final class SourceEditAssist {
             if (model != null) {
                 String title = model.getTitle() != null ? model.getTitle() : component;
                 String desc = model.getDescription() != null ? model.getDescription() : "";
-                return List.of(SourceViewer.DocEntry.of(title + " — " + desc));
+                return List.of(DocEntry.of(title + " — " + desc));
             }
         }
 
         // the language of an expression, as the Java and XML routes have it (simple: or its expression:)
-        SourceViewer.DocEntry languageDoc = resolveLanguageDoc(catalog, lines, cursorRow);
+        DocEntry languageDoc = resolveLanguageDoc(catalog, lines, cursorRow);
         if (languageDoc != null) {
             return List.of(languageDoc);
         }
 
         // check if inside a parameters: block — look up component endpoint option doc
-        SourceViewer.DocEntry optionDoc = resolveParameterOptionDoc(catalog, lines, cursorRow);
+        DocEntry optionDoc = resolveParameterOptionDoc(catalog, lines, cursorRow);
         if (optionDoc != null) {
             return List.of(optionDoc);
         }
 
         // check if this is an EIP option (e.g., message under log, expression under split)
-        SourceViewer.DocEntry eipOptionDoc = resolveEipOptionDoc(catalog, lines, cursorRow);
+        DocEntry eipOptionDoc = resolveEipOptionDoc(catalog, lines, cursorRow);
         if (eipOptionDoc != null) {
             return List.of(eipOptionDoc);
         }
@@ -205,7 +215,7 @@ final class SourceEditAssist {
             if (eipModel != null) {
                 String title = eipModel.getTitle() != null ? eipModel.getTitle() : key;
                 String desc = eipModel.getDescription() != null ? eipModel.getDescription() : "";
-                return List.of(SourceViewer.DocEntry.of(title + " — " + desc));
+                return List.of(DocEntry.of(title + " — " + desc));
             }
         }
 
@@ -216,7 +226,7 @@ final class SourceEditAssist {
      * The language of the expression on the line: a language key (simple: "${body}" or simple: with expression: below
      * it) or the expression: under one, as "Simple predicate: ${...}" where the EIP evaluates it as a predicate.
      */
-    SourceViewer.DocEntry resolveLanguageDoc(CamelCatalog catalog, List<String> lines, int cursorRow) {
+    DocEntry resolveLanguageDoc(CamelCatalog catalog, List<String> lines, int cursorRow) {
         String key = yamlKey(lines.get(cursorRow));
         if (key == null) {
             return null;
@@ -252,8 +262,8 @@ final class SourceEditAssist {
         }
         LanguageModel language = catalog.languageModel(key);
         boolean predicate = SourceValidator.isYamlPredicate(catalog, lines.toArray(new String[0]), languageRow);
-        return SourceViewer.DocEntry.of((language.getTitle() != null ? language.getTitle() : key)
-                                        + (predicate ? " predicate: " : " expression: ") + text);
+        return DocEntry.of((language.getTitle() != null ? language.getTitle() : key)
+                           + (predicate ? " predicate: " : " expression: ") + text);
     }
 
     /** The key of a YAML line (simple of "- simple: x"), or null. */
@@ -272,7 +282,7 @@ final class SourceEditAssist {
         return v;
     }
 
-    SourceViewer.DocEntry resolveEipOptionDoc(CamelCatalog catalog, List<String> lines, int cursorRow) {
+    DocEntry resolveEipOptionDoc(CamelCatalog catalog, List<String> lines, int cursorRow) {
         String cursorLine = lines.get(cursorRow);
         String trimmed = cursorLine.trim();
         if (trimmed.isEmpty() || trimmed.startsWith("#")) {
@@ -309,7 +319,7 @@ final class SourceEditAssist {
                             if (optionName.equals(opt.getName())) {
                                 String desc = formatFullOptionDoc(opt);
                                 return desc != null
-                                        ? SourceViewer.DocEntry.withTitle(formatOptionTitle(opt), desc)
+                                        ? DocEntry.withTitle(formatOptionTitle(opt), desc)
                                         : null;
                             }
                         }
@@ -321,7 +331,7 @@ final class SourceEditAssist {
         return null;
     }
 
-    SourceViewer.DocEntry resolveParameterOptionDoc(CamelCatalog catalog, List<String> lines, int cursorRow) {
+    DocEntry resolveParameterOptionDoc(CamelCatalog catalog, List<String> lines, int cursorRow) {
         String cursorLine = lines.get(cursorRow);
         String trimmed = cursorLine.trim();
         if (trimmed.isEmpty() || trimmed.startsWith("#") || trimmed.startsWith("-")) {
@@ -374,7 +384,7 @@ final class SourceEditAssist {
                             if (optionName.equals(opt.getName())) {
                                 String desc = formatFullOptionDoc(opt);
                                 return desc != null
-                                        ? SourceViewer.DocEntry.withTitle(formatOptionTitle(opt), desc)
+                                        ? DocEntry.withTitle(formatOptionTitle(opt), desc)
                                         : null;
                             }
                         }
@@ -401,7 +411,7 @@ final class SourceEditAssist {
         return count;
     }
 
-    List<SourceViewer.DocEntry> provideEditPropertyQuickDoc(List<String> lines, int cursorRow) {
+    List<DocEntry> provideEditPropertyQuickDoc(List<String> lines, int cursorRow) {
         if (lines == null || cursorRow < 0 || cursorRow >= lines.size()) {
             return List.of();
         }
@@ -428,8 +438,8 @@ final class SourceEditAssist {
                 if (desc != null) {
                     String title = formatOptionTitle(opt);
                     return List.of(opt.isDeprecated()
-                            ? SourceViewer.DocEntry.deprecated(desc)
-                            : SourceViewer.DocEntry.withTitle(title, desc));
+                            ? DocEntry.deprecated(desc)
+                            : DocEntry.withTitle(title, desc));
                 }
             }
         }
@@ -442,8 +452,8 @@ final class SourceEditAssist {
                 if (doc != null) {
                     boolean deprecated = Boolean.TRUE.equals(sbProp.get("deprecated"));
                     return List.of(deprecated
-                            ? SourceViewer.DocEntry.deprecated(doc)
-                            : SourceViewer.DocEntry.of(doc));
+                            ? DocEntry.deprecated(doc)
+                            : DocEntry.of(doc));
                 }
             }
         }
@@ -459,7 +469,7 @@ final class SourceEditAssist {
         return name.endsWith(".yaml") || name.endsWith(".yml");
     }
 
-    List<AutocompletePopup.CompletionItem> providePropertyCompletions(String linePrefix) {
+    List<CompletionItem> providePropertyCompletions(String linePrefix) {
         CamelCatalog catalog = getCatalog();
         if (catalog != null) {
             ensureMainOptionsCache(catalog);
@@ -471,7 +481,7 @@ final class SourceEditAssist {
 
         String keyPrefix = linePrefix != null ? linePrefix.trim().toLowerCase() : "";
 
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
 
         // determine if the prefix matches a specific main group (e.g., camel.main.)
         String matchedGroup = null;
@@ -495,7 +505,7 @@ final class SourceEditAssist {
                         String optName = entry.getKey().substring(groupDot.length());
                         if (optFilter.isEmpty() || optName.toLowerCase().contains(optFilter)) {
                             BaseOptionModel opt = entry.getValue();
-                            items.add(new AutocompletePopup.CompletionItem(
+                            items.add(new CompletionItem(
                                     entry.getKey(), opt.getDescription(), opt.getType(),
                                     opt.getDefaultValue(), opt.isDeprecated(), opt.getDeprecationNote(),
                                     opt.getGroup()));
@@ -537,28 +547,28 @@ final class SourceEditAssist {
                 for (Map.Entry<String, String> entry : mainGroupsCache.entrySet()) {
                     String groupKey = entry.getKey() + ".";
                     if (keyPrefix.isEmpty() || groupKey.toLowerCase().contains(keyPrefix)) {
-                        items.add(new AutocompletePopup.CompletionItem(
+                        items.add(new CompletionItem(
                                 groupKey, entry.getValue(), null, null, false, null, null));
                     }
                 }
             }
             if (keyPrefix.isEmpty() || "camel.component.".contains(keyPrefix)) {
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "camel.component.", "Component configuration prefix", null, null, false, null, null));
             }
             if (keyPrefix.isEmpty() || "camel.dataformat.".contains(keyPrefix)) {
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "camel.dataformat.", "Data format configuration prefix", null, null, false, null, null));
             }
             if (keyPrefix.isEmpty() || "camel.language.".contains(keyPrefix)) {
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "camel.language.", "Language configuration prefix", null, null, false, null, null));
             }
             // Spring Boot top-level groups
             addSpringBootTopLevelGroups(items, keyPrefix);
         }
 
-        items.sort(Comparator.comparing(AutocompletePopup.CompletionItem::deprecated)
+        items.sort(Comparator.comparing(CompletionItem::deprecated)
                 .thenComparing((a, b) -> {
                     boolean aGroup = a.key().endsWith(".");
                     boolean bGroup = b.key().endsWith(".");
@@ -572,7 +582,7 @@ final class SourceEditAssist {
     }
 
     void addPrefixedCompletions(
-            List<AutocompletePopup.CompletionItem> items,
+            List<CompletionItem> items,
             CamelCatalog catalog, String keyPrefix, String prefix,
             List<String> names,
             java.util.function.Function<String, List<? extends BaseOptionModel>> optionsLoader) {
@@ -586,7 +596,7 @@ final class SourceEditAssist {
                 for (BaseOptionModel opt : options) {
                     String fullKey = prefix + name + "." + opt.getName();
                     if (optPrefix.isEmpty() || opt.getName().toLowerCase().contains(optPrefix)) {
-                        items.add(new AutocompletePopup.CompletionItem(
+                        items.add(new CompletionItem(
                                 fullKey, opt.getDescription(), opt.getType(),
                                 opt.getDefaultValue(), opt.isDeprecated(), opt.getDeprecationNote(),
                                 opt.getGroup()));
@@ -597,7 +607,7 @@ final class SourceEditAssist {
             for (String name : names) {
                 String fullKey = prefix + name + ".";
                 if (rest.isEmpty() || name.toLowerCase().contains(rest)) {
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             fullKey, capitalize(prefix.split("\\.")[1]) + ": " + name,
                             null, null, false, null, null));
                 }
@@ -605,7 +615,7 @@ final class SourceEditAssist {
         }
     }
 
-    void addSpringBootCompletions(List<AutocompletePopup.CompletionItem> items, String keyPrefix) {
+    void addSpringBootCompletions(List<CompletionItem> items, String keyPrefix) {
         // collect next-level sub-groups under this prefix
         Set<String> subGroups = new java.util.TreeSet<>();
         List<Map.Entry<String, BaseOptionModel>> directOptions = new ArrayList<>();
@@ -630,13 +640,13 @@ final class SourceEditAssist {
             // show sub-groups as drill-down entries
             for (String group : subGroups) {
                 String groupKey = group + ".";
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         groupKey, "Spring Boot configuration", null, null, false, null, null));
             }
             // also show any direct properties at this level
             for (Map.Entry<String, BaseOptionModel> entry : directOptions) {
                 BaseOptionModel opt = entry.getValue();
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         entry.getKey(), opt.getDescription(), opt.getType(),
                         opt.getDefaultValue(), opt.isDeprecated(), opt.getDeprecationNote(),
                         "Spring Boot"));
@@ -646,7 +656,7 @@ final class SourceEditAssist {
             for (Map.Entry<String, BaseOptionModel> entry : springBootOptionsCache.entrySet()) {
                 if (entry.getKey().toLowerCase().startsWith(keyPrefix)) {
                     BaseOptionModel opt = entry.getValue();
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             entry.getKey(), opt.getDescription(), opt.getType(),
                             opt.getDefaultValue(), opt.isDeprecated(), opt.getDeprecationNote(),
                             "Spring Boot"));
@@ -656,7 +666,7 @@ final class SourceEditAssist {
     }
 
     void addSpringBootTopLevelGroups(
-            List<AutocompletePopup.CompletionItem> items, String keyPrefix) {
+            List<CompletionItem> items, String keyPrefix) {
         if (springBootGroupsCache == null || springBootGroupsCache.isEmpty()) {
             return;
         }
@@ -669,13 +679,13 @@ final class SourceEditAssist {
         for (String group : topLevelGroups) {
             String groupKey = group + ".";
             if (keyPrefix.isEmpty() || groupKey.toLowerCase().contains(keyPrefix)) {
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         groupKey, "Spring Boot configuration", null, null, false, null, null));
             }
         }
     }
 
-    List<AutocompletePopup.CompletionItem> providePropertyValueCompletions(String key) {
+    List<CompletionItem> providePropertyValueCompletions(String key) {
         CamelCatalog catalog = getCatalog();
         if (key == null || key.isEmpty()) {
             return loadPropertyPlaceholders();
@@ -688,7 +698,7 @@ final class SourceEditAssist {
         BaseOptionModel opt = lookupOption(catalog, key);
         if (opt == null) {
             // check Spring Boot hints even without a matching option model
-            List<AutocompletePopup.CompletionItem> hintItems = lookupSpringBootHints(key);
+            List<CompletionItem> hintItems = lookupSpringBootHints(key);
             if (!hintItems.isEmpty()) {
                 hintItems.addAll(loadPropertyPlaceholders());
                 return hintItems;
@@ -701,7 +711,7 @@ final class SourceEditAssist {
         Object optDefault = opt.getDefaultValue();
         String optGroup = opt.getGroup();
 
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         java.util.function.Predicate<String> valueFilter = null;
 
         // enum values
@@ -711,16 +721,16 @@ final class SourceEditAssist {
             for (String value : enums) {
                 validValues.add(value.toLowerCase());
                 boolean isDefault = value.equals(String.valueOf(optDefault));
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         value, optDesc, optType, isDefault ? value : optDefault,
                         false, null, optGroup));
             }
             valueFilter = v -> validValues.contains(v.toLowerCase());
         } else if ("boolean".equalsIgnoreCase(optType) || "java.lang.Boolean".equals(opt.getJavaType())) {
             valueFilter = v -> "true".equalsIgnoreCase(v) || "false".equalsIgnoreCase(v);
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     "true", optDesc, "boolean", optDefault, false, null, optGroup));
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     "false", optDesc, "boolean", optDefault, false, null, optGroup));
         } else if (isNumericType(optType, opt.getJavaType())) {
             valueFilter = SourceEditAssist::isNumericValue;
@@ -732,7 +742,7 @@ final class SourceEditAssist {
         }
 
         // only include placeholders whose actual value is compatible with the option type
-        for (AutocompletePopup.CompletionItem ph : loadPropertyPlaceholders()) {
+        for (CompletionItem ph : loadPropertyPlaceholders()) {
             if (valueFilter == null || (ph.description() != null && valueFilter.test(ph.description()))) {
                 items.add(ph);
             }
@@ -740,13 +750,13 @@ final class SourceEditAssist {
         return items;
     }
 
-    List<AutocompletePopup.CompletionItem> lookupSpringBootHints(String key) {
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+    List<CompletionItem> lookupSpringBootHints(String key) {
+        List<CompletionItem> items = new ArrayList<>();
         if (springBootHintsCache != null) {
             List<String> hintValues = springBootHintsCache.get(key);
             if (hintValues != null) {
                 for (String value : hintValues) {
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             value, null, null, null, false, null, "Spring Boot"));
                 }
             }
@@ -896,7 +906,7 @@ final class SourceEditAssist {
         return Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
-    List<AutocompletePopup.CompletionItem> provideYamlKeyCompletions(String context) {
+    List<CompletionItem> provideYamlKeyCompletions(String context) {
         return provideYamlKeyCompletions(context, null);
     }
 
@@ -904,7 +914,7 @@ final class SourceEditAssist {
      * As {@link #provideYamlKeyCompletions(String)}, with the directory of the file: the options of a kamelet: endpoint
      * start with the properties of its Kamelet, from the project's own Kamelet file or the catalog (CAMEL-25411).
      */
-    List<AutocompletePopup.CompletionItem> provideYamlKeyCompletions(String context, Path directory) {
+    List<CompletionItem> provideYamlKeyCompletions(String context, Path directory) {
         if (context == null) {
             return List.of();
         }
@@ -975,7 +985,7 @@ final class SourceEditAssist {
             }
         }
 
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         if ("kamelet".equals(componentName)) {
             items.addAll(EndpointPathAssist.kameletPropertyCompletions(uri, directory, existingKeys));
         }
@@ -986,42 +996,42 @@ final class SourceEditAssist {
             if (existingKeys.contains(opt.getName()) && !multiValuedOptions.contains(opt.getName())) {
                 continue;
             }
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     opt.getName(), opt.getDescription(), opt.getType(),
                     opt.getDefaultValue(), opt.isDeprecated(), opt.getDeprecationNote(),
                     opt.getGroup(), opt.isRequired()));
         }
 
-        items.sort(Comparator.comparing(AutocompletePopup.CompletionItem::deprecated)
+        items.sort(Comparator.comparing(CompletionItem::deprecated)
                 // the properties of the Kamelet before the options of the kamelet component
                 .thenComparing(i -> i.group() == null || !i.group().startsWith(AutocompletePopup.KAMELET_GROUP))
                 .thenComparing((a, b) -> Boolean.compare(b.required(), a.required()))
-                .thenComparing(AutocompletePopup.CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
+                .thenComparing(CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
         return items;
     }
 
     /** The quick doc of the XML element or attribute at the cursor (CAMEL-25244). */
-    List<SourceViewer.DocEntry> provideXmlQuickDoc(List<String> lines, int row, int col) {
+    List<DocEntry> provideXmlQuickDoc(List<String> lines, int row, int col) {
         return XmlQuickDoc.at(validationCatalog(), lines, row, col);
     }
 
     /** The quick doc of the simple function at the cursor (CAMEL-25219). */
-    List<SourceViewer.DocEntry> provideSimpleQuickDoc(List<String> lines, int row, int col) {
+    List<DocEntry> provideSimpleQuickDoc(List<String> lines, int row, int col) {
         return SimpleQuickDoc.at(validationCatalog(), lines, row, col);
     }
 
     /** The completions of the Java DSL route chain at the cursor (CAMEL-25241). */
-    List<AutocompletePopup.CompletionItem> provideJavaCompletions(JavaChainContext context) {
+    List<CompletionItem> provideJavaCompletions(JavaChainContext context) {
         return JavaDslCompletions.provide(validationCatalog(), context);
     }
 
     /** The completions of the XML DSL at the cursor (CAMEL-25240). */
-    List<AutocompletePopup.CompletionItem> provideXmlCompletions(XmlCompletionContext context, List<String> lines) {
+    List<CompletionItem> provideXmlCompletions(XmlCompletionContext context, List<String> lines) {
         return XmlCompletions.provide(validationCatalog(), context, this::loadPropertyPlaceholders);
     }
 
     /** The completions of the simple expression at the cursor (CAMEL-25219). */
-    List<AutocompletePopup.CompletionItem> provideSimpleCompletions(SimpleCompletionContext context, List<String> lines) {
+    List<CompletionItem> provideSimpleCompletions(SimpleCompletionContext context, List<String> lines) {
         return provideSimpleCompletions(context, lines, List::of);
     }
 
@@ -1029,26 +1039,26 @@ final class SourceEditAssist {
      * The completions of the simple expression at the cursor, the arguments of ${bean:..} from the beans the project
      * declares and of ${properties:..} from its .properties files (CAMEL-25242).
      */
-    List<AutocompletePopup.CompletionItem> provideSimpleCompletions(
-            SimpleCompletionContext context, List<String> lines, Supplier<List<AutocompletePopup.CompletionItem>> beans) {
+    List<CompletionItem> provideSimpleCompletions(
+            SimpleCompletionContext context, List<String> lines, Supplier<List<CompletionItem>> beans) {
         return SimpleCompletions.provide(validationCatalog(), context, lines,
                 new SimpleCompletions.Project(beans, this::propertyKeys));
     }
 
     /** The keys of the project's .properties files, with their values. */
-    private List<AutocompletePopup.CompletionItem> propertyKeys() {
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
-        for (AutocompletePopup.CompletionItem p : loadPropertyPlaceholders()) {
+    private List<CompletionItem> propertyKeys() {
+        List<CompletionItem> items = new ArrayList<>();
+        for (CompletionItem p : loadPropertyPlaceholders()) {
             String key = p.key();
             if (key.startsWith("{{") && key.endsWith("}}")) {
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         key.substring(2, key.length() - 2), p.description(), "property", null, false, null, p.group()));
             }
         }
         return items;
     }
 
-    List<AutocompletePopup.CompletionItem> provideComponentNameCompletions(String role) {
+    List<CompletionItem> provideComponentNameCompletions(String role) {
         CamelCatalog catalog = validationCatalog();
         if (catalog == null) {
             return List.of();
@@ -1065,12 +1075,12 @@ final class SourceEditAssist {
             producerComponents = null;
         }
 
-        List<AutocompletePopup.CompletionItem> cached = isConsumer ? consumerComponents : producerComponents;
+        List<CompletionItem> cached = isConsumer ? consumerComponents : producerComponents;
         if (cached != null) {
             return cached;
         }
 
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         for (String name : catalog.findComponentNames()) {
             ComponentModel model = catalog.componentModel(name);
             if (model == null) {
@@ -1086,13 +1096,13 @@ final class SourceEditAssist {
             String firstLabel = labels != null && !labels.isEmpty()
                     ? labels.split(",")[0].trim()
                     : "component";
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     name, model.getTitle() + " - " + model.getDescription(),
                     firstLabel, null, model.isDeprecated(), model.getDeprecationNote(),
                     labels));
         }
-        items.sort(Comparator.comparing(AutocompletePopup.CompletionItem::deprecated)
-                .thenComparing(AutocompletePopup.CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
+        items.sort(Comparator.comparing(CompletionItem::deprecated)
+                .thenComparing(CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
 
         if (isConsumer) {
             consumerComponents = items;
@@ -1180,7 +1190,7 @@ final class SourceEditAssist {
         return node;
     }
 
-    List<AutocompletePopup.CompletionItem> provideTreeCompletions(String contextAfterPrefix) {
+    List<CompletionItem> provideTreeCompletions(String contextAfterPrefix) {
         // The node is a name or slash-separated path with URL-encoded keys, optionally followed by :existingKey1,...
         String[] parts = contextAfterPrefix.split(":", 2);
         String nodeName = parts[0];
@@ -1200,7 +1210,7 @@ final class SourceEditAssist {
             return List.of();
         }
 
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         for (Object obj : children) {
             JsonObject child = (JsonObject) obj;
             String name = (String) child.get("name");
@@ -1223,11 +1233,11 @@ final class SourceEditAssist {
             boolean deprecated = Boolean.TRUE.equals(child.get("deprecated"));
             String depNote = (String) child.get("deprecationNote");
 
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     name, desc, type, defVal, deprecated, depNote, group != null ? group : label, required));
         }
 
-        items.sort(Comparator.comparing(AutocompletePopup.CompletionItem::deprecated)
+        items.sort(Comparator.comparing(CompletionItem::deprecated)
                 .thenComparing((a, b) -> {
                     boolean aIsSteps = "steps".equals(a.key()) || "outputs".equals(a.key());
                     boolean bIsSteps = "steps".equals(b.key()) || "outputs".equals(b.key());
@@ -1237,16 +1247,16 @@ final class SourceEditAssist {
         return items;
     }
 
-    CompletableFuture<List<AutocompletePopup.CompletionItem>> provideSemanticCompletions(SemanticCompletionContext context) {
-        List<AutocompletePopup.CompletionItem> placeholders = loadPropertyPlaceholders();
+    CompletableFuture<List<CompletionItem>> provideSemanticCompletions(SemanticCompletionContext context) {
+        List<CompletionItem> placeholders = loadPropertyPlaceholders();
         return semanticCompletions.provide(context).thenApply(operations -> {
-            List<AutocompletePopup.CompletionItem> items = new ArrayList<>(operations);
+            List<CompletionItem> items = new ArrayList<>(operations);
             items.addAll(placeholders);
             return items;
         });
     }
 
-    List<AutocompletePopup.CompletionItem> provideTreeValueCompletions(String contextAfterPrefix) {
+    List<CompletionItem> provideTreeValueCompletions(String contextAfterPrefix) {
         // The node is a name or slash-separated path with URL-encoded keys, followed by :optionName.
         String[] parts = contextAfterPrefix.split(":", 2);
         if (parts.length < 2) {
@@ -1283,7 +1293,7 @@ final class SourceEditAssist {
             return loadPropertyPlaceholders();
         }
 
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         String type = (String) matchedChild.get("type");
         String desc = (String) matchedChild.get("description");
         Object defVal = matchedChild.get("default");
@@ -1297,21 +1307,21 @@ final class SourceEditAssist {
                 String value = String.valueOf(e);
                 validValues.add(value.toLowerCase());
                 boolean isDefault = value.equals(String.valueOf(defVal));
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         value, desc, type, isDefault ? value : defVal, false, null, group));
             }
             valueFilter = v -> validValues.contains(v.toLowerCase());
         } else if ("boolean".equalsIgnoreCase(type)) {
             valueFilter = v -> "true".equalsIgnoreCase(v) || "false".equalsIgnoreCase(v);
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     "true", desc, "boolean", defVal, false, null, group));
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     "false", desc, "boolean", defVal, false, null, group));
         } else if ("number".equalsIgnoreCase(type) || "integer".equalsIgnoreCase(type)) {
             valueFilter = SourceEditAssist::isNumericValue;
         }
 
-        for (AutocompletePopup.CompletionItem ph : loadPropertyPlaceholders()) {
+        for (CompletionItem ph : loadPropertyPlaceholders()) {
             if (valueFilter == null || (ph.description() != null && valueFilter.test(ph.description()))) {
                 items.add(ph);
             }
@@ -1334,7 +1344,7 @@ final class SourceEditAssist {
         }
     }
 
-    List<AutocompletePopup.CompletionItem> provideYamlValueCompletions(String context) {
+    List<CompletionItem> provideYamlValueCompletions(String context) {
         if (context == null) {
             return List.of();
         }
@@ -1374,7 +1384,7 @@ final class SourceEditAssist {
             }
         }
 
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         java.util.function.Predicate<String> valueFilter = null;
 
         if (opt != null) {
@@ -1384,7 +1394,7 @@ final class SourceEditAssist {
                 for (String value : enums) {
                     validValues.add(value.toLowerCase());
                     boolean isDefault = value.equals(String.valueOf(opt.getDefaultValue()));
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             value, opt.getDescription(), opt.getType(),
                             isDefault ? value : opt.getDefaultValue(),
                             false, null, opt.getGroup()));
@@ -1393,10 +1403,10 @@ final class SourceEditAssist {
             } else if ("boolean".equalsIgnoreCase(opt.getType())
                     || "java.lang.Boolean".equals(opt.getJavaType())) {
                 valueFilter = v -> "true".equalsIgnoreCase(v) || "false".equalsIgnoreCase(v);
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "true", opt.getDescription(), "boolean", opt.getDefaultValue(),
                         false, null, opt.getGroup()));
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "false", opt.getDescription(), "boolean", opt.getDefaultValue(),
                         false, null, opt.getGroup()));
             } else if (isNumericType(opt.getType(), opt.getJavaType())) {
@@ -1405,7 +1415,7 @@ final class SourceEditAssist {
         }
 
         // only include placeholders whose actual value is compatible with the option type
-        for (AutocompletePopup.CompletionItem ph : loadPropertyPlaceholders()) {
+        for (CompletionItem ph : loadPropertyPlaceholders()) {
             if (valueFilter == null || (ph.description() != null && valueFilter.test(ph.description()))) {
                 items.add(ph);
             }
@@ -1413,7 +1423,7 @@ final class SourceEditAssist {
         return items;
     }
 
-    List<AutocompletePopup.CompletionItem> provideEipValueCompletions(String contextAfterPrefix) {
+    List<CompletionItem> provideEipValueCompletions(String contextAfterPrefix) {
         CamelCatalog catalog = getCatalog();
         if (catalog == null) {
             return List.of();
@@ -1440,7 +1450,7 @@ final class SourceEditAssist {
             }
         }
 
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         java.util.function.Predicate<String> valueFilter = null;
         if (opt != null) {
             List<String> enums = opt.getEnums();
@@ -1449,7 +1459,7 @@ final class SourceEditAssist {
                 for (String value : enums) {
                     validValues.add(value.toLowerCase());
                     boolean isDefault = value.equals(String.valueOf(opt.getDefaultValue()));
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             value, opt.getDescription(), opt.getType(),
                             isDefault ? value : opt.getDefaultValue(),
                             false, null, opt.getGroup()));
@@ -1458,10 +1468,10 @@ final class SourceEditAssist {
             } else if ("boolean".equalsIgnoreCase(opt.getType())
                     || "java.lang.Boolean".equals(opt.getJavaType())) {
                 valueFilter = v -> "true".equalsIgnoreCase(v) || "false".equalsIgnoreCase(v);
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "true", opt.getDescription(), "boolean", opt.getDefaultValue(),
                         false, null, opt.getGroup()));
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "false", opt.getDescription(), "boolean", opt.getDefaultValue(),
                         false, null, opt.getGroup()));
             } else if (isNumericType(opt.getType(), opt.getJavaType())) {
@@ -1470,7 +1480,7 @@ final class SourceEditAssist {
         }
 
         // only include placeholders whose actual value is compatible with the option type
-        for (AutocompletePopup.CompletionItem ph : loadPropertyPlaceholders()) {
+        for (CompletionItem ph : loadPropertyPlaceholders()) {
             if (valueFilter == null || (ph.description() != null && valueFilter.test(ph.description()))) {
                 items.add(ph);
             }
@@ -1478,7 +1488,7 @@ final class SourceEditAssist {
         return items;
     }
 
-    List<AutocompletePopup.CompletionItem> loadPropertyPlaceholders() {
+    List<CompletionItem> loadPropertyPlaceholders() {
         if (rootDir == null || !java.nio.file.Files.isDirectory(rootDir)) {
             return List.of();
         }
@@ -1488,7 +1498,7 @@ final class SourceEditAssist {
             return placeholderCache;
         }
 
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         // a Maven or Gradle project keeps its properties in src/main/resources, a camel run folder next to the routes
         for (Path dir : List.of(rootDir, rootDir.resolve("src/main/resources"))) {
             if (!java.nio.file.Files.isDirectory(dir)) {
@@ -1503,14 +1513,14 @@ final class SourceEditAssist {
             }
         }
 
-        items.sort(Comparator.comparing(AutocompletePopup.CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
+        items.sort(Comparator.comparing(CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
         placeholderCache = items;
         placeholderCacheTime = now;
         placeholderCacheDir = rootDir;
         return items;
     }
 
-    private static void addPlaceholders(Path file, String source, List<AutocompletePopup.CompletionItem> items) {
+    private static void addPlaceholders(Path file, String source, List<CompletionItem> items) {
         try {
             for (String line : java.nio.file.Files.readAllLines(file)) {
                 String trimmed = line.trim();
@@ -1521,7 +1531,7 @@ final class SourceEditAssist {
                 if (eq > 0) {
                     String key = trimmed.substring(0, eq).trim();
                     String value = trimmed.substring(eq + 1).trim();
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             "{{" + key + "}}", value, "placeholder", null, false, null, source));
                 }
             }
@@ -1538,11 +1548,11 @@ final class SourceEditAssist {
      * (application.properties), or that it is not set and the default it falls back to. {{env:NAME}} and {{sys:NAME}}
      * come from the environment and the JVM, so they are said as such.
      */
-    List<SourceViewer.DocEntry> placeholderDocs(String line) {
+    List<DocEntry> placeholderDocs(String line) {
         if (line == null || !line.contains("{{")) {
             return List.of();
         }
-        List<SourceViewer.DocEntry> answer = new ArrayList<>();
+        List<DocEntry> answer = new ArrayList<>();
         Matcher m = PLACEHOLDER.matcher(line);
         while (m.find() && answer.size() < 3) {
             String key = m.group(1).trim();
@@ -1553,8 +1563,8 @@ final class SourceEditAssist {
                 text = "{{" + key + ":" + def + "}} is read from the " + (key.equals("env") ? "environment" : "JVM")
                        + " when the route starts";
             } else {
-                AutocompletePopup.CompletionItem item = null;
-                for (AutocompletePopup.CompletionItem ph : loadPropertyPlaceholders()) {
+                CompletionItem item = null;
+                for (CompletionItem ph : loadPropertyPlaceholders()) {
                     if (ph.key().equals("{{" + key + "}}")) {
                         item = ph;
                         break;
@@ -1568,7 +1578,7 @@ final class SourceEditAssist {
                     text = "{{" + key + "}} is not set in the project's .properties files";
                 }
             }
-            answer.add(new SourceViewer.DocEntry(text, false, "Placeholder"));
+            answer.add(new DocEntry(text, false, "Placeholder"));
         }
         return answer;
     }
@@ -1731,13 +1741,13 @@ final class SourceEditAssist {
      * The quick doc of the line the cursor is on in a Java or XML DSL route file (CAMEL-25208): the component of an
      * endpoint with the options it is given, else the EIP of the step and the language of its expression.
      */
-    List<SourceViewer.DocEntry> provideRouteEditQuickDoc(Path file, List<String> lines, int cursorRow) {
+    List<DocEntry> provideRouteEditQuickDoc(Path file, List<String> lines, int cursorRow) {
         CamelCatalog catalog = validationCatalog();
         if (catalog == null || lines == null || cursorRow < 0 || cursorRow >= lines.size()) {
             return List.of();
         }
         List<RouteNodes.Node> here = RouteNodes.at(routeNodes(file, lines), cursorRow + 1);
-        List<SourceViewer.DocEntry> answer = new ArrayList<>();
+        List<DocEntry> answer = new ArrayList<>();
         for (RouteNodes.Node n : here) {
             if (n.kind() == RouteNodes.Kind.ENDPOINT && n.uri() != null) {
                 endpointDoc(catalog, n.uri(), answer);
@@ -1748,15 +1758,15 @@ final class SourceEditAssist {
             if (n.kind() == RouteNodes.Kind.STEP && answer.isEmpty()) {
                 EipModel eip = catalog.eipModel(n.eip());
                 if (eip != null) {
-                    answer.add(SourceViewer.DocEntry.of((eip.getTitle() != null ? eip.getTitle() : n.eip()) + " — "
-                                                        + (eip.getDescription() != null ? eip.getDescription() : "")));
+                    answer.add(DocEntry.of((eip.getTitle() != null ? eip.getTitle() : n.eip()) + " — "
+                                           + (eip.getDescription() != null ? eip.getDescription() : "")));
                 }
             } else if (n.kind() == RouteNodes.Kind.EXPRESSION && n.language() != null) {
                 LanguageModel language = catalog.languageModel(n.language());
                 if (language != null) {
-                    answer.add(SourceViewer.DocEntry.of((language.getTitle() != null ? language.getTitle() : n.language())
-                                                        + (n.predicate() ? " predicate" : " expression") + ": "
-                                                        + (n.text() != null ? n.text() : "")));
+                    answer.add(DocEntry.of((language.getTitle() != null ? language.getTitle() : n.language())
+                                           + (n.predicate() ? " predicate" : " expression") + ": "
+                                           + (n.text() != null ? n.text() : "")));
                 }
             }
         }
@@ -1764,14 +1774,14 @@ final class SourceEditAssist {
     }
 
     /** The component of an endpoint, then each option it is given with its doc. */
-    private static void endpointDoc(CamelCatalog catalog, String uri, List<SourceViewer.DocEntry> answer) {
+    private static void endpointDoc(CamelCatalog catalog, String uri, List<DocEntry> answer) {
         String component = uri.contains(":") ? uri.substring(0, uri.indexOf(':')) : uri;
         ComponentModel model = catalog.componentModel(component);
         if (model == null) {
             return;
         }
         String title = model.getTitle() != null ? model.getTitle() : component;
-        answer.add(SourceViewer.DocEntry.of(title + " — " + (model.getDescription() != null ? model.getDescription() : "")));
+        answer.add(DocEntry.of(title + " — " + (model.getDescription() != null ? model.getDescription() : "")));
         Map<String, String> props;
         try {
             props = catalog.endpointProperties(uri);
@@ -1785,7 +1795,7 @@ final class SourceEditAssist {
             // the options written in the uri's query, not the path parameters already in the title's line
             if (value != null && (query.startsWith(opt.getName() + "=") || query.contains("&" + opt.getName() + "="))) {
                 String doc = EipDocSupport.formatOptionDoc(opt);
-                answer.add(SourceViewer.DocEntry.of(opt.getName() + "=" + value + (doc != null ? " — " + doc : "")));
+                answer.add(DocEntry.of(opt.getName() + "=" + value + (doc != null ? " — " + doc : "")));
             }
         }
     }

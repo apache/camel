@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,18 +34,18 @@ import java.util.List;
  * @param ns        the namespace prefix typed with the new element (camel: of camel:to), else empty
  * @param siblings  the elements the parent has already above the cursor (element kind), such as the simple of a when
  */
-record XmlCompletionContext(
+public record XmlCompletionContext(
         Kind kind, List<String> path, String element, String attribute, String prefix, List<String> given,
         boolean open, String ns, List<String> siblings) {
 
-    enum Kind {
+    public enum Kind {
         ELEMENT,
         ATTRIBUTE,
         VALUE
     }
 
     /** The context at the cursor, or null when nothing completes there (text, comments, end tags). */
-    static XmlCompletionContext at(List<String> lines, int row, int col) {
+    public static XmlCompletionContext at(List<String> lines, int row, int col) {
         if (lines == null || row < 0 || row >= lines.size()) {
             return null;
         }
@@ -199,7 +199,7 @@ record XmlCompletionContext(
     }
 
     /** The parent element of what goes at the cursor (element kind), or the element of the start tag. */
-    String parent() {
+    public String parent() {
         return path.isEmpty() ? null : path.get(path.size() - 1);
     }
 

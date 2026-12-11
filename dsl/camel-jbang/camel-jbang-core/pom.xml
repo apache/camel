@@ -55,6 +55,11 @@
 
     <dependencies>
         <!-- camel -->
+        <!-- completions, quick docs and refactorings of routes, for the editors (CAMEL-28276) -->
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-jbang-code-assist</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-jbang-run</artifactId>

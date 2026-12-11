@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.List;
 
@@ -118,7 +118,7 @@ class SimpleQuickDocTest {
         assertThat(SimpleQuickDoc.at(catalog, List.of("    .to(\"log:x\")"), 0, -1)).isEmpty();
     }
 
-    private static List<String> texts(List<SourceViewer.DocEntry> entries) {
-        return entries.stream().map(SourceViewer.DocEntry::text).toList();
+    private static List<String> texts(List<DocEntry> entries) {
+        return entries.stream().map(DocEntry::text).toList();
     }
 }

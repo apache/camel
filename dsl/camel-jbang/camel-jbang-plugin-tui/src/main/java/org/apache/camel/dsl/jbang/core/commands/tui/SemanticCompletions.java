@@ -23,6 +23,7 @@ import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 
@@ -39,7 +40,7 @@ final class SemanticCompletions {
         this.ctx = ctx;
     }
 
-    CompletableFuture<List<AutocompletePopup.CompletionItem>> provide(SemanticCompletionContext context) {
+    CompletableFuture<List<CompletionItem>> provide(SemanticCompletionContext context) {
         IntegrationInfo info = ctx.findSelectedIntegration();
         String runtimePid = info == null ? null : info.phantom ? info.linkedPid : info.pid;
         if (runtimePid == null || runtimePid.isBlank()) {
@@ -65,11 +66,11 @@ final class SemanticCompletions {
         return pending.thenApply(response -> operations(response, context.shorthand()));
     }
 
-    private List<AutocompletePopup.CompletionItem> operations(JsonObject response, boolean shorthand) {
+    private List<CompletionItem> operations(JsonObject response, boolean shorthand) {
         if (response == null || !(response.get("operations") instanceof JsonArray operations)) {
             return List.of();
         }
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         for (Object value : operations) {
             if (value instanceof JsonObject operation) {
                 String name = operation.getString("name");
@@ -78,7 +79,7 @@ final class SemanticCompletions {
                 }
                 String description = operation.getString("description");
                 String resultType = operation.getString("resultType");
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         name,
                         description + " (returns " + resultType + ")", "string", null, false, null, "semantic"));
             }

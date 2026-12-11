@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -39,16 +39,16 @@ import org.apache.camel.dsl.jbang.run.common.XmlHelper;
  * elements go inside an element (each type lists them, outputs and expression languages included), and its attributes
  * with whether they are required and their documentation, inherited ones (id, description...) included.
  */
-final class XmlSchemaModel {
+public final class XmlSchemaModel {
 
     private static final String XS = "http://www.w3.org/2001/XMLSchema";
 
     /** An attribute of an element. */
-    record Attribute(String name, boolean required, String doc) {
+    public record Attribute(String name, boolean required, String doc) {
     }
 
     /** An element that can go inside another one, with its type (to go further down) and documentation. */
-    record Child(String name, String type, String doc) {
+    public record Child(String name, String type, String doc) {
     }
 
     private record Type(String base, List<Attribute> attributes, List<Child> children, boolean text) {
@@ -62,7 +62,7 @@ final class XmlSchemaModel {
     }
 
     /** Reads the schema; null when it cannot be read. */
-    static XmlSchemaModel parse(String xsd) {
+    public static XmlSchemaModel parse(String xsd) {
         if (xsd == null || xsd.isEmpty()) {
             return null;
         }
@@ -138,17 +138,17 @@ final class XmlSchemaModel {
     }
 
     /** The type of a top-level element, null when there is none. */
-    String elementType(String element) {
+    public String elementType(String element) {
         return elementTypes.get(element);
     }
 
     /** The documentation of a top-level element. */
-    String elementDoc(String element) {
+    public String elementDoc(String element) {
         return elementDocs.get(element);
     }
 
     /** The top-level elements, in schema order. */
-    List<String> elements() {
+    public List<String> elements() {
         return new ArrayList<>(elementTypes.keySet());
     }
 
@@ -157,7 +157,7 @@ final class XmlSchemaModel {
      * looked up among the children of the one before it, else as a top-level element, so a path that starts in a Spring
      * XML file or another wrapper still finds its Camel elements.
      */
-    String typeOf(List<String> path) {
+    public String typeOf(List<String> path) {
         String type = null;
         for (String name : path) {
             String next = null;
@@ -175,7 +175,7 @@ final class XmlSchemaModel {
     }
 
     /** The elements that go inside one of the type, inherited ones first, without repeats. */
-    List<Child> children(String type) {
+    public List<Child> children(String type) {
         Map<String, Child> found = new LinkedHashMap<>();
         for (Type t : hierarchy(type)) {
             for (Child c : t.children()) {
@@ -186,7 +186,7 @@ final class XmlSchemaModel {
     }
 
     /** The attributes of the type, its own first, then the inherited ones (id, description...). */
-    List<Attribute> attributes(String type) {
+    public List<Attribute> attributes(String type) {
         Map<String, Attribute> found = new LinkedHashMap<>();
         List<Type> chain = hierarchy(type);
         for (int i = chain.size() - 1; i >= 0; i--) {
@@ -198,7 +198,7 @@ final class XmlSchemaModel {
     }
 
     /** Whether the element of the type has text, such as the expression of simple. */
-    boolean hasText(String type) {
+    public boolean hasText(String type) {
         for (Type t : hierarchy(type)) {
             if (t.text()) {
                 return true;

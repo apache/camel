@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.apache.camel.dsl.jbang.assist.DocEntry;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,12 +54,12 @@ class YamlLanguageQuickDocTest {
     void theLanguageOfAnExpressionLine() {
         SourceEditAssist assist = assist();
         // the language key and the expression: under it, a predicate of the filter
-        assertThat(assist.provideEditQuickDoc(YAML, 6)).extracting(SourceViewer.DocEntry::text)
+        assertThat(assist.provideEditQuickDoc(YAML, 6)).extracting(DocEntry::text)
                 .containsExactly("Simple predicate: ${header.foo} == 'bar'");
-        assertThat(assist.provideEditQuickDoc(YAML, 7)).extracting(SourceViewer.DocEntry::text)
+        assertThat(assist.provideEditQuickDoc(YAML, 7)).extracting(DocEntry::text)
                 .containsExactly("Simple predicate: ${header.foo} == 'bar'");
         // the inline form, an expression of setBody
-        assertThat(assist.provideEditQuickDoc(YAML, 10)).extracting(SourceViewer.DocEntry::text)
+        assertThat(assist.provideEditQuickDoc(YAML, 10)).extracting(DocEntry::text)
                 .containsExactly("Simple expression: Hello ${body}");
         // the same text as the Java route has for its filter
         List<String> java = List.of("""
@@ -71,6 +72,6 @@ class YamlLanguageQuickDocTest {
                 }
                 """.split("\\n"));
         assertThat(assist.provideRouteEditQuickDoc(Path.of("MyRoute.java"), java, 3))
-                .extracting(SourceViewer.DocEntry::text).contains("Simple predicate: ${header.foo} == 'bar'");
+                .extracting(DocEntry::text).contains("Simple predicate: ${header.foo} == 'bar'");
     }
 }

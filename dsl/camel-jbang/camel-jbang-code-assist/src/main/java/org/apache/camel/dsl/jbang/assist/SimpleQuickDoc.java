@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,9 +32,9 @@ import org.apache.camel.tooling.model.LanguageModel;
  * alone, as the completion is, so it works on a line being typed. Drawn on every render, so the catalog's simple model
  * and the map from the written form of a function to it are kept per catalog.
  */
-final class SimpleQuickDoc {
+public final class SimpleQuickDoc {
 
-    static final String TITLE = "Simple";
+    public static final String TITLE = "Simple";
 
     // the simple model of the last catalog and its functions by how they are written: body, header., date:, random(
     private static volatile Model model;
@@ -50,7 +50,7 @@ final class SimpleQuickDoc {
      * The doc of what the cursor is on: col of row; col -1 (the view, no cursor) gives the functions of the line in one
      * entry.
      */
-    static List<SourceViewer.DocEntry> at(CamelCatalog catalog, List<String> lines, int row, int col) {
+    public static List<DocEntry> at(CamelCatalog catalog, List<String> lines, int row, int col) {
         if (catalog == null || lines == null || row < 0 || row >= lines.size()) {
             return List.of();
         }
@@ -73,18 +73,18 @@ final class SimpleQuickDoc {
         if (fn == null) {
             return List.of();
         }
-        List<SourceViewer.DocEntry> entries = new ArrayList<>();
+        List<DocEntry> entries = new ArrayList<>();
         String insert = SimpleCompletions.insertOf(fn);
         String name = SimpleCompletions.displayOf(fn.getName(), insert);
         String head = name + (fn.getJavaType() != null ? " — " + simpleType(fn.getJavaType()) : "") + " — "
                       + firstSentence(fn.getDescription());
-        entries.add(new SourceViewer.DocEntry(head, fn.isDeprecated(), TITLE));
-        SourceViewer.DocEntry named = nameDoc(catalog, lines, insert, f.text());
+        entries.add(new DocEntry(head, fn.isDeprecated(), TITLE));
+        DocEntry named = nameDoc(catalog, lines, insert, f.text());
         if (named != null) {
             entries.add(named);
         }
         if (!fn.getExamples().isEmpty()) {
-            entries.add(new SourceViewer.DocEntry("Example: " + fn.getExamples().get(0), false, TITLE));
+            entries.add(new DocEntry("Example: " + fn.getExamples().get(0), false, TITLE));
         }
         if (!fn.getParams().isEmpty()) {
             List<String> params = new ArrayList<>();
@@ -92,13 +92,13 @@ final class SimpleQuickDoc {
                 params.add(p.getName() + (p.isRequired() ? " (required)" : "")
                            + (p.getDescription() != null ? ": " + firstSentence(p.getDescription()) : ""));
             }
-            entries.add(new SourceViewer.DocEntry(String.join("; ", params), false, TITLE));
+            entries.add(new DocEntry(String.join("; ", params), false, TITLE));
         }
         return entries;
     }
 
     /** The function a written one is: the longest written form it starts with, by its number of arguments. */
-    static LanguageModel.LanguageFunctionModel resolve(CamelCatalog catalog, String text) {
+    public static LanguageModel.LanguageFunctionModel resolve(CamelCatalog catalog, String text) {
         Model m = model(catalog);
         return m != null ? resolve(m, text) : null;
     }
@@ -165,29 +165,29 @@ final class SimpleQuickDoc {
     }
 
     /** The header, exchange property or variable after header. exchangeProperty. variable. */
-    private static SourceViewer.DocEntry nameDoc(CamelCatalog catalog, List<String> lines, String insert, String text) {
+    private static DocEntry nameDoc(CamelCatalog catalog, List<String> lines, String insert, String text) {
         String stripped = text.strip();
         String name = stripped.substring(Math.min(insert.length(), stripped.length()));
         if (name.isEmpty()) {
             return null;
         }
-        List<AutocompletePopup.CompletionItem> known = switch (insert) {
+        List<CompletionItem> known = switch (insert) {
             case "header." -> SimpleCompletions.names(catalog, lines, "Header", "header", true);
             case "exchangeProperty." -> SimpleCompletions.names(catalog, lines, "Property", "exchangeProperty", false);
             case "variable." -> SimpleCompletions.names(catalog, lines, "Variable", "variable", false);
             default -> List.of();
         };
-        for (AutocompletePopup.CompletionItem item : known) {
+        for (CompletionItem item : known) {
             if (item.key().equals(name)) {
                 String where = item.group() != null ? item.group() + " — " : "";
-                return new SourceViewer.DocEntry(name + " — " + where + firstSentence(item.description()), false, TITLE);
+                return new DocEntry(name + " — " + where + firstSentence(item.description()), false, TITLE);
             }
         }
         return null;
     }
 
     /** The operator the cursor is on, after a function: ${body} contai|ns 'x'. */
-    private static List<SourceViewer.DocEntry> operatorAt(Model m, String line, int col) {
+    private static List<DocEntry> operatorAt(Model m, String line, int col) {
         int from = col;
         while (from > 0 && !Character.isWhitespace(line.charAt(from - 1))) {
             from--;
@@ -202,15 +202,15 @@ final class SimpleQuickDoc {
         String word = line.substring(from, to);
         for (LanguageModel.LanguageOperatorModel op : m.simple().getOperators()) {
             if (op.getName().equals(word)) {
-                List<SourceViewer.DocEntry> entries = new ArrayList<>();
-                entries.add(new SourceViewer.DocEntry(
+                List<DocEntry> entries = new ArrayList<>();
+                entries.add(new DocEntry(
                         op.getName() + " — " + op.getDisplayName() + " — " + firstSentence(op.getDescription()),
                         op.isDeprecated(), TITLE));
                 if (op.getOperatorSyntax() != null) {
-                    entries.add(new SourceViewer.DocEntry("Syntax: " + op.getOperatorSyntax(), false, TITLE));
+                    entries.add(new DocEntry("Syntax: " + op.getOperatorSyntax(), false, TITLE));
                 }
                 if (!op.getExamples().isEmpty()) {
-                    entries.add(new SourceViewer.DocEntry("Example: " + op.getExamples().get(0), false, TITLE));
+                    entries.add(new DocEntry("Example: " + op.getExamples().get(0), false, TITLE));
                 }
                 return entries;
             }
@@ -219,7 +219,7 @@ final class SimpleQuickDoc {
     }
 
     /** The functions a line uses, in one entry: date:command, header.name. */
-    private static List<SourceViewer.DocEntry> summary(Model m, String line) {
+    private static List<DocEntry> summary(Model m, String line) {
         Set<String> names = new LinkedHashSet<>();
         for (SimpleCompletionContext.Function f : SimpleCompletionContext.functions(line)) {
             LanguageModel.LanguageFunctionModel fn = resolve(m, f.text());
@@ -230,7 +230,7 @@ final class SimpleQuickDoc {
         if (names.isEmpty()) {
             return List.of();
         }
-        return List.of(new SourceViewer.DocEntry("Simple functions: " + String.join(", ", names), false, TITLE));
+        return List.of(new DocEntry("Simple functions: " + String.join(", ", names), false, TITLE));
     }
 
     private static Model model(CamelCatalog catalog) {

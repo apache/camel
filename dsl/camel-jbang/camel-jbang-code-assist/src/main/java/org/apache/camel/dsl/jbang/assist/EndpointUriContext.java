@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.Set;
 
@@ -27,15 +27,15 @@ import java.util.Set;
  * @param call   the DSL method (Java) or element (XML) of the uri, such as to or from
  * @param before the text of the uri before the cursor
  */
-record EndpointUriContext(String call, String before) {
+public record EndpointUriContext(String call, String before) {
 
     /** The DSL methods and elements whose argument or attribute is an endpoint uri. */
-    static final Set<String> ENDPOINT_CALLS = Set.of("from", "to", "toD", "wireTap", "enrich", "pollEnrich", "poll");
+    public static final Set<String> ENDPOINT_CALLS = Set.of("from", "to", "toD", "wireTap", "enrich", "pollEnrich", "poll");
     /** The ones of them that consume from their endpoint. */
-    static final Set<String> CONSUMER_CALLS = Set.of("from", "pollEnrich", "poll");
+    public static final Set<String> CONSUMER_CALLS = Set.of("from", "pollEnrich", "poll");
 
     /** The context at the cursor in a Java line, or null when it is not in a string literal given to a method. */
-    static EndpointUriContext inJava(String line, int col) {
+    public static EndpointUriContext inJava(String line, int col) {
         if (line == null || col < 0 || col > line.length()) {
             return null;
         }
@@ -75,7 +75,7 @@ record EndpointUriContext(String call, String before) {
     }
 
     /** The context at the cursor in an XML line, or null when it is not in the uri attribute of an element. */
-    static EndpointUriContext inXml(String line, int col) {
+    public static EndpointUriContext inXml(String line, int col) {
         if (line == null || col < 0 || col > line.length()) {
             return null;
         }
@@ -110,12 +110,12 @@ record EndpointUriContext(String call, String before) {
     }
 
     /** Whether the literal is the endpoint uri of a DSL method. */
-    boolean isEndpoint() {
+    public boolean isEndpoint() {
         return ENDPOINT_CALLS.contains(call);
     }
 
     /** consumer or producer, as the completions of the endpoint options are filtered. */
-    String role() {
+    public String role() {
         return CONSUMER_CALLS.contains(call) ? "consumer" : "producer";
     }
 }

@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import dev.tamboui.widgets.input.TextAreaState;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,14 +47,14 @@ class SemanticCompletionTest {
         String path = new YamlSourceContext(state).findParentYamlPath(3);
         assertThat(path).isEqualTo(expectedPath);
         SourceEditAssist assist = assist();
-        List<String> keys = assist.provideTreeCompletions(path).stream().map(AutocompletePopup.CompletionItem::key).toList();
+        List<String> keys = assist.provideTreeCompletions(path).stream().map(CompletionItem::key).toList();
         assertThat(keys).as("completions for path %s", path).contains("type", "operation", "expert", "parameters",
                 "instructions", "state", "criteria", "threshold",
                 "uncertaintyPolicy");
         assertThat(assist.provideTreeCompletions(path + ":instructions"))
-                .extracting(AutocompletePopup.CompletionItem::key).doesNotContain("instructions");
+                .extracting(CompletionItem::key).doesNotContain("instructions");
         List<String> types = assist.provideTreeValueCompletions(path + ":type").stream()
-                .map(AutocompletePopup.CompletionItem::key).toList();
+                .map(CompletionItem::key).toList();
         assertThat(types).isEmpty();
         assertThat(String.valueOf(assist.getTreeNode("semantic").get("label")))
                 .as("semantic node label should not mention language").doesNotContain("language");
@@ -65,7 +66,7 @@ class SemanticCompletionTest {
         SourceEditAssist assist = assist();
         assist.setRootDir(directory);
         assertThat(assist.provideTreeValueCompletions("/semantic/evaluation/injection:type"))
-                .extracting(AutocompletePopup.CompletionItem::key)
+                .extracting(CompletionItem::key)
                 .containsExactly("{{custom.operation}}");
     }
 
@@ -77,7 +78,7 @@ class SemanticCompletionTest {
             assertThat(assist.provideTreeValueCompletions(context)).as(context).isEmpty();
         }
         assertThat(assist.provideTreeValueCompletions("param:type"))
-                .extracting(AutocompletePopup.CompletionItem::key)
+                .extracting(CompletionItem::key)
                 .contains("header", "query", "path")
                 .doesNotContain("boolean", "choice", "score", "classification");
     }

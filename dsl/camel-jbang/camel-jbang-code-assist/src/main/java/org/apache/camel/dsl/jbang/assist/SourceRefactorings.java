@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.List;
 
@@ -22,7 +22,7 @@ import java.util.List;
  * Pure text transformations behind the source editor refactorings (extract route to file, replace URI, extract value to
  * property). Kept free of editor state so they can be unit tested on plain strings.
  */
-final class SourceRefactorings {
+public final class SourceRefactorings {
 
     private SourceRefactorings() {
     }
@@ -31,7 +31,7 @@ final class SourceRefactorings {
      * Sanitizes a user-supplied string into a safe file base-name: replaces whitespace and illegal characters with
      * hyphens, collapses consecutive hyphens, and strips leading/trailing hyphens.
      */
-    static String sanitizeFileName(String name) {
+    public static String sanitizeFileName(String name) {
         if (name == null) {
             return "";
         }
@@ -47,7 +47,7 @@ final class SourceRefactorings {
     /**
      * Builds the YAML content for a new standalone route file containing the extracted step block.
      */
-    static String buildExtractedRouteYaml(String name, List<String> blockLines, int stepIndent) {
+    public static String buildExtractedRouteYaml(String name, List<String> blockLines, int stepIndent) {
         // Standard Camel YAML route indentation: step items at column 6.
         String stepPrefix = "      ";
         StringBuilder sb = new StringBuilder();
@@ -66,7 +66,7 @@ final class SourceRefactorings {
      * Returns {@code true} if the line represents an EIP step list item that can be extracted to a new file. Excludes
      * {@code - route:} and {@code - from:} which are structural, not steps.
      */
-    static boolean isExtractableStep(String line) {
+    public static boolean isExtractableStep(String line) {
         if (line == null) {
             return false;
         }
@@ -79,11 +79,11 @@ final class SourceRefactorings {
      * Removes the {@code parameters:} sibling block immediately after a {@code uri:} line when the URI is replaced.
      * Only applies to block-form {@code uri:} lines; inline-form URIs carry no separate parameters block.
      */
-    static void removeParametersBlock(List<String> lines, int uriRow, String uriLine) {
+    public static void removeParametersBlock(List<String> lines, int uriRow, String uriLine) {
         if (uriLine == null || !uriLine.trim().startsWith("uri:")) {
             return;
         }
-        int uriIndent = YamlBlockEditor.leadingSpaces(uriLine);
+        int uriIndent = leadingSpaces(uriLine);
         int paramsStart = -1;
         int paramsEnd = -1;
         for (int i = uriRow + 1; i < lines.size(); i++) {
@@ -91,7 +91,7 @@ final class SourceRefactorings {
             if (line.isBlank()) {
                 continue;
             }
-            int indent = YamlBlockEditor.leadingSpaces(line);
+            int indent = leadingSpaces(line);
             if (indent < uriIndent) {
                 break;
             }
@@ -105,7 +105,7 @@ final class SourceRefactorings {
                         if (next.isBlank()) {
                             continue;
                         }
-                        if (YamlBlockEditor.leadingSpaces(next) <= uriIndent) {
+                        if (leadingSpaces(next) <= uriIndent) {
                             break;
                         }
                         paramsEnd = j;
@@ -123,7 +123,7 @@ final class SourceRefactorings {
      * Extracts the URI (without query parameters) from a YAML endpoint line, or {@code null} if the line is not a
      * recognized endpoint/URI line.
      */
-    static String extractUriFromLine(String line) {
+    public static String extractUriFromLine(String line) {
         if (line == null) {
             return null;
         }
@@ -147,12 +147,12 @@ final class SourceRefactorings {
     /**
      * Replaces the URI on a YAML endpoint line, stripping any existing query parameters.
      */
-    static String replaceUriOnLine(String line, String newUri) {
+    public static String replaceUriOnLine(String line, String newUri) {
         if (line == null) {
             return line;
         }
         String trimmed = line.trim();
-        int indent = YamlSourceContext.countLeadingSpaces(line);
+        int indent = leadingSpaces(line);
         String indentStr = line.substring(0, indent);
         for (String prefix : List.of(
                 "- to:", "- from:", "from:", "- toD:", "- to-d:", "- wireTap:", "- wire-tap:",
@@ -168,7 +168,7 @@ final class SourceRefactorings {
      * Extracts the plain-string value from a {@code key: value} YAML line, or {@code null} if the line does not carry
      * an extractable literal (empty, structural, already a placeholder, or a URI endpoint line).
      */
-    static String extractValueFromLine(String line) {
+    public static String extractValueFromLine(String line) {
         if (line == null) {
             return null;
         }
@@ -195,12 +195,12 @@ final class SourceRefactorings {
     /**
      * Replaces the value on a YAML {@code key: value} line with {@code {{propKey}}}, preserving indentation and key.
      */
-    static String replaceValueWithPlaceholder(String line, String propKey) {
+    public static String replaceValueWithPlaceholder(String line, String propKey) {
         if (line == null) {
             return line;
         }
         String trimmed = line.trim();
-        int indent = YamlSourceContext.countLeadingSpaces(line);
+        int indent = leadingSpaces(line);
         String indentStr = line.substring(0, indent);
         int colon = trimmed.indexOf(':');
         if (colon <= 0) {
@@ -209,7 +209,7 @@ final class SourceRefactorings {
         return indentStr + trimmed.substring(0, colon + 1) + " \"{{" + propKey + "}}\"";
     }
 
-    static String unquoteYaml(String val) {
+    public static String unquoteYaml(String val) {
         if (val.length() >= 2 && val.startsWith("\"") && val.endsWith("\"")) {
             return val.substring(1, val.length() - 1);
         }
@@ -217,5 +217,14 @@ final class SourceRefactorings {
             return val.substring(1, val.length() - 1);
         }
         return val;
+    }
+
+    /** The number of spaces a line starts with: its indentation in YAML. */
+    public static int leadingSpaces(String line) {
+        int count = 0;
+        while (count < line.length() && line.charAt(count) == ' ') {
+            count++;
+        }
+        return count;
     }
 }
