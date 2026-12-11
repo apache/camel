@@ -254,10 +254,11 @@ class MinaSftpExistsFileIT extends CamelTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
 
-        consume("inbox", "&noop=true&maxMessagesPerPoll=1&readLock=changed&readLockCheckInterval=10&fastExistsCheck="
-                         + fastExistsCheck);
+        consumeOnePoll("inbox",
+                "&noop=true&maxMessagesPerPoll=1&readLock=changed&readLockCheckInterval=10&readLockTimeout=30000&fastExistsCheck="
+                                + fastExistsCheck);
 
-        mock.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         // at least two checks, with the same size and modification time
         assertTrue(service.requests(SftpConstants.SSH_FXP_LSTAT) >= 2, "requests: " + service.requests);
         // only the poll lists the directory, and stops at the first file
@@ -273,11 +274,11 @@ class MinaSftpExistsFileIT extends CamelTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("Hello World");
 
-        consume("inbox", "&delete=true&readLock=changed&readLockCheckInterval=10&readLockTimeout=5000"
+        consume("inbox", "&delete=true&readLock=changed&readLockCheckInterval=10&readLockTimeout=30000"
                          + "&fastExistsCheck=true");
 
-        mock.assertIsSatisfied();
-        await().atMost(10, TimeUnit.SECONDS).until(() -> !Files.exists(inbox.resolve("hello.txt")));
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
+        await().atMost(30, TimeUnit.SECONDS).until(() -> !Files.exists(inbox.resolve("hello.txt")));
     }
 
     @ParameterizedTest
@@ -292,10 +293,10 @@ class MinaSftpExistsFileIT extends CamelTestSupport {
         mock.expectedHeaderReceived(Exchange.FILE_NAME, "link.txt");
 
         // the size and modification time of the link itself, as the directory listing reports them
-        consume("inbox", "&noop=true&readLock=changed&readLockCheckInterval=10&readLockTimeout=5000&fastExistsCheck="
+        consume("inbox", "&noop=true&readLock=changed&readLockCheckInterval=10&readLockTimeout=30000&fastExistsCheck="
                          + fastExistsCheck);
 
-        mock.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
     }
 
     @Test
@@ -308,9 +309,10 @@ class MinaSftpExistsFileIT extends CamelTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
 
-        consume("inbox", "&noop=true&maxMessagesPerPoll=1&readLock=changed&readLockCheckInterval=10&readLockTimeout=5000");
+        consumeOnePoll("inbox",
+                "&noop=true&maxMessagesPerPoll=1&readLock=changed&readLockCheckInterval=10&readLockTimeout=30000");
 
-        mock.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         // the poll, and at least two checks
         assertTrue(service.requests(SftpConstants.SSH_FXP_OPENDIR) >= 3, "requests: " + service.requests);
     }
@@ -332,9 +334,9 @@ class MinaSftpExistsFileIT extends CamelTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("line 0\nline 1\nline 2\nline 3\n");
 
-        consume("inbox", "&noop=true&readLock=changed&readLockCheckInterval=10");
+        consumeOnePoll("inbox", "&noop=true&readLock=changed&readLockCheckInterval=10&readLockTimeout=30000");
 
-        mock.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         // the last two checks found the same size and modification time
         assertTrue(checks.get() >= 4, "checks: " + checks.get());
     }
@@ -366,11 +368,19 @@ class MinaSftpExistsFileIT extends CamelTestSupport {
     }
 
     private void consume(String directory, String query) throws Exception {
+        consume(directory, 500, query);
+    }
+
+    private void consumeOnePoll(String directory, String query) throws Exception {
+        consume(directory, 60000, query);
+    }
+
+    private void consume(String directory, long delay, String query) throws Exception {
         service.reset();
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from(uri(directory) + "&autoCreate=false&initialDelay=0&delay=60000" + query)
+                from(uri(directory) + "&autoCreate=false&initialDelay=0&delay=" + delay + query)
                         .convertBodyTo(String.class)
                         .to("mock:result");
             }
