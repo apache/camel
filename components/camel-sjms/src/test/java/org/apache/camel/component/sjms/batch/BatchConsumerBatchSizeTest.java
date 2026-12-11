@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class BatchConsumerBatchSizeTest extends JmsTestSupport {
 
-    private static final String SJMS_FROMF_URI = "%s?batching=true&batchSize=10&batchInterval=5000";
+    private static final String SJMS_FROMF_URI = "%s?batching=true&batchSize=10&batchInterval=60000";
     private static final String SJMS_QUEUE_NAME
             = "sjms:queue:batch.consumer.queue.BatchConsumerSizeTest";
     private static final String MOCK_RESULT = "mock:result";
@@ -41,13 +41,15 @@ public class BatchConsumerBatchSizeTest extends JmsTestSupport {
         MockEndpoint mock = getMockEndpoint(MOCK_RESULT);
         mock.expectedMessageCount(2);
 
-        sendMessages(template, SJMS_QUEUE_NAME, 12);
+        // two complete batches, so that they are dispatched by size and not by the interval, whatever the speed of the
+        // machine
+        sendMessages(template, SJMS_QUEUE_NAME, 20);
 
         mock.assertIsSatisfied();
-        assertBatchSizesInOrder(mock, 10, 2);
+        assertBatchSizesInOrder(mock, 10, 10);
         assertEquals(Collections.nCopies(10, DEFAULT_MESSAGE_TEXT),
                 getBatchBodiesAsString(mock.getExchanges().get(0)));
-        assertEquals(Collections.nCopies(2, DEFAULT_MESSAGE_TEXT),
+        assertEquals(Collections.nCopies(10, DEFAULT_MESSAGE_TEXT),
                 getBatchBodiesAsString(mock.getExchanges().get(1)));
     }
 
