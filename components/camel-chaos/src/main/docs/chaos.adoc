@@ -34,7 +34,7 @@ start with the rules of a scenario file with `--chaos=test/chaos/outage.chaos` (
 `CamelTestSupport` test with
 `camelContextConfiguration.withUseOverridePropertiesWithPropertiesComponent(props)`, where `props` has
 `camel.chaos.enabled=true` (and `camel.chaos.seed` for a fixed sequence).
-* Spring Boot and Quarkus: the plugin works with any `CamelContext`. It reads `camel.chaos.*` from the properties
+* Spring Boot and Quarkus: the plugin works with any `CamelContext`. It reads `+camel.chaos.*+` from the properties
 component, so `camel.chaos.enabled=true` in the application properties switches it on there too. The `camel.chaos.*`
 options are camel-main options; camel-main and Camel Spring Boot check `camel.chaos.rules` and `camel.chaos.scenario`
 against the security policy (see below).
@@ -507,7 +507,7 @@ endpoint=http:stock* error rate=0.01 expect=orders:50 within=3m
 
 * One rule per line, in the one-line form of `camel.chaos.rules` (see <<_rules,Rules>>). A rule does not go over
 several lines, and a line holds one rule.
-* A line that starts with `#` is a comment, and empty lines are left out. A `#` later in a line is part of the rule.
+* A line that starts with `+#+` is a comment, and empty lines are left out. A `#` later in a line is part of the rule.
 * A line `seed=<number>` fixes the random draws of the rules of the scenario, so it fails the same messages each time
 it runs (with one thread and the same messages in the same order, see <<_time_and_the_seed,Time and the seed>>). The
 draws of a rule depend on its place in the scenario, not on the ids the rules get, so the scenario draws the same when it
@@ -584,8 +584,8 @@ expect:  expect=<route id>:<count> (at least that many completed exchanges), or
 draw:    draw=<rule id> draws the random choices as the rule with that id did (draw=r2), see Time and the seed
 ----
 
-The patterns of the targets are matched as text, with `*` for any characters; they are not regular expressions. The
-match is case-sensitive and a `*` can stand anywhere in the pattern, unlike the patterns of `interceptSendToEndpoint`,
+The patterns of the targets are matched as text, with `+*+` for any characters; they are not regular expressions. The
+match is case-sensitive and a `+*+` can stand anywhere in the pattern, unlike the patterns of `interceptSendToEndpoint`,
 which ignore case and can be regular expressions: a rule, also one from a tool, cannot make matching slow. An
 `endpoint=` pattern is matched against the endpoint URI, with or without its query parameters, and the `//` after the
 scheme does not count (`kafka:orders*` matches `kafka://orders?brokers=b1`). A `component=` pattern is matched against
@@ -726,13 +726,13 @@ and the CLI connector (which the CLI, `camel ask` and the MCP tools use), never 
 and chaos stays off with profile `prod`.
 
 With `status` (300 to 599) it is the `HttpOperationFailedException` of camel-http-base that the HTTP components (`http`,
-`https`, `undertow`, `vertx-http`) throw for that status, with the `header.*` values as the response headers and the
+`https`, `undertow`, `vertx-http`) throw for that status, with the `+header.*+` values as the response headers and the
 `body`, and the standard reason phrase as its status text (`Service Unavailable` for 503; empty for a less common
 status). For `netty-http` it is the `NettyHttpOperationFailedException` of camel-netty-http, with the same status text,
-and a Netty `FullHttpResponse` with the status, the `header.*` values and the `body` as its content. The message is
+and a Netty `FullHttpResponse` with the status, the `+header.*+` values and the `body` as its content. The message is
 changed as the producer of the component changes it: for `http` and `https` the status and the reason phrase (when it
 has one) are set in the `CamelHttpResponseCode` and `CamelHttpResponseText` headers before the failure; for `undertow`
-the message gets the response (the status in `CamelHttpResponseCode`, the `header.*` values and the `body`, without a
+the message gets the response (the status in `CamelHttpResponseCode`, the `+header.*+` values and the `body`, without a
 reason phrase; camel-undertow replaces the message with one that has only the response headers, while chaos keeps the
 request headers, on this path and with `throwExceptionOnFailure=false`); for `netty-http` the message gets the response
 as for `undertow`, with the reason phrase (when it has one) in `CamelHttpResponseText` (chaos keeps the request headers
@@ -768,15 +768,15 @@ fault. A fault of the sends only (`at=send`): not at the reply, the polls or the
 the route goes on with it unless the endpoint replies with a new one. A `wireTap` sends a copy and keeps the message of
 the route; after `enrich`, `multicast` and `recipientList` the route goes on with what their aggregation strategy keeps
 (by default the reply of the enrich, or of the last send). `headers`: every header that is not one of Camel's own
-(`Camel*`) gets a random value. `charset`: a text body (a String, or a body that converts to text, also a local file,
+(`+Camel*+`) gets a random value. `charset`: a text body (a String, or a body that converts to text, also a local file,
 which is read into memory; not a stream or a reader, which reading would consume, nor a remote file such as FTP) becomes
 the bytes of that text in UTF-16, while the exchange keeps its charset, so read as text again it has characters outside
 US-ASCII. `truncate`: a String body ends after the first half of its characters, a `byte[]` body after the first half
 of its bytes, and an `InputStream` or stream cache body after the first half of its bytes (the stream is read into
 memory; a stream cache stays a stream cache). `empty`: the body becomes empty of its kind, an empty String, no bytes,
 or an empty stream (a stream cache stays a stream cache); any other body, such as a POJO or a file, is removed (it
-becomes null). `remove-header`: the headers that `header=` names are removed, a name or a pattern with `*`, ignoring
-case as header names do (`header=X-Trace-*`); without `header=` every header that is not one of Camel's own (`Camel*`).
+becomes null). `remove-header`: the headers that `header=` names are removed, a name or a pattern with `+*+`, ignoring
+case as header names do (`+header=X-Trace-*+`); without `header=` every header that is not one of Camel's own (`Camel*`).
 On a message the mode cannot change, the message is left as it is, and the report counts the rule as skipped, with the
 reason.
 
@@ -853,7 +853,7 @@ processors of the step, and a `delay` waits before them. A step that is disabled
 |===
 
 The steps inside `onException` and `doCatch` are steps of the route, and the sends there (other than the one of the dead
-letter channel) are sends: so `step=*` also fails the steps that handle a failure, and `endpoint=*` the sends of
+letter channel) are sends: so `+step=*+` also fails the steps that handle a failure, and `endpoint=*` the sends of
 `onException`. Name the endpoints or steps under test in the pattern to keep them out.
 
 Chaos shares the send hook and the step hook of camel-core with the other tools that use them: they all run, each

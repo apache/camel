@@ -465,7 +465,7 @@ The inclusions and exclusions of a `SecurityConstraintMapping` are matched again
 context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on
 `netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/`
 or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start
-with a slash, such as `/*` and `/admin/*`, did not match it. The relative path now keeps its leading slash, and the
+with a slash, such as `+/*+` and `/admin/*`, did not match it. The relative path now keeps its leading slash, and the
 patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern
 restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix
 with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
@@ -1844,7 +1844,7 @@ no longer turns on virtual threads when the OS environment variables are disable
 
 The `usePlaceholder` option of a `sql` endpoint now applies to the query in the URI and to the `onConsume`,
 `onConsumeFailed` and `onConsumeBatchComplete` queries. Before, these queries followed only the `usePlaceholder`
-option of the component, so `usePlaceholder=false` on the endpoint did not keep a `#` in them. An endpoint with
+option of the component, so `usePlaceholder=false` on the endpoint did not keep a `+#+` in them. An endpoint with
 `usePlaceholder=false` now sends `#` to the database as is: replace it with `?` in such a query.
 
 The `sql` consumer no longer resets `template.maxRows` when `maxMessagesPerPoll` is not set (`0`, the default), so
@@ -2350,7 +2350,7 @@ as Vert.x does not keep the raw body of a multipart request, the message body is
 fails.
 
 Unchanged: a consumer whose `consumes` is not set (and not derived from the binding mode), contains a form content
-type or contains a wildcard (such as `application/*` or `*/*`) still decodes a form body with these limits, also
+type or contains a wildcard (such as `+application/*+` or `*/*`) still decodes a form body with these limits, also
 when `consumes` names only the other form content type than the one of the request. With
 `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes`
 accepts no form with 415 before the body is read, as before; a contract-first API with
