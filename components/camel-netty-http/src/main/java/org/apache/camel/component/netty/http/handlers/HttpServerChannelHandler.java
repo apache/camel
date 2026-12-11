@@ -20,7 +20,6 @@ import java.net.URI;
 import java.nio.channels.ClosedChannelException;
 import java.nio.charset.Charset;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 
 import javax.security.auth.Subject;
@@ -171,7 +170,7 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
 
             // we need the relative path without the hostname and port
             URI uri = new URI(request.uri());
-            final String target = extractTarget(uri);
+            final String target = extractTarget(uri.getPath(), consumer.getConfiguration().getPath());
 
             // is it a restricted resource?
             String roles;
@@ -227,18 +226,39 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
         super.channelRead0(ctx, msg);
     }
 
-    private String extractTarget(URI uri) {
-        String target = uri.getPath();
-
+    /**
+     * The request path relative to the context path of the consumer, which the security constraint matches. The context
+     * path is removed without its trailing slash, so the relative path starts with a slash below the context path
+     * {@code /api/} as below {@code /api}, and below {@code /} as below the empty context path: the request path
+     * {@code /api/admin/x} gives {@code /admin/x} for both {@code /api} and {@code /api/}. Only a whole context path is
+     * removed, ending at a segment boundary: {@code /api} is the context path of {@code /api} and {@code /api/x}, but
+     * not of {@code /apix}, which is matched as a whole.
+     * <p>
+     * The decoded path is used on purpose: the consumer dispatch works on the raw path, and a path that decodes
+     * differently (such as {@code /api/%61dmin/x}) is matched by its decoded form, so the constraint does not miss it.
+     *
+     * @param  path        the (decoded) request path
+     * @param  contextPath the context path of the consumer
+     * @return             the request path relative to the context path
+     */
+    static String extractTarget(String path, String contextPath) {
+        if (contextPath == null) {
+            return path;
+        }
         // strip the starting endpoint path so the target is relative to the endpoint uri.
         // the comparison must ignore case on the context-path, the same way consumer dispatch does
         // (RestConsumerContextPathMatcher), so the security constraint is evaluated against the same
         // normalized target the request is actually routed to
-        String path = consumer.getConfiguration().getPath();
-        if (path != null && target.toLowerCase(Locale.US).startsWith(path.toLowerCase(Locale.US))) {
-            target = target.substring(path.length());
+        String prefix = contextPath;
+        while (prefix.endsWith("/")) {
+            prefix = prefix.substring(0, prefix.length() - 1);
         }
-        return target;
+        // only a whole context path is removed: /api is the context path of /api/x and /api, not of /apix
+        if (path.regionMatches(true, 0, prefix, 0, prefix.length())
+                && (path.length() == prefix.length() || path.charAt(prefix.length()) == '/')) {
+            return path.substring(prefix.length());
+        }
+        return path;
     }
 
     protected boolean matchesRoles(String roles, String userRoles) {
