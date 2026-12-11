@@ -52,6 +52,7 @@ import java.util.stream.Collectors;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.assist.DeprecationChecks;
+import org.apache.camel.dsl.jbang.assist.Diagnostic;
 import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.assist.YamlLines;
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
@@ -722,9 +723,9 @@ public final class AuthoringTools {
         if (RouteAssist.supports(file, content)) {
             // the parts of a Java or XML route the parser could not read, so the checks did not see (CAMEL-25208)
             JsonArray notChecked = new JsonArray();
-            for (RouteAssist.Diagnostic d : RouteAssist.diagnostics(file, content, ctx.catalog(), null,
+            for (Diagnostic d : RouteAssist.diagnostics(file, content, ctx.catalog(), null,
                     RouteAssist.javaSources(dir), false)) {
-                if (d.severity() == RouteAssist.Severity.INFO) {
+                if (d.severity() == Diagnostic.Severity.INFO) {
                     notChecked.add(d.format());
                 }
             }

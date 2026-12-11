@@ -29,6 +29,7 @@ import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.assist.AssistProject;
 import org.apache.camel.dsl.jbang.assist.CatalogCache;
 import org.apache.camel.dsl.jbang.assist.CompletionItem;
+import org.apache.camel.dsl.jbang.assist.Diagnostic;
 import org.apache.camel.dsl.jbang.assist.SourceAssist;
 import org.apache.camel.dsl.jbang.assist.SpringBootMetadata;
 import org.apache.camel.dsl.jbang.core.commands.ai.KameletChecks;
@@ -127,9 +128,9 @@ final class SourceEditAssist extends SourceAssist {
      */
     List<String> validateRoutes(Path file, String content) {
         List<String> answer = new ArrayList<>();
-        for (RouteAssist.Diagnostic d : RouteAssist.diagnostics(file.getFileName().toString(), content,
+        for (Diagnostic d : RouteAssist.diagnostics(file.getFileName().toString(), content,
                 validationCatalog(), null, javaSources(), false)) {
-            if (d.severity() == RouteAssist.Severity.ERROR) {
+            if (d.severity() == Diagnostic.Severity.ERROR) {
                 answer.add(d.format());
             }
         }

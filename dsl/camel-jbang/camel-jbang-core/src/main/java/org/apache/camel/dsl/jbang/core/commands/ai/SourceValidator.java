@@ -37,6 +37,7 @@ import java.util.regex.Pattern;
 import com.networknt.schema.Error;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.Diagnostic;
 import org.apache.camel.dsl.jbang.assist.EndpointChecks;
 import org.apache.camel.dsl.jbang.assist.HeaderPropertyMixups;
 import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
@@ -67,6 +68,9 @@ import static org.apache.camel.dsl.jbang.core.commands.ai.JavaChecks.withSibling
  * options. Every message names the line so the agent can fix the file.
  */
 public final class SourceValidator {
+
+    /** The code of the diagnostics of the source validator. */
+    public static final String CODE = "source";
 
     private static final String BUILTIN_VERSION = new DefaultCamelCatalog().getCatalogVersion();
     private static volatile YamlValidator yamlValidator;
@@ -110,6 +114,20 @@ public final class SourceValidator {
     public static List<String> validate(
             String fileName, String content, CamelCatalog catalog, Function<String, String> extraPropertyLine) {
         return validate(fileName, content, catalog, extraPropertyLine, null);
+    }
+
+    /**
+     * The messages of {@link #validate(String, String, CamelCatalog, Function)} as diagnostics: errors of code
+     * {@code source}, each with the range of its line it is about (the option, endpoint or expression the message
+     * names, else the line), for an editor to underline.
+     */
+    public static List<Diagnostic> diagnostics(
+            String fileName, String content, CamelCatalog catalog, Function<String, String> extraPropertyLine) {
+        List<Diagnostic> answer = new ArrayList<>();
+        for (String msg : validate(fileName, content, catalog, extraPropertyLine)) {
+            answer.add(Diagnostic.parse(msg, Diagnostic.Severity.ERROR, CODE));
+        }
+        return Diagnostic.locate(answer, content);
     }
 
     /**
@@ -242,9 +260,9 @@ public final class SourceValidator {
                 linesWithMessages.add(lm.group(1));
             }
         }
-        for (RouteAssist.Diagnostic d : RouteAssist.diagnostics(fileName, content, catalog, directory,
+        for (Diagnostic d : RouteAssist.diagnostics(fileName, content, catalog, directory,
                 RouteAssist.javaSources(directory), checkConsumers && directory != null)) {
-            if (d.severity() == RouteAssist.Severity.ERROR && !linesWithMessages.contains(Integer.toString(d.line()))) {
+            if (d.severity() == Diagnostic.Severity.ERROR && !linesWithMessages.contains(Integer.toString(d.line()))) {
                 answer.add(d.format());
             }
         }

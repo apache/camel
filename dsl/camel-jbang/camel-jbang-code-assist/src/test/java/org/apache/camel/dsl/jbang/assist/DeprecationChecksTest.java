@@ -174,6 +174,28 @@ class DeprecationChecksTest {
     }
 
     @Test
+    void eachNoteHasTheRangeOfWhatIsDeprecated() {
+        String route = """
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to: paho:mytopic
+                        - split:
+                            parallelAggregate: true
+                            simple: "${body}"
+                """;
+        String[] lines = route.split("\n");
+        List<Diagnostic> diagnostics = DeprecationChecks.diagnostics("route.camel.yaml", route, catalog, null);
+        assertThat(diagnostics).hasSize(2).allSatisfy(d -> {
+            assertThat(d.severity()).isEqualTo(Diagnostic.Severity.INFO);
+            assertThat(d.code()).isEqualTo(DeprecationChecks.CODE);
+        });
+        assertThat(diagnostics).extracting(d -> lines[d.line() - 1].substring(d.column() - 1, d.endColumn() - 1))
+                .containsExactly("paho", "parallelAggregate");
+    }
+
+    @Test
     void otherFilesHaveNoNotes() {
         assertThat(notes("application.properties", "camel.main.name=x\n")).isEmpty();
         assertThat(notes("Foo.java", "public class Foo {}\n")).isEmpty();
