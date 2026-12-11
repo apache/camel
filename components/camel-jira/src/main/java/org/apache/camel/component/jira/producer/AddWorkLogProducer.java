@@ -18,7 +18,6 @@ package org.apache.camel.component.jira.producer;
 
 import com.atlassian.jira.rest.client.api.IssueRestClient;
 import com.atlassian.jira.rest.client.api.JiraRestClient;
-import com.atlassian.jira.rest.client.api.domain.Issue;
 import com.atlassian.jira.rest.client.api.domain.input.WorklogInput;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.jira.JiraEndpoint;
@@ -49,13 +48,17 @@ public class AddWorkLogProducer extends DefaultProducer {
             throw new IllegalArgumentException("Missing exchange input header named " + MINUTES_SPENT);
         }
 
-        JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
+        JiraEndpoint endpoint = (JiraEndpoint) getEndpoint();
+        JiraRestClient client = endpoint.getClient();
         IssueRestClient issueClient = client.getIssueClient();
-        Issue issue = issueClient.getIssue(issueKey).claim();
+        // read the issue first, so that an issue that does not exist fails the exchange
+        issueClient.getIssue(issueKey).claim();
 
-        WorklogInput worklogInput = WorklogInput.create(issue.getSelf(), comment, new DateTime(), minutesSpent);
+        String jiraUrl = endpoint.getConfiguration().getJiraUrl();
+        WorklogInput worklogInput = WorklogInput.create(JiraIssueUris.issueUri(jiraUrl, issueKey), comment, new DateTime(),
+                minutesSpent);
 
         // wait for the result, so that a request that Jira rejects fails the exchange
-        issueClient.addWorklog(issue.getWorklogUri(), worklogInput).claim();
+        issueClient.addWorklog(JiraIssueUris.worklogUri(jiraUrl, issueKey), worklogInput).claim();
     }
 }
