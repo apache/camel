@@ -69,16 +69,17 @@ public class ClusteredEdgeCasesTest {
                 from("seda:foo").routeId("foo").routePolicy(policy).to("mock:foo");
             }
         });
+        // the policy schedules the initial delay when the CamelContext has started, so the time is taken before that
+        long started = System.nanoTime();
         context.start();
         try {
-            long leader = System.nanoTime();
             cs.getView().setLeader(true);
 
             await().atMost(30, TimeUnit.SECONDS).untilAsserted(
                     () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo")));
             // the route must not start before the initial delay has elapsed (checked afterwards, as a slow machine can
             // delay the check of the status for longer than the initial delay)
-            long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - leader);
+            long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
             assertTrue(elapsed >= 3000, "The route started after " + elapsed + " ms, before the initial delay of 3000 ms");
         } finally {
             context.stop();
