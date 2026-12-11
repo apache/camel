@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -54,7 +54,7 @@ import org.apache.camel.tooling.model.LanguageModel;
  * come first, then the EIPs; the documentation comes from the catalog. This is light assistance for hand-written edits,
  * not a Java compiler: a chain it cannot follow gets no completion.
  */
-final class JavaDslCompletions {
+public final class JavaDslCompletions {
 
     /** Names that are no DSL, although public on the model classes. */
     private static final Set<String> NOT_DSL = Set.of(
@@ -92,7 +92,7 @@ final class JavaDslCompletions {
      * @param clause  the builder clause the chain is on (.split().|), whose methods return to {@code after}; else null
      * @param after   the definition a clause returns to
      */
-    record State(List<Class<?>> blocks, Class<?> current, Class<?> clause, Class<?> after) {
+    public record State(List<Class<?>> blocks, Class<?> current, Class<?> clause, Class<?> after) {
 
         Class<?> top() {
             return blocks.get(blocks.size() - 1);
@@ -127,13 +127,13 @@ final class JavaDslCompletions {
     }
 
     /** The state after the calls of the chain, or null when the chain is not one this can follow. */
-    static State resolve(List<JavaChainContext.Call> calls) {
+    public static State resolve(List<JavaChainContext.Call> calls) {
         List<State> states = states(calls);
         return states.isEmpty() ? null : states.get(0);
     }
 
     /** The possible states after the calls of the chain (one unless overloads leave it open); empty when it is lost. */
-    static List<State> states(List<JavaChainContext.Call> calls) {
+    public static List<State> states(List<JavaChainContext.Call> calls) {
         if (calls.isEmpty()) {
             return List.of();
         }
@@ -246,7 +246,7 @@ final class JavaDslCompletions {
     }
 
     /** Whether a chain can start with the method of the route builder: from, rest, body, header... */
-    static boolean isBuilderStart(String name) {
+    public static boolean isBuilderStart(String name) {
         for (Method m : methods(RouteBuilder.class, true).getOrDefault(name, List.of())) {
             Class<?> raw = raw(m.getGenericReturnType());
             if (raw != null && (ProcessorDefinition.class.isAssignableFrom(raw) || isBuilder(raw))) {
@@ -257,7 +257,7 @@ final class JavaDslCompletions {
     }
 
     /** Whether the class is one of the DSL builders or definitions a chain can be on besides the route EIPs. */
-    static boolean isBuilder(Class<?> type) {
+    public static boolean isBuilder(Class<?> type) {
         String name = type.getName();
         return name.startsWith("org.apache.camel.model.") || name.startsWith("org.apache.camel.builder.")
                 || name.startsWith("org.apache.camel.support.builder.");
@@ -277,10 +277,10 @@ final class JavaDslCompletions {
     }
 
     /** The completions after the calls of the chain; empty when the chain is not one this can follow. */
-    static List<AutocompletePopup.CompletionItem> provide(CamelCatalog catalog, JavaChainContext context) {
-        Map<String, AutocompletePopup.CompletionItem> own = new TreeMap<>();
-        Map<String, AutocompletePopup.CompletionItem> ends = new TreeMap<>();
-        Map<String, AutocompletePopup.CompletionItem> eips = new TreeMap<>();
+    public static List<CompletionItem> provide(CamelCatalog catalog, JavaChainContext context) {
+        Map<String, CompletionItem> own = new TreeMap<>();
+        Map<String, CompletionItem> ends = new TreeMap<>();
+        Map<String, CompletionItem> eips = new TreeMap<>();
         for (State state : states(context.calls())) {
             if (state.clause() == null && !ProcessorDefinition.class.isAssignableFrom(state.current())) {
                 // a builder or a definition that is no route EIP: its methods, documented where the catalog has them
@@ -322,7 +322,7 @@ final class JavaDslCompletions {
                 }
             }
         }
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>(own.values());
+        List<CompletionItem> items = new ArrayList<>(own.values());
         items.addAll(ends.values());
         eips.keySet().removeAll(own.keySet());
         items.addAll(eips.values());
@@ -339,7 +339,7 @@ final class JavaDslCompletions {
         };
     }
 
-    private static AutocompletePopup.CompletionItem item(String name, String doc, String kind, List<Method> overloads) {
+    private static CompletionItem item(String name, String doc, String kind, List<Method> overloads) {
         StringBuilder sb = new StringBuilder(doc != null ? doc : "");
         sb.append(sb.isEmpty() ? "" : "\n\n");
         overloads.stream().limit(6).forEach(m -> sb.append(signature(m)).append('\n'));
@@ -349,7 +349,7 @@ final class JavaDslCompletions {
         boolean args = overloads.stream().anyMatch(m -> m.getParameterCount() > 0);
         // the cursor goes inside the parentheses when the method can take something (split(|)), else after them
         String insert = name + (args ? "(" + XmlCompletions.CARET + ")" : "()" + XmlCompletions.CARET);
-        return new AutocompletePopup.CompletionItem(
+        return new CompletionItem(
                 name, sb.toString().strip(), kind, null, false, null, null, false, insert);
     }
 
@@ -387,7 +387,7 @@ final class JavaDslCompletions {
     }
 
     /** Whether the definition holds the EIPs that follow it, until its end(). */
-    static boolean isBlock(Class<?> definition) {
+    public static boolean isBlock(Class<?> definition) {
         return OutputNode.class.isAssignableFrom(definition) || definition == ChoiceDefinition.class;
     }
 
@@ -414,7 +414,7 @@ final class JavaDslCompletions {
     }
 
     /** Whether the method is an option of its definition (declared below ProcessorDefinition) rather than an EIP. */
-    static boolean isOption(Method m) {
+    public static boolean isOption(Method m) {
         Class<?> declaring = m.getDeclaringClass();
         if (ProcessorDefinition.class.isAssignableFrom(declaring)) {
             return declaring != ProcessorDefinition.class;
@@ -443,7 +443,7 @@ final class JavaDslCompletions {
      * The DSL methods of a class by name: public, of the Camel model or builders, returning where the chain goes on.
      * The deprecated ones are followed in a chain but not offered.
      */
-    static Map<String, List<Method>> methods(Class<?> type, boolean deprecated) {
+    public static Map<String, List<Method>> methods(Class<?> type, boolean deprecated) {
         return (deprecated ? ALL_METHODS : METHODS).computeIfAbsent(type, t -> {
             Map<String, List<Method>> found = new LinkedHashMap<>();
             for (Method m : t.getMethods()) {

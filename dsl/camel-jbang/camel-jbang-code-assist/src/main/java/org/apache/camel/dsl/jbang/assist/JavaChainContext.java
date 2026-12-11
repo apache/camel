@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +29,7 @@ import java.util.List;
  * @param prefix   the name typed after the last dot, which the completion replaces
  * @param argument whether the chain is in the argument of a call (.split(body().|)) rather than a statement
  */
-record JavaChainContext(List<Call> calls, String prefix, boolean argument) {
+public record JavaChainContext(List<Call> calls, String prefix, boolean argument) {
 
     /**
      * A call of the chain.
@@ -37,11 +37,11 @@ record JavaChainContext(List<Call> calls, String prefix, boolean argument) {
      * @param name      the method name
      * @param arguments the number of arguments given
      */
-    record Call(String name, int arguments) {
+    public record Call(String name, int arguments) {
     }
 
     /** The chain at the cursor, or null when the cursor is not after a dot of a route chain. */
-    static JavaChainContext at(List<String> lines, int row, int col) {
+    public static JavaChainContext at(List<String> lines, int row, int col) {
         if (lines == null || row < 0 || row >= lines.size()) {
             return null;
         }
@@ -203,7 +203,7 @@ record JavaChainContext(List<Call> calls, String prefix, boolean argument) {
      * The text with its comments, strings and character literals blanked (kept as spaces, or "" for strings), so their
      * brackets and dots do not count; null when the cursor is in one of them.
      */
-    static String code(String text) {
+    public static String code(String text) {
         StringBuilder sb = new StringBuilder(text.length());
         int i = 0;
         int n = text.length();

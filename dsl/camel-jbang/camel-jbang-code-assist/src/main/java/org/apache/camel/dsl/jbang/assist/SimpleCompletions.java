@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -40,7 +40,7 @@ import org.apache.camel.tooling.model.LanguageModel;
  * the operators after a function. All from the catalog's simple language model, so they follow the Camel version of the
  * project.
  */
-final class SimpleCompletions {
+public final class SimpleCompletions {
 
     /** The operators after a function of a predicate (when, filter...): comparisons, and joining predicates. */
     private static final Set<String> PREDICATE_OPERATOR_KINDS = Set.of("binary", "logical");
@@ -67,11 +67,11 @@ final class SimpleCompletions {
      * What the project knows that simple functions take: the beans it declares (${bean:..}) and the keys of its
      * .properties files (${properties:..}).
      */
-    record Project(
-            Supplier<List<AutocompletePopup.CompletionItem>> beans,
-            Supplier<List<AutocompletePopup.CompletionItem>> properties) {
+    public record Project(
+            Supplier<List<CompletionItem>> beans,
+            Supplier<List<CompletionItem>> properties) {
 
-        static final Project NONE = new Project(List::of, List::of);
+        public static final Project NONE = new Project(List::of, List::of);
     }
 
     private SimpleCompletions() {
@@ -90,13 +90,13 @@ final class SimpleCompletions {
     }
 
     /** The completions at the context, given the lines of the file being edited. */
-    static List<AutocompletePopup.CompletionItem> provide(
+    public static List<CompletionItem> provide(
             CamelCatalog catalog, SimpleCompletionContext context, List<String> lines) {
         return provide(catalog, context, lines, Project.NONE);
     }
 
     /** The completions at the context, given the lines of the file being edited and what the project declares. */
-    static List<AutocompletePopup.CompletionItem> provide(
+    public static List<CompletionItem> provide(
             CamelCatalog catalog, SimpleCompletionContext context, List<String> lines, Project project) {
         if (catalog == null || context == null) {
             return List.of();
@@ -116,7 +116,7 @@ final class SimpleCompletions {
             case VARIABLE -> names(catalog, lines, "Variable", "variable", false);
             case DATE_COMMAND -> dateCommandItems();
             case DATE_PATTERN -> DATE_PATTERNS.stream()
-                    .map(p -> new AutocompletePopup.CompletionItem(
+                    .map(p -> new CompletionItem(
                             p, "Formats the date with this java.text.SimpleDateFormat pattern", "pattern", null, false,
                             null, null, false))
                     .toList();
@@ -126,36 +126,36 @@ final class SimpleCompletions {
         };
     }
 
-    private static List<AutocompletePopup.CompletionItem> dateCommandItems() {
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
-        DATE_COMMANDS.forEach((command, doc) -> items.add(new AutocompletePopup.CompletionItem(
+    private static List<CompletionItem> dateCommandItems() {
+        List<CompletionItem> items = new ArrayList<>();
+        DATE_COMMANDS.forEach((command, doc) -> items.add(new CompletionItem(
                 command, doc + ". An offset may follow, such as -24h or +1h30m.", "command", null, false, null, null,
                 false)));
         return items;
     }
 
     /** The time zone ids of the JVM, UTC first. */
-    private static List<AutocompletePopup.CompletionItem> timeZones() {
+    private static List<CompletionItem> timeZones() {
         List<String> zones = new ArrayList<>(ZoneId.getAvailableZoneIds());
         zones.sort(String.CASE_INSENSITIVE_ORDER);
         zones.remove("UTC");
         zones.add(0, "UTC");
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         for (String zone : zones) {
-            items.add(new AutocompletePopup.CompletionItem(zone, "Time zone", "zone", null, false, null, null, false));
+            items.add(new CompletionItem(zone, "Time zone", "zone", null, false, null, null, false));
         }
         return items;
     }
 
-    static List<AutocompletePopup.CompletionItem> functions(LanguageModel simple) {
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+    public static List<CompletionItem> functions(LanguageModel simple) {
+        List<CompletionItem> items = new ArrayList<>();
         for (LanguageModel.LanguageFunctionModel f : simple.getFunctions()) {
             String insert = insertOf(f);
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     displayOf(f.getName(), insert), describe(f), f.getJavaType(), null,
                     f.isDeprecated(), f.getDeprecationNote(), f.getGroup(), false, insert));
         }
-        items.sort(Comparator.comparing(AutocompletePopup.CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
+        items.sort(Comparator.comparing(CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
         return items;
     }
 
@@ -164,7 +164,7 @@ final class SimpleCompletions {
      * of it in the syntax its examples use, up to where the user goes on (header. date: substring( bean:). The names of
      * the catalog are not that syntax: date(command) is written ${date:now}.
      */
-    static String insertOf(LanguageModel.LanguageFunctionModel f) {
+    public static String insertOf(LanguageModel.LanguageFunctionModel f) {
         String key = f.getName();
         Matcher m = IDENT.matcher(key);
         if (!m.lookingAt()) {
@@ -196,7 +196,7 @@ final class SimpleCompletions {
     }
 
     /** The name a function is listed under: the catalog name in the syntax it is inserted with (date:command). */
-    static String displayOf(String key, String insert) {
+    public static String displayOf(String key, String insert) {
         if (insert.endsWith("}")) {
             return key;
         }
@@ -239,9 +239,9 @@ final class SimpleCompletions {
         }
     }
 
-    static List<AutocompletePopup.CompletionItem> operators(LanguageModel simple, boolean predicate) {
+    public static List<CompletionItem> operators(LanguageModel simple, boolean predicate) {
         Set<String> kinds = predicate ? PREDICATE_OPERATOR_KINDS : EXPRESSION_OPERATOR_KINDS;
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         for (LanguageModel.LanguageOperatorModel op : simple.getOperators()) {
             // ! goes before a function, not after one
             if (!kinds.contains(op.getOperatorKind()) || "!".equals(op.getName())) {
@@ -252,7 +252,7 @@ final class SimpleCompletions {
                 sb.append("\n\nSyntax: ").append(op.getOperatorSyntax());
             }
             appendExamples(sb, op.getExamples());
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     op.getName(), sb.toString(), null, null, op.isDeprecated(), op.getDeprecationNote(),
                     op.getDisplayName(), false));
         }
@@ -263,10 +263,10 @@ final class SimpleCompletions {
      * The header (exchange property, variable) names of the file: the ones it sets or reads, then for headers the ones
      * of the components it uses, from the catalog.
      */
-    static List<AutocompletePopup.CompletionItem> names(
+    public static List<CompletionItem> names(
             CamelCatalog catalog, List<String> lines, String setWord, String readWord, boolean componentHeaders) {
         String text = String.join("\n", lines);
-        Map<String, AutocompletePopup.CompletionItem> items = new LinkedHashMap<>();
+        Map<String, CompletionItem> items = new LinkedHashMap<>();
         // Java: setHeader("foo", ...; YAML and XML: setHeader with a name: foo or name="foo" below or after it
         for (String verb : List.of("set" + setWord, "remove" + setWord)) {
             addNames(items, text, Pattern.compile("\\b" + verb + "\\s*\\(\\s*\"([^\"]+)\""), "Set in this file");
@@ -292,11 +292,11 @@ final class SimpleCompletions {
                     continue;
                 }
                 for (ComponentModel.EndpointHeaderModel h : model.getEndpointHeaders()) {
-                    AutocompletePopup.CompletionItem item = new AutocompletePopup.CompletionItem(
+                    CompletionItem item = new CompletionItem(
                             h.getName(), h.getDescription(), h.getJavaType(), h.getDefaultValue(),
                             h.isDeprecated(), h.getDeprecationNote(), scheme, false);
                     // one the file uses keeps its place first, with the documentation of the component
-                    AutocompletePopup.CompletionItem known = items.get(h.getName());
+                    CompletionItem known = items.get(h.getName());
                     if (known == null || known.group() == null) {
                         items.put(h.getName(), item);
                     }
@@ -307,11 +307,11 @@ final class SimpleCompletions {
     }
 
     private static void addNames(
-            Map<String, AutocompletePopup.CompletionItem> items, String text, Pattern pattern, String description) {
+            Map<String, CompletionItem> items, String text, Pattern pattern, String description) {
         Matcher m = pattern.matcher(text);
         while (m.find()) {
             String name = m.group(1);
-            items.putIfAbsent(name, new AutocompletePopup.CompletionItem(
+            items.putIfAbsent(name, new CompletionItem(
                     name, description, null, null, false, null, null, false));
         }
     }
@@ -329,7 +329,7 @@ final class SimpleCompletions {
      * The words that make the expression after them a predicate: the EIPs whose expression is one (when, filter,
      * validate...) and the predicate options of the others (onWhen, handled, retryWhile, completionPredicate...).
      */
-    static Set<String> predicateWords(CamelCatalog catalog) {
+    public static Set<String> predicateWords(CamelCatalog catalog) {
         Set<String> words = new HashSet<>();
         for (String name : catalog.findModelNames()) {
             EipModel model = catalog.eipModel(name);
@@ -346,7 +346,7 @@ final class SimpleCompletions {
     }
 
     /** The EIP names: the nearest one before an expression tells what it belongs to. */
-    static Set<String> eipWords(CamelCatalog catalog) {
+    public static Set<String> eipWords(CamelCatalog catalog) {
         Set<String> words = new HashSet<>();
         for (String name : catalog.findModelNames()) {
             EipModel model = catalog.eipModel(name);

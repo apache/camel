@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.apache.camel.dsl.jbang.core.commands.ai.DeprecationChecks;
 import org.apache.camel.dsl.jbang.core.commands.ai.EndpointPathCompletions;
 import org.apache.camel.dsl.jbang.core.commands.ai.KameletDefinitions;
@@ -45,7 +46,7 @@ final class EndpointPathAssist {
      * @param directory the directory of the file, for the project's own Kamelets; may be null
      * @param rootDir   the project root, when the directory of the file is not known
      */
-    static List<AutocompletePopup.CompletionItem> pathCompletions(
+    static List<CompletionItem> pathCompletions(
             CamelCatalog catalog, String context, Path directory, Path rootDir) {
         int bar = context.indexOf('|');
         if (bar < 0) {
@@ -53,7 +54,7 @@ final class EndpointPathAssist {
         }
         boolean consumer = "consumer".equals(context.substring(0, bar));
         String before = context.substring(bar + 1);
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         for (EndpointPathCompletions.Suggestion s : EndpointPathCompletions.of(
                 catalog, before, consumer, directory != null ? directory : rootDir)) {
             items.add(item(s));
@@ -62,17 +63,17 @@ final class EndpointPathAssist {
     }
 
     /** The Kamelets the kamelet EIP can call: the sinks and the actions. */
-    static List<AutocompletePopup.CompletionItem> kameletNames(Path rootDir) {
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+    static List<CompletionItem> kameletNames(Path rootDir) {
+        List<CompletionItem> items = new ArrayList<>();
         for (EndpointPathCompletions.Suggestion s : EndpointPathCompletions.kamelets(false, rootDir)) {
             items.add(item(s));
         }
         return items;
     }
 
-    private static AutocompletePopup.CompletionItem item(EndpointPathCompletions.Suggestion s) {
+    private static CompletionItem item(EndpointPathCompletions.Suggestion s) {
         // the name, and the / that follows an api name whose method comes next
-        return new AutocompletePopup.CompletionItem(
+        return new CompletionItem(
                 s.name(), s.description(), s.kind(), null, false, null, s.kind(), false, s.name() + s.then());
     }
 
@@ -81,7 +82,7 @@ final class EndpointPathAssist {
      * options of the kamelet component itself (routeId, timeout...), which are all a model or a user saw before
      * (CAMEL-25411).
      */
-    static List<AutocompletePopup.CompletionItem> kameletPropertyCompletions(
+    static List<CompletionItem> kameletPropertyCompletions(
             String uri, Path directory, Set<String> existingKeys) {
         if (uri == null || !uri.startsWith("kamelet:")) {
             return List.of();
@@ -98,12 +99,12 @@ final class EndpointPathAssist {
         if (def == null) {
             return List.of();
         }
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         for (KameletDefinitions.Property p : def.properties()) {
             if (existingKeys.contains(p.name())) {
                 continue;
             }
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     p.name(), p.description(), p.type() != null ? p.type() : "string", p.defaultValue(), false, null,
                     AutocompletePopup.KAMELET_GROUP + def.name(), p.required()));
         }

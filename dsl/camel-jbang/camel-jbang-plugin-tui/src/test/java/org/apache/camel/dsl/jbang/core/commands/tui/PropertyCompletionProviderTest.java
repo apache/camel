@@ -24,6 +24,7 @@ import java.util.Map;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.apache.camel.tooling.model.BaseOptionModel;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.tooling.model.DataFormatModel;
@@ -68,7 +69,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void emptyPrefixShowsGroupsNotIndividualOptions() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("");
+        List<CompletionItem> items = provideCompletions("");
 
         assertThat(items).isNotEmpty();
         // should contain group entries like camel.main., camel.debug., etc.
@@ -85,7 +86,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void groupsHaveDescriptions() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("");
+        List<CompletionItem> items = provideCompletions("");
 
         var mainGroup = items.stream().filter(i -> i.key().equals("camel.main.")).findFirst();
         assertThat(mainGroup).isPresent();
@@ -98,7 +99,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void camelPrefixShowsGroups() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.");
+        List<CompletionItem> items = provideCompletions("camel.");
 
         assertThat(items).anyMatch(i -> i.key().equals("camel.main."));
         assertThat(items).anyMatch(i -> i.key().equals("camel.component."));
@@ -108,7 +109,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void filteringGroupsByPartialName() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.d");
+        List<CompletionItem> items = provideCompletions("camel.d");
 
         assertThat(items).anyMatch(i -> i.key().equals("camel.debug."));
         assertThat(items).anyMatch(i -> i.key().equals("camel.dataformat."));
@@ -118,7 +119,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void vaultGroupsIncluded() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.vault");
+        List<CompletionItem> items = provideCompletions("camel.vault");
 
         assertThat(items).anyMatch(i -> i.key().equals("camel.vault.aws."));
         assertThat(items).anyMatch(i -> i.key().equals("camel.vault.gcp."));
@@ -128,7 +129,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void camelMainDotShowsOptionsNotGroups() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.main.");
+        List<CompletionItem> items = provideCompletions("camel.main.");
 
         assertThat(items).isNotEmpty();
         // should contain actual options
@@ -139,7 +140,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void camelDebugDotShowsDebugOptions() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.debug.");
+        List<CompletionItem> items = provideCompletions("camel.debug.");
 
         assertThat(items).isNotEmpty();
         assertThat(items).allMatch(i -> i.key().startsWith("camel.debug."));
@@ -148,7 +149,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void optionsHaveMetadata() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.main.");
+        List<CompletionItem> items = provideCompletions("camel.main.");
 
         var autoStartup = items.stream()
                 .filter(i -> i.key().equals("camel.main.autoStartup"))
@@ -160,7 +161,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void filteringOptionsWithinGroup() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.main.auto");
+        List<CompletionItem> items = provideCompletions("camel.main.auto");
 
         assertThat(items).isNotEmpty();
         assertThat(items).allMatch(i -> i.key().toLowerCase().contains("auto"));
@@ -169,7 +170,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void camelRestDotShowsRestOptions() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.rest.");
+        List<CompletionItem> items = provideCompletions("camel.rest.");
 
         assertThat(items).isNotEmpty();
         assertThat(items).allMatch(i -> i.key().startsWith("camel.rest."));
@@ -179,7 +180,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void camelComponentDotShowsComponentNames() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.component.");
+        List<CompletionItem> items = provideCompletions("camel.component.");
 
         assertThat(items).isNotEmpty();
         assertThat(items).anyMatch(i -> i.key().equals("camel.component.kafka."));
@@ -188,7 +189,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void camelComponentKafkaDotShowsKafkaOptions() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.component.kafka.");
+        List<CompletionItem> items = provideCompletions("camel.component.kafka.");
 
         assertThat(items).isNotEmpty();
         assertThat(items).allMatch(i -> i.key().startsWith("camel.component.kafka."));
@@ -197,7 +198,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void componentOptionsHaveDescriptions() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.component.kafka.");
+        List<CompletionItem> items = provideCompletions("camel.component.kafka.");
 
         var brokers = items.stream()
                 .filter(i -> i.key().equals("camel.component.kafka.brokers"))
@@ -210,7 +211,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void camelDataformatDotShowsDataformatNames() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.dataformat.");
+        List<CompletionItem> items = provideCompletions("camel.dataformat.");
 
         assertThat(items).isNotEmpty();
         assertThat(items).anyMatch(i -> i.key().contains("json"));
@@ -220,7 +221,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void camelLanguageDotShowsLanguageNames() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.language.");
+        List<CompletionItem> items = provideCompletions("camel.language.");
 
         assertThat(items).isNotEmpty();
         assertThat(items).anyMatch(i -> i.key().equals("camel.language.quickjs."));
@@ -230,7 +231,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void camelLanguageShowsTheOptionsOfTheLanguageNotOfItsExpressions() {
-        List<AutocompletePopup.CompletionItem> items = provideCompletions("camel.language.quickjs.");
+        List<CompletionItem> items = provideCompletions("camel.language.quickjs.");
 
         assertThat(items).anyMatch(i -> i.key().equals("camel.language.quickjs.engineMaxMemory"));
         assertThat(items).noneMatch(i -> i.key().equals("camel.language.quickjs.resultType"));
@@ -242,7 +243,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void booleanOptionReturnsValueCompletions() {
-        List<AutocompletePopup.CompletionItem> items = provideValueCompletions("camel.main.autoStartup");
+        List<CompletionItem> items = provideValueCompletions("camel.main.autoStartup");
 
         assertThat(items).hasSize(2);
         assertThat(items).anyMatch(i -> i.key().equals("true"));
@@ -254,7 +255,7 @@ class PropertyCompletionProviderTest {
     @Test
     void enumOptionReturnsEnumValues() {
         // camel.main.startupRecorder is an enum option
-        List<AutocompletePopup.CompletionItem> items = provideValueCompletions("camel.main.startupRecorder");
+        List<CompletionItem> items = provideValueCompletions("camel.main.startupRecorder");
 
         if (!items.isEmpty()) {
             assertThat(items).allMatch(i -> i.description() != null && !i.description().isEmpty());
@@ -264,7 +265,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void componentEnumOptionReturnsValues() {
-        List<AutocompletePopup.CompletionItem> items
+        List<CompletionItem> items
                 = provideValueCompletions("camel.component.kafka.compressionCodec");
 
         assertThat(items).isNotEmpty();
@@ -276,7 +277,7 @@ class PropertyCompletionProviderTest {
 
     @Test
     void unknownKeyReturnsEmptyValueCompletions() {
-        List<AutocompletePopup.CompletionItem> items = provideValueCompletions("camel.main.nonExistent");
+        List<CompletionItem> items = provideValueCompletions("camel.main.nonExistent");
         assertThat(items).isEmpty();
     }
 
@@ -291,9 +292,9 @@ class PropertyCompletionProviderTest {
 
     // --- Helper methods that mirror SourceTab's provider logic ---
 
-    private List<AutocompletePopup.CompletionItem> provideCompletions(String linePrefix) {
+    private List<CompletionItem> provideCompletions(String linePrefix) {
         String keyPrefix = linePrefix != null ? linePrefix.trim().toLowerCase() : "";
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
 
         // determine if the prefix matches a specific main group
         String matchedGroup = null;
@@ -313,7 +314,7 @@ class PropertyCompletionProviderTest {
                     String optName = entry.getKey().substring(groupDot.length());
                     if (optFilter.isEmpty() || optName.toLowerCase().contains(optFilter)) {
                         BaseOptionModel opt = entry.getValue();
-                        items.add(new AutocompletePopup.CompletionItem(
+                        items.add(new CompletionItem(
                                 entry.getKey(), opt.getDescription(), opt.getType(),
                                 opt.getDefaultValue(), opt.isDeprecated(), opt.getDeprecationNote(),
                                 opt.getGroup()));
@@ -345,30 +346,30 @@ class PropertyCompletionProviderTest {
             for (Map.Entry<String, String> entry : mainGroupsCache.entrySet()) {
                 String groupKey = entry.getKey() + ".";
                 if (keyPrefix.isEmpty() || groupKey.toLowerCase().contains(keyPrefix)) {
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             groupKey, entry.getValue(), null, null, false, null, null));
                 }
             }
             if (keyPrefix.isEmpty() || "camel.component.".contains(keyPrefix)) {
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "camel.component.", "Component configuration prefix", null, null, false, null, null));
             }
             if (keyPrefix.isEmpty() || "camel.dataformat.".contains(keyPrefix)) {
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "camel.dataformat.", "Data format configuration prefix", null, null, false, null, null));
             }
             if (keyPrefix.isEmpty() || "camel.language.".contains(keyPrefix)) {
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "camel.language.", "Language configuration prefix", null, null, false, null, null));
             }
         }
 
-        items.sort(Comparator.comparing(AutocompletePopup.CompletionItem::deprecated)
-                .thenComparing(AutocompletePopup.CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
+        items.sort(Comparator.comparing(CompletionItem::deprecated)
+                .thenComparing(CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
         return items;
     }
 
-    private List<AutocompletePopup.CompletionItem> provideValueCompletions(String key) {
+    private List<CompletionItem> provideValueCompletions(String key) {
         BaseOptionModel opt = lookupOption(key);
         if (opt == null) {
             return List.of();
@@ -378,13 +379,13 @@ class PropertyCompletionProviderTest {
         String optType = opt.getType();
         Object optDefault = opt.getDefaultValue();
         String optGroup = opt.getGroup();
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
 
         List<String> enums = opt.getEnums();
         if (enums != null && !enums.isEmpty()) {
             for (String value : enums) {
                 boolean isDefault = value.equals(String.valueOf(optDefault));
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         value, optDesc, optType, isDefault ? value : optDefault,
                         false, null, optGroup));
             }
@@ -392,9 +393,9 @@ class PropertyCompletionProviderTest {
         }
 
         if ("boolean".equalsIgnoreCase(optType) || "java.lang.Boolean".equals(opt.getJavaType())) {
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     "true", optDesc, "boolean", optDefault, false, null, optGroup));
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     "false", optDesc, "boolean", optDefault, false, null, optGroup));
             return items;
         }
@@ -450,7 +451,7 @@ class PropertyCompletionProviderTest {
     }
 
     private static void addPrefixedCompletions(
-            List<AutocompletePopup.CompletionItem> items,
+            List<CompletionItem> items,
             String keyPrefix, String prefix,
             List<String> names,
             java.util.function.Function<String, List<? extends BaseOptionModel>> optionsLoader) {
@@ -464,7 +465,7 @@ class PropertyCompletionProviderTest {
                 for (BaseOptionModel opt : options) {
                     String fullKey = prefix + name + "." + opt.getName();
                     if (optPrefix.isEmpty() || opt.getName().toLowerCase().contains(optPrefix)) {
-                        items.add(new AutocompletePopup.CompletionItem(
+                        items.add(new CompletionItem(
                                 fullKey, opt.getDescription(), opt.getType(),
                                 opt.getDefaultValue(), opt.isDeprecated(), opt.getDeprecationNote(),
                                 opt.getGroup()));
@@ -475,7 +476,7 @@ class PropertyCompletionProviderTest {
             for (String name : names) {
                 String fullKey = prefix + name + ".";
                 if (rest.isEmpty() || name.toLowerCase().contains(rest)) {
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             fullKey, null, null, null, false, null, null));
                 }
             }

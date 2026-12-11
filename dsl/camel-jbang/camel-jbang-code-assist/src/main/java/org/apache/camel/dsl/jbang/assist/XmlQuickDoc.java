@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,15 +28,15 @@ import org.apache.camel.tooling.model.BaseOptionModel;
  * From the XML schema of the catalog, completed by the catalog models, as the XML completion; read from the text above
  * the cursor, so it works while the file does not parse. The uri attribute is left to the endpoint doc of the line.
  */
-final class XmlQuickDoc {
+public final class XmlQuickDoc {
 
-    static final String TITLE = "XML";
+    public static final String TITLE = "XML";
 
     private XmlQuickDoc() {
     }
 
     /** The doc of what the cursor is on: col of row; nothing in the view (col -1), which has the doc of the line. */
-    static List<SourceViewer.DocEntry> at(CamelCatalog catalog, List<String> lines, int row, int col) {
+    public static List<DocEntry> at(CamelCatalog catalog, List<String> lines, int row, int col) {
         if (catalog == null || lines == null || row < 0 || row >= lines.size() || col < 0) {
             return List.of();
         }
@@ -64,7 +64,7 @@ final class XmlQuickDoc {
         };
     }
 
-    private static List<SourceViewer.DocEntry> element(
+    private static List<DocEntry> element(
             CamelCatalog catalog, XmlSchemaModel model, XmlCompletionContext c) {
         String name = c.prefix();
         List<String> path = new ArrayList<>(c.path());
@@ -85,8 +85,8 @@ final class XmlQuickDoc {
         if (doc == null) {
             doc = model.elementDoc(name);
         }
-        List<SourceViewer.DocEntry> entries = new ArrayList<>();
-        entries.add(new SourceViewer.DocEntry(name + (doc != null ? " — " + doc : ""), false, TITLE));
+        List<DocEntry> entries = new ArrayList<>();
+        entries.add(new DocEntry(name + (doc != null ? " — " + doc : ""), false, TITLE));
         List<String> required = new ArrayList<>();
         for (XmlSchemaModel.Attribute a : XmlCompletions.attributes(catalog, model, name, type)) {
             if (a.required()) {
@@ -94,12 +94,12 @@ final class XmlQuickDoc {
             }
         }
         if (!required.isEmpty()) {
-            entries.add(new SourceViewer.DocEntry("Required: " + String.join(", ", required), false, TITLE));
+            entries.add(new DocEntry("Required: " + String.join(", ", required), false, TITLE));
         }
         return entries;
     }
 
-    private static List<SourceViewer.DocEntry> attribute(
+    private static List<DocEntry> attribute(
             CamelCatalog catalog, XmlSchemaModel model, XmlCompletionContext c, String name) {
         if (c.element() == null) {
             return List.of();
@@ -119,10 +119,10 @@ final class XmlQuickDoc {
         if (attribute == null) {
             return List.of();
         }
-        List<SourceViewer.DocEntry> entries = new ArrayList<>();
-        entries.add(new SourceViewer.DocEntry(
+        List<DocEntry> entries = new ArrayList<>();
+        entries.add(new DocEntry(
                 c.element() + " " + name + (attribute.required() ? " (required)" : "")
-                                              + (attribute.doc() != null ? " — " + attribute.doc() : ""),
+                                 + (attribute.doc() != null ? " — " + attribute.doc() : ""),
                 false, TITLE));
         BaseOptionModel option = XmlCompletions.option(catalog, c.element(), name);
         if (option != null) {
@@ -139,7 +139,7 @@ final class XmlQuickDoc {
                 facts.add("Default: " + option.getDefaultValue());
             }
             if (!facts.isEmpty()) {
-                entries.add(new SourceViewer.DocEntry(String.join("   ", facts), false, TITLE));
+                entries.add(new DocEntry(String.join("   ", facts), false, TITLE));
             }
         }
         return entries;

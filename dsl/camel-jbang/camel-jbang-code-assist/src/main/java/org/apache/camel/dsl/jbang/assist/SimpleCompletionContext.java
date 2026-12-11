@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,9 +33,9 @@ import java.util.regex.Pattern;
  * @param owners  the words before the expression, nearest first (when, filter, setBody, log...), to tell whether the
  *                expression is a predicate; the language words (simple, expression) are left out
  */
-record SimpleCompletionContext(Kind kind, String prefix, String closing, List<String> owners) {
+public record SimpleCompletionContext(Kind kind, String prefix, String closing, List<String> owners) {
 
-    enum Kind {
+    public enum Kind {
         FUNCTION,
         HEADER,
         PROPERTY,
@@ -71,7 +71,7 @@ record SimpleCompletionContext(Kind kind, String prefix, String closing, List<St
     private static final Pattern WORD = Pattern.compile("[A-Za-z_][\\w-]*");
 
     /** The context at the cursor, or null when the cursor is not where a simple completion goes. */
-    static SimpleCompletionContext at(List<String> lines, int row, int col) {
+    public static SimpleCompletionContext at(List<String> lines, int row, int col) {
         if (lines == null || row < 0 || row >= lines.size()) {
             return null;
         }
@@ -164,14 +164,14 @@ record SimpleCompletionContext(Kind kind, String prefix, String closing, List<St
      * @param text  the text of the function, such as date:now-24h or header.priority
      * @param start where the text starts in the line, after the ${
      */
-    record Function(String text, int start) {
+    public record Function(String text, int start) {
     }
 
     /**
      * The function the cursor is on, the innermost one when they are nested (${abs(${header.price})}), the ${ and }
      * included; null when the cursor is not in one.
      */
-    static Function functionAt(String line, int col) {
+    public static Function functionAt(String line, int col) {
         Function best = null;
         for (Function f : functions(line)) {
             int end = f.start() + f.text().length();
@@ -183,7 +183,7 @@ record SimpleCompletionContext(Kind kind, String prefix, String closing, List<St
     }
 
     /** The functions of a line, in the order they start. */
-    static List<Function> functions(String line) {
+    public static List<Function> functions(String line) {
         List<Function> found = new ArrayList<>();
         List<Integer> open = new ArrayList<>();
         List<Integer> slots = new ArrayList<>();
@@ -226,7 +226,7 @@ record SimpleCompletionContext(Kind kind, String prefix, String closing, List<St
     }
 
     /** Whether the expression is a predicate: the nearest EIP word before it takes one. */
-    boolean isPredicate(Set<String> predicateWords, Set<String> eipWords) {
+    public boolean isPredicate(Set<String> predicateWords, Set<String> eipWords) {
         for (String w : owners) {
             if (predicateWords.contains(w)) {
                 return true;

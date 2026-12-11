@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -28,13 +28,13 @@ import java.util.regex.Pattern;
  * has them for YAML: the endpoint URI of a line, the string literal (Java) or attribute value (XML) at the cursor, and
  * the element block of an XML step, with what replaces them.
  */
-final class RouteRefactorings {
+public final class RouteRefactorings {
 
     /**
      * A quoted value on a line: where its text starts and ends (inside the quotes), and the text as the route means it
      * (escapes and entities undone).
      */
-    record Value(int start, int end, String text) {
+    public record Value(int start, int end, String text) {
     }
 
     /** The DSL methods (Java) and elements (XML) whose argument or uri attribute is an endpoint URI. */
@@ -58,7 +58,7 @@ final class RouteRefactorings {
     // ---- the endpoint URI of a line ----
 
     /** The endpoint URI on the line: the string of from, to, toD... in Java, the uri attribute of those in XML. */
-    static Value uri(String dsl, String line) {
+    public static Value uri(String dsl, String line) {
         if (line == null) {
             return null;
         }
@@ -76,7 +76,7 @@ final class RouteRefactorings {
     // ---- the value at the cursor ----
 
     /** The string literal (Java) or attribute value (XML) the cursor is on; null when it is on none. */
-    static Value valueAt(String dsl, String line, int col) {
+    public static Value valueAt(String dsl, String line, int col) {
         if (line == null || col < 0) {
             return null;
         }
@@ -114,12 +114,12 @@ final class RouteRefactorings {
     }
 
     /** Whether a value can be extracted to a property: something, and no placeholder already. */
-    static boolean isExtractable(Value v) {
+    public static boolean isExtractable(Value v) {
         return v != null && !v.text().isBlank() && !(v.text().startsWith("{{") && v.text().endsWith("}}"));
     }
 
     /** The line with the value replaced, written as the DSL quotes it (escaped in Java, entities in XML). */
-    static String replace(String dsl, String line, Value v, String text) {
+    public static String replace(String dsl, String line, Value v, String text) {
         String written = "xml".equals(dsl) ? xmlEncode(text) : javaEscape(text);
         return line.substring(0, v.start()) + written + line.substring(v.end());
     }
@@ -128,7 +128,7 @@ final class RouteRefactorings {
      * The application.properties a property of the route file goes to: src/main/resources of a Maven or Gradle layout,
      * else the file's own folder, as camel run reads it.
      */
-    static Path propertiesFile(Path routeFile) {
+    public static Path propertiesFile(Path routeFile) {
         Path dir = routeFile.toAbsolutePath().getParent();
         for (Path p = dir; p != null; p = p.getParent()) {
             if (p.getFileName() != null && "src".equals(p.getFileName().toString())) {
@@ -141,7 +141,7 @@ final class RouteRefactorings {
     // ---- an XML step block ----
 
     /** The rows of an XML element block, its start tag on the first. */
-    record Block(int start, int end, String element, int indent) {
+    public record Block(int start, int end, String element, int indent) {
     }
 
     private static final Pattern COMMENT = Pattern.compile("<!--.*?-->");
@@ -150,7 +150,7 @@ final class RouteRefactorings {
     private static final Pattern START_TAG = Pattern.compile("^(\\s*)<(?:[\\w-]+:)?([\\w-]+)");
 
     /** The step block whose start tag is on the row; null when the row holds none, or no step to extract. */
-    static Block xmlStep(List<String> lines, int row) {
+    public static Block xmlStep(List<String> lines, int row) {
         if (row < 0 || row >= lines.size()) {
             return null;
         }
@@ -202,7 +202,7 @@ final class RouteRefactorings {
     /**
      * The opening minus the closing tags of a line: self-closing tags, comments and processing instructions count 0.
      */
-    static int tagBalance(String line) {
+    public static int tagBalance(String line) {
         int balance = 0;
         String s = PROCESSING_INSTRUCTION.matcher(COMMENT.matcher(line).replaceAll("")).replaceAll("");
         Matcher m = TAG.matcher(s);
@@ -217,7 +217,7 @@ final class RouteRefactorings {
     }
 
     /** A new XML routes file with the block as a route consuming from direct:name. */
-    static String xmlRouteFile(String name, List<String> block, int indent) {
+    public static String xmlRouteFile(String name, List<String> block, int indent) {
         StringBuilder sb = new StringBuilder();
         sb.append("<routes xmlns=\"http://camel.apache.org/schema/xml-io\">\n");
         sb.append(xmlRoute(name, block, indent));
@@ -226,7 +226,7 @@ final class RouteRefactorings {
     }
 
     /** A route of the block consuming from direct:name, indented as a route of a routes file. */
-    static String xmlRoute(String name, List<String> block, int indent) {
+    public static String xmlRoute(String name, List<String> block, int indent) {
         StringBuilder sb = new StringBuilder();
         sb.append("    <route id=\"").append(xmlEncode(name)).append("\">\n");
         sb.append("        <from uri=\"direct:").append(xmlEncode(name)).append("\"/>\n");
@@ -240,7 +240,7 @@ final class RouteRefactorings {
     }
 
     /** An existing XML routes file with the route added before its end tag; null when it has no routes end tag. */
-    static String addXmlRoute(String existing, String route) {
+    public static String addXmlRoute(String existing, String route) {
         int end = existing.lastIndexOf("</routes>");
         if (end < 0) {
             return null;
@@ -249,7 +249,7 @@ final class RouteRefactorings {
     }
 
     /** The lines with the block replaced by a to of direct:name, at the block's indent. */
-    static List<String> replaceWithTo(List<String> lines, Block block, String name) {
+    public static List<String> replaceWithTo(List<String> lines, Block block, String name) {
         List<String> answer = new ArrayList<>(lines.subList(0, block.start()));
         answer.add(" ".repeat(block.indent()) + "<to uri=\"direct:" + xmlEncode(name) + "\"/>");
         answer.addAll(lines.subList(block.end() + 1, lines.size()));
@@ -258,17 +258,17 @@ final class RouteRefactorings {
 
     // ---- quoting ----
 
-    static String xmlDecode(String s) {
+    public static String xmlDecode(String s) {
         return s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'")
                 .replace("&amp;", "&");
     }
 
-    static String xmlEncode(String s) {
+    public static String xmlEncode(String s) {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 
     /** The value of the text of a Java string literal: its escapes (newline, tab, quote, unicode, octal...) undone. */
-    static String javaUnescape(String s) {
+    public static String javaUnescape(String s) {
         StringBuilder sb = new StringBuilder(s.length());
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
@@ -317,7 +317,7 @@ final class RouteRefactorings {
     }
 
     /** A value as a .properties file writes it: backslashes and line breaks escaped, a leading space kept. */
-    static String propertiesValue(String value) {
+    public static String propertiesValue(String value) {
         StringBuilder sb = new StringBuilder(value.length());
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);
@@ -334,7 +334,7 @@ final class RouteRefactorings {
         return sb.toString();
     }
 
-    static String javaEscape(String s) {
+    public static String javaEscape(String s) {
         return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r")
                 .replace("\t", "\\t");
     }

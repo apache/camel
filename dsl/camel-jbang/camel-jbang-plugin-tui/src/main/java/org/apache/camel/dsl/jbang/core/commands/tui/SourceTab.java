@@ -58,6 +58,9 @@ import dev.tamboui.widgets.list.ListWidget;
 import dev.tamboui.widgets.list.ScrollMode;
 import dev.tamboui.widgets.paragraph.Paragraph;
 import dev.tamboui.widgets.scrollbar.ScrollbarState;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
+import org.apache.camel.dsl.jbang.assist.DocEntry;
+import org.apache.camel.dsl.jbang.assist.ProjectBeans;
 import org.apache.camel.dsl.jbang.core.commands.RouteDslConverter;
 import org.apache.camel.dsl.jbang.core.commands.ai.KameletChecks;
 import org.apache.camel.util.json.JsonArray;
@@ -957,7 +960,7 @@ class SourceTab extends AbstractTab {
         sourceViewer.setCursorQuickDocProvider(!routeFile && !isCamelSourceFile(filePath) ? null
                 : xmlRoute ? (lines, row, col) -> {
                     // the simple function the cursor is on, else the element or attribute (CAMEL-25244)
-                    List<SourceViewer.DocEntry> simple = assist.provideSimpleQuickDoc(lines, row, col);
+                    List<DocEntry> simple = assist.provideSimpleQuickDoc(lines, row, col);
                     return !simple.isEmpty() ? simple : assist.provideXmlQuickDoc(lines, row, col);
                 }
                 : assist::provideSimpleQuickDoc);
@@ -1365,7 +1368,7 @@ class SourceTab extends AbstractTab {
             String routeId = fromEntries.size() > before ? fromEntries.get(before).routeId() : "";
             for (ScannedRoute.To to : route.tos()) {
                 String uri = JavaRouteScanner.uri(to.uri());
-                String toUri = stripQueryParams(uri);
+                String toUri = DiagramSupport.stripQueryParams(uri);
                 if (toUri != null && !toUri.isEmpty()) {
                     // the scanners do not say which step sends (a wire tap): the uri decides
                     toEntries.add(new ToEntry(routeId, toUri, filePath, to.line(), SendHow.of(null, uri, false)));
@@ -1503,7 +1506,7 @@ class SourceTab extends AbstractTab {
                             : trimmed.substring(prefix1.length()).trim();
                     if (!after.isEmpty() && !after.equals("{") && !after.startsWith("#")) {
                         String uri = unquote(after);
-                        String toUri = stripQueryParams(uri);
+                        String toUri = DiagramSupport.stripQueryParams(uri);
                         if (toUri != null && !toUri.isEmpty()) {
                             toEntries.add(new ToEntry(
                                     currentRouteId != null ? currentRouteId : "", toUri, filePath, i,
@@ -1523,7 +1526,7 @@ class SourceTab extends AbstractTab {
             if (inLinkableBlock && isUriLine(trimmed)) {
                 String val = extractYamlValue(uriLine(trimmed), "uri");
                 if (val != null && !val.isEmpty()) {
-                    String toUri = stripQueryParams(val);
+                    String toUri = DiagramSupport.stripQueryParams(val);
                     if (toUri != null && !toUri.isEmpty()) {
                         toEntries.add(new ToEntry(
                                 currentRouteId != null ? currentRouteId : "", toUri, filePath, i,
@@ -1562,7 +1565,7 @@ class SourceTab extends AbstractTab {
     }
 
     private void emitRouteEntry(List<RouteEntry> index, String routeId, String fromUri, String filePath, int fromLine) {
-        String baseUri = stripQueryParams(fromUri);
+        String baseUri = DiagramSupport.stripQueryParams(fromUri);
         if (baseUri == null || baseUri.isEmpty()) {
             return;
         }
@@ -1596,11 +1599,11 @@ class SourceTab extends AbstractTab {
     }
 
     /** The beans the project declares, for ${bean:..} in simple expressions (CAMEL-25242). */
-    private List<AutocompletePopup.CompletionItem> beanItems() {
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+    private List<CompletionItem> beanItems() {
+        List<CompletionItem> items = new ArrayList<>();
         for (ProjectBeans.Location bean : projectBeans().beans()) {
             String where = "Declared in " + Path.of(bean.filePath()).getFileName() + ":" + (bean.line() + 1);
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     bean.label(), bean.type() != null ? where + " as " + bean.type() : where, bean.type(), null, false,
                     null, null, false));
         }
@@ -1633,18 +1636,18 @@ class SourceTab extends AbstractTab {
      */
     private SourceViewer.EditQuickDocProvider withProjectDocs(SourceViewer.EditQuickDocProvider provider) {
         return (lines, row) -> {
-            List<SourceViewer.DocEntry> base = provider.provideForLine(lines, row);
+            List<DocEntry> base = provider.provideForLine(lines, row);
             if (row < 0 || row >= lines.size()) {
                 return base;
             }
-            List<SourceViewer.DocEntry> extra = new ArrayList<>();
+            List<DocEntry> extra = new ArrayList<>();
             // the body types the steps of the line have been reached with, while it runs as shown (CAMEL-25897), and
             // what the Kamelet the line calls takes (CAMEL-27475)
             extra.addAll(sourceViewer.liveColumn().docs(row));
             extra.addAll(assist.placeholderDocs(lines.get(row)));
             ProjectBeans.Location bean = projectBeans().refOn(lines.get(row));
             if (bean != null) {
-                extra.add(new SourceViewer.DocEntry(ProjectBeans.describe(bean), false, "Bean"));
+                extra.add(new DocEntry(ProjectBeans.describe(bean), false, "Bean"));
             }
             if (extra.isEmpty()) {
                 return base;
@@ -1758,7 +1761,7 @@ class SourceTab extends AbstractTab {
             }
 
             if (uri != null) {
-                String baseUri = stripQueryParams(uri);
+                String baseUri = DiagramSupport.stripQueryParams(uri);
                 RouteEntry target = fromUriToRoute.get(baseUri);
                 if (target != null && !target.routeId().equals(currentRouteId)) {
                     result.put(i, new JumpLink(target.routeId(), target.filePath(), target.fromLine())
@@ -1975,14 +1978,6 @@ class SourceTab extends AbstractTab {
             return val.substring(1, val.length() - 1);
         }
         return val;
-    }
-
-    private static String stripQueryParams(String uri) {
-        if (uri == null) {
-            return null;
-        }
-        int q = uri.indexOf('?');
-        return q >= 0 ? uri.substring(0, q) : uri;
     }
 
     static int lineIndent(String line) {

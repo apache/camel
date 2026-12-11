@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -32,10 +32,10 @@ import org.apache.camel.tooling.model.LanguageModel;
  * element, in a start tag its attributes, in an attribute its values. The structure comes from the camel-xml-io XSD of
  * the catalog, the values (enums, true/false) from the catalog models of the EIPs and languages, as YAML values do.
  */
-final class XmlCompletions {
+public final class XmlCompletions {
 
     /** Where the cursor goes in an inserted text; taken out before it is inserted. */
-    static final char CARET = '';
+    public static final char CARET = '';
 
     /** The elements an XML routes file starts with. */
     private static final List<String> ROOTS = List.of(
@@ -50,9 +50,9 @@ final class XmlCompletions {
     private XmlCompletions() {
     }
 
-    static List<AutocompletePopup.CompletionItem> provide(
+    public static List<CompletionItem> provide(
             CamelCatalog catalog, XmlCompletionContext context,
-            Supplier<List<AutocompletePopup.CompletionItem>> placeholders) {
+            Supplier<List<CompletionItem>> placeholders) {
         if (catalog == null || context == null) {
             return List.of();
         }
@@ -67,7 +67,7 @@ final class XmlCompletions {
         };
     }
 
-    static XmlSchemaModel model(CamelCatalog catalog) {
+    public static XmlSchemaModel model(CamelCatalog catalog) {
         Schema s = schema;
         if (s == null || s.catalog() != catalog) {
             XmlSchemaModel model = XmlSchemaModel.parse(catalog.xmlIoSchemaAsXml());
@@ -80,7 +80,7 @@ final class XmlCompletions {
         return s.model();
     }
 
-    private static List<AutocompletePopup.CompletionItem> elements(
+    private static List<CompletionItem> elements(
             CamelCatalog catalog, XmlSchemaModel model, XmlCompletionContext c) {
         List<XmlSchemaModel.Child> children = new ArrayList<>();
         if (c.path().isEmpty()) {
@@ -104,9 +104,9 @@ final class XmlCompletions {
                 children.removeIf(child -> languages.contains(child.name()));
             }
         }
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         for (XmlSchemaModel.Child child : children) {
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     child.name(), child.doc(), null, null, false, null, null, false,
                     elementSnippet(catalog, model, child, c.open(), c.ns())));
         }
@@ -117,7 +117,7 @@ final class XmlCompletions {
      * The text of a new element: its required attributes, and its end tag or /> when nothing goes inside it, the cursor
      * in the first required attribute, else inside the element: &lt;to uri="|"/&gt;, &lt;split&gt;|&lt;/split&gt;.
      */
-    static String elementSnippet(
+    public static String elementSnippet(
             CamelCatalog catalog, XmlSchemaModel model, XmlSchemaModel.Child child, boolean open, String ns) {
         StringBuilder sb = new StringBuilder(open ? "" : "<" + ns);
         sb.append(child.name());
@@ -151,7 +151,7 @@ final class XmlCompletions {
         return sb.toString();
     }
 
-    private static List<AutocompletePopup.CompletionItem> attributes(
+    private static List<CompletionItem> attributes(
             CamelCatalog catalog, XmlSchemaModel model, XmlCompletionContext c) {
         List<String> path = new ArrayList<>(c.path());
         path.add(c.element());
@@ -159,12 +159,12 @@ final class XmlCompletions {
         if (type == null) {
             return List.of();
         }
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         for (XmlSchemaModel.Attribute a : attributes(catalog, model, c.element(), type)) {
             if (c.given().contains(a.name())) {
                 continue;
             }
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     a.name(), a.doc(), null, null, false, null, null, a.required(),
                     a.name() + "=\"" + CARET + "\""));
         }
@@ -177,7 +177,7 @@ final class XmlCompletions {
      * The attributes of an element, the schema's completed by the catalog model of the EIP or language: the schema
      * leaves out required and the documentation of some inherited ones (uri of to, toD, wireTap).
      */
-    static List<XmlSchemaModel.Attribute> attributes(
+    public static List<XmlSchemaModel.Attribute> attributes(
             CamelCatalog catalog, XmlSchemaModel model, String element, String type) {
         List<XmlSchemaModel.Attribute> found = new ArrayList<>();
         List<? extends BaseOptionModel> options = options(catalog, element);
@@ -194,7 +194,7 @@ final class XmlCompletions {
     }
 
     /** The catalog option an attribute of an element sets, null when the catalog has none. */
-    static BaseOptionModel option(CamelCatalog catalog, String element, String attribute) {
+    public static BaseOptionModel option(CamelCatalog catalog, String element, String attribute) {
         return options(catalog, element).stream().filter(o -> o.getName().equals(attribute)).findFirst().orElse(null);
     }
 
@@ -209,21 +209,21 @@ final class XmlCompletions {
     }
 
     /** The values of an attribute: the enums or true/false of the option it sets, and the property placeholders. */
-    private static List<AutocompletePopup.CompletionItem> values(
-            CamelCatalog catalog, XmlCompletionContext c, Supplier<List<AutocompletePopup.CompletionItem>> placeholders) {
+    private static List<CompletionItem> values(
+            CamelCatalog catalog, XmlCompletionContext c, Supplier<List<CompletionItem>> placeholders) {
         BaseOptionModel option = options(catalog, c.element()).stream()
                 .filter(o -> o.getName().equals(c.attribute())).findFirst().orElse(null);
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         if (option != null) {
             if (option.getEnums() != null && !option.getEnums().isEmpty()) {
                 for (String value : option.getEnums()) {
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             value, option.getDescription(), option.getType(), option.getDefaultValue(), false, null,
                             option.getGroup()));
                 }
             } else if ("boolean".equals(option.getType())) {
                 for (String value : List.of("true", "false")) {
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             value, option.getDescription(), "boolean", option.getDefaultValue(), false, null,
                             option.getGroup()));
                 }

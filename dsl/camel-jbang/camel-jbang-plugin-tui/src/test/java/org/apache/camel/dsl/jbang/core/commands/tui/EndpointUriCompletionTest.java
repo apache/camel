@@ -25,6 +25,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.KeyModifiers;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
+import org.apache.camel.dsl.jbang.assist.EndpointUriContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -318,7 +320,7 @@ class EndpointUriCompletionTest {
         SourceEditAssist assist = new SourceEditAssist(new MonitorContext(data, infraData));
         assist.setRootDir(tempDir);
         List<String> names = assist.provideYamlValueCompletions("yaml-tree-value:route/from/steps/kamelet:name").stream()
-                .map(AutocompletePopup.CompletionItem::key).toList();
+                .map(CompletionItem::key).toList();
         assertThat(names).contains("my-greeting-sink").doesNotContain("my-greeting-source");
     }
 
