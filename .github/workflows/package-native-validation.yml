@@ -45,7 +45,7 @@ permissions:
 
 env:
   # the jbang plugins that camel-launcher bundles (its pom.xml dependencies)
-  LAUNCHER_PLUGINS: dsl/camel-jbang/camel-jbang-plugin-generate,dsl/camel-jbang/camel-jbang-plugin-test,dsl/camel-jbang/camel-jbang-plugin-kubernetes,dsl/camel-jbang/camel-jbang-plugin-mcp,dsl/camel-jbang/camel-jbang-plugin-tui,dsl/camel-jbang/camel-jbang-plugin-validate
+  LAUNCHER_PLUGINS: dsl/camel-jbang/camel-jbang-plugin-generate,dsl/camel-jbang/camel-jbang-plugin-edit,dsl/camel-jbang/camel-jbang-plugin-test,dsl/camel-jbang/camel-jbang-plugin-kubernetes,dsl/camel-jbang/camel-jbang-plugin-mcp,dsl/camel-jbang/camel-jbang-plugin-tui,dsl/camel-jbang/camel-jbang-plugin-validate
 
 # Use the project Maven wrapper throughout: runner-provided Maven versions can differ
 # from the version supported by this branch's build extensions.
