@@ -64,6 +64,7 @@ public class SolrResponseConverterTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     public void textIsNotConvertedToSolrPingResponse() {
         assertNull(converter.tryConvertTo(SolrPingResponse.class, "hello"));
         assertThrows(NoTypeConversionAvailableException.class,
@@ -71,6 +72,7 @@ public class SolrResponseConverterTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     public void namedListIsConvertedToMap() throws Exception {
         NamedList<Object> header = new NamedList<>();
         header.add("status", 0);

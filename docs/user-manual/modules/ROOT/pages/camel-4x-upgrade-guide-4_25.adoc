@@ -2266,6 +2266,31 @@ endpoint fails at startup with an `IllegalArgumentException` that names the miss
 user name but no password in its user info, such as `solr://admin@localhost:8983`. Set both options, or remove the one
 that is not used. A client that is set with the `solrClient` option is not checked, as these options do not apply to it.
 
+=== camel-solr - upgraded to Solr 10.1
+
+The Solr client libraries (`solr-solrj`) are upgraded from 10.0 to 10.1. In SolrJ 10.1 the abstract class
+`org.apache.solr.client.solrj.impl.HttpSolrClientBase` is renamed `org.apache.solr.client.solrj.impl.HttpSolrClient`,
+and `NamedList.asShallowMap(boolean)` is removed in favor of `NamedList.asMap(int)`.
+
+With the `async` option (the default), the producer needs a client that extends `HttpSolrClient`, such as the
+`HttpJdkSolrClient` that Camel creates. This is the same requirement as before under the old class name, and it only
+matters to an application that sets a client with the `solrClient` option or that compiles against the old class name.
+With another client the producer still sends the requests synchronously. An application that uses `camel-solr` together
+with its own SolrJ dependency must use SolrJ 10.1 too.
+
+SolrJ 10.1 deprecates `SolrPing` and `SolrPingResponse`, because the `/admin/ping` handler is deprecated there and is
+going to be removed. The `PING` operation now sends a `HealthCheckRequest` to the `/admin/info/health` handler of the
+node, instead of a `SolrPing` to `/admin/ping` of the collection. As a result:
+
+* a `PING` no longer fails when the collection does not exist, as the health check is of the node and the collection
+is not used. It still fails when the Solr node cannot be reached or is not healthy;
+* the response has the status of the node (`status` is `OK`) and no longer the content of the ping handler. Convert it
+to a `HealthCheckResponse` (or a `Map`) instead of a `SolrPingResponse` to read it.
+
+A message body that is a `SolrPing` is still sent as it is, and a `SolrPingResponse` is still available as a type
+conversion, but both are deprecated, and are removed together with the ping handler of Solr. Use a `HealthCheckRequest`
+and a `HealthCheckResponse`.
+
 === camel-timer - fixedRate with a period of 0 or less fires once
 
 A timer with `fixedRate=true` and a `period` of 0 or less used to fail when the route started, because

@@ -34,7 +34,7 @@ public class SolrUtils {
     public static Map<String, Object> parseAsMap(SolrResponse solrResponse) {
         return solrResponse == null || solrResponse.getResponse() == null
                 ? Map.of()
-                : solrResponse.getResponse().asShallowMap(true);
+                : solrResponse.getResponse().asMap(1);
     }
 
     public static Map<String, Object> parseAsFlatMap(SolrResponse solrResponse) {
@@ -58,7 +58,7 @@ public class SolrUtils {
     public static Stream<Map.Entry<String, Object>> flatten(Map.Entry<String, Object> entry) {
         Map<String, Object> nestedMap = null;
         if (entry.getValue() instanceof final SimpleOrderedMap<?> nested) {
-            nestedMap = (Map<String, Object>) nested.asShallowMap(true);
+            nestedMap = (Map<String, Object>) nested.asMap(1);
         } else if (entry.getValue() instanceof final Map<?, ?> nested) {
             nestedMap = (Map<String, Object>) nested;
         }

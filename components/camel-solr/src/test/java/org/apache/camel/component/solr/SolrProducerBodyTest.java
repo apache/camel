@@ -37,6 +37,7 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.ContentStreamUpdateRequest;
+import org.apache.solr.client.solrj.request.HealthCheckRequest;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrPing;
 import org.apache.solr.client.solrj.request.UpdateRequest;
@@ -49,6 +50,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -103,7 +105,24 @@ public class SolrProducerBodyTest extends CamelTestSupport {
     public void pingWithoutBody() {
         Exchange exchange = send(URI, null, Map.of(SolrConstants.PARAM_OPERATION, "PING"));
         assertNull(exchange.getException());
-        assertInstanceOf(SolrPing.class, client.requests.get(0));
+        assertInstanceOf(HealthCheckRequest.class, client.requests.get(0));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void pingWithSolrPingBodyIsSentAsItIs() {
+        SolrPing ping = new SolrPing();
+        Exchange exchange = send(URI, ping, Map.of());
+        assertNull(exchange.getException());
+        assertSame(ping, client.requests.get(0));
+    }
+
+    @Test
+    public void pingWithHealthCheckRequestBody() {
+        HealthCheckRequest request = new HealthCheckRequest();
+        Exchange exchange = send(URI, request, Map.of());
+        assertNull(exchange.getException());
+        assertSame(request, client.requests.get(0));
     }
 
     @Test
