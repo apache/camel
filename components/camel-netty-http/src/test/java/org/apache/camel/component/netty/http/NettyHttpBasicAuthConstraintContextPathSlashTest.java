@@ -120,7 +120,7 @@ class NettyHttpBasicAuthConstraintContextPathSlashTest extends BaseNettyTestSupp
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "/", "/x", "/admin/x", "/api", "/api/x" })
+    @ValueSource(strings = { "/", "/x", "/admin/x", "/api", "/api/x", "/apix", "/apix/secret" })
     void catchAllInclusionRestrictsEveryPath(String path) throws IOException {
         assertResponse(catchAllPort.getPort(), path, null, "401", "");
     }

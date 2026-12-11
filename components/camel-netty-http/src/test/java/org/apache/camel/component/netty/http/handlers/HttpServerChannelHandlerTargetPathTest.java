@@ -45,6 +45,9 @@ class HttpServerChannelHandlerTargetPathTest {
             /api/             | /api         | /
             /api/             | /api/        | /
             /other/admin/x    | /api/        | /other/admin/x
+            /apix/admin/x     | /api/        | /apix/admin/x
+            /apix             | /api         | /apix
+            /apix             | /api/        | /apix
             """)
     void isRelativeToTheContextPath(String path, String contextPath, String target) {
         assertEquals(target, HttpServerChannelHandler.extractTarget(path, contextPath),

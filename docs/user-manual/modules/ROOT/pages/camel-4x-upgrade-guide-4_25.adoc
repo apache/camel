@@ -416,7 +416,8 @@ context path of the endpoint, for example `/admin/x` for a request to `/api/admi
 or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start
 with a slash, such as `/*` and `/admin/*`, did not match it. The relative path now keeps its leading slash, and the
 patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern
-restricts now need valid credentials, and answer with status 401 without them.
+restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix
+with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
 
 The route of a request is now selected by the path of its request target only: the path of the URI for an
 absolute-form target (`GET http://host:8080/api/x HTTP/1.1`), and the target itself for an origin-form target
