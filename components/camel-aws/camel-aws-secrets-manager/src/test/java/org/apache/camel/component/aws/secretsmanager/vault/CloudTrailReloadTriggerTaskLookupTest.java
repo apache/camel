@@ -70,6 +70,7 @@ class CloudTrailReloadTriggerTaskLookupTest {
     @BeforeEach
     void setUp() throws Exception {
         when(client.lookupEvents(any(LookupEventsRequest.class))).thenAnswer(inv -> lookup(inv.getArgument(0)));
+        when(reload.tryReload(any())).thenReturn(true);
         context = new DefaultCamelContext();
         context.addService(reload);
         context.start();
@@ -160,7 +161,7 @@ class CloudTrailReloadTriggerTaskLookupTest {
         task.run();
 
         assertTrue(task.getUpdates().containsKey("tracked-secret"), "the update on the second page must be seen");
-        verify(reload, times(1)).onReload(task);
+        verify(reload, times(1)).tryReload(task);
         assertTrue(requests.stream().allMatch(r -> r.maxResults() != null && r.maxResults() <= MAX_PAGE_SIZE),
                 "LookupEvents accepts at most 50 results per page");
     }
@@ -180,11 +181,11 @@ class CloudTrailReloadTriggerTaskLookupTest {
         task.run();
 
         assertTrue(task.getUpdates().containsKey("tracked-secret"), "the update in the same second must be seen");
-        verify(reload, times(1)).onReload(task);
+        verify(reload, times(1)).tryReload(task);
 
         // the events already seen at that second do not reload the context again
         task.run();
-        verify(reload, times(1)).onReload(task);
+        verify(reload, times(1)).tryReload(task);
     }
 
     @Test
@@ -214,7 +215,7 @@ class CloudTrailReloadTriggerTaskLookupTest {
                 assertFalse(request.startTime().isBefore(before.minusSeconds(1)));
             }
             assertFalse(task.getUpdates().containsKey("tracked-secret"));
-            verify(reload, times(0)).onReload(task);
+            verify(reload, times(0)).tryReload(task);
         } finally {
             setField(task, "cloudTrailClient", null);
             task.stop();
@@ -234,7 +235,7 @@ class CloudTrailReloadTriggerTaskLookupTest {
         task.run();
 
         assertTrue(task.getUpdates().containsKey("tracked-secret"), "an UpdateSecret event must be seen");
-        verify(reload, times(1)).onReload(task);
+        verify(reload, times(1)).tryReload(task);
         assertEquals(2, requests.size(), "one request per update event name, whatever the number of reads");
         assertEquals(List.of("PutSecretValue", "UpdateSecret"),
                 requests.stream().map(r -> {
@@ -247,7 +248,7 @@ class CloudTrailReloadTriggerTaskLookupTest {
         // started, and does not reload again
         requests.clear();
         task.run();
-        verify(reload, times(1)).onReload(task);
+        verify(reload, times(1)).tryReload(task);
         assertEquals(2, requests.size());
         assertTrue(requests.stream().allMatch(r -> t0.equals(r.startTime())));
     }
@@ -291,7 +292,7 @@ class CloudTrailReloadTriggerTaskLookupTest {
         task.run();
 
         assertFalse(task.getUpdates().containsKey("tracked-secret"), "an event of another service is not an update");
-        verify(reload, times(0)).onReload(task);
+        verify(reload, times(0)).tryReload(task);
         // the event still moves the start time of the next check (10 minutes before the newest event seen)
         requests.clear();
         task.run();
@@ -306,18 +307,18 @@ class CloudTrailReloadTriggerTaskLookupTest {
 
         task.run();
         assertFalse(task.getUpdates().containsKey("tracked-secret"));
-        verify(reload, times(0)).onReload(task);
+        verify(reload, times(0)).tryReload(task);
 
         // CloudTrail makes an older update of the tracked secret visible only after the check saw the newer event
         addEvent("PutSecretValue", "tracked-secret", t0.plusSeconds(30));
         task.run();
 
         assertEquals(t0.plusSeconds(30), task.getUpdates().get("tracked-secret"), "the late update must be seen");
-        verify(reload, times(1)).onReload(task);
+        verify(reload, times(1)).tryReload(task);
 
         // it is seen once
         task.run();
-        verify(reload, times(1)).onReload(task);
+        verify(reload, times(1)).tryReload(task);
     }
 
     @Test
@@ -339,7 +340,7 @@ class CloudTrailReloadTriggerTaskLookupTest {
         CloudTrailReloadTriggerTask task = task(t0.minus(Duration.ofHours(1)), t0.minus(Duration.ofHours(1)));
         addEvent("PutSecretValue", "tracked-secret", t0);
         task.run();
-        verify(reload, times(1)).onReload(task);
+        verify(reload, times(1)).tryReload(task);
 
         // a newer event exactly 10 minutes later: the next lookups start at t0 (inclusive) and return the update again
         addEvent("PutSecretValue", "other-secret", t0.plus(Duration.ofMinutes(10)));
@@ -348,7 +349,7 @@ class CloudTrailReloadTriggerTaskLookupTest {
         task.run();
 
         assertTrue(requests.stream().allMatch(r -> t0.equals(r.startTime())));
-        verify(reload, times(1)).onReload(task);
+        verify(reload, times(1)).tryReload(task);
     }
 
     @Test
@@ -369,6 +370,53 @@ class CloudTrailReloadTriggerTaskLookupTest {
         requests.clear();
         task.run();
         assertTrue(requests.stream().allMatch(r -> t1.minus(Duration.ofMinutes(10)).equals(r.startTime())));
-        verify(reload, times(0)).onReload(task);
+        verify(reload, times(0)).tryReload(task);
+    }
+
+    @Test
+    void failedCloudTrailReloadRetriesAreBoundedAndANewEventCanRecover() throws Exception {
+        Instant t0 = Instant.parse("2026-10-17T10:00:00Z");
+        CloudTrailReloadTriggerTask task = task(t0);
+        addEvent("PutSecretValue", "tracked-secret", t0.plusSeconds(1));
+
+        // Ten failed attempts exhaust the bounded retry cycle. A later distinct event can still recover.
+        when(reload.tryReload(any())).thenReturn(
+                false, false, false, false, false, false, false, false, false, false, true);
+
+        for (int i = 0; i < 10; i++) {
+            task.run();
+        }
+        verify(reload, times(10)).tryReload(task);
+
+        // The exhausted event is marked seen; it must not trigger an eleventh reload by itself.
+        task.run();
+        verify(reload, times(10)).tryReload(task);
+
+        addEvent("PutSecretValue", "tracked-secret", t0.plusSeconds(2));
+        task.run();
+        verify(reload, times(11)).tryReload(task);
+    }
+
+    @Test
+    void shutdownClosesTheCloudTrailClient() throws Exception {
+        AwsVaultConfiguration aws = context.getVaultConfiguration().aws();
+        aws.setAccessKey("test-access-key");
+        aws.setSecretKey("test-secret-key");
+        aws.setRegion("eu-west-1");
+        aws.setSecrets("tracked-secret");
+
+        CloudTrailReloadTriggerTask task = new CloudTrailReloadTriggerTask();
+        task.setCamelContext(context);
+        task.start();
+
+        Field field = CloudTrailReloadTriggerTask.class.getDeclaredField("cloudTrailClient");
+        field.setAccessible(true);
+        CloudTrailClient createdClient = (CloudTrailClient) field.get(task);
+        createdClient.close(); // avoid leaving the SDK-created client open when replacing it with the test double
+        field.set(task, client);
+
+        task.shutdown();
+
+        verify(client, times(1)).close();
     }
 }

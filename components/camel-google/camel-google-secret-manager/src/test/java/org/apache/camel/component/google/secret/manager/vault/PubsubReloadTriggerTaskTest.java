@@ -17,18 +17,30 @@
 package org.apache.camel.component.google.secret.manager.vault;
 
 import java.lang.reflect.Field;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.google.cloud.pubsub.v1.AckReplyConsumer;
+import com.google.cloud.pubsub.v1.Subscriber;
+import com.google.protobuf.Timestamp;
 import com.google.pubsub.v1.PubsubMessage;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.SecretRotationAware;
+import org.apache.camel.spi.SecretRotationException;
 import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 class PubsubReloadTriggerTaskTest {
 
@@ -43,6 +55,7 @@ class PubsubReloadTriggerTaskTest {
 
     private static final class RecordingAck implements AckReplyConsumer {
         private boolean acked;
+        private boolean nacked;
 
         @Override
         public void ack() {
@@ -51,6 +64,7 @@ class PubsubReloadTriggerTaskTest {
 
         @Override
         public void nack() {
+            nacked = true;
         }
     }
 
@@ -75,6 +89,15 @@ class PubsubReloadTriggerTaskTest {
             builder.putAttributes("secretId", secretId);
         }
         return builder.build();
+    }
+
+    private static PubsubMessage versionedMessage(String messageId, long publishTimeSeconds) {
+        return PubsubMessage.newBuilder()
+                .setMessageId(messageId)
+                .setPublishTime(Timestamp.newBuilder().setSeconds(publishTimeSeconds).build())
+                .putAttributes("eventType", "SECRET_UPDATE")
+                .putAttributes("secretId", "projects/p/secrets/tracked")
+                .build();
     }
 
     @Test
@@ -127,6 +150,41 @@ class PubsubReloadTriggerTaskTest {
     }
 
     @Test
+    void duplicateAndOutOfOrderNotificationsAreHandledSafely() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        CountingReloadStrategy reload = new CountingReloadStrategy();
+        context.addService(reload);
+        context.start();
+        try {
+            PubsubReloadTriggerTask task = new PubsubReloadTriggerTask();
+            task.setCamelContext(context);
+            setField(task, "secrets", "tracked");
+            PubsubReloadTriggerTask.FilteringEventMessageReceiver receiver = task.new FilteringEventMessageReceiver();
+
+            PubsubMessage newest = versionedMessage("message-new", 200);
+            RecordingAck first = new RecordingAck();
+            receiver.receiveMessage(newest, first);
+            assertThat(first.acked).isTrue();
+            assertThat(reload.reloads.get()).isEqualTo(1);
+
+            RecordingAck duplicate = new RecordingAck();
+            receiver.receiveMessage(newest, duplicate);
+            assertThat(duplicate.acked).isTrue();
+            assertThat(reload.reloads.get()).isEqualTo(1);
+
+            RecordingAck late = new RecordingAck();
+            receiver.receiveMessage(versionedMessage("message-old", 100), late);
+            assertThat(late.acked).isTrue();
+            assertThat(reload.reloads.get())
+                    .as("a distinct late message is processed, but it must not move the reported update time backwards")
+                    .isEqualTo(2);
+            assertThat(task.getUpdates().get("tracked")).isEqualTo(java.time.Instant.ofEpochSecond(200));
+        } finally {
+            context.stop();
+        }
+    }
+
+    @Test
     void messagesWithoutAttributesAreAcknowledged() throws Exception {
         DefaultCamelContext context = new DefaultCamelContext();
         PubsubReloadTriggerTask task = new PubsubReloadTriggerTask();
@@ -160,5 +218,81 @@ class PubsubReloadTriggerTaskTest {
         setField(task, "secrets", "alpha,, beta");
         assertThat(task.matchSecret("beta")).isTrue();
         assertThat(task.matchSecret("other")).isFalse();
+    }
+
+    @Test
+    void concurrentMessagesReceiveIndependentAckAndNackOutcomes() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        CountDownLatch firstRefreshEntered = new CountDownLatch(1);
+        CountDownLatch releaseFirstRefresh = new CountDownLatch(1);
+        AtomicBoolean failFirstRefresh = new AtomicBoolean(true);
+        context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
+            if (failFirstRefresh.compareAndSet(true, false)) {
+                firstRefreshEntered.countDown();
+                try {
+                    if (!releaseFirstRefresh.await(5, TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("timed out waiting to release the first refresh");
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("interrupted while holding the first refresh", e);
+                }
+                throw new SecretRotationException("simulated first Pub/Sub refresh failure");
+            }
+        });
+        DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
+        context.addService(reload);
+        context.start();
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            PubsubReloadTriggerTask task = new PubsubReloadTriggerTask();
+            task.setCamelContext(context);
+            setField(task, "secrets", "tracked");
+            PubsubReloadTriggerTask.FilteringEventMessageReceiver receiver = task.new FilteringEventMessageReceiver();
+            RecordingAck failed = new RecordingAck();
+            RecordingAck succeeded = new RecordingAck();
+
+            Future<?> first = executor.submit(
+                    () -> receiver.receiveMessage(versionedMessage("message-failed", 300), failed));
+            assertThat(firstRefreshEntered.await(5, TimeUnit.SECONDS)).isTrue();
+            Future<?> second = executor.submit(
+                    () -> receiver.receiveMessage(versionedMessage("message-succeeded", 301), succeeded));
+            releaseFirstRefresh.countDown();
+
+            first.get(10, TimeUnit.SECONDS);
+            second.get(10, TimeUnit.SECONDS);
+
+            assertThat(failed.acked).isFalse();
+            assertThat(failed.nacked).isTrue();
+            assertThat(succeeded.acked).isTrue();
+            assertThat(succeeded.nacked).isFalse();
+            assertThat(reload.getFailedCounter()).isEqualTo(1);
+            assertThat(reload.getReloadCounter()).isEqualTo(1);
+        } finally {
+            releaseFirstRefresh.countDown();
+            executor.shutdownNow();
+            context.stop();
+        }
+    }
+
+    @Test
+    void shutdownStopsSubscriberAndClearsTrackedUpdates() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        PubsubReloadTriggerTask task = new PubsubReloadTriggerTask();
+        task.setCamelContext(context);
+        setField(task, "secrets", "tracked");
+        Subscriber subscriber = mock(Subscriber.class);
+        setField(task, "subscriber", subscriber);
+
+        PubsubReloadTriggerTask.FilteringEventMessageReceiver receiver = task.new FilteringEventMessageReceiver();
+        RecordingAck ack = new RecordingAck();
+        receiver.receiveMessage(versionedMessage("shutdown-check", 400), ack);
+        assertThat(ack.acked).isTrue();
+
+        task.shutdown();
+
+        verify(subscriber).stopAsync();
+        assertThat(task.getUpdates()).isEmpty();
     }
 }

@@ -25,11 +25,16 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.apache.camel.CamelContext;
 import org.apache.camel.component.hashicorp.vault.vault.HashicorpVaultReloadTriggerTask;
+import org.apache.camel.spi.SecretRotationAware;
+import org.apache.camel.spi.SecretRotationException;
+import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.camel.vault.HashicorpVaultConfiguration;
 import org.junit.jupiter.api.AfterAll;
@@ -50,6 +55,7 @@ class HashicorpVaultReloadTriggerTaskTest extends CamelTestSupport {
     // "<engine>/<key>" -> current version
     private static final Map<String, Integer> VERSIONS = new ConcurrentHashMap<>();
     private static final List<String> METADATA_READS = new CopyOnWriteArrayList<>();
+    private static final AtomicBoolean FAIL_METADATA_REQUESTS = new AtomicBoolean();
 
     private HashicorpVaultReloadTriggerTask task;
 
@@ -72,18 +78,21 @@ class HashicorpVaultReloadTriggerTaskTest extends CamelTestSupport {
         }
         VERSIONS.clear();
         METADATA_READS.clear();
+        FAIL_METADATA_REQUESTS.set(false);
     }
 
     private static void handle(HttpExchange http) throws IOException {
         // /v1/<engine>/<data|metadata>/<key>[?version=<n>]
         String[] parts = http.getRequestURI().getPath().substring("/v1/".length()).split("/", 3);
         String body = null;
+        boolean metadataUnavailable = false;
         if (parts.length == 3) {
             Integer version = VERSIONS.get(parts[0] + "/" + parts[2]);
             String query = http.getRequestURI().getQuery();
             if ("metadata".equals(parts[1])) {
                 METADATA_READS.add(parts[0] + "/metadata/" + parts[2]);
-                if (version != null) {
+                metadataUnavailable = FAIL_METADATA_REQUESTS.get();
+                if (!metadataUnavailable && version != null) {
                     body = "{\"data\":{\"current_version\":" + version + "}}";
                 }
             } else if ("data".equals(parts[1]) && version != null) {
@@ -95,7 +104,7 @@ class HashicorpVaultReloadTriggerTaskTest extends CamelTestSupport {
                        + "}}}";
             }
         }
-        int status = body != null ? 200 : 404;
+        int status = metadataUnavailable ? 503 : body != null ? 200 : 404;
         byte[] bytes = (body != null ? body : "{\"errors\":[]}").getBytes(StandardCharsets.UTF_8);
         http.getResponseHeaders().add("Content-Type", "application/json");
         http.sendResponseHeaders(status, bytes.length);
@@ -137,6 +146,24 @@ class HashicorpVaultReloadTriggerTaskTest extends CamelTestSupport {
                                                               + METADATA_READS);
         assertFalse(task.getUpdates().isEmpty(),
                 "the new version of the secret kv:db was not detected, updates: " + task.getUpdates());
+    }
+
+    @Test
+    void metadataOutageDoesNotAdvanceTheKnownVersionAndRecoversOnNextPoll() {
+        VERSIONS.put("secret/api", 1);
+        assertEquals("pw-1", context.resolvePropertyPlaceholders("{{hashicorp:secret:api#password}}"));
+
+        startTask();
+        task.run();
+        VERSIONS.put("secret/api", 2);
+
+        FAIL_METADATA_REQUESTS.set(true);
+        task.run();
+        assertTrue(task.getUpdates().isEmpty(), "a failed metadata request must not mark the new version as seen");
+
+        FAIL_METADATA_REQUESTS.set(false);
+        task.run();
+        assertFalse(task.getUpdates().isEmpty(), "the next successful poll must detect the unobserved version change");
     }
 
     @Test
@@ -238,5 +265,75 @@ class HashicorpVaultReloadTriggerTaskTest extends CamelTestSupport {
         startTask();
         task.run();
         assertEquals(Set.of("secret/metadata/other", "secret/metadata/api"), Set.copyOf(METADATA_READS));
+    }
+
+    @Test
+    void failedReloadRetriesAreBoundedAndANewVersionCanRecover() throws Exception {
+        VERSIONS.put("secret/api", 1);
+        assertEquals("pw-1", context.resolvePropertyPlaceholders("{{hashicorp:secret:api#password}}"));
+
+        DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
+        context.addService(reload);
+        AtomicInteger callbackCount = new AtomicInteger();
+        context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
+            if (callbackCount.incrementAndGet() <= 10) {
+                throw new SecretRotationException("simulated critical refresh failure");
+            }
+        });
+
+        startTask();
+        task.run(); // establish the initial version before rotating the provider value
+        VERSIONS.put("secret/api", 2);
+        for (int attempt = 0; attempt < 10; attempt++) {
+            task.run();
+        }
+        assertEquals(10, callbackCount.get(), "the refresh is attempted ten times at most for one version");
+        assertEquals(10, reload.getFailedCounter());
+
+        task.run();
+        assertEquals(10, callbackCount.get(), "the exhausted version must not be retried indefinitely");
+
+        VERSIONS.put("secret/api", 3);
+        task.run();
+        assertEquals(11, callbackCount.get(), "a subsequent version change must begin a new refresh cycle");
+        assertEquals(10, reload.getFailedCounter(), "the recovery reload must not add another failure");
+        assertEquals(1, reload.getReloadCounter());
+    }
+
+    @Test
+    void stoppedTaskDoesNotPollVaultAgain() {
+        VERSIONS.put("secret/api", 1);
+        context.resolvePropertyPlaceholders("{{hashicorp:secret:api#password}}");
+        startTask();
+        task.run();
+        int metadataReadsAtStop = METADATA_READS.size();
+
+        task.stop();
+        task.run();
+
+        assertEquals(metadataReadsAtStop, METADATA_READS.size(), "a stopped task must not make another Vault request");
+    }
+
+    @Test
+    void kvV2MetadataPollingAutomaticallyTriggersContextReload() throws Exception {
+        VERSIONS.put("secret/api", 1);
+        assertEquals("pw-1", context.resolvePropertyPlaceholders("{{hashicorp:secret:api#password}}"));
+
+        DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
+        context.addService(reload);
+        AtomicInteger rotationCallbacks = new AtomicInteger();
+        context.getRegistry().bind("hashicorpAutomaticRotationProbe",
+                (SecretRotationAware) source -> rotationCallbacks.incrementAndGet());
+
+        startTask();
+        task.run(); // establish the version already resolved by the application
+        assertEquals(0, reload.getReloadCounter());
+
+        VERSIONS.put("secret/api", 2);
+        task.run(); // metadata polling must discover the version change and initiate reload
+
+        assertEquals(1, reload.getReloadCounter(), "the provider poll must initiate the CamelContext reload");
+        assertEquals(1, rotationCallbacks.get(), "the reload must notify the registered rotation listener");
+        assertTrue(task.getUpdates().containsKey("api"), "the detected provider update must be recorded");
     }
 }

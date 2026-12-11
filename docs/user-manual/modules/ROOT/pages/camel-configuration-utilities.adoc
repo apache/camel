@@ -257,9 +257,43 @@ The optional provider identifier for the provider used to create the
 KeyStores represented by this object's configuration. If omitted, the
 default look-up behavior is used.
 resource::
-Optional property to load the key store resource from a uri. By default the class path is used, otherwise 
-the uri needs to be specified. For example to use file path as a resource, the prefix file is needed (file:/path/to/keystore). 
-In some cases, the resource is omitted as the key store is provided by other means. 
+Optional property to load the key store resource from a uri. By default the class path is used, otherwise
+the uri needs to be specified. For example to use file path as a resource, the prefix file is needed (file:/path/to/keystore).
+A resource beginning with `base64:` is decoded and loaded directly from memory. This is useful when a binary JKS or
+PKCS12 keystore/truststore is stored in an external secret provider and exposed through a Camel property placeholder.
+The placeholder must resolve to the Base64-encoded bytes of the keystore. For example:
+
+[source,java]
+----
+KeyStoreParameters keyStore = new KeyStoreParameters();
+keyStore.setType("PKCS12");
+keyStore.setResource("base64:{{aws:tls-client-keystore}}");
+keyStore.setPassword("{{aws:tls-client-keystore-password}}");
+----
+
+The same placeholder syntax can be used with the other Camel Vault providers (`gcp:`, `azure:`, `hashicorp:`,
+`ibm:` and `cyberark:`). The Base64 content is decoded in memory; Camel does not create a temporary file.
+In some cases, the resource is omitted as the key store is provided by other means.
+
+A resource beginning with `pem:` is parsed as PEM material and converted to an in-memory keystore. This is useful
+when certificates and private keys are stored as text in an external secret provider. For a key store, provide one
+unencrypted PKCS#8 private key (`BEGIN PRIVATE KEY`) followed by its X.509 certificate chain (`BEGIN CERTIFICATE`),
+with the leaf certificate first. For a trust store, provide one or more X.509 certificate blocks without a private key.
+At present, encrypted PKCS#8 keys (`BEGIN ENCRYPTED PRIVATE KEY`) and legacy PKCS#1/SEC1 private-key encodings are not
+supported by this resource format.
+
+For example, a JSON secret can contain a `pem` field with the combined private key and certificate chain:
+
+[source,java]
+----
+KeyStoreParameters keyStore = new KeyStoreParameters();
+keyStore.setType("PKCS12");
+keyStore.setResource("pem:{{aws:tls-client#pem}}");
+keyStore.setPassword("{{aws:tls-client#password}}");
+----
+
+The same provider-neutral placeholder syntax works with `gcp:`, `azure:`, `hashicorp:`, `ibm:` and `cyberark:`.
+The PEM content is parsed in memory; Camel does not create temporary files.
 
 === FilterParameters
 
@@ -743,4 +777,28 @@ scp.setKeyManagers(kmp);
 SSLContext context = scp.createSSLContext(camelContext);
 SSLEngine engine = scp.createSSLEngine();
 -------------------------------------------------------------------
+
+== Secret refresh retry behavior
+
+The secret refresh tasks do not all use the same delivery guarantee after a context reload fails:
+
+* AWS CloudTrail polling and AWS SQS notifications, and HashiCorp Vault version polling, retry a failed reload at most
+  ten times for one detected update. The tenth failed attempt exhausts that update; it is marked as seen and will not
+  trigger another attempt until a newer provider update is observed.
+* Google Pub/Sub rejects a notification (`nack`) when the reload fails. Redelivery is governed by the Pub/Sub
+  subscription's delivery policy; Camel does not impose a ten-attempt limit on that subscription.
+* Azure Event Hubs withholds the checkpoint for a partition after a failed reload. The failed event is replayed when the
+  processor resumes that partition; Camel does not impose a ten-attempt limit on Event Hubs delivery.
+
+NOTE: **Follow-up:** Azure Event Hubs notification deduplication by Event Grid event ID is not currently implemented.
+A matching notification delivered again as a separate event can trigger another CamelContext reload.
+Checkpointing controls partition progress and replay after failures; it does not provide duplicate-event suppression.
+Add bounded, partition-aware event-ID deduplication and a duplicate-delivery integration test in a follow-up.
+
+The limit is ten **reload attempts**, not ten retries after an initial attempt. Each provider notification/check can
+initiate at most one reload attempt, and a later distinct update starts a new retry cycle.
+
+The notification-based providers should be configured with durable subscriptions/queues and an appropriate provider
+retention or redelivery policy. The in-memory update diagnostics are not a substitute for the provider's durable
+message or checkpoint state.
 

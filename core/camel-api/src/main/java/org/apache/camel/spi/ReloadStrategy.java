@@ -43,6 +43,29 @@ public interface ReloadStrategy extends StaticService, CamelContextAware {
     void onReload(Object source);
 
     /**
+     * Trigger a reload and return whether this invocation succeeded.
+     * <p>
+     * The default implementation preserves compatibility with existing strategies by comparing the failure counter
+     * before and after the reload. Implementations that serialize reloads should override this method and return the
+     * result of the reload performed under their serialization lock. This avoids one concurrent reload's failure being
+     * attributed to another caller.
+     *
+     * @param  source source that triggers the reloading.
+     * @return        {@code true} when this invocation completed successfully; {@code false} otherwise.
+     */
+    default boolean tryReload(Object source) {
+        synchronized (this) {
+            int failedBefore = getFailedCounter();
+            try {
+                onReload(source);
+            } catch (Exception e) {
+                return false;
+            }
+            return getFailedCounter() == failedBefore;
+        }
+    }
+
+    /**
      * Number of reloads succeeded.
      */
     int getReloadCounter();
