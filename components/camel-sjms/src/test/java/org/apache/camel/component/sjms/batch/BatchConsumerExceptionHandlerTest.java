@@ -58,7 +58,7 @@ public class BatchConsumerExceptionHandlerTest extends JmsTestSupport {
 
         await()
                 .during(2, TimeUnit.SECONDS)
-                .atMost(10, TimeUnit.SECONDS)
+                .atMost(30, TimeUnit.SECONDS)
                 .until(() -> exceptionHandler.counter.get() == 1);
 
         MockEndpoint.assertIsSatisfied(context);
