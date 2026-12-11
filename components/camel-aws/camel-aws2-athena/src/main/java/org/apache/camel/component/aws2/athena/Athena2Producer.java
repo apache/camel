@@ -215,7 +215,8 @@ public class Athena2Producer extends DefaultProducer {
         Athena2QueryHelper athena2QueryHelper = new Athena2QueryHelper(exchange, getConfiguration());
         String queryExecutionId = null;
         while (athena2QueryHelper.shouldAttempt()) {
-            queryExecutionId = doStartQueryExecution(athenaClient, exchange, athena2QueryHelper.getAttempts()).queryExecutionId();
+            queryExecutionId
+                    = doStartQueryExecution(athenaClient, exchange, athena2QueryHelper.getAttempts()).queryExecutionId();
             athena2QueryHelper.markAttempt();
 
             while (athena2QueryHelper.shouldWait()) {
@@ -279,7 +280,8 @@ public class Athena2Producer extends DefaultProducer {
         }
 
         // Only set result configuration if there's something to configure
-        if (ObjectHelper.isNotEmpty(encryptionOption) || ObjectHelper.isNotEmpty(kmsKey) || ObjectHelper.isNotEmpty(outputLocation)) {
+        if (ObjectHelper.isNotEmpty(encryptionOption) || ObjectHelper.isNotEmpty(kmsKey)
+                || ObjectHelper.isNotEmpty(outputLocation)) {
             request.resultConfiguration(resultConfiguration.build());
         }
 
