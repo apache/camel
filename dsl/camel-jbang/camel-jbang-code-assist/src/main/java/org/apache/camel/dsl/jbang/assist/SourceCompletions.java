@@ -22,6 +22,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * The completions at a position of a route file or application.properties, for an editor: what can go there, and the
@@ -114,7 +115,7 @@ public final class SourceCompletions {
         int at = Math.max(0, Math.min(col, line.length()));
         String name = fileName.toLowerCase(Locale.ROOT);
         if (name.endsWith(".properties")) {
-            return property(assist, line, at);
+            return property(line, at, assist::providePropertyCompletions, assist::providePropertyValueCompletions);
         }
         EndpointUriContext uri;
         if (name.endsWith(".java")) {
@@ -129,7 +130,8 @@ public final class SourceCompletions {
         if (uri == null || !uri.isEndpoint()) {
             return null;
         }
-        return uri(assist, uri, line, at, directory);
+        return uri(uri, line, at, context -> assist.provideYamlKeyCompletions(context, directory),
+                assist::provideYamlValueCompletions);
     }
 
     /**
@@ -173,26 +175,40 @@ public final class SourceCompletions {
         return null;
     }
 
-    /** The completions of an endpoint uri: the component before the colon, the path, an option, its value. */
-    private static Completions uri(SourceAssist assist, EndpointUriContext c, String line, int col, Path directory) {
+    /**
+     * The completions of the endpoint uri the cursor is in: the component before the colon, the path, an option, its
+     * value. The names come from the providers, with the contexts of {@link SourceAssist#provideYamlKeyCompletions} and
+     * {@link SourceAssist#provideYamlValueCompletions}.
+     *
+     * @param  c      the uri the cursor is in, and the call it is given to
+     * @param  line   the line
+     * @param  col    the column of the cursor, from 0
+     * @param  keys   the names for a context: the components, the path, the options
+     * @param  values the values of an option; may be null
+     * @return        the completions, or null when there are none
+     */
+    public static Completions uri(
+            EndpointUriContext c, String line, int col, Function<String, List<CompletionItem>> keys,
+            Function<String, List<CompletionItem>> values) {
         String before = c.before();
         String role = c.role();
         int colon = before.indexOf(':');
         if (colon < 0) {
-            return completions(assist.provideComponentNameCompletions(role), Kind.COMPONENT, before, line, col, ":");
+            return completions(keys.apply("yaml-uri:" + role), Kind.COMPONENT, before, line, col, ":");
         }
         String scheme = before.substring(0, colon);
         int q = before.indexOf('?');
         if (q < 0) {
-            List<CompletionItem> items = assist.provideYamlKeyCompletions("yaml-path:" + role + "|" + before, directory);
-            return completions(items, Kind.PATH, EndpointPathCompletions.prefix(before), line, col, "");
+            return path(role, before, line, col, keys);
         }
         int sep = Math.max(before.lastIndexOf('?'), before.lastIndexOf('&'));
         String segment = before.substring(sep + 1);
         int eq = segment.indexOf('=');
         if (eq >= 0) {
-            List<CompletionItem> items
-                    = assist.provideYamlValueCompletions("yaml:" + scheme + ":" + segment.substring(0, eq));
+            if (values == null) {
+                return null;
+            }
+            List<CompletionItem> items = values.apply("yaml:" + scheme + ":" + segment.substring(0, eq));
             return completions(items, Kind.OPTION_VALUE, segment.substring(eq + 1), line, col, "");
         }
         List<String> given = new ArrayList<>();
@@ -201,17 +217,40 @@ public final class SourceCompletions {
                 given.add(pair.contains("=") ? pair.substring(0, pair.indexOf('=')) : pair);
             }
         }
-        List<CompletionItem> items = assist.provideYamlKeyCompletions(
-                "yaml:" + scheme + ":" + role + ":" + String.join(",", given) + "|" + before.substring(0, sep), directory);
+        List<CompletionItem> items = keys.apply(
+                "yaml:" + scheme + ":" + role + ":" + String.join(",", given) + "|" + before.substring(0, sep));
         return completions(items, Kind.OPTION, segment, line, col, "=");
     }
 
-    /** The completions of a property: its key, or its value after =. */
-    private static Completions property(SourceAssist assist, String line, int col) {
+    /**
+     * The completions of the path segment at the cursor of an endpoint uri: the Kamelet of kamelet:, the api name and
+     * method name of an API component (CAMEL-28275).
+     *
+     * @param role   consumer or producer
+     * @param before the uri up to the cursor
+     */
+    public static Completions path(
+            String role, String before, String line, int col, Function<String, List<CompletionItem>> keys) {
+        List<CompletionItem> items = keys.apply("yaml-path:" + role + "|" + before);
+        return completions(items, Kind.PATH, EndpointPathCompletions.prefix(before), line, col, "");
+    }
+
+    /**
+     * The completions of a line of application.properties: the key, or its value after =.
+     *
+     * @param keys   the keys of a group, given what is typed up to its last dot
+     * @param values the values of a key; may be null
+     */
+    public static Completions property(
+            String line, int col, Function<String, List<CompletionItem>> keys,
+            Function<String, List<CompletionItem>> values) {
         int eq = line.indexOf('=');
         if (eq >= 0 && col > eq) {
+            if (values == null) {
+                return null;
+            }
             String prefix = line.substring(eq + 1, col).stripLeading();
-            List<CompletionItem> items = assist.providePropertyValueCompletions(line.substring(0, eq).trim());
+            List<CompletionItem> items = values.apply(line.substring(0, eq).trim());
             int start = col - prefix.length();
             return items == null || items.isEmpty()
                     ? null : new Completions(items, Kind.PROPERTY_VALUE, prefix, start, line.length(), "", "");
@@ -222,8 +261,7 @@ public final class SourceCompletions {
         }
         // all the keys of the group (up to the last dot), so the list is there while typing
         int lastDot = prefix.lastIndexOf('.');
-        List<CompletionItem> items
-                = assist.providePropertyCompletions(lastDot >= 0 ? prefix.substring(0, lastDot + 1) : prefix);
+        List<CompletionItem> items = keys.apply(lastDot >= 0 ? prefix.substring(0, lastDot + 1) : prefix);
         if (items == null || items.isEmpty()) {
             return null;
         }
@@ -249,7 +287,7 @@ public final class SourceCompletions {
     /** A character of the name or value being completed, which the completion replaces with it. */
     private static boolean isWordChar(char c, Kind kind) {
         if (kind == Kind.OPTION_VALUE) {
-            return c != '&' && c != '"' && c != '\'' && c != '\\' && !Character.isWhitespace(c);
+            return c != '&' && c != '"' && c != '\'' && c != '\\';
         }
         return Character.isLetterOrDigit(c) || c == '-' || c == '_' || c == '.';
     }
