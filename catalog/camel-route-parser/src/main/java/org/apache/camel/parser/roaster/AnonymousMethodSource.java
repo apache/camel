@@ -38,7 +38,7 @@ import org.jboss.forge.roaster.model.source.TypeVariableSource;
  *             source into the Camel model without compiling it. The XML parsers ({@code XmlRouteParser}) are not
  *             deprecated.
  */
-@Deprecated(since = "4.25")
+@Deprecated(since = "4.25.0")
 public class AnonymousMethodSource implements MethodSource<JavaClassSource> {
 
     // this implementation should only implement the needed logic to support the parser

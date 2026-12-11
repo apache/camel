@@ -60,7 +60,7 @@ import static org.apache.camel.parser.helper.ParserCommon.findLineNumber;
  *             source into the Camel model without compiling it. The XML parsers ({@code XmlRouteParser}) are not
  *             deprecated.
  */
-@Deprecated(since = "4.25")
+@Deprecated(since = "4.25.0")
 public final class CamelJavaRestDslParserHelper {
 
     public List<RestConfigurationDetails> parseRestConfiguration(

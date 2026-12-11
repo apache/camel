@@ -49,7 +49,7 @@ import org.jboss.forge.roaster.model.source.MethodSource;
  *             source into the Camel model without compiling it. The XML parsers ({@code XmlRouteParser}) are not
  *             deprecated.
  */
-@Deprecated(since = "4.25")
+@Deprecated(since = "4.25.0")
 public final class RouteBuilderParser {
 
     public static final String METHOD_NAME = "configure";

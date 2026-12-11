@@ -38,7 +38,7 @@ import static org.apache.camel.parser.RouteBuilderParser.findAllConfigureMethods
  *             source into the Camel model without compiling it. The XML parsers ({@code XmlRouteParser}) are not
  *             deprecated.
  */
-@Deprecated(since = "4.25")
+@Deprecated(since = "4.25.0")
 public final class RestDslParser {
 
     private RestDslParser() {
