@@ -76,6 +76,11 @@ placeholder or a bean reference: for example `#bean:name` or `#name` was replace
 registry, and a value with a placeholder of a property that does not exist failed the exchange. A route that needs
 such a value resolved does it after the `jdbc` endpoint, for example in a processor.
 
+A column whose name contains a dot, such as `address.street`, is no longer set on a nested bean (`getAddress().setStreet(...)`)
+of the `outputClass`: the column name must match a property of the bean itself, and a dotted name now fails the exchange with
+`Cannot map all properties`. Use a column alias without a dot (`SELECT street AS addressStreet ...`), or map the row onto the
+nested bean after the `jdbc` endpoint, for example in a processor.
+
 === camel-ftp, camel-mina-sftp, camel-jsch, camel-azure-files - the starting directory check resolves a name as a server does
 
 The check that a file is in the starting directory (`jailStartingDirectory=true`, the default, for a producer, and the
