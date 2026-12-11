@@ -510,8 +510,7 @@ class OpensearchProducer extends DefaultAsyncProducer {
     protected void doStart() throws Exception {
         super.doStart();
         if (openSearchClient == null && client == null) {
-            if (ObjectHelper.isEmpty(configuration.getHostAddressesList())
-                    || configuration.getHostAddressesList().isEmpty()) {
+            if (ObjectHelper.isEmpty(configuration.getHostAddressesList())) {
                 throw new IllegalArgumentException(
                         "hostAddresses, client or openSearchClient must be configured");
             }

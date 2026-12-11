@@ -325,7 +325,7 @@ Set an Exchange property named `CamelBaggage_<name>` instead, for example
 `.setProperty("CamelBaggage_tenant.id", constant("1234"))`, as described in the
 xref:components:others:opentelemetry2.adoc[OpenTelemetry2] component documentation.
 
-=== camel-opensearch
+=== camel-opensearch - startup validation, scroll lifecycle and sniffer
 
 A producer without `hostAddresses`, `client`, or `openSearchClient` now fails at startup instead of logging a WARN.
 
