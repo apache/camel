@@ -17,6 +17,8 @@ see-also:
   - "CAMEL-26950"
   - "CAMEL-26603"
   - "CAMEL-27006"
+  - "CAMEL-27913"
+  - "CAMEL-28274"
 replaces: []
 superseded-by: []
 ---
@@ -177,6 +179,17 @@ restart is not an intended drop.
 NoLoss and NoDuplicateEffect pull against each other, as E1 shows, so the output gives both verdicts and, as its
 summary, the guarantee of the route.
 
+NoDeadlock is about a wait without a bound. An InOut send to `seda` waits at most its `timeout`, 30 seconds by default.
+When it runs out, the request is removed from the queue and the exchange fails with `ExchangeTimedOutException`. So E7,
+a route that sends InOut to its own queue with one consumer, does not wait for ever on main: its nested send times out
+and fails the request. The model reports that as a request that fails on a timeout, not as a deadlock, and reports
+NoDeadlock as broken only with `timeout=0` (or a negative value), where the wait has no bound. An outer InOut sender
+gets the failure of the nested send when its own timeout is longer. With both at the default, its own wait started
+first and so ends first (read from the code): it gets its own timeout, and the later failure of the nested send does
+not replace it. For NoLoss and NoDuplicateEffect, a request that times out while it is still in the queue is removed
+from it and has no effect, while one that the consumer has already taken is still routed, so its effect can happen
+although the sender sees the failure.
+
 The spike did not check all five under these names. It checked E4 as "the sum survives a restart", which is
 GroupCompletes for one group, and E5 as no lost update, which comes with the model of two instances in phase 2. Atomic
 needs the transaction model, also in phase 2, so phase 1 checks the other four.
@@ -213,18 +226,35 @@ model of a route is composed from them. Every model has the same six parts:
 |in |What the step takes: a consumer reads a message from its system, an EIP gets an exchange.
 |out |What it passes on: to the next step, to another route (`direct`, `seda`), or a side effect on a remote system.
 |ack |When and what it commits: the file consumer moves the file when the exchange completes, the idempotent consumer
-stores the key before the route (`eager=true`) or at completion, a Kafka consumer with auto-commit commits on poll and
-on close.
+stores the key when the exchange reaches it (`eager=true`, the default, so the steps before it have already run) or
+when the exchange completes (when its block ends, with `completionEager=true`), a Kafka consumer with auto-commit
+commits on poll and on close. The file consumer with `idempotent=true` (which `noop=true` turns on) has a key of its
+own: it stores the key of a file when a poll picks the file, before the route (`idempotentEager`, true by default
+except with an idempotent read lock), and confirms it when the exchange completes. With a repository that survives a
+crash, a crash during the route leaves the key, and after the restart the file is skipped although its route never
+completed. This is E1 inside the file consumer.
 |drops |Where a message may end without its effect on purpose, and when. In the base model: `filter` when its predicate
 is false, `choice` without `otherwise` when no `when` matches, `stop()`, and the dead letter channel when it takes the
 message. In the first models: the aggregator discarding a group on completion timeout (`discardOnCompletionTimeout`),
-and the idempotent consumer skipping a message whose key is stored, only when the message that stored the key has
-produced its effect, or was dropped as intended, by the time the run is at rest. A message that ends without its
-effect anywhere else is lost.
+`seda` discarding a message with `discardWhenFull` (the queue is full), `discardIfNoConsumers` (no consumer) or
+`purgeWhenStopping` (the messages queued when the route stops), none of which tells an InOnly sender, and the
+idempotent consumer skipping a message whose key is stored, only when the message that stored the key has produced its
+effect, or was dropped as intended, by the time the run is at rest. The file consumer skipping a file whose key is
+stored is a drop under the same condition. The skip of the idempotent consumer ends its block, not the route: the steps
+after `end()` run for the skipped message, so the drop covers only the effects inside the block. With
+`skipDuplicate=false` the duplicate goes on through the block with a property set, and nothing is dropped. A message
+that ends without its effect anywhere else is lost.
 |crash and stop |What the JVM losing its memory takes away: an in-memory aggregation group, the queue of `seda`, an
 uncommitted offset. What is on disk or in a broker stays. What a graceful stop of the application does before that,
 in two branches (below). A stop of one route does not clear what is in memory: the groups of a memory aggregation
-repository stay, and the queue of `seda` is drained or kept (or emptied, with `purgeWhenStopping`).
+repository stay. A stop of a running `seda` route drains its queue, as the `seda` consumer defers its stop and the stop
+waits for the queued messages. A suspend of a running route drains it the same way, as the consumer is suspended only
+after that wait (read from the code). The queue is kept for the messages sent once the route is suspended, when the
+stop runs out of time, and for the messages sent while the route is stopped. It is also kept when the suspended route
+is then stopped, and after its consumer stopped on a fatal error (both read from the code). It is emptied with
+`purgeWhenStopping` on a stop, and not on a suspend (read from the code). A stop and start of the context in one JVM
+empties every `seda` queue (the component clears them when it stops), so what a drain did not route, such as a queue
+that no route consumes, is gone, as after a crash.
 |restart |What it does when it starts again: read again the files still in the inbox, deliver again from the last
 committed offset, recover the groups of a persistent aggregation repository.
 |===
@@ -232,8 +262,11 @@ committed offset, recover the groups of a persistent aggregation repository.
 A graceful stop of the application has two branches, as time is not modelled. In both, the stop options of the
 components run when the stop starts (`completeAllOnStop` and `forceCompletionOnStop` complete the groups the aggregator
 holds), and the shutdown strategy then waits for the in-flight exchanges. In the first, they finish within its timeout,
-the stop options also complete the groups that formed during the wait, before the deferred consumers stop, and then
-the JVM exits, which for what is still in memory is a crash. In the second, the timeout runs out
+`forceCompletionOnStop` (without `completeAllOnStop`) also completes the groups that formed during the wait, before the
+deferred consumers stop, and then the JVM exits, which for what is still in memory is a crash. `completeAllOnStop` does
+not complete those groups: it counts the groups in the repository as in flight, so a group that forms during the wait
+keeps the stop waiting until an interval or timeout completion completes it, or until the shutdown timeout. Without
+such a completion this is a limitation rule of the aggregator model (below). In the second, the timeout runs out
 (`DefaultShutdownStrategy` waits 45 seconds by default, set with `camel.main.shutdownTimeout`), the strategy forces the
 routes to stop (`shutdownNowOnTimeout`, true by default), and the exchanges still in flight are abandoned, which for
 delivery is a crash part-way through. These can include the groups the aggregator completed when the stop started. The
@@ -263,14 +296,25 @@ the whole JVM, redelivery by the inputs that do it, and failed calls up to a bou
 Four, the ones the spike routes E1, E2, E4 and E7 need:
 
 * *file*: the consumer (read, moved or deleted on completion, left in place on failure or moved by `moveFailed`, read
-  again after a restart, with its in-progress and idempotent repositories) and the producer (a write, as the input of
-  a route that reads that directory).
-* *idempotent consumer and its repository*: `eager`, `removeOnFailure`, `completionEager`, and whether the repository
-  survives a crash (memory, file, JDBC, JPA, Kafka). A repository bean whose class does not resolve is "assumed", see
-  below.
+  again after a restart, with its in-progress and idempotent repositories, `idempotent` and `idempotentEager`) and the
+  producer (a write, as the input of a route that reads that directory).
+* *idempotent consumer and its repository*: `eager`, `removeOnFailure`, `completionEager`, `skipDuplicate`, and
+  whether the repository survives a crash (memory, file, JDBC, JPA, Kafka). `removeOnFailure` matters for the key of
+  the failed exchange only with `eager=true`: with `eager=false` that exchange stored no key before it completed. (With
+  `eager=false`, a failure still removes the key that a concurrent exchange of the same key stored.) The model keeps
+  every key. A repository that forgets keys is printed on the "Assumed" line with its size: the deprecated
+  `MemoryIdempotentRepository` keeps 1000 keys by default (LRU), and `FileIdempotentRepository` drops the oldest 1000
+  keys from its file once the file is over 32 MB, so a duplicate that comes after that many other keys is not caught.
+  `KeyValueIdempotentRepository` on its default `MemoryKeyValueRepository` has no limit. A repository bean whose class
+  does not resolve is "assumed", see below.
 * *aggregator*: the repository (memory or persistent), size, interval and timeout completions (all "at any moment"),
-  `discardOnCompletionTimeout`, `completeAllOnStop`, `forceCompletionOnStop`, recovery, optimistic locking.
-* *seda*: an in-memory queue, `waitForTaskToComplete`, InOut, `concurrentConsumers`, `purgeWhenStopping`.
+  `discardOnCompletionTimeout`, `completeAllOnStop`, `forceCompletionOnStop`, recovery, optimistic locking. Optimistic
+  locking needs a repository that supports it, which `KeyValueAggregationRepository` does not: with it, a route with
+  `optimisticLocking()` does not start. Without a repository, the aggregator wraps the `KeyValueRepository` bean of the
+  registry when there is exactly one, and creates a `MemoryAggregationRepository` otherwise; with such a bean, a route
+  with `optimisticLocking()` and no repository does not start either.
+* *seda*: an in-memory queue with its `size` and `blockWhenFull`, `waitForTaskToComplete`, InOut and its `timeout`,
+  `concurrentConsumers`, `purgeWhenStopping`, `discardWhenFull` and `discardIfNoConsumers`.
 
 `direct`, `split` (sequential, without an aggregation strategy), the steps that only change the message (`log`,
 `setHeader`, `marshal`, `unmarshal` and the like), a `timer` input (it makes its own messages, so it has none to lose),
@@ -297,7 +341,8 @@ classes once, in the route model, and looking the class up in a list of the repo
 answer (kept with the models, and checked against `InMemoryStrategy` by a test of the verify module, which runs after
 merge), would serve the hints and `verify` alike. `verify` does not load or create the beans of the project. A class
 that is not in the list, or whose answer depends on its configuration (`KeyValueAggregationRepository` asks the
-repository it wraps), stays an assumption.
+repository it wraps), stays an assumption. So does an aggregator without a repository when the project may bind a
+`KeyValueRepository` bean, which the aggregator then wraps: whether a crash empties its groups depends on that bean.
 
 Property placeholders are resolved from the properties `camel run` reads (`application.properties`, `--properties`,
 `--prop`); one that does not resolve is an assumption. A route from a route template or a Kamelet is checked with its
@@ -334,16 +379,35 @@ a limitation rule of the model: a condition over the options, with a sentence. W
 reports the property as not checked for that step, with the sentence, instead of a verdict, so a known gap of a model
 never shows as "ok".
 
-The file model starts with these rules, from a reading of camel-file on main. They are crash cases, which a first model
-is most likely to get wrong:
+The file model starts with these rules, from a reading of camel-file on main and its conformance tests. Most are crash
+cases, which a first model is most likely to get wrong:
 
-* `preMove`: the consumer moves the file before the route processes it, so a crash leaves the file at the `preMove`
-  target, not in the inbox to be read again.
-* `noop=true` without an `idempotentRepository`: the consumer keeps the names of the files it has read in a
-  `MemoryIdempotentRepository` (1000 entries), so after a restart it reads every file again.
-* `readLock=markerFile`, or another read lock that writes the marker file, with `readLockDeleteOrphanLockFiles=false`
-  (the default is true): a crash leaves the `.camelLock` file, and after the restart the consumer does not pick up the
-  file it marks.
+* `preMove`: the consumer moves the file before the route processes it. When the target is outside what the consumer
+  lists (a folder it does not list, or a name that starts with a dot), a crash leaves the file there, not in the inbox
+  to be read again. The consumer has no check for the target itself, so when it lists the target (a new name in the
+  inbox that does not start with a dot), the restart reads the file again from there. The same holds for a folder
+  that `recursive=true` lists (read from the code).
+* `noop=true` with the default `idempotent`, and no `idempotentRepository`: the consumer keeps the names of the files
+  it has read in a `MemoryIdempotentRepository` (1000 entries), so after a restart it reads every file again.
+* `noop=true` with `idempotent=false`, with or without an `idempotentRepository`: there is no idempotent check, so the
+  file, which stays in the inbox, is read again on every poll, crash or not.
+* `readLock=markerFile`, or `readLock=changed` with `readLockMarkerFile=true` (the default), with
+  `readLockDeleteOrphanLockFiles=false` (the default is true): a crash leaves the `.camelLock` file, and after the
+  restart the consumer does not pick up the file it marks. For `readLock=changed` the crash case is read from the
+  code: it inherits the startup cleanup of `readLock=markerFile`.
+* `readLock=fileLock` and `readLock=rename` with `readLockMarkerFile=true` (the default): they write the marker file
+  too, and on main they do not delete an orphan when the consumer starts, whatever `readLockDeleteOrphanLockFiles`
+  says. So a crash leaves the `.camelLock` file and the file is not picked up after the restart, with the defaults as
+  well (CAMEL-27913 for `rename`, CAMEL-28274 for `fileLock`). The idempotent read locks write no marker file.
+
+The aggregator model has one rule: `completeAllOnStop` without an interval or timeout completion. A group that forms
+after the stop starts (from an exchange in flight then, or from a deferred consumer such as `seda`) keeps a stop that
+would drain waiting until the shutdown timeout; the stop is then forced, and a memory repository drops the group.
+`forceCompletionOnStop`, without `completeAllOnStop`, completes such a group before the deferred consumers stop. The
+conformance tests pin this for a group that a `seda` route forms from an exchange in flight when the stop starts and a
+message still in its queue. For an exchange in flight in a route whose consumer does not defer its stop, it is read
+from the code: `DefaultShutdownStrategy` prepares the services for the stop before it waits for the in-flight
+exchanges, so a group that such an exchange forms comes after that.
 
 The stop part of every model has two more, given above: a custom `ShutdownStrategy`, and `shutdownNowOnTimeout=false`.
 
@@ -408,8 +472,12 @@ which `verify` said could not be lost shows a model that is wrong.
 A wrong fact gives a wrong hint. A wrong model gives a wrong "verified", which a user trusts more. So:
 
 * No model without a conformance test: a test that drives the real component through the steps of the model and checks
-  the same outcome. Each model names its conformance tests, and each test names the model and the step it pins, so the
-  author of a change that breaks one knows which model to update, as the docs are updated with a change.
+  the same outcome. Each model names its conformance tests, and the Javadoc of each test names the model and the step it
+  pins, so the author of a change that breaks one knows which model to update, as the docs are updated with a change.
+  The tests of the first four models are `FileConformanceTest` and `FileCrashConformanceTest` in `camel-file`,
+  `SedaConformanceTest` in `camel-seda`, `IdempotentConsumerConformanceTest`, `IdempotentConsumerCrashConformanceTest`,
+  `AggregatorConformanceTest` and `AggregatorCrashConformanceTest` in `camel-core`, and
+  `IdempotentRepositoryCrashConformanceTest` in `camel-support`.
 * The conformance tests live in the modules of the code they pin from the start, where a module can run a route, and
   the verify module holds only the models, the search and their own tests. The PR build tests the changed modules, and
   their dependents only when there are at most 50 of them: `camel-file`, `camel-seda`, `camel-support` and
@@ -417,7 +485,8 @@ A wrong fact gives a wrong hint. A wrong model gives a wrong "verified", which a
   verify module would only run after merge. So the tests of the file model go in `camel-file`, which has
   `camel-core-engine` as a test dependency today (its tests create a context but do not start one), with
   `camel-core-languages` added for the file language, and those of the seda model go in `camel-seda`, with
-  `camel-core-engine` added. Neither makes a cycle.
+  `camel-core-engine` and `camel-core-languages` added (the properties component resolves the simple language when a
+  context starts). Neither makes a cycle.
 * The idempotent consumer and the aggregator are in `camel-core-processor`, and their repositories in `camel-support`.
   These modules cannot start a route, as `camel-core-engine` depends on them, and the route tests of both EIPs are in
   `camel-core` today. Their conformance tests go there too, so a pull request that changes only `camel-core-processor`
@@ -428,9 +497,15 @@ A wrong fact gives a wrong hint. A wrong model gives a wrong "verified", which a
   tests in one JVM, by default `forkCount` 1 (a few modules use more), but the CI build runs two modules at a time, and
   the core modules, `camel-core` among them, run their test classes concurrently, so each such test uses its own
   directory (`@TempDir`) and port 0 for a server it starts.
-  Each one costs the start of a JVM, so these tests are few, one or two per model, in a separate surefire execution of
-  the module that the PR build still runs. In `camel-core` they become world runs once CAMEL-26950 lets worlds run
-  there; where a DST world exists already (Kafka, in phase 2), the test is a world run from the start.
+  Each one costs the start of a JVM, so these tests are few, at most two per model. They run in the normal test run of
+  the module, as `DstMissingAgentTest` of camel-test-dst does: a separate surefire execution would fork another JVM and
+  scan the test classes of the module again. The launcher of the child JVM is in `camel-file` and in `camel-core`, and
+  not in a shared test module, as `camel-test-junit5` and `camel-test-junit6` depend on `camel-file`, so that would
+  make a cycle. The `seda` model has no child JVM: its queue is in the memory of the CamelContext, so a new context
+  after a crash starts with an empty queue by construction, which `SedaConformanceTest` shows with a second context in
+  the same JVM (`testQueueIsInTheMemoryOfItsContext`). In `camel-core` the crash tests become world runs once
+  CAMEL-26950 lets worlds run there; where a DST world exists already (Kafka, in phase 2), the test is a world run from
+  the start.
 * A counterexample can be written out as a test schedule, so a surprising finding can be replayed on the real code
   before anyone acts on it.
 * The output always prints the bounds, the model versions and the assumptions, so a reader sees what "ok" covers.
@@ -492,12 +567,13 @@ files, its class is an assumption and both answers are printed.
 
 === Validation
 
-* *The spike routes again.* E1, E2, E4 and E7 run on the four models and give the verdicts of the spike, with the
-  same counterexamples. E4 is a Spring XML file, which `RouteModel` does not read, so its route is written in the XML
-  DSL for this. E7 is in it as the one NoDeadlock route, not as evidence of a pitfall. E3, E5 and E6 follow with the
-  models of phase 2.
-* *The conformance tests* of each model, in the builds of `camel-file`, `camel-seda` and `camel-core` (see
-  <<Keeping the models honest>>).
+* *The spike routes again.* E1, E2 and E4 run on the four models and give the verdicts of the spike, with the same
+  counterexamples. E4 is a Spring XML file, which `RouteModel` does not read, so its route is written in the XML DSL
+  for this. E7 is in it as the one NoDeadlock route, not as evidence of a pitfall: it gives the counterexample of the
+  spike with `timeout=0`, and with the default timeout a request that fails on the timeout (see <<The properties>>).
+  E3, E5 and E6 follow with the models of phase 2.
+* *The conformance tests* of each model, in the builds of `camel-file`, `camel-seda`, `camel-core` and `camel-support`
+  (see <<Keeping the models honest>>).
 * *The stop that times out.* The spike had no branch for a graceful stop that runs out of time, so a verdict that
   differs from the spike only because of that branch is read by hand.
 * *Quiet where it should be.* The other routes of the example projects that use only the first models, with each
@@ -509,14 +585,15 @@ files, its class is an assumption and both answers are printed.
 Each phase is its own pull requests after this document.
 
 . *Phase 1.* The shape, the search, four models (file, idempotent consumer, aggregator, seda) with their limitation
-  rules and their conformance tests (in `camel-file`, `camel-seda` and `camel-core`), and `camel verify` on the route
-  files `RouteModel` reads (Java and XML DSL), with the text and JSON output. A bean class is read where the route files
-  declare the bean, which `RouteModel` does not do today: a method with `@BindToRegistry`, `@Produces` or `@Bean` in a
-  Java source (a small reader of its own in the verify module; `LwJavaParser` is not changed), or a `bean` of the XML
-  DSL with its `type` (parsed today, not kept by `RouteModel`). Acceptance: E1, E2, E4 and E7, with E4 written in the
-  XML DSL. The first pull request is the search, the file and idempotent consumer models with their conformance tests
-  (in `camel-file` and `camel-core`), the Java bean reader and the text output, accepted on E1; the aggregator and
-  `seda` models, E2, E4 and E7, and the JSON output follow.
+  rules and their conformance tests (in `camel-file`, `camel-seda`, `camel-core` and `camel-support`), and
+  `camel verify` on the route files `RouteModel` reads (Java and XML DSL), with the text and JSON output. A bean class
+  is read where the route files declare the bean, which `RouteModel` does not do today: a method with
+  `@BindToRegistry`, `@Produces` or `@Bean` in a Java source (a small reader of its own in the verify module;
+  `LwJavaParser` is not changed), or a `bean` of the XML DSL with its `type` (parsed today, not kept by `RouteModel`).
+  Acceptance: E1, E2, E4 and E7, with E4 written in the XML DSL. The conformance tests of the four models come first,
+  in pull requests of their own, as they need no verify module. The first pull request of the verify module is then
+  the search, the file and idempotent consumer models, the Java bean reader and the text output, accepted on E1; the
+  aggregator and `seda` models, E2, E4 and E7, and the JSON output follow.
 . *Phase 2.* YAML routes read into the same model, bean classes resolved in the route model for the whole project,
   the kafka model tested with the Kafka world (E3), version ranges starting with CAMEL-26603, the models for JMS,
   transactions, the SQL and JDBC repositories and two instances (E5, E6), and the facts of the models proposed for
@@ -606,5 +683,7 @@ Each has a proposed answer; the maintainers decide.
   models.
 * CAMEL-27006: `InMemoryStrategy`, whether a repository keeps its state only in memory, at runtime.
 * CAMEL-26603, CAMEL-26642, CAMEL-26705: restart and stop bugs of Camel of the class `verify` looks for in routes.
+* CAMEL-27913, CAMEL-28274: `readLock=rename` and `readLock=fileLock` and their orphaned marker files, named by a
+  limitation rule of the file model.
 * CAMEL-25208, CAMEL-25180, CAMEL-23656, CAMEL-26823: the route model, `camel validate` and the route topology.
 * CAMEL-25537: tool profiles for the camel-jbang MCP server, before an MCP tool for `verify`.
