@@ -34,8 +34,7 @@ public class FhirHelperTest {
 
     /**
      * CAMEL-27969 Bug 3 / davsclaus review: when a user-provided FhirContext is supplied, timeout and proxy settings
-     * must still be applied to its factory (which HAPI uses for all requests). Previously, configureClientFactory was
-     * skipped for user contexts without a custom clientFactory, so connectionTimeout was silently ignored.
+     * must still be applied to its factory (which HAPI uses for all requests).
      */
     @Test
     public void testUserProvidedContextTimeoutsAreApplied() {

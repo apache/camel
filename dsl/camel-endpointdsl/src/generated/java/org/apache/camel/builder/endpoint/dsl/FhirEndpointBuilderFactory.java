@@ -1122,7 +1122,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * Whether the FhirContext scans a model class for its children only
          * when they are first accessed, rather than up front. This makes the
-         * startup faster.
+         * startup faster. Not applied when fhirContext is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1139,7 +1139,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * Whether the FhirContext scans a model class for its children only
          * when they are first accessed, rather than up front. This makes the
-         * startup faster.
+         * startup faster. Not applied when fhirContext is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1156,7 +1156,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used.
+         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
          * 
          * The option is a: <code>ca.uhn.fhir.context.FhirContext</code> type.
          * 
@@ -1172,7 +1172,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used.
+         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
          * 
          * The option will be converted to a
          * <code>ca.uhn.fhir.context.FhirContext</code> type.
@@ -1754,7 +1754,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * Whether the FhirContext scans a model class for its children only
          * when they are first accessed, rather than up front. This makes the
-         * startup faster.
+         * startup faster. Not applied when fhirContext is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1771,7 +1771,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * Whether the FhirContext scans a model class for its children only
          * when they are first accessed, rather than up front. This makes the
-         * startup faster.
+         * startup faster. Not applied when fhirContext is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1788,7 +1788,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used.
+         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
          * 
          * The option is a: <code>ca.uhn.fhir.context.FhirContext</code> type.
          * 
@@ -1804,7 +1804,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used.
+         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
          * 
          * The option will be converted to a
          * <code>ca.uhn.fhir.context.FhirContext</code> type.
@@ -2344,7 +2344,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * Whether the FhirContext scans a model class for its children only
          * when they are first accessed, rather than up front. This makes the
-         * startup faster.
+         * startup faster. Not applied when fhirContext is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2361,7 +2361,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * Whether the FhirContext scans a model class for its children only
          * when they are first accessed, rather than up front. This makes the
-         * startup faster.
+         * startup faster. Not applied when fhirContext is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2378,7 +2378,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used.
+         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
          * 
          * The option is a: <code>ca.uhn.fhir.context.FhirContext</code> type.
          * 
@@ -2394,7 +2394,7 @@ public interface FhirEndpointBuilderFactory {
         /**
          * The HAPI FHIR FhirContext to use. A FhirContext is expensive to
          * create, so set it to share one between endpoints. When set,
-         * fhirVersion is not used.
+         * fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's client factory, so endpoints sharing one context also share those settings.
          * 
          * The option will be converted to a
          * <code>ca.uhn.fhir.context.FhirContext</code> type.

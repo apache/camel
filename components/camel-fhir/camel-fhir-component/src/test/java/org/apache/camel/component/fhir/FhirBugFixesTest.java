@@ -100,16 +100,18 @@ public class FhirBugFixesTest {
         IOperation operationFluent = mock(IOperation.class);
         IOperationUnnamed operationUnnamed = mock(IOperationUnnamed.class);
         IOperationUntyped operationUntyped = mock(IOperationUntyped.class);
+        // useHttpGet() returns IOperationUntypedWithInput<T> — the same type it is called on.
+        // FhirOperation.processNamedOperationParameters ignores the return value and calls execute()
+        // on the original object, so a single mock that returns itself is correct here.
         IOperationUntypedWithInput<IBaseParameters> operationUntypedWithInput = mock(IOperationUntypedWithInput.class);
-        IOperationUntypedWithInput<IBaseResource> operationUntypedWithInputGet = mock(IOperationUntypedWithInput.class);
 
         when(client.operation()).thenReturn(operationFluent);
         when(operationFluent.onInstance(any(IIdType.class)))
                 .thenReturn(operationUnnamed);
         when(operationUnnamed.named(any())).thenReturn(operationUntyped);
         when(operationUntyped.withNoParameters(any())).thenReturn(operationUntypedWithInput);
-        when(operationUntypedWithInput.useHttpGet()).thenReturn(operationUntypedWithInputGet);
-        when(operationUntypedWithInputGet.execute()).thenReturn(new Parameters());
+        when(operationUntypedWithInput.useHttpGet()).thenReturn(operationUntypedWithInput);
+        when(operationUntypedWithInput.execute()).thenReturn(new Parameters());
 
         FhirOperation fhirOperation = new FhirOperation(client);
         IdType versionedId = new IdType("Patient", "123", "1");

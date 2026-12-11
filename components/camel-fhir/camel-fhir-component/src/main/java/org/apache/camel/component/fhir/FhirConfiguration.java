@@ -91,7 +91,9 @@ public class FhirConfiguration {
               label = "advanced")
     private String sessionCookie;
     @UriParam(description = "The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one"
-                            + " between endpoints. When set, fhirVersion is not used.",
+                            + " between endpoints. When set, fhirVersion is not used."
+                            + " Timeout, proxy and validationMode options are applied to the shared context's client factory,"
+                            + " so endpoints sharing one context also share those settings.",
               label = "advanced")
     private FhirContext fhirContext;
     @UriParam(description = "Whether to fetch and check the capability statement of the server when the endpoint creates"

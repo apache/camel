@@ -69,11 +69,12 @@ public final class FhirHelper {
         // Always configure timeouts, proxy and validationMode on the context's factory.
         // HAPI routes all requests through fhirContext.getRestfulClientFactory(), so settings
         // placed on any other factory object have no effect.  When the user supplies a
-        // FhirContext, endpoints sharing that context also share these settings — document this
-        // on the fhirContext option.
+        // FhirContext, endpoints sharing that context also share these settings.
         IRestfulClientFactory restfulClientFactory = fhirContext.getRestfulClientFactory();
         configureClientFactory(config, restfulClientFactory, camelContext);
 
+        // newRestfulGenericClient delegates to the context's restful client factory,
+        // so the installed factory (default or custom) is used to create the client.
         IGenericClient genericClient = fhirContext.newRestfulGenericClient(config.getServerUrl());
         genericClient.setPrettyPrint(config.isPrettyPrint());
         EncodingEnum encoding = config.getEncoding();
