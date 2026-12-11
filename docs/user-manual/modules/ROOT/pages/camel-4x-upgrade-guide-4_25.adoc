@@ -2278,6 +2278,10 @@ matters to an application that sets a client with the `solrClient` option or tha
 With another client the producer still sends the requests synchronously. An application that uses `camel-solr` together
 with its own SolrJ dependency must use SolrJ 10.1 too.
 
+The public method `SolrUtils.parseAsMap` now returns a copy of the response, with the nested `NamedList` of the first
+level as `LinkedHashMap` (and a `List` for a name that is repeated), instead of a view of the `NamedList` of the
+response. So a change to the returned `Map` does not change the response.
+
 SolrJ 10.1 deprecates `SolrPing` and `SolrPingResponse`, because the `/admin/ping` handler is deprecated there and is
 going to be removed. The `PING` operation now sends a `HealthCheckRequest` to the `/admin/info/health` handler of the
 node, instead of a `SolrPing` to `/admin/ping` of the collection. As a result:
