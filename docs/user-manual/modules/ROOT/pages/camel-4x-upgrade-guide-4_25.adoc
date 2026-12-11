@@ -1970,7 +1970,7 @@ generated id, and still applied to routes with `routeConfigurationId="*"` or a p
 `getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
 returns the first global route configuration.
 
-=== camel-mongodb - consumer validation, writeConcern, findDistinct and the change stream token
+=== camel-mongodb - consumer validation, writeConcern, findDistinct, the change stream token and dynamic indexes
 
 * A tailable consumer (the default `consumerType`) now fails to start without `tailTrackIncreasingField`, and with
   `persistentTailTracking=true` but no `persistentId`. These checks ran before the consumer type was known, so they
@@ -1992,6 +1992,15 @@ returns the first global route configuration.
   characters such as `@`, `:`, `/` and `%` reach the server as they are. If you percent-encoded them yourself to
   work around this, for example `password=RAW(p%40ss)` for the password `p@ss`, set the plain value now
   (`password=RAW(p@ss)`): an encoded value is encoded again and fails to authenticate.
+* With `dynamicity=true` and the `CamelMongoDbCollection` header, the producer creates each index of
+  `collectionIndex` or of the `CamelMongoDbCollectionIndex` header once for a collection, instead of asking the
+  server to create it on every exchange. When the collection is dropped while the route runs, its indexes are created
+  again after a restart of the route.
+* In the endpoint DSL, `outputType` is now only on the producer builder and `cursorRegenerationDelay` only on the
+  advanced consumer builder, as the endpoint rejects them on the other side. On the `mongodb(...)` builder,
+  `outputType(...)` therefore returns `MongoDbEndpointProducerBuilder` and `advanced().cursorRegenerationDelay(...)`
+  returns `AdvancedMongoDbEndpointConsumerBuilder`. Code that assigns the result to `MongoDbEndpointBuilder` or
+  `AdvancedMongoDbEndpointBuilder` no longer compiles: use the returned type for the variable.
 
 === camel-pulsar - batchingMaxMessages, keySharedPolicy and the client of the endpoint
 

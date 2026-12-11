@@ -39,7 +39,7 @@ Otherwise, visit http://www.mongodb.org/[http://www.mongodb.org/].
 
 [NOTE]
 ====
-The MongoDB Camel component uses Mongo Java Driver 4.x.
+The MongoDB Camel component uses the MongoDB Java Driver 5.x.
 ====
 
 Maven users will need to add the following dependency to their `pom.xml`
@@ -118,8 +118,7 @@ include::partial$component-endpoint-headers.adoc[]
 The following Spring XML creates a bean defining the connection to a
 MongoDB instance.
 
-Since mongo java driver 3, the WriteConcern and readPreference options have not been dynamically modifiable.
-They are defined in the mongoClient object:
+The `MongoClient` object can also define the write concern and the read preference:
 
 [source,xml]
 ----
@@ -608,8 +607,7 @@ message header under `CamelMongoOid` key. The value stored is `org.bson.types.Ob
 insert or `java.util.List<org.bson.types.ObjectId>` if multiple records
 have been inserted.
 
-In MongoDB Java Driver 3.x the insertOne and insertMany operation return void.
-The Camel insert operation return the document or list of documents inserted. Note that each document is updated by a new OID if needed.
+The Camel insert operation returns the document or list of documents inserted. Note that each document is updated by a new OID if needed.
 
 ===== save
 
@@ -774,7 +772,7 @@ Object result = template.requestBodyAndHeader("direct:update", updateObj, "Camel
 
 Remove matching records from the collection. The IN message body will
 act as the removal filter query, and is expected to be of type
-`DBObject` or a type convertible to it. +
+`Bson` or a type convertible to it. +
  The following example will remove all objects whose field
 'conditionField' equals true, in the science database, notableScientists
 collection:
@@ -979,7 +977,7 @@ Collection parameter is not used for this operation.
 [source,java]
 ----
 // route: from("command").to("mongodb:myDb?database=science&operation=command");
-DBObject commandBody = new BasicDBObject("hostInfo", "1");
+Document commandBody = new Document("hostInfo", "1");
 Object result = template.requestBody("direct:command", commandBody);
 ----
 
