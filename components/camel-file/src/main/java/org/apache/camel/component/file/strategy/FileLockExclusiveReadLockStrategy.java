@@ -49,7 +49,11 @@ public class FileLockExclusiveReadLockStrategy extends MarkerFileExclusiveReadLo
 
     @Override
     public void prepareOnStartup(GenericFileOperations<File> operations, GenericFileEndpoint<File> endpoint) {
-        // noop
+        // the java.nio lock ends with the JVM, so the marker file is the only lock a crash can leave behind;
+        // without the marker file there is nothing of ours to delete
+        if (isMarkerFile()) {
+            super.prepareOnStartup(operations, endpoint);
+        }
     }
 
     @Override
