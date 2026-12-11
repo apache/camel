@@ -52,6 +52,7 @@ import org.apache.camel.TypeConverter;
 import org.apache.camel.spi.BodyTypeRegistry;
 import org.apache.camel.support.BodyFacts;
 import org.apache.camel.support.DefaultProducer;
+import org.apache.camel.support.LRUCacheFactory;
 import org.apache.camel.support.MessageHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.bson.BsonDocument;
@@ -93,9 +94,13 @@ import static org.apache.camel.component.mongodb.MongoDbConstants.WRITERESULT;
 public class MongoDbProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(MongoDbProducer.class);
+    private static final int MAX_CREATED_INDEXES = 1000;
 
     private final Map<MongoDbOperation, Processor> operations = new EnumMap<>(MongoDbOperation.class);
     private final MongoDbEndpoint endpoint;
+    // the indexes this producer created on the collections of the CamelMongoDbCollection header, so that it does not
+    // ask the server to create them again on every exchange; bounded, as a header can name any number of collections
+    private final Map<String, Boolean> createdIndexes = LRUCacheFactory.newLRUCache(MAX_CREATED_INDEXES);
 
     {
         bind(MongoDbOperation.aggregate, createDoAggregate());
@@ -239,11 +244,7 @@ public class MongoDbProducer extends DefaultProducer {
                 dbCol = db.getCollection(dynamicCollection, Document.class);
 
                 // on the fly add index
-                if (dynamicIndex == null) {
-                    endpoint.ensureIndex(dbCol, endpoint.createIndex());
-                } else {
-                    endpoint.ensureIndex(dbCol, dynamicIndex);
-                }
+                ensureIndexOnce(dbCol, dynamicIndex == null ? endpoint.createIndex() : dynamicIndex);
             }
         }
 
@@ -251,6 +252,22 @@ public class MongoDbProducer extends DefaultProducer {
             LOG.debug("Dynamic database and/or collection selected: {}->{}", endpoint.getDatabase(), endpoint.getCollection());
         }
         return applyWriteConcern(dbCol);
+    }
+
+    /**
+     * Creates the indexes that this producer has not created yet on the collection. An index whose creation fails is
+     * tried again by the next exchange.
+     */
+    private void ensureIndexOnce(MongoCollection<Document> collection, List<Bson> indexes) {
+        for (Bson index : indexes) {
+            // the keys of the index keep their order in the JSON
+            String key = collection.getNamespace().getFullName() + " "
+                         + index.toBsonDocument(Document.class, collection.getCodecRegistry()).toJson();
+            if (!createdIndexes.containsKey(key)) {
+                endpoint.ensureIndex(collection, List.of(index));
+                createdIndexes.put(key, Boolean.TRUE);
+            }
+        }
     }
 
     /**

@@ -2119,3 +2119,12 @@ when `consumes` names only the other form content type than the one of the reque
 `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes`
 accepts no form with 415 before the body is read, as before; a contract-first API with
 `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
+
+=== camel-mongodb - indexes of dynamic collections, and the option groups of the endpoint DSL
+
+* With `dynamicity=true` and the `CamelMongoDbCollection` header, the producer creates each index of
+  `collectionIndex` or of the `CamelMongoDbCollectionIndex` header once for a collection, instead of asking the
+  server to create it on every exchange. When the collection is dropped while the route runs, its indexes are created
+  again after a restart of the route.
+* In the endpoint DSL, `outputType` is now only on the producer builder and `cursorRegenerationDelay` only on the
+  advanced consumer builder, as the endpoint rejects them on the other side.

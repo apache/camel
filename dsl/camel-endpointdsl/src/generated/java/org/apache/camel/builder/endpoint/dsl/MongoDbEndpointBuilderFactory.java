@@ -224,98 +224,6 @@ public interface MongoDbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The type of the result of the findAll and aggregate operations:
-         * MongoIterable gives the iterable of the driver (the query runs when
-         * the body is iterated), DocumentList (or no value) gives a List of the
-         * documents. Document has no effect.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.component.mongodb.MongoDbOutputType</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param outputType the value to set
-         * @return the dsl builder
-         */
-        default MongoDbEndpointConsumerBuilder outputType(org.apache.camel.component.mongodb.MongoDbOutputType outputType) {
-            doSetProperty("outputType", outputType);
-            return this;
-        }
-        /**
-         * The type of the result of the findAll and aggregate operations:
-         * MongoIterable gives the iterable of the driver (the query runs when
-         * the body is iterated), DocumentList (or no value) gives a List of the
-         * documents. Document has no effect.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.component.mongodb.MongoDbOutputType</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param outputType the value to set
-         * @return the dsl builder
-         */
-        default MongoDbEndpointConsumerBuilder outputType(String outputType) {
-            doSetProperty("outputType", outputType);
-            return this;
-        }
-        /**
-         * A resume token of the change stream, as JSON text, that the change
-         * streams consumer resumes after when it starts. When
-         * changeStreamTokenRepository holds a token, the consumer resumes after
-         * that token instead, so this one is the starting point until a token
-         * has been stored.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param changeStreamToken the value to set
-         * @return the dsl builder
-         */
-        default MongoDbEndpointConsumerBuilder changeStreamToken(String changeStreamToken) {
-            doSetProperty("changeStreamToken", changeStreamToken);
-            return this;
-        }
-        /**
-         * The state repository where the change streams consumer stores the
-         * resume token of the last change it routed (under the key
-         * routeId/collection), to resume after it when it starts again.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.spi.StateRepository&lt;java.lang.String,
-         * java.lang.String&gt;</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param changeStreamTokenRepository the value to set
-         * @return the dsl builder
-         */
-        default MongoDbEndpointConsumerBuilder changeStreamTokenRepository(org.apache.camel.spi.StateRepository<java.lang.String, java.lang.String> changeStreamTokenRepository) {
-            doSetProperty("changeStreamTokenRepository", changeStreamTokenRepository);
-            return this;
-        }
-        /**
-         * The state repository where the change streams consumer stores the
-         * resume token of the last change it routed (under the key
-         * routeId/collection), to resume after it when it starts again.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.spi.StateRepository&lt;java.lang.String,
-         * java.lang.String&gt;</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param changeStreamTokenRepository the value to set
-         * @return the dsl builder
-         */
-        default MongoDbEndpointConsumerBuilder changeStreamTokenRepository(String changeStreamTokenRepository) {
-            doSetProperty("changeStreamTokenRepository", changeStreamTokenRepository);
-            return this;
-        }
-        /**
          * The type of the consumer: tailable (a tailable cursor on a capped
          * collection) or changeStreams (a change stream of the collection).
          * 
@@ -329,46 +237,6 @@ public interface MongoDbEndpointBuilderFactory {
          */
         default MongoDbEndpointConsumerBuilder consumerType(String consumerType) {
             doSetProperty("consumerType", consumerType);
-            return this;
-        }
-        /**
-         * Whether the change events of updates contain the full document:
-         * default (no), updateLookup (the current version of the document),
-         * whenAvailable (the document after the update, when the collection
-         * records it) or required (the same, and an error when it is not
-         * available). The full document is the message body.
-         * 
-         * The option is a:
-         * <code>com.mongodb.client.model.changestream.FullDocument</code> type.
-         * 
-         * Default: default
-         * Group: consumer
-         * 
-         * @param fullDocument the value to set
-         * @return the dsl builder
-         */
-        default MongoDbEndpointConsumerBuilder fullDocument(com.mongodb.client.model.changestream.FullDocument fullDocument) {
-            doSetProperty("fullDocument", fullDocument);
-            return this;
-        }
-        /**
-         * Whether the change events of updates contain the full document:
-         * default (no), updateLookup (the current version of the document),
-         * whenAvailable (the document after the update, when the collection
-         * records it) or required (the same, and an error when it is not
-         * available). The full document is the message body.
-         * 
-         * The option will be converted to a
-         * <code>com.mongodb.client.model.changestream.FullDocument</code> type.
-         * 
-         * Default: default
-         * Group: consumer
-         * 
-         * @param fullDocument the value to set
-         * @return the dsl builder
-         */
-        default MongoDbEndpointConsumerBuilder fullDocument(String fullDocument) {
-            doSetProperty("fullDocument", fullDocument);
             return this;
         }
         /**
@@ -424,11 +292,11 @@ public interface MongoDbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The collection that stores the tail tracking documents. Defaults to
-         * camelTailTracking.
+         * The collection that stores the tail tracking documents.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: camelTailTracking
          * Group: consumer
          * 
          * @param tailTrackCollection the value to set
@@ -455,10 +323,11 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * The field of the tail tracking document that stores the last tracked
-         * value. Defaults to lastTrackingValue.
+         * value.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: lastTrackingValue
          * Group: consumer
          * 
          * @param tailTrackField the value to set
@@ -484,6 +353,100 @@ public interface MongoDbEndpointBuilderFactory {
          */
         default MongoDbEndpointConsumerBuilder tailTrackIncreasingField(String tailTrackIncreasingField) {
             doSetProperty("tailTrackIncreasingField", tailTrackIncreasingField);
+            return this;
+        }
+        /**
+         * A resume token of the change stream, as JSON text, that the change
+         * streams consumer resumes after when it starts. When
+         * changeStreamTokenRepository holds a token, the consumer resumes after
+         * that token instead, so this one is the starting point until a token
+         * has been stored.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: changeStream
+         * 
+         * @param changeStreamToken the value to set
+         * @return the dsl builder
+         */
+        default MongoDbEndpointConsumerBuilder changeStreamToken(String changeStreamToken) {
+            doSetProperty("changeStreamToken", changeStreamToken);
+            return this;
+        }
+        /**
+         * The state repository where the change streams consumer stores the
+         * resume token of the last change it routed (under the key
+         * routeId/collection), to resume after it when it starts again.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.spi.StateRepository&lt;java.lang.String,
+         * java.lang.String&gt;</code> type.
+         * 
+         * Group: changeStream
+         * 
+         * @param changeStreamTokenRepository the value to set
+         * @return the dsl builder
+         */
+        default MongoDbEndpointConsumerBuilder changeStreamTokenRepository(org.apache.camel.spi.StateRepository<java.lang.String, java.lang.String> changeStreamTokenRepository) {
+            doSetProperty("changeStreamTokenRepository", changeStreamTokenRepository);
+            return this;
+        }
+        /**
+         * The state repository where the change streams consumer stores the
+         * resume token of the last change it routed (under the key
+         * routeId/collection), to resume after it when it starts again.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.spi.StateRepository&lt;java.lang.String,
+         * java.lang.String&gt;</code> type.
+         * 
+         * Group: changeStream
+         * 
+         * @param changeStreamTokenRepository the value to set
+         * @return the dsl builder
+         */
+        default MongoDbEndpointConsumerBuilder changeStreamTokenRepository(String changeStreamTokenRepository) {
+            doSetProperty("changeStreamTokenRepository", changeStreamTokenRepository);
+            return this;
+        }
+        /**
+         * Whether the change events of updates contain the full document:
+         * default (no), updateLookup (the current version of the document),
+         * whenAvailable (the document after the update, when the collection
+         * records it) or required (the same, and an error when it is not
+         * available). The full document is the message body.
+         * 
+         * The option is a:
+         * <code>com.mongodb.client.model.changestream.FullDocument</code> type.
+         * 
+         * Default: default
+         * Group: changeStream
+         * 
+         * @param fullDocument the value to set
+         * @return the dsl builder
+         */
+        default MongoDbEndpointConsumerBuilder fullDocument(com.mongodb.client.model.changestream.FullDocument fullDocument) {
+            doSetProperty("fullDocument", fullDocument);
+            return this;
+        }
+        /**
+         * Whether the change events of updates contain the full document:
+         * default (no), updateLookup (the current version of the document),
+         * whenAvailable (the document after the update, when the collection
+         * records it) or required (the same, and an error when it is not
+         * available). The full document is the message body.
+         * 
+         * The option will be converted to a
+         * <code>com.mongodb.client.model.changestream.FullDocument</code> type.
+         * 
+         * Default: default
+         * Group: changeStream
+         * 
+         * @param fullDocument the value to set
+         * @return the dsl builder
+         */
+        default MongoDbEndpointConsumerBuilder fullDocument(String fullDocument) {
+            doSetProperty("fullDocument", fullDocument);
             return this;
         }
         /**
@@ -710,6 +673,40 @@ public interface MongoDbEndpointBuilderFactory {
             return this;
         }
         /**
+         * The time to wait before the consumer opens a new cursor, after the
+         * server closed the previous one or opening it failed. 0 opens the new
+         * cursor at once.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 1000
+         * Group: consumer (advanced)
+         * 
+         * @param cursorRegenerationDelay the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMongoDbEndpointConsumerBuilder cursorRegenerationDelay(long cursorRegenerationDelay) {
+            doSetProperty("cursorRegenerationDelay", cursorRegenerationDelay);
+            return this;
+        }
+        /**
+         * The time to wait before the consumer opens a new cursor, after the
+         * server closed the previous one or opening it failed. 0 opens the new
+         * cursor at once.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 1000
+         * Group: consumer (advanced)
+         * 
+         * @param cursorRegenerationDelay the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMongoDbEndpointConsumerBuilder cursorRegenerationDelay(String cursorRegenerationDelay) {
+            doSetProperty("cursorRegenerationDelay", cursorRegenerationDelay);
+            return this;
+        }
+        /**
          * To let the consumer use a custom ExceptionHandler. Notice if the
          * option bridgeErrorHandler is enabled then this option is not in use.
          * By default the consumer will deal with exceptions, that will be
@@ -842,40 +839,6 @@ public interface MongoDbEndpointBuilderFactory {
          */
         default AdvancedMongoDbEndpointConsumerBuilder connectTimeoutMS(String connectTimeoutMS) {
             doSetProperty("connectTimeoutMS", connectTimeoutMS);
-            return this;
-        }
-        /**
-         * The time to wait before the consumer opens a new cursor, after the
-         * server closed the previous one or opening it failed. 0 opens the new
-         * cursor at once.
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param cursorRegenerationDelay the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMongoDbEndpointConsumerBuilder cursorRegenerationDelay(long cursorRegenerationDelay) {
-            doSetProperty("cursorRegenerationDelay", cursorRegenerationDelay);
-            return this;
-        }
-        /**
-         * The time to wait before the consumer opens a new cursor, after the
-         * server closed the previous one or opening it failed. 0 opens the new
-         * cursor at once.
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param cursorRegenerationDelay the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMongoDbEndpointConsumerBuilder cursorRegenerationDelay(String cursorRegenerationDelay) {
-            doSetProperty("cursorRegenerationDelay", cursorRegenerationDelay);
             return this;
         }
         /**
@@ -1800,7 +1763,7 @@ public interface MongoDbEndpointBuilderFactory {
          * <code>org.apache.camel.component.mongodb.MongoDbOutputType</code>
          * type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @param outputType the value to set
          * @return the dsl builder
@@ -1819,7 +1782,7 @@ public interface MongoDbEndpointBuilderFactory {
          * <code>org.apache.camel.component.mongodb.MongoDbOutputType</code>
          * type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @param outputType the value to set
          * @return the dsl builder
@@ -2097,40 +2060,6 @@ public interface MongoDbEndpointBuilderFactory {
          */
         default AdvancedMongoDbEndpointProducerBuilder connectTimeoutMS(String connectTimeoutMS) {
             doSetProperty("connectTimeoutMS", connectTimeoutMS);
-            return this;
-        }
-        /**
-         * The time to wait before the consumer opens a new cursor, after the
-         * server closed the previous one or opening it failed. 0 opens the new
-         * cursor at once.
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param cursorRegenerationDelay the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMongoDbEndpointProducerBuilder cursorRegenerationDelay(long cursorRegenerationDelay) {
-            doSetProperty("cursorRegenerationDelay", cursorRegenerationDelay);
-            return this;
-        }
-        /**
-         * The time to wait before the consumer opens a new cursor, after the
-         * server closed the previous one or opening it failed. 0 opens the new
-         * cursor at once.
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param cursorRegenerationDelay the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMongoDbEndpointProducerBuilder cursorRegenerationDelay(String cursorRegenerationDelay) {
-            doSetProperty("cursorRegenerationDelay", cursorRegenerationDelay);
             return this;
         }
         /**
@@ -3047,44 +2976,6 @@ public interface MongoDbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The type of the result of the findAll and aggregate operations:
-         * MongoIterable gives the iterable of the driver (the query runs when
-         * the body is iterated), DocumentList (or no value) gives a List of the
-         * documents. Document has no effect.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.component.mongodb.MongoDbOutputType</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param outputType the value to set
-         * @return the dsl builder
-         */
-        default MongoDbEndpointBuilder outputType(org.apache.camel.component.mongodb.MongoDbOutputType outputType) {
-            doSetProperty("outputType", outputType);
-            return this;
-        }
-        /**
-         * The type of the result of the findAll and aggregate operations:
-         * MongoIterable gives the iterable of the driver (the query runs when
-         * the body is iterated), DocumentList (or no value) gives a List of the
-         * documents. Document has no effect.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.component.mongodb.MongoDbOutputType</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param outputType the value to set
-         * @return the dsl builder
-         */
-        default MongoDbEndpointBuilder outputType(String outputType) {
-            doSetProperty("outputType", outputType);
-            return this;
-        }
-        /**
          * The name of the database that holds the credentials of the user (the
          * authentication database).
          * 
@@ -3310,40 +3201,6 @@ public interface MongoDbEndpointBuilderFactory {
          */
         default AdvancedMongoDbEndpointBuilder connectTimeoutMS(String connectTimeoutMS) {
             doSetProperty("connectTimeoutMS", connectTimeoutMS);
-            return this;
-        }
-        /**
-         * The time to wait before the consumer opens a new cursor, after the
-         * server closed the previous one or opening it failed. 0 opens the new
-         * cursor at once.
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param cursorRegenerationDelay the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMongoDbEndpointBuilder cursorRegenerationDelay(long cursorRegenerationDelay) {
-            doSetProperty("cursorRegenerationDelay", cursorRegenerationDelay);
-            return this;
-        }
-        /**
-         * The time to wait before the consumer opens a new cursor, after the
-         * server closed the previous one or opening it failed. 0 opens the new
-         * cursor at once.
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param cursorRegenerationDelay the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMongoDbEndpointBuilder cursorRegenerationDelay(String cursorRegenerationDelay) {
-            doSetProperty("cursorRegenerationDelay", cursorRegenerationDelay);
             return this;
         }
         /**
@@ -4159,7 +4016,7 @@ public interface MongoDbEndpointBuilderFactory {
          * 
          * The option is a: {@code Integer} type.
          * 
-         * Group: producer findAll
+         * Group: producer findById findOneByQuery
          * 
          * @return the name of the header {@code MongoDbResultTotalSize}.
          */
@@ -4173,7 +4030,7 @@ public interface MongoDbEndpointBuilderFactory {
          * 
          * The option is a: {@code Integer} type.
          * 
-         * Group: producer findAll
+         * Group: producer findAll findDistinct aggregate
          * 
          * @return the name of the header {@code MongoDbResultPageSize}.
          */
@@ -4408,7 +4265,7 @@ public interface MongoDbEndpointBuilderFactory {
          * 
          * The option is a: {@code Boolean} type.
          * 
-         * Group: producer findAll aggregate
+         * Group: producer findAll findById findOneByQuery aggregate
          * 
          * @return the name of the header {@code MongoDbAllowDiskUse}.
          */
