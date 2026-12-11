@@ -187,7 +187,7 @@ public class Athena2ProducerRetryTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() {
+    protected void doPreSetup() throws Exception {
         capturedClientRequestTokens.clear();
         capturedStartRequests.clear();
         queryExecutionCallCount = 0;
