@@ -150,7 +150,7 @@ public final class EndpointPathCompletions {
         List<Suggestion> answer = new ArrayList<>();
         if ("apiName".equals(parts[index]) && !single) {
             for (ApiModel api : apis) {
-                if (consumer && api.isProducerOnly() || !consumer && api.isConsumerOnly()) {
+                if ((consumer && api.isProducerOnly()) || (!consumer && api.isConsumerOnly())) {
                     continue;
                 }
                 boolean more = index + 1 < parts.length;

@@ -117,8 +117,8 @@ Maven or Gradle project, such as `src/main/resources/camel`.
 
 `camel validate source` also lists what a route uses that is deprecated: a component (such as `paho`), an endpoint
 option (such as `forceWrites` of `file`), an EIP or an option of an EIP (such as `parallelAggregate` of `split`),
-with the reason the catalog gives. This works for YAML, Java and XML routes. These are notes, after the result: the
-route still works, so a file with only notes is valid and the exit code stays 0. With `--json` they are in the
+with the reason the catalog gives. This works for YAML, Java and XML routes. These are notes that appear after the
+result: the route still works, so a file with only notes is valid and the exit code stays 0. With `--json` they are in the
 `notes` of the file.
 
 [source,text]

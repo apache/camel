@@ -136,8 +136,8 @@ opens, and again while you type once the last read is a few seconds old. It is a
 route that consumes it is often the next one you write. The check says nothing when the other files cannot tell, such as a route whose input is a property
 placeholder or a route template, or a project with more files than the check reads.
 
-A deprecated component, endpoint option, EIP or EIP option is a note too, with the reason the catalog gives, such as
-`the option forceWrites of file is deprecated`, in YAML, Java and XML routes.
+A deprecated component, endpoint option, EIP or EIP option is also reported as a note, with the reason the catalog
+gives, such as `the option forceWrites of file is deprecated`, in YAML, Java and XML routes.
 
 image::jbang/camel-tui-source-problems.png[A misspelled seda option marked while typing]
 
