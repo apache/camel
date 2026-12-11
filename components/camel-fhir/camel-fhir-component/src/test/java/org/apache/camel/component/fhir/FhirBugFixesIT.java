@@ -155,7 +155,7 @@ public class FhirBugFixesIT extends AbstractFhirTestSupport {
                 // Read routes
                 from("direct://RESOURCE_BY_ID")
                         .to("fhir://" + FhirApiCollection.getCollection().getApiName(FhirReadApiMethod.class).getName()
-                            + "/RESOURCE_BY_ID?inBody=resource&serverUrl=" + service.getServiceBaseURL());
+                            + "/resourceById?serverUrl=" + service.getServiceBaseURL());
             }
         };
     }
