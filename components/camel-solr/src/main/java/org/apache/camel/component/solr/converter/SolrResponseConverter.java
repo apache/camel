@@ -23,6 +23,7 @@ import org.apache.camel.Converter;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.solr.SolrUtils;
 import org.apache.solr.client.solrj.SolrResponse;
+import org.apache.solr.client.solrj.response.HealthCheckResponse;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.client.solrj.response.SolrPingResponse;
 import org.apache.solr.client.solrj.response.SolrResponseBase;
@@ -53,9 +54,18 @@ public final class SolrResponseConverter {
         return createSolrResponse(body, SolrResponseBase.class);
     }
 
+    /**
+     * @deprecated SolrPingResponse is deprecated in SolrJ 10.1, use {@link HealthCheckResponse}.
+     */
+    @Deprecated
     @Converter
     public static SolrPingResponse createSolrPingResponse(Object body, Exchange exchange) {
         return createSolrResponse(body, SolrPingResponse.class);
+    }
+
+    @Converter
+    public static HealthCheckResponse createHealthCheckResponse(Object body, Exchange exchange) {
+        return createSolrResponse(body, HealthCheckResponse.class);
     }
 
     @Converter

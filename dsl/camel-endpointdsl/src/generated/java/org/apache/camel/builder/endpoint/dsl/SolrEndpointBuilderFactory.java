@@ -46,7 +46,7 @@ public interface SolrEndpointBuilderFactory {
 
         /**
          * Whether the producer sends the requests asynchronously. This needs a
-         * client that extends HttpSolrClientBase, such as the HttpJdkSolrClient
+         * client that extends HttpSolrClient, such as the HttpJdkSolrClient
          * that Camel creates; with another client the producer sends the
          * requests synchronously.
          * 
@@ -64,7 +64,7 @@ public interface SolrEndpointBuilderFactory {
         }
         /**
          * Whether the producer sends the requests asynchronously. This needs a
-         * client that extends HttpSolrClientBase, such as the HttpJdkSolrClient
+         * client that extends HttpSolrClient, such as the HttpJdkSolrClient
          * that Camel creates; with another client the producer sends the
          * requests synchronously.
          * 
