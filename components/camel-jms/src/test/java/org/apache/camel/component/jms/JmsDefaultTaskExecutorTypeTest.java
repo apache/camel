@@ -173,6 +173,9 @@ class JmsDefaultTaskExecutorTypeTest extends CamelTestSupport {
                     "All the replies should be received, but " + latch.getCount() + " are missing");
         } finally {
             executor.shutdownNow();
+            // a sender stuck in request/reply only gives up after the requestTimeout (20 s by default),
+            // so wait for it instead of leaving it running into the next test
+            executor.awaitTermination(30, TimeUnit.SECONDS);
         }
     }
 
