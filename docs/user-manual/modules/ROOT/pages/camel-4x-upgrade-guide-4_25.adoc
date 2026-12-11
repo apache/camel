@@ -137,7 +137,8 @@ that Camel generated). What changes is what Camel does when the message has no s
 The exchange property is listed with the other exchange properties, for example in a trace, and it is one more MDC key
 with `camel.mdc.customExchangeProperties=*`.
 
-Nothing changes when breadcrumbs are disabled, which is the default.
+None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as
+before.
 
 === camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
 

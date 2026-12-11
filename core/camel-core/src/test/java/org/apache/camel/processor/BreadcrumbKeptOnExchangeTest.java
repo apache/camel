@@ -125,6 +125,7 @@ public class BreadcrumbKeptOnExchangeTest extends ContextTestSupport {
 
         assertMockEndpointsSatisfied();
         Exchange received = mock.getReceivedExchanges().get(0);
+        assertEquals("Polled", received.getVariable("polled"));
         assertEquals("Hello", received.getIn().getBody());
         assertNull(received.getIn().getHeader(Exchange.BREADCRUMB_ID));
         assertEquals(out.getExchangeId(), ExchangeHelper.getBreadcrumbId(received));
