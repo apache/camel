@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -22,18 +22,13 @@ import java.util.List;
 import java.util.Set;
 
 import org.apache.camel.catalog.CamelCatalog;
-import org.apache.camel.dsl.jbang.assist.CompletionItem;
-import org.apache.camel.dsl.jbang.assist.DeprecationChecks;
-import org.apache.camel.dsl.jbang.assist.EndpointPathCompletions;
-import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 
 /**
- * The Source tab's side of what the catalog and the Kamelets say about an endpoint: the names for the path of a uri,
- * the properties of a Kamelet, and the deprecated parts of a route as notes (CAMEL-28275). The knowledge is in
- * camel-jbang-code-assist ({@link EndpointPathCompletions}, {@link DeprecationChecks}); this turns it into popup items
- * and notes.
+ * What the catalog and the Kamelets say about an endpoint, as completion items and notes: the names for the path of a
+ * uri, the properties of a Kamelet, and the deprecated parts of a route (CAMEL-28275). The knowledge is in
+ * {@link EndpointPathCompletions} and {@link DeprecationChecks}.
  */
-final class EndpointPathAssist {
+public final class EndpointPathAssist {
 
     private EndpointPathAssist() {
     }
@@ -46,7 +41,7 @@ final class EndpointPathAssist {
      * @param directory the directory of the file, for the project's own Kamelets; may be null
      * @param rootDir   the project root, when the directory of the file is not known
      */
-    static List<CompletionItem> pathCompletions(
+    public static List<CompletionItem> pathCompletions(
             CamelCatalog catalog, String context, Path directory, Path rootDir) {
         int bar = context.indexOf('|');
         if (bar < 0) {
@@ -63,7 +58,7 @@ final class EndpointPathAssist {
     }
 
     /** The Kamelets the kamelet EIP can call: the sinks and the actions. */
-    static List<CompletionItem> kameletNames(Path rootDir) {
+    public static List<CompletionItem> kameletNames(Path rootDir) {
         List<CompletionItem> items = new ArrayList<>();
         for (EndpointPathCompletions.Suggestion s : EndpointPathCompletions.kamelets(false, rootDir)) {
             items.add(item(s));
@@ -82,7 +77,7 @@ final class EndpointPathAssist {
      * options of the kamelet component itself (routeId, timeout...), which are all a model or a user saw before
      * (CAMEL-25411).
      */
-    static List<CompletionItem> kameletPropertyCompletions(
+    public static List<CompletionItem> kameletPropertyCompletions(
             String uri, Path directory, Set<String> existingKeys) {
         if (uri == null || !uri.startsWith("kamelet:")) {
             return List.of();
@@ -106,7 +101,7 @@ final class EndpointPathAssist {
             }
             items.add(new CompletionItem(
                     p.name(), p.description(), p.type() != null ? p.type() : "string", p.defaultValue(), false, null,
-                    AutocompletePopup.KAMELET_GROUP + def.name(), p.required()));
+                    CompletionItem.KAMELET_GROUP + def.name(), p.required()));
         }
         return items;
     }
@@ -114,7 +109,7 @@ final class EndpointPathAssist {
     /**
      * The notes of a route file, followed by the deprecated components, endpoint options, EIPs and EIP options it uses.
      */
-    static List<String> withDeprecations(SourceEditAssist assist, Path file, String content, List<String> notes) {
+    public static List<String> withDeprecations(SourceAssist assist, Path file, String content, List<String> notes) {
         CamelCatalog catalog = assist.validationCatalog();
         if (catalog == null || file == null || file.getFileName() == null) {
             return notes;

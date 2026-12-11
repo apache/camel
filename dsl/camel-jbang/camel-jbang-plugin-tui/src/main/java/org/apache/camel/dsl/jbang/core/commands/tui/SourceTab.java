@@ -60,6 +60,7 @@ import dev.tamboui.widgets.paragraph.Paragraph;
 import dev.tamboui.widgets.scrollbar.ScrollbarState;
 import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.apache.camel.dsl.jbang.assist.DocEntry;
+import org.apache.camel.dsl.jbang.assist.EndpointPathAssist;
 import org.apache.camel.dsl.jbang.assist.JavaRouteScanner;
 import org.apache.camel.dsl.jbang.assist.ProjectBeans;
 import org.apache.camel.dsl.jbang.assist.RouteOutline;

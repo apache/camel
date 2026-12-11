@@ -42,6 +42,7 @@ import dev.tamboui.widgets.table.Cell;
 import dev.tamboui.widgets.table.Row;
 import dev.tamboui.widgets.table.Table;
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.assist.SpringBootMetadata;
 import org.apache.camel.dsl.jbang.core.commands.process.ListProperties;
 import org.apache.camel.dsl.jbang.run.common.CatalogLoader;
 import org.apache.camel.tooling.model.BaseOptionModel;
@@ -68,7 +69,7 @@ class ConfigurationTab extends AbstractTableTab {
     // Spring Boot configuration metadata cache (lazy-loaded on-demand via IPC or from local JARs)
     private Map<String, JsonObject> springBootMetadataCache;
     private boolean springBootMetadataLoaded;
-    private java.util.concurrent.CompletableFuture<SpringBootMetadataResolver.MetadataResult> springBootMetadataFuture;
+    private java.util.concurrent.CompletableFuture<SpringBootMetadata> springBootMetadataFuture;
 
     ConfigurationTab(MonitorContext ctx) {
         super(ctx, "key", "value", "source");
@@ -386,7 +387,7 @@ class ConfigurationTab extends AbstractTableTab {
         if (springBootMetadataCache != null) {
             JsonObject sbProp = springBootMetadataCache.get(key);
             if (sbProp != null) {
-                return SpringBootMetadataHelper.toOptionModel(sbProp);
+                return SpringBootMetadata.toOptionModel(sbProp);
             }
         }
         return null;
@@ -395,7 +396,7 @@ class ConfigurationTab extends AbstractTableTab {
     private void ensureSpringBootMetadataCache() {
         if (springBootMetadataLoaded) {
             if (springBootMetadataFuture != null && springBootMetadataFuture.isDone()) {
-                SpringBootMetadataResolver.MetadataResult result = springBootMetadataFuture.join();
+                SpringBootMetadata result = springBootMetadataFuture.join();
                 if (result != null) {
                     springBootMetadataCache = result.properties();
                 }

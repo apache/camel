@@ -44,6 +44,7 @@ import dev.tamboui.widgets.table.Cell;
 import dev.tamboui.widgets.table.Row;
 import dev.tamboui.widgets.table.Table;
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.assist.CatalogCache;
 import org.apache.camel.dsl.jbang.core.common.EndpointScope;
 import org.apache.camel.tooling.model.BaseOptionModel;
 import org.apache.camel.tooling.model.ComponentModel;
@@ -814,7 +815,7 @@ class EndpointsTab extends AbstractTableTab {
     }
 
     private CamelCatalog getCatalog(IntegrationInfo info) {
-        return catalogCache.get(info);
+        return catalogCache.get(info != null ? info.camelVersion : null);
     }
 
     @Override
