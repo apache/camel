@@ -28,6 +28,7 @@ import java.util.regex.Pattern;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.java.in.JavaParseResult;
 import org.apache.camel.java.in.LwJavaParser;
+import org.apache.camel.model.BeanFactoryDefinition;
 import org.apache.camel.model.RouteConfigurationDefinition;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RouteTemplateDefinition;
@@ -66,6 +67,16 @@ public final class RouteModel {
     public record Unread(int line, String text, String reason, boolean error) {
     }
 
+    /**
+     * A bean that an XML DSL source declares with a {@code bean} element.
+     *
+     * @param name the name of the bean
+     * @param type the type as the source writes it, a class name that may start with {@code #class:}; null when the
+     *             bean is made by a script or a builder without a type
+     */
+    public record Bean(String name, String type) {
+    }
+
     /** The root elements of a Camel XML DSL file, as the XML DSL loads them. */
     private static final List<String> XML_ROOTS = List.of(
             "camel", "beans", "routes", "route", "routeConfigurations", "routeConfiguration", "routeTemplates",
@@ -83,15 +94,17 @@ public final class RouteModel {
     private final List<RouteConfigurationDefinition> routeConfigurations;
     private final List<RestDefinition> rests;
     private final boolean templates;
+    private final List<Bean> beans;
     private final List<Unread> unread;
 
     private RouteModel(Dsl dsl, List<RouteDefinition> routes, List<RouteConfigurationDefinition> routeConfigurations,
-                       List<RestDefinition> rests, boolean templates, List<Unread> unread) {
+                       List<RestDefinition> rests, boolean templates, List<Bean> beans, List<Unread> unread) {
         this.dsl = dsl;
         this.routes = routes;
         this.routeConfigurations = routeConfigurations;
         this.rests = rests;
         this.templates = templates;
+        this.beans = beans;
         this.unread = unread;
     }
 
@@ -118,6 +131,14 @@ public final class RouteModel {
      */
     public boolean hasTemplates() {
         return templates;
+    }
+
+    /**
+     * The beans declared by the {@code bean} elements of an XML DSL source (under a {@code camel} or {@code beans}
+     * root), in source order. Empty for a Java source: its beans are not read here.
+     */
+    public List<Bean> beans() {
+        return beans;
     }
 
     /** What was not read, in source order. */
@@ -180,7 +201,7 @@ public final class RouteModel {
         }
         return new RouteModel(
                 Dsl.JAVA, routes, result.routeConfigurations().getRouteConfigurations(),
-                result.rests().getRests(), !result.routeTemplates().getRouteTemplates().isEmpty(), unread);
+                result.rests().getRests(), !result.routeTemplates().getRouteTemplates().isEmpty(), List.of(), unread);
     }
 
     private static RouteModel readXml(String content) {
@@ -189,6 +210,7 @@ public final class RouteModel {
         List<RouteDefinition> routes = new ArrayList<>();
         List<RouteConfigurationDefinition> configurations = new ArrayList<>();
         List<RestDefinition> rests = new ArrayList<>();
+        List<Bean> declared = new ArrayList<>();
         List<Unread> unread = new ArrayList<>();
         boolean templates = false;
         try {
@@ -206,6 +228,9 @@ public final class RouteModel {
                         configurations.addAll(beans.getRouteConfigurations());
                         rests.addAll(beans.getRests());
                         templates = !beans.getRouteTemplates().isEmpty() || !beans.getTemplatedRoutes().isEmpty();
+                        for (BeanFactoryDefinition<?> b : beans.getBeans()) {
+                            declared.add(new Bean(b.getName(), b.getType()));
+                        }
                     }
                 }
                 case "routeConfigurations", "routeConfiguration" -> parser.parseRouteConfigurationsDefinition()
@@ -232,7 +257,7 @@ public final class RouteModel {
         } catch (Exception e) {
             unread.add(new Unread(0, null, firstLine(e), true));
         }
-        return new RouteModel(Dsl.XML, routes, configurations, rests, templates, unread);
+        return new RouteModel(Dsl.XML, routes, configurations, rests, templates, declared, unread);
     }
 
     private static String firstLine(Throwable e) {
