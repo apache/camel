@@ -94,10 +94,12 @@ below
 
 The headers of the connection and credential settings are the exception: `CamelDockerHost`, `CamelDockerPort`,
 `CamelDockerSocketEnabled`, `CamelDockerSecure`, `CamelDockerTlsVerify`, `CamelDockerCertPath`,
-`CamelDockerCmdExecFactory`, `CamelDockerUsername`, `CamelDockerPassword` and `CamelDockerServerAddress` are ignored
-unless the endpoint sets `allowConnectionAndCredentialsFromHeaders=true`. Without this option, the producer connects
-to the Docker daemon of the endpoint, in the way the endpoint configures, and gives the username and password of the
-endpoint to the registry of the endpoint, whatever the headers of the message say.
+`CamelDockerCmdExecFactory`, `CamelDockerUsername`, `CamelDockerPassword`, `CamelDockerServerAddress`,
+`CamelDockerEmail`, `CamelDockerRequestTimeout`, `CamelDockerMaxTotalConnections` and
+`CamelDockerMaxPerRouteConnections` are ignored unless the endpoint sets
+`allowConnectionAndCredentialsFromHeaders=true`. Without this option, the producer connects to the Docker daemon of
+the endpoint, in the way the endpoint configures, and gives the username and password of the endpoint to the registry
+of the endpoint, whatever the headers of the message say.
 
 Enable `allowConnectionAndCredentialsFromHeaders` only when the headers come from a trusted source, since with it a
 message chooses the Docker daemon that the client connects to and how (TLS, the client certificates and the

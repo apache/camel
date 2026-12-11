@@ -1962,7 +1962,8 @@ certificate from the FTP server.
 === camel-docker - URI type conversion, HostConfig overwrites, and connection options
 
 * The `CamelDockerHostConfig` header for `containercreate` no longer drops the individual `CamelDockerCapAdd`,
-  `CamelDockerCapDrop`, `CamelDockerCpuShares` and `CamelDockerDns` headers. When `CamelDockerHostConfig` is set,
+  `CamelDockerCapDrop`, `CamelDockerCpuShares`, `CamelDockerDns`, `CamelDockerMemoryLimit`, `CamelDockerMemorySwap`,
+  `CamelDockerBinds` and `CamelDockerVolumesFrom` headers. When `CamelDockerHostConfig` is set,
   it is applied first, and then the individual headers apply their values on top of it.
 * The `initialRange` option of the events consumer now works correctly: it converts to `Long` and replays past events.
   Before, the conversion silently failed and `initialRange` was ignored.
@@ -1972,10 +1973,12 @@ certificate from the FTP server.
 * The `requestTimeout` option, with `NettyDockerCmdExecFactory`, also applies as a read timeout to long-running
   streaming commands such as the events stream, `waitcontainer`, log follow, attach and stats. These commands fail
   when no data arrives within the timeout. Leave `requestTimeout` unset for streaming endpoints.
-* The `CamelDockerRequestTimeout`, `CamelDockerMaxTotalConnections` and `CamelDockerMaxPerRouteConnections` headers
-  are now read through the same `allowConnectionAndCredentialsFromHeaders` gate as the other connection headers.
-  Before this change, these three headers could override the endpoint's connection settings on any exchange without
-  opting in. Set `allowConnectionAndCredentialsFromHeaders=true` on the endpoint to restore the previous behaviour.
+* The `CamelDockerRequestTimeout`, `CamelDockerMaxTotalConnections`, `CamelDockerMaxPerRouteConnections` and
+  `CamelDockerEmail` headers are now read through the same `allowConnectionAndCredentialsFromHeaders` gate as the
+  other connection headers. Before this change, `CamelDockerRequestTimeout` could override the endpoint's connect
+  timeout on any exchange without opting in (`CamelDockerMaxTotalConnections` and `CamelDockerMaxPerRouteConnections`
+  were never passed to the factory and had no effect; `CamelDockerEmail` overrode the endpoint's email credential).
+  Set `allowConnectionAndCredentialsFromHeaders=true` on the endpoint to restore the previous behaviour.
 
 === camel-smb - the connection fails when encryption is requested but the session is not encrypted
 
