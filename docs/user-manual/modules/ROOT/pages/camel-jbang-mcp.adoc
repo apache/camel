@@ -139,10 +139,10 @@ Add the server to your MCP configuration file. The JSON is the same for all tool
 |===
 | Tool | Configuration file
 
-| Claude Code | `.mcp.json` (project) or `~/.claude/mcp.json` (global)
+| Claude Code | `.mcp.json` in the project root, or for all projects run `claude mcp add --scope user camel -- camel mcp` (Claude Code keeps user-scoped servers in `~/.claude.json`)
 | OpenAI Codex | MCP configuration file
 | VS Code / Copilot | `.vscode/mcp.json` (use `"servers"` instead of `"mcpServers"` as the top-level key)
-| JetBrains IDEs (2025.1+) | Settings > Tools > AI Assistant > MCP Servers, or `.junie/mcp.json`
+| JetBrains IDEs (Junie) | `.junie/mcp/mcp.json` in the project root, or `~/.junie/mcp/mcp.json` for all projects (Settings > Tools > Junie > MCP Settings edits this file)
 |===
 
 [source,json]
