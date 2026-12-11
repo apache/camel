@@ -26,8 +26,8 @@ import java.util.Map;
 
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.NodeInfo;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.RouteInfo;
+import org.apache.camel.dsl.jbang.assist.RouteDecisions;
 import org.apache.camel.dsl.jbang.core.commands.ai.IntegrationSummary;
-import org.apache.camel.dsl.jbang.core.commands.ai.RouteDecisions;
 
 /**
  * The AI labels of the decision points of the running routes (CAMEL-25161). The route tree of a running route gives its

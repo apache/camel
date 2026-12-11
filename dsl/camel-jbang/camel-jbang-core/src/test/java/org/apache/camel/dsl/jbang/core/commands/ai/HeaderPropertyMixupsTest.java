@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.HeaderPropertyMixups;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

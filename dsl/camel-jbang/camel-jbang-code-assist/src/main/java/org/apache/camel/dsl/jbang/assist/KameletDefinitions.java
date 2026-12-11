@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -196,12 +196,12 @@ public final class KameletDefinitions {
     }
 
     /** The Kamelets the catalog has instead of the real catalog, for tests; null for the real one. */
-    static void setTestCatalog(Map<String, Definition> kamelets) {
+    public static void setTestCatalog(Map<String, Definition> kamelets) {
         testCatalog = kamelets;
     }
 
     /** The Kamelets the catalog of a version has, for tests; null removes them. */
-    static void setTestCatalog(String version, Map<String, Definition> kamelets) {
+    public static void setTestCatalog(String version, Map<String, Definition> kamelets) {
         TEST_LOOKUPS.remove(version);
         if (kamelets != null) {
             TEST_CATALOGS.put(version, kamelets);
@@ -211,7 +211,7 @@ public final class KameletDefinitions {
     }
 
     /** How often the catalog of a version set with {@link #setTestCatalog(String, Map)} was looked up, for tests. */
-    static int testLookups(String version) {
+    public static int testLookups(String version) {
         AtomicInteger lookups = TEST_LOOKUPS.get(version);
         return lookups != null ? lookups.get() : 0;
     }
@@ -280,7 +280,7 @@ public final class KameletDefinitions {
     }
 
     /** A Kamelet file as a definition, or null when it is not one (yet): a half-written file has no Kamelet. */
-    static Definition parse(Path file) {
+    public static Definition parse(Path file) {
         String fileName = file.getFileName().toString();
         String fallback = fileName.substring(0, fileName.length() - ".kamelet.yaml".length());
         try {
@@ -291,7 +291,7 @@ public final class KameletDefinitions {
     }
 
     @SuppressWarnings("unchecked")
-    static Definition parse(String content, String fallbackName, String fileName) {
+    public static Definition parse(String content, String fallbackName, String fileName) {
         Object root;
         try {
             root = new Yaml(new SafeConstructor(new LoaderOptions())).load(content);

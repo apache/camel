@@ -14,15 +14,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.List;
 
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Route;
-import org.apache.camel.dsl.jbang.core.commands.ai.RouteDecisions.DecisionPoint;
+import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Route;
+import org.apache.camel.dsl.jbang.assist.RouteDecisions.DecisionPoint;
 import org.junit.jupiter.api.Test;
 
-import static org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverviewTest.CATALOG;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -30,6 +31,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * them (choice/when/filter, doTry/doCatch, split, loop, aggregate).
  */
 class RouteDecisionsTest {
+
+    private static final CamelCatalog CATALOG = new DefaultCamelCatalog();
 
     /** The paths the running route tree of this route gives, see RouteStructureDevConsole. */
     private static final List<String> PATHS = List.of(

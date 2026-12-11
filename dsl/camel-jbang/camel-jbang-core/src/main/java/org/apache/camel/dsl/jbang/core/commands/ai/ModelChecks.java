@@ -26,8 +26,11 @@ import java.util.Set;
 
 import org.apache.camel.ErrorHandlerFactory;
 import org.apache.camel.catalog.CamelCatalog;
-import org.apache.camel.dsl.jbang.core.commands.ai.RouteNodes.Kind;
-import org.apache.camel.dsl.jbang.core.commands.ai.RouteNodes.Node;
+import org.apache.camel.dsl.jbang.assist.EndpointChecks;
+import org.apache.camel.dsl.jbang.assist.RouteModel;
+import org.apache.camel.dsl.jbang.assist.RouteNodes.Kind;
+import org.apache.camel.dsl.jbang.assist.RouteNodes.Node;
+import org.apache.camel.dsl.jbang.assist.SimpleChecks;
 import org.apache.camel.dsl.yaml.validator.EndpointRules;
 import org.apache.camel.model.RouteConfigurationDefinition;
 import org.apache.camel.model.RouteDefinition;

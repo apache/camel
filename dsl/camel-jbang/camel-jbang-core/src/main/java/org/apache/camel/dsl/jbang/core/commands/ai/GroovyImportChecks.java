@@ -24,7 +24,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.countLeadingSpaces;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.countLeadingSpaces;
 
 /**
  * Checks on the imports of the Groovy expressions of a YAML route (CAMEL-24843). A Groovy script compiles against the

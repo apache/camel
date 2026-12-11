@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -89,7 +89,7 @@ public final class ProjectRoutes {
     }
 
     /** An error handler kind in words: a dead letter channel, the default error handler, no error handler. */
-    static String errorHandlerKind(String name) {
+    public static String errorHandlerKind(String name) {
         return switch (name) {
             case "deadLetterChannel" -> "dead letter channel";
             case "defaultErrorHandler" -> "default error handler";
@@ -216,7 +216,7 @@ public final class ProjectRoutes {
      * @param constants the constants a Java route refers to in other classes (other project files, component header
      *                  constants); may be null
      */
-    static List<Route> parse(String file, String content, CamelCatalog catalog, ConstantResolver constants) {
+    public static List<Route> parse(String file, String content, CamelCatalog catalog, ConstantResolver constants) {
         if (content == null || content.isBlank()) {
             return List.of();
         }
@@ -1203,7 +1203,7 @@ public final class ProjectRoutes {
     /**
      * An endpoint URI for showing or sending to a model: the query is sanitized so a password or token in it is masked.
      */
-    static String safeUri(String uri) {
+    public static String safeUri(String uri) {
         try {
             return URISupport.sanitizeUri(uri);
         } catch (RuntimeException e) {

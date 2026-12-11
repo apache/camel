@@ -25,7 +25,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import org.apache.camel.catalog.CamelCatalog;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
 import org.apache.camel.model.CatchDefinition;
 import org.apache.camel.model.EnrichDefinition;
 import org.apache.camel.model.ExpressionNode;

@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,8 +29,8 @@ import java.util.regex.Pattern;
 import org.apache.camel.ErrorHandlerFactory;
 import org.apache.camel.NamedNode;
 import org.apache.camel.catalog.CamelCatalog;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Endpoint;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Route;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Endpoint;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Route;
 import org.apache.camel.java.in.ConstantResolver;
 import org.apache.camel.java.in.JavaParseResult;
 import org.apache.camel.java.in.LwJavaParser;
@@ -68,7 +68,7 @@ import org.apache.camel.model.rest.VerbDefinition;
  * a compiled route. A route with a part the parser could not work out (a lambda, a value from a helper method) is
  * marked heuristic, as its endpoints may be incomplete.
  */
-final class JavaRouteReader {
+public final class JavaRouteReader {
 
     private static final int MAX_DEPTH = 50;
 

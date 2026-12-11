@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
@@ -38,19 +38,19 @@ import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
 
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.YAML_URI_PATTERN;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.countLeadingSpaces;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.extractEipFromLine;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.findParentEip;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.stripComment;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.unquote;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.YAML_URI_PATTERN;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.countLeadingSpaces;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.extractEipFromLine;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.findParentEip;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.stripComment;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.unquote;
 
 /**
  * The endpoint URI checks of {@link SourceValidator}: every uri against the catalog, invented options with the option
  * meant, a regular expression that does not compile, a producer-only component as consumer, several endpoints in one
  * to:.
  */
-final class EndpointChecks {
+public final class EndpointChecks {
 
     private EndpointChecks() {
     }
@@ -411,7 +411,7 @@ final class EndpointChecks {
      * @param uriForm       whether the options are written in the uri (Java and XML) rather than under parameters
      *                      (YAML), for the fix the messages suggest
      */
-    static void checkUri(
+    public static void checkUri(
             List<String> errors, CamelCatalog catalog, String fullUri, String rawLine, int lineIdx,
             Map<String, Integer> optionLineMap, String eipName, boolean consumerOnly, boolean producerOnly,
             boolean uriForm) {
@@ -476,7 +476,7 @@ final class EndpointChecks {
     }
 
     /** Options models write that the component does not have, and what the component does instead. */
-    static final Map<String, String> INVENTED_OPTIONS = Map.ofEntries(
+    public static final Map<String, String> INVENTED_OPTIONS = Map.ofEntries(
             // CAMEL-24888: the path parameters of an OpenAPI operation are headers of the same name
             Map.entry("rest-openapi:path",
                     "a path parameter of the operation, {sku} in /stock/{sku}, comes from a header of the same name: add"
@@ -515,10 +515,10 @@ final class EndpointChecks {
                                        + " and password are set on that DataSource"));
 
     /** direct:a,direct:b or log:a,mock:b: a comma followed by another scheme inside one uri. */
-    static final Pattern SEVERAL_ENDPOINTS_PATTERN
+    public static final Pattern SEVERAL_ENDPOINTS_PATTERN
             = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*:[^?]*,[a-zA-Z][a-zA-Z0-9+.-]*:");
 
-    static final Set<String> FILE_SCHEMES = Set.of("file", "ftp", "ftps", "sftp", "file-watch", "smb");
+    public static final Set<String> FILE_SCHEMES = Set.of("file", "ftp", "ftps", "sftp", "file-watch", "smb");
 
     /** The options of the file components that are an expression of the file language when they have ${...}. */
     static final Set<String> FILE_LANGUAGE_OPTIONS = Set.of(
@@ -677,7 +677,7 @@ final class EndpointChecks {
      * The value without the quote characters (" or ', with or without a backslash before them) at its ends, which a
      * regex of a file name never has there; the value itself when it has none.
      */
-    static String withoutQuoteCharacters(String value) {
+    public static String withoutQuoteCharacters(String value) {
         // a backslash-quote first, so \" is taken as one piece
         String[] quotes = { "\\\"", "\\'", "\"", "'" };
         String v = value;
@@ -1098,7 +1098,7 @@ final class EndpointChecks {
      * only "jms: Unknown option 'variableReceive'". The options of the EIP are the ones the catalog has for it, uri
      * aside. Null when the EIP has no option of that name.
      */
-    static String optionOfTheEip(
+    public static String optionOfTheEip(
             CamelCatalog catalog, String eipName, String name, String scheme, String fullUri, boolean uriForm,
             boolean underParameters) {
         if (eipName == null || "uri".equals(name)) {
@@ -1142,7 +1142,7 @@ final class EndpointChecks {
         }
     }
 
-    static String linePrefix(int lineIdx) {
+    public static String linePrefix(int lineIdx) {
         return "Line " + (lineIdx + 1) + ": ";
     }
 

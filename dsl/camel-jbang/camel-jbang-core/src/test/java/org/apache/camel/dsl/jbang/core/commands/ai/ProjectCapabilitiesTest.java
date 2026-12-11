@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
 import org.apache.camel.dsl.jbang.core.commands.ai.IntegrationSummary.AiContent;
 import org.apache.camel.dsl.jbang.core.commands.ai.IntegrationSummary.Capability;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectCapabilities.Capabilities;

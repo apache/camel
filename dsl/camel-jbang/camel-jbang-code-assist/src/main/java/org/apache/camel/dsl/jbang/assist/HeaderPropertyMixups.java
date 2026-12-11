@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -50,7 +50,7 @@ import org.yaml.snakeyaml.nodes.SequenceNode;
  * {@code ${header.sku}}) is null too, and so is a header read in a split that nothing sets before, see
  * {@link #unsetHeaders(String, ProjectFacts)}.
  */
-final class HeaderPropertyMixups {
+public final class HeaderPropertyMixups {
 
     private static final Set<String> PLAIN_CONSUMERS = Set.of("timer", "scheduler", "cron", "quartz", "file");
     /** The headers of the job that a quartz consumer, and a cron one (which runs on quartz), sets on each message. */
@@ -224,7 +224,7 @@ final class HeaderPropertyMixups {
     }
 
     /** The problems, each "Line N: message". */
-    static List<String> validate(String content) {
+    public static List<String> validate(String content) {
         return validate(content, ProjectFacts.NONE);
     }
 
@@ -232,7 +232,7 @@ final class HeaderPropertyMixups {
      * The problems, each "Line N: message", with the fields of the JSON data of the project for a header that nothing
      * sets.
      */
-    static List<String> validate(String content, ProjectFacts facts) {
+    public static List<String> validate(String content, ProjectFacts facts) {
         List<String> answer = mixups(content);
         answer.addAll(unsetHeaders(content, facts));
         return answer;

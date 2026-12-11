@@ -23,15 +23,15 @@ import java.util.Set;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.assist.CompletionItem;
-import org.apache.camel.dsl.jbang.core.commands.ai.DeprecationChecks;
-import org.apache.camel.dsl.jbang.core.commands.ai.EndpointPathCompletions;
-import org.apache.camel.dsl.jbang.core.commands.ai.KameletDefinitions;
+import org.apache.camel.dsl.jbang.assist.DeprecationChecks;
+import org.apache.camel.dsl.jbang.assist.EndpointPathCompletions;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 
 /**
  * The Source tab's side of what the catalog and the Kamelets say about an endpoint: the names for the path of a uri,
  * the properties of a Kamelet, and the deprecated parts of a route as notes (CAMEL-28275). The knowledge is in
- * camel-jbang core ({@link EndpointPathCompletions}, {@link DeprecationChecks}); this turns it into popup items and
- * notes.
+ * camel-jbang-code-assist ({@link EndpointPathCompletions}, {@link DeprecationChecks}); this turns it into popup items
+ * and notes.
  */
 final class EndpointPathAssist {
 

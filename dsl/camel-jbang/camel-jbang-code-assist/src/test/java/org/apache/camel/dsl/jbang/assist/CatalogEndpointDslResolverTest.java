@@ -14,14 +14,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
+import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.junit.jupiter.api.Test;
 
-import static org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverviewTest.CATALOG;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class CatalogEndpointDslResolverTest {
+
+    private static final CamelCatalog CATALOG = new DefaultCamelCatalog();
 
     private final CatalogEndpointDslResolver resolver = new CatalogEndpointDslResolver(CATALOG);
 

@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.ai;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -29,8 +29,8 @@ import java.util.Map;
 import java.util.Set;
 
 import org.apache.camel.catalog.CamelCatalog;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Endpoint;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Route;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Endpoint;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Route;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
@@ -45,7 +45,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 public final class RestContracts {
 
     /** The kind of the route a reader records for a REST DSL that serves a contract. */
-    static final String KIND = "openApiContract";
+    public static final String KIND = "openApiContract";
 
     private static final Set<String> METHODS = Set.of("get", "post", "put", "patch", "delete", "head", "options");
 
@@ -63,7 +63,7 @@ public final class RestContracts {
     }
 
     /** The routes with each contract in the place of its operations; a contract that cannot be read has none. */
-    static List<Route> expand(Path dir, List<Route> routes, CamelCatalog catalog) {
+    public static List<Route> expand(Path dir, List<Route> routes, CamelCatalog catalog) {
         if (routes.stream().noneMatch(r -> KIND.equals(r.kind()))) {
             return routes;
         }
