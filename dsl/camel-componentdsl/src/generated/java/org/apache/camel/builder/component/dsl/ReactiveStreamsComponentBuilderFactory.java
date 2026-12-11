@@ -79,9 +79,9 @@ public interface ReactiveStreamsComponentBuilderFactory {
         /**
          * The core number of threads of the worker thread pool of the built-in
          * engine. The pool creates threads up to this number before queuing
-         * additional tasks. It must not be higher than threadPoolMaxSize. Not
-         * used when reactiveStreamsEngineConfiguration is set, when the engine
-         * is a bean of the registry, or with another engine (see serviceType).
+         * additional tasks. It is capped at threadPoolMaxSize. Not used when
+         * reactiveStreamsEngineConfiguration is set, when the engine is a bean
+         * of the registry, or with another engine (see serviceType).
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
