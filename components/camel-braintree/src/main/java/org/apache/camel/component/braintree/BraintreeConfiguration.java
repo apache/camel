@@ -236,10 +236,6 @@ public class BraintreeConfiguration {
                 gateway = new BraintreeGateway(accessToken);
                 setEnvironment(gateway.getConfiguration().getEnvironment().getEnvironmentName());
             } else {
-                if (merchantId == null) {
-                    throw new IllegalStateException(
-                            "Either accessToken or merchantId (with publicKey and privateKey) must be configured");
-                }
                 gateway = new BraintreeGateway(getBraintreeEnvironment(), getMerchantId(), getPublicKey(), getPrivateKey());
             }
 
