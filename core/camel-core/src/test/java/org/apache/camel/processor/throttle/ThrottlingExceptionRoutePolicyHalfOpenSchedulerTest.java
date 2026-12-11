@@ -52,7 +52,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSupport {
 
-    private final LatchPolicy policy = new LatchPolicy(100, 2);
+    private final LatchPolicy policy = new LatchPolicy(100, 2, true);
     private final LatchPolicy removePolicy = new LatchPolicy(60000, 1);
     private final LatchPolicy sharedPolicy = new LatchPolicy(3000, 1, true);
     private final FailingSuspendPolicy suspendPolicy = new FailingSuspendPolicy();
@@ -64,8 +64,10 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
     void testHalfOpenChecksRunOnOneThreadOfThePolicy() throws Exception {
         ServiceSupport consumer = (ServiceSupport) context.getRoute("checked").getConsumer();
 
-        // the circuit is half opened 100 millis after the failure, which a slow machine can do before the state is read
+        // the half open check is held back by the gate of the policy until the state is checked, also on a slow machine
         assertThrows(CamelExecutionException.class, () -> template.sendBody("direct:checked", "fail"));
+        assertEquals("opened", policy.getStateAsString());
+        policy.gate.countDown();
         await().atMost(30, TimeUnit.SECONDS).until(() -> policy.checkThreads.size() == 1);
         assertEquals("half opened", policy.getStateAsString());
         assertFalse(consumer.isSuspended());
