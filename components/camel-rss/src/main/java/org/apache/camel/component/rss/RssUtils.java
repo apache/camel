@@ -57,11 +57,13 @@ public final class RssUtils {
         URLConnection connection = URI.create(feedUri).toURL().openConnection();
         connection.setConnectTimeout(connectTimeout);
         connection.setReadTimeout(readTimeout);
-        InputStream in = connection.getInputStream();
-        // for http, the Content-Type header can give the charset of the feed, as XmlReader(URL) did
-        try (XmlReader reader = connection instanceof HttpURLConnection
-                ? new XmlReader(in, connection.getContentType(), true)
-                : new XmlReader(in, true)) {
+        // XmlReader reads the charset from the Content-Type header for http, as XmlReader(URL) did
+        // for http, the Content-Type header can give the charset of the feed, as XmlReader(URL) did; the stream is
+        // a resource of its own, so it is closed also when the XmlReader constructor fails
+        try (InputStream in = connection.getInputStream();
+             XmlReader reader = connection instanceof HttpURLConnection
+                     ? new XmlReader(in, connection.getContentType(), true)
+                     : new XmlReader(in, true)) {
             SyndFeedInput input = new SyndFeedInput();
             return input.build(reader);
         }
