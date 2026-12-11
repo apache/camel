@@ -22,6 +22,8 @@ import org.apache.camel.Traceable;
 import org.apache.camel.spi.IdAware;
 import org.apache.camel.spi.RouteIdAware;
 import org.apache.camel.spi.StepIdAware;
+import org.apache.camel.support.ExchangeHelper;
+import org.apache.camel.support.PatternHelper;
 
 /**
  * A processor which removes one or more headers from the IN or OUT message
@@ -32,15 +34,23 @@ public class RemoveHeadersProcessor extends BaseProcessorSupport implements Trac
     private String stepId;
     private final String pattern;
     private final String[] excludePattern;
+    private final boolean breadcrumb;
 
     public RemoveHeadersProcessor(String pattern, String[] excludePattern) {
         this.pattern = pattern;
         this.excludePattern = excludePattern;
+        // whether the breadcrumb header is one of the headers to remove
+        this.breadcrumb = PatternHelper.matchPattern(Exchange.BREADCRUMB_ID, pattern)
+                && (excludePattern == null || !PatternHelper.isExcludePatternMatch(Exchange.BREADCRUMB_ID, excludePattern));
     }
 
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
         try {
+            if (breadcrumb) {
+                // the exchange remembers the current breadcrumb, as its header is removed
+                ExchangeHelper.rememberBreadcrumbId(exchange);
+            }
             exchange.getMessage().removeHeaders(pattern, excludePattern);
         } catch (Exception e) {
             exchange.setException(e);

@@ -1131,8 +1131,10 @@ The CLI and TUI use Camel's `breadcrumbId` to associate evaluations within the s
 Enable `camel.main.use-breadcrumb=true` in Camel Main, or `context.setUseBreadcrumb(true)`
 in Java, to let Camel generate missing breadcrumbs when a route exchange starts.
 Audit copies the existing `Exchange.BREADCRUMB_ID` value; it does not generate an ID or
-fall back to an application correlation or exchange ID. Split exchanges retain the original
-breadcrumb. Records without a breadcrumb, including direct expert calls, show no value.
+fall back to an application correlation or exchange ID. When breadcrumbs are enabled and the
+message no longer has the header (the route removed the headers, or an error handler restored
+the original message), audit uses the breadcrumb that Camel keeps on the exchange. Split exchanges
+retain the original breadcrumb. Records without a breadcrumb, including direct expert calls, show no value.
 Only nonblank string IDs of at most 256 code points without control characters are captured;
 invalid values are omitted without conversion or truncation. Use `breadcrumbId` in an audit
 query, or `--breadcrumb-id` in the CLI, to retrieve records with the same breadcrumb.

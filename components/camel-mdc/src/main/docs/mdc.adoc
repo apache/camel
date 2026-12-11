@@ -62,6 +62,12 @@ This is the list of default MDC values included in each execution:
 
 If they exist in the Exchange, then, they will be included in the MDC. You can use `camel.mdc.customExchangeHeaders` and `camel.mdc.customExchangeProperties` to include any further header and property you need to trace.
 
+=== Breadcrumb
+
+The `camel.breadcrumbId` is the `breadcrumbId` header of the message. It is included when breadcrumbs are enabled (`camel.main.useBreadcrumb=true`), or when the message has this header.
+
+When breadcrumbs are enabled, Camel also keeps the breadcrumb on the exchange. The `camel.breadcrumbId` is then still in the MDC when the message no longer has the header, for example after `removeHeaders("*")`, or in an `onException` that uses `useOriginalMessage`. A `breadcrumbId` header that the route sets takes precedence.
+
 == Configuration
 
 The configuration properties for the MDC component are:

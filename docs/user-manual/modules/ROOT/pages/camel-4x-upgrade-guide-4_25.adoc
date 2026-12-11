@@ -130,6 +130,40 @@ unchanged.
 The `intercept` is now also kept when a route is created again from its definition, such as when `CamelContext` is
 stopped and started again, or when a route definition is removed and added again. Before, the intercept was lost.
 
+=== camel-core - the breadcrumb is kept on the exchange
+
+When breadcrumbs are enabled (`useBreadcrumb=true`), Camel now also keeps the breadcrumb on the exchange, as the
+`CamelBreadcrumbId` exchange property. Before, the breadcrumb was only the `breadcrumbId` header, so Camel lost it when
+the route removed the headers, or when the message was replaced, such as with `useOriginalMessage` on `onException`,
+the dead letter channel or `onCompletion`.
+
+The exchange keeps the breadcrumb it starts with. When Camel itself removes the header (`removeHeader`,
+`removeHeaders`) or restores the original message, it first keeps the breadcrumb of the header, so a breadcrumb that
+the route has set is not lost.
+
+The `breadcrumbId` header of the message is not changed: Camel sets it when the exchange starts as before, a header
+that is present takes precedence, and `useOriginalMessage` restores the message as it was received (without a breadcrumb
+that Camel generated). What changes is what Camel does when the message has no such header:
+
+* The MDC (`camel.breadcrumbId`, with xref:components:others:mdc.adoc[camel-mdc] and with the deprecated
+  `useMDCLogging`), the backlog tracer, the debugger and the semantic audit report the breadcrumb of the exchange.
+  Before, they reported none, so removing the header no longer hides the breadcrumb from them.
+* A new exchange that is created from the exchange and starts its own unit of work (split, wireTap, `onCompletion`,
+  a `seda` endpoint) gets the breadcrumb of the exchange as its `breadcrumbId` header, and sends it. Before, it got a
+  new breadcrumb.
+
+So a route can no longer remove the `breadcrumbId` header to let the exchanges that are created afterwards start a new
+breadcrumb. To do that, also remove the exchange property, after the header: `removeHeader("breadcrumbId")` and then
+`removeProperty("CamelBreadcrumbId")`. The order matters, as removing the header keeps its breadcrumb on the exchange.
+The exchange then has no breadcrumb for the rest of the route, as before. Another way is to set the `breadcrumbId`
+header to a new value, which the exchange and the exchanges created from it then use.
+
+The exchange property is listed with the other exchange properties, for example in a trace, and it is one more MDC key
+with `camel.mdc.customExchangeProperties=*`.
+
+None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as
+before.
+
 === camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
 
 The `maximumRedeliveries` option of a recoverable aggregation repository only applies when a `deadLetterUri` is set.

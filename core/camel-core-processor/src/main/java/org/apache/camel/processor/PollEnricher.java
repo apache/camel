@@ -395,6 +395,10 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
             }
         }
 
+        // remember the breadcrumb that this exchange keeps, as the exchange properties of the polled exchange are
+        // copied onto it: the polled message brings its breadcrumb as a header only
+        Object savedBreadcrumb = exchange.getProperty(ExchangePropertyKey.BREADCRUMB_ID);
+
         // remember current redelivery stats from internal state
         // (headers may have been stripped by removeHeaders("*"))
         int savedRedeliveryCounter = exchange.getExchangeExtension().getRedeliveryCounter();
@@ -467,10 +471,13 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
                 }
             }
 
+            restoreBreadcrumb(exchange, savedBreadcrumb);
+
             // set property with the uri of the endpoint enriched so we can use that for tracing etc
             exchange.setProperty(ExchangePropertyKey.TO_ENDPOINT, consumer.getEndpoint().getEndpointUri());
 
         } catch (Throwable e) {
+            restoreBreadcrumb(exchange, savedBreadcrumb);
             // also an Error of the aggregation strategy (such as a NoClassDefFoundError), as for an exception
             exchange.setException(new CamelExchangeException("Error occurred during aggregation", exchange, e));
             // the resource was not aggregated, so release it as failed now (such as rolling back a polled file),
@@ -482,6 +489,14 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
 
         callback.done(true);
         return true;
+    }
+
+    private static void restoreBreadcrumb(Exchange exchange, Object breadcrumb) {
+        if (breadcrumb != null) {
+            exchange.setProperty(ExchangePropertyKey.BREADCRUMB_ID, breadcrumb);
+        } else {
+            exchange.removeProperty(ExchangePropertyKey.BREADCRUMB_ID);
+        }
     }
 
     private static void handoverCompletions(Exchange resourceExchange, Exchange exchange) {
