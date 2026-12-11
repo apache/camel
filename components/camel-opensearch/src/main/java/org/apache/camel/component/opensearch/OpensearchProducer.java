@@ -509,7 +509,7 @@ class OpensearchProducer extends DefaultAsyncProducer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-        if (!configuration.isDisconnect() && openSearchClient == null && client == null) {
+        if (openSearchClient == null && client == null) {
             if (ObjectHelper.isEmpty(configuration.getHostAddressesList())
                     || configuration.getHostAddressesList().isEmpty()) {
                 throw new IllegalArgumentException(
@@ -604,8 +604,8 @@ class OpensearchProducer extends DefaultAsyncProducer {
                                                 Timeout.of(Duration.ofMillis(configuration.getConnectionTimeout())))
                                         .setSocketTimeout(Timeout.of(Duration.ofMillis(configuration.getSocketTimeout())))
                                         .build())
-                                .setMaxConnPerRoute(10)
-                                .setMaxConnTotal(30)
+                                .setMaxConnPerRoute(RestClientBuilder.DEFAULT_MAX_CONN_PER_ROUTE)
+                                .setMaxConnTotal(RestClientBuilder.DEFAULT_MAX_CONN_TOTAL)
                                 .build();
                 httpClientBuilder.setConnectionManager(connectionManager);
             }

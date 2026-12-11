@@ -61,9 +61,10 @@ public class OpensearchConfiguration {
                             + " of 1 waits only for the primary shard. The CamelOpensearchWaitForActiveShards header replaces"
                             + " this option.")
     private int waitForActiveShards = OpensearchConstants.DEFAULT_FOR_WAIT_ACTIVE_SHARDS;
-    @UriParam(description = "The comma-separated list of the nodes to connect to, each as host:port, for example"
-                            + " os1:9200,os2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set."
-                            + " Required unless the client option of the component or the openSearchClient option is set.")
+    @UriParam(description = "The comma-separated list of the nodes to connect to, each as host:port or [host]:port for IPv6,"
+                            + " for example os1:9200,os2:9200. The port is 9200 if not set, and the scheme is https when"
+                            + " enableSSL is set. Required unless the client option of the component or the openSearchClient"
+                            + " option is set.")
     private String hostAddresses;
     @UriParam(defaultValue = "" + OpensearchConstants.DEFAULT_SOCKET_TIMEOUT,
               description = "The socket timeout in milliseconds: the longest time that the client waits for data from a node"
@@ -119,9 +120,9 @@ public class OpensearchConfiguration {
                             + " is set. It must be greater than 0.")
     private int snifferInterval = OpensearchConstants.DEFAULT_SNIFFER_INTERVAL;
     @UriParam(label = "advanced", defaultValue = "" + OpensearchConstants.DEFAULT_AFTER_FAILURE_DELAY,
-              description = "The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed"
-                            + " request. The component does not register the client listener that reports failures to the"
-                            + " Sniffer, so this option has no effect.")
+              description = "The delay in milliseconds before the Sniffer reads the nodes of the cluster after a failed"
+                            + " request, when enableSniffer is set. The sniffer schedules a read after the delay, in addition"
+                            + " to its regular interval.")
     private int sniffAfterFailureDelay = OpensearchConstants.DEFAULT_AFTER_FAILURE_DELAY;
     @UriParam(label = "advanced", defaultValue = "ObjectNode",
               description = "The class to use when deserializing the documents. The CamelOpensearchDocumentClass header"
