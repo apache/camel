@@ -798,8 +798,12 @@ public final class SourceCompletions {
      * The completions of the path segment at the cursor of an endpoint uri: the Kamelet of kamelet:, the api name and
      * method name of an API component (CAMEL-28275).
      *
-     * @param role   consumer or producer
-     * @param before the uri up to the cursor
+     * @param  role   consumer or producer
+     * @param  before the uri up to the cursor
+     * @param  line   the line
+     * @param  col    the column of the cursor, from 0
+     * @param  keys   the names for a context
+     * @return        the completions
      */
     public static Completions path(
             String role, String before, String line, int col, Function<String, List<CompletionItem>> keys) {
@@ -811,6 +815,8 @@ public final class SourceCompletions {
     /**
      * The completions of a line of application.properties: the key, or its value after =.
      *
+     * @param  line   the line
+     * @param  col    the column of the cursor, from 0
      * @param  keys   the keys of a group, given what is typed up to its last dot
      * @param  values the values of a key; may be null
      * @return        the completions, or null in a comment, or after the = when there is no value provider
