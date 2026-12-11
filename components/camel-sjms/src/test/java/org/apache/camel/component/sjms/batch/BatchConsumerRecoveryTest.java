@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class BatchConsumerRecoveryTest extends JmsExclusiveTestSupport {
 
     private static final String SJMS_FROMF_URI
-            = "%s?batching=true&batchSize=5&transacted=true&connectionFactory=#%s";
+            = "%s?batching=true&batchSize=5&batchInterval=60000&transacted=true&connectionFactory=#%s";
     private static final String SJMS_QUEUE_NAME
             = "sjms:queue:batch.consumer.queue.BatchConsumerRecoveryTest";
     private static final String MOCK_RESULT = "mock:result";
@@ -80,10 +80,11 @@ public class BatchConsumerRecoveryTest extends JmsExclusiveTestSupport {
         mock.assertIsSatisfied();
         mock.reset();
 
-        // we want to test with 1 complete (incl. the messages prior to reconnect) and 1 incomplete batch
+        // two complete batches, the first one including the messages prior to reconnect. The batches are complete by
+        // size, so that the interval cannot dispatch a partial batch whatever the speed of the machine
         mock.expectedMessageCount(2);
 
-        sendMessagesWithText(template, SJMS_QUEUE_NAME, 7, "After!");
+        sendMessagesWithText(template, SJMS_QUEUE_NAME, 8, "After!");
 
         mock.assertIsSatisfied();
         // first batch
@@ -91,8 +92,9 @@ public class BatchConsumerRecoveryTest extends JmsExclusiveTestSupport {
         assertEquals(List.of("Before!", "Before!", "After!", "After!", "After!"),
                 getBatchBodiesAsString(mock.getExchanges().get(0)));
         // second batch
-        assertEquals(4, getBatchExchanges(mock.getExchanges().get(1)).size());
-        assertEquals(List.of("After!", "After!", "After!", "After!"), getBatchBodiesAsString(mock.getExchanges().get(1)));
+        assertEquals(5, getBatchExchanges(mock.getExchanges().get(1)).size());
+        assertEquals(List.of("After!", "After!", "After!", "After!", "After!"),
+                getBatchBodiesAsString(mock.getExchanges().get(1)));
         assertEquals(connectionsBefore + 1, trackedConnectionFactory.getCreateCount());
     }
 
