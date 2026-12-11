@@ -23,6 +23,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
@@ -33,9 +34,11 @@ import org.apache.camel.ExchangeTimedOutException;
 import org.apache.camel.Processor;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.Service;
+import org.apache.camel.ServiceStatus;
 import org.apache.camel.builder.NotifyBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.InMemoryStrategy;
 import org.apache.camel.spi.ShutdownPrepared;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,14 +49,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Conformance tests of the seda model of camel verify (see {@code design/verify.adoc}, CAMEL-28215): each test drives
  * the seda producer and consumer through one step of the model and checks the outcome the model gives for it. When one
- * of them fails after a change to camel-seda, the seda model needs the same change. The crash step is in
- * {@link SedaCrashConformanceTest}.
+ * of them fails after a change to camel-seda, the seda model needs the same change.
  */
 class SedaConformanceTest {
 
@@ -205,7 +208,7 @@ class SedaConformanceTest {
      */
     @Test
     void testRouteCallingItsOwnQueueInOutTimesOutWithOneConsumer() throws Exception {
-        addSelfCallingRoute(1);
+        addSelfCallingRoute(1, 500);
         context.start();
 
         CamelExecutionException e = assertThrows(CamelExecutionException.class,
@@ -219,15 +222,53 @@ class SedaConformanceTest {
 
     /**
      * Seda model, NoDeadlock (route E7 of the design): the same route with concurrentConsumers=2 and one request. The
-     * second consumer thread takes the nested request, so the outer request gets its reply.
+     * second consumer thread takes the nested request, so the outer request gets its reply. The timeouts are long, as
+     * here they must not run out.
      */
     @Test
     void testRouteCallingItsOwnQueueInOutRepliesWithTwoConsumers() throws Exception {
-        addSelfCallingRoute(2);
+        addSelfCallingRoute(2, 20000);
         context.start();
 
-        assertEquals("reply to reply to hi", template.requestBody("seda:input?timeout=10000", "hi"));
+        assertEquals("reply to reply to hi", template.requestBody("seda:input?timeout=30000", "hi"));
         assertEquals(List.of("reply to hi", "reply to reply to hi"), done);
+    }
+
+    /**
+     * Seda model, InOut with its timeout: with the same timeout on the outer and the nested send (30 seconds for both
+     * by default), the outer wait started first, so it ends first. The test sets that order itself: the route holds the
+     * exchange before the nested send until the outer send has returned (500 ms for both). What it pins is that the
+     * outer sender gets the ExchangeTimedOutException of its own exchange, and that the nested send, which times out
+     * later in the route, does not replace it.
+     */
+    @Test
+    void testOuterInOutTimesOutFirstWithTheSameTimeout() throws Exception {
+        assertEquals(30000, context.getEndpoint("seda:input", SedaEndpoint.class).getTimeout());
+        CountDownLatch outerReturned = new CountDownLatch(1);
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("seda:input").routeId("input")
+                        .filter(e -> e.getMessage().getHeader("nested") == null)
+                            .process(e -> e.getMessage().setHeader("nested", true))
+                            .process(e -> assertTrue(outerReturned.await(20, TimeUnit.SECONDS)))
+                            .to(ExchangePattern.InOut, "seda:input?timeout=500")
+                        .end()
+                        .process(e -> done.add(e.getMessage().getBody(String.class)));
+            }
+        });
+        NotifyBuilder failed = new NotifyBuilder(context).fromRoute("input").whenFailed(1).create();
+        context.start();
+
+        Exchange outer = template.request("seda:input?timeout=500", e -> e.getMessage().setBody("hi"));
+        outerReturned.countDown();
+
+        ExchangeTimedOutException timedOut = assertInstanceOf(ExchangeTimedOutException.class, outer.getException());
+        assertSame(outer, timedOut.getExchange(), "the outer send timed out, not the nested one");
+        assertTrue(failed.matches(10, TimeUnit.SECONDS), "the nested send should time out in the route");
+        assertSame(timedOut, outer.getException(), "the failure of the nested send should not reach the outer sender");
+        assertEquals(0, queue("seda:input").size());
+        assertEquals(List.of(), done);
     }
 
     /**
@@ -301,6 +342,34 @@ class SedaConformanceTest {
         context.getRouteController().startRoute("in");
         template.sendBody("seda:in", "C");
         await().atMost(Duration.ofSeconds(10)).until(() -> done.equals(List.of("X", "C")));
+    }
+
+    /**
+     * Seda model, suspend: a suspended seda route does not take messages from its queue, so the messages sent to it
+     * while it is suspended are kept, and a resume of the route drains them. The messages are sent once the route is
+     * suspended, as a suspend of a running route waits for the queued messages first (the seda consumer defers its
+     * stop). The queue holds the poll of the consumer thread until the messages are queued, as a poll that is already
+     * waiting when the suspend comes could still take the first one.
+     */
+    @Test
+    void testSuspendedRouteKeepsQueue() throws Exception {
+        GatedQueue gated = new GatedQueue();
+        context.getRegistry().bind("gated", gated);
+        addRoute("seda:in?queue=#gated", e -> {
+        });
+        context.start();
+
+        context.getRouteController().suspendRoute("in");
+        assertEquals(ServiceStatus.Suspended, context.getRouteController().getRouteStatus("in"));
+        template.sendBody("seda:in?queue=#gated", "A");
+        template.sendBody("seda:in?queue=#gated", "B");
+        gated.open();
+
+        await().during(Duration.ofMillis(200)).atMost(Duration.ofSeconds(10)).until(() -> gated.size() == 2);
+        assertEquals(List.of(), done);
+        context.getRouteController().resumeRoute("in");
+        await().atMost(Duration.ofSeconds(10)).until(() -> done.equals(List.of("A", "B")));
+        assertEquals(0, gated.size());
     }
 
     /**
@@ -426,6 +495,65 @@ class SedaConformanceTest {
         assertInstanceOf(IllegalStateException.class, e.getCause());
     }
 
+    /**
+     * Seda model, drops: with discardWhenFull=true a send to a full queue is dropped without telling the sender, and
+     * the queue keeps what it has.
+     */
+    @Test
+    void testDiscardWhenFullDropsWithoutFailure() {
+        context.start();
+        String uri = "seda:full?size=1&discardWhenFull=true";
+
+        Exchange first = template.send(uri, e -> e.getMessage().setBody("A"));
+        Exchange second = template.send(uri, e -> e.getMessage().setBody("B"));
+
+        assertNull(first.getException());
+        assertNull(second.getException(), "the dropped send should not fail");
+        assertEquals(List.of("A"), queue(uri).stream().map(x -> x.getMessage().getBody()).toList());
+    }
+
+    /**
+     * Seda model, drops: with discardIfNoConsumers=true a send to a queue without a consumer is dropped without telling
+     * the sender, and nothing is queued.
+     */
+    @Test
+    void testDiscardIfNoConsumersDropsWithoutFailure() {
+        context.start();
+        String uri = "seda:none?discardIfNoConsumers=true";
+
+        Exchange sent = template.send(uri, e -> e.getMessage().setBody("A"));
+
+        assertNull(sent.getException(), "the dropped send should not fail");
+        assertEquals(0, queue(uri).size());
+    }
+
+    /**
+     * Seda model, crash: the queues are in the SedaComponent of a CamelContext, in the memory of the JVM, so a new
+     * context, as after a restart, has an empty queue on the same uri, while the queue of the first one still holds its
+     * messages. A crash loses the queue for the same reason, so this step needs no child JVM. The default queue says
+     * through InMemoryStrategy that it keeps its messages in memory only, which is what camel verify reads.
+     */
+    @Test
+    void testQueueIsInTheMemoryOfItsContext() {
+        context.start();
+        template.sendBody("seda:queue", "m1");
+        template.sendBody("seda:queue", "m2");
+        SedaEndpoint endpoint = context.getEndpoint("seda:queue", SedaEndpoint.class);
+        assertTrue(assertInstanceOf(InMemoryStrategy.class, endpoint).isInMemory(),
+                "the default queue must say that it keeps its messages in memory only");
+        assertEquals(2, endpoint.getQueue().size());
+
+        CamelContext next = new DefaultCamelContext();
+        try {
+            next.start();
+            assertEquals(0, next.getEndpoint("seda:queue", SedaEndpoint.class).getQueue().size(),
+                    "a new context should start with an empty queue");
+        } finally {
+            next.stop();
+        }
+        assertEquals(2, endpoint.getQueue().size(), "the first context should keep its own queue");
+    }
+
     private void addRoute(String uri, Processor processor) {
         try {
             context.addRoutes(new RouteBuilder() {
@@ -441,16 +569,16 @@ class SedaConformanceTest {
 
     /**
      * Route E7 of the design: a route on seda:input that, for a request that is not nested, first sends a nested
-     * request InOut to seda:input, with a timeout of 500 ms, and then replies.
+     * request InOut to seda:input, with the given timeout, and then replies.
      */
-    private void addSelfCallingRoute(int consumers) throws Exception {
+    private void addSelfCallingRoute(int consumers, long nestedTimeout) throws Exception {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
                 from("seda:input?concurrentConsumers=" + consumers).routeId("input")
                         .filter(e -> e.getMessage().getHeader("nested") == null)
                             .process(e -> e.getMessage().setHeader("nested", true))
-                            .to(ExchangePattern.InOut, "seda:input?timeout=500")
+                            .to(ExchangePattern.InOut, "seda:input?timeout=" + nestedTimeout)
                         .end()
                         .process(e -> e.getMessage().setBody("reply to " + e.getMessage().getBody(String.class)))
                         .process(e -> done.add(e.getMessage().getBody(String.class)));
@@ -486,6 +614,28 @@ class SedaConformanceTest {
 
     private BlockingQueue<Exchange> queue(String uri) {
         return context.getEndpoint(uri, SedaEndpoint.class).getQueue();
+    }
+
+    /**
+     * A queue whose polls, until it is opened, wait for that and then return nothing, as a poll that runs out of time
+     * does. Once open, it is a plain LinkedBlockingQueue.
+     */
+    private static final class GatedQueue extends LinkedBlockingQueue<Exchange> {
+
+        private final transient CountDownLatch opened = new CountDownLatch(1);
+
+        void open() {
+            opened.countDown();
+        }
+
+        @Override
+        public Exchange poll(long timeout, TimeUnit unit) throws InterruptedException {
+            if (opened.getCount() > 0) {
+                opened.await(20, TimeUnit.SECONDS);
+                return null;
+            }
+            return super.poll(timeout, unit);
+        }
     }
 
     /**
