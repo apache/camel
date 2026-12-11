@@ -1499,6 +1499,15 @@ the `CamelJdbcParameters` header, as in any query with plain `?` placeholders.
 no longer has the `:?name` parameters, so a subclass whose `prepareQuery` keeps them in the query gets the values of
 plain `?` placeholders, unless it also overrides `createPopulateIterator`.
 
+=== camel-jdbc, camel-spring-jdbc - with outputClass, the column values are set on the bean as given
+
+With `outputClass`, the `jdbc` and `spring-jdbc` producers now set the value of each column on the bean as the JDBC
+driver returns it, converted to the type of the property, with every `outputType`. Before, the row was bound onto the
+bean like endpoint options, so a text value with `{{` `}}` or a value that starts with `#` was resolved as a property
+placeholder or a bean reference: for example `#bean:name` or `#name` was replaced by the bean of that name in the
+registry, and a value with a placeholder of a property that does not exist failed the exchange. A route that needs
+such a value resolved does it after the `jdbc` endpoint, for example in a processor.
+
 === camel-sql - with allowNamedParameters=false, :#name text in the query is not a named parameter
 
 With `allowNamedParameters=false`, a query that contains the text `:#name` (for example inside a string literal) was
