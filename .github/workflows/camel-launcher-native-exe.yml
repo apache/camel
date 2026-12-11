@@ -97,7 +97,7 @@ jobs:
           # changes camel-jbang-core, camel-jbang-run or camel-jbang-code-assist (which camel-jbang-core depends on)
           # itself, since the new code isn't on the snapshot repo yet. The plugins embedded in the
           # launcher are compiled against camel-jbang-core, so they are rebuilt with it.
-          if echo "$CHANGED" | grep -qE '^dsl/camel-jbang/camel-jbang-(core|run|code-assist|plugin-(generate|test|kubernetes|mcp|tui|validate))/'; then
+          if echo "$CHANGED" | grep -qE '^dsl/camel-jbang/camel-jbang-(core|run|code-assist|plugin-(generate|edit|test|kubernetes|mcp|tui|validate))/'; then
             camel_launcher_upstream=true
           fi
 
@@ -214,7 +214,7 @@ jobs:
           MAVEN_ARGS: -Dcamel.skipDocSamples=true
         run: |
           mvn -B -P apache-snapshots -ntp \
-            -pl dsl/camel-jbang/camel-jbang-run,dsl/camel-jbang/camel-jbang-code-assist,dsl/camel-jbang/camel-jbang-core,dsl/camel-jbang/camel-jbang-plugin-generate,dsl/camel-jbang/camel-jbang-plugin-test,dsl/camel-jbang/camel-jbang-plugin-kubernetes,dsl/camel-jbang/camel-jbang-plugin-mcp,dsl/camel-jbang/camel-jbang-plugin-tui,dsl/camel-jbang/camel-jbang-plugin-validate \
+            -pl dsl/camel-jbang/camel-jbang-run,dsl/camel-jbang/camel-jbang-code-assist,dsl/camel-jbang/camel-jbang-core,dsl/camel-jbang/camel-jbang-plugin-generate,dsl/camel-jbang/camel-jbang-plugin-edit,dsl/camel-jbang/camel-jbang-plugin-test,dsl/camel-jbang/camel-jbang-plugin-kubernetes,dsl/camel-jbang/camel-jbang-plugin-mcp,dsl/camel-jbang/camel-jbang-plugin-tui,dsl/camel-jbang/camel-jbang-plugin-validate \
             install -DskipTests
       - uses: ./.github/actions/setup-llvm-mingw
       - name: Install the launcher's in-repo build plugins
