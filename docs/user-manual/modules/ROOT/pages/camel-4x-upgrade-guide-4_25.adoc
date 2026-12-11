@@ -1765,6 +1765,22 @@ Each route configuration now has the resource it was loaded from, also those of 
 The new method `CamelContext.removeRouteConfigurationsFromResources(pattern)` removes the route configurations of the
 resources whose location matches the pattern.
 
+=== camel-as2 - client/send - httpSocketTimeout below 1 second now applies
+
+A `httpSocketTimeout` below one second was silently truncated to zero (= no socket timeout, reads hang indefinitely)
+because the value was converted with `Timeout.ofSeconds(duration.getSeconds())`, which drops the sub-second part.
+It is now converted with `Timeout.ofMilliseconds(duration.toMillis())`, so a value such as `500ms` is applied as
+configured. Users who relied on the accidental no-timeout behaviour by setting an `httpSocketTimeout` below 1 second
+should either switch to a value of 1 second or more, or set it to `0` (no timeout). Note that removing the option
+restores the default of 5 seconds, not no timeout.
+
+=== camel-as2 - client/send - httpConnectionPoolSize above 5 now opens more connections per route
+
+`setDefaultMaxPerRoute()` was not called when configuring the HTTP connection pool, so a `httpConnectionPoolSize`
+above 5 was accepted but only 5 connections per route were opened (the HttpClient 5 pool default). The option now sets
+both `maxTotal` and `defaultMaxPerRoute` on the pool manager, making pool sizes above 5 effective per route as
+documented.
+
 === camel-as2 - server/listen - MIC of a message signed, then compressed, then encrypted
 
 The `Received-Content-MIC` of the MDN for a message that was signed, then compressed, then encrypted is now computed
