@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.jira.producer;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -37,6 +38,7 @@ import org.apache.camel.spi.Registry;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.stubbing.Answer;
@@ -45,10 +47,15 @@ import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
 import static org.apache.camel.component.jira.JiraConstants.JIRA;
 import static org.apache.camel.component.jira.JiraConstants.JIRA_REST_CLIENT_FACTORY;
 import static org.apache.camel.component.jira.JiraTestConstants.JIRA_CREDENTIALS;
+import static org.apache.camel.component.jira.JiraTestConstants.JIRA_LINKS_BASE_URL;
+import static org.apache.camel.component.jira.JiraTestConstants.KEY;
+import static org.apache.camel.component.jira.JiraTestConstants.TEST_JIRA_URL;
 import static org.apache.camel.component.jira.Utils.createIssueWithComments;
+import static org.apache.camel.component.jira.Utils.createIssueWithLinksBaseUrl;
 import static org.apache.camel.component.jira.Utils.newComment;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -128,6 +135,20 @@ public class AddCommentProducerTest extends CamelTestSupport {
         }
         assertEquals(comment, lastComment);
         mockResult.expectedMessageCount(1);
+        mockResult.assertIsSatisfied();
+    }
+
+    @Test
+    public void commentIsSentToConfiguredJiraUrl() throws InterruptedException {
+        // the links in the issue that Jira returns use another base URL than the jiraUrl of the endpoint
+        backendIssue = createIssueWithLinksBaseUrl(1, JIRA_LINKS_BASE_URL);
+        mockResult.expectedMessageCount(1);
+
+        template.sendBodyAndHeader(comment, ISSUE_KEY, backendIssue.getKey());
+
+        ArgumentCaptor<URI> commentsUri = ArgumentCaptor.forClass(URI.class);
+        verify(issueRestClient).addComment(commentsUri.capture(), any(Comment.class));
+        assertEquals(URI.create(TEST_JIRA_URL + "/rest/api/latest/issue/" + KEY + "-1/comment"), commentsUri.getValue());
         mockResult.assertIsSatisfied();
     }
 }
