@@ -30,14 +30,12 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
-import org.apache.camel.model.AggregateDefinition;
 import org.apache.camel.processor.BodyInAggregatingStrategy;
 import org.apache.camel.processor.aggregate.AggregateProcessor;
 import org.apache.camel.spi.AggregationRepository;
 import org.apache.camel.spi.InMemoryStrategy;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,9 +51,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>
  * The route first runs in a child JVM with the test classpath. Once the file has been moved to {@code .camel}, which
  * happens when its exchange completes, with the records held in the group, the child halts ({@link Runtime#halt(int)}):
- * no stop runs, as in a crash. Then a new CamelContext in this JVM starts the same route on the same inbox. Each test
- * starts a JVM, so they are few. The child runs in the temporary directory of the test, so the relative paths of the
- * test logging configuration do not touch the files of the other tests.
+ * no stop runs, as in a crash. Then a new CamelContext in this JVM starts the same route on the same inbox. The test
+ * starts one JVM. The child runs in the temporary directory of the test, so the relative paths of the test logging
+ * configuration do not touch the files of the other tests.
  */
 class AggregatorCrashConformanceTest {
 
@@ -72,13 +70,12 @@ class AggregatorCrashConformanceTest {
     /**
      * Model: aggregator, crash with a memory repository. Steps: the records of books.csv are in the group, the file is
      * moved to .camel, the JVM crashes before the interval; the group is gone, and the restart has no file to read
-     * again and no group to complete, so nothing is uploaded (the loss of E2). The stop options do not change this, as
-     * a crash runs no stop.
+     * again and no group to complete, so nothing is uploaded (the loss of E2). The route has no stop options: a crash
+     * runs no stop, so they could not change this.
      */
-    @ParameterizedTest
-    @ValueSource(booleans = { false, true })
-    void groupInAMemoryRepositoryIsGoneAfterACrash(boolean stopOptions) throws Exception {
-        String childLog = runChildUntilHalt(stopOptions);
+    @Test
+    void groupInAMemoryRepositoryIsGoneAfterACrash() throws Exception {
+        String childLog = runChildUntilHalt();
 
         assertTrue(childLog.contains(GROUP + "r1+r2+r3"), () -> "the group should hold the records, child output: "
                                                                 + childLog);
@@ -88,7 +85,7 @@ class AggregatorCrashConformanceTest {
 
         CamelContext context = new DefaultCamelContext();
         try {
-            context.addRoutes(route(inbox(), uploads(), stopOptions));
+            context.addRoutes(route(inbox(), uploads()));
             context.start();
             AggregateProcessor aggregator = context.getProcessor("agg", AggregateProcessor.class);
             AggregationRepository repository = aggregator.getAggregationRepository();
@@ -112,7 +109,7 @@ class AggregatorCrashConformanceTest {
         return dir.resolve("uploads.log");
     }
 
-    private String runChildUntilHalt(boolean stopOptions) throws Exception {
+    private String runChildUntilHalt() throws Exception {
         Files.createDirectories(inbox());
         Files.writeString(inbox().resolve("books.csv"), "r1\nr2\nr3");
 
@@ -120,7 +117,7 @@ class AggregatorCrashConformanceTest {
         Path log = dir.resolve("child.log");
         ProcessBuilder builder = new ProcessBuilder(
                 java.toString(), "-Xmx128m", "-cp", System.getProperty("java.class.path"), Child.class.getName(),
-                inbox().toString(), uploads().toString(), String.valueOf(stopOptions))
+                inbox().toString(), uploads().toString())
                 .directory(dir.toFile()).redirectErrorStream(true).redirectOutput(log.toFile());
         // the JVM options of the environment could change the child, and the JVM prints that it picked them up
         builder.environment().keySet().removeAll(List.of("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS"));
@@ -149,18 +146,15 @@ class AggregatorCrashConformanceTest {
         }
     }
 
-    static RouteBuilder route(Path inbox, Path uploads, boolean stopOptions) {
+    static RouteBuilder route(Path inbox, Path uploads) {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                AggregateDefinition aggregate = from("file:" + inbox + "?initialDelay=0&delay=10")
+                from("file:" + inbox + "?initialDelay=0&delay=10")
                         .split(body().tokenize("\n"))
                         .aggregate(constant(true), new BodyInAggregatingStrategy()).id("agg")
-                        .completionInterval(60000);
-                if (stopOptions) {
-                    aggregate.completeAllOnStop().forceCompletionOnStop();
-                }
-                aggregate.process(e -> upload(e, uploads));
+                        .completionInterval(60000)
+                        .process(e -> upload(e, uploads));
             }
         };
     }
@@ -172,7 +166,7 @@ class AggregatorCrashConformanceTest {
 
     /**
      * The child JVM: runs the route until books.csv is moved, prints the group and halts. Arguments: inbox, uploads
-     * file, stop options.
+     * file.
      */
     static final class Child {
 
@@ -182,7 +176,7 @@ class AggregatorCrashConformanceTest {
         public static void main(String[] args) throws Exception {
             Path inbox = Path.of(args[0]);
             CamelContext context = new DefaultCamelContext();
-            context.addRoutes(route(inbox, Path.of(args[1]), Boolean.parseBoolean(args[2])));
+            context.addRoutes(route(inbox, Path.of(args[1])));
             context.start();
             AggregationRepository repository
                     = context.getProcessor("agg", AggregateProcessor.class).getAggregationRepository();

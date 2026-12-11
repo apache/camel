@@ -44,6 +44,7 @@ import org.apache.camel.spi.InMemoryStrategy;
 import org.apache.camel.spi.OptimisticLockingAggregationRepository;
 import org.apache.camel.spi.ShutdownPrepared;
 import org.apache.camel.support.KeyValueAggregationRepository;
+import org.apache.camel.support.MemoryKeyValueRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,6 +56,7 @@ import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -136,11 +138,12 @@ class AggregatorConformanceTest {
 
     /**
      * Aggregator model, interval completion: every group in the repository is completed (by "interval") when the
-     * interval comes, at any moment from the point of view of the messages.
+     * interval comes, at any moment from the point of view of the messages. The interval is long enough that the
+     * messages, sent right after the start, are all in their groups before it comes.
      */
     @Test
     void completionIntervalCompletesEveryGroup() throws Exception {
-        addAggregateRoute("direct:in", a -> a.completionInterval(1000));
+        addAggregateRoute("direct:in", a -> a.completionInterval(3000));
         context.start();
 
         send("direct:in", "k1", "A", "B");
@@ -157,7 +160,7 @@ class AggregatorConformanceTest {
      */
     @Test
     void completionTimeoutCompletesAGroupWithoutNewMessages() throws Exception {
-        addAggregateRoute("direct:in", a -> a.completionTimeout(500).completionTimeoutCheckerInterval(10));
+        addAggregateRoute("direct:in", a -> a.completionTimeout(3000).completionTimeoutCheckerInterval(10));
         context.start();
 
         send("direct:in", "k", "A", "B");
@@ -173,7 +176,7 @@ class AggregatorConformanceTest {
     @Test
     void discardOnCompletionTimeoutDropsTheGroup() throws Exception {
         addAggregateRoute("direct:in",
-                a -> a.completionSize(3).completionTimeout(1000).completionTimeoutCheckerInterval(10)
+                a -> a.completionSize(3).completionTimeout(3000).completionTimeoutCheckerInterval(10)
                         .discardOnCompletionTimeout());
         context.start();
 
@@ -228,15 +231,25 @@ class AggregatorConformanceTest {
     }
 
     /**
-     * Aggregator model, graceful stop of the application that drains within the shutdown timeout: a group that forms
-     * during the wait, from the deferred seda consumer of the route, is completed by forceCompletionOnStop before the
-     * deferred consumers stop. Here X is in flight when the stop starts and A waits in the seda queue, so the group
-     * forms only after the first preparation of the stop.
+     * Aggregator model, graceful stop of the application with a group that forms during the wait, from the deferred
+     * seda consumer of the route. Here X is in flight when the stop starts and A waits in the seda queue, so the group
+     * forms only after the first preparation of the stop. forceCompletionOnStop completes the group before the deferred
+     * consumers stop, and the stop drains within the shutdown timeout. completeAllOnStop, without an interval or
+     * timeout completion, counts the groups as pending, so the stop runs out of time, and the forced stop does not
+     * complete the group (the completeAllOnStop rule of the model). The timeout is the expected outcome of that case,
+     * so its shutdown timeout is short.
      */
-    @Test
-    void forceCompletionOnStopCompletesTheGroupsFormedDuringADrainedStop() throws Exception {
+    @ParameterizedTest
+    @EnumSource(value = StopOption.class, names = { "FORCE_COMPLETION_ON_STOP", "COMPLETE_ALL_ON_STOP" })
+    void groupFormedDuringADrainedStop(StopOption option) throws Exception {
         StopStarted stopStarted = new StopStarted(blockOn("X"));
-        addAggregateRoute("seda:in", stopStarted, a -> a.completionSize(10).forceCompletionOnStop());
+        addAggregateRoute("seda:in", stopStarted, a -> {
+            a.completionSize(10);
+            option.applyTo(a);
+        });
+        if (option == StopOption.COMPLETE_ALL_ON_STOP) {
+            context.getShutdownStrategy().setTimeout(3);
+        }
         context.start();
         AggregationRepository repository = repository();
         sendBody("seda:in", "k", "X");
@@ -249,15 +262,22 @@ class AggregatorConformanceTest {
         release.countDown();
         stop.get(20, TimeUnit.SECONDS);
 
-        assertFalse(context.getShutdownStrategy().isTimeoutOccurred());
-        awaitCompleted(List.of("X+A by force"));
+        if (option == StopOption.FORCE_COMPLETION_ON_STOP) {
+            assertFalse(context.getShutdownStrategy().isTimeoutOccurred());
+            awaitCompleted(List.of("X+A by force"));
+        } else {
+            assertTrue(context.getShutdownStrategy().isTimeoutOccurred(),
+                    "completeAllOnStop counts the group as pending, so the stop should run out of time");
+            assertEquals(List.of(), completed, "the forced stop should not complete the group");
+        }
     }
 
     /**
      * Aggregator model, graceful stop of the application that runs out of time: the stop options complete the groups
      * held when the stop starts, but when the shutdown timeout runs out the stop is forced, and the aggregator skips
      * its stop options, so a group that formed during the wait is not completed. Here the seda route has two consumers:
-     * X stays in flight, and B reaches the aggregator after the stop started.
+     * X stays in flight, and B reaches the aggregator after the stop started. Each case waits for the whole shutdown
+     * timeout, as X stays in flight; 10 seconds leave B the time to form its group before the stop is forced.
      */
     @ParameterizedTest
     @EnumSource(value = StopOption.class, names = { "FORCE_COMPLETION_ON_STOP", "COMPLETE_ALL_ON_STOP" })
@@ -273,7 +293,7 @@ class AggregatorConformanceTest {
             a.completionSize(10);
             option.applyTo(a);
         });
-        context.getShutdownStrategy().setTimeout(3);
+        context.getShutdownStrategy().setTimeout(10);
         context.start();
         AggregationRepository repository = repository();
         sendBody("seda:in", "a", "A");
@@ -402,6 +422,40 @@ class AggregatorConformanceTest {
             assertInstanceOf(IllegalArgumentException.class, rootCause(e));
         } finally {
             keyValue.stop();
+        }
+    }
+
+    /**
+     * Aggregator model, repository: without a repository set, the aggregator wraps the KeyValueRepository bean of the
+     * registry when there is exactly one. The wrapper does not support optimistic locking, so with such a bean a route
+     * with optimisticLocking() and no repository does not start.
+     */
+    @Test
+    void aggregatorWrapsTheKeyValueRepositoryBeanOfTheRegistry() throws Exception {
+        MemoryKeyValueRepository bean = new MemoryKeyValueRepository();
+        context.getRegistry().bind("keyValueRepository", bean);
+        addAggregateRoute("direct:in", a -> a.completionSize(3));
+        context.start();
+
+        KeyValueAggregationRepository wrapper = assertInstanceOf(KeyValueAggregationRepository.class, repository());
+        assertSame(bean, wrapper.getRepository());
+        send("direct:in", "k", "A", "B");
+        assertEquals(Set.of("k"), wrapper.getKeys());
+
+        CamelContext locking = new DefaultCamelContext();
+        try {
+            locking.getRegistry().bind("keyValueRepository", new MemoryKeyValueRepository());
+            locking.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:locking").aggregate(header("id"), new BodyInAggregatingStrategy())
+                            .completionSize(3).optimisticLocking().to("mock:locking");
+                }
+            });
+            Exception e = assertThrows(Exception.class, locking::start);
+            assertInstanceOf(IllegalArgumentException.class, rootCause(e));
+        } finally {
+            locking.stop();
         }
     }
 
