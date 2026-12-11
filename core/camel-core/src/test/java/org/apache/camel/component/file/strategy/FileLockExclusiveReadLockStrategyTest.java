@@ -22,6 +22,7 @@ import java.nio.file.Path;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.component.file.FileComponent;
+import org.apache.camel.component.file.FileEndpoint;
 import org.apache.camel.component.file.GenericFile;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
@@ -83,5 +84,62 @@ public class FileLockExclusiveReadLockStrategyTest {
 
         // restore writable so @TempDir cleanup succeeds
         target.toFile().setWritable(true);
+    }
+
+    @Test
+    void testPrepareOnStartupDeletesOrphanMarkerFile() throws Exception {
+        Path target = tempDir.resolve("f.txt");
+        Files.writeString(target, "test content");
+        // the marker file a JVM that stopped during the route would have left behind
+        Path marker = tempDir.resolve("f.txt" + FileComponent.DEFAULT_LOCK_FILE_POSTFIX);
+        Files.createFile(marker);
+
+        FileLockExclusiveReadLockStrategy strategy = new FileLockExclusiveReadLockStrategy();
+        strategy.prepareOnStartup(null, fileLockEndpoint());
+
+        assertFalse(Files.exists(marker), "orphan marker file should be deleted on startup");
+
+        // and the file can be picked up again
+        GenericFile<File> genericFile = new GenericFile<>();
+        genericFile.setFile(target.toFile());
+        genericFile.setAbsoluteFilePath(target.toAbsolutePath().toString());
+        genericFile.setFileName(target.getFileName().toString());
+        Exchange exchange = new DefaultExchange(camelContext);
+        assertTrue(strategy.acquireExclusiveReadLock(null, genericFile, exchange),
+                "the file should be lockable once the orphan marker file is gone");
+        strategy.releaseExclusiveReadLockOnCommit(null, genericFile, exchange);
+        assertFalse(Files.exists(marker), "marker file should be deleted when the lock is released");
+    }
+
+    @Test
+    void testPrepareOnStartupKeepsOrphanMarkerFileWhenDeleteOrphanLockFilesIsFalse() throws Exception {
+        Files.writeString(tempDir.resolve("f.txt"), "test content");
+        Path marker = tempDir.resolve("f.txt" + FileComponent.DEFAULT_LOCK_FILE_POSTFIX);
+        Files.createFile(marker);
+
+        FileLockExclusiveReadLockStrategy strategy = new FileLockExclusiveReadLockStrategy();
+        strategy.setDeleteOrphanLockFiles(false);
+        strategy.prepareOnStartup(null, fileLockEndpoint());
+
+        assertTrue(Files.exists(marker),
+                "marker file should be kept when readLockDeleteOrphanLockFiles is false");
+    }
+
+    @Test
+    void testPrepareOnStartupKeepsMarkerFileWhenMarkerFileIsNotUsed() throws Exception {
+        Files.writeString(tempDir.resolve("f.txt"), "test content");
+        Path marker = tempDir.resolve("f.txt" + FileComponent.DEFAULT_LOCK_FILE_POSTFIX);
+        Files.createFile(marker);
+
+        FileLockExclusiveReadLockStrategy strategy = new FileLockExclusiveReadLockStrategy();
+        strategy.setMarkerFiler(false);
+        strategy.prepareOnStartup(null, fileLockEndpoint());
+
+        assertTrue(Files.exists(marker),
+                "marker file should be kept when readLockMarkerFile is false, as it may belong to another consumer");
+    }
+
+    private FileEndpoint fileLockEndpoint() {
+        return camelContext.getEndpoint("file:" + tempDir + "?readLock=fileLock", FileEndpoint.class);
     }
 }

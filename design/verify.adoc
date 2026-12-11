@@ -391,14 +391,14 @@ cases, which a first model is most likely to get wrong:
   it has read in a `MemoryIdempotentRepository` (1000 entries), so after a restart it reads every file again.
 * `noop=true` with `idempotent=false`, with or without an `idempotentRepository`: there is no idempotent check, so the
   file, which stays in the inbox, is read again on every poll, crash or not.
-* `readLock=markerFile`, or `readLock=changed` with `readLockMarkerFile=true` (the default), with
-  `readLockDeleteOrphanLockFiles=false` (the default is true): a crash leaves the `.camelLock` file, and after the
-  restart the consumer does not pick up the file it marks. For `readLock=changed` the crash case is read from the
+* `readLock=markerFile`, or `readLock=changed` or `readLock=fileLock` with `readLockMarkerFile=true` (the default),
+  with `readLockDeleteOrphanLockFiles=false` (the default is true): a crash leaves the `.camelLock` file, and after
+  the restart the consumer does not pick up the file it marks. For `readLock=changed` the crash case is read from the
   code: it inherits the startup cleanup of `readLock=markerFile`.
-* `readLock=fileLock` and `readLock=rename` with `readLockMarkerFile=true` (the default): they write the marker file
-  too, and on main they do not delete an orphan when the consumer starts, whatever `readLockDeleteOrphanLockFiles`
-  says. So a crash leaves the `.camelLock` file and the file is not picked up after the restart, with the defaults as
-  well (CAMEL-27913 for `rename`, CAMEL-28274 for `fileLock`). The idempotent read locks write no marker file.
+* `readLock=rename` with `readLockMarkerFile=true` (the default): it writes the marker file too, and on main it does
+  not delete an orphan when the consumer starts, whatever `readLockDeleteOrphanLockFiles` says. So a crash leaves
+  the `.camelLock` file and the file is not picked up after the restart, with the defaults as well (CAMEL-27913).
+  The idempotent read locks write no marker file.
 
 The aggregator model has one rule: `completeAllOnStop` without an interval or timeout completion. A group that forms
 after the stop starts (from an exchange in flight then, or from a deferred consumer such as `seda`) keeps a stop that
