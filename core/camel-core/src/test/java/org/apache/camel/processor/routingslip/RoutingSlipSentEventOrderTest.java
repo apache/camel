@@ -123,9 +123,18 @@ class RoutingSlipSentEventOrderTest extends ContextTestSupport {
         assertTrue(failedAtSent.get("stepFail"));
     }
 
+    /**
+     * The delay of step2: 300 ms more than the time taken of step1, so that step2 always takes longer than step1 even
+     * when step1 is slowed down by a loaded machine. When the sent event of step1 is fired after step2 (the bug), the
+     * time taken of step1 is not known yet, and it includes the whole of step2.
+     */
+    public long step2Delay() {
+        return timeTaken.getOrDefault("step1", 0L) + 300;
+    }
+
     private void checkOrder() {
         assertEquals(List.of("sending step1", "sent step1", "sending step2", "sent step2"), events);
-        // step1 takes about 10 ms and step2 about 300 ms: the time of step1 does not include step2
+        // step2 takes at least 300 ms more than step1: the time of step1 does not include step2
         assertNotNull(timeTaken.get("step2"));
         assertTrue(timeTaken.get("step1") < timeTaken.get("step2"), "Time taken of step1 includes step2: " + timeTaken);
     }
@@ -143,10 +152,12 @@ class RoutingSlipSentEventOrderTest extends ContextTestSupport {
 
                 // a delay is asynchronous by default
                 from("direct:step1").delay(10).setHeader("visited", constant("step1"));
-                from("direct:step2").delay(300).setHeader("visited", simple("${header.visited},step2"));
+                from("direct:step2").delay(method(RoutingSlipSentEventOrderTest.this, "step2Delay"))
+                        .setHeader("visited", simple("${header.visited},step2"));
                 from("direct:stepFail").throwException(new IllegalStateException("step failed"));
                 from("direct:step1sync").delay(10).syncDelayed().setHeader("visited", constant("step1"));
-                from("direct:step2sync").delay(300).syncDelayed().setHeader("visited", simple("${header.visited},step2"));
+                from("direct:step2sync").delay(method(RoutingSlipSentEventOrderTest.this, "step2Delay")).syncDelayed()
+                        .setHeader("visited", simple("${header.visited},step2"));
             }
         };
     }
