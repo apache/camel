@@ -2370,3 +2370,10 @@ instead, and the parameter is no longer sent to the server.
 The `rss` data format now writes the XML in the encoding of the feed (`SyndFeed.getEncoding()`), or in UTF-8 when the
 feed has no encoding. Before, it used the default charset of the JVM, so a feed with another encoding got an XML prolog
 that did not match its bytes.
+
+=== camel-file - readLock=fileLock deletes orphaned marker files on startup
+
+`readLock=fileLock` now deletes orphaned `.camelLock` files on startup, like `markerFile` and `changed`;
+set `readLockDeleteOrphanLockFiles=false` to keep them. This also deletes the marker files of other nodes
+that share the directory, and files that were stuck behind an old orphan marker now get consumed.
+The fileLock read lock only does this when `readLockMarkerFile=true`.

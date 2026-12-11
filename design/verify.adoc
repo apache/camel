@@ -683,7 +683,6 @@ Each has a proposed answer; the maintainers decide.
   models.
 * CAMEL-27006: `InMemoryStrategy`, whether a repository keeps its state only in memory, at runtime.
 * CAMEL-26603, CAMEL-26642, CAMEL-26705: restart and stop bugs of Camel of the class `verify` looks for in routes.
-* CAMEL-27913, CAMEL-28274: `readLock=rename` and `readLock=fileLock` and their orphaned marker files, named by a
-  limitation rule of the file model.
+* CAMEL-27913: `readLock=rename` and its orphaned marker files, named by a limitation rule of the file model.
 * CAMEL-25208, CAMEL-25180, CAMEL-23656, CAMEL-26823: the route model, `camel validate` and the route topology.
 * CAMEL-25537: tool profiles for the camel-jbang MCP server, before an MCP tool for `verify`.
