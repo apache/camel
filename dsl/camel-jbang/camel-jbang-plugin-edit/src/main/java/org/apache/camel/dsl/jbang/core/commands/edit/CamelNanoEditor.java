@@ -38,6 +38,8 @@ import org.jline.builtins.Options;
 import org.jline.terminal.Terminal;
 import org.jline.utils.AttributedString;
 import org.jline.utils.AttributedStyle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The editor of camel edit: the nano of jline, with the completions and checks of camel-jbang-code-assist
@@ -46,6 +48,8 @@ import org.jline.utils.AttributedStyle;
  * its deprecated parts are shown.
  */
 public class CamelNanoEditor extends Nano {
+
+    private static final Logger LOG = LoggerFactory.getLogger(CamelNanoEditor.class);
 
     private final Path root;
     private final SourceAssist assist = new SourceAssist(AssistProject.of(null));
@@ -100,7 +104,8 @@ public class CamelNanoEditor extends Nano {
             }
             answer.addAll(DeprecationChecks.diagnostics(fileName, text, catalog, assist.javaSources()));
         } catch (RuntimeException e) {
-            // a file being edited may not be read: no diagnostics then
+            // a file being edited may not be read: no diagnostics then, and the editor goes on
+            LOG.debug("Cannot check {}: {}", fileName, e.getMessage(), e);
         }
         return answer;
     }
