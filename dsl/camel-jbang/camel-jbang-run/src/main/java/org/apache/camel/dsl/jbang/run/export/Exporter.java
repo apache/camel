@@ -32,6 +32,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -805,11 +806,10 @@ abstract class Exporter {
                     }
                     if (!java) {
                         if (kamelet) {
-                            claim(copied, out, source);
+                            Map<Path, Path> copies = copiesOf(out, source);
+                            claim(copied, copies);
                             ExportHelper.safeCopy(source, out, true);
-                            if (request.symbolicLink) {
-                                deferredSymlinks.put(out, source);
-                            }
+                            deferSymlinks(copies);
                         } else if (jkube) {
                             // file should be renamed and moved into src/main/jkube, by its file name, as JKube reads the
                             // fragments in that directory (a subdirectory is an environment of JKube)
@@ -817,21 +817,17 @@ abstract class Exporter {
                                     .replace(".jkube.yaml", ".yaml")
                                     .replace(".jkube.yml", ".yml");
                             out = srcCamelResourcesDir.getParent().getParent().resolve("jkube").resolve(name);
-                            claim(copied, out, source);
+                            Map<Path, Path> copies = copiesOf(out, source);
+                            claim(copied, copies);
                             Files.createDirectories(out.getParent());
                             ExportHelper.safeCopy(source, out, true);
-                            if (request.symbolicLink) {
-                                deferredSymlinks.put(out, source);
-                            }
+                            deferSymlinks(copies);
                         } else {
-                            if (!Files.isDirectory(source)) {
-                                claim(copied, out, source);
-                            }
+                            Map<Path, Path> copies = copiesOf(out, source);
+                            claim(copied, copies);
                             Files.createDirectories(out.getParent());
                             ExportHelper.safeCopy(getClass().getClassLoader(), scheme, source, out, true);
-                            if (request.symbolicLink) {
-                                deferredSymlinks.put(out, source);
-                            }
+                            deferSymlinks(copies);
                         }
                     } else {
                         // need to append package name in java source file
@@ -858,12 +854,11 @@ abstract class Exporter {
                                 }
                             }
                         }
-                        claim(copied, out, source);
+                        Map<Path, Path> copies = copiesOf(out, source);
+                        claim(copied, copies);
                         if (request.javaLiveReload) {
                             ExportHelper.safeCopy(source, out, true);
-                            if (request.symbolicLink) {
-                                deferredSymlinks.put(out, source);
-                            }
+                            deferSymlinks(copies);
                         } else {
                             fos = Files.newOutputStream(out);
                             for (String line : lines) {
@@ -925,19 +920,52 @@ abstract class Exporter {
     /**
      * Claims the file of the project that a file of the export is copied to: two files with the same name in different
      * directories (x/route.camel.yaml and y/route.camel.yaml) would be the same file of the project, and one of them
-     * would be lost (CAMEL-26912). The same file given twice is copied once.
+     * would be lost (CAMEL-26912). The same file given twice is copied once. The copies are those of
+     * {@link #copiesOf(Path, Path)}, so a directory claims each of its files, not the directory of the project they are
+     * copied into.
      */
-    private void claim(Map<Path, Path> copied, Path out, Path source) {
-        Path from = source.toAbsolutePath().normalize();
-        Path target = out.toAbsolutePath().normalize();
-        Path previous = copied.putIfAbsent(target, from);
-        if (previous != null && !previous.equals(from)) {
-            Path build = buildDir().toAbsolutePath().normalize();
-            Path name = target.startsWith(build) ? build.relativize(target) : target;
-            throw new ExportException(
-                    "Cannot export " + previous + " and " + from + " as both would be "
-                                      + name.toString().replace('\\', '/') + " in the exported project: rename one of them");
+    private void claim(Map<Path, Path> copied, Map<Path, Path> copies) {
+        for (Map.Entry<Path, Path> file : copies.entrySet()) {
+            Path from = file.getValue().toAbsolutePath().normalize();
+            Path target = file.getKey().toAbsolutePath().normalize();
+            Path previous = copied.putIfAbsent(target, from);
+            if (previous != null && !previous.equals(from)) {
+                Path build = buildDir().toAbsolutePath().normalize();
+                Path name = target.startsWith(build) ? build.relativize(target) : target;
+                throw new ExportException(
+                        "Cannot export " + previous + " and " + from + " as both would be "
+                                          + name.toString().replace('\\', '/')
+                                          + " in the exported project: rename one of them");
+            }
         }
+    }
+
+    /**
+     * Registers the files of the project that a source is copied to, to be replaced by symbolic links to the source in
+     * dev mode (see {@link #createDeferredSymlinks(Path, Path)}). A directory registers each of its files: the
+     * directory of the project they are copied into also holds other files, and cannot be a link to the source.
+     */
+    private void deferSymlinks(Map<Path, Path> copies) {
+        if (request.symbolicLink) {
+            deferredSymlinks.putAll(copies);
+        }
+    }
+
+    /**
+     * The files that a source is copied to, each with the file it is copied from. A directory gives its regular files,
+     * not those of its subdirectories, as {@link ExportHelper#safeCopy(Path, Path, boolean)} copies only those.
+     */
+    private static Map<Path, Path> copiesOf(Path out, Path source) throws IOException {
+        if (!Files.isDirectory(source)) {
+            return Map.of(out, source);
+        }
+        Map<Path, Path> files = new LinkedHashMap<>();
+        try (Stream<Path> children = Files.list(source)) {
+            for (Path child : children.filter(Files::isRegularFile).sorted().toList()) {
+                files.put(out.resolve(child.getFileName()), child);
+            }
+        }
+        return files;
     }
 
     protected void adjustJavaSourceFileLine(String line, OutputStream fos) throws Exception {
