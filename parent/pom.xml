@@ -325,7 +325,7 @@
         <jira-sal-api-version>7.2.1</jira-sal-api-version>
         <jline-version>4.7.0</jline-version>
         <libthrift-version>0.25.0</libthrift-version>
-        <jodatime2-version>2.15.0</jodatime2-version>
+        <jodatime2-version>2.15.1</jodatime2-version>
         <jolokia-version>2.6.5</jolokia-version>
         <jolt-version>1.3.0</jolt-version>
         <jool-version>0.9.15</jool-version>
