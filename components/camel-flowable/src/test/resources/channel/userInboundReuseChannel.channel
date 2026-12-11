@@ -1,0 +1,11 @@
+{
+    "name": "Camel user inbound channel for reuse test",
+    "key": "userInboundReuseChannel",
+    "channelType": "inbound",
+    "type": "camel",
+    "sourceUri": "direct:inboundReuseSource",
+    "deserializerType": "json",
+    "channelEventKeyDetection": {
+        "fixedValue": "userEvent"
+    }
+}
