@@ -30,6 +30,7 @@ import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.NodeInfo;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.RouteInfo;
+import org.apache.camel.dsl.jbang.assist.Diagnostic;
 import org.apache.camel.dsl.jbang.core.commands.ai.RouteAssist;
 import org.apache.camel.dsl.jbang.core.commands.ai.SourceValidator;
 
@@ -124,8 +125,8 @@ final class RouteDiagramProblems {
                 answer.add(problem(msg));
             }
         } else if (RouteAssist.supports(name, content)) {
-            for (RouteAssist.Diagnostic d : RouteAssist.diagnostics(name, content, catalog, directory)) {
-                if (d.severity() == RouteAssist.Severity.ERROR) {
+            for (Diagnostic d : RouteAssist.diagnostics(name, content, catalog, directory)) {
+                if (d.severity() == Diagnostic.Severity.ERROR) {
                     answer.add(new Problem(d.line(), text(d.message())));
                 }
             }

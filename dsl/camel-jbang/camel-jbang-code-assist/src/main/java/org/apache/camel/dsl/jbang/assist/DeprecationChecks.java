@@ -39,6 +39,13 @@ import org.apache.camel.tooling.model.EipModel;
  */
 public final class DeprecationChecks {
 
+    /** The code of the diagnostics of the deprecated parts. */
+    public static final String CODE = "deprecated";
+
+    /** A deprecated part on a line: what to say, and the text of the line it is about. */
+    private record Note(String message, String subject) {
+    }
+
     private DeprecationChecks() {
     }
 
@@ -50,11 +57,23 @@ public final class DeprecationChecks {
      */
     public static List<String> notes(
             String fileName, String content, CamelCatalog catalog, Map<String, Supplier<String>> javaSources) {
+        return diagnostics(fileName, content, catalog, javaSources).stream().map(Diagnostic::format).toList();
+    }
+
+    /**
+     * The deprecated parts of a route file as diagnostics of severity INFO and code {@code deprecated}, with the range
+     * of the component, option or EIP name in its line, in the order of the lines. Empty for a file that is not a YAML,
+     * Java or XML route.
+     *
+     * @param javaSources the Java sources of the project by path, for the constants of other classes; may be null
+     */
+    public static List<Diagnostic> diagnostics(
+            String fileName, String content, CamelCatalog catalog, Map<String, Supplier<String>> javaSources) {
         if (fileName == null || content == null || catalog == null) {
             return List.of();
         }
         String name = fileName.toLowerCase(Locale.ROOT);
-        Map<Integer, List<String>> byLine = new TreeMap<>();
+        Map<Integer, List<Note>> byLine = new TreeMap<>();
         if (name.endsWith(".yaml") || name.endsWith(".yml")) {
             yaml(byLine, content, catalog);
         } else {
@@ -77,14 +96,18 @@ public final class DeprecationChecks {
                 outputs(byLine, catalog, route.getOutputs());
             }
         }
-        List<String> answer = new ArrayList<>();
-        byLine.forEach((line, msgs) -> msgs.forEach(m -> answer.add(EndpointChecks.linePrefix(line) + m)));
+        String[] lines = content.split("\n", -1);
+        List<Diagnostic> answer = new ArrayList<>();
+        byLine.forEach((line, notes) -> notes.forEach(n -> {
+            Diagnostic d = new Diagnostic(line + 1, Diagnostic.Severity.INFO, CODE, n.message());
+            answer.add(line < lines.length ? d.at(lines[line], n.subject()) : d);
+        }));
         return answer;
     }
 
     /** The deprecated component and endpoint options of an endpoint uri with all its options. */
     static void endpoint(
-            Map<Integer, List<String>> notes, CamelCatalog catalog, String fullUri, int lineIdx,
+            Map<Integer, List<Note>> notes, CamelCatalog catalog, String fullUri, int lineIdx,
             Map<String, Integer> optionLineMap) {
         if (fullUri == null || fullUri.isEmpty() || fullUri.startsWith("{{") || RouteModel.hasUnknownValue(fullUri)) {
             return;
@@ -101,7 +124,7 @@ public final class DeprecationChecks {
             return;
         }
         if (cm.isDeprecated()) {
-            add(notes, lineIdx, "the " + scheme + " component is deprecated" + note(cm.getDeprecationNote()));
+            add(notes, lineIdx, "the " + scheme + " component is deprecated" + note(cm.getDeprecationNote()), scheme);
         }
         Map<String, String> given;
         try {
@@ -114,13 +137,14 @@ public final class DeprecationChecks {
             if (opt.isDeprecated() && given.containsKey(opt.getName())) {
                 int line = optionLineMap.getOrDefault(opt.getName(), lineIdx);
                 add(notes, line, "the option " + opt.getName() + " of " + scheme + " is deprecated"
-                                 + note(opt.getDeprecationNote()));
+                                 + note(opt.getDeprecationNote()),
+                        opt.getName());
             }
         }
     }
 
     /** The deprecated EIPs and EIP options of the steps of a Java or XML route, read into the model. */
-    private static void outputs(Map<Integer, List<String>> notes, CamelCatalog catalog, List<?> outputs) {
+    private static void outputs(Map<Integer, List<Note>> notes, CamelCatalog catalog, List<?> outputs) {
         if (outputs == null) {
             return;
         }
@@ -132,7 +156,7 @@ public final class DeprecationChecks {
         }
     }
 
-    private static void step(Map<Integer, List<String>> notes, CamelCatalog catalog, ProcessorDefinition<?> p) {
+    private static void step(Map<Integer, List<Note>> notes, CamelCatalog catalog, ProcessorDefinition<?> p) {
         String eip = p.getShortName();
         EipModel model = eip != null ? catalog.eipModel(eip) : null;
         if (model == null) {
@@ -140,11 +164,12 @@ public final class DeprecationChecks {
         }
         int lineIdx = p instanceof LineNumberAware lna && lna.getLineNumber() > 0 ? lna.getLineNumber() - 1 : 0;
         if (model.isDeprecated()) {
-            add(notes, lineIdx, "the " + eip + " " + what(model) + " is deprecated" + note(model.getDeprecationNote()));
+            add(notes, lineIdx, "the " + eip + " " + what(model) + " is deprecated" + note(model.getDeprecationNote()),
+                    eip);
         }
         for (EipModel.EipOptionModel opt : model.getOptions()) {
             if (opt.isDeprecated() && isSet(p, opt)) {
-                add(notes, lineIdx, deprecatedOption(eip, opt));
+                add(notes, lineIdx, deprecatedOption(eip, opt), opt.getName());
             }
         }
     }
@@ -168,7 +193,7 @@ public final class DeprecationChecks {
      * The deprecated parts of a YAML route: the endpoints (with the options of their parameters: block) and the EIPs
      * and EIP options, read from the keys and their indentation.
      */
-    private static void yaml(Map<Integer, List<String>> notes, String content, CamelCatalog catalog) {
+    private static void yaml(Map<Integer, List<Note>> notes, String content, CamelCatalog catalog) {
         EndpointChecks.forEachYamlEndpoint(content, catalog, new ArrayList<>(),
                 (fullUri, rawLine, lineIdx, optionLineMap, eipName, consumerOnly, producerOnly) -> endpoint(
                         notes, catalog, fullUri, lineIdx, optionLineMap));
@@ -180,14 +205,14 @@ public final class DeprecationChecks {
             }
             EipModel eip = eipModel(catalog, key);
             if (eip != null && eip.isDeprecated()) {
-                add(notes, i, "the " + key + " " + what(eip) + " is deprecated" + note(eip.getDeprecationNote()));
+                add(notes, i, "the " + key + " " + what(eip) + " is deprecated" + note(eip.getDeprecationNote()), key);
             }
             String parent = parentKey(lines, i);
             EipModel owner = parent != null ? eipModel(catalog, parent) : null;
             if (owner != null) {
                 for (EipModel.EipOptionModel opt : owner.getOptions()) {
                     if (opt.isDeprecated() && key.equals(opt.getName())) {
-                        add(notes, i, deprecatedOption(parent, opt));
+                        add(notes, i, deprecatedOption(parent, opt), key);
                     }
                 }
             }
@@ -251,10 +276,10 @@ public final class DeprecationChecks {
         return deprecationNote != null && !deprecationNote.isBlank() ? ": " + deprecationNote.strip() : "";
     }
 
-    private static void add(Map<Integer, List<String>> notes, int lineIdx, String message) {
-        List<String> msgs = notes.computeIfAbsent(lineIdx, k -> new ArrayList<>());
-        if (!msgs.contains(message)) {
-            msgs.add(message);
+    private static void add(Map<Integer, List<Note>> notes, int lineIdx, String message, String subject) {
+        List<Note> msgs = notes.computeIfAbsent(lineIdx, k -> new ArrayList<>());
+        if (msgs.stream().noneMatch(n -> n.message().equals(message))) {
+            msgs.add(new Note(message, subject));
         }
     }
 }

@@ -22,10 +22,10 @@ import java.util.List;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.Diagnostic;
+import org.apache.camel.dsl.jbang.assist.Diagnostic.Severity;
 import org.apache.camel.dsl.jbang.assist.RouteModel;
 import org.apache.camel.dsl.jbang.assist.RouteNodes;
-import org.apache.camel.dsl.jbang.core.commands.ai.RouteAssist.Diagnostic;
-import org.apache.camel.dsl.jbang.core.commands.ai.RouteAssist.Severity;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -84,6 +84,10 @@ class RouteAssistTest {
         assertThat(errors.get(0).line()).isEqualTo(6);
         assertThat(errors.get(0).message()).contains("timer: Unknown option 'peroid'").contains("period");
         assertThat(errors.get(0).format()).startsWith("Line 6: ");
+        // the range of the line it is about: the unknown option
+        String line = src.split("\n")[5];
+        assertThat(errors.get(0).code()).isEqualTo(RouteAssist.ROUTE);
+        assertThat(line.substring(errors.get(0).column() - 1, errors.get(0).endColumn() - 1)).isEqualTo("peroid");
     }
 
     @Test
