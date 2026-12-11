@@ -131,8 +131,15 @@ that Camel generated). What changes is what Camel does when the message has no s
 * The MDC (`camel.breadcrumbId`, with xref:components:others:mdc.adoc[camel-mdc] and with the deprecated
   `useMDCLogging`), the backlog tracer, the debugger and the semantic audit report the breadcrumb of the exchange.
   Before, they reported none, so removing the header no longer hides the breadcrumb from them.
-* A new exchange that is created from the exchange and starts its own unit of work (split, wireTap, `onCompletion`)
-  gets the breadcrumb of the exchange as its `breadcrumbId` header, and sends it. Before, it got a new breadcrumb.
+* A new exchange that is created from the exchange and starts its own unit of work (split, wireTap, `onCompletion`,
+  a `seda` endpoint) gets the breadcrumb of the exchange as its `breadcrumbId` header, and sends it. Before, it got a
+  new breadcrumb.
+
+So a route can no longer remove the `breadcrumbId` header to let the exchanges that are created afterwards start a new
+breadcrumb. To do that, also remove the exchange property, after the header: `removeHeader("breadcrumbId")` and then
+`removeProperty("CamelBreadcrumbId")`. The order matters, as removing the header keeps its breadcrumb on the exchange.
+The exchange then has no breadcrumb for the rest of the route, as before. Another way is to set the `breadcrumbId`
+header to a new value, which the exchange and the exchanges created from it then use.
 
 The exchange property is listed with the other exchange properties, for example in a trace, and it is one more MDC key
 with `camel.mdc.customExchangeProperties=*`.

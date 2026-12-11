@@ -32,6 +32,7 @@ import org.apache.camel.support.ExchangeHelper;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
@@ -195,6 +196,21 @@ public class BreadcrumbKeptOnExchangeTest extends ContextTestSupport {
     }
 
     @Test
+    public void testRemovingTheHeaderAndThenThePropertyStartsNewBreadcrumbs() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:fresh");
+        mock.expectedMessageCount(2);
+
+        Exchange out = template.send("direct:fresh", e -> e.getIn().setBody("A,B"));
+
+        assertMockEndpointsSatisfied();
+        assertNull(ExchangeHelper.getBreadcrumbId(out), "The exchange must no longer have a breadcrumb");
+        for (Exchange child : mock.getReceivedExchanges()) {
+            assertEquals(child.getExchangeId(), child.getIn().getHeader(Exchange.BREADCRUMB_ID));
+            assertNotEquals(out.getExchangeId(), child.getIn().getHeader(Exchange.BREADCRUMB_ID));
+        }
+    }
+
+    @Test
     public void testSplitMessageWithItsOwnBreadcrumbKeepsIt() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:splitMessages");
         mock.expectedMessageCount(2);
@@ -349,6 +365,11 @@ public class BreadcrumbKeptOnExchangeTest extends ContextTestSupport {
                 from("direct:split")
                         .removeHeaders("*")
                         .split(body().tokenize(",")).to("mock:split");
+
+                from("direct:fresh")
+                        .removeHeader(Exchange.BREADCRUMB_ID)
+                        .removeProperty(Exchange.BREADCRUMB_ID_PROPERTY)
+                        .split(body().tokenize(",")).to("mock:fresh");
 
                 from("direct:splitMessages")
                         .split(body()).to("mock:splitMessages");
