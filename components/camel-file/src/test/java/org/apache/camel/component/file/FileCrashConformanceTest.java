@@ -146,6 +146,8 @@ class FileCrashConformanceTest {
 
         assertEquals(List.of("f", "f"), readLog(PRE_MOVE_LISTED));
         assertFalse(Files.exists(inbox(PRE_MOVE_LISTED).resolve("work-f.txt")));
+        // the restart moves the listed target by preMove again, and then completes it to the .camel folder
+        assertTrue(Files.exists(inbox(PRE_MOVE_LISTED).resolve(".camel/work-work-f.txt")));
 
         for (String scenario : orphanKept) {
             assertEquals(List.of("f", "g"), readLog(scenario), scenario);
@@ -240,7 +242,8 @@ class FileCrashConformanceTest {
     }
 
     /**
-     * Starts the routes again in a new CamelContext, and waits until each route has completed one file.
+     * Starts the routes again in a new CamelContext, and waits until each route has completed one file. No scenario
+     * expects a failed exchange after the restart, so a failure does not count.
      */
     private void restart(List<String> scenarios) throws Exception {
         CamelContext context = new DefaultCamelContext();
@@ -249,11 +252,12 @@ class FileCrashConformanceTest {
             });
             Map<String, NotifyBuilder> done = new HashMap<>();
             for (String scenario : scenarios) {
-                done.put(scenario, new NotifyBuilder(context).fromRoute(scenario).whenDone(1).create());
+                done.put(scenario, new NotifyBuilder(context).fromRoute(scenario).whenCompleted(1).create());
             }
             context.start();
             for (String scenario : scenarios) {
-                assertTrue(done.get(scenario).matches(20, TimeUnit.SECONDS), scenario + ": no file read after the restart");
+                assertTrue(done.get(scenario).matches(20, TimeUnit.SECONDS),
+                        scenario + ": no file completed after the restart");
             }
         } finally {
             context.stop();

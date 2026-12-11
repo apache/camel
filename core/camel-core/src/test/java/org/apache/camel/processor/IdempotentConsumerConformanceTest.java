@@ -129,7 +129,9 @@ class IdempotentConsumerConformanceTest extends ContextTestSupport {
     private void failWhenSlow(Exchange exchange) throws InterruptedException {
         if ("slow".equals(exchange.getIn().getBody(String.class))) {
             slowInBlock.countDown();
-            releaseSlow.await(20, TimeUnit.SECONDS);
+            if (!releaseSlow.await(20, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("The slow exchange was not released");
+            }
             throw new IllegalStateException("Forced failure");
         }
     }
@@ -284,7 +286,9 @@ class IdempotentConsumerConformanceTest extends ContextTestSupport {
         assertTrue(repository.contains("1"), "The key should be stored when the fast exchange completes");
 
         releaseSlow.countDown();
-        assertNotNull(slow.get(20, TimeUnit.SECONDS).getException());
+        Exception slowFailure = slow.get(20, TimeUnit.SECONDS).getException();
+        assertNotNull(slowFailure, "The slow exchange should fail");
+        assertEquals("Forced failure", slowFailure.getMessage());
         assertFalse(repository.contains("1"), "The failure of the slow exchange should remove the key");
 
         Exchange again = template.send("direct:notEagerConcurrent", exchange -> {

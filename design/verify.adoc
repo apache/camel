@@ -184,11 +184,11 @@ When it runs out, the request is removed from the queue and the exchange fails w
 a route that sends InOut to its own queue with one consumer, does not wait for ever on main: its nested send times out
 and fails the request. The model reports that as a request that fails on a timeout, not as a deadlock, and reports
 NoDeadlock as broken only with `timeout=0` (or a negative value), where the wait has no bound. An outer InOut sender
-gets the failure of the nested send when its own timeout is longer. With both at the default, its own wait started
-first and so ends first (read from the code): it gets its own timeout, and the later failure of the nested send does
-not replace it. For NoLoss and NoDuplicateEffect, a request that times out while it is still in the queue is removed
-from it and has no effect, while one that the consumer has already taken is still routed, so its effect can happen
-although the sender sees the failure.
+gets the failure of the nested send when its own timeout is longer. With both at the default, the outer sender's own
+wait started first and so ends first (read from the code): it gets its own timeout, and the later failure of the
+nested send does not replace it. For NoLoss and NoDuplicateEffect, a request that times out while it is still in the
+queue is removed from it and has no effect, while one that the consumer has already taken is still routed, so its
+effect can happen although the sender sees the failure.
 
 The spike did not check all five under these names. It checked E4 as "the sum survives a restart", which is
 GroupCompletes for one group, and E5 as no lost update, which comes with the model of two instances in phase 2. Atomic

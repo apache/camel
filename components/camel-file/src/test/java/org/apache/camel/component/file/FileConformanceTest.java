@@ -36,17 +36,21 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.spi.IdempotentRepository;
 import org.apache.camel.spi.InMemoryStrategy;
+import org.apache.camel.support.KeyValueIdempotentRepository;
 import org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -268,12 +272,21 @@ class FileConformanceTest {
 
     /**
      * File model, in, noop=true with idempotent=false: noop=true turns idempotent on only when it is not set, so here
-     * the consumer has no idempotent repository, and the file, which stays in the inbox, is read again on every poll.
+     * there is no idempotent check, and the file, which stays in the inbox, is read again on every poll. Without an
+     * idempotentRepository the consumer has none; with one, the consumer keeps it but does not use it, so it gets no
+     * key.
      */
-    @Test
-    void testNoopWithoutIdempotentFileIsReadOnEveryPoll() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void testNoopWithoutIdempotentFileIsReadOnEveryPoll(boolean withRepository) throws Exception {
         Path inbox = writeFile("f.txt", "A");
-        addRoute(inbox, "&noop=true&idempotent=false&filter=#listed", e -> {
+        IdempotentRepository repository = new KeyValueIdempotentRepository();
+        String options = "&noop=true&idempotent=false&filter=#listed";
+        if (withRepository) {
+            context.getRegistry().bind("repository", repository);
+            options += "&idempotentRepository=#repository";
+        }
+        addRoute(inbox, options, e -> {
         });
         NotifyBuilder completed = new NotifyBuilder(context).whenCompleted(1).create();
         context.start();
@@ -285,7 +298,13 @@ class FileConformanceTest {
         assertTrue(read.stream().allMatch("A"::equals));
         assertTrue(Files.exists(inbox.resolve("f.txt")));
         assertFalse(Files.exists(inbox.resolve(".camel")));
-        assertNull(endpoint().getIdempotentRepository());
+        if (withRepository) {
+            assertSame(repository, endpoint().getIdempotentRepository());
+            assertFalse(repository.contains(inbox.resolve("f.txt").toFile().getAbsolutePath()),
+                    "with idempotent=false the consumer should not add the key to the repository");
+        } else {
+            assertNull(endpoint().getIdempotentRepository());
+        }
     }
 
     /**
