@@ -84,8 +84,8 @@ public class Dhis2ComponentTest {
         dhis2Configuration.setPassword("district");
 
         Dhis2Component dhis2Component = new Dhis2Component();
-        IllegalArgumentException exception
-                = assertThrows(IllegalArgumentException.class, () -> dhis2Component.getClient(dhis2Configuration));
+        RuntimeCamelException exception
+                = assertThrows(RuntimeCamelException.class, () -> dhis2Component.getClient(dhis2Configuration));
         assertEquals("baseApiUrl must be set when client is not provided", exception.getMessage());
     }
 
@@ -97,8 +97,8 @@ public class Dhis2ComponentTest {
         dhis2Configuration.setPassword("district");
 
         Dhis2Component dhis2Component = new Dhis2Component();
-        IllegalArgumentException exception
-                = assertThrows(IllegalArgumentException.class, () -> dhis2Component.getClient(dhis2Configuration));
+        RuntimeCamelException exception
+                = assertThrows(RuntimeCamelException.class, () -> dhis2Component.getClient(dhis2Configuration));
         assertEquals("baseApiUrl must be set when client is not provided", exception.getMessage());
     }
 
