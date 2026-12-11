@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.io.StringReader;
 import java.util.ArrayDeque;
@@ -29,11 +29,11 @@ import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
 /**
- * The routes of a Camel XML source for the jump links of the Source tab (CAMEL-25196): each route's from endpoint and
- * the endpoints it sends to, with their lines. The XML is read as a stream, without DTDs or external entities, and
- * nothing of the project is loaded.
+ * The routes of a Camel XML source for the jump links of an editor (CAMEL-25196): each route's from endpoint and the
+ * endpoints it sends to, with their lines. The XML is read as a stream, without DTDs or external entities, and nothing
+ * of the project is loaded.
  */
-final class XmlRouteScanner {
+public final class XmlRouteScanner {
 
     /** The steps whose uri attribute is an endpoint a route sends to. */
     private static final Set<String> SENDING = Set.of("to", "toD", "wireTap", "enrich", "pollEnrich");
@@ -42,7 +42,7 @@ final class XmlRouteScanner {
     }
 
     /** The routes of an XML source; empty when it has none or is not well-formed. */
-    static List<ScannedRoute> scan(String content) {
+    public static List<ScannedRoute> scan(String content) {
         List<ScannedRoute> answer = new ArrayList<>();
         XMLInputFactory factory = XMLInputFactory.newFactory();
         factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);

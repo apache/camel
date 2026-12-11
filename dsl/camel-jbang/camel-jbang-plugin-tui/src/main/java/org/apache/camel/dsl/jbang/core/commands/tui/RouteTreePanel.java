@@ -18,7 +18,6 @@ package org.apache.camel.dsl.jbang.core.commands.tui;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import dev.tamboui.layout.Rect;
@@ -32,6 +31,7 @@ import dev.tamboui.widgets.block.Block;
 import dev.tamboui.widgets.block.BorderType;
 import dev.tamboui.widgets.block.Borders;
 import dev.tamboui.widgets.paragraph.Paragraph;
+import org.apache.camel.dsl.jbang.assist.RouteOutline;
 import org.apache.camel.dsl.jbang.core.commands.tui.diagram.DiagramColors;
 
 /**
@@ -47,10 +47,10 @@ final class RouteTreePanel {
 
     private int scannedHash;
     private String scannedName;
-    private List<YamlRouteNodeScanner.NodeEntry> entries = List.of();
+    private List<RouteOutline.NodeEntry> entries = List.of();
 
     /** The nodes of the route the cursor is in, and which of them is under the cursor (-1 for none). */
-    record RouteTree(String routeId, String fromUri, List<YamlRouteNodeScanner.NodeEntry> nodes, int current) {
+    record RouteTree(String routeId, String fromUri, List<RouteOutline.NodeEntry> nodes, int current) {
     }
 
     /**
@@ -100,11 +100,11 @@ final class RouteTreePanel {
     }
 
     /** The route the cursor is in: the last route that starts at or above it, else the first one. */
-    static RouteTree treeAt(List<YamlRouteNodeScanner.NodeEntry> entries, int cursorRow) {
+    static RouteTree treeAt(List<RouteOutline.NodeEntry> entries, int cursorRow) {
         int start = -1;
         for (int i = 0; i < entries.size(); i++) {
-            YamlRouteNodeScanner.NodeEntry e = entries.get(i);
-            if (e.kind() == YamlRouteNodeScanner.EntryKind.ROUTE && (start < 0 || e.lineIndex() <= cursorRow)) {
+            RouteOutline.NodeEntry e = entries.get(i);
+            if (e.kind() == RouteOutline.EntryKind.ROUTE && (start < 0 || e.lineIndex() <= cursorRow)) {
                 start = i;
             }
         }
@@ -113,11 +113,11 @@ final class RouteTreePanel {
         }
         String routeId = entries.get(start).routeId();
         String fromUri = entries.get(start).fromUri();
-        List<YamlRouteNodeScanner.NodeEntry> nodes = new ArrayList<>();
+        List<RouteOutline.NodeEntry> nodes = new ArrayList<>();
         int current = -1;
         for (int i = start + 1; i < entries.size(); i++) {
-            YamlRouteNodeScanner.NodeEntry e = entries.get(i);
-            if (e.kind() == YamlRouteNodeScanner.EntryKind.ROUTE) {
+            RouteOutline.NodeEntry e = entries.get(i);
+            if (e.kind() == RouteOutline.EntryKind.ROUTE) {
                 break;
             }
             nodes.add(e);
@@ -128,27 +128,19 @@ final class RouteTreePanel {
         return new RouteTree(routeId, fromUri, nodes, current);
     }
 
-    private List<YamlRouteNodeScanner.NodeEntry> scan(List<String> lines, String fileName) {
+    private List<RouteOutline.NodeEntry> scan(List<String> lines, String fileName) {
         int hash = lines.hashCode();
         if (hash == scannedHash && fileName.equals(scannedName)) {
             return entries;
         }
-        String name = fileName.toLowerCase(Locale.ROOT);
-        if (name.endsWith(".yaml") || name.endsWith(".yml")) {
-            entries = YamlRouteNodeScanner.scanLines(lines, fileName);
-        } else if (name.endsWith(".xml") || name.endsWith(".java")) {
-            entries = ModelRouteNodeScanner.scan(fileName, fileName, String.join("\n", lines), Map.of(),
-                    ArchitectureView.catalog());
-        } else {
-            entries = List.of();
-        }
+        entries = RouteOutline.of(fileName, fileName, String.join("\n", lines), Map.of(), ArchitectureView.catalog());
         scannedHash = hash;
         scannedName = fileName;
         return entries;
     }
 
-    private static Line line(List<YamlRouteNodeScanner.NodeEntry> nodes, int idx, boolean current, int width) {
-        YamlRouteNodeScanner.NodeEntry e = nodes.get(idx);
+    private static Line line(List<RouteOutline.NodeEntry> nodes, int idx, boolean current, int width) {
+        RouteOutline.NodeEntry e = nodes.get(idx);
         String prefix = GotoSourceNodePopup.buildTreePrefix(nodes, idx, e);
         String text = e.type() + (e.label().isBlank() ? "" : " " + e.label());
         String mark = current ? "▶" : " ";

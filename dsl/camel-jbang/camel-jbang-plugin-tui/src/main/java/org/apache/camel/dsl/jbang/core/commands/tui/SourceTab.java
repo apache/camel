@@ -60,7 +60,11 @@ import dev.tamboui.widgets.paragraph.Paragraph;
 import dev.tamboui.widgets.scrollbar.ScrollbarState;
 import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.apache.camel.dsl.jbang.assist.DocEntry;
+import org.apache.camel.dsl.jbang.assist.JavaRouteScanner;
 import org.apache.camel.dsl.jbang.assist.ProjectBeans;
+import org.apache.camel.dsl.jbang.assist.RouteOutline;
+import org.apache.camel.dsl.jbang.assist.ScannedRoute;
+import org.apache.camel.dsl.jbang.assist.XmlRouteScanner;
 import org.apache.camel.dsl.jbang.core.commands.RouteDslConverter;
 import org.apache.camel.dsl.jbang.core.commands.ai.KameletChecks;
 import org.apache.camel.util.json.JsonArray;
@@ -281,7 +285,7 @@ class SourceTab extends AbstractTab {
                 sourceViewer.goToLine(gotoLine - 1);
                 return true;
             }
-            YamlRouteNodeScanner.NodeEntry sel = gotoSourceNodePopup.consumeSelection();
+            RouteOutline.NodeEntry sel = gotoSourceNodePopup.consumeSelection();
             if (sel != null) {
                 openFileAt(sel.filePath(), sel.lineIndex());
             }
@@ -1390,27 +1394,24 @@ class SourceTab extends AbstractTab {
         sourceViewer.reloadIfShowing(file);
     }
 
-    private List<YamlRouteNodeScanner.NodeEntry> buildSourceNodeIndex() {
-        List<YamlRouteNodeScanner.NodeEntry> nodes = new ArrayList<>();
+    private List<RouteOutline.NodeEntry> buildSourceNodeIndex() {
+        List<RouteOutline.NodeEntry> nodes = new ArrayList<>();
         Map<String, Supplier<String>> javaSources = null;
         for (FilesBrowser.FileEntry entry : entries) {
             if (entry.directory()) {
                 continue;
             }
             Path path = Path.of(entry.path());
-            if (isJavaRouteFile(path)
-                    || isCamelSourceFile(path) && path.getFileName().toString().toLowerCase().endsWith(".xml")) {
-                String content = readQuietly(path);
-                if (content != null) {
-                    if (javaSources == null) {
-                        javaSources = javaSources(routeSources());
-                    }
-                    nodes.addAll(ModelRouteNodeScanner.scan(
-                            path.toString(), path.getFileName().toString(), content, javaSources,
-                            ArchitectureView.catalog()));
+            boolean model = isJavaRouteFile(path)
+                    || isCamelSourceFile(path) && path.getFileName().toString().toLowerCase().endsWith(".xml");
+            String content = model || isCamelSourceFile(path) && SourceEditAssist.isYamlFile(path)
+                    ? readQuietly(path) : null;
+            if (content != null) {
+                if (model && javaSources == null) {
+                    javaSources = javaSources(routeSources());
                 }
-            } else if (isCamelSourceFile(path) && SourceEditAssist.isYamlFile(path)) {
-                nodes.addAll(YamlRouteNodeScanner.scanFile(path));
+                nodes.addAll(RouteOutline.of(
+                        path.toString(), path.getFileName().toString(), content, javaSources, ArchitectureView.catalog()));
             }
         }
         return nodes;

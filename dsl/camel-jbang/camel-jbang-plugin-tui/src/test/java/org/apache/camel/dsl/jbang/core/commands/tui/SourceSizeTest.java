@@ -78,7 +78,6 @@ class SourceSizeTest {
             SourceViewer.renderEditMode 256
             TuiToolDefinitions.addInteractionTools 183
             TuiToolDefinitions.addStructuredDataTools 226
-            YamlRouteNodeScanner.scanLines 162
             """;
 
     @Test
