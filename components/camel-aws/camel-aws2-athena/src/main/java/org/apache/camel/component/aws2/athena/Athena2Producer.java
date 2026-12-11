@@ -16,7 +16,9 @@
  */
 package org.apache.camel.component.aws2.athena;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 import org.apache.camel.Endpoint;
@@ -261,6 +263,7 @@ public class Athena2Producer extends DefaultProducer {
         ResultConfiguration.Builder resultConfiguration = ResultConfiguration.builder();
         EncryptionOption encryptionOption = determineEncryptionOption(exchange);
         String kmsKey = determineKmsKey(exchange);
+        boolean hasResultConfiguration = false;
         if (ObjectHelper.isNotEmpty(encryptionOption) || ObjectHelper.isNotEmpty(kmsKey)) {
 
             if (ObjectHelper.isEmpty(encryptionOption)) {
@@ -272,16 +275,17 @@ public class Athena2Producer extends DefaultProducer {
             encryptionConfiguration.kmsKey(kmsKey);
 
             resultConfiguration.encryptionConfiguration(encryptionConfiguration.build());
+            hasResultConfiguration = true;
         }
 
         String outputLocation = determineOutputLocation(exchange);
         if (ObjectHelper.isNotEmpty(outputLocation)) {
             resultConfiguration.outputLocation(outputLocation);
+            hasResultConfiguration = true;
         }
 
         // Only set result configuration if there's something to configure
-        if (ObjectHelper.isNotEmpty(encryptionOption) || ObjectHelper.isNotEmpty(kmsKey)
-                || ObjectHelper.isNotEmpty(outputLocation)) {
+        if (hasResultConfiguration) {
             request.resultConfiguration(resultConfiguration.build());
         }
 
@@ -361,10 +365,12 @@ public class Athena2Producer extends DefaultProducer {
                 () -> getConfiguration().getClientRequestToken(),
                 "client request token");
 
-        // Make the token unique per attempt to ensure Athena treats each attempt as a new query,
-        // even on the first attempt (attempt 0), so tokens are always unique across retries.
-        if (ObjectHelper.isNotEmpty(baseToken)) {
-            return baseToken + "-attempt-" + attemptNumber;
+        // On the first attempt, send the token unchanged so Athena can deduplicate the initial call.
+        // On retries, derive a fixed-length token from the base token and attempt number so that
+        // each retry is treated as a new query while staying within Athena's 32-128 character limit.
+        if (ObjectHelper.isNotEmpty(baseToken) && attemptNumber > 0) {
+            return UUID.nameUUIDFromBytes(
+                    (baseToken + "#" + attemptNumber).getBytes(StandardCharsets.UTF_8)).toString();
         }
 
         return baseToken;
