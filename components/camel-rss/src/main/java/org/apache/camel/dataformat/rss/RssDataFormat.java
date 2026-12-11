@@ -18,6 +18,8 @@ package org.apache.camel.dataformat.rss;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 
 import com.rometools.rome.feed.synd.SyndFeed;
 import org.apache.camel.Exchange;
@@ -64,7 +66,9 @@ public class RssDataFormat extends ServiceSupport implements DataFormat, DataFor
     public void marshal(Exchange exchange, Object body, OutputStream out) throws Exception {
         SyndFeed feed = ExchangeHelper.convertToMandatoryType(exchange, SyndFeed.class, body);
         String xml = RssConverter.feedToXml(feed);
-        out.write(xml.getBytes());
+        // SyndFeedOutput writes the encoding of the feed in the prolog, so the bytes must use it too
+        String encoding = feed.getEncoding();
+        out.write(xml.getBytes(encoding != null ? Charset.forName(encoding) : StandardCharsets.UTF_8));
     }
 
     @Override

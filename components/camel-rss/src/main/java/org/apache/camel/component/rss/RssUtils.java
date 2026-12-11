@@ -17,7 +17,10 @@
 package org.apache.camel.component.rss;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.URLConnection;
 
 import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.io.FeedException;
@@ -35,17 +38,30 @@ public final class RssUtils {
     }
 
     public static SyndFeed createFeed(String feedUri, ClassLoader classLoader) throws Exception {
+        return createFeed(feedUri, classLoader, 0, 0);
+    }
+
+    public static SyndFeed createFeed(String feedUri, ClassLoader classLoader, int connectTimeout, int readTimeout)
+            throws Exception {
         ClassLoader tccl = Thread.currentThread().getContextClassLoader();
         try {
             Thread.currentThread().setContextClassLoader(classLoader);
-            return createSyndFeed(feedUri);
+            return createSyndFeed(feedUri, connectTimeout, readTimeout);
         } finally {
             Thread.currentThread().setContextClassLoader(tccl);
         }
     }
 
-    private static SyndFeed createSyndFeed(String feedUri) throws IOException, FeedException {
-        try (XmlReader reader = new XmlReader(URI.create(feedUri).toURL())) {
+    private static SyndFeed createSyndFeed(String feedUri, int connectTimeout, int readTimeout)
+            throws IOException, FeedException {
+        URLConnection connection = URI.create(feedUri).toURL().openConnection();
+        connection.setConnectTimeout(connectTimeout);
+        connection.setReadTimeout(readTimeout);
+        InputStream in = connection.getInputStream();
+        // for http, the Content-Type header can give the charset of the feed, as XmlReader(URL) did
+        try (XmlReader reader = connection instanceof HttpURLConnection
+                ? new XmlReader(in, connection.getContentType(), true)
+                : new XmlReader(in, true)) {
             SyndFeedInput input = new SyndFeedInput();
             return input.build(reader);
         }

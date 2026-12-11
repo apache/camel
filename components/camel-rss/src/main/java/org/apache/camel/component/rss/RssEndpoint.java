@@ -33,6 +33,7 @@ import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.EndpointServiceLocation;
 import org.apache.camel.spi.UriEndpoint;
+import org.apache.camel.spi.UriParam;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,6 +50,14 @@ import org.slf4j.LoggerFactory;
                                                  + " unless feedHeader=false"))
 public class RssEndpoint extends FeedEndpoint implements EndpointServiceLocation {
     protected static final Logger LOG = LoggerFactory.getLogger(RssEndpoint.class);
+
+    @UriParam(defaultValue = "30000",
+              description = "The timeout in milliseconds to connect to the server of the feed. 0 means no timeout.")
+    private int connectTimeout = 30000;
+    @UriParam(defaultValue = "30000",
+              description = "The timeout in milliseconds to wait for data from the server of the feed once connected. 0"
+                            + " means no timeout.")
+    private int readTimeout = 30000;
 
     public RssEndpoint() {
     }
@@ -109,5 +118,21 @@ public class RssEndpoint extends FeedEndpoint implements EndpointServiceLocation
         RssPollingConsumer answer = new RssPollingConsumer(this, processor);
         configureConsumer(answer);
         return answer;
+    }
+
+    public int getConnectTimeout() {
+        return connectTimeout;
+    }
+
+    public void setConnectTimeout(int connectTimeout) {
+        this.connectTimeout = connectTimeout;
+    }
+
+    public int getReadTimeout() {
+        return readTimeout;
+    }
+
+    public void setReadTimeout(int readTimeout) {
+        this.readTimeout = readTimeout;
     }
 }
