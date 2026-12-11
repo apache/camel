@@ -98,7 +98,7 @@ public class A2AProducer extends DefaultProducer {
         String baseUrl = resolveBaseUrl();
         A2AAuthHandler.ProducerAuth producerAuth
                 = endpoint.getAuthHandler().resolveProducerAuth(exchange, endpoint.getCamelContext(),
-                        endpoint.getResolvedCard());
+                        endpoint.getResolvedCard(), () -> endpoint.verifyMutualTlsAt(URI.create(baseUrl)));
         String taskId = exchange.getMessage().getHeader(A2AConstants.TASK_ID, String.class);
         String path = protocol.resolvePath(operationType, resolveResourceId(exchange, operationType, taskId));
         String httpMethod = protocol.resolveHttpMethod(operationType);
@@ -313,7 +313,7 @@ public class A2AProducer extends DefaultProducer {
                 return cardSourceUrl;
             }
             throw new IllegalStateException(
-                    "Cannot send configured producer credentials without an explicit host or HTTP(S) agentCardSource");
+                    "Configured producer credentials (apiKey, bearerToken, oauthProfile or TLS key managers) require an explicit host or HTTP(S) agentCardSource");
         }
 
         // 2. Try supportedInterfaces from resolved card
@@ -357,7 +357,8 @@ public class A2AProducer extends DefaultProducer {
 
     private boolean hasConfiguredProducerCredentials() {
         A2AConfiguration config = endpoint.getConfiguration();
-        return config.getApiKey() != null || config.getBearerToken() != null || config.getOauthProfile() != null;
+        return config.getApiKey() != null || config.getBearerToken() != null || config.getOauthProfile() != null
+                || endpoint.hasClientKeyManagers();
     }
 
     private static String buildUrlFromConfig(String host, Integer port, String basePath) {

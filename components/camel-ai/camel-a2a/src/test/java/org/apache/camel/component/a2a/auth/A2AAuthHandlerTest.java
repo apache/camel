@@ -292,7 +292,7 @@ class A2AAuthHandlerTest extends CamelTestSupport {
     }
 
     @Test
-    void producerFailsWithAHintForTheSchemeTypeWithoutACredentialHeader() {
+    void customSchemeHandlerCannotSubstituteForAMutualTlsCredential() {
         SecurityScheme mtls = new SecurityScheme();
         mtls.setMtlsSecurityScheme(new SecurityScheme.MutualTlsSecurityScheme());
         AgentCard card = new AgentCard.Builder()
@@ -324,7 +324,7 @@ class A2AAuthHandlerTest extends CamelTestSupport {
         assertThatThrownBy(() -> handler.resolveProducerAuth(new DefaultExchange(context), context, card))
                 .isInstanceOf(RuntimeCamelException.class)
                 .hasMessageContaining("tls")
-                .hasMessageContaining("sends no credential header")
+                .hasMessageContaining("sslContextParameters with a client key")
                 .hasMessageNotContaining("bearerToken");
     }
 

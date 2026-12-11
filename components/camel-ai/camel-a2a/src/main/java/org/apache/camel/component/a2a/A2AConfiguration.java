@@ -21,6 +21,7 @@ import org.apache.camel.component.a2a.operation.A2AOperations;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
+import org.apache.camel.support.jsse.SSLContextParameters;
 
 /**
  * Configuration for the A2A component.
@@ -86,6 +87,13 @@ public class A2AConfiguration {
                             + " in the registry. The fields that it sets replace those of the card from agentCardSource,"
                             + " and the name, description and version options replace its fields in turn.")
     private AgentCard agentCard;
+
+    @UriParam(label = "security")
+    @Metadata(description = "SSL configuration for HTTPS card discovery on producers and consumers, and for producer calls."
+                            + " Configure key managers with a client key for mutual TLS. Any configured TLS key managers restrict"
+                            + " the initial producer destination to host or the HTTP(S) agentCardSource origin."
+                            + " Enabling followRedirects allows subsequent requests to other HTTPS origins.")
+    private SSLContextParameters sslContextParameters;
 
     @UriParam(label = "security")
     @Metadata(description = "The name of a camel-oauth profile, for the security schemes of type oauth2, openIdConnect"
@@ -389,6 +397,14 @@ public class A2AConfiguration {
 
     public void setApiKeyHeader(String apiKeyHeader) {
         this.apiKeyHeader = apiKeyHeader;
+    }
+
+    public SSLContextParameters getSslContextParameters() {
+        return sslContextParameters;
+    }
+
+    public void setSslContextParameters(SSLContextParameters sslContextParameters) {
+        this.sslContextParameters = sslContextParameters;
     }
 
     public String getBearerToken() {

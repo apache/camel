@@ -45,7 +45,8 @@ public class StaticEndpointBuilders {
      * end with .json gets the path /.well-known/agent-card.json. The consumer
      * serves the card as its own. The producer calls the URL that the card
      * gives for protocolBinding, or this URL without the well-known path when
-     * the card gives none or when apiKey, bearerToken or oauthProfile is set.
+     * the card gives none or when apiKey, bearerToken, oauthProfile or TLS key
+     * managers are configured.
      * 
      * @param path agentCardSource
      * @return the dsl builder
@@ -72,7 +73,8 @@ public class StaticEndpointBuilders {
      * end with .json gets the path /.well-known/agent-card.json. The consumer
      * serves the card as its own. The producer calls the URL that the card
      * gives for protocolBinding, or this URL without the well-known path when
-     * the card gives none or when apiKey, bearerToken or oauthProfile is set.
+     * the card gives none or when apiKey, bearerToken, oauthProfile or TLS key
+     * managers are configured.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
