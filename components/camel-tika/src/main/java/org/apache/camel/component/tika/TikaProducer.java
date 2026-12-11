@@ -98,16 +98,15 @@ public class TikaProducer extends DefaultProducer {
             return configuredLoader;
         }
 
-        ClassLoader classLoader = endpoint.getCamelContext().getApplicationContextClassLoader();
-        if (classLoader == null) {
-            classLoader = Thread.currentThread().getContextClassLoader();
-        }
-        if (classLoader == null) {
-            classLoader = TikaProducer.class.getClassLoader();
-        }
-
+        TikaComponent component = (TikaComponent) endpoint.getComponent();
         String configFile = tikaConfiguration.getTikaConfigFile();
-        return configFile == null ? TikaLoader.loadDefault(classLoader) : TikaLoader.load(Path.of(configFile), classLoader);
+        return configFile == null
+                ? component.getOrCreateDefaultTikaLoader()
+                : TikaLoader.load(Path.of(configFile), component.resolveClassLoader());
+    }
+
+    TikaLoader getTikaLoader() {
+        return tikaLoader;
     }
 
     @Override
