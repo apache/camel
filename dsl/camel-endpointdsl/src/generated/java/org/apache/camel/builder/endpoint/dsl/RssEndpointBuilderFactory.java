@@ -46,7 +46,8 @@ public interface RssEndpointBuilderFactory {
 
         /**
          * The timeout in milliseconds to connect to the server of the feed. 0
-         * means no timeout.
+         * or less uses the default of the JVM, which is no timeout unless the
+         * sun.net.client.defaultConnectTimeout system property is set.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -62,7 +63,8 @@ public interface RssEndpointBuilderFactory {
         }
         /**
          * The timeout in milliseconds to connect to the server of the feed. 0
-         * means no timeout.
+         * or less uses the default of the JVM, which is no timeout unless the
+         * sun.net.client.defaultConnectTimeout system property is set.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -78,7 +80,9 @@ public interface RssEndpointBuilderFactory {
         }
         /**
          * The timeout in milliseconds to wait for data from the server of the
-         * feed once connected. 0 means no timeout.
+         * feed once connected. 0 or less uses the default of the JVM, which is
+         * no timeout unless the sun.net.client.defaultReadTimeout system
+         * property is set.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -94,7 +98,9 @@ public interface RssEndpointBuilderFactory {
         }
         /**
          * The timeout in milliseconds to wait for data from the server of the
-         * feed once connected. 0 means no timeout.
+         * feed once connected. 0 or less uses the default of the JVM, which is
+         * no timeout unless the sun.net.client.defaultReadTimeout system
+         * property is set.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
