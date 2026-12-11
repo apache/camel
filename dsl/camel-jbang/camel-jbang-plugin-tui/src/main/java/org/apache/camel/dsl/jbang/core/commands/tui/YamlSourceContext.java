@@ -293,7 +293,22 @@ final class YamlSourceContext {
     }
 
     YamlUriContext findUriContext(int row) {
+        return uriContext(row, editState.getLine(row), false);
+    }
+
+    /**
+     * The uri at the cursor when its scheme is typed and the cursor is in its path, before any ?: the prefix is the uri
+     * up to the cursor (CAMEL-28275).
+     */
+    YamlUriContext findUriPathContext(int row, int col) {
         String lineText = editState.getLine(row);
+        return uriContext(row, lineText.substring(0, Math.max(0, Math.min(col, lineText.length()))), true);
+    }
+
+    /**
+     * @param path whether the scheme is typed and the path is completed, else the scheme itself
+     */
+    private YamlUriContext uriContext(int row, String lineText, boolean path) {
         String trimmed = lineText.trim();
         if (trimmed.startsWith("- ")) {
             trimmed = trimmed.substring(2).trim();
@@ -309,7 +324,7 @@ final class YamlSourceContext {
                 value = value.substring(0, value.length() - 1);
             }
             // if value already contains a colon, scheme is already typed
-            if (value.contains(":")) {
+            if (!fits(value, path)) {
                 return null;
             }
             // walk up to find the parent EIP
@@ -344,7 +359,7 @@ final class YamlSourceContext {
                 if (value.endsWith("\"") || value.endsWith("'")) {
                     value = value.substring(0, value.length() - 1);
                 }
-                if (value.contains(":")) {
+                if (!fits(value, path)) {
                     return null;
                 }
                 boolean consumer = CONSUMER_EIPS.contains(eipName);
@@ -352,6 +367,11 @@ final class YamlSourceContext {
             }
         }
         return null;
+    }
+
+    /** A scheme being typed has no colon yet; a path being typed has the colon and no ? of the options yet. */
+    private static boolean fits(String value, boolean path) {
+        return path ? value.indexOf(':') > 0 && value.indexOf('?') < 0 : !value.contains(":");
     }
 
     int deriveBlankLineIndent(int fromRow) {

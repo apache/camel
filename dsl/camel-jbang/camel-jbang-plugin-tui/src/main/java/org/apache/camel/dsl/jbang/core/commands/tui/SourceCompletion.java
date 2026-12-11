@@ -29,6 +29,7 @@ import dev.tamboui.terminal.Frame;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.MouseEvent;
 import dev.tamboui.widgets.input.TextAreaState;
+import org.apache.camel.dsl.jbang.core.commands.ai.EndpointPathCompletions;
 
 import static org.apache.camel.dsl.jbang.core.commands.tui.YamlSourceContext.*;
 
@@ -53,7 +54,7 @@ class SourceCompletion {
         void markDirty();
     }
 
-    private record UriCompletion(int row, int endCol, String prefix, String suffix) {
+    private record UriCompletion(int row, int endCol, String prefix, String suffix, boolean path) {
     }
 
     private record SimpleCompletion(int row, int endCol, SimpleCompletionContext context) {
@@ -313,7 +314,9 @@ class SourceCompletion {
             String scheme = before.substring(0, colon);
             int q = before.indexOf('?');
             if (q < 0) {
-                // the path of the uri: what goes there is the component's own
+                // the path of the uri: the Kamelet of kamelet:, the api and method of an API component
+                // (CAMEL-28275); what goes there for other components is their own
+                openPathAutocomplete(row, col, c.role(), before);
                 return true;
             }
             int sep = Math.max(before.lastIndexOf('?'), before.lastIndexOf('&'));
@@ -344,8 +347,30 @@ class SourceCompletion {
             if (colon < 0) {
                 autocompletePopup.setTitlePrefix("Components");
             }
-            pendingUriCompletion = new UriCompletion(row, col, prefix, suffix);
+            pendingUriCompletion = new UriCompletion(row, col, prefix, suffix, false);
         }
+        return true;
+    }
+
+    /**
+     * The completion of the path segment at the cursor of an endpoint uri, in any DSL: the Kamelets of kamelet:, the
+     * api names and method names of an API component (CAMEL-28275).
+     *
+     * @param  before the uri up to the cursor
+     * @return        whether there are names to choose from
+     */
+    private boolean openPathAutocomplete(int row, int col, String role, String before) {
+        if (autocompleteProvider == null) {
+            return false;
+        }
+        List<AutocompletePopup.CompletionItem> items = autocompleteProvider.provide("yaml-path:" + role + "|" + before);
+        if (items == null || items.isEmpty()) {
+            return false;
+        }
+        String prefix = EndpointPathCompletions.prefix(before);
+        autocompletePopup = new AutocompletePopup(items, prefix, prefix, true);
+        autocompletePopup.setTitlePrefix(before.startsWith("kamelet:") ? "Kamelets" : before.substring(0, before.indexOf(':')));
+        pendingUriCompletion = new UriCompletion(row, col, prefix, "", true);
         return true;
     }
 
@@ -575,13 +600,24 @@ class SourceCompletion {
         String line = editState.getLine(jc.row());
         int from = editState.cursorCol();
         int end = from;
-        while (end < line.length() && isUriWordChar(line.charAt(end), jc.suffix())) {
+        while (end < line.length()
+                && (jc.path() ? isPathChar(line.charAt(end)) : isUriWordChar(line.charAt(end), jc.suffix()))) {
             end++;
         }
         SourceEditorNavigation.deleteForwardTo(editState, end);
         // the : or = the name is followed by is not doubled when it is there already
         boolean hasSuffix = !jc.suffix().isEmpty() && line.startsWith(jc.suffix(), end);
-        editState.insert(item.key() + (hasSuffix ? "" : jc.suffix()));
+        String text = item.insertText();
+        if (jc.path() && text.endsWith("/") && line.startsWith("/", end)) {
+            // the / after an api name is there already
+            text = text.substring(0, text.length() - 1);
+        }
+        editState.insert(text + (hasSuffix ? "" : jc.suffix()));
+    }
+
+    /** A character of a path segment: up to the / between segments, the ? of the options, or the end of the uri. */
+    private static boolean isPathChar(char c) {
+        return Character.isLetterOrDigit(c) || c == '-' || c == '_' || c == '.';
     }
 
     /** A character of the name or value being completed: up to the : of a component, the = of an option, the & or ". */
@@ -641,6 +677,15 @@ class SourceCompletion {
             trimmed = trimmed.substring(2).trim();
         } else if (trimmed.equals("-")) {
             trimmed = "";
+        }
+
+        // the path of a uri whose scheme is typed: the Kamelet of kamelet:, the api and method of an API component
+        // (CAMEL-28275)
+        YamlUriContext pathCtx = yaml.findUriPathContext(row, editState.cursorCol());
+        if (pathCtx != null
+                && openPathAutocomplete(row, editState.cursorCol(), pathCtx.consumer() ? "consumer" : "producer",
+                        pathCtx.prefix())) {
+            return;
         }
 
         // try component name completion on uri: lines first
