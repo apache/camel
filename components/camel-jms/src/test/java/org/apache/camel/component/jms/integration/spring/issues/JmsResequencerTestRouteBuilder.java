@@ -26,7 +26,10 @@ public class JmsResequencerTestRouteBuilder extends RouteBuilder {
     @Override
     public void configure() {
         from("activemq:queue:in1").resequence().body().batch().size(100).timeout(10000L).to("mock:result");
-        from("activemq:queue:in2").resequence().header("num").stream().timeout(2000L).to("mock:result");
+        // the first element of a stream is delivered only after the timeout, and an out of sequence element waits this
+        // long for its predecessor. The messages are sent in reverse order, so the timeout must be longer than the time
+        // to send all of them, also on a slow machine, and shorter than the time that the test waits for the result
+        from("activemq:queue:in2").resequence().header("num").stream().timeout(10000L).to("mock:result");
     }
 
 }

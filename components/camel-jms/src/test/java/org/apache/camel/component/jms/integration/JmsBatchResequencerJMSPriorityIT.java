@@ -43,8 +43,7 @@ public class JmsBatchResequencerJMSPriorityIT extends AbstractJMSTest {
     protected ProducerTemplate template;
     protected ConsumerTemplate consumer;
 
-    @BeforeEach
-    void sendMessages() {
+    private void sendMessages() {
         // must use preserveMessageQos=true to be able to specify the JMSPriority to be used
         template.sendBodyAndHeader("jms:queue:JmsBatchResequencerJMSPriorityTest?preserveMessageQos=true", "A", "JMSPriority",
                 6);
@@ -69,7 +68,10 @@ public class JmsBatchResequencerJMSPriorityIT extends AbstractJMSTest {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("G", "A", "B", "E", "H", "C", "D", "F");
 
-        MockEndpoint.assertIsSatisfied(context, 5, TimeUnit.SECONDS);
+        // sent once the expectation is set, as the batch is sent as soon as it is complete
+        sendMessages();
+
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
     }
 
     @Override
@@ -86,8 +88,9 @@ public class JmsBatchResequencerJMSPriorityIT extends AbstractJMSTest {
                 from("jms:queue:JmsBatchResequencerJMSPriorityTest")
                         // sort by JMSPriority by allowing duplicates (message can have same JMSPriority)
                         // and use reverse ordering so 9 is first output (most important), and 0 is last
-                        // use batch mode and fire every 3rd second
-                        .resequence(header("JMSPriority")).batch().timeout(3000).allowDuplicates().reverse()
+                        // use batch mode and fire when all 8 messages are received (the long timeout is only a
+                        // safety net, as a timeout shorter than a pause while sending would emit an incomplete batch)
+                        .resequence(header("JMSPriority")).batch().size(8).timeout(60000).allowDuplicates().reverse()
                         .to("mock:result");
                 // END SNIPPET: e1
             }
