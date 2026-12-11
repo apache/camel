@@ -44,6 +44,10 @@ class DiagnosticTest {
         Diagnostic whole = Diagnostic.parse("The file is empty", Severity.ERROR, null);
         assertThat(whole.line()).isZero();
         assertThat(whole.format()).isEqualTo("The file is empty");
+
+        // a message over several lines, and none at all
+        assertThat(Diagnostic.parse("Line 2: first\nsecond", Severity.ERROR, null).message()).isEqualTo("first\nsecond");
+        assertThat(Diagnostic.parse(null, Severity.ERROR, null).format()).isEmpty();
     }
 
     @Test

@@ -48,6 +48,7 @@ public record Diagnostic(int line, int column, int endColumn, Severity severity,
         INFO
     }
 
+    // (?s): a message may have several lines, which all belong to it
     private static final Pattern LINE_PREFIX = Pattern.compile("(?s)^Line (\\d+): (.*)");
 
     /** A diagnostic of a whole line. */
@@ -69,11 +70,12 @@ public record Diagnostic(int line, int column, int endColumn, Severity severity,
      * A diagnostic from a message as the checks write it, "Line N: message", or a message about the whole source.
      */
     public static Diagnostic parse(String text, Severity severity, String code) {
-        Matcher m = LINE_PREFIX.matcher(text != null ? text : "");
+        String safe = text != null ? text : "";
+        Matcher m = LINE_PREFIX.matcher(safe);
         if (m.matches()) {
             return new Diagnostic(Integer.parseInt(m.group(1)), severity, code, m.group(2));
         }
-        return new Diagnostic(0, severity, code, text);
+        return new Diagnostic(0, severity, code, safe);
     }
 
     /**
