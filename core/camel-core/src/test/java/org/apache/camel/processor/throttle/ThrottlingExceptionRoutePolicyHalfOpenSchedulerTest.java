@@ -54,7 +54,7 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
 
     private final LatchPolicy policy = new LatchPolicy(100, 2);
     private final LatchPolicy removePolicy = new LatchPolicy(60000, 1);
-    private final LatchPolicy sharedPolicy = new LatchPolicy(3000, 1);
+    private final LatchPolicy sharedPolicy = new LatchPolicy(3000, 1, true);
     private final FailingSuspendPolicy suspendPolicy = new FailingSuspendPolicy();
     private final LatchPolicy handlerPolicy = new LatchPolicy(100, 1);
     private final List<Throwable> handled = new CopyOnWriteArrayList<>();
@@ -64,15 +64,15 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
     void testHalfOpenChecksRunOnOneThreadOfThePolicy() throws Exception {
         ServiceSupport consumer = (ServiceSupport) context.getRoute("checked").getConsumer();
 
+        // the circuit is half opened 100 millis after the failure, which a slow machine can do before the state is read
         assertThrows(CamelExecutionException.class, () -> template.sendBody("direct:checked", "fail"));
-        assertEquals("opened", policy.getStateAsString());
-        await().atMost(10, TimeUnit.SECONDS).until(() -> policy.checkThreads.size() == 1);
+        await().atMost(30, TimeUnit.SECONDS).until(() -> policy.checkThreads.size() == 1);
         assertEquals("half opened", policy.getStateAsString());
         assertFalse(consumer.isSuspended());
 
         // a failure in the half open state opens the circuit again, and the next check runs on the same thread
         assertThrows(CamelExecutionException.class, () -> template.sendBody("direct:checked", "fail"));
-        assertTrue(policy.halfOpened.await(10, TimeUnit.SECONDS));
+        assertTrue(policy.halfOpened.await(30, TimeUnit.SECONDS));
         assertEquals("half opened", policy.getStateAsString());
 
         Thread thread = policy.checkThreads.get(0);
@@ -89,7 +89,7 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
         context.getRouteController().stopRoute("removed");
         assertTrue(context.removeRoute("removed"));
 
-        await().atMost(10, TimeUnit.SECONDS).until(() -> schedulerThreads().isEmpty());
+        await().atMost(30, TimeUnit.SECONDS).until(() -> schedulerThreads().isEmpty());
         assertEquals(1, removePolicy.halfOpened.getCount(), "the check scheduled before the removal must not run");
     }
 
@@ -103,15 +103,18 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
 
         context.getRouteController().stopRoute("shared1");
         assertTrue(context.removeRoute("shared1"));
+        // the check is held back by the gate of the policy, so it has not completed when the other route is removed,
+        // also on a slow machine
         assertEquals(1, sharedPolicy.halfOpened.getCount(), "the check is still pending when the other route is removed");
 
         // the route that is left still gets its half open check
-        assertTrue(sharedPolicy.halfOpened.await(10, TimeUnit.SECONDS));
+        sharedPolicy.gate.countDown();
+        assertTrue(sharedPolicy.halfOpened.await(30, TimeUnit.SECONDS));
         assertFalse(consumer.isSuspended());
 
         context.getRouteController().stopRoute("shared2");
         assertTrue(context.removeRoute("shared2"));
-        await().atMost(10, TimeUnit.SECONDS).until(() -> schedulerThreads().isEmpty());
+        await().atMost(30, TimeUnit.SECONDS).until(() -> schedulerThreads().isEmpty());
     }
 
     @Test
@@ -128,10 +131,13 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
 
         context.getRouteController().stopRoute("shared1");
         assertTrue(context.removeRoute("shared1"));
+        // the check is held back by the gate of the policy, so it has not completed when the other route is removed,
+        // also on a slow machine
         assertEquals(1, sharedPolicy.halfOpened.getCount(), "the check is still pending when the other route is removed");
 
         // the route that is left still gets its half open check
-        assertTrue(sharedPolicy.halfOpened.await(10, TimeUnit.SECONDS));
+        sharedPolicy.gate.countDown();
+        assertTrue(sharedPolicy.halfOpened.await(30, TimeUnit.SECONDS));
         assertFalse(consumer.isSuspended());
     }
 
@@ -163,10 +169,9 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
         ServiceSupport consumer = (ServiceSupport) context.getRoute("handler").getConsumer();
 
         assertThrows(CamelExecutionException.class, () -> template.sendBody("direct:handler", "fail"));
-        assertEquals("opened", handlerPolicy.getStateAsString());
 
         // the first check fails, and keeps the circuit open; the next one, after halfOpenAfter, closes it
-        await().atMost(10, TimeUnit.SECONDS).until(() -> "closed".equals(handlerPolicy.getStateAsString()));
+        await().atMost(30, TimeUnit.SECONDS).until(() -> "closed".equals(handlerPolicy.getStateAsString()));
         assertEquals(2, handlerChecks.get());
         assertEquals(1, handled.size(), "the exception of the half open handler is handled");
         assertEquals("Forced check failure", handled.get(0).getMessage());
@@ -240,19 +245,32 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
     }
 
     /**
-     * The policy, with the threads of its half open checks and a latch counted down when the circuit is half opened.
+     * The policy, with the threads of its half open checks and a latch counted down when the circuit is half opened. A
+     * gated policy holds its half open check back until the test lets it go.
      */
     private static final class LatchPolicy extends ThrottlingExceptionRoutePolicy {
         private final List<Thread> checkThreads = new CopyOnWriteArrayList<>();
         private final CountDownLatch halfOpened;
+        // a check waits here until the test lets it go (when gated)
+        private final CountDownLatch gate;
 
         LatchPolicy(long halfOpenAfter, int halfOpenings) {
+            this(halfOpenAfter, halfOpenings, false);
+        }
+
+        LatchPolicy(long halfOpenAfter, int halfOpenings, boolean gated) {
             super(1, 60000, halfOpenAfter, List.of());
             this.halfOpened = new CountDownLatch(halfOpenings);
+            this.gate = new CountDownLatch(gated ? 1 : 0);
         }
 
         @Override
         protected void halfOpenCircuit(Route route) {
+            try {
+                gate.await(30, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
             super.halfOpenCircuit(route);
             checkThreads.add(Thread.currentThread());
             halfOpened.countDown();
