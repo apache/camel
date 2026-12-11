@@ -1261,6 +1261,22 @@ processes at most one message at a time, where it previously had no limit.
 When `concurrentConsumers` is not set at all and `virtualThreadPerTask=true`, the behaviour is
 unchanged: the default of 1 is still changed to 0 (no limit).
 
+=== camel-servicenow - each identifier value is sent as one path segment
+
+The producer now sends each value that it puts into the path of a request as exactly one path segment: the table
+name (`CamelServiceNowTable` header or `table` option), the record id (`CamelServiceNowSysId` header), the user id
+and the cart item id of the service catalog cart (`CamelServiceNowUserId` and `CamelServiceNowCartItemId` headers),
+the API version (`CamelServiceNowApiVersion` header or `apiVersion` option), and the `table` and `sys_id` of the
+import result that `retrieveTargetRecordOnImport` reads back. The value is percent-encoded as UTF-8: a `/`, `:`,
+`?`, `#` or `%` is sent as `%XX`, and a space as `%20`. Before, the values were put into the path as they were, so a
+value with a `/` was sent as several segments, and a `%XX` sequence in a value was sent as an escape instead of as
+its characters. A value of `.` or `..` now fails the exchange with an `IllegalArgumentException` before any request
+is sent. Values made of letters, digits and `_`, such as sys_ids, table names and API versions like `v1`, are sent as
+before. If a route percent-encoded such a value itself, remove that encoding, as the `%` is now encoded again.
+
+The `Authorization` header (Basic or OAuth) is added only to requests for the scheme, host and port of the configured
+`apiUrl`; the client does not send a request for another address.
+
 === camel-test-citrus - missing binary validation module now fails instead of silently falling back
 
 When a `citrus:validate/...?messageType=BINARY` (or `BINARY_BASE64`, `GZIP_BASE64`) endpoint
