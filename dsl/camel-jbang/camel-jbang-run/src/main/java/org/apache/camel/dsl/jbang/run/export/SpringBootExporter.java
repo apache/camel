@@ -33,6 +33,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.run.common.CamelJBangConstants;
@@ -397,25 +399,28 @@ class SpringBootExporter extends Exporter {
 
     /**
      * Legacy processing for catalog-provided templates that use {{ .Name }} syntax.
+     * <p>
+     * The values are inserted literally, never as a regular expression replacement, as they may hold {@code $} and
+     * {@code \}, such as a dependency version {@code ${citrus.version}}.
      */
-    private String processLegacyPomTemplate(
+    String processLegacyPomTemplate(
             String context, String[] ids, String repos, Set<String> deps, CamelCatalog catalog) {
-        context = context.replaceAll("\\{\\{ \\.GroupId }}", ids[0]);
-        context = context.replaceAll("\\{\\{ \\.ArtifactId }}", ids[1]);
-        context = context.replaceAll("\\{\\{ \\.Version }}", ids[2]);
-        context = context.replaceAll("\\{\\{ \\.SpringBootVersion }}", request.springBootVersion);
-        context = context.replaceAll("\\{\\{ \\.JavaVersion }}", request.javaVersion);
-        context = context.replaceAll("\\{\\{ \\.CamelVersion }}", request.camelVersion);
-        context = context.replaceAll("\\{\\{ \\.CamelSpringBootVersion }}",
+        context = context.replace("{{ .GroupId }}", ids[0]);
+        context = context.replace("{{ .ArtifactId }}", ids[1]);
+        context = context.replace("{{ .Version }}", ids[2]);
+        context = context.replace("{{ .SpringBootVersion }}", request.springBootVersion);
+        context = context.replace("{{ .JavaVersion }}", request.javaVersion);
+        context = context.replace("{{ .CamelVersion }}", request.camelVersion);
+        context = context.replace("{{ .CamelSpringBootVersion }}",
                 Objects.requireNonNullElseGet(request.camelSpringBootVersion, () -> request.camelVersion));
-        context = context.replaceFirst("\\{\\{ \\.ProjectBuildOutputTimestamp }}", this.getBuildMavenProjectDate());
+        context = replaceFirstLiteral(context, "{{ .ProjectBuildOutputTimestamp }}", this.getBuildMavenProjectDate());
         context = replaceBuildProperties(context);
 
         if (repos == null || repos.isEmpty()) {
-            context = context.replaceFirst("\\{\\{ \\.MavenRepositories }}", "");
+            context = replaceFirstLiteral(context, "{{ .MavenRepositories }}", "");
         } else {
             String s = legacyMavenRepositoriesAsPomXml(repos);
-            context = context.replaceFirst("\\{\\{ \\.MavenRepositories }}", s);
+            context = replaceFirstLiteral(context, "{{ .MavenRepositories }}", s);
         }
 
         List<MavenGav> gavs = new ArrayList<>();
@@ -456,7 +461,7 @@ class SpringBootExporter extends Exporter {
             }
             if ("lib".equals(gav.getPackaging())) {
                 sb.append("            <scope>system</scope>\n");
-                sb.append("            <systemPath>\\$\\{project.basedir}/lib/").append(gav.getArtifactId()).append("-")
+                sb.append("            <systemPath>${project.basedir}/lib/").append(gav.getArtifactId()).append("-")
                         .append(gav.getVersion()).append(".jar</systemPath>\n");
             } else if ("camel-kamelets-utils".equals(gav.getArtifactId())) {
                 sb.append("            <exclusions>\n");
@@ -468,8 +473,12 @@ class SpringBootExporter extends Exporter {
             }
             sb.append("        </dependency>\n");
         }
-        context = context.replaceFirst("\\{\\{ \\.CamelDependencies }}", sb.toString());
+        context = replaceFirstLiteral(context, "{{ .CamelDependencies }}", sb.toString());
         return context;
+    }
+
+    private static String replaceFirstLiteral(String context, String placeholder, String value) {
+        return context.replaceFirst(Pattern.quote(placeholder), Matcher.quoteReplacement(value));
     }
 
     /**
