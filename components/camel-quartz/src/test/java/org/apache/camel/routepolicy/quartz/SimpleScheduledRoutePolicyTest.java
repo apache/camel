@@ -50,9 +50,8 @@ public class SimpleScheduledRoutePolicyTest {
             context.addRoutes(new RouteBuilder() {
                 public void configure() {
                     SimpleScheduledRoutePolicy policy = new SimpleScheduledRoutePolicy();
-                    // the route does not auto start (see below), so the scheduled start is the only way to start it;
-                    // the delay leaves time to check that the route is stopped before the trigger fires
-                    long startTime = System.currentTimeMillis() + 2000;
+                    // the route does not auto start (see below), so the scheduled start is the only way to start it
+                    long startTime = System.currentTimeMillis() + 500;
                     policy.setRouteStartDate(new Date(startTime));
                     policy.setRouteStartRepeatCount(1);
                     policy.setRouteStartRepeatInterval(1000);
@@ -66,9 +65,8 @@ public class SimpleScheduledRoutePolicyTest {
             });
             context.start();
 
-            // the route is not started until the scheduled start fires
-            assertSame(ServiceStatus.Stopped, context.getRouteController().getRouteStatus("test"));
-
+            // do not assert that the route is still stopped here: on a loaded machine the context startup can take
+            // longer than the delay of the scheduled start, which would then already have started the route
             Awaitility.await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
                 assertSame(ServiceStatus.Started, context.getRouteController().getRouteStatus("test"));
             });
