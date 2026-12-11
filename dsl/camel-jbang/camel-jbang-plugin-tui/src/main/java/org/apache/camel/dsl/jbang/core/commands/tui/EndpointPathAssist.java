@@ -22,13 +22,15 @@ import java.util.List;
 import java.util.Set;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.core.commands.ai.DeprecationChecks;
 import org.apache.camel.dsl.jbang.core.commands.ai.EndpointPathCompletions;
 import org.apache.camel.dsl.jbang.core.commands.ai.KameletDefinitions;
 
 /**
- * The Source tab's side of what the catalog and the Kamelets say about an endpoint: the names for the path of a uri and
- * the properties of a Kamelet (CAMEL-28275). The knowledge is in camel-jbang core ({@link EndpointPathCompletions});
- * this turns it into popup items.
+ * The Source tab's side of what the catalog and the Kamelets say about an endpoint: the names for the path of a uri,
+ * the properties of a Kamelet, and the deprecated parts of a route as notes (CAMEL-28275). The knowledge is in
+ * camel-jbang core ({@link EndpointPathCompletions}, {@link DeprecationChecks}); this turns it into popup items and
+ * notes.
  */
 final class EndpointPathAssist {
 
@@ -106,5 +108,23 @@ final class EndpointPathAssist {
                     AutocompletePopup.KAMELET_GROUP + def.name(), p.required()));
         }
         return items;
+    }
+
+    /**
+     * The notes of a route file, followed by the deprecated components, endpoint options, EIPs and EIP options it uses.
+     */
+    static List<String> withDeprecations(SourceEditAssist assist, Path file, String content, List<String> notes) {
+        CamelCatalog catalog = assist.validationCatalog();
+        if (catalog == null || file == null || file.getFileName() == null) {
+            return notes;
+        }
+        List<String> deprecated
+                = DeprecationChecks.notes(file.getFileName().toString(), content, catalog, assist.javaSources());
+        if (deprecated.isEmpty()) {
+            return notes;
+        }
+        List<String> answer = new ArrayList<>(notes != null ? notes : List.of());
+        answer.addAll(deprecated);
+        return answer;
     }
 }

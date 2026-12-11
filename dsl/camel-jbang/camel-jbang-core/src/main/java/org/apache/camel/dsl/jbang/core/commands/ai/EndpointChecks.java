@@ -71,6 +71,36 @@ final class EndpointChecks {
 
     public static List<String> validateYamlEndpoints(String content, CamelCatalog catalog) {
         List<String> errors = new ArrayList<>();
+        forEachYamlEndpoint(content, catalog, errors,
+                (fullUri, rawLine, lineIdx, optionLineMap, eipName, consumerOnly, producerOnly) -> checkUri(
+                        errors, catalog, fullUri, rawLine, lineIdx, optionLineMap, eipName, consumerOnly, producerOnly,
+                        false));
+        return errors;
+    }
+
+    /** An endpoint of a YAML route, with the options of its parameters: block added to its uri. */
+    @FunctionalInterface
+    interface YamlEndpointVisitor {
+
+        /**
+         * @param fullUri       the uri with all its options
+         * @param rawLine       the source line of the uri
+         * @param lineIdx       the index of the line of the uri
+         * @param optionLineMap the index of the line of each option under parameters:
+         * @param eipName       the EIP of the uri: from, to, toD...
+         */
+        void visit(
+                String fullUri, String rawLine, int lineIdx, Map<String, Integer> optionLineMap, String eipName,
+                boolean consumerOnly, boolean producerOnly);
+    }
+
+    /**
+     * Walks the endpoints of a YAML route. The mistakes of the way an endpoint is written (several endpoints in one
+     * to:, a producer-only component in a from:, options in the uri and under parameters:) go to the errors; an
+     * endpoint with the first two is not visited.
+     */
+    static void forEachYamlEndpoint(
+            String content, CamelCatalog catalog, List<String> errors, YamlEndpointVisitor visitor) {
         String[] lines = content.split("\n", -1);
 
         for (int i = 0; i < lines.length; i++) {
@@ -238,10 +268,8 @@ final class EndpointChecks {
                 }
             }
 
-            checkUri(errors, catalog, uriBuilder.toString(), line, i, optionLineMap, eipName, consumerOnly, producerOnly,
-                    false);
+            visitor.visit(uriBuilder.toString(), line, i, optionLineMap, eipName, consumerOnly, producerOnly);
         }
-        return errors;
     }
 
     /**
