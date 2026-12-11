@@ -42,6 +42,7 @@ public enum ExchangePropertyKey {
     BATCH_COMPLETE(Exchange.BATCH_COMPLETE),
     BATCH_INDEX(Exchange.BATCH_INDEX),
     BATCH_SIZE(Exchange.BATCH_SIZE),
+    BREADCRUMB_ID(Exchange.BREADCRUMB_ID_PROPERTY),
     CHARSET_NAME(Exchange.CHARSET_NAME),
     CIRCUIT_BREAKER_RESPONSE_SUCCESSFUL_EXECUTION(CircuitBreakerConstants.RESPONSE_SUCCESSFUL_EXECUTION),
     CIRCUIT_BREAKER_RESPONSE_FROM_FALLBACK(CircuitBreakerConstants.RESPONSE_FROM_FALLBACK),
@@ -140,6 +141,8 @@ public enum ExchangePropertyKey {
                 return BATCH_INDEX;
             case Exchange.BATCH_SIZE:
                 return BATCH_SIZE;
+            case Exchange.BREADCRUMB_ID_PROPERTY:
+                return BREADCRUMB_ID;
             case Exchange.CHARSET_NAME:
                 return CHARSET_NAME;
             case CircuitBreakerConstants.RESPONSE_SUCCESSFUL_EXECUTION:

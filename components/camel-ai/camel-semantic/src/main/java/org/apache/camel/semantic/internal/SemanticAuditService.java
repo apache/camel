@@ -34,6 +34,7 @@ import java.util.function.Supplier;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.builder.ThreadPoolBuilder;
 import org.apache.camel.semantic.LoggingSemanticAuditSink;
@@ -671,6 +672,11 @@ public final class SemanticAuditService extends ServiceSupport {
                 fields.put("executingRouteId", executingRoute);
             }
             Object breadcrumb = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID);
+            if (breadcrumb == null && Boolean.TRUE.equals(exchange.getContext().isUseBreadcrumb())) {
+                // the header may be gone (headers removed, or the original message restored): use the breadcrumb that
+                // the exchange keeps, as it is, so nothing is converted here either
+                breadcrumb = exchange.getProperty(ExchangePropertyKey.BREADCRUMB_ID);
+            }
             // Preserve Camel's exact identifier; auditing must not generate or rewrite it.
             if (breadcrumb instanceof String text && !text.isBlank() && text.equals(safe(text))) {
                 fields.put("breadcrumbId", text);

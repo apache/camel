@@ -38,6 +38,7 @@ import org.apache.camel.Route;
 import org.apache.camel.spi.BacklogTracerEventMessage;
 import org.apache.camel.spi.Language;
 import org.apache.camel.support.CamelContextHelper;
+import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.LoggerHelper;
 import org.apache.camel.support.MessageHelper;
 import org.apache.camel.support.PatternHelper;
@@ -186,7 +187,7 @@ public class BacklogTracer extends ServiceSupport implements org.apache.camel.sp
         String toNodeLabel = StringHelper.limitLength(node.getLabel(), 50, "...");
         String exchangeId = exchange.getExchangeId();
         String correlationExchangeId = exchange.getProperty(ExchangePropertyKey.CORRELATION_ID, String.class);
-        String breadcrumbId = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID, String.class);
+        String breadcrumbId = ExchangeHelper.getBreadcrumbId(exchange);
         int level = node.getLevel();
         String fromRouteId = exchange.getFromRouteId();
         String source = LoggerHelper.getLineNumberLoggerName(node);
@@ -240,7 +241,8 @@ public class BacklogTracer extends ServiceSupport implements org.apache.camel.sp
                 // fallback to exchange ID / correlation ID matching when breadcrumb is not set
                 boolean match;
                 if (bid != null && event.getBreadcrumbId() != null) {
-                    match = bid.equals(event.getBreadcrumbId());
+                    // also the same exchange with another breadcrumb, as a route can set its own breadcrumb
+                    match = bid.equals(event.getBreadcrumbId()) || (tid != null && tid.equals(event.getExchangeId()));
                 } else {
                     match = tid == null || tid.equals(event.getExchangeId())
                             || tid.equals(event.getCorrelationExchangeId());

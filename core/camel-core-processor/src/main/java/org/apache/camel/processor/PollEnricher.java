@@ -395,6 +395,12 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
             }
         }
 
+        if (resourceExchange != null) {
+            // the polled message brings its breadcrumb as a header: the breadcrumb that its exchange keeps must not
+            // replace the one of this exchange, when the exchange properties are copied
+            resourceExchange.removeProperty(ExchangePropertyKey.BREADCRUMB_ID);
+        }
+
         // remember current redelivery stats from internal state
         // (headers may have been stripped by removeHeaders("*"))
         int savedRedeliveryCounter = exchange.getExchangeExtension().getRedeliveryCounter();
