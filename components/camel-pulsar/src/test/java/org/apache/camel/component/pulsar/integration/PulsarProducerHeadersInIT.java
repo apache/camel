@@ -30,7 +30,6 @@ import org.apache.camel.component.pulsar.utils.message.PulsarMessageHeaders;
 import org.apache.camel.spi.Registry;
 import org.apache.pulsar.client.api.PulsarClient;
 import org.apache.pulsar.client.api.PulsarClientException;
-import org.apache.pulsar.client.impl.ClientBuilderImpl;
 import org.junit.jupiter.api.Test;
 
 public class PulsarProducerHeadersInIT extends PulsarITSupport {
@@ -75,7 +74,7 @@ public class PulsarProducerHeadersInIT extends PulsarITSupport {
     }
 
     private PulsarClient givenPulsarClient() throws PulsarClientException {
-        return new ClientBuilderImpl()
+        return PulsarClient.builder()
                 .serviceUrl(getPulsarBrokerUrl())
                 .ioThreads(1)
                 .listenerThreads(1)
