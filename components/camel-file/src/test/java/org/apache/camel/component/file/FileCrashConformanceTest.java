@@ -29,10 +29,13 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.builder.NotifyBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.apache.camel.component.file.FileCrashApp.AFTER_COMPLETION;
+import static org.apache.camel.component.file.FileCrashApp.FILE_LOCK;
 import static org.apache.camel.component.file.FileCrashApp.IDEMPOTENT_FILE_REPOSITORY;
+import static org.apache.camel.component.file.FileCrashApp.IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY;
 import static org.apache.camel.component.file.FileCrashApp.MARKER_FILE;
 import static org.apache.camel.component.file.FileCrashApp.MARKER_FILE_KEEP_ORPHAN;
 import static org.apache.camel.component.file.FileCrashApp.MID_ROUTE;
@@ -40,6 +43,8 @@ import static org.apache.camel.component.file.FileCrashApp.NOOP;
 import static org.apache.camel.component.file.FileCrashApp.NOOP_FILE_REPOSITORY;
 import static org.apache.camel.component.file.FileCrashApp.PLAIN;
 import static org.apache.camel.component.file.FileCrashApp.PRE_MOVE;
+import static org.apache.camel.component.file.FileCrashApp.PRE_MOVE_LISTED;
+import static org.apache.camel.component.file.FileCrashApp.RENAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -67,18 +72,36 @@ class FileCrashConformanceTest {
      * <li>crash: the file stays in the inbox, and the restart reads it again;</li>
      * <li>limitation rule preMove: the file was moved to the preMove folder before the route, so the crash leaves it
      * there and the restart does not read it;</li>
+     * <li>the condition of the preMove rule: with preMove=work-${file:name} the target is in the inbox under a name
+     * that is not hidden, so the restart lists it and reads the file again;</li>
      * <li>limitation rule readLock=markerFile with readLockDeleteOrphanLockFiles=false: the crash leaves the .camelLock
      * file, and the restart does not pick up the file it marks;</li>
      * <li>readLock=markerFile with the default readLockDeleteOrphanLockFiles=true: the restart deletes the .camelLock
      * file and reads the file again;</li>
+     * <li>readLock=fileLock and readLock=rename, with the default readLockDeleteOrphanLockFiles=true: both write the
+     * .camelLock file too, but do nothing on startup, so the crash leaves the .camelLock file whatever
+     * readLockDeleteOrphanLockFiles says, and the restart does not pick up the file it marks. This pins main as it is
+     * today: when CAMEL-27913 makes readLock=rename delete its orphan lock files, the rename case fails on purpose, as
+     * does the fileLock case when CAMEL-28274 does the same for readLock=fileLock, and the model changes with them.
+     * readLock=fileLock is not supported on Windows, so the case does not run there;</li>
      * <li>idempotent=true with a FileIdempotentRepository: with the default idempotentEager=true the consumer stores
      * the key when it picks the file, before the route, so the crash leaves the key in the file store although the
-     * route never completed, and the restart skips the file, which stays in the inbox.</li>
+     * route never completed, and the restart skips the file, which stays in the inbox;</li>
+     * <li>idempotent=true with idempotentEager=false and a FileIdempotentRepository: the key is stored only when the
+     * exchange completes, so there is no key at the crash, and the restart reads the file again.</li>
      * </ul>
      */
     @Test
     void testCrashWhileRouted() throws Exception {
-        List<String> scenarios = List.of(PLAIN, PRE_MOVE, MARKER_FILE_KEEP_ORPHAN, MARKER_FILE, IDEMPOTENT_FILE_REPOSITORY);
+        // the scenarios that keep the orphan .camelLock file at the restart
+        List<String> orphanKept = new ArrayList<>(List.of(MARKER_FILE_KEEP_ORPHAN, RENAME));
+        if (!OS.WINDOWS.isCurrentOs()) {
+            orphanKept.add(FILE_LOCK);
+        }
+        List<String> scenarios = new ArrayList<>(
+                List.of(PLAIN, PRE_MOVE, PRE_MOVE_LISTED, MARKER_FILE, IDEMPOTENT_FILE_REPOSITORY,
+                        IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY));
+        scenarios.addAll(orphanKept);
         for (String scenario : scenarios) {
             writeFile(scenario, "f.txt", "f");
         }
@@ -90,17 +113,27 @@ class FileCrashConformanceTest {
         assertTrue(Files.exists(inbox(PLAIN).resolve("f.txt")));
         assertFalse(Files.exists(inbox(PRE_MOVE).resolve("f.txt")));
         assertTrue(Files.exists(inbox(PRE_MOVE).resolve("work/f.txt")));
-        for (String scenario : List.of(MARKER_FILE_KEEP_ORPHAN, MARKER_FILE)) {
+        assertFalse(Files.exists(inbox(PRE_MOVE_LISTED).resolve("f.txt")));
+        assertTrue(Files.exists(inbox(PRE_MOVE_LISTED).resolve("work-f.txt")));
+        List<String> markerFiles = new ArrayList<>(orphanKept);
+        markerFiles.add(MARKER_FILE);
+        for (String scenario : markerFiles) {
             assertTrue(Files.exists(inbox(scenario).resolve("f.txt")), scenario);
             assertTrue(Files.exists(inbox(scenario).resolve("f.txt.camelLock")), scenario);
         }
         assertTrue(Files.exists(inbox(IDEMPOTENT_FILE_REPOSITORY).resolve("f.txt")));
         assertTrue(repositoryKeys(IDEMPOTENT_FILE_REPOSITORY).contains(key(IDEMPOTENT_FILE_REPOSITORY, "f.txt")),
                 "the key of f.txt is stored before the route, so it is in the file store at the crash");
+        assertTrue(Files.exists(inbox(IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY).resolve("f.txt")));
+        assertFalse(repositoryKeys(IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY)
+                .contains(key(IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY, "f.txt")),
+                "with idempotentEager=false the key of f.txt is stored on completion, so it is not in the file store");
 
         // g.txt is sorted after f.txt, so the poll that reads g.txt has tried f.txt before
         writeFile(PRE_MOVE, "g.txt", "g");
-        writeFile(MARKER_FILE_KEEP_ORPHAN, "g.txt", "g");
+        for (String scenario : orphanKept) {
+            writeFile(scenario, "g.txt", "g");
+        }
         writeFile(IDEMPOTENT_FILE_REPOSITORY, "g.txt", "g");
         restart(scenarios);
 
@@ -111,9 +144,14 @@ class FileCrashConformanceTest {
         assertEquals(List.of("f", "g"), readLog(PRE_MOVE));
         assertTrue(Files.exists(inbox(PRE_MOVE).resolve("work/f.txt")));
 
-        assertEquals(List.of("f", "g"), readLog(MARKER_FILE_KEEP_ORPHAN));
-        assertTrue(Files.exists(inbox(MARKER_FILE_KEEP_ORPHAN).resolve("f.txt")));
-        assertTrue(Files.exists(inbox(MARKER_FILE_KEEP_ORPHAN).resolve("f.txt.camelLock")));
+        assertEquals(List.of("f", "f"), readLog(PRE_MOVE_LISTED));
+        assertFalse(Files.exists(inbox(PRE_MOVE_LISTED).resolve("work-f.txt")));
+
+        for (String scenario : orphanKept) {
+            assertEquals(List.of("f", "g"), readLog(scenario), scenario);
+            assertTrue(Files.exists(inbox(scenario).resolve("f.txt")), scenario);
+            assertTrue(Files.exists(inbox(scenario).resolve("f.txt.camelLock")), scenario);
+        }
 
         assertEquals(List.of("f", "f"), readLog(MARKER_FILE));
         assertTrue(Files.exists(inbox(MARKER_FILE).resolve(".camel/f.txt")));
@@ -123,6 +161,12 @@ class FileCrashConformanceTest {
         assertEquals(List.of("f", "g"), readLog(IDEMPOTENT_FILE_REPOSITORY));
         assertTrue(Files.exists(inbox(IDEMPOTENT_FILE_REPOSITORY).resolve("f.txt")));
         assertTrue(Files.exists(inbox(IDEMPOTENT_FILE_REPOSITORY).resolve(".camel/g.txt")));
+
+        assertEquals(List.of("f", "f"), readLog(IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY));
+        assertTrue(Files.exists(inbox(IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY).resolve(".camel/f.txt")));
+        assertFalse(Files.exists(inbox(IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY).resolve("f.txt")));
+        assertTrue(repositoryKeys(IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY)
+                .contains(key(IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY, "f.txt")));
     }
 
     /**

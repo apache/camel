@@ -267,6 +267,49 @@ class FileConformanceTest {
     }
 
     /**
+     * File model, in, noop=true with idempotent=false: noop=true turns idempotent on only when it is not set, so here
+     * the consumer has no idempotent repository, and the file, which stays in the inbox, is read again on every poll.
+     */
+    @Test
+    void testNoopWithoutIdempotentFileIsReadOnEveryPoll() throws Exception {
+        Path inbox = writeFile("f.txt", "A");
+        addRoute(inbox, "&noop=true&idempotent=false&filter=#listed", e -> {
+        });
+        NotifyBuilder completed = new NotifyBuilder(context).whenCompleted(1).create();
+        context.start();
+
+        assertTrue(completed.matches(10, TimeUnit.SECONDS));
+        awaitMorePolls(3);
+        // a poll routes the file it lists before the next poll lists it again, so 3 more listings mean 3 reads or more
+        assertTrue(read.size() >= 3, "the file must be read again by the later polls, read: " + read);
+        assertTrue(read.stream().allMatch("A"::equals));
+        assertTrue(Files.exists(inbox.resolve("f.txt")));
+        assertFalse(Files.exists(inbox.resolve(".camel")));
+        assertNull(endpoint().getIdempotentRepository());
+    }
+
+    /**
+     * File model, in, read lock: readLock=changed writes the .camelLock marker file when it takes the read lock, so the
+     * marker is there while the route processes the file, and it is deleted when the exchange completes.
+     */
+    @Test
+    void testChangedReadLockWritesMarkerFile() throws Exception {
+        Path inbox = writeFile("f.txt", "A");
+        AtomicBoolean markerWhileRouted = new AtomicBoolean();
+        // the file does not change, so the read lock is taken after one check interval
+        addRoute(inbox, "&readLock=changed&readLockCheckInterval=10",
+                e -> markerWhileRouted.set(Files.exists(inbox.resolve("f.txt.camelLock"))));
+        NotifyBuilder completed = new NotifyBuilder(context).whenCompleted(1).create();
+        context.start();
+
+        assertTrue(completed.matches(10, TimeUnit.SECONDS));
+        assertTrue(markerWhileRouted.get(), "the marker file must be there while the route processes the file");
+        assertFalse(Files.exists(inbox.resolve("f.txt.camelLock")));
+        assertTrue(Files.exists(inbox.resolve(".camel/f.txt")));
+        assertEquals(List.of("A"), read);
+    }
+
+    /**
      * File model, out (producer): the file producer has written the file when its exchange completes, and the file is
      * then the input of a route that reads that directory.
      */

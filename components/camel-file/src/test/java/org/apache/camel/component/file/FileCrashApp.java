@@ -47,13 +47,18 @@ final class FileCrashApp {
 
     static final String PLAIN = "plain";
     static final String PRE_MOVE = "preMove";
+    static final String PRE_MOVE_LISTED = "preMoveListed";
     static final String MARKER_FILE_KEEP_ORPHAN = "markerFileKeepOrphan";
     static final String MARKER_FILE = "markerFile";
+    static final String FILE_LOCK = "fileLock";
+    static final String RENAME = "rename";
     static final String NOOP = "noop";
     static final String NOOP_FILE_REPOSITORY = "noopFileRepository";
     static final String IDEMPOTENT_FILE_REPOSITORY = "idempotentFileRepository";
+    static final String IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY = "idempotentNotEagerFileRepository";
     /** The scenarios with a FileIdempotentRepository, bound under the name of the scenario. */
-    private static final List<String> FILE_REPOSITORIES = List.of(NOOP_FILE_REPOSITORY, IDEMPOTENT_FILE_REPOSITORY);
+    private static final List<String> FILE_REPOSITORIES
+            = List.of(NOOP_FILE_REPOSITORY, IDEMPOTENT_FILE_REPOSITORY, IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY);
 
     static final int HALTED = 137;
     static final int NO_CRASH = 2;
@@ -133,11 +138,16 @@ final class FileCrashApp {
         return switch (scenario) {
             case PLAIN -> "";
             case PRE_MOVE -> "&preMove=work";
+            case PRE_MOVE_LISTED -> "&preMove=work-${file:name}";
             case MARKER_FILE_KEEP_ORPHAN -> "&readLock=markerFile&readLockDeleteOrphanLockFiles=false";
             case MARKER_FILE -> "&readLock=markerFile";
+            case FILE_LOCK -> "&readLock=fileLock";
+            case RENAME -> "&readLock=rename";
             case NOOP -> "&noop=true";
             case NOOP_FILE_REPOSITORY -> "&noop=true&idempotentRepository=#" + NOOP_FILE_REPOSITORY;
             case IDEMPOTENT_FILE_REPOSITORY -> "&idempotent=true&idempotentRepository=#" + IDEMPOTENT_FILE_REPOSITORY;
+            case IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY -> "&idempotent=true&idempotentEager=false&idempotentRepository=#"
+                                                         + IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY;
             default -> throw new IllegalArgumentException("Unknown scenario: " + scenario);
         };
     }
