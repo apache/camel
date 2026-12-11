@@ -121,7 +121,7 @@ public class JcrConsumer extends DefaultConsumer {
         if (value == null || value.trim().isEmpty()) {
             return null;
         }
-        return Arrays.stream(value.trim().split(",")).map(String::trim).toArray(String[]::new);
+        return Arrays.stream(value.trim().split(",")).map(String::trim).filter(s -> !s.isEmpty()).toArray(String[]::new);
     }
 
     private void unregisterListenerAndLogoutSession() throws RepositoryException {

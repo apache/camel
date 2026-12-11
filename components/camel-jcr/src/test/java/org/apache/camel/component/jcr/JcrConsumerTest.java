@@ -101,6 +101,64 @@ public class JcrConsumerTest extends CamelTestSupport {
     }
 
     @Test
+    public void testIgnoresEmptyFilterEntries() throws Exception {
+        String firstUuid = "00000000-0000-0000-0000-000000000001";
+        String secondUuid = "00000000-0000-0000-0000-000000000002";
+        ObservationManager manager = mock(ObservationManager.class);
+        Session session = createSession(manager);
+        when(repository.login((Credentials) null)).thenReturn(session);
+
+        Consumer consumer = createConsumer(
+                " , " + firstUuid + ",, , " + secondUuid + ", ",
+                " , nt:folder,, , nt:unstructured, ");
+        try {
+            consumer.start();
+            awaitRegistration(manager, new String[] { firstUuid, secondUuid }, new String[] { "nt:folder", "nt:unstructured" });
+        } finally {
+            consumer.stop();
+        }
+        verify(session).logout();
+    }
+
+    @Test
+    public void testSeparatorOnlyFilters() throws Exception {
+        ObservationManager manager = mock(ObservationManager.class);
+        Session session = createSession(manager);
+        when(repository.login((Credentials) null)).thenReturn(session);
+
+        Consumer consumer = createConsumer(" , , ", ",,");
+        try {
+            consumer.start();
+            awaitRegistration(manager, new String[0], new String[0]);
+        } finally {
+            consumer.stop();
+        }
+        verify(session).logout();
+    }
+
+    @Test
+    public void testReconnectAfterSessionExpires() throws Exception {
+        ObservationManager firstManager = mock(ObservationManager.class);
+        ObservationManager secondManager = mock(ObservationManager.class);
+        Session firstSession = createSession(firstManager);
+        Session secondSession = createSession(secondManager);
+        when(repository.login((Credentials) null)).thenReturn(firstSession, secondSession);
+
+        Consumer consumer = createConsumer(null, null);
+        try {
+            consumer.start();
+            awaitRegistration(firstManager, null, null);
+            when(firstSession.isLive()).thenReturn(false);
+            awaitRegistration(secondManager, null, null);
+            verify(firstSession).logout();
+        } finally {
+            consumer.stop();
+        }
+        verify(secondManager).removeEventListener(any(EventListener.class));
+        verify(secondSession).logout();
+    }
+
+    @Test
     public void testWhitespaceOnlyFiltersRemainUnrestricted() throws Exception {
         ObservationManager manager = mock(ObservationManager.class);
         Session session = createSession(manager);
