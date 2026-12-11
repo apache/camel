@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -48,15 +48,15 @@ class YamlRouteNodeScannerTest {
         Path file = tempDir.resolve("route.camel.yaml");
         Files.writeString(file, yaml);
 
-        List<YamlRouteNodeScanner.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
+        List<RouteOutline.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
 
         assertThat(entries).hasSize(3);
-        assertThat(entries.get(0).kind()).isEqualTo(YamlRouteNodeScanner.EntryKind.ROUTE);
+        assertThat(entries.get(0).kind()).isEqualTo(RouteOutline.EntryKind.ROUTE);
         assertThat(entries.get(0).routeId()).isEqualTo("myRoute");
         assertThat(entries.get(0).fromUri()).isEqualTo("timer:tick");
         assertThat(entries.get(0).lineIndex()).isEqualTo(2);
 
-        assertThat(entries.get(1).kind()).isEqualTo(YamlRouteNodeScanner.EntryKind.PROCESSOR);
+        assertThat(entries.get(1).kind()).isEqualTo(RouteOutline.EntryKind.PROCESSOR);
         assertThat(entries.get(1).type()).isEqualTo("log");
         assertThat(entries.get(1).label()).isEqualTo("hello");
         assertThat(entries.get(1).lineIndex()).isEqualTo(5);
@@ -79,7 +79,7 @@ class YamlRouteNodeScannerTest {
         Path file = tempDir.resolve("route.camel.yaml");
         Files.writeString(file, yaml);
 
-        List<YamlRouteNodeScanner.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
+        List<RouteOutline.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
 
         assertThat(entries.get(0).routeId()).isEqualTo("my-topic");
         assertThat(entries.get(0).fromUri()).isEqualTo("kafka:my-topic");
@@ -97,9 +97,9 @@ class YamlRouteNodeScannerTest {
         Path file = tempDir.resolve("route.camel.yaml");
         Files.writeString(file, yaml);
 
-        List<YamlRouteNodeScanner.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
+        List<RouteOutline.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
 
-        assertThat(entries.get(0).kind()).isEqualTo(YamlRouteNodeScanner.EntryKind.ROUTE);
+        assertThat(entries.get(0).kind()).isEqualTo(RouteOutline.EntryKind.ROUTE);
         assertThat(entries.get(0).lineIndex()).isEqualTo(0);
         assertThat(entries.get(1).type()).isEqualTo("setBody");
         assertThat(entries.get(1).label()).isEqualTo("test");
@@ -123,7 +123,7 @@ class YamlRouteNodeScannerTest {
         Path file = tempDir.resolve("route.camel.yaml");
         Files.writeString(file, yaml);
 
-        List<YamlRouteNodeScanner.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
+        List<RouteOutline.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
 
         assertThat(entries.get(0).routeId()).isEqualTo("myRoute");
         assertThat(entries.get(1).routeId()).isEqualTo("myRoute");
@@ -146,7 +146,7 @@ class YamlRouteNodeScannerTest {
         Path file = tempDir.resolve("routes.camel.yaml");
         Files.writeString(file, yaml);
 
-        List<YamlRouteNodeScanner.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
+        List<RouteOutline.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
 
         assertThat(entries).hasSize(2);
         assertThat(entries.get(0).routeId()).isEqualTo("myRoute");
@@ -169,7 +169,7 @@ class YamlRouteNodeScannerTest {
         Path file = tempDir.resolve("routes.camel.yaml");
         Files.writeString(file, yaml);
 
-        List<YamlRouteNodeScanner.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
+        List<RouteOutline.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
 
         assertThat(entries).hasSize(2);
         assertThat(entries.get(1).type()).isEqualTo("log");
@@ -203,18 +203,18 @@ class YamlRouteNodeScannerTest {
         Path file = tempDir.resolve("routes.camel.yaml");
         Files.writeString(file, yaml);
 
-        List<YamlRouteNodeScanner.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
+        List<RouteOutline.NodeEntry> entries = YamlRouteNodeScanner.scanFile(file);
 
-        assertThat(entries.stream().filter(e -> e.kind() == YamlRouteNodeScanner.EntryKind.ROUTE))
+        assertThat(entries.stream().filter(e -> e.kind() == RouteOutline.EntryKind.ROUTE))
                 .hasSize(2);
-        assertThat(entries.stream().filter(e -> e.kind() == YamlRouteNodeScanner.EntryKind.PROCESSOR))
+        assertThat(entries.stream().filter(e -> e.kind() == RouteOutline.EntryKind.PROCESSOR))
                 .hasSize(2);
     }
 
     /** Each processor as indent type[label] @line (from 1). */
-    private static List<String> describe(List<YamlRouteNodeScanner.NodeEntry> entries) {
+    private static List<String> describe(List<RouteOutline.NodeEntry> entries) {
         return entries.stream()
-                .filter(e -> e.kind() == YamlRouteNodeScanner.EntryKind.PROCESSOR)
+                .filter(e -> e.kind() == RouteOutline.EntryKind.PROCESSOR)
                 .map(e -> e.indent() + " " + e.type() + "[" + e.label() + "] @" + (e.lineIndex() + 1))
                 .toList();
     }
@@ -247,7 +247,7 @@ class YamlRouteNodeScannerTest {
                 "            message: shipped",
                 "");
 
-        List<YamlRouteNodeScanner.NodeEntry> entries = YamlRouteNodeScanner.scanLines(List.of(yaml.split("\n")), "f");
+        List<RouteOutline.NodeEntry> entries = YamlRouteNodeScanner.scanLines(List.of(yaml.split("\n")), "f");
 
         // when and otherwise are siblings under the choice, with their steps under them
         assertThat(describe(entries)).containsExactly(
@@ -284,7 +284,7 @@ class YamlRouteNodeScannerTest {
                 "                      uri: direct:medium",
                 "");
 
-        List<YamlRouteNodeScanner.NodeEntry> entries = YamlRouteNodeScanner.scanLines(List.of(yaml.split("\n")), "f");
+        List<RouteOutline.NodeEntry> entries = YamlRouteNodeScanner.scanLines(List.of(yaml.split("\n")), "f");
 
         assertThat(describe(entries)).containsExactly(
                 "2 choice[] @5",

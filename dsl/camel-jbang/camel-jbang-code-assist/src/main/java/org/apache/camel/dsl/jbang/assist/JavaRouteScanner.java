@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,7 +25,6 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import org.apache.camel.catalog.CamelCatalog;
-import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
 import org.apache.camel.model.CatchDefinition;
 import org.apache.camel.model.EnrichDefinition;
 import org.apache.camel.model.ExpressionNode;
@@ -40,11 +39,11 @@ import org.apache.camel.model.TryDefinition;
 import org.apache.camel.model.language.ConstantExpression;
 
 /**
- * The routes of a Java DSL source for the jump links of the Source tab: each route's from endpoint and the endpoints it
+ * The routes of a Java DSL source for the jump links of an editor: each route's from endpoint and the endpoints it
  * sends to, with their lines. The source is read into the model by the Java DSL parser of camel-java-io, without
  * compiling or running it, so the endpoint DSL and constants are resolved as in the project overview.
  */
-final class JavaRouteScanner {
+public final class JavaRouteScanner {
 
     private static final int MAX_DEPTH = 50;
 
@@ -52,7 +51,7 @@ final class JavaRouteScanner {
     }
 
     /** Whether the file is a Java source with a route builder. */
-    static boolean isJavaRoutes(String fileName, String content) {
+    public static boolean isJavaRoutes(String fileName, String content) {
         return fileName.endsWith(".java") && content != null && content.contains("RouteBuilder");
     }
 
@@ -61,7 +60,7 @@ final class JavaRouteScanner {
      *
      * @param javaSources the Java sources of the project by path, for the constants of other classes
      */
-    static List<ScannedRoute> scan(String content, Map<String, Supplier<String>> javaSources, CamelCatalog catalog) {
+    public static List<ScannedRoute> scan(String content, Map<String, Supplier<String>> javaSources, CamelCatalog catalog) {
         List<ScannedRoute> answer = new ArrayList<>();
         for (RouteDefinition r : ProjectRoutes.parseJava(content, javaSources, catalog).routes().getRoutes()) {
             if (r.getInput() == null || r.getInput().getUri() == null) {
@@ -122,7 +121,7 @@ final class JavaRouteScanner {
     }
 
     /** direct://orders from the endpoint DSL as direct:orders, as a route written as text has it. */
-    static String uri(String uri) {
+    public static String uri(String uri) {
         int colon = uri.indexOf(':');
         if (colon > 0 && uri.startsWith("//", colon + 1)) {
             return uri.substring(0, colon + 1) + uri.substring(colon + 3);

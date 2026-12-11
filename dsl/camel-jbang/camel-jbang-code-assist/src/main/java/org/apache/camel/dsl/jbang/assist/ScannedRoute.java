@@ -14,17 +14,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.util.List;
 
 /**
- * A route as a source scanner of the Source tab reads it, for the jump links: its id (null when it has none), its from
- * endpoint and the line of from, from 0, and the endpoints it sends to.
+ * A route as a source scanner reads it, for the jump links: its id (null when it has none), its from endpoint and the
+ * line of from, from 0, and the endpoints it sends to.
  */
-record ScannedRoute(String id, String fromUri, int line, List<ScannedRoute.To> tos) {
+public record ScannedRoute(String id, String fromUri, int line, List<ScannedRoute.To> tos) {
 
     /** An endpoint a route sends to, and the line of the step, from 0. */
-    record To(String uri, int line) {
+    public record To(String uri, int line) {
     }
 }

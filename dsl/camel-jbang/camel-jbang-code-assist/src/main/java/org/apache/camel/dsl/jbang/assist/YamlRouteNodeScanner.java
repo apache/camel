@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui;
+package org.apache.camel.dsl.jbang.assist;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -26,10 +26,14 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Set;
 
+import org.apache.camel.dsl.jbang.assist.RouteOutline.EntryKind;
+import org.apache.camel.dsl.jbang.assist.RouteOutline.NodeEntry;
+
 /**
- * Scans Camel YAML route files and builds a flat tree of route headers and navigable processor/EIP nodes.
+ * Scans Camel YAML route files and builds a flat tree of route headers and navigable processor/EIP nodes, each with the
+ * last line of its block (the lines indented under it) for folding. {@link RouteOutline} picks the scanner of a file.
  */
-class YamlRouteNodeScanner {
+public final class YamlRouteNodeScanner {
 
     private static final Set<String> STRUCTURAL_KEYS = Set.of(
             "steps", "uri", "parameters", "from", "expression", "routeConfiguration",
@@ -42,24 +46,11 @@ class YamlRouteNodeScanner {
             "pollEnrich", "poll-enrich", "poll", "interceptFrom", "intercept-from",
             "interceptSendToEndpoint", "intercept-send-to-endpoint");
 
-    enum EntryKind {
-        ROUTE,
-        PROCESSOR
+    private YamlRouteNodeScanner() {
     }
 
-    record NodeEntry(
-            EntryKind kind,
-            String routeId,
-            String fromUri,
-            String type,
-            String label,
-            String filePath,
-            int lineIndex,
-            int indent,
-            int routeFromLine) {
-    }
-
-    static List<NodeEntry> scanFile(Path file) {
+    /** The outline of a YAML route file; empty when it cannot be read. */
+    public static List<NodeEntry> scanFile(Path file) {
         List<String> lines;
         try {
             lines = Files.readAllLines(file, StandardCharsets.UTF_8);
@@ -69,7 +60,8 @@ class YamlRouteNodeScanner {
         return scanLines(lines, file.toString());
     }
 
-    static List<NodeEntry> scanLines(List<String> lines, String filePath) {
+    /** The outline of the lines of a YAML route file. */
+    public static List<NodeEntry> scanLines(List<String> lines, String filePath) {
         List<NodeEntry> result = new ArrayList<>();
 
         String currentRouteId = null;
@@ -229,7 +221,48 @@ class YamlRouteNodeScanner {
             }
         }
 
-        return result;
+        return withEndLines(result, lines);
+    }
+
+    /** The nodes, each ending on the last line of its block. */
+    private static List<NodeEntry> withEndLines(List<NodeEntry> nodes, List<String> lines) {
+        List<NodeEntry> answer = new ArrayList<>(nodes.size());
+        for (NodeEntry n : nodes) {
+            answer.add(n.withEndLine(blockEnd(lines, blockStart(lines, n.lineIndex()))));
+        }
+        return answer;
+    }
+
+    /** The line the block of a node starts on: the - to: above the uri: of an endpoint written as a block. */
+    static int blockStart(List<String> lines, int line) {
+        if (!lines.get(line).trim().startsWith("uri:")) {
+            return line;
+        }
+        int indent = lineIndent(lines.get(line));
+        for (int j = line - 1; j >= 0; j--) {
+            String l = lines.get(j);
+            if (!l.isBlank() && !l.trim().startsWith("#") && lineIndent(l) < indent) {
+                return j;
+            }
+        }
+        return line;
+    }
+
+    /** The last line of the block that starts on the given line: the lines under it that are indented deeper. */
+    static int blockEnd(List<String> lines, int start) {
+        int indent = lineIndent(lines.get(start));
+        int end = start;
+        for (int j = start + 1; j < lines.size(); j++) {
+            String l = lines.get(j);
+            if (l.isBlank() || l.trim().startsWith("#")) {
+                continue;
+            }
+            if (lineIndent(l) <= indent) {
+                break;
+            }
+            end = j;
+        }
+        return end;
     }
 
     private static void emitRouteHeader(
@@ -438,7 +471,7 @@ class YamlRouteNodeScanner {
         return val;
     }
 
-    private static String stripQueryParams(String uri) {
+    static String stripQueryParams(String uri) {
         if (uri == null) {
             return null;
         }
