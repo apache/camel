@@ -1559,7 +1559,7 @@ every element must be a `Map`, and a row whose keys differ from the keys of the 
 
 The bundled Maven and Maven Resolver libraries in `camel-tooling-maven` and `camel-launcher` have been upgraded:
 
-- `org.apache.maven` artifacts: `3.9.16` → `3.10.2`
+- `org.apache.maven` artifacts: `3.9.16` → `3.10.3`
 - `org.apache.maven.resolver` artifacts: `1.9.27` → `2.0.26`
 - `eu.maveniverse.maven.mima` artifacts: `2.4.48` → `3.0.2`
 
