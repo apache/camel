@@ -973,9 +973,7 @@ public abstract class ExportBaseCommand extends CamelCommand {
                     if (!java) {
                         if (kamelet) {
                             ExportHelper.safeCopy(source, out, true);
-                            if (symbolicLink) {
-                                deferredSymlinks.put(out, source);
-                            }
+                            deferSymlinks(copiesOf(out, source));
                         } else if (jkube) {
                             // file should be renamed and moved into src/main/jkube
                             f = f.replace(".jkube.yaml", ".yaml");
@@ -983,15 +981,11 @@ public abstract class ExportBaseCommand extends CamelCommand {
                             out = srcCamelResourcesDir.getParent().getParent().resolve("jkube/" + f);
                             Files.createDirectories(out.getParent());
                             ExportHelper.safeCopy(source, out, true);
-                            if (symbolicLink) {
-                                deferredSymlinks.put(out, source);
-                            }
+                            deferSymlinks(copiesOf(out, source));
                         } else {
                             Files.createDirectories(out.getParent());
                             ExportHelper.safeCopy(getClass().getClassLoader(), scheme, source, out, true);
-                            if (symbolicLink) {
-                                deferredSymlinks.put(out, source);
-                            }
+                            deferSymlinks(copiesOf(out, source));
                         }
                     } else {
                         // need to append package name in java source file
@@ -1020,9 +1014,7 @@ public abstract class ExportBaseCommand extends CamelCommand {
                         }
                         if (javaLiveReload) {
                             ExportHelper.safeCopy(source, out, true);
-                            if (symbolicLink) {
-                                deferredSymlinks.put(out, source);
-                            }
+                            deferSymlinks(copiesOf(out, source));
                         } else {
                             fos = Files.newOutputStream(out);
                             for (String line : lines) {
@@ -1397,6 +1389,34 @@ public abstract class ExportBaseCommand extends CamelCommand {
     @Deprecated
     protected void safeCopy(File source, File target, boolean override) throws Exception {
         ExportHelper.safeCopy(source.toPath(), target.toPath(), override);
+    }
+
+    /**
+     * Registers the files of the project that a source is copied to, to be replaced by symbolic links to the source in
+     * dev mode (see {@link #createDeferredSymlinks(Path, Path)}). A directory registers each of its files: the
+     * directory of the project they are copied into also holds other files, and cannot be a link to the source.
+     */
+    private void deferSymlinks(Map<Path, Path> copies) {
+        if (symbolicLink) {
+            deferredSymlinks.putAll(copies);
+        }
+    }
+
+    /**
+     * The files that a source is copied to, each with the file it is copied from. A directory gives its regular files,
+     * not those of its subdirectories, as {@link ExportHelper#safeCopy(Path, Path, boolean)} copies only those.
+     */
+    private static Map<Path, Path> copiesOf(Path out, Path source) throws IOException {
+        if (!Files.isDirectory(source)) {
+            return Map.of(out, source);
+        }
+        Map<Path, Path> files = new LinkedHashMap<>();
+        try (Stream<Path> children = Files.list(source)) {
+            for (Path child : children.filter(Files::isRegularFile).sorted().toList()) {
+                files.put(out.resolve(child.getFileName()), child);
+            }
+        }
+        return files;
     }
 
     /**
