@@ -133,7 +133,8 @@ public class SqlPropertiesFunction extends ServiceSupport implements PropertiesF
                 ds = CamelContextHelper.mandatoryLookup(getCamelContext(), settings.getDataSource(), DataSource.class);
             } else {
                 ds = createDataSource(settings);
-                source = "the JDBC url " + URISupport.sanitizeUri(settings.getUrl());
+                // not the url itself: it may hold a password in a form that cannot be masked (such as ;password=)
+                source = "the configured JDBC url";
             }
         }
         jdbcTemplate = new JdbcTemplate(ds);
