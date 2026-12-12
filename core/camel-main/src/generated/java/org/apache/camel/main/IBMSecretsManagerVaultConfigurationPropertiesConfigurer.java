@@ -41,6 +41,7 @@ public class IBMSecretsManagerVaultConfigurationPropertiesConfigurer extends org
         map.put("Secrets", java.lang.String.class);
         map.put("ServiceUrl", java.lang.String.class);
         map.put("SpringCloudConfigConfiguration", org.apache.camel.vault.SpringCloudConfigConfiguration.class);
+        map.put("SqlVaultConfiguration", org.apache.camel.vault.SqlVaultConfiguration.class);
         map.put("Token", java.lang.String.class);
         ALL_OPTIONS = map;
     }
@@ -84,6 +85,8 @@ public class IBMSecretsManagerVaultConfigurationPropertiesConfigurer extends org
         case "serviceUrl": target.setServiceUrl(property(camelContext, java.lang.String.class, value)); return true;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": target.setSpringCloudConfigConfiguration(property(camelContext, org.apache.camel.vault.SpringCloudConfigConfiguration.class, value)); return true;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": target.setSqlVaultConfiguration(property(camelContext, org.apache.camel.vault.SqlVaultConfiguration.class, value)); return true;
         case "token": target.setToken(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
         }
@@ -132,6 +135,8 @@ public class IBMSecretsManagerVaultConfigurationPropertiesConfigurer extends org
         case "serviceUrl": return java.lang.String.class;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return org.apache.camel.vault.SpringCloudConfigConfiguration.class;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return org.apache.camel.vault.SqlVaultConfiguration.class;
         case "token": return java.lang.String.class;
         default: return null;
         }
@@ -176,6 +181,8 @@ public class IBMSecretsManagerVaultConfigurationPropertiesConfigurer extends org
         case "serviceUrl": return target.getServiceUrl();
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return target.getSpringCloudConfigConfiguration();
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return target.getSqlVaultConfiguration();
         case "token": return target.getToken();
         default: return null;
         }

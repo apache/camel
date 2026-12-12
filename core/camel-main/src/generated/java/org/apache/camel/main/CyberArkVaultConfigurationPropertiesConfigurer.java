@@ -38,6 +38,7 @@ public class CyberArkVaultConfigurationPropertiesConfigurer extends org.apache.c
         map.put("Password", java.lang.String.class);
         map.put("Secrets", java.lang.String.class);
         map.put("SpringCloudConfigConfiguration", org.apache.camel.vault.SpringCloudConfigConfiguration.class);
+        map.put("SqlVaultConfiguration", org.apache.camel.vault.SqlVaultConfiguration.class);
         map.put("Url", java.lang.String.class);
         map.put("Username", java.lang.String.class);
         map.put("VerifySsl", boolean.class);
@@ -75,6 +76,8 @@ public class CyberArkVaultConfigurationPropertiesConfigurer extends org.apache.c
         case "secrets": target.setSecrets(property(camelContext, java.lang.String.class, value)); return true;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": target.setSpringCloudConfigConfiguration(property(camelContext, org.apache.camel.vault.SpringCloudConfigConfiguration.class, value)); return true;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": target.setSqlVaultConfiguration(property(camelContext, org.apache.camel.vault.SqlVaultConfiguration.class, value)); return true;
         case "url": target.setUrl(property(camelContext, java.lang.String.class, value)); return true;
         case "username": target.setUsername(property(camelContext, java.lang.String.class, value)); return true;
         case "verifyssl":
@@ -118,6 +121,8 @@ public class CyberArkVaultConfigurationPropertiesConfigurer extends org.apache.c
         case "secrets": return java.lang.String.class;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return org.apache.camel.vault.SpringCloudConfigConfiguration.class;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return org.apache.camel.vault.SqlVaultConfiguration.class;
         case "url": return java.lang.String.class;
         case "username": return java.lang.String.class;
         case "verifyssl":
@@ -157,6 +162,8 @@ public class CyberArkVaultConfigurationPropertiesConfigurer extends org.apache.c
         case "secrets": return target.getSecrets();
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return target.getSpringCloudConfigConfiguration();
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return target.getSqlVaultConfiguration();
         case "url": return target.getUrl();
         case "username": return target.getUsername();
         case "verifyssl":
