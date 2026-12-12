@@ -16,6 +16,7 @@
  */
 package org.apache.camel.processor.aggregator;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
@@ -147,10 +148,23 @@ public class AggregateCompleteAllOnStopLateMessagesIntervalTest {
         stop.get(20, TimeUnit.SECONDS);
 
         assertEquals(List.of("X", "A"), routed, "X and A should have reached the aggregator before the stop ended");
-        assertEquals(1, out.getReceivedExchanges().size(), "the group should reach the seda route of the output");
-        Exchange received = out.getReceivedExchanges().get(0);
-        assertEquals("X+A", received.getMessage().getBody(String.class));
-        assertEquals(completion.completedBy, received.getProperty(Exchange.AGGREGATED_COMPLETED_BY));
+        if (completion == Completion.INTERVAL) {
+            // the interval completes every group on each tick, whatever its age, so a tick between X and A reaching
+            // the aggregator gives two exchanges, X and then A: check the bodies across all the exchanges
+            List<String> bodies = new ArrayList<>();
+            for (Exchange received : out.getReceivedExchanges()) {
+                assertEquals(completion.completedBy, received.getProperty(Exchange.AGGREGATED_COMPLETED_BY));
+                bodies.addAll(List.of(received.getMessage().getBody(String.class).split("\\+")));
+            }
+            bodies.sort(null);
+            assertEquals(List.of("A", "X"), bodies, "the group should reach the seda route of the output");
+        } else {
+            // the timeout counts from the last update of the group, so X and A are in one group
+            assertEquals(1, out.getReceivedExchanges().size(), "the group should reach the seda route of the output");
+            Exchange received = out.getReceivedExchanges().get(0);
+            assertEquals("X+A", received.getMessage().getBody(String.class));
+            assertEquals(completion.completedBy, received.getProperty(Exchange.AGGREGATED_COMPLETED_BY));
+        }
         assertFalse(context.getShutdownStrategy().isTimeoutOccurred(),
                 "the stop should drain within the shutdown timeout");
     }
