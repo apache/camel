@@ -141,6 +141,13 @@ final class SchemaHints {
         return instance != null && instance.has("name");
     }
 
+    /** response, responses, responseCodes, status, statusCodes, returns: a guess at responseMessage of a rest verb. */
+    private static boolean isResponseKey(String key) {
+        String k = key.toLowerCase(Locale.ROOT);
+        return (k.startsWith("response") && !k.equals("responsemessage")) || k.startsWith("status")
+                || k.equals("returns") || k.equals("errors");
+    }
+
     /** {sku} when the node is the map YAML reads an unquoted {sku} as (one key, no value); null otherwise. */
     static String unquotedBraces(Match m) {
         JsonNode instance = m.error().getInstanceNode();
@@ -987,6 +994,13 @@ final class SchemaHints {
                     m -> "file".equals(m.unknown()) && !m.location().matches(".*/script(/expression)?")
                             && (m.locationEndsWith("/expression") || YamlValidator.EXPRESSION_REQUIRED.contains(m.name())),
                     SchemaHints::fileAsALanguageHint, "additionalProperties", "additionalProperties"),
+            // get: [- responses: {200: ...}]: the responses of an operation are responseMessage items, and the type of
+            // the 200 body is outType; "not defined in the schema" alone cost a model 8 doc lookups and no test written
+            // (contracts-rest-code-first step 4 of the local-model benchmark, Dec 10 2026)
+            unknownProperty(".*/(get|post|put|patch|delete|head)/\\d+", m -> isResponseKey(m.unknown()),
+                    m -> "the responses of an operation are documented with responseMessage: a list of - code: \"404\""
+                         + " with message: \"...\" (and responseModel: com.example.Order when the answer has a body);"
+                         + " the type of the body of a 200 answer is outType: com.example.Order"),
             // dataFormatProperty: [- prettyPrint: "true"]: an item of a key/value property list is a key and a value
             unknownProperty(".*/restConfiguration/(dataFormatProperty|componentProperty|endpointProperty|consumerProperty"
                             + "|apiProperty|corsHeaders)/\\d+",

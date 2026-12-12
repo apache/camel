@@ -541,6 +541,10 @@ public final class CitrusTestChecks {
             itemNodes.put(at, item);
             if ("camel".equals(name)) {
                 checkLogMessage(at);
+                checkRunResources(at);
+            }
+            if ("openapi".equals(name)) {
+                checkOpenApiEndpoint(keys.get(0));
             }
             if ("send".equals(name) || "receive".equals(name)) {
                 checkEndpoint(keys.get(0).getValueNode(), "send".equals(name));
@@ -597,6 +601,19 @@ public final class CitrusTestChecks {
                 }
             } else if (!uri.contains(":")) {
                 type = namedEndpointType(uri.trim());
+            }
+            Node select = valueOf(map, "select");
+            String selectKey = "select: ";
+            // selector: value: takes the same text as select: (qwen4 wrote a JSONPath there, and Citrus failed the
+            // same way at run time: the local-model benchmark, Dec 2026)
+            if (select == null && valueOf(map, "selector") instanceof MappingNode selector) {
+                select = valueOf(selector, "value");
+                selectKey = "selector: value: ";
+            }
+            String selected = select != null ? scalar(select) : null;
+            if (!send && "kafka".equals(type) && selected != null && !isKafkaSelect(selected)) {
+                add(line(select), selectKey + selected + " is not a selector of a Kafka record. "
+                                  + CitrusTestDocs.KAFKA_SELECT_NOTE);
             }
             if (send && "kafka".equals(type) && message instanceof MappingNode m) {
                 for (NodeTuple t : m.getValue()) {
@@ -671,6 +688,86 @@ public final class CitrusTestChecks {
                 }
             }
             return false;
+        }
+
+        /** The keys of an openapi action that say what it does: one of them per action. */
+        private static final Set<String> OPENAPI_ACTIONS
+                = Set.of("sendRequest", "receiveResponse", "receiveRequest", "sendResponse");
+
+        /**
+         * An openapi action that sends a request or receives a response as a client names its client, and one of a
+         * server its server: the schema has both as optional, and Citrus cannot load the test without them ("Cannot
+         * create property=receiveResponse", qwen4 in the local-model benchmark, Dec 2026).
+         */
+        private void checkOpenApiEndpoint(NodeTuple action) {
+            if (!(action.getValueNode() instanceof MappingNode map)) {
+                return;
+            }
+            // sendRequest and receiveResponse in one openapi action: Citrus keeps one builder per action, and the
+            // second key failed to load ("Failed to convert 'OpenApiClientRequestActionBuilder' to openapi client action
+            // builder", qwen4 in the local-model benchmark, Dec 2026)
+            List<NodeTuple> kinds = map.getValue().stream()
+                    .filter(t -> OPENAPI_ACTIONS.contains(scalar(t.getKeyNode()))).toList();
+            if (kinds.size() > 1) {
+                add(line(kinds.get(1).getKeyNode()), "an openapi action does one thing: "
+                                                     + and(kinds.stream().map(t -> scalar(t.getKeyNode())).toList())
+                                                     + " are each an openapi action of its own, with its own"
+                                                     + " specification and client, such as - openapi: {specification:"
+                                                     + " ..., client: ..., sendRequest: {operation: getOrder}} and then"
+                                                     + " - openapi: {specification: ..., client: ..., receiveResponse:"
+                                                     + " {operation: getOrder, status: 200}}");
+            }
+            for (NodeTuple t : map.getValue()) {
+                String key = scalar(t.getKeyNode());
+                String needs = "sendRequest".equals(key) || "receiveResponse".equals(key) ? "client"
+                        : "receiveRequest".equals(key) || "sendResponse".equals(key) ? "server" : null;
+                if (needs != null && valueOf(map, needs) == null) {
+                    add(line(t.getKeyNode()), "an openapi action with " + key + " needs " + needs + ": next to"
+                                              + " specification, as each openapi action names its own; Citrus cannot"
+                                              + " load the test without it");
+                }
+            }
+        }
+
+        /**
+         * Whether a select can pick a Kafka record: a key or a header, with the window back in time Citrus needs for it
+         * (an XPath expression failed with an ArrayIndexOutOfBoundsException, a key without the window with "Cannot
+         * find Kafka messages without offset limitation").
+         */
+        private static boolean isKafkaSelect(String select) {
+            return select.contains("event-lookback-window") && (select.contains("citrus_kafka_messageKey")
+                    || select.contains("key-filter-value") || select.contains("header-filter-key"));
+        }
+
+        /**
+         * The resources of camel cli run are given to camel run in the folder of the integration, while its file is
+         * relative to the test: ../Order.java, written as the file is, failed with "File does not exist".
+         */
+        private void checkRunResources(String at) {
+            String run = at + "/camel/cli/run";
+            JsonNode resources = tree.at(run + "/resources");
+            String file = tree.at(run + "/integration/file").asString("");
+            if (testDir == null || !resources.isArray() || file.isBlank()) {
+                return;
+            }
+            Path folder = testDir.resolve(file).normalize().getParent();
+            for (int i = 0; i < resources.size(); i++) {
+                String resource = resources.get(i).asString("");
+                try {
+                    if (resource.isBlank() || folder == null || Files.exists(folder.resolve(resource))) {
+                        continue;
+                    }
+                    Path fromTest = testDir.resolve(resource).normalize();
+                    String fix = Files.exists(fromTest)
+                            ? " Write " + folder.relativize(fromTest).toString().replace('\\', '/') + "." : "";
+                    add(YamlPointerLines.line(root, run + "/resources/" + i, null),
+                            "resources: " + resource + " is not a file of the folder of the integration. "
+                                                                                    + CitrusTestDocs.RESOURCES_NOTE
+                                                                                    + fix);
+                } catch (InvalidPathException e) {
+                    // not a path: camel run says so
+                }
+            }
         }
 
         /** The endpoint type of an endpoint the test declares by name (endpoints: - kafka: name: orders), or null. */
