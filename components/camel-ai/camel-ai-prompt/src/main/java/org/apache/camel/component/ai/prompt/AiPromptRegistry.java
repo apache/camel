@@ -27,6 +27,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.support.PluginHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,7 +39,6 @@ import org.slf4j.LoggerFactory;
 public final class AiPromptRegistry {
 
     private static final Logger LOG = LoggerFactory.getLogger(AiPromptRegistry.class);
-    private static final ReentrantLock FACTORY_LOCK = new ReentrantLock();
 
     private final ReentrantLock lock = new ReentrantLock();
     private final Map<String, Set<AiPromptSpec>> prompts = new HashMap<>();
@@ -49,17 +49,7 @@ public final class AiPromptRegistry {
     }
 
     public static AiPromptRegistry getOrCreate(CamelContext context) {
-        FACTORY_LOCK.lock();
-        try {
-            AiPromptRegistry registry = context.getCamelContextExtension().getContextPlugin(AiPromptRegistry.class);
-            if (registry == null) {
-                registry = new AiPromptRegistry();
-                context.getCamelContextExtension().addContextPlugin(AiPromptRegistry.class, registry);
-            }
-            return registry;
-        } finally {
-            FACTORY_LOCK.unlock();
-        }
+        return PluginHelper.getOrCreateContextPlugin(context, AiPromptRegistry.class, AiPromptRegistry::new);
     }
 
     public void put(String tag, AiPromptSpec spec) {

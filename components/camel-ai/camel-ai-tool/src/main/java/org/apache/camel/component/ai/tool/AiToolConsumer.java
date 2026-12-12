@@ -263,9 +263,20 @@ public class AiToolConsumer extends DefaultConsumer implements Suspendable {
     private void register() {
         AiToolRegistry registry = AiToolRegistry.getOrCreate(getEndpoint().getCamelContext());
         if (registeredTags != null) {
-            for (String tag : registeredTags) {
-                LOG.debug("Registering tool '{}' with tag '{}'", toolName, tag);
-                registry.put(tag, registeredSpec);
+            int registered = 0;
+            try {
+                for (String tag : registeredTags) {
+                    LOG.debug("Registering tool '{}' with tag '{}'", toolName, tag);
+                    registry.put(tag, registeredSpec);
+                    registered++;
+                }
+            } catch (RuntimeException e) {
+                // roll back the tags registered so far: a failed resume leaves the consumer failed, and stop() does
+                // not deregister a failed consumer
+                for (int i = 0; i < registered; i++) {
+                    registry.remove(registeredTags[i], registeredSpec);
+                }
+                throw e;
             }
         } else if (registeredInDefaultPool) {
             LOG.debug("Registering tool '{}' in default pool (no tags)", toolName);

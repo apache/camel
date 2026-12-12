@@ -17,7 +17,6 @@
 package org.apache.camel.component.langchain4j.agent;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,6 +37,7 @@ import org.apache.camel.component.ai.guardrail.AiGuardrailType;
 import org.apache.camel.component.langchain4j.agent.api.AgentConfiguration;
 import org.apache.camel.component.langchain4j.core.guardrails.CamelRouteInputGuardrail;
 import org.apache.camel.component.langchain4j.core.guardrails.CamelRouteOutputGuardrail;
+import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -136,11 +136,7 @@ final class RouteGuardrailsSupport {
     }
 
     static List<String> parseTags(String guardrailTags, String agentId) {
-        List<String> tags = Arrays.stream(guardrailTags.split(","))
-                .map(String::trim)
-                .filter(tag -> !tag.isEmpty())
-                .distinct()
-                .toList();
+        List<String> tags = StringHelper.splitCommaSeparatedDistinct(guardrailTags);
         if (tags.isEmpty()) {
             throw new IllegalArgumentException(
                     "guardrailTags of langchain4j-agent:" + agentId + " is empty: '" + guardrailTags

@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.ai.guardrail;
 
-import java.util.Arrays;
 import java.util.List;
 
 import org.apache.camel.Category;
@@ -31,6 +30,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.util.StringHelper;
 
 import static org.apache.camel.component.ai.guardrail.AiGuardrail.SCHEME;
 
@@ -86,10 +86,7 @@ public class AiGuardrailEndpoint extends DefaultEndpoint {
     }
 
     List<String> parseTags() {
-        String tags = configuration.getTags();
-        return tags == null
-                ? List.of()
-                : Arrays.stream(tags.split(",")).map(String::trim).filter(t -> !t.isEmpty()).distinct().toList();
+        return StringHelper.splitCommaSeparatedDistinct(configuration.getTags());
     }
 
     public String getName() {

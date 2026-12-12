@@ -17,6 +17,7 @@
 package org.apache.camel.util;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -1379,6 +1380,25 @@ public final class StringHelper {
      */
     public static String[] splitWords(String text) {
         return text.split("[\\W]+");
+    }
+
+    /**
+     * Splits a comma-separated list into trimmed, non-blank and distinct values, in the order of their first
+     * occurrence, eg <tt>" a, b,,a "</tt> becomes <tt>[a, b]</tt>.
+     *
+     * @param  value the comma-separated list, may be {@code null}
+     * @return       the values, never {@code null}
+     * @since        4.25
+     */
+    public static List<String> splitCommaSeparatedDistinct(String value) {
+        if (value == null || value.isBlank()) {
+            return Collections.emptyList();
+        }
+        return Arrays.stream(value.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .distinct()
+                .toList();
     }
 
     /**

@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.support.PluginHelper;
 
 /**
  * The guardrail routes of a {@link CamelContext}, by tag. Registered as a context plugin.
@@ -34,8 +35,6 @@ import org.apache.camel.CamelContext;
  * @since 4.25
  */
 public final class AiGuardrailRegistry {
-
-    private static final ReentrantLock FACTORY_LOCK = new ReentrantLock();
 
     private static final Comparator<AiGuardrailSpec> ORDER
             = Comparator.comparingInt(AiGuardrailSpec::getOrder).thenComparing(AiGuardrailSpec::getName);
@@ -50,17 +49,7 @@ public final class AiGuardrailRegistry {
      * Returns the registry of the given context, creating it on first use.
      */
     public static AiGuardrailRegistry getOrCreate(CamelContext context) {
-        FACTORY_LOCK.lock();
-        try {
-            AiGuardrailRegistry registry = context.getCamelContextExtension().getContextPlugin(AiGuardrailRegistry.class);
-            if (registry == null) {
-                registry = new AiGuardrailRegistry();
-                context.getCamelContextExtension().addContextPlugin(AiGuardrailRegistry.class, registry);
-            }
-            return registry;
-        } finally {
-            FACTORY_LOCK.unlock();
-        }
+        return PluginHelper.getOrCreateContextPlugin(context, AiGuardrailRegistry.class, AiGuardrailRegistry::new);
     }
 
     void put(String tag, AiGuardrailSpec spec) {

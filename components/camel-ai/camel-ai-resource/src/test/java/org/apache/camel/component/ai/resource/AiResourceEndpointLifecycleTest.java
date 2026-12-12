@@ -226,4 +226,35 @@ public class AiResourceEndpointLifecycleTest extends CamelTestSupport {
                     .hasStackTraceContaining("Resource name must not contain '/'");
         }
     }
+
+    @Test
+    void testFailedResumeRollsBackPartialRegistration() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            public void configure() {
+                from("ai-resource:clash_a?resourceUri=camel:///clash.json&tags=first,second")
+                        .routeId("clash-a")
+                        .setBody(constant("a"));
+                from("ai-resource:clash_b?resourceUri=camel:///clash.json&tags=second")
+                        .routeId("clash-b").autoStartup(false)
+                        .setBody(constant("b"));
+            }
+        });
+
+        AiResourceRegistry registry = AiResourceRegistry.getOrCreate(context);
+        context.getRouteController().suspendRoute("clash-a");
+        // while A is suspended, B takes the resource uri under the tag 'second'
+        context.getRouteController().startRoute("clash-b");
+
+        // A registers under 'first', then fails on the duplicate uri under 'second'
+        assertThatThrownBy(() -> context.getRouteController().resumeRoute("clash-a"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Duplicate");
+
+        assertThat(registry.getResources().get("first"))
+                .as("A failed resume must not leave the resource registered under the earlier tag")
+                .isNull();
+        assertThat(registry.getResources().get("second"))
+                .extracting(AiResourceSpec::getName)
+                .containsExactly("clash_b");
+    }
 }

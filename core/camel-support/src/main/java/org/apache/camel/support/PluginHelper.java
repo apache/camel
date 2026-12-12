@@ -17,6 +17,8 @@
 package org.apache.camel.support;
 
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.ExtendedCamelContext;
@@ -69,7 +71,34 @@ import org.apache.camel.support.task.TaskManagerRegistry;
  */
 public final class PluginHelper {
 
+    private static final ReentrantLock GET_OR_CREATE_LOCK = new ReentrantLock();
+
     private PluginHelper() {
+    }
+
+    /**
+     * Returns the context plugin of the given type, creating and adding it with the factory when the context does not
+     * have one yet. Concurrent callers get the same instance.
+     *
+     * @param  camelContext the context
+     * @param  type         the type of the plugin
+     * @param  factory      creates the plugin when it is missing
+     * @return              the plugin
+     * @since               4.25
+     */
+    public static <T> T getOrCreateContextPlugin(CamelContext camelContext, Class<T> type, Supplier<T> factory) {
+        ExtendedCamelContext ecc = camelContext.getCamelContextExtension();
+        GET_OR_CREATE_LOCK.lock();
+        try {
+            T plugin = ecc.getContextPlugin(type);
+            if (plugin == null) {
+                plugin = factory.get();
+                ecc.addContextPlugin(type, plugin);
+            }
+            return plugin;
+        } finally {
+            GET_OR_CREATE_LOCK.unlock();
+        }
     }
 
     /**
