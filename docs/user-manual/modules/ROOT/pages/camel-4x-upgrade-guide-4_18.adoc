@@ -213,6 +213,22 @@ has letters, digits or underscores, a dash and a number), or a numeric issue id,
 example one with spaces, slashes or other separators, now fails the exchange with an `IllegalArgumentException`, and no
 request is sent to Jira. Before, the producers passed the value to the Jira client as given.
 
+=== camel-jira - the producers send their requests to the configured jiraUrl
+
+The `addComment`, `addWorkLog`, `attach`, `transitionIssue` and `watchers` producers, and `addIssue` when the
+`CamelJiraIssueWatchersAdd` header is set, now build the URL of their request from the configured `jiraUrl` and the
+issue key, for example `<jiraUrl>/rest/api/latest/issue/CAMEL-123/comment`, as the other operations do. Before, they
+read the issue and sent the request to the links in the issue that Jira returned, which Jira builds from its own base
+URL setting. When that base URL differs from `jiraUrl`, for example another host name, port or scheme behind a reverse
+proxy, these requests now go to `jiraUrl` as well.
+
+The Jira client that the component creates adds the authentication of the endpoint (basic authentication, the personal
+access token or the OAuth signature) only to the requests for the scheme, host and port of `jiraUrl`. The
+`OAuthHttpClientDecorator` class takes the URI of the Jira server as a new constructor argument.
+
+`addIssue` now fails the exchange with an `IllegalStateException`, and sends no further request, when Jira returns a key
+for the created issue that is not an issue key or a numeric issue id.
+
 === camel-whatsapp - a rejected webhook verification request no longer reaches the route
 
 In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and
