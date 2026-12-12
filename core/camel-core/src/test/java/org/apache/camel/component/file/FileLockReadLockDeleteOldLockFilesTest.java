@@ -86,8 +86,11 @@ public class FileLockReadLockDeleteOldLockFilesTest extends ContextTestSupport {
 
         context.getRouteController().startRoute("nomarker");
 
-        // without the marker file the read lock neither checks nor deletes the .camelLock file
+        // without the marker file the read lock neither checks nor deletes the .camelLock file, and hello.txt is
+        // consumed (moved to .camel) all the same
         assertMockEndpointsSatisfied();
+        await().atMost(10, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertFalse(Files.exists(testFile("nomarker/hello.txt"))));
         assertTrue(Files.exists(testFile("nomarker/" + LOCK)));
     }
 
