@@ -71,8 +71,8 @@ public final class RouteModel {
      * A bean that an XML DSL source declares with a {@code bean} element.
      *
      * @param name the name of the bean
-     * @param type the type as the source writes it, a class name that may start with {@code #class:}; null when the
-     *             bean is made by a script or a builder without a type
+     * @param type the type as the source writes it, a class name that may start with {@code #class:} or {@code #type:};
+     *             null when the bean is made by a script or a builder without a type
      */
     public record Bean(String name, String type) {
     }
