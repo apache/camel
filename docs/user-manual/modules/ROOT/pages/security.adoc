@@ -542,8 +542,15 @@ camel.vault.sql.valueColumn = SECRET_VALUE
 The options can also be set with environment variables: `CAMEL_VAULT_SQL_DATA_SOURCE`, `CAMEL_VAULT_SQL_URL`,
 `CAMEL_VAULT_SQL_USERNAME`, `CAMEL_VAULT_SQL_PASSWORD`, `CAMEL_VAULT_SQL_DRIVER_CLASS_NAME`, `CAMEL_VAULT_SQL_TABLE`,
 `CAMEL_VAULT_SQL_KEY_COLUMN` and `CAMEL_VAULT_SQL_VALUE_COLUMN`. When `CAMEL_VAULT_SQL_DATA_SOURCE` or
-`CAMEL_VAULT_SQL_URL` is set, all the options are read from the environment variables and the `camel.vault.sql.*`
-properties are not used, so the two are never mixed. When a data source is set, the url options are not used.
+`CAMEL_VAULT_SQL_URL` is set, all the connection options (data source, url, username, password and driver class name)
+are read from the environment variables and the `camel.vault.sql.*` connection properties are not used, so the two
+never point to different databases. The table and the columns are read from their environment variables when set,
+or else from their properties, so the database can come from the environment and the table from `application.properties`.
+When a data source is set, the url options are not used.
+
+The `DataSource` bean is looked up when the first `{{sql:...}}` placeholder is resolved, so it must be in the registry
+by then. Placeholders in routes and in `camel.component.*` options are fine, but Camel Main resolves the `camel.main.*`
+options before it binds the `camel.beans.*` beans: for `{{sql:...}}` placeholders in those options, use the url options.
 
 At this point you'll be able to reference a property by using `sql:` as prefix in the `{{ }}` syntax:
 
@@ -561,7 +568,11 @@ The SQL vault does not interpret the field (`#`) and version (`@`) forms of the 
 so `{{sql:db#user}}` looks for the key `db#user`. A key cannot contain `:`, which starts the default value.
 The SQL vault has no secret refresh. A key that is stored in more than one row is an error, also with a default value.
 The table and column names must be plain SQL names (the table may have a schema, as `schema.table`), as they are
-written into the query; the key is always a parameter of the query.
+written into the query; the key is always a parameter of the query. The names are not quoted, so a reserved word of
+the database (such as `KEY` or `VALUE` in H2 and MySQL) fails as a column name: prefer names such as `SECRET_KEY`.
+
+The secrets are plain values in an ordinary table, not in a hardened vault: give the database user of Camel only the
+`SELECT` privilege on that table, and restrict who else can read it.
 
 The only requirement is adding the `camel-sql` JAR to your Camel application.
 

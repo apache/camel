@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.sql;
 
+import java.sql.SQLException;
 import java.util.Map;
 import java.util.UUID;
 
@@ -28,6 +29,7 @@ import org.apache.camel.vault.SqlVaultConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
@@ -225,7 +227,16 @@ public class SqlPropertiesFunctionTest {
         context.start();
 
         assertEquals("fallback", resolve("{{sql:dbUser:fallback}}"));
-        assertContains(failure("{{sql:dbUser}}"), "Error getting secret from the database using key: dbUser");
+        Exception e = assertThrows(Exception.class, () -> resolve("{{sql:dbUser}}"));
+        String message = null;
+        for (Throwable t = e; t != null && message == null; t = t.getCause()) {
+            if (t.getMessage() != null && t.getMessage().startsWith("Error getting secret")) {
+                message = t.getMessage();
+            }
+        }
+        // the reason from the driver, not only the "Failed to obtain JDBC Connection" of Spring
+        assertContains(String.valueOf(message), "Error getting secret from the database using key: dbUser");
+        assertContains(message, "not found");
         // an empty default value does not hide the error
         assertContains(failure("{{sql:dbUser:}}"), "Error getting secret from the database using key: dbUser");
     }
@@ -300,7 +311,31 @@ public class SqlPropertiesFunctionTest {
     }
 
     @Test
-    public void environmentVariablesReplaceTheWholeConfiguration() {
+    public void driverMessageKeepsItsCauseWithoutPassword() {
+        SQLException driverError
+                = new SQLException("Cannot connect to jdbc:sqlserver://db:1433;user=sa;password=secret;encrypt=true");
+        CannotGetJdbcConnectionException e
+                = new CannotGetJdbcConnectionException("Failed to obtain JDBC Connection", driverError);
+
+        String message = SqlPropertiesFunction.sanitize(e);
+
+        assertContains(message, "Cannot connect to jdbc:sqlserver://db:1433");
+        assertContains(message, ";password=xxxxxx;encrypt=true");
+        assertTrue(!message.contains("secret"), () -> "The password is in: " + message);
+    }
+
+    @Test
+    public void dataSourceBeanReferenceIsAccepted() {
+        context.getRegistry().bind("vaultDs", dataSource);
+        configure("SECRETS").setDataSource("#bean:vaultDs");
+        context.start();
+
+        // such as from CAMEL_VAULT_SQL_DATA_SOURCE, which Camel Main does not resolve
+        assertEquals("scott", resolve("{{sql:dbUser}}"));
+    }
+
+    @Test
+    public void environmentVariablesReplaceTheWholeConnection() {
         // the properties point to a DataSource bean that does not exist, and to another table
         configure("OTHER_TABLE").setDataSource("noSuchBean");
         SqlPropertiesFunction function = new SqlPropertiesFunction();
@@ -313,16 +348,32 @@ public class SqlPropertiesFunctionTest {
         context.getPropertiesComponent().addPropertiesFunction(function);
         context.start();
 
-        // the url of the environment wins over the dataSource property, and no setting is taken from the properties
+        // the url of the environment wins over the dataSource property, and the table of the environment over its property
         assertEquals("scott", resolve("{{sql:dbUser}}"));
     }
 
     @Test
-    public void propertiesAreUsedWithoutDatabaseInEnvironment() {
-        configureWithBean();
+    public void tableAndColumnsFromPropertiesWithDatabaseInEnvironment() {
+        // as on Kubernetes: the database in environment variables, the table and its columns in application.properties
+        configure("SECRETS");
         SqlPropertiesFunction function = new SqlPropertiesFunction();
-        // a table name alone in the environment does not switch to the environment variables
-        Map<String, String> env = Map.of("CAMEL_VAULT_SQL_TABLE", "OTHER_TABLE");
+        Map<String, String> env = Map.of("CAMEL_VAULT_SQL_URL", url, "CAMEL_VAULT_SQL_USERNAME", "sa");
+        function.setEnvironment(env::get);
+        function.setCamelContext(context);
+        context.getPropertiesComponent().addPropertiesFunction(function);
+        context.start();
+
+        assertEquals("scott", resolve("{{sql:dbUser}}"));
+    }
+
+    @Test
+    public void connectionPropertiesAreUsedWithoutDatabaseInEnvironment() {
+        // the properties point to a table that does not exist
+        context.getRegistry().bind("vaultDs", dataSource);
+        configure("OTHER_TABLE").setDataSource("vaultDs");
+        SqlPropertiesFunction function = new SqlPropertiesFunction();
+        // a table name alone in the environment does not switch the connection to the environment variables
+        Map<String, String> env = Map.of("CAMEL_VAULT_SQL_TABLE", "SECRETS");
         function.setEnvironment(env::get);
         function.setCamelContext(context);
         context.getPropertiesComponent().addPropertiesFunction(function);

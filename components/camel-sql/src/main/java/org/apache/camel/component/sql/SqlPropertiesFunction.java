@@ -18,6 +18,7 @@ package org.apache.camel.component.sql;
 
 import java.util.List;
 import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import javax.sql.DataSource;
@@ -29,6 +30,7 @@ import org.apache.camel.spi.PropertiesFunction;
 import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.SensitiveUtils;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
 import org.apache.camel.vault.SqlVaultConfiguration;
@@ -56,8 +58,10 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
  * ({@code CAMEL_VAULT_SQL_TABLE}, {@code CAMEL_VAULT_SQL_KEY_COLUMN} and {@code CAMEL_VAULT_SQL_VALUE_COLUMN}): the
  * table with the secrets, the column with the name of a secret and the column with its value</li>
  * </ul>
- * When {@code CAMEL_VAULT_SQL_DATA_SOURCE} or {@code CAMEL_VAULT_SQL_URL} is set, all the settings are read from the
- * environment variables, and the properties are not used. Otherwise all of them are read from the properties.
+ * When {@code CAMEL_VAULT_SQL_DATA_SOURCE} or {@code CAMEL_VAULT_SQL_URL} is set, all the settings of the connection
+ * (data source, url, username, password and driver class name) are read from the environment variables, and otherwise
+ * all of them from the properties. The table and the columns are read each from its environment variable when it is
+ * set, and otherwise from its property.
  * <p/>
  * {@code sql:myUsername} returns the value of the row whose key column is {@code myUsername}, or null (a missing
  * property) when there is no such row or its value is NULL. {@code sql:myUsername:admin} returns {@code admin} instead,
@@ -81,6 +85,8 @@ public class SqlPropertiesFunction extends ServiceSupport implements PropertiesF
     // the table and the columns are written into the query (only the key is a parameter), so they must be plain names
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_$]*");
     private static final Pattern TABLE = Pattern.compile(IDENTIFIER.pattern() + "(\\." + IDENTIFIER.pattern() + ")?");
+    // a parameter of a JDBC url written with semicolons (such as ;password=secret), which URISupport does not mask
+    private static final Pattern SEMICOLON_PARAMETER = Pattern.compile(";([^;=]*)=([^;]*)");
 
     private CamelContext camelContext;
     private DataSource dataSource;
@@ -129,8 +135,9 @@ public class SqlPropertiesFunction extends ServiceSupport implements PropertiesF
         DataSource ds = dataSource;
         if (ds == null) {
             if (ObjectHelper.isNotEmpty(settings.getDataSource())) {
-                source = "the DataSource bean " + settings.getDataSource();
-                ds = CamelContextHelper.mandatoryLookup(getCamelContext(), settings.getDataSource(), DataSource.class);
+                String name = beanName(settings.getDataSource());
+                source = "the DataSource bean " + name;
+                ds = CamelContextHelper.mandatoryLookup(getCamelContext(), name, DataSource.class);
             } else {
                 ds = createDataSource(settings);
                 // not the url itself: it may hold a password in a form that cannot be masked (such as ;password=)
@@ -143,25 +150,51 @@ public class SqlPropertiesFunction extends ServiceSupport implements PropertiesF
     }
 
     /**
-     * The settings from the environment variables when the database is set there, or else from the vault configuration:
-     * never a mix of both, so that a setting of one cannot point the other to another database.
+     * The settings of the connection from the environment variables when the database is set there, or else from the
+     * vault configuration: never a mix of both, so that a setting of one cannot point the other to another database.
+     * The table and the columns are read each from its environment variable when it is set, or else from the vault
+     * configuration.
      */
     private SqlVaultConfiguration settings() {
-        if (ObjectHelper.isEmpty(environment.apply(ENV_DATA_SOURCE)) && ObjectHelper.isEmpty(environment.apply(ENV_URL))) {
-            // the configuration that is set (such as a SqlVaultConfiguration bean of the registry with Camel Main)
-            SqlVaultConfiguration configured = getCamelContext().getVaultConfiguration().getSqlVaultConfiguration();
-            return configured != null ? configured : getCamelContext().getVaultConfiguration().sql();
+        // the configuration that is set (such as a SqlVaultConfiguration bean of the registry with Camel Main)
+        SqlVaultConfiguration configured = getCamelContext().getVaultConfiguration().getSqlVaultConfiguration();
+        if (configured == null) {
+            configured = getCamelContext().getVaultConfiguration().sql();
         }
         SqlVaultConfiguration answer = new SqlVaultConfiguration();
-        answer.setDataSource(environment.apply(ENV_DATA_SOURCE));
-        answer.setUrl(environment.apply(ENV_URL));
-        answer.setUsername(environment.apply(ENV_USERNAME));
-        answer.setPassword(environment.apply(ENV_PASSWORD));
-        answer.setDriverClassName(environment.apply(ENV_DRIVER_CLASS_NAME));
-        answer.setTable(environment.apply(ENV_TABLE));
-        answer.setKeyColumn(environment.apply(ENV_KEY_COLUMN));
-        answer.setValueColumn(environment.apply(ENV_VALUE_COLUMN));
+        if (ObjectHelper.isEmpty(environment.apply(ENV_DATA_SOURCE)) && ObjectHelper.isEmpty(environment.apply(ENV_URL))) {
+            answer.setDataSource(configured.getDataSource());
+            answer.setUrl(configured.getUrl());
+            answer.setUsername(configured.getUsername());
+            answer.setPassword(configured.getPassword());
+            answer.setDriverClassName(configured.getDriverClassName());
+        } else {
+            answer.setDataSource(environment.apply(ENV_DATA_SOURCE));
+            answer.setUrl(environment.apply(ENV_URL));
+            answer.setUsername(environment.apply(ENV_USERNAME));
+            answer.setPassword(environment.apply(ENV_PASSWORD));
+            answer.setDriverClassName(environment.apply(ENV_DRIVER_CLASS_NAME));
+        }
+        answer.setTable(environmentOr(ENV_TABLE, configured.getTable()));
+        answer.setKeyColumn(environmentOr(ENV_KEY_COLUMN, configured.getKeyColumn()));
+        answer.setValueColumn(environmentOr(ENV_VALUE_COLUMN, configured.getValueColumn()));
         return answer;
+    }
+
+    private String environmentOr(String name, String configured) {
+        String value = environment.apply(name);
+        return ObjectHelper.isNotEmpty(value) ? value : configured;
+    }
+
+    /**
+     * The name of the DataSource bean, without the {@code #bean:} or {@code #} of a reference (such as from the
+     * environment variable, which Camel Main does not resolve).
+     */
+    private static String beanName(String reference) {
+        if (reference.startsWith("#bean:")) {
+            return reference.substring(6);
+        }
+        return reference.startsWith("#") ? reference.substring(1) : reference;
     }
 
     private static DataSource createDataSource(SqlVaultConfiguration settings) {
@@ -249,10 +282,21 @@ public class SqlPropertiesFunction extends ServiceSupport implements PropertiesF
     }
 
     /**
-     * The message of the exception, without the password of a JDBC url that the driver may write in it.
+     * The message of the root cause (Spring does not add the cause to the message of its exceptions, such as the reason
+     * of a "Failed to obtain JDBC Connection"), without the password of a JDBC url that the driver may write in it.
      */
-    private static String sanitize(DataAccessException e) {
-        return URISupport.sanitizeUri(e.getMessage());
+    static String sanitize(DataAccessException e) {
+        Throwable cause = e.getMostSpecificCause();
+        String message = cause.getMessage() != null ? cause.getMessage() : cause.getClass().getName();
+        Matcher matcher = SEMICOLON_PARAMETER.matcher(message);
+        StringBuilder answer = new StringBuilder();
+        while (matcher.find()) {
+            String replacement = SensitiveUtils.containsSensitive(matcher.group(1).trim())
+                    ? ";" + matcher.group(1) + "=xxxxxx" : matcher.group();
+            matcher.appendReplacement(answer, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(answer);
+        return URISupport.sanitizeUri(answer.toString());
     }
 
     @Override
