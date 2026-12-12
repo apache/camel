@@ -983,7 +983,8 @@ public interface FileEndpointBuilderFactory {
         /**
          * Whether to delete, when the consumer starts, the marker files
          * (.camelLock) left in the directory, for example after the JVM
-         * crashed. Used by the markerFile, changed and fileLock read locks. If
+         * crashed. Used by the markerFile, changed and fileLock read locks; the
+         * fileLock read lock only does this when readLockMarkerFile is true. If
          * false, a file with an orphaned marker file is not picked up; such a
          * marker file may also belong to another node that reads the same
          * shared directory.
@@ -1003,7 +1004,8 @@ public interface FileEndpointBuilderFactory {
         /**
          * Whether to delete, when the consumer starts, the marker files
          * (.camelLock) left in the directory, for example after the JVM
-         * crashed. Used by the markerFile, changed and fileLock read locks. If
+         * crashed. Used by the markerFile, changed and fileLock read locks; the
+         * fileLock read lock only does this when readLockMarkerFile is true. If
          * false, a file with an orphaned marker file is not picked up; such a
          * marker file may also belong to another node that reads the same
          * shared directory.

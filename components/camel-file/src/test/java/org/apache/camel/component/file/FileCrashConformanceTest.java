@@ -76,14 +76,14 @@ class FileCrashConformanceTest {
      * that is not hidden, so the restart lists it and reads the file again;</li>
      * <li>limitation rule readLock=markerFile with readLockDeleteOrphanLockFiles=false: the crash leaves the .camelLock
      * file, and the restart does not pick up the file it marks;</li>
-     * <li>readLock=markerFile with the default readLockDeleteOrphanLockFiles=true: the restart deletes the .camelLock
-     * file and reads the file again;</li>
-     * <li>readLock=fileLock and readLock=rename, with the default readLockDeleteOrphanLockFiles=true: both write the
-     * .camelLock file too, but do nothing on startup, so the crash leaves the .camelLock file whatever
-     * readLockDeleteOrphanLockFiles says, and the restart does not pick up the file it marks. This pins main as it is
-     * today: when CAMEL-27913 makes readLock=rename delete its orphan lock files, the rename case fails on purpose, as
-     * does the fileLock case when CAMEL-28274 does the same for readLock=fileLock, and the model changes with them.
-     * readLock=fileLock is not supported on Windows, so the case does not run there;</li>
+     * <li>readLock=markerFile and readLock=fileLock with the default readLockDeleteOrphanLockFiles=true: the restart
+     * deletes the .camelLock file and reads the file again. readLock=fileLock is not supported on Windows, so that case
+     * does not run there;</li>
+     * <li>readLock=rename, with the default readLockDeleteOrphanLockFiles=true: it writes the .camelLock file too, but
+     * does nothing on startup, so the crash leaves the .camelLock file whatever readLockDeleteOrphanLockFiles says, and
+     * the restart does not pick up the file it marks. This pins main as it is today: when CAMEL-27913 makes
+     * readLock=rename delete its orphan lock files, the rename case fails on purpose, and the model changes with
+     * it;</li>
      * <li>idempotent=true with a FileIdempotentRepository: with the default idempotentEager=true the consumer stores
      * the key when it picks the file, before the route, so the crash leaves the key in the file store although the
      * route never completed, and the restart skips the file, which stays in the inbox;</li>
@@ -95,12 +95,15 @@ class FileCrashConformanceTest {
     void testCrashWhileRouted() throws Exception {
         // the scenarios that keep the orphan .camelLock file at the restart
         List<String> orphanKept = new ArrayList<>(List.of(MARKER_FILE_KEEP_ORPHAN, RENAME));
+        // and the scenarios that delete it on startup
+        List<String> orphanDeleted = new ArrayList<>(List.of(MARKER_FILE));
         if (!OS.WINDOWS.isCurrentOs()) {
-            orphanKept.add(FILE_LOCK);
+            orphanDeleted.add(FILE_LOCK);
         }
         List<String> scenarios = new ArrayList<>(
-                List.of(PLAIN, PRE_MOVE, PRE_MOVE_LISTED, MARKER_FILE, IDEMPOTENT_FILE_REPOSITORY,
+                List.of(PLAIN, PRE_MOVE, PRE_MOVE_LISTED, IDEMPOTENT_FILE_REPOSITORY,
                         IDEMPOTENT_NOT_EAGER_FILE_REPOSITORY));
+        scenarios.addAll(orphanDeleted);
         scenarios.addAll(orphanKept);
         for (String scenario : scenarios) {
             writeFile(scenario, "f.txt", "f");
@@ -116,7 +119,7 @@ class FileCrashConformanceTest {
         assertFalse(Files.exists(inbox(PRE_MOVE_LISTED).resolve("f.txt")));
         assertTrue(Files.exists(inbox(PRE_MOVE_LISTED).resolve("work-f.txt")));
         List<String> markerFiles = new ArrayList<>(orphanKept);
-        markerFiles.add(MARKER_FILE);
+        markerFiles.addAll(orphanDeleted);
         for (String scenario : markerFiles) {
             assertTrue(Files.exists(inbox(scenario).resolve("f.txt")), scenario);
             assertTrue(Files.exists(inbox(scenario).resolve("f.txt.camelLock")), scenario);
@@ -153,10 +156,12 @@ class FileCrashConformanceTest {
             assertTrue(Files.exists(inbox(scenario).resolve("f.txt.camelLock")), scenario);
         }
 
-        assertEquals(List.of("f", "f"), readLog(MARKER_FILE));
-        assertTrue(Files.exists(inbox(MARKER_FILE).resolve(".camel/f.txt")));
-        assertFalse(Files.exists(inbox(MARKER_FILE).resolve("f.txt")));
-        assertFalse(Files.exists(inbox(MARKER_FILE).resolve("f.txt.camelLock")));
+        for (String scenario : orphanDeleted) {
+            assertEquals(List.of("f", "f"), readLog(scenario), scenario);
+            assertTrue(Files.exists(inbox(scenario).resolve(".camel/f.txt")), scenario);
+            assertFalse(Files.exists(inbox(scenario).resolve("f.txt")), scenario);
+            assertFalse(Files.exists(inbox(scenario).resolve("f.txt.camelLock")), scenario);
+        }
 
         assertEquals(List.of("f", "g"), readLog(IDEMPOTENT_FILE_REPOSITORY));
         assertTrue(Files.exists(inbox(IDEMPOTENT_FILE_REPOSITORY).resolve("f.txt")));
