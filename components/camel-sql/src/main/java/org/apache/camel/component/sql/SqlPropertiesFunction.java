@@ -94,6 +94,9 @@ public class SqlPropertiesFunction extends ServiceSupport implements PropertiesF
     private JdbcTemplate jdbcTemplate;
     private String table;
     private String query;
+    // the configured url and password, removed as they are from the messages of the driver
+    private String url;
+    private String password;
 
     public SqlPropertiesFunction() {
     }
@@ -140,6 +143,8 @@ public class SqlPropertiesFunction extends ServiceSupport implements PropertiesF
                 ds = CamelContextHelper.mandatoryLookup(getCamelContext(), name, DataSource.class);
             } else {
                 ds = createDataSource(settings);
+                url = settings.getUrl();
+                password = settings.getPassword();
                 // not the url itself: it may hold a password in a form that cannot be masked (such as ;password=)
                 source = "the configured JDBC url";
             }
@@ -222,6 +227,8 @@ public class SqlPropertiesFunction extends ServiceSupport implements PropertiesF
     @Override
     protected void doStop() throws Exception {
         jdbcTemplate = null;
+        url = null;
+        password = null;
         query = null;
         super.doStop();
     }
@@ -256,16 +263,16 @@ public class SqlPropertiesFunction extends ServiceSupport implements PropertiesF
             // the table or a column does not exist: an error of the configuration, never hidden by a default value
             throw new RuntimeCamelException(
                     "Error getting secret from the database using key: " + key + " due to: the query " + query
-                                            + " is not valid for the database: " + sanitize(e),
+                                            + " is not valid for the database: " + sanitize(e, url, password),
                     e);
         } catch (DataAccessException e) {
             if (ObjectHelper.isNotEmpty(defaultValue)) {
                 LOG.warn("Cannot read the secret {} from table {}, using its default value. Caused by: {}", key, table,
-                        sanitize(e));
+                        sanitize(e, url, password));
                 return defaultValue;
             }
             throw new RuntimeCamelException(
-                    "Error getting secret from the database using key: " + key + " due to: " + sanitize(e), e);
+                    "Error getting secret from the database using key: " + key + " due to: " + sanitize(e, url, password), e);
         }
         if (values.size() > 1) {
             throw new RuntimeCamelException(
@@ -283,15 +290,26 @@ public class SqlPropertiesFunction extends ServiceSupport implements PropertiesF
 
     /**
      * The message of the root cause (Spring does not add the cause to the message of its exceptions, such as the reason
-     * of a "Failed to obtain JDBC Connection"), without the password of a JDBC url that the driver may write in it.
+     * of a "Failed to obtain JDBC Connection"), without the configured url and password, nor a password of a JDBC url
+     * that the driver may write in it.
      */
-    static String sanitize(DataAccessException e) {
+    static String sanitize(DataAccessException e, String url, String password) {
         Throwable cause = e.getMostSpecificCause();
         String message = cause.getMessage() != null ? cause.getMessage() : cause.getClass().getName();
+        // first as they are, as the syntax of a url differs by driver (such as a password={a;b} of SQL Server)
+        if (ObjectHelper.isNotEmpty(url)) {
+            message = message.replace(url, "<the configured JDBC url>");
+        }
+        if (ObjectHelper.isNotEmpty(password)) {
+            message = message.replace(password, "xxxxxx");
+        }
         Matcher matcher = SEMICOLON_PARAMETER.matcher(message);
         StringBuilder answer = new StringBuilder();
         while (matcher.find()) {
-            String replacement = SensitiveUtils.containsSensitive(matcher.group(1).trim())
+            String name = matcher.group(1).trim();
+            boolean sensitive = SensitiveUtils.containsSensitive(name) || name.equalsIgnoreCase("pwd")
+                    || name.equalsIgnoreCase("passwd");
+            String replacement = sensitive
                     ? ";" + matcher.group(1) + "=xxxxxx" : matcher.group();
             matcher.appendReplacement(answer, Matcher.quoteReplacement(replacement));
         }

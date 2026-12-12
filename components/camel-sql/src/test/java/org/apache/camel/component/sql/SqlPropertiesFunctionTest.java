@@ -317,11 +317,27 @@ public class SqlPropertiesFunctionTest {
         CannotGetJdbcConnectionException e
                 = new CannotGetJdbcConnectionException("Failed to obtain JDBC Connection", driverError);
 
-        String message = SqlPropertiesFunction.sanitize(e);
+        String message = SqlPropertiesFunction.sanitize(e, null, null);
 
         assertContains(message, "Cannot connect to jdbc:sqlserver://db:1433");
         assertContains(message, ";password=xxxxxx;encrypt=true");
         assertTrue(!message.contains("secret"), () -> "The password is in: " + message);
+    }
+
+    @Test
+    public void driverMessageWithoutConfiguredUrlAndPassword() {
+        // a braced value of SQL Server and the pwd key of ODBC, which no pattern of a url masks reliably
+        String configuredUrl = "jdbc:sqlserver://db:1433;password={se;cret}";
+        SQLException driverError = new SQLException(
+                "Login failed for " + configuredUrl + ", password se;cret is wrong; options ;PWD=other;");
+        CannotGetJdbcConnectionException e
+                = new CannotGetJdbcConnectionException("Failed to obtain JDBC Connection", driverError);
+
+        String message = SqlPropertiesFunction.sanitize(e, configuredUrl, "se;cret");
+
+        assertContains(message, "Login failed for <the configured JDBC url>, password xxxxxx is wrong");
+        assertContains(message, ";PWD=xxxxxx;");
+        assertTrue(!message.contains("cret") && !message.contains("other"), () -> "A password is in: " + message);
     }
 
     @Test
