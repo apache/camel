@@ -58,6 +58,7 @@ import org.apache.camel.processor.BaseProcessorSupport;
 import org.apache.camel.spi.AggregationRepository;
 import org.apache.camel.spi.ExceptionHandler;
 import org.apache.camel.spi.IdAware;
+import org.apache.camel.spi.InflightRepository;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spi.OptimisticLockingAggregationRepository;
 import org.apache.camel.spi.ReactiveExecutor;
@@ -2390,8 +2391,24 @@ public class AggregateProcessor extends BaseProcessorSupport
 
     @Override
     public int getPendingExchangesSize(boolean suspendOnly) {
-        // a suspend keeps the groups (they are not completed), so there is nothing to wait for
-        return suspendOnly ? 0 : getPendingExchangesSize();
+        if (suspendOnly) {
+            // a suspend keeps the groups (they are not completed), so there is nothing to wait for
+            return 0;
+        }
+        int size = getPendingExchangesSize();
+        if (size > 0 && completionInterval <= 0 && completionTimeout <= 0 && completionTimeoutExpression == null) {
+            InflightRepository inflight = camelContext.getInflightRepository();
+            if ((routeId != null ? inflight.size(routeId) : inflight.size()) == 0) {
+                // the shutdown strategy calls this while it waits during a stop of the route or of the CamelContext,
+                // after prepareShutdown completed the groups held when the stop started. No interval or timeout
+                // completion can complete these groups during the wait, and the route is idle, so they were formed
+                // during the wait (such as by a deferred seda consumer). Let the strategy end its wait (it still
+                // waits for the queue of the consumer and for the other routes it stops), as it then prepares the
+                // services again, which completes these groups
+                return 0;
+            }
+        }
+        return size;
     }
 
     @Override

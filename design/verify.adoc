@@ -263,15 +263,17 @@ A graceful stop of the application has two branches, as time is not modelled. In
 components run when the stop starts (`completeAllOnStop` and `forceCompletionOnStop` complete the groups the aggregator
 holds), and the shutdown strategy then waits for the in-flight exchanges. In the first, they finish within its timeout,
 `forceCompletionOnStop` (without `completeAllOnStop`) also completes the groups that formed during the wait, before the
-deferred consumers stop, and then the JVM exits, which for what is still in memory is a crash. `completeAllOnStop` does
-not complete those groups: it counts the groups in the repository as in flight, so a group that forms during the wait
-keeps the stop waiting until an interval or timeout completion completes it, or until the shutdown timeout. Without
-such a completion this is a limitation rule of the aggregator model (below). In the second, the timeout runs out
-(`DefaultShutdownStrategy` waits 45 seconds by default, set with `camel.main.shutdownTimeout`), the strategy forces the
-routes to stop (`shutdownNowOnTimeout`, true by default), and the exchanges still in flight are abandoned, which for
-delivery is a crash part-way through. These can include the groups the aggregator completed when the stop started. The
-groups that form during the wait (from a deferred `seda` consumer, for example) are not completed, as the aggregator
-skips its stop options when the stop is forced. The stop part of a model also reads two options of the route:
+deferred consumers stop, and then the JVM exits, which for what is still in memory is a crash. `completeAllOnStop`
+counts the groups in the repository as in flight, so with an interval or timeout completion a group that forms during
+the wait keeps the stop waiting until that completion completes it. Without an interval or timeout completion it counts
+them only while the route of the aggregator has an exchange in flight, so once the route is idle the wait can end, and
+it then completes the groups that formed during the wait as `forceCompletionOnStop` does (CAMEL-28287). In the second,
+the timeout runs out (`DefaultShutdownStrategy` waits 45 seconds by default, set with `camel.main.shutdownTimeout`), the
+strategy forces the routes to stop (`shutdownNowOnTimeout`, true by default), and the exchanges still in flight are
+abandoned, which for delivery is a crash part-way through. These can include the groups the aggregator completed when
+the stop started. The groups that form during the wait (from a deferred `seda` consumer, for example) are not completed,
+as the aggregator skips its stop options when the stop is forced. The stop part of a model also reads two options of the
+route:
 
 * `shutdownRoute`: `Default`, or `Defer`, which stops the route after the others, so the routes that send to it can
   still hand off. A `seda` consumer defers its stop on its own.
@@ -400,14 +402,21 @@ cases, which a first model is most likely to get wrong:
   says. So a crash leaves the `.camelLock` file and the file is not picked up after the restart, with the defaults as
   well (CAMEL-27913 for `rename`, CAMEL-28274 for `fileLock`). The idempotent read locks write no marker file.
 
-The aggregator model has one rule: `completeAllOnStop` without an interval or timeout completion. A group that forms
-after the stop starts (from an exchange in flight then, or from a deferred consumer such as `seda`) keeps a stop that
-would drain waiting until the shutdown timeout; the stop is then forced, and a memory repository drops the group.
-`forceCompletionOnStop`, without `completeAllOnStop`, completes such a group before the deferred consumers stop. The
-conformance tests pin this for a group that a `seda` route forms from an exchange in flight when the stop starts and a
-message still in its queue. For an exchange in flight in a route whose consumer does not defer its stop, it is read
-from the code: `DefaultShutdownStrategy` prepares the services for the stop before it waits for the in-flight
-exchanges, so a group that such an exchange forms comes after that.
+The aggregator model has no rule of its own for this case from Camel 4.25; with an interval or timeout completion the
+stop waits for it. Up to Camel 4.24, `completeAllOnStop` without an interval or timeout completion was one
+(CAMEL-28287): a group that forms after the stop starts (from an exchange in flight then, or from a deferred consumer
+such as `seda`) keeps a stop that would drain waiting until the shutdown timeout; the stop is then forced, and a memory
+repository drops the group. From Camel 4.25, `completeAllOnStop` without an interval or timeout completion, like
+`forceCompletionOnStop`, completes such a group before the deferred consumers stop. If the aggregator sends to a route
+through an in-memory queue (such as `seda`), the consumer of that route has already drained its queue and stopped its
+threads when the group is completed, so the group is not delivered there and the stop runs out of time, with either
+option. A `direct` route still gets the group. The conformance tests pin the completion for a group that a `seda` route
+forms from an exchange in flight when the stop starts and a message still in its queue. For an exchange in flight in a
+route whose consumer does not defer its stop, it is read from the code: `DefaultShutdownStrategy` prepares the services
+for the stop before it waits for the in-flight exchanges, so a group that such an exchange forms comes after that, and
+once the route is idle the prepare after the wait completes it: the second prepare of CAMEL-26603 when a consumer was
+suspended or deferred (`DefaultShutdownStrategy` keeps both in one list), otherwise the last prepare, after the
+consumers stop.
 
 The stop part of every model has two more, given above: a custom `ShutdownStrategy`, and `shutdownNowOnTimeout=false`.
 
