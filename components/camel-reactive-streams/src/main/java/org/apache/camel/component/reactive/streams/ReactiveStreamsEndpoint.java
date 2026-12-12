@@ -136,11 +136,11 @@ public class ReactiveStreamsEndpoint extends DefaultEndpoint {
         this.maxInflightExchanges = maxInflightExchanges;
     }
 
+    @ManagedAttribute(description = "Number of threads used to process exchanges in the Camel route")
     public int getConcurrentConsumers() {
         return concurrentConsumers;
     }
 
-    @ManagedAttribute(description = "Number of threads used to process exchanges in the Camel route")
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -171,7 +171,7 @@ public class ReactiveStreamsEndpoint extends DefaultEndpoint {
         this.forwardOnError = forwardOnError;
     }
 
-    @ManagedAttribute(description = "The percentage of maxInflightExchanges below which new items can be requested to the source subscription")
+    @ManagedAttribute(description = "The fraction of maxInflightExchanges (between 0 and 1) below which new items can be requested to the source subscription")
     public double getExchangesRefillLowWatermark() {
         return exchangesRefillLowWatermark;
     }

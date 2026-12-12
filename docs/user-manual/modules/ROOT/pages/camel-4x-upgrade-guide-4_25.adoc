@@ -1992,6 +1992,26 @@ returns the first global route configuration.
   characters such as `@`, `:`, `/` and `%` reach the server as they are. If you percent-encoded them yourself to
   work around this, for example `password=RAW(p%40ss)` for the password `p@ss`, set the plain value now
   (`password=RAW(p@ss)`): an encoded value is encoded again and fails to authenticate.
+
+=== camel-reactive-streams - default worker pool minimum size is increased
+
+The default `threadPoolMinSize` of the Reactive Streams component has changed
+from `0` to `10`. This allows the worker pool to use multiple core threads by
+default instead of initially relying on a single worker thread.
+
+If you have explicitly configured `threadPoolMinSize`, your configured value
+is preserved. When `threadPoolMaxSize` is lower than `threadPoolMinSize`, the
+effective core pool size is adjusted to match the maximum pool size.
+
+Idle core threads can still time out after 60 seconds with the default executor
+configuration.
+
+The `CamelReactiveStreamsServiceFactory` SPI now provides an additional
+`newInstance` overload that accepts a `ReactiveStreamsBackpressureStrategy`.
+Existing custom implementations remain compatible and inherit the default
+implementation, which delegates to the original `newInstance` method.
+
+=== camel-pulsar - batchingMaxMessages, keySharedPolicy and the client of the endpoint
 * With `dynamicity=true` and the `CamelMongoDbCollection` header, the producer creates each index of
   `collectionIndex` or of the `CamelMongoDbCollectionIndex` header once for a collection, instead of asking the
   server to create it on every exchange. When the collection is dropped while the route runs, its indexes are created

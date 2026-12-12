@@ -17,6 +17,7 @@
 package org.apache.camel.component.reactive.streams.api;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.component.reactive.streams.ReactiveStreamsBackpressureStrategy;
 import org.apache.camel.component.reactive.streams.engine.ReactiveStreamsEngineConfiguration;
 
 public interface CamelReactiveStreamsServiceFactory {
@@ -28,4 +29,12 @@ public interface CamelReactiveStreamsServiceFactory {
      * @return               the ReactiveStreams service
      */
     CamelReactiveStreamsService newInstance(CamelContext context, ReactiveStreamsEngineConfiguration configuration);
+
+    default CamelReactiveStreamsService newInstance(
+            CamelContext context,
+            ReactiveStreamsEngineConfiguration configuration,
+            ReactiveStreamsBackpressureStrategy backpressureStrategy) {
+
+        return newInstance(context, configuration);
+    }
 }
