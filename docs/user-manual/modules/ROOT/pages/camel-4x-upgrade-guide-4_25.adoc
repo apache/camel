@@ -175,19 +175,20 @@ Infinispan and Redis aggregation repositories and of `KeyValueAggregationReposit
 
 The `CamelRedeliveryMaxCounter` header is now only set on a recovered exchange when a `deadLetterUri` is set.
 
-=== camel-core - Aggregate EIP: completeAllOnStop completes the groups that form while the CamelContext stops
+=== camel-core - Aggregate EIP: completeAllOnStop completes the groups that form while the route or CamelContext stops
 
-With `completeAllOnStop` and no `completionInterval` or `completionTimeout`, a group that formed after a graceful stop
-of the CamelContext started, for example from a message that a `seda` consumer routed during the shutdown wait, was not
-completed. The stop then waited for the whole shutdown timeout, was forced, and a memory aggregation repository dropped
-the group. Now the aggregator no longer counts its groups as pending once its route has no exchange in flight, so the
-shutdown wait ends, and such a group is completed before the deferred consumers stop, as with `forceCompletionOnStop`.
-The aggregated exchange is sent on during the stop, with `CamelAggregatedCompletedBy` set to `force`. If the aggregator
-sends to a route through an in-memory queue (such as `seda`), the consumer of that route has already drained its queue
-and stopped its threads when the group is completed, so the group is not delivered there and the stop runs out of time,
-as with `forceCompletionOnStop`. A `direct` route still gets the group. With a `completionInterval` or
-`completionTimeout`, the stop still waits for it as before. A stop of the route alone, while the CamelContext keeps
-running, is not changed.
+With `completeAllOnStop` and no `completionInterval` or `completionTimeout` (or a completion timeout expression), a
+group that formed after a graceful stop of the route or the CamelContext started, for example from a message that a
+`seda` consumer routed during the shutdown wait, was not completed. The stop then waited for the whole shutdown timeout
+and was forced. On a stop of the CamelContext a memory aggregation repository then dropped the group; on a stop of the
+route the group stayed in the repository. Now the aggregator no longer counts its groups as pending once its route has
+no exchange in flight, so the shutdown wait ends, and such a group is completed before the deferred consumers stop, as
+with `forceCompletionOnStop`. The aggregated exchange is sent on during the stop, with `CamelAggregatedCompletedBy` set
+to `force`. On a stop of the CamelContext, if the aggregator sends to a route through an in-memory queue (such as
+`seda`), the consumer of that route has already drained its queue and stopped its threads when the group is completed,
+so the group is not delivered there and the stop runs out of time, as with `forceCompletionOnStop`. A `direct` route
+still gets the group, and so does any route that keeps running when only the route of the aggregator stops. With a
+`completionInterval` or `completionTimeout`, the stop still waits for it as before.
 
 === camel-opentelemetry-metrics - a summary value that does not give a number fails the exchange
 
