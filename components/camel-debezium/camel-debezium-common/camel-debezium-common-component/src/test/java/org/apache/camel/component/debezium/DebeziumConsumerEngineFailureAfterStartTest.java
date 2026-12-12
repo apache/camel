@@ -45,6 +45,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -81,6 +82,21 @@ class DebeziumConsumerEngineFailureAfterStartTest extends CamelTestSupport {
                 .untilAsserted(() -> assertEquals(HealthCheck.State.DOWN, healthCheck.call().getState(),
                         "a consumer whose engine has died should not report as healthy"));
         assertEquals(1, exceptionHandler.count.get(), "the failure should be reported once");
+    }
+
+    @Test
+    void engineFailureAfterTheStartClearsTheReadiness() throws Exception {
+        final DebeziumConsumer consumer = (DebeziumConsumer) context.getRoute(ROUTE_ID).getConsumer();
+
+        final CapturingExceptionHandler exceptionHandler = new CapturingExceptionHandler();
+        consumer.setExceptionHandler(exceptionHandler);
+
+        context.getRouteController().startRoute(ROUTE_ID);
+        assertTrue(exceptionHandler.latch.await(30, TimeUnit.SECONDS),
+                "the engine failure should be handed to the consumer exception handler");
+
+        // a failing task makes the engine skip its pollingStopped callback, only the completion callback is called
+        assertFalse(consumer.isEngineReady(), "an engine that has failed and stopped should not be ready");
     }
 
     @Test

@@ -27,8 +27,10 @@ import org.junit.jupiter.api.Test;
 
 public class BatchConsumerJmsSelectorTest extends JmsTestSupport {
 
-    private static final String SJMS_FROMF_URI_X = "%s?batching=true&messageSelector=cheese='x'";
-    private static final String SJMS_FROMF_URI_Y = "%s?batching=true&messageSelector=cheese='y'";
+    private static final String SJMS_FROMF_URI_X
+            = "%s?batching=true&batchSize=3&batchInterval=60000&messageSelector=cheese='x'";
+    private static final String SJMS_FROMF_URI_Y
+            = "%s?batching=true&batchSize=2&batchInterval=60000&messageSelector=cheese='y'";
     private static final String SJMS_QUEUE_NAME
             = "sjms:test.b.BatchConsumerJmsSelectorTest";
 

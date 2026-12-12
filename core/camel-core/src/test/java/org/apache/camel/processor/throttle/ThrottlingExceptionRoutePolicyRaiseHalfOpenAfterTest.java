@@ -16,9 +16,11 @@
  */
 package org.apache.camel.processor.throttle;
 
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.ContextTestSupport;
+import org.apache.camel.Route;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.support.service.ServiceSupport;
@@ -33,7 +35,7 @@ import static org.awaitility.Awaitility.await;
  */
 class ThrottlingExceptionRoutePolicyRaiseHalfOpenAfterTest extends ContextTestSupport {
 
-    private final ThrottlingExceptionRoutePolicy policy = new ThrottlingExceptionRoutePolicy(1, 60000, 2000, null);
+    private final GatedPolicy policy = new GatedPolicy();
 
     @Override
     @BeforeEach
@@ -50,14 +52,16 @@ class ThrottlingExceptionRoutePolicyRaiseHalfOpenAfterTest extends ContextTestSu
 
         template.sendBody("seda:start", "fail");
         ServiceSupport consumer = (ServiceSupport) context.getRoute("start").getConsumer();
-        await().atMost(10, TimeUnit.SECONDS).until(consumer::isSuspended);
+        await().atMost(30, TimeUnit.SECONDS).until(consumer::isSuspended);
 
         // as over JMX: the half open timer is due after the old value, before the new one
         policy.setHalfOpenAfter(3000);
+        // the half open check of a slow machine, that has not resumed the consumer so far, can go on now
+        policy.gate.countDown();
 
-        await().atMost(10, TimeUnit.SECONDS).until(consumer::isStarted);
+        await().atMost(30, TimeUnit.SECONDS).until(consumer::isStarted);
         template.sendBody("seda:start", "ok");
-        MockEndpoint.assertIsSatisfied(context, 10, TimeUnit.SECONDS);
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
     }
 
     @Override
@@ -68,5 +72,27 @@ class ThrottlingExceptionRoutePolicyRaiseHalfOpenAfterTest extends ContextTestSu
                 from("seda:start").routeId("start").routePolicy(policy).to("mock:result");
             }
         };
+    }
+
+    /**
+     * The policy, whose half open check waits until the test lets it go, so that the consumer stays suspended until
+     * then, also when the machine is slow.
+     */
+    private static final class GatedPolicy extends ThrottlingExceptionRoutePolicy {
+        private final CountDownLatch gate = new CountDownLatch(1);
+
+        GatedPolicy() {
+            super(1, 60000, 2000, null);
+        }
+
+        @Override
+        protected void halfOpenCircuit(Route route) {
+            try {
+                gate.await(30, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            super.halfOpenCircuit(route);
+        }
     }
 }

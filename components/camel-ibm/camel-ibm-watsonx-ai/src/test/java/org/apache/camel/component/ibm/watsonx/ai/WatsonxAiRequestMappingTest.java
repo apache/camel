@@ -153,6 +153,47 @@ class WatsonxAiRequestMappingTest extends CamelTestSupport {
         assertSame(refused, result.getException());
     }
 
+    // chat streaming
+
+    @Test
+    void chatStreamingFailsWithTheExceptionOfTheSdk() {
+        server.respond("/ml/v1/text/chat_stream", 400, "application/json", """
+                {"errors":[{"code":"invalid_input_argument","message":"Invalid input argument"}],"trace":"t",
+                 "status_code":400}""");
+        List<String> chunks = new CopyOnWriteArrayList<>();
+        Exchange result = template.send(uri("chatStreaming", ""), e -> {
+            e.getIn().setBody("What is the capital of France?");
+            e.getIn().setHeader(WatsonxAiConstants.STREAM_CONSUMER, (Consumer<String>) chunks::add);
+        });
+
+        WatsonxException e = assertInstanceOf(WatsonxException.class, result.getException());
+        assertEquals(400, e.statusCode());
+        assertTrue(chunks.isEmpty());
+    }
+
+    @Test
+    void chatStreamingFailsWithTheExceptionOfTheStreamConsumer() {
+        server.respondStream("/ml/v1/text/chat_stream", """
+                id: 1
+                event: message
+                data: {"id":"chat-1","choices":[{"index":0,"delta":{"role":"assistant","content":"Par"}}]}
+
+                id: 2
+                event: message
+                data: {"id":"chat-1","choices":[{"index":0,"delta":{"content":"is"}}]}
+
+                """);
+        CompletionException refused = new CompletionException("chunk refused", new IllegalStateException("refused"));
+        Exchange result = template.send(uri("chatStreaming", ""), e -> {
+            e.getIn().setBody("What is the capital of France?");
+            e.getIn().setHeader(WatsonxAiConstants.STREAM_CONSUMER, (Consumer<String>) chunk -> {
+                throw refused;
+            });
+        });
+
+        assertSame(refused, result.getException());
+    }
+
     // tool choice
 
     @Test

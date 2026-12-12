@@ -137,7 +137,7 @@ class DependencyCopyTest extends CamelCommandBaseTestSupport {
                 "--runtime=camel-main", "--camel-version=4.11.0", "--quarkus-version=3.22.2",
                 CamelCommandBaseTestSupport.quarkusExtRegistry(), "--output-directory=" + lib);
         command.files = List.of("classpath:route.yaml");
-        command.mavenResolver = new MavenResolverMixin() {
+        command.exportOptions.mavenResolver = new MavenResolverMixin() {
             @Override
             public MavenDownloader downloader() {
                 return downloader;

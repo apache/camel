@@ -17,7 +17,10 @@
 package org.apache.camel.component.rss;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.URLConnection;
 
 import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.io.FeedException;
@@ -35,17 +38,44 @@ public final class RssUtils {
     }
 
     public static SyndFeed createFeed(String feedUri, ClassLoader classLoader) throws Exception {
+        return createFeed(feedUri, classLoader, 0, 0);
+    }
+
+    public static SyndFeed createFeed(String feedUri, ClassLoader classLoader, int connectTimeout, int readTimeout)
+            throws Exception {
         ClassLoader tccl = Thread.currentThread().getContextClassLoader();
         try {
             Thread.currentThread().setContextClassLoader(classLoader);
-            return createSyndFeed(feedUri);
+            return createSyndFeed(feedUri, connectTimeout, readTimeout);
         } finally {
             Thread.currentThread().setContextClassLoader(tccl);
         }
     }
 
-    private static SyndFeed createSyndFeed(String feedUri) throws IOException, FeedException {
-        try (XmlReader reader = new XmlReader(URI.create(feedUri).toURL())) {
+    private static SyndFeed createSyndFeed(String feedUri, int connectTimeout, int readTimeout)
+            throws IOException, FeedException {
+        URLConnection connection = URI.create(feedUri).toURL().openConnection();
+        // 0 or less keeps the default of the JVM (the sun.net.client.defaultConnectTimeout and defaultReadTimeout
+        // system properties, else no timeout)
+        if (connectTimeout > 0) {
+            connection.setConnectTimeout(connectTimeout);
+        }
+        if (readTimeout > 0) {
+            connection.setReadTimeout(readTimeout);
+        }
+        if (connection instanceof HttpURLConnection) {
+            // the same User-Agent as XmlReader(URL) sent
+            Package pkg = XmlReader.class.getPackage();
+            String agent = pkg.getImplementationTitle() != null && pkg.getImplementationVersion() != null
+                    ? pkg.getImplementationTitle() + "/" + pkg.getImplementationVersion() : "ROME";
+            connection.setRequestProperty("User-Agent", agent);
+        }
+        // the stream is a resource of its own, so it is closed also when the XmlReader constructor fails;
+        // for http, XmlReader takes the charset from the Content-Type header, as XmlReader(URL) did
+        try (InputStream in = connection.getInputStream();
+             XmlReader reader = connection instanceof HttpURLConnection
+                     ? new XmlReader(in, connection.getContentType(), true)
+                     : new XmlReader(in, true)) {
             SyndFeedInput input = new SyndFeedInput();
             return input.build(reader);
         }

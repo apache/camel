@@ -61,13 +61,13 @@
         <activemq-version>5.19.12</activemq-version>
         <activemq6-version>6.4.0</activemq6-version>
         <activemq-artemis-version>2.57.0</activemq-artemis-version>
-        <aesh-version>3.19.3</aesh-version>
+        <aesh-version>3.19.4</aesh-version>
         <agroal-version>3.3</agroal-version>
         <allegro-converter-version>0.3.0</allegro-converter-version>
-        <alibabacloud-oss-version>0.6.1</alibabacloud-oss-version>
+        <alibabacloud-oss-version>0.6.2</alibabacloud-oss-version>
         <aliyun-sdk-mns-version>2.0.0</aliyun-sdk-mns-version>
         <aliyun-fc-open-version>2.1.0</aliyun-fc-open-version>
-        <aliyun-dysmsapi-version>4.6.0</aliyun-dysmsapi-version>
+        <aliyun-dysmsapi-version>5.1.0</aliyun-dysmsapi-version>
         <aliyun-kms-version>2.3.2</aliyun-kms-version>
         <aliyun-sls-version>5.18.1</aliyun-sls-version>
         <aliyun-eventbridge-version>7.7.2</aliyun-eventbridge-version>
@@ -89,17 +89,17 @@
         <asn1bean-version>1.16.0</asn1bean-version>
         <assertj-version>3.27.7</assertj-version>
         <asterisk-java-version>3.42.2</asterisk-java-version>
-        <atlassian-fugue-version>6.1.8</atlassian-fugue-version>
+        <atlassian-fugue-version>6.1.9</atlassian-fugue-version>
         <atmosphere-version>4.0.76</atmosphere-version>
         <avro-version>1.12.2</avro-version>
         <avro-ipc-jetty-version>1.12.2</avro-ipc-jetty-version>
         <avro-ipc-netty-version>1.12.2</avro-ipc-netty-version>
         <awaitility-version>4.3.0</awaitility-version>
         <aws-glue-schema-registry-version>3.0.1</aws-glue-schema-registry-version>
-        <aws-java-sdk2-version>2.57.11</aws-java-sdk2-version>
+        <aws-java-sdk2-version>2.59.10</aws-java-sdk2-version>
         <azure-iot-device-client-version>2.5.1</azure-iot-device-client-version>
         <azure-schemaregistry-kafka-avro-version>1.1.4</azure-schemaregistry-kafka-avro-version>
-        <azure-sdk-bom-version>1.3.3</azure-sdk-bom-version>
+        <azure-sdk-bom-version>1.3.10</azure-sdk-bom-version>
         <azure-storage-blob-changefeed-version>12.0.0-beta.41</azure-storage-blob-changefeed-version>
         <beanio-version>3.2.1</beanio-version>
         <bouncycastle-version>1.87</bouncycastle-version>
@@ -111,9 +111,8 @@
         <caffeine-version>3.3.1</caffeine-version>
         <californium-version>3.14.0</californium-version>
         <californium-scandium-version>3.14.0</californium-scandium-version>
-        <!-- jbang edit command which uses embedded kamelets catalog -->
-        <camel-lsp-version>1.37.0</camel-lsp-version>
-        <camel-kamelets-catalog-version>4.23.0</camel-kamelets-catalog-version>
+        <!-- the Kamelet catalog the Camel CLI and kamelet-main use by default (KAMELETS_VERSION) -->
+        <camel-kamelets-catalog-version>4.24.0</camel-kamelets-catalog-version>
         <camunda-version>7.24.0</camunda-version>
         <camunda-client-java-version>8.10.7</camunda-client-java-version>
         <cassandra-driver-version>4.19.4</cassandra-driver-version>
@@ -153,8 +152,8 @@
         <cxf-xjc-plugin-version>4.2.0</cxf-xjc-plugin-version>
         <cxf-xjc-utils-version>4.2.0</cxf-xjc-utils-version>
         <daffodil-version>3.10.0</daffodil-version>
-        <dapr-version>1.19.0</dapr-version>
-        <dapr-workflow-version>1.19.0</dapr-workflow-version>
+        <dapr-version>1.19.1</dapr-version>
+        <dapr-workflow-version>1.19.1</dapr-workflow-version>
         <datasonnet-mapper-version>3.0.1.3</datasonnet-mapper-version>
         <debezium-version>3.7.1.Final</debezium-version>
         <debezium-db2-jcc-version>12.1.5.0</debezium-db2-jcc-version>
@@ -164,18 +163,18 @@
         <directory-watcher-version>0.19.1</directory-watcher-version>
         <disruptor-version>3.4.4</disruptor-version>
         <dnsjava-version>3.7.1</dnsjava-version>
-        <djl-version>0.40.0</djl-version>
+        <djl-version>0.41.0</djl-version>
         <djl-python-version>0.34.0</djl-python-version>
-        <docling-java-version>0.7.0</docling-java-version>
+        <docling-java-version>0.7.4</docling-java-version>
         <docker-java-version>3.7.1</docker-java-version>
         <dropbox-version>8.0.2</dropbox-version>
         <duckdb-jdbc-version>2.0.0.1</duckdb-jdbc-version>
         <ehcache3-version>3.12.0</ehcache3-version>
         <!-- github-api (kohsuke) for camel-github2 -->
         <github-api-version>1.330</github-api-version>
-        <elasticsearch-java-client-version>9.5.7</elasticsearch-java-client-version>
-        <elasticsearch-java-client-sniffer-version>9.5.7</elasticsearch-java-client-sniffer-version>
-        <endive-version>1.2.0</endive-version>
+        <elasticsearch-java-client-version>9.6.0</elasticsearch-java-client-version>
+        <elasticsearch-java-client-sniffer-version>9.6.0</elasticsearch-java-client-sniffer-version>
+        <endive-version>1.3.0</endive-version>
         <extjwnl-version>2.0.5</extjwnl-version>
         <extjwnl-data-wn31-version>1.2</extjwnl-data-wn31-version>
         <exec-maven-plugin-version>3.6.4</exec-maven-plugin-version>
@@ -192,7 +191,7 @@
         <fory-version>1.7.7</fory-version>
         <ph-ubl-version>10.2.0</ph-ubl-version>
         <j8583-version>3.0.1</j8583-version>
-        <jtoon-version>3.0.0</jtoon-version>
+        <jtoon-version>3.0.2</jtoon-version>
         <jakarta-jms-api-version>3.1.0</jakarta-jms-api-version>
         <jakarta-persistence-api-version>3.2.0</jakarta-persistence-api-version>
         <jakarta-json-api-version>2.1.3</jakarta-json-api-version>
@@ -204,29 +203,29 @@
         <jaxb-xjc-version>4.0.9</jaxb-xjc-version>
         <jaxb-jxc-version>4.0.9</jaxb-jxc-version>
         <gmavenplus-plugin-version>5.1.0</gmavenplus-plugin-version>
-        <google-auth-library-oauth2-http-version>1.57.0</google-auth-library-oauth2-http-version>
+        <google-auth-library-oauth2-http-version>1.58.0</google-auth-library-oauth2-http-version>
         <google-api-client-version>2.9.2</google-api-client-version>
         <google-api-services-drive-version>v3-rev20251210-2.0.0</google-api-services-drive-version>
         <google-api-services-calendar-version>v3-rev20251207-2.0.0</google-api-services-calendar-version>
         <google-api-services-sheets-version>v4-rev20251110-2.0.0</google-api-services-sheets-version>
         <google-api-services-mail-version>v1-rev20251201-2.0.0</google-api-services-mail-version>
         <google-oauth-client-version>1.39.0</google-oauth-client-version>
-        <google-cloud-bigquery-version>2.77.0</google-cloud-bigquery-version>
-        <google-cloud-core-version>2.81.0</google-cloud-core-version>
-        <google-cloud-firestore-version>3.53.0</google-cloud-firestore-version>
+        <google-cloud-bigquery-version>2.78.0</google-cloud-bigquery-version>
+        <google-cloud-core-version>2.82.0</google-cloud-core-version>
+        <google-cloud-firestore-version>3.54.0</google-cloud-firestore-version>
         <google-cloud-functions-version>2.88.0</google-cloud-functions-version>
         <google-cloud-http-client-version>2.2.0</google-cloud-http-client-version>
-        <google-cloud-iamcredentials-version>2.103.0</google-cloud-iamcredentials-version>
-        <google-cloud-pubsub-version>1.161.0</google-cloud-pubsub-version>
-        <google-cloud-secretmanager-version>2.103.0</google-cloud-secretmanager-version>
-        <google-cloud-storage-version>2.79.0</google-cloud-storage-version>
-        <google-cloud-aiplatform-version>3.104.0</google-cloud-aiplatform-version>
-        <google-cloud-vision-version>3.101.0</google-cloud-vision-version>
-        <google-cloud-speech-version>4.98.0</google-cloud-speech-version>
-        <google-cloud-texttospeech-version>2.104.0</google-cloud-texttospeech-version>
+        <google-cloud-iamcredentials-version>2.104.0</google-cloud-iamcredentials-version>
+        <google-cloud-pubsub-version>1.162.0</google-cloud-pubsub-version>
+        <google-cloud-secretmanager-version>2.104.0</google-cloud-secretmanager-version>
+        <google-cloud-storage-version>2.80.0</google-cloud-storage-version>
+        <google-cloud-aiplatform-version>3.105.0</google-cloud-aiplatform-version>
+        <google-cloud-vision-version>3.102.0</google-cloud-vision-version>
+        <google-cloud-speech-version>4.99.0</google-cloud-speech-version>
+        <google-cloud-texttospeech-version>2.105.0</google-cloud-texttospeech-version>
         <google-genai-version>2.0.0</google-genai-version>
-        <graalvm-version>25.5.5.0.3</graalvm-version>
-        <graphql-java-version>26.1</graphql-java-version>
+        <graalvm-version>25.6.5.1</graalvm-version>
+        <graphql-java-version>26.2</graphql-java-version>
         <greenmail-version>2.1.15</greenmail-version>
         <groovy-version>5.1.3</groovy-version>
         <grpc-version>1.86.0</grpc-version>
@@ -239,14 +238,14 @@
         <hapi-version>2.6.0</hapi-version>
         <hapi-base-version>2.6.0</hapi-base-version>
         <hapi-fhir-version>9.0.0</hapi-fhir-version>
-        <hapi-fhir-core-version>7.0.8</hapi-fhir-core-version>
+        <hapi-fhir-core-version>7.0.9</hapi-fhir-core-version>
         <hawtio-version>5.3.0</hawtio-version>
         <!-- https://issues.apache.org/jira/browse/CAMEL-22041
             hazelcast needs to stay at 5.4.0 for 4.19.0 due to changes where the CP subsystem is only available in
             the enterprise hazelcast product -->
         <hazelcast-version>5.4.0</hazelcast-version>
         <hdrhistrogram-version>2.2.2</hdrhistrogram-version>
-        <hibernate-validator-version>9.1.5.Final</hibernate-validator-version>
+        <hibernate-validator-version>9.2.0.Final</hibernate-validator-version>
         <hibernate-version>7.4.15.Final</hibernate-version>
         <hivemq-mqtt-client-version>1.4.0</hivemq-mqtt-client-version>
         <hsqldb-version>2.7.4</hsqldb-version>
@@ -271,8 +270,8 @@
         <iggy-version>0.9.0</iggy-version>
         <ignite-version>2.18.0</ignite-version>
         <impsort-maven-plugin-version>1.13.0</impsort-maven-plugin-version>
-        <infinispan-version>16.3.1</infinispan-version>
-        <infinispan-protostream-version>6.0.7</infinispan-protostream-version>
+        <infinispan-version>16.3.2</infinispan-version>
+        <infinispan-protostream-version>6.0.12</infinispan-protostream-version>
         <influx-java-driver-version>2.25</influx-java-driver-version>
         <influx-client-java-driver-version>8.0.0</influx-client-java-driver-version>
         <jackson-annotations-version>2.23</jackson-annotations-version>
@@ -287,7 +286,7 @@
         <jactl-version>2.9.2</jactl-version>
         <jasypt-version>1.9.3</jasypt-version>
         <java-grok-version>0.2.1</java-grok-version>
-        <java-spiffe-version>0.8.17</java-spiffe-version>
+        <java-spiffe-version>0.9.0</java-spiffe-version>
         <java-util-version>4.110.0</java-util-version>
         <jnats-version>2.26.4</jnats-version>
         <javacc-maven-plugin-version>3.3.1</javacc-maven-plugin-version>
@@ -314,8 +313,8 @@
         <jcache-version>1.1.1</jcache-version>
         <jcip-annotations-version>1.0-1</jcip-annotations-version>
         <jcr-version>2.0</jcr-version>
-        <jedis-client-version>8.0.2</jedis-client-version>
-        <jetty-version>12.1.15</jetty-version>
+        <jedis-client-version>8.1.0</jedis-client-version>
+        <jetty-version>12.1.16</jetty-version>
         <jetty-plugin-version>${jetty-version}</jetty-plugin-version>
         <jetty-runner-groupId>org.eclipse.jetty</jetty-runner-groupId>
         <jettison-version>1.5.7</jettison-version>
@@ -331,7 +330,7 @@
         <jolt-version>1.3.0</jolt-version>
         <jool-version>0.9.15</jool-version>
         <!-- jooq 3.20 is Java 21+ only so we need to be 3.19.x -->
-        <jooq-version>3.21.9</jooq-version>
+        <jooq-version>3.21.10</jooq-version>
         <joor-version>0.9.16</joor-version>
         <johnzon-version>2.2.0</johnzon-version>
         <jslt-version>0.1.15</jslt-version>
@@ -368,7 +367,7 @@
         <langchain4j-version>1.24.1</langchain4j-version>
         <!-- remove this one when all langchain4j artifacts are made final -->
         <langchain4j-beta-version>1.24.1-beta34</langchain4j-beta-version> <!-- dependencies in beta version are still in tech preview mode in the Langchain4j project -->
-        <langchain4j-community-version>1.24.0-beta34</langchain4j-community-version> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community--> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community-->
+        <langchain4j-community-version>1.24.1-beta34</langchain4j-community-version> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community--> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community-->
         <leveldbjni-version>1.8</leveldbjni-version>
         <leveldb-api-version>0.12</leveldb-api-version>
         <leveldb-version>0.12</leveldb-version>
@@ -414,7 +413,7 @@
         <minio-version>9.0.3</minio-version>
         <mockito-version>5.24.0</mockito-version>
         <mojo-executor-version>2.4.1</mojo-executor-version>
-        <mongo-java-driver-version>5.14.0</mongo-java-driver-version>
+        <mongo-java-driver-version>5.16.0</mongo-java-driver-version>
         <msal4j-version>1.26.0</msal4j-version>
         <mustache-java-version>0.9.14</mustache-java-version>
         <mvel-version>2.6.0.Final</mvel-version>
@@ -426,7 +425,7 @@
         <nimbus-jose-jwt>10.10</nimbus-jose-jwt>
         <olingo2-version>2.0.13</olingo2-version>
         <olingo4-version>5.0.0</olingo4-version>
-        <onnxruntime-version>1.31.1</onnxruntime-version>
+        <onnxruntime-version>1.32.0</onnxruntime-version>
         <opa-version>2.1.1</opa-version>
         <!-- camel-opa prepares each pooled WASM instance once (CAMEL-26839): after a bump, run its ITs (-Pit, they
              compile the fixtures with the OPA container) to confirm the SDK still rewinds to the data boundary -->
@@ -449,7 +448,7 @@
         <opentelemetry-version>1.68.0</opentelemetry-version>
         <opentelemetry-alpha-version>1.68.0-alpha</opentelemetry-alpha-version>
         <opentelemetry-proto-version>1.11.0-alpha</opentelemetry-proto-version>
-        <opentelemetry-log4j2-version>2.33.1-alpha</opentelemetry-log4j2-version>
+        <opentelemetry-log4j2-version>2.34.0-alpha</opentelemetry-log4j2-version>
         <opentelemetry-incubator-version>1.43.0-alpha</opentelemetry-incubator-version>
         <opentelemetry-semconv-version>1.30.1-alpha</opentelemetry-semconv-version>
         <optaplanner-version>10.2.0</optaplanner-version>
@@ -470,17 +469,17 @@
         <plexus-xml-version>3.1.0</plexus-xml-version>
         <pooled-jms-version>3.2.6</pooled-jms-version>
         <properties-maven-plugin-version>1.4.0</properties-maven-plugin-version>
-        <proto-google-common-protos-version>2.79.0</proto-google-common-protos-version>
+        <proto-google-common-protos-version>2.83.0</proto-google-common-protos-version>
         <!-- the protobuf-java runtime: at least the gencode version of the protobuf classes in the libraries that Camel manages,
              such as the Apicurio Registry protobuf serdes -->
         <protobuf-version>4.36.2</protobuf-version>
-        <protobuf-maven-plugin-version>4.1.3</protobuf-maven-plugin-version>
+        <protobuf-maven-plugin-version>5.1.13</protobuf-maven-plugin-version>
         <!-- the protoc that generates the protobuf classes of Camel (the gencode version): at most the lowest protobuf-java
              runtime of Spring Boot and Quarkus, and at most protobuf-version -->
         <protoc-version>4.35.1</protoc-version>
         <prowide-version>SRU2025-10.4.1</prowide-version>
-        <pubnub-version>14.2.0</pubnub-version>
-        <pulsar-version>4.2.4</pulsar-version>
+        <pubnub-version>14.2.1</pubnub-version>
+        <pulsar-version>5.0.1</pulsar-version>
         <qdrant-client-version>1.20.0</qdrant-client-version>
         <qpid-broker-version>10.1.1</qpid-broker-version>
         <qpid-proton-j-version>0.35.0</qpid-proton-j-version>
@@ -507,8 +506,8 @@
         <saaj-impl-version>3.0.6</saaj-impl-version>
         <saxon-version>13.1</saxon-version>
         <scala-datasonnet-version>2.13.18</scala-datasonnet-version>
-        <shiro-version>3.0.1</shiro-version>
-        <sisu-maven-plugin-version>1.1.1</sisu-maven-plugin-version>
+        <shiro-version>3.0.2</shiro-version>
+        <sisu-maven-plugin-version>1.1.2</sisu-maven-plugin-version>
         <slack-api-model-version>1.52.0</slack-api-model-version>
         <slf4j-api-version>2.0.20</slf4j-api-version>
         <slf4j-version>2.0.17</slf4j-version>
@@ -522,7 +521,7 @@
         <snakeyaml-engine-version>3.2</snakeyaml-engine-version>
         <snappy-java-version>1.1.10.12</snappy-java-version>
         <snmp4j-version>3.13.2</snmp4j-version>
-        <solr-version>10.0.0</solr-version>
+        <solr-version>10.1.0</solr-version>
         <splunk-version>1.9.5_1</splunk-version>
         <spring-ai-version>2.1.0</spring-ai-version>
         <spring-cloud-config-version>5.1.0</spring-cloud-config-version>
@@ -543,9 +542,9 @@
         <stompjms-version>1.19</stompjms-version>
         <stripe-java-version>34.1.0</stripe-java-version>
         <swagger-java-version>1.6.10</swagger-java-version>
-        <swagger-openapi3-version>2.2.36</swagger-openapi3-version>
+        <swagger-openapi3-version>2.2.53</swagger-openapi3-version>
         <swagger-java-parser-version>1.0.65</swagger-java-parser-version>
-        <swagger-openapi3-java-parser-version>2.1.48</swagger-openapi3-java-parser-version>
+        <swagger-openapi3-java-parser-version>2.1.49</swagger-openapi3-java-parser-version>
         <swagger-request-validator-version>2.46.1</swagger-request-validator-version>
         <swagger-ui-version>5.34.1</swagger-ui-version>
         <stringtemplate-version>4.3.4</stringtemplate-version>
@@ -3396,6 +3395,11 @@
             <dependency>
                 <groupId>org.apache.camel</groupId>
                 <artifactId>camel-yaml-dsl-validator</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.camel</groupId>
+                <artifactId>camel-jbang-code-assist</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

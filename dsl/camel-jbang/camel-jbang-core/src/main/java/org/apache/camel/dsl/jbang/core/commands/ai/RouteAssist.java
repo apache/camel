@@ -26,10 +26,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.assist.Diagnostic;
+import org.apache.camel.dsl.jbang.assist.Diagnostic.Severity;
+import org.apache.camel.dsl.jbang.assist.RouteModel;
+import org.apache.camel.dsl.jbang.assist.RouteNodes;
 
 /**
  * Camel assistance for the routes of a Java or XML DSL source, for any tool: the TUI Source tab, the MCP tools, the
@@ -39,28 +41,12 @@ import org.apache.camel.catalog.CamelCatalog;
  */
 public final class RouteAssist {
 
-    /** How sure a diagnostic is. */
-    public enum Severity {
-        /** The source is wrong: the route fails to start, or does not do what it says. */
-        ERROR,
-        /** Something to know, such as a part of the source that was not checked. */
-        INFO
-    }
-
-    /**
-     * A problem of a source.
-     *
-     * @param line     the line, 1-based; 0 when it is about the whole source
-     * @param severity how sure it is
-     * @param message  what is wrong, and what to write instead
-     */
-    public record Diagnostic(int line, Severity severity, String message) {
-
-        /** The diagnostic as the validators write it: "Line N: message". */
-        public String format() {
-            return line > 0 ? "Line " + line + ": " + message : message;
-        }
-    }
+    /** The code of the diagnostics of a part of the source the parser cannot read. */
+    public static final String PARSE = "parse";
+    /** The code of the diagnostics of the checks of the routes: endpoints, expressions, consumers. */
+    public static final String ROUTE = "route";
+    /** The code of the notes of a part of the source that was not checked. */
+    public static final String NOT_CHECKED = "not-checked";
 
     /**
      * The parts the parser does not read that are the application's own code (a lambda, an object it creates, one of
@@ -69,8 +55,6 @@ public final class RouteAssist {
     private static final Set<String> CODE
             = Set.of("a lambda or method reference", "an object created in the route", "an anonymous class",
                     "a class of the project");
-
-    private static final Pattern LINE_PREFIX = Pattern.compile("(?s)^Line (\\d+): (.*)");
 
     private RouteAssist() {
     }
@@ -83,7 +67,8 @@ public final class RouteAssist {
     /**
      * The problems of a Java or XML DSL source: errors (an endpoint option the component does not have, a simple
      * expression that does not parse, a to that needs toD, a direct: endpoint no route consumes) and what was not
-     * checked (a part the parser could not read). Empty for a file that is not a Java or XML DSL source.
+     * checked (a part the parser could not read), each with the range of its line it is about. Empty for a file that is
+     * not a Java or XML DSL source.
      *
      * @param directory the directory of the application's files, for the constants of the other Java classes and the
      *                  endpoints the other route files consume; null to check the source on its own
@@ -107,22 +92,22 @@ public final class RouteAssist {
         List<Diagnostic> answer = new ArrayList<>();
         for (RouteModel.Unread u : model.unread()) {
             if (u.error()) {
-                answer.add(new Diagnostic(u.line(), Severity.ERROR, u.reason()));
+                answer.add(new Diagnostic(u.line(), Severity.ERROR, PARSE, u.reason()));
             }
         }
         List<RouteNodes.Node> nodes = RouteNodes.withExpressionLines(RouteNodes.of(model, catalog), content);
         Set<String> consumed = checkConsumers && directory != null
                 ? EndpointConsumerChecks.consumed(directory, fileName, catalog) : null;
         for (String msg : ModelChecks.check(model, nodes, content, catalog, consumed)) {
-            answer.add(parse(msg, Severity.ERROR));
+            answer.add(Diagnostic.parse(msg, Severity.ERROR, ROUTE));
         }
         for (RouteModel.Unread u : model.unread()) {
             if (!u.error() && !CODE.contains(u.reason())) {
-                answer.add(new Diagnostic(u.line(), Severity.INFO, "not checked: " + describe(u)));
+                answer.add(new Diagnostic(u.line(), Severity.INFO, NOT_CHECKED, "not checked: " + describe(u)));
             }
         }
         answer.sort((a, b) -> Integer.compare(a.line(), b.line()));
-        return answer;
+        return Diagnostic.locate(answer, content);
     }
 
     /**
@@ -169,13 +154,5 @@ public final class RouteAssist {
             text = text.substring(0, 57) + "...";
         }
         return text + " (" + u.reason() + ")";
-    }
-
-    private static Diagnostic parse(String msg, Severity severity) {
-        Matcher m = LINE_PREFIX.matcher(msg);
-        if (m.matches()) {
-            return new Diagnostic(Integer.parseInt(m.group(1)), severity, m.group(2));
-        }
-        return new Diagnostic(0, severity, msg);
     }
 }

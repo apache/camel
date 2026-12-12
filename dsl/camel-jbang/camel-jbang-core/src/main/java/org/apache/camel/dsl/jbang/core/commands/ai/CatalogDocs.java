@@ -38,6 +38,7 @@ import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.catalog.EndpointValidationResult;
 import org.apache.camel.catalog.impl.EditDistanceSuggestionStrategy;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.run.catalog.KameletDataTypeModel;
 import org.apache.camel.tooling.model.ApiReferenceModel;
 import org.apache.camel.tooling.model.BaseModel;
@@ -258,6 +259,24 @@ public final class CatalogDocs {
         String filter = filterTerms(optionsFilter);
         JsonObject answer = answer(catalog, name, endpoint, kind, filter, includeOptions, includeHeaders, includeDoc,
                 docPage, limit, kameletsVersion);
+        if (kind != null && !kind.isBlank() && (endpoint == null || endpoint.isBlank()) && notFound(answer)) {
+            // the name is of another kind: in the local-model benchmark (qwen4, Dec 2026) a model asked for the Rest
+            // DSL with kind=bean 15 times, and each answer said only that there is no such bean
+            JsonObject anyKind = answer(catalog, name, null, null, filter, includeOptions, includeHeaders, includeDoc,
+                    docPage, limit, kameletsVersion);
+            if (!anyKind.containsKey("error")) {
+                anyKind.put("kindNote", name.trim() + " is not of kind " + kind.trim() + ": this is the answer for it without"
+                                        + " kind.");
+                answer = anyKind;
+            }
+        }
+        if ((kind == null || kind.isBlank() || "bean".equalsIgnoreCase(kind.trim()))
+                && (endpoint == null || endpoint.isBlank()) && notFound(answer)) {
+            libraryClass(catalog, name, answer);
+        }
+        if (endpoint == null || endpoint.isBlank()) {
+            putChoice(answer, name);
+        }
         if (name != null && "citrus".equalsIgnoreCase(name.trim()) && !CitrusTestDocs.NAME.equals(answer.getString("kind"))) {
             // the citrus component is for routes; a model that wants to write a Citrus test asks for it too
             answer.put("citrusTest", CitrusTestDocs.HINT);
@@ -692,21 +711,27 @@ public final class CatalogDocs {
         return null;
     }
 
-    /** The Kamelets of the catalog whose name has the term, then those whose description has it. */
-    private static List<KameletDefinitions.Definition> kameletsMatching(String lowerTerm, String kameletsVersion) {
+    /**
+     * The Kamelets of the catalog whose name has the term, then those whose description has it as whole words: kamelet
+     * log is not the description of jira-add-comment-sink, which says the Kamelet logs in with an account.
+     *
+     * @return the Kamelets found by name, and those found by their description only
+     */
+    private static List<List<KameletDefinitions.Definition>> kameletsMatching(String lowerTerm, String kameletsVersion) {
         List<KameletDefinitions.Definition> byName = new ArrayList<>();
         List<KameletDefinitions.Definition> byDescription = new ArrayList<>();
-        String dashed = lowerTerm.trim().replace(' ', '-');
+        String trimmed = lowerTerm.trim();
+        String dashed = trimmed.replace(' ', '-');
+        Pattern words = Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(trimmed) + "(?![\\p{L}\\p{N}])");
         for (KameletDefinitions.Definition def : KameletDefinitions.catalog(kameletsVersion).values()) {
             if (def.name().contains(dashed)) {
                 byName.add(def);
-            } else if (def.description() != null && def.description().toLowerCase(Locale.ROOT).contains(lowerTerm)) {
+            } else if (def.description() != null && words.matcher(def.description().toLowerCase(Locale.ROOT)).find()) {
                 byDescription.add(def);
             }
         }
         byName.sort((a, b) -> Integer.compare(a.name().length(), b.name().length()));
-        byName.addAll(byDescription);
-        return byName;
+        return List.of(byName, byDescription);
     }
 
     /**
@@ -844,6 +869,70 @@ public final class CatalogDocs {
         return text == null ? "" : text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
+    /**
+     * When the Dynamic Router is the EIP to use, and when it is not. In the local-model benchmark (qwen4, Dec 2026) a
+     * model was asked to send each order "with a recipient list" to two endpoints computed from the order, in a project
+     * named route-dynamic-routing: in 4 of 10 runs it asked for the sample of the Dynamic Router first, and wrote one.
+     * Its routes looped, or never ended, as the expression did not return null after the last endpoint.
+     */
+    static final String DYNAMIC_ROUTER_CHOICE = "The Dynamic Router calls its expression again after each endpoint it"
+                                                + " sent to, until the expression returns null: it is for routing that"
+                                                + " decides the next endpoint step by step. "
+                                                + "To send the message to endpoints computed from it: ";
+
+    /**
+     * toD or recipientList, for endpoints computed from the message: toD is the simplest, and the one to use for one
+     * endpoint; recipientList is for several endpoints, or for its options (parallel processing, an
+     * aggregationStrategy, ignoreInvalidEndpoints).
+     */
+    static final String COMPUTED_ENDPOINTS = "use toD for one endpoint, as it is the simplest; use recipientList when"
+                                             + " there are several endpoints (one expression gives all of them,"
+                                             + " separated by comma), or for its options such as parallelProcessing,"
+                                             + " an aggregationStrategy or ignoreInvalidEndpoints.";
+
+    /**
+     * When Multicast is the EIP to use. In the local-model benchmark (qwen4, q4i night, Dec 2026) a model was asked to
+     * send each order "with a recipient list" to two endpoints computed from the order: in all 5 failed runs it asked
+     * only for the Multicast sample, and wrote a multicast of two toD steps. The 4 runs that passed read the recipient
+     * list sample, or the Dynamic Router one with its {@link #DYNAMIC_ROUTER_CHOICE}.
+     */
+    static final String MULTICAST_CHOICE = "Multicast sends a copy of the message to each endpoint of a list fixed in"
+                                           + " the route. To send the message to endpoints computed from it: ";
+
+    /** The same for the Recipient List: one endpoint is simpler with toD. */
+    static final String RECIPIENT_LIST_CHOICE = "The Recipient List sends the message to the endpoints its expression"
+                                                + " computes from the message. ";
+
+    /**
+     * The same for the dynamic-router component, which has the name of the EIP: it routes to the subscribers of a
+     * channel.
+     */
+    static final String DYNAMIC_ROUTER_COMPONENT_CHOICE = "This is the dynamic-router component, which routes to the"
+                                                          + " subscribers of a channel. The Dynamic Router EIP is"
+                                                          + " camel_catalog_doc name=dynamicRouter kind=eip. To send"
+                                                          + " the message to endpoints computed from it: ";
+
+    /**
+     * The choice between the EIPs that send to other endpoints, in an answer for the Dynamic Router, Multicast or the
+     * Recipient List, by its name as the call wrote it ({@link #DYNAMIC_ROUTER_COMPONENT_CHOICE} when the answer is for
+     * the dynamic-router component), ending with {@link #COMPUTED_ENDPOINTS}.
+     */
+    static void putChoice(JsonObject answer, String name) {
+        if (answer == null || answer.containsKey("error")) {
+            return;
+        }
+        boolean component = "component".equals(answer.getString("kind"));
+        String choice = switch (normalizeName(name)) {
+            case "dynamicrouter" -> component ? DYNAMIC_ROUTER_COMPONENT_CHOICE : DYNAMIC_ROUTER_CHOICE;
+            case "multicast" -> component ? null : MULTICAST_CHOICE;
+            case "recipientlist" -> component ? null : RECIPIENT_LIST_CHOICE;
+            default -> null;
+        };
+        if (choice != null) {
+            answer.put("choice", choice + COMPUTED_ENDPOINTS);
+        }
+    }
+
     private static JsonObject eipDoc(
             CamelCatalog catalog, EipModel model, String filter, OptionScope scope, boolean includeDoc,
             String matchedTerm) {
@@ -874,6 +963,7 @@ public final class CatalogDocs {
                                              .map(DocSection::title).toList()));
         }
         putElsewhere(catalog, result, filter);
+        putChoice(result, model.getName());
         if (matchedTerm != null) {
             result.put("matchedTerm", matchedTerm);
         }
@@ -899,8 +989,21 @@ public final class CatalogDocs {
             JsonObject answer = eipDoc(em, lowerFilter, OptionScope.NONE, section.text());
             answer.put("section", section.title());
             if (restDsl) {
-                answer.put("source", restDslPage(section) + " (the user manual of Camel " + new DefaultCamelCatalog()
+                String source = restDslPage(section);
+                answer.put("source", source + " (the user manual of Camel " + new DefaultCamelCatalog()
                         .getCatalogVersion() + ")");
+                // the other sections of the page, as docPage values: the binding page is cut into short sections
+                // (binding modes, enabling binding, the POJO type of a verb), and a model that read one asks for
+                // the next
+                JsonArray others = new JsonArray();
+                for (DocSection s : sections) {
+                    if (s.level() == 2 && s != section && source.equals(restDslPage(s))) {
+                        others.add(s.title());
+                    }
+                }
+                if (!others.isEmpty()) {
+                    answer.put("pageSections", others);
+                }
             }
             return answer;
         }
@@ -932,7 +1035,8 @@ public final class CatalogDocs {
 
     /** The pages of the user manual about the Rest DSL that camel-jbang-core carries, in the order they are read. */
     static final List<String> REST_DSL_PAGES
-            = List.of("rest-dsl.adoc", "rest-dsl-binding.adoc", "rest-dsl-validation.adoc", "rest-dsl-openapi.adoc");
+            = List.of("rest-dsl.adoc", "rest-dsl-binding.adoc", "rest-dsl-configuration.adoc",
+                    "rest-dsl-validation.adoc", "rest-dsl-openapi.adoc");
 
     private static volatile Map<DocSection, String> restDslSections;
 
@@ -1431,15 +1535,18 @@ public final class CatalogDocs {
                 matches.add(o);
             }
         }
+        // the matches by name, not the Kamelets that only their description finds
+        int named = matches.size();
         if (kind == null || "kamelet".equals(kind)) {
             // the Kamelets whose name or description has the term: a few next to the components, all when asked for
-            int n = 0;
             int maxKamelets = kind == null ? Math.min(max, 5) : max;
             String lower = term.toLowerCase(Locale.ROOT);
-            for (KameletDefinitions.Definition def : kameletsMatching(lower, kameletsVersion)) {
-                if (n++ >= maxKamelets) {
-                    break;
-                }
+            List<List<KameletDefinitions.Definition>> kamelets = kameletsMatching(lower, kameletsVersion);
+            int byName = kamelets.get(0).size();
+            List<KameletDefinitions.Definition> all = new ArrayList<>(kamelets.get(0));
+            all.addAll(kamelets.get(1));
+            for (int i = 0; i < all.size() && i < maxKamelets; i++) {
+                KameletDefinitions.Definition def = all.get(i);
                 JsonObject o = summary("kamelet", def.name(), def.title() != null ? def.title() : def.name(),
                         def.description(), null);
                 if (def.type() != null) {
@@ -1447,23 +1554,29 @@ public final class CatalogDocs {
                 }
                 o.put("uri", "kamelet:" + def.name());
                 matches.add(o);
+                if (i < byName) {
+                    named++;
+                }
             }
         }
         if (CitrusTestDocs.findsCitrusTest(term)
                 && (kind == null || CitrusTestDocs.NAME.equals(kind) || "component".equals(kind))) {
             // the Citrus YAML test DSL is not in the Camel catalog; a model looks for it by these words
             matches.add(0, CitrusTestDocs.findMatch());
+            named++;
         }
         String header = null;
-        if (matches.isEmpty() && (kind == null || "component".equals(kind))) {
+        if (named == 0 && (kind == null || "component".equals(kind))) {
             // a message header by its name or constant (CamelAwsS3Key, AWS2S3Constants KEY), which nothing is named
-            // after: a model sent 16 finds for one header in one step, and they found nothing (CAMEL-26572)
+            // after: a model sent 16 finds for one header in one step, and they found nothing (CAMEL-26572). It comes
+            // before the Kamelets whose description names it (aws-s3-sink names CamelAwsS3Key)
+            int headers = 0;
             for (List<CatalogNameIndex.Header> same : CatalogNameIndex.of(catalog).headersNamed(term).values()) {
-                if (matches.size() >= max) {
+                if (headers >= max) {
                     break;
                 }
                 JsonObject o = headerMatch(same);
-                matches.add(o);
+                matches.add(headers++, o);
                 header = header != null ? header : o.getString("name");
             }
         }
@@ -1472,7 +1585,7 @@ public final class CatalogDocs {
         boolean byWords = false;
         if (matches.isEmpty() && words.size() > 1) {
             // several words that name nothing together, such as aws2-s3 header KEY: what each word finds (CAMEL-26591)
-            header = findByWords(catalog, words, kind, max, matches, moreHeaders);
+            header = findByWords(catalog, words, kind, max, matches, moreHeaders, kameletsVersion);
             byWords = !matches.isEmpty();
         }
         result.put("matches", matches);
@@ -1523,12 +1636,13 @@ public final class CatalogDocs {
      * message headers that have them: aws2-s3 header KEY is CamelAwsS3Key, AWS2S3Constants#KEY. A model sent such a
      * find 10 times in the local-model benchmark, and was told each time that nothing matches (CAMEL-26591). A word
      * such as header or component names the kind of the entries; the headers are looked for with the word header, or
-     * without a word of a kind.
+     * without a word of a kind. The Kamelets are those of the given catalog version, as for the whole term.
      *
      * @return the name of the first header found, or null; the headers past the limit are added to moreHeaders
      */
     private static String findByWords(
-            CamelCatalog catalog, List<String> words, String kind, int max, JsonArray matches, List<String> moreHeaders) {
+            CamelCatalog catalog, List<String> words, String kind, int max, JsonArray matches, List<String> moreHeaders,
+            String kameletsVersion) {
         String wanted = kind;
         boolean kindWord = false;
         List<String> rest = new ArrayList<>();
@@ -1559,7 +1673,8 @@ public final class CatalogDocs {
         Map<String, Integer> places = new HashMap<>();
         List<Set<String>> components = new ArrayList<>();
         for (String word : rest) {
-            JsonArray one = (JsonArray) find(catalog, word, headers ? "component" : wanted, Integer.MAX_VALUE).get("matches");
+            JsonArray one = (JsonArray) find(catalog, word, headers ? "component" : wanted, Integer.MAX_VALUE, kameletsVersion)
+                    .get("matches");
             Set<String> schemes = new HashSet<>();
             for (int i = 0; i < one.size(); i++) {
                 JsonObject o = (JsonObject) one.get(i);
@@ -2130,6 +2245,77 @@ public final class CatalogDocs {
         }
         String closest = ArtifactUtils.closest(name, names);
         return closest != null ? List.of(closest) : suggestions;
+    }
+
+    /** A Java class name, simple or with its package: OllamaChatModel, dev.langchain4j.model.ollama.OllamaChatModel. */
+    private static final Pattern CLASS_NAME = Pattern.compile("(?:[a-z][a-z0-9_]*\\.)*([A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*)");
+    /** A model class of LangChain4j: the components take its provider and options instead of a bean of it. */
+    private static final Pattern LANGCHAIN4J_MODEL = Pattern.compile("[A-Za-z0-9]*?(Chat|Embedding)Model");
+    static final String PROVIDER_SECTION = "Configuring the model by provider";
+    /** The most components named by {@link #libraryClass}. */
+    private static final int MAX_MENTIONS = 3;
+
+    /**
+     * A name the catalog has not got, that is a Java class of a library: the error says so, and where the docs of the
+     * components name it. The text is in the error, so the note for a repeated call and its refusal say it too. In the
+     * local-model benchmark (qwen4, Dec 2026) the model asked for a bean OllamaChatModel up to 15 times in a step,
+     * although the doc section it had read said that langchain4j-chat needs no bean of the model class.
+     */
+    static void libraryClass(CamelCatalog catalog, String name, JsonObject answer) {
+        Matcher m = name != null ? CLASS_NAME.matcher(name.trim()) : null;
+        if (m == null || !m.matches()) {
+            return;
+        }
+        String simple = m.group(1);
+        // a catalog of an old Camel version has no doc pages: those of the Camel CLI name the class too
+        CamelCatalog docs = catalog.asciiDoc("log-component") != null ? catalog : new DefaultCamelCatalog();
+        String note = null;
+        Matcher model = LANGCHAIN4J_MODEL.matcher(simple);
+        if (model.matches()) {
+            String component = "Chat".equals(model.group(1)) ? "langchain4j-chat" : "langchain4j-embeddings";
+            if (docSections(docs.asciiDoc(component + "-component")).stream()
+                    .anyMatch(s -> PROVIDER_SECTION.equals(s.title()))) {
+                note = simple + " is a model class of LangChain4j, not a bean of the Camel catalog. " + component
+                       + " needs no bean of it: it takes the provider and the model options, in application.properties"
+                       + " or on the endpoint. Read camel_catalog_doc name=" + component + " docPage=\"" + PROVIDER_SECTION
+                       + "\"";
+            }
+        }
+        if (note == null) {
+            List<String> where = mentionedIn(docs, simple);
+            if (!where.isEmpty()) {
+                note = simple + " is not a bean of the Camel catalog: it is a class of a library. The docs that name it: "
+                       + String.join("; ", where);
+            }
+        }
+        if (note != null) {
+            answer.put("error", answer.getString("error") + ". " + note);
+        }
+    }
+
+    /** The components whose doc names the class, each with the sections that do: name=x docPage="Section". */
+    private static List<String> mentionedIn(CamelCatalog catalog, String simple) {
+        Pattern word = Pattern.compile("\\b" + Pattern.quote(simple) + "\\b");
+        List<String> answer = new ArrayList<>();
+        for (String component : catalog.findComponentNames()) {
+            String adoc = catalog.asciiDoc(component + "-component");
+            if (adoc == null || !adoc.contains(simple) || !word.matcher(adoc).find()) {
+                continue;
+            }
+            List<String> titles = docSections(adoc).stream().filter(s -> word.matcher(s.own()).find())
+                    .map(s -> "\"" + s.title() + "\"").limit(MAX_MENTIONS).toList();
+            answer.add("camel_catalog_doc name=" + component
+                       + (titles.isEmpty() ? "" : " docPage=" + String.join(" or ", titles)));
+            if (answer.size() == MAX_MENTIONS) {
+                break;
+            }
+        }
+        return answer;
+    }
+
+    /** Whether the answer is a {@link #notFound(String, String, List)} error: the name is not one of that kind. */
+    private static boolean notFound(JsonObject answer) {
+        return answer.get("error") instanceof String error && error.contains(" not found: ");
     }
 
     /**

@@ -45,7 +45,7 @@ permissions:
 
 env:
   # the jbang plugins that camel-launcher bundles (its pom.xml dependencies)
-  LAUNCHER_PLUGINS: dsl/camel-jbang/camel-jbang-plugin-generate,dsl/camel-jbang/camel-jbang-plugin-test,dsl/camel-jbang/camel-jbang-plugin-kubernetes,dsl/camel-jbang/camel-jbang-plugin-mcp,dsl/camel-jbang/camel-jbang-plugin-tui,dsl/camel-jbang/camel-jbang-plugin-validate
+  LAUNCHER_PLUGINS: dsl/camel-jbang/camel-jbang-plugin-generate,dsl/camel-jbang/camel-jbang-plugin-edit,dsl/camel-jbang/camel-jbang-plugin-test,dsl/camel-jbang/camel-jbang-plugin-kubernetes,dsl/camel-jbang/camel-jbang-plugin-mcp,dsl/camel-jbang/camel-jbang-plugin-tui,dsl/camel-jbang/camel-jbang-plugin-validate
 
 # Use the project Maven wrapper throughout: runner-provided Maven versions can differ
 # from the version supported by this branch's build extensions.
@@ -53,6 +53,7 @@ jobs:
   # ── macOS / Linux (POSIX validators) ──────────────────────────────
   posix-validator:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       matrix:
         os: [macos-latest, ubuntu-latest]
@@ -115,7 +116,7 @@ jobs:
         # (camel-core, ...) resolve as the current version's published snapshot instead of being
         # rebuilt from source, which is what previously turned this into a ~626-module reactor
         # build. -P apache-snapshots is required for that resolution.
-        # camel-jbang-run, camel-jbang-core and the jbang plugins bundled in the launcher are
+        # camel-jbang-run, camel-jbang-code-assist, camel-jbang-core and the jbang plugins bundled in the launcher are
         # built from source: a PR may have changed (or moved) classes of camel-jbang-core after the
         # last snapshot, and plugins of that snapshot compiled against the old ones fail at runtime.
         # camel-yaml-dsl-validator is built from source too: camel-jbang-core calls its API, and a
@@ -125,7 +126,7 @@ jobs:
         # deploy. The main build checks them.
         run: |
           ./mvnw -B -P apache-snapshots -ntp \
-            -pl buildingtools,dsl/camel-yaml-dsl/camel-yaml-dsl-validator,dsl/camel-jbang/camel-jbang-run,dsl/camel-jbang/camel-jbang-core,${{ env.LAUNCHER_PLUGINS }},dsl/camel-jbang/camel-launcher install -DskipTests -Dcamel.skipDocSamples=true
+            -pl buildingtools,dsl/camel-yaml-dsl/camel-yaml-dsl-validator,dsl/camel-jbang/camel-jbang-run,dsl/camel-jbang/camel-jbang-code-assist,dsl/camel-jbang/camel-jbang-core,${{ env.LAUNCHER_PLUGINS }},dsl/camel-jbang/camel-launcher install -DskipTests -Dcamel.skipDocSamples=true
 
       - name: Stage a synthetic release version for offline validation
         shell: bash
@@ -206,7 +207,7 @@ jobs:
         # (camel-core, ...) resolve as the current version's published snapshot instead of being
         # rebuilt from source, which is what previously turned this into a ~626-module reactor
         # build. -P apache-snapshots is required for that resolution.
-        # camel-jbang-run, camel-jbang-core and the jbang plugins bundled in the launcher are
+        # camel-jbang-run, camel-jbang-code-assist, camel-jbang-core and the jbang plugins bundled in the launcher are
         # built from source: a PR may have changed (or moved) classes of camel-jbang-core after the
         # last snapshot, and plugins of that snapshot compiled against the old ones fail at runtime.
         # camel-yaml-dsl-validator is built from source too: camel-jbang-core calls its API, and a
@@ -216,7 +217,7 @@ jobs:
         # deploy. The main build checks them.
         run: |
           ./mvnw -B -P apache-snapshots -ntp \
-            -pl buildingtools,dsl/camel-yaml-dsl/camel-yaml-dsl-validator,dsl/camel-jbang/camel-jbang-run,dsl/camel-jbang/camel-jbang-core,${{ env.LAUNCHER_PLUGINS }},dsl/camel-jbang/camel-launcher install -DskipTests -Dcamel.skipDocSamples=true
+            -pl buildingtools,dsl/camel-yaml-dsl/camel-yaml-dsl-validator,dsl/camel-jbang/camel-jbang-run,dsl/camel-jbang/camel-jbang-code-assist,dsl/camel-jbang/camel-jbang-core,${{ env.LAUNCHER_PLUGINS }},dsl/camel-jbang/camel-launcher install -DskipTests -Dcamel.skipDocSamples=true
 
       - name: Run Windows installer and launcher script unit tests
         shell: bash

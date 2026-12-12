@@ -44,14 +44,14 @@
         "items": {
           "type": "string"
         },
-        "description": "The boot classpath entries (only present when supported)"
+        "description": "The boot classpath entries (only present when supported and showClasspath is enabled)"
       },
       "classpath": {
         "type": "array",
         "items": {
           "type": "string"
         },
-        "description": "The classpath entries"
+        "description": "The classpath entries (only present when showClasspath is enabled)"
       }
     }
   }

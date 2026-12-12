@@ -22,7 +22,6 @@ import java.nio.channels.ClosedChannelException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 
 import javax.security.auth.Subject;
@@ -65,6 +64,7 @@ import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.ObjectHelper;
 import org.apache.camel.support.SynchronizationAdapter;
 import org.apache.camel.support.TlsPeerCertificateSupport;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
@@ -91,6 +91,7 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
 
     // whether the basic auth credential of the request being read has been checked by Camel, so that beforeProcess
     // (called by channelRead0 of the super class on the same thread) removes the Authorization header from the message
+    // and sets the CamelHttpAuthentication header
     private static final AttributeKey<Boolean> BASIC_AUTH_CHECKED
             = AttributeKey.valueOf(HttpServerChannelHandler.class.getName() + ".basicAuthChecked");
     private final NettyHttpConsumer consumer;
@@ -141,8 +142,8 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
             return;
         }
 
-        if (consumer.getEndpoint().getHttpMethodRestrict() != null
-                && !consumer.getEndpoint().getHttpMethodRestrict().contains(request.method().name())) {
+        if (!HttpMethodRestrictHelper.isMethodAllowed(consumer.getEndpoint().getHttpMethodRestrict(),
+                request.method().name())) {
             HttpResponse response = new DefaultHttpResponse(HTTP_1_1, METHOD_NOT_ALLOWED);
             response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain");
             response.headers().set(Exchange.CONTENT_LENGTH, 0);
@@ -199,7 +200,7 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
                 return;
             }
 
-            final String target = extractTarget(uri);
+            final String target = extractTarget(uri.getPath(), consumer.getConfiguration().getPath());
 
             // is it a restricted resource?
             String roles;
@@ -262,18 +263,39 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
         ctx.writeAndFlush(response).addListener(ChannelFutureListener.CLOSE);
     }
 
-    private String extractTarget(URI uri) {
-        String target = uri.getPath();
-
+    /**
+     * The request path relative to the context path of the consumer, which the security constraint matches. The context
+     * path is removed without its trailing slash, so the relative path starts with a slash below the context path
+     * {@code /api/} as below {@code /api}, and below {@code /} as below the empty context path: the request path
+     * {@code /api/admin/x} gives {@code /admin/x} for both {@code /api} and {@code /api/}. Only a whole context path is
+     * removed, ending at a segment boundary: {@code /api} is the context path of {@code /api} and {@code /api/x}, but
+     * not of {@code /apix}, which is matched as a whole.
+     * <p>
+     * The decoded path is used on purpose: the consumer dispatch works on the raw path, and a path that decodes
+     * differently (such as {@code /api/%61dmin/x}) is matched by its decoded form, so the constraint does not miss it.
+     *
+     * @param  path        the (decoded) request path
+     * @param  contextPath the context path of the consumer
+     * @return             the request path relative to the context path
+     */
+    static String extractTarget(String path, String contextPath) {
+        if (contextPath == null) {
+            return path;
+        }
         // strip the starting endpoint path so the target is relative to the endpoint uri.
         // the comparison must ignore case on the context-path, the same way consumer dispatch does
         // (RestConsumerContextPathMatcher), so the security constraint is evaluated against the same
         // target the request is actually routed to
-        String path = consumer.getConfiguration().getPath();
-        if (path != null && target.toLowerCase(Locale.US).startsWith(path.toLowerCase(Locale.US))) {
-            target = target.substring(path.length());
+        String prefix = contextPath;
+        while (prefix.endsWith("/")) {
+            prefix = prefix.substring(0, prefix.length() - 1);
         }
-        return target;
+        // only a whole context path is removed: /api is the context path of /api/x and /api, not of /apix
+        if (path.regionMatches(true, 0, prefix, 0, prefix.length())
+                && (path.length() == prefix.length() || path.charAt(prefix.length()) == '/')) {
+            return path.substring(prefix.length());
+        }
+        return path;
     }
 
     /**
@@ -466,8 +488,13 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
 
         final Message in = exchange.getIn();
         if (Boolean.TRUE.equals(ctx.channel().attr(BASIC_AUTH_CHECKED).getAndSet(null))) {
-            // the credential has been checked by Camel, so it is not passed on to the route
+            // the credential has been checked by Camel, so it is not passed on to the route, and the route is told
+            // that the user logged in with HTTP Basic
             OAuthHttpSecuritySupport.removeAuthorizationHeader(in);
+            in.setHeader(NettyHttpConstants.HTTP_AUTHENTICATION, "Basic");
+        } else {
+            // only Camel sets this header, after it checked the login
+            in.removeHeader(NettyHttpConstants.HTTP_AUTHENTICATION);
         }
         OAuthHttpSecuritySupport security = consumer.getEndpoint().getOauthHttpSecurity();
         if (security != null) {

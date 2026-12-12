@@ -165,58 +165,6 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the endpoint only checks when it starts that the value is
-         * not negative. The producer takes the history length of TASK_GET and
-         * TASK_SUBSCRIBE from the CamelA2AHistoryLength header, and that of
-         * TASK_LIST from the CamelA2AListHistoryLength header.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Group: common
-         * 
-         * @param historyLength the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointConsumerBuilder historyLength(Integer historyLength) {
-            doSetProperty("historyLength", historyLength);
-            return this;
-        }
-        /**
-         * Not used: the endpoint only checks when it starts that the value is
-         * not negative. The producer takes the history length of TASK_GET and
-         * TASK_SUBSCRIBE from the CamelA2AHistoryLength header, and that of
-         * TASK_LIST from the CamelA2AListHistoryLength header.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param historyLength the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointConsumerBuilder historyLength(String historyLength) {
-            doSetProperty("historyLength", historyLength);
-            return this;
-        }
-        /**
-         * The host of the remote agent that the producer calls, in place of the
-         * URL of the agent card and of agentCardSource, for example for tests.
-         * Without an http:// or https:// prefix, https is used. The port and
-         * basePath options are added to it. The consumer does not use it.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: common
-         * 
-         * @param host the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointConsumerBuilder host(String host) {
-            doSetProperty("host", host);
-            return this;
-        }
-        /**
          * The name of the agent, which replaces the name of the agent card from
          * agentCardSource and agentCard. If no card gives a name, a plain name
          * in agentCardSource is used, and the endpoint fails to start without a
@@ -231,37 +179,6 @@ public interface A2AEndpointBuilderFactory {
          */
         default A2AEndpointConsumerBuilder name(String name) {
             doSetProperty("name", name);
-            return this;
-        }
-        /**
-         * The port of the remote agent that the producer calls. Only used with
-         * the host option. The consumer does not use it.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Group: common
-         * 
-         * @param port the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointConsumerBuilder port(Integer port) {
-            doSetProperty("port", port);
-            return this;
-        }
-        /**
-         * The port of the remote agent that the producer calls. Only used with
-         * the host option. The consumer does not use it.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param port the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointConsumerBuilder port(String port) {
-            doSetProperty("port", port);
             return this;
         }
         /**
@@ -284,86 +201,6 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the consumer answers SendMessage at once with a task in state
-         * TASK_STATE_SUBMITTED and runs the route in the background, so that
-         * the client polls the task with GetTask. The returnImmediately and
-         * blocking fields of the configuration of the request take precedence.
-         * With protocolBinding HTTP+JSON, a SendStreamingMessage request for
-         * which it is true is rejected. The producer does not use it.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param returnImmediately the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointConsumerBuilder returnImmediately(boolean returnImmediately) {
-            doSetProperty("returnImmediately", returnImmediately);
-            return this;
-        }
-        /**
-         * Whether the consumer answers SendMessage at once with a task in state
-         * TASK_STATE_SUBMITTED and runs the route in the background, so that
-         * the client polls the task with GetTask. The returnImmediately and
-         * blocking fields of the configuration of the request take precedence.
-         * With protocolBinding HTTP+JSON, a SendStreamingMessage request for
-         * which it is true is rejected. The producer does not use it.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param returnImmediately the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointConsumerBuilder returnImmediately(String returnImmediately) {
-            doSetProperty("returnImmediately", returnImmediately);
-            return this;
-        }
-        /**
-         * Whether the consumer checks the credentials of each request, except
-         * the request for the agent card, against the security requirements of
-         * its agent card, with the apiKey, bearerToken or oauthProfile option.
-         * If true, the card must declare securitySchemes, or every request is
-         * rejected. If false, the consumer accepts requests without
-         * credentials. The producer does not use it.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param validateAuth the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointConsumerBuilder validateAuth(boolean validateAuth) {
-            doSetProperty("validateAuth", validateAuth);
-            return this;
-        }
-        /**
-         * Whether the consumer checks the credentials of each request, except
-         * the request for the agent card, against the security requirements of
-         * its agent card, with the apiKey, bearerToken or oauthProfile option.
-         * If true, the card must declare securitySchemes, or every request is
-         * rejected. If false, the consumer accepts requests without
-         * credentials. The producer does not use it.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param validateAuth the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointConsumerBuilder validateAuth(String validateAuth) {
-            doSetProperty("validateAuth", validateAuth);
-            return this;
-        }
-        /**
          * The version of the agent, which replaces the version of the agent
          * card from agentCardSource and agentCard. If no card gives a version,
          * 1.0 is used.
@@ -377,6 +214,46 @@ public interface A2AEndpointBuilderFactory {
          */
         default A2AEndpointConsumerBuilder version(String version) {
             doSetProperty("version", version);
+            return this;
+        }
+        /**
+         * Whether the consumer answers SendMessage at once with a task in state
+         * TASK_STATE_SUBMITTED and runs the route in the background, so that
+         * the client polls the task with GetTask. The returnImmediately and
+         * blocking fields of the configuration of the request take precedence.
+         * It does not apply to SendStreamingMessage, which streams the updates
+         * of the task. The producer does not use it.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param returnImmediately the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointConsumerBuilder returnImmediately(boolean returnImmediately) {
+            doSetProperty("returnImmediately", returnImmediately);
+            return this;
+        }
+        /**
+         * Whether the consumer answers SendMessage at once with a task in state
+         * TASK_STATE_SUBMITTED and runs the route in the background, so that
+         * the client polls the task with GetTask. The returnImmediately and
+         * blocking fields of the configuration of the request take precedence.
+         * It does not apply to SendStreamingMessage, which streams the updates
+         * of the task. The producer does not use it.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param returnImmediately the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointConsumerBuilder returnImmediately(String returnImmediately) {
+            doSetProperty("returnImmediately", returnImmediately);
             return this;
         }
         /**
@@ -492,6 +369,86 @@ public interface A2AEndpointBuilderFactory {
             doSetProperty("oauthProfile", oauthProfile);
             return this;
         }
+        /**
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointConsumerBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointConsumerBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * Whether the consumer checks the credentials of each request, except
+         * the request for the agent card, against the security requirements of
+         * its agent card, with the apiKey, bearerToken or oauthProfile option.
+         * If true, the card must declare securitySchemes, or every request is
+         * rejected. If false, the consumer accepts requests without
+         * credentials. The producer does not use it.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: security
+         * 
+         * @param validateAuth the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointConsumerBuilder validateAuth(boolean validateAuth) {
+            doSetProperty("validateAuth", validateAuth);
+            return this;
+        }
+        /**
+         * Whether the consumer checks the credentials of each request, except
+         * the request for the agent card, against the security requirements of
+         * its agent card, with the apiKey, bearerToken or oauthProfile option.
+         * If true, the card must declare securitySchemes, or every request is
+         * rejected. If false, the consumer accepts requests without
+         * credentials. The producer does not use it.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: security
+         * 
+         * @param validateAuth the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointConsumerBuilder validateAuth(String validateAuth) {
+            doSetProperty("validateAuth", validateAuth);
+            return this;
+        }
     }
 
     /**
@@ -553,6 +510,42 @@ public interface A2AEndpointBuilderFactory {
          */
         default AdvancedA2AEndpointConsumerBuilder bridgeErrorHandler(String bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
+            return this;
+        }
+        /**
+         * The time in milliseconds that the in-memory task store of the
+         * consumer keeps a task after it reached a final state: completed,
+         * failed, canceled or rejected. Not used when the registry holds an
+         * A2ATaskStore, which the endpoint then uses as its task store.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 3600000
+         * Group: consumer (advanced)
+         * 
+         * @param completedTaskTtl the value to set
+         * @return the dsl builder
+         */
+        default AdvancedA2AEndpointConsumerBuilder completedTaskTtl(long completedTaskTtl) {
+            doSetProperty("completedTaskTtl", completedTaskTtl);
+            return this;
+        }
+        /**
+         * The time in milliseconds that the in-memory task store of the
+         * consumer keeps a task after it reached a final state: completed,
+         * failed, canceled or rejected. Not used when the registry holds an
+         * A2ATaskStore, which the endpoint then uses as its task store.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 3600000
+         * Group: consumer (advanced)
+         * 
+         * @param completedTaskTtl the value to set
+         * @return the dsl builder
+         */
+        default AdvancedA2AEndpointConsumerBuilder completedTaskTtl(String completedTaskTtl) {
+            doSetProperty("completedTaskTtl", completedTaskTtl);
             return this;
         }
         /**
@@ -678,6 +671,112 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
+         * Maximum number of recent client and agent messages the consumer
+         * retains per task. Set to zero to disable task history.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 100
+         * Group: consumer (advanced)
+         * 
+         * @param maxTaskHistory the value to set
+         * @return the dsl builder
+         */
+        default AdvancedA2AEndpointConsumerBuilder maxTaskHistory(int maxTaskHistory) {
+            doSetProperty("maxTaskHistory", maxTaskHistory);
+            return this;
+        }
+        /**
+         * Maximum number of recent client and agent messages the consumer
+         * retains per task. Set to zero to disable task history.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 100
+         * Group: consumer (advanced)
+         * 
+         * @param maxTaskHistory the value to set
+         * @return the dsl builder
+         */
+        default AdvancedA2AEndpointConsumerBuilder maxTaskHistory(String maxTaskHistory) {
+            doSetProperty("maxTaskHistory", maxTaskHistory);
+            return this;
+        }
+        /**
+         * The number of times that the consumer retries a push notification
+         * after a network error or a webhook response with a status other than
+         * 2xx and 4xx. A 4xx status is not retried, and 410 Gone also removes
+         * the push notification config. Between 0 and 30, where 0 sends each
+         * notification once.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 3
+         * Group: consumer (advanced)
+         * 
+         * @param pushRetryAttempts the value to set
+         * @return the dsl builder
+         */
+        default AdvancedA2AEndpointConsumerBuilder pushRetryAttempts(int pushRetryAttempts) {
+            doSetProperty("pushRetryAttempts", pushRetryAttempts);
+            return this;
+        }
+        /**
+         * The number of times that the consumer retries a push notification
+         * after a network error or a webhook response with a status other than
+         * 2xx and 4xx. A 4xx status is not retried, and 410 Gone also removes
+         * the push notification config. Between 0 and 30, where 0 sends each
+         * notification once.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 3
+         * Group: consumer (advanced)
+         * 
+         * @param pushRetryAttempts the value to set
+         * @return the dsl builder
+         */
+        default AdvancedA2AEndpointConsumerBuilder pushRetryAttempts(String pushRetryAttempts) {
+            doSetProperty("pushRetryAttempts", pushRetryAttempts);
+            return this;
+        }
+        /**
+         * The delay in milliseconds before the first retry of a push
+         * notification, doubled for each further retry and capped at one hour.
+         * At most 3600000, and greater than 0 when pushRetryAttempts is greater
+         * than 0.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 1000
+         * Group: consumer (advanced)
+         * 
+         * @param pushRetryBackoffMs the value to set
+         * @return the dsl builder
+         */
+        default AdvancedA2AEndpointConsumerBuilder pushRetryBackoffMs(long pushRetryBackoffMs) {
+            doSetProperty("pushRetryBackoffMs", pushRetryBackoffMs);
+            return this;
+        }
+        /**
+         * The delay in milliseconds before the first retry of a push
+         * notification, doubled for each further retry and capped at one hour.
+         * At most 3600000, and greater than 0 when pushRetryAttempts is greater
+         * than 0.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 1000
+         * Group: consumer (advanced)
+         * 
+         * @param pushRetryBackoffMs the value to set
+         * @return the dsl builder
+         */
+        default AdvancedA2AEndpointConsumerBuilder pushRetryBackoffMs(String pushRetryBackoffMs) {
+            doSetProperty("pushRetryBackoffMs", pushRetryBackoffMs);
+            return this;
+        }
+        /**
          * The interval in milliseconds at which the consumer writes a heartbeat
          * comment line (:) to a server-sent event stream that has no event to
          * send, so that proxies do not close the idle connection. Used for
@@ -791,10 +890,9 @@ public interface A2AEndpointBuilderFactory {
          * The timeout in milliseconds of the route that the consumer runs in
          * the background, for SendMessage with returnImmediately and for
          * SendStreamingMessage: the consumer then cancels it and marks the task
-         * as failed. Use 0 for no timeout on the consumer. The producer uses it
-         * as the timeout of the response to its MESSAGE_STREAM and
-         * TASK_SUBSCRIBE requests, where it must be greater than 0, and a fixed
-         * timeout of 60 seconds for the other operations.
+         * as failed. The producer uses it as the timeout of the response to its
+         * MESSAGE_STREAM and TASK_SUBSCRIBE requests, and a fixed timeout of 60
+         * seconds for the other operations. Use 0 for no timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -812,10 +910,9 @@ public interface A2AEndpointBuilderFactory {
          * The timeout in milliseconds of the route that the consumer runs in
          * the background, for SendMessage with returnImmediately and for
          * SendStreamingMessage: the consumer then cancels it and marks the task
-         * as failed. Use 0 for no timeout on the consumer. The producer uses it
-         * as the timeout of the response to its MESSAGE_STREAM and
-         * TASK_SUBSCRIBE requests, where it must be greater than 0, and a fixed
-         * timeout of 60 seconds for the other operations.
+         * as failed. The producer uses it as the timeout of the response to its
+         * MESSAGE_STREAM and TASK_SUBSCRIBE requests, and a fixed timeout of 60
+         * seconds for the other operations. Use 0 for no timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -830,39 +927,41 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
-         * The time in milliseconds that the in-memory task store of the
-         * consumer keeps a task after it reached a final state: completed,
-         * failed, canceled or rejected. Not used when the registry holds an
-         * A2ATaskStore, which the endpoint then uses as its task store.
+         * The connect timeout in milliseconds of the HTTP connections of the
+         * endpoint: the requests of the producer, the push notifications that
+         * the consumer sends, and the download of the agent card from an HTTP
+         * URL when the endpoint starts. It is also the timeout of the whole
+         * download of the agent card.
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 3600000
+         * Default: 30000
          * Group: advanced
          * 
-         * @param completedTaskTtl the value to set
+         * @param connectTimeout the value to set
          * @return the dsl builder
          */
-        default AdvancedA2AEndpointConsumerBuilder completedTaskTtl(long completedTaskTtl) {
-            doSetProperty("completedTaskTtl", completedTaskTtl);
+        default AdvancedA2AEndpointConsumerBuilder connectTimeout(long connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
             return this;
         }
         /**
-         * The time in milliseconds that the in-memory task store of the
-         * consumer keeps a task after it reached a final state: completed,
-         * failed, canceled or rejected. Not used when the registry holds an
-         * A2ATaskStore, which the endpoint then uses as its task store.
+         * The connect timeout in milliseconds of the HTTP connections of the
+         * endpoint: the requests of the producer, the push notifications that
+         * the consumer sends, and the download of the agent card from an HTTP
+         * URL when the endpoint starts. It is also the timeout of the whole
+         * download of the agent card.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 3600000
+         * Default: 30000
          * Group: advanced
          * 
-         * @param completedTaskTtl the value to set
+         * @param connectTimeout the value to set
          * @return the dsl builder
          */
-        default AdvancedA2AEndpointConsumerBuilder completedTaskTtl(String completedTaskTtl) {
-            doSetProperty("completedTaskTtl", completedTaskTtl);
+        default AdvancedA2AEndpointConsumerBuilder connectTimeout(String connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
             return this;
         }
         /**
@@ -937,80 +1036,6 @@ public interface A2AEndpointBuilderFactory {
          */
         default AdvancedA2AEndpointConsumerBuilder maxPayloadSize(String maxPayloadSize) {
             doSetProperty("maxPayloadSize", maxPayloadSize);
-            return this;
-        }
-        /**
-         * The number of times that the consumer retries a push notification
-         * after a network error or a webhook response with a status other than
-         * 2xx and 4xx. A 4xx status is not retried, and 410 Gone also removes
-         * the push notification config. Between 0 and 30, where 0 sends each
-         * notification once.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 3
-         * Group: advanced
-         * 
-         * @param pushRetryAttempts the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointConsumerBuilder pushRetryAttempts(int pushRetryAttempts) {
-            doSetProperty("pushRetryAttempts", pushRetryAttempts);
-            return this;
-        }
-        /**
-         * The number of times that the consumer retries a push notification
-         * after a network error or a webhook response with a status other than
-         * 2xx and 4xx. A 4xx status is not retried, and 410 Gone also removes
-         * the push notification config. Between 0 and 30, where 0 sends each
-         * notification once.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 3
-         * Group: advanced
-         * 
-         * @param pushRetryAttempts the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointConsumerBuilder pushRetryAttempts(String pushRetryAttempts) {
-            doSetProperty("pushRetryAttempts", pushRetryAttempts);
-            return this;
-        }
-        /**
-         * The delay in milliseconds before the first retry of a push
-         * notification, doubled for each further retry and capped at one hour.
-         * At most 3600000, and greater than 0 when pushRetryAttempts is greater
-         * than 0.
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param pushRetryBackoffMs the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointConsumerBuilder pushRetryBackoffMs(long pushRetryBackoffMs) {
-            doSetProperty("pushRetryBackoffMs", pushRetryBackoffMs);
-            return this;
-        }
-        /**
-         * The delay in milliseconds before the first retry of a push
-         * notification, doubled for each further retry and capped at one hour.
-         * At most 3600000, and greater than 0 when pushRetryAttempts is greater
-         * than 0.
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param pushRetryBackoffMs the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointConsumerBuilder pushRetryBackoffMs(String pushRetryBackoffMs) {
-            doSetProperty("pushRetryBackoffMs", pushRetryBackoffMs);
             return this;
         }
     }
@@ -1146,58 +1171,6 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the endpoint only checks when it starts that the value is
-         * not negative. The producer takes the history length of TASK_GET and
-         * TASK_SUBSCRIBE from the CamelA2AHistoryLength header, and that of
-         * TASK_LIST from the CamelA2AListHistoryLength header.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Group: common
-         * 
-         * @param historyLength the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointProducerBuilder historyLength(Integer historyLength) {
-            doSetProperty("historyLength", historyLength);
-            return this;
-        }
-        /**
-         * Not used: the endpoint only checks when it starts that the value is
-         * not negative. The producer takes the history length of TASK_GET and
-         * TASK_SUBSCRIBE from the CamelA2AHistoryLength header, and that of
-         * TASK_LIST from the CamelA2AListHistoryLength header.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param historyLength the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointProducerBuilder historyLength(String historyLength) {
-            doSetProperty("historyLength", historyLength);
-            return this;
-        }
-        /**
-         * The host of the remote agent that the producer calls, in place of the
-         * URL of the agent card and of agentCardSource, for example for tests.
-         * Without an http:// or https:// prefix, https is used. The port and
-         * basePath options are added to it. The consumer does not use it.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: common
-         * 
-         * @param host the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointProducerBuilder host(String host) {
-            doSetProperty("host", host);
-            return this;
-        }
-        /**
          * The name of the agent, which replaces the name of the agent card from
          * agentCardSource and agentCard. If no card gives a name, a plain name
          * in agentCardSource is used, and the endpoint fails to start without a
@@ -1212,37 +1185,6 @@ public interface A2AEndpointBuilderFactory {
          */
         default A2AEndpointProducerBuilder name(String name) {
             doSetProperty("name", name);
-            return this;
-        }
-        /**
-         * The port of the remote agent that the producer calls. Only used with
-         * the host option. The consumer does not use it.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Group: common
-         * 
-         * @param port the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointProducerBuilder port(Integer port) {
-            doSetProperty("port", port);
-            return this;
-        }
-        /**
-         * The port of the remote agent that the producer calls. Only used with
-         * the host option. The consumer does not use it.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param port the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointProducerBuilder port(String port) {
-            doSetProperty("port", port);
             return this;
         }
         /**
@@ -1265,86 +1207,6 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the consumer answers SendMessage at once with a task in state
-         * TASK_STATE_SUBMITTED and runs the route in the background, so that
-         * the client polls the task with GetTask. The returnImmediately and
-         * blocking fields of the configuration of the request take precedence.
-         * With protocolBinding HTTP+JSON, a SendStreamingMessage request for
-         * which it is true is rejected. The producer does not use it.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param returnImmediately the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointProducerBuilder returnImmediately(boolean returnImmediately) {
-            doSetProperty("returnImmediately", returnImmediately);
-            return this;
-        }
-        /**
-         * Whether the consumer answers SendMessage at once with a task in state
-         * TASK_STATE_SUBMITTED and runs the route in the background, so that
-         * the client polls the task with GetTask. The returnImmediately and
-         * blocking fields of the configuration of the request take precedence.
-         * With protocolBinding HTTP+JSON, a SendStreamingMessage request for
-         * which it is true is rejected. The producer does not use it.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param returnImmediately the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointProducerBuilder returnImmediately(String returnImmediately) {
-            doSetProperty("returnImmediately", returnImmediately);
-            return this;
-        }
-        /**
-         * Whether the consumer checks the credentials of each request, except
-         * the request for the agent card, against the security requirements of
-         * its agent card, with the apiKey, bearerToken or oauthProfile option.
-         * If true, the card must declare securitySchemes, or every request is
-         * rejected. If false, the consumer accepts requests without
-         * credentials. The producer does not use it.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param validateAuth the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointProducerBuilder validateAuth(boolean validateAuth) {
-            doSetProperty("validateAuth", validateAuth);
-            return this;
-        }
-        /**
-         * Whether the consumer checks the credentials of each request, except
-         * the request for the agent card, against the security requirements of
-         * its agent card, with the apiKey, bearerToken or oauthProfile option.
-         * If true, the card must declare securitySchemes, or every request is
-         * rejected. If false, the consumer accepts requests without
-         * credentials. The producer does not use it.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param validateAuth the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointProducerBuilder validateAuth(String validateAuth) {
-            doSetProperty("validateAuth", validateAuth);
-            return this;
-        }
-        /**
          * The version of the agent, which replaces the version of the agent
          * card from agentCardSource and agentCard. If no card gives a version,
          * 1.0 is used.
@@ -1358,6 +1220,64 @@ public interface A2AEndpointBuilderFactory {
          */
         default A2AEndpointProducerBuilder version(String version) {
             doSetProperty("version", version);
+            return this;
+        }
+        /**
+         * The maximum number of the latest messages of the task history that
+         * the remote agent returns, for the producer operation TASK_GET, and of
+         * the history of each task for TASK_LIST. The CamelA2AHistoryLength
+         * header (TASK_GET) and the CamelA2AListHistoryLength header
+         * (TASK_LIST) replace it for a message. If not set, the producer sends
+         * no history length, and the remote agent decides. The consumer does
+         * not use it.
+         * 
+         * The option is a: <code>java.lang.Integer</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param historyLength the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointProducerBuilder historyLength(Integer historyLength) {
+            doSetProperty("historyLength", historyLength);
+            return this;
+        }
+        /**
+         * The maximum number of the latest messages of the task history that
+         * the remote agent returns, for the producer operation TASK_GET, and of
+         * the history of each task for TASK_LIST. The CamelA2AHistoryLength
+         * header (TASK_GET) and the CamelA2AListHistoryLength header
+         * (TASK_LIST) replace it for a message. If not set, the producer sends
+         * no history length, and the remote agent decides. The consumer does
+         * not use it.
+         * 
+         * The option will be converted to a <code>java.lang.Integer</code>
+         * type.
+         * 
+         * Group: producer
+         * 
+         * @param historyLength the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointProducerBuilder historyLength(String historyLength) {
+            doSetProperty("historyLength", historyLength);
+            return this;
+        }
+        /**
+         * The host of the remote agent that the producer calls, in place of the
+         * URL of the agent card and of agentCardSource, for example for tests.
+         * Without an http:// or https:// prefix, https is used. The port and
+         * basePath options are added to it. The consumer does not use it.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param host the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointProducerBuilder host(String host) {
+            doSetProperty("host", host);
             return this;
         }
         /**
@@ -1394,6 +1314,37 @@ public interface A2AEndpointBuilderFactory {
          */
         default A2AEndpointProducerBuilder operation(String operation) {
             doSetProperty("operation", operation);
+            return this;
+        }
+        /**
+         * The port of the remote agent that the producer calls. Only used with
+         * the host option. The consumer does not use it.
+         * 
+         * The option is a: <code>java.lang.Integer</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param port the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointProducerBuilder port(Integer port) {
+            doSetProperty("port", port);
+            return this;
+        }
+        /**
+         * The port of the remote agent that the producer calls. Only used with
+         * the host option. The consumer does not use it.
+         * 
+         * The option will be converted to a <code>java.lang.Integer</code>
+         * type.
+         * 
+         * Group: producer
+         * 
+         * @param port the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointProducerBuilder port(String port) {
+            doSetProperty("port", port);
             return this;
         }
         /**
@@ -1471,6 +1422,46 @@ public interface A2AEndpointBuilderFactory {
             doSetProperty("oauthProfile", oauthProfile);
             return this;
         }
+        /**
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointProducerBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointProducerBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
     }
 
     /**
@@ -1481,44 +1472,6 @@ public interface A2AEndpointBuilderFactory {
             return (A2AEndpointProducerBuilder) this;
         }
 
-        /**
-         * The connect timeout in milliseconds of the HTTP connections of the
-         * endpoint: the requests of the producer, the push notifications that
-         * the consumer sends, and the download of the agent card from an HTTP
-         * URL when the endpoint starts. It is also the timeout of the whole
-         * download of the agent card.
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 30000
-         * Group: producer (advanced)
-         * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointProducerBuilder connectTimeout(long connectTimeout) {
-            doSetProperty("connectTimeout", connectTimeout);
-            return this;
-        }
-        /**
-         * The connect timeout in milliseconds of the HTTP connections of the
-         * endpoint: the requests of the producer, the push notifications that
-         * the consumer sends, and the download of the agent card from an HTTP
-         * URL when the endpoint starts. It is also the timeout of the whole
-         * download of the agent card.
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 30000
-         * Group: producer (advanced)
-         * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointProducerBuilder connectTimeout(String connectTimeout) {
-            doSetProperty("connectTimeout", connectTimeout);
-            return this;
-        }
         /**
          * Whether the producer should be started lazy (on the first message).
          * By starting lazy you can use this to allow CamelContext and routes to
@@ -1605,10 +1558,9 @@ public interface A2AEndpointBuilderFactory {
          * The timeout in milliseconds of the route that the consumer runs in
          * the background, for SendMessage with returnImmediately and for
          * SendStreamingMessage: the consumer then cancels it and marks the task
-         * as failed. Use 0 for no timeout on the consumer. The producer uses it
-         * as the timeout of the response to its MESSAGE_STREAM and
-         * TASK_SUBSCRIBE requests, where it must be greater than 0, and a fixed
-         * timeout of 60 seconds for the other operations.
+         * as failed. The producer uses it as the timeout of the response to its
+         * MESSAGE_STREAM and TASK_SUBSCRIBE requests, and a fixed timeout of 60
+         * seconds for the other operations. Use 0 for no timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -1626,10 +1578,9 @@ public interface A2AEndpointBuilderFactory {
          * The timeout in milliseconds of the route that the consumer runs in
          * the background, for SendMessage with returnImmediately and for
          * SendStreamingMessage: the consumer then cancels it and marks the task
-         * as failed. Use 0 for no timeout on the consumer. The producer uses it
-         * as the timeout of the response to its MESSAGE_STREAM and
-         * TASK_SUBSCRIBE requests, where it must be greater than 0, and a fixed
-         * timeout of 60 seconds for the other operations.
+         * as failed. The producer uses it as the timeout of the response to its
+         * MESSAGE_STREAM and TASK_SUBSCRIBE requests, and a fixed timeout of 60
+         * seconds for the other operations. Use 0 for no timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1644,39 +1595,41 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
-         * The time in milliseconds that the in-memory task store of the
-         * consumer keeps a task after it reached a final state: completed,
-         * failed, canceled or rejected. Not used when the registry holds an
-         * A2ATaskStore, which the endpoint then uses as its task store.
+         * The connect timeout in milliseconds of the HTTP connections of the
+         * endpoint: the requests of the producer, the push notifications that
+         * the consumer sends, and the download of the agent card from an HTTP
+         * URL when the endpoint starts. It is also the timeout of the whole
+         * download of the agent card.
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 3600000
+         * Default: 30000
          * Group: advanced
          * 
-         * @param completedTaskTtl the value to set
+         * @param connectTimeout the value to set
          * @return the dsl builder
          */
-        default AdvancedA2AEndpointProducerBuilder completedTaskTtl(long completedTaskTtl) {
-            doSetProperty("completedTaskTtl", completedTaskTtl);
+        default AdvancedA2AEndpointProducerBuilder connectTimeout(long connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
             return this;
         }
         /**
-         * The time in milliseconds that the in-memory task store of the
-         * consumer keeps a task after it reached a final state: completed,
-         * failed, canceled or rejected. Not used when the registry holds an
-         * A2ATaskStore, which the endpoint then uses as its task store.
+         * The connect timeout in milliseconds of the HTTP connections of the
+         * endpoint: the requests of the producer, the push notifications that
+         * the consumer sends, and the download of the agent card from an HTTP
+         * URL when the endpoint starts. It is also the timeout of the whole
+         * download of the agent card.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 3600000
+         * Default: 30000
          * Group: advanced
          * 
-         * @param completedTaskTtl the value to set
+         * @param connectTimeout the value to set
          * @return the dsl builder
          */
-        default AdvancedA2AEndpointProducerBuilder completedTaskTtl(String completedTaskTtl) {
-            doSetProperty("completedTaskTtl", completedTaskTtl);
+        default AdvancedA2AEndpointProducerBuilder connectTimeout(String connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
             return this;
         }
         /**
@@ -1751,80 +1704,6 @@ public interface A2AEndpointBuilderFactory {
          */
         default AdvancedA2AEndpointProducerBuilder maxPayloadSize(String maxPayloadSize) {
             doSetProperty("maxPayloadSize", maxPayloadSize);
-            return this;
-        }
-        /**
-         * The number of times that the consumer retries a push notification
-         * after a network error or a webhook response with a status other than
-         * 2xx and 4xx. A 4xx status is not retried, and 410 Gone also removes
-         * the push notification config. Between 0 and 30, where 0 sends each
-         * notification once.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 3
-         * Group: advanced
-         * 
-         * @param pushRetryAttempts the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointProducerBuilder pushRetryAttempts(int pushRetryAttempts) {
-            doSetProperty("pushRetryAttempts", pushRetryAttempts);
-            return this;
-        }
-        /**
-         * The number of times that the consumer retries a push notification
-         * after a network error or a webhook response with a status other than
-         * 2xx and 4xx. A 4xx status is not retried, and 410 Gone also removes
-         * the push notification config. Between 0 and 30, where 0 sends each
-         * notification once.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 3
-         * Group: advanced
-         * 
-         * @param pushRetryAttempts the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointProducerBuilder pushRetryAttempts(String pushRetryAttempts) {
-            doSetProperty("pushRetryAttempts", pushRetryAttempts);
-            return this;
-        }
-        /**
-         * The delay in milliseconds before the first retry of a push
-         * notification, doubled for each further retry and capped at one hour.
-         * At most 3600000, and greater than 0 when pushRetryAttempts is greater
-         * than 0.
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param pushRetryBackoffMs the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointProducerBuilder pushRetryBackoffMs(long pushRetryBackoffMs) {
-            doSetProperty("pushRetryBackoffMs", pushRetryBackoffMs);
-            return this;
-        }
-        /**
-         * The delay in milliseconds before the first retry of a push
-         * notification, doubled for each further retry and capped at one hour.
-         * At most 3600000, and greater than 0 when pushRetryAttempts is greater
-         * than 0.
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param pushRetryBackoffMs the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointProducerBuilder pushRetryBackoffMs(String pushRetryBackoffMs) {
-            doSetProperty("pushRetryBackoffMs", pushRetryBackoffMs);
             return this;
         }
     }
@@ -1961,58 +1840,6 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the endpoint only checks when it starts that the value is
-         * not negative. The producer takes the history length of TASK_GET and
-         * TASK_SUBSCRIBE from the CamelA2AHistoryLength header, and that of
-         * TASK_LIST from the CamelA2AListHistoryLength header.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Group: common
-         * 
-         * @param historyLength the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointBuilder historyLength(Integer historyLength) {
-            doSetProperty("historyLength", historyLength);
-            return this;
-        }
-        /**
-         * Not used: the endpoint only checks when it starts that the value is
-         * not negative. The producer takes the history length of TASK_GET and
-         * TASK_SUBSCRIBE from the CamelA2AHistoryLength header, and that of
-         * TASK_LIST from the CamelA2AListHistoryLength header.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param historyLength the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointBuilder historyLength(String historyLength) {
-            doSetProperty("historyLength", historyLength);
-            return this;
-        }
-        /**
-         * The host of the remote agent that the producer calls, in place of the
-         * URL of the agent card and of agentCardSource, for example for tests.
-         * Without an http:// or https:// prefix, https is used. The port and
-         * basePath options are added to it. The consumer does not use it.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: common
-         * 
-         * @param host the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointBuilder host(String host) {
-            doSetProperty("host", host);
-            return this;
-        }
-        /**
          * The name of the agent, which replaces the name of the agent card from
          * agentCardSource and agentCard. If no card gives a name, a plain name
          * in agentCardSource is used, and the endpoint fails to start without a
@@ -2027,37 +1854,6 @@ public interface A2AEndpointBuilderFactory {
          */
         default A2AEndpointBuilder name(String name) {
             doSetProperty("name", name);
-            return this;
-        }
-        /**
-         * The port of the remote agent that the producer calls. Only used with
-         * the host option. The consumer does not use it.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Group: common
-         * 
-         * @param port the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointBuilder port(Integer port) {
-            doSetProperty("port", port);
-            return this;
-        }
-        /**
-         * The port of the remote agent that the producer calls. Only used with
-         * the host option. The consumer does not use it.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param port the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointBuilder port(String port) {
-            doSetProperty("port", port);
             return this;
         }
         /**
@@ -2077,86 +1873,6 @@ public interface A2AEndpointBuilderFactory {
          */
         default A2AEndpointBuilder protocolBinding(String protocolBinding) {
             doSetProperty("protocolBinding", protocolBinding);
-            return this;
-        }
-        /**
-         * Whether the consumer answers SendMessage at once with a task in state
-         * TASK_STATE_SUBMITTED and runs the route in the background, so that
-         * the client polls the task with GetTask. The returnImmediately and
-         * blocking fields of the configuration of the request take precedence.
-         * With protocolBinding HTTP+JSON, a SendStreamingMessage request for
-         * which it is true is rejected. The producer does not use it.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param returnImmediately the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointBuilder returnImmediately(boolean returnImmediately) {
-            doSetProperty("returnImmediately", returnImmediately);
-            return this;
-        }
-        /**
-         * Whether the consumer answers SendMessage at once with a task in state
-         * TASK_STATE_SUBMITTED and runs the route in the background, so that
-         * the client polls the task with GetTask. The returnImmediately and
-         * blocking fields of the configuration of the request take precedence.
-         * With protocolBinding HTTP+JSON, a SendStreamingMessage request for
-         * which it is true is rejected. The producer does not use it.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param returnImmediately the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointBuilder returnImmediately(String returnImmediately) {
-            doSetProperty("returnImmediately", returnImmediately);
-            return this;
-        }
-        /**
-         * Whether the consumer checks the credentials of each request, except
-         * the request for the agent card, against the security requirements of
-         * its agent card, with the apiKey, bearerToken or oauthProfile option.
-         * If true, the card must declare securitySchemes, or every request is
-         * rejected. If false, the consumer accepts requests without
-         * credentials. The producer does not use it.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param validateAuth the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointBuilder validateAuth(boolean validateAuth) {
-            doSetProperty("validateAuth", validateAuth);
-            return this;
-        }
-        /**
-         * Whether the consumer checks the credentials of each request, except
-         * the request for the agent card, against the security requirements of
-         * its agent card, with the apiKey, bearerToken or oauthProfile option.
-         * If true, the card must declare securitySchemes, or every request is
-         * rejected. If false, the consumer accepts requests without
-         * credentials. The producer does not use it.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param validateAuth the value to set
-         * @return the dsl builder
-         */
-        default A2AEndpointBuilder validateAuth(String validateAuth) {
-            doSetProperty("validateAuth", validateAuth);
             return this;
         }
         /**
@@ -2250,6 +1966,46 @@ public interface A2AEndpointBuilderFactory {
             doSetProperty("oauthProfile", oauthProfile);
             return this;
         }
+        /**
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * SSL configuration for HTTPS card discovery on producers and
+         * consumers, and for producer calls. Configure key managers with a
+         * client key for mutual TLS. Any configured TLS key managers restrict
+         * the initial producer destination to host or the HTTP(S)
+         * agentCardSource origin. Enabling followRedirects allows subsequent
+         * requests to other HTTPS origins.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default A2AEndpointBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
     }
 
     /**
@@ -2267,10 +2023,9 @@ public interface A2AEndpointBuilderFactory {
          * The timeout in milliseconds of the route that the consumer runs in
          * the background, for SendMessage with returnImmediately and for
          * SendStreamingMessage: the consumer then cancels it and marks the task
-         * as failed. Use 0 for no timeout on the consumer. The producer uses it
-         * as the timeout of the response to its MESSAGE_STREAM and
-         * TASK_SUBSCRIBE requests, where it must be greater than 0, and a fixed
-         * timeout of 60 seconds for the other operations.
+         * as failed. The producer uses it as the timeout of the response to its
+         * MESSAGE_STREAM and TASK_SUBSCRIBE requests, and a fixed timeout of 60
+         * seconds for the other operations. Use 0 for no timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -2288,10 +2043,9 @@ public interface A2AEndpointBuilderFactory {
          * The timeout in milliseconds of the route that the consumer runs in
          * the background, for SendMessage with returnImmediately and for
          * SendStreamingMessage: the consumer then cancels it and marks the task
-         * as failed. Use 0 for no timeout on the consumer. The producer uses it
-         * as the timeout of the response to its MESSAGE_STREAM and
-         * TASK_SUBSCRIBE requests, where it must be greater than 0, and a fixed
-         * timeout of 60 seconds for the other operations.
+         * as failed. The producer uses it as the timeout of the response to its
+         * MESSAGE_STREAM and TASK_SUBSCRIBE requests, and a fixed timeout of 60
+         * seconds for the other operations. Use 0 for no timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -2306,39 +2060,41 @@ public interface A2AEndpointBuilderFactory {
             return this;
         }
         /**
-         * The time in milliseconds that the in-memory task store of the
-         * consumer keeps a task after it reached a final state: completed,
-         * failed, canceled or rejected. Not used when the registry holds an
-         * A2ATaskStore, which the endpoint then uses as its task store.
+         * The connect timeout in milliseconds of the HTTP connections of the
+         * endpoint: the requests of the producer, the push notifications that
+         * the consumer sends, and the download of the agent card from an HTTP
+         * URL when the endpoint starts. It is also the timeout of the whole
+         * download of the agent card.
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 3600000
+         * Default: 30000
          * Group: advanced
          * 
-         * @param completedTaskTtl the value to set
+         * @param connectTimeout the value to set
          * @return the dsl builder
          */
-        default AdvancedA2AEndpointBuilder completedTaskTtl(long completedTaskTtl) {
-            doSetProperty("completedTaskTtl", completedTaskTtl);
+        default AdvancedA2AEndpointBuilder connectTimeout(long connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
             return this;
         }
         /**
-         * The time in milliseconds that the in-memory task store of the
-         * consumer keeps a task after it reached a final state: completed,
-         * failed, canceled or rejected. Not used when the registry holds an
-         * A2ATaskStore, which the endpoint then uses as its task store.
+         * The connect timeout in milliseconds of the HTTP connections of the
+         * endpoint: the requests of the producer, the push notifications that
+         * the consumer sends, and the download of the agent card from an HTTP
+         * URL when the endpoint starts. It is also the timeout of the whole
+         * download of the agent card.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 3600000
+         * Default: 30000
          * Group: advanced
          * 
-         * @param completedTaskTtl the value to set
+         * @param connectTimeout the value to set
          * @return the dsl builder
          */
-        default AdvancedA2AEndpointBuilder completedTaskTtl(String completedTaskTtl) {
-            doSetProperty("completedTaskTtl", completedTaskTtl);
+        default AdvancedA2AEndpointBuilder connectTimeout(String connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
             return this;
         }
         /**
@@ -2415,80 +2171,6 @@ public interface A2AEndpointBuilderFactory {
             doSetProperty("maxPayloadSize", maxPayloadSize);
             return this;
         }
-        /**
-         * The number of times that the consumer retries a push notification
-         * after a network error or a webhook response with a status other than
-         * 2xx and 4xx. A 4xx status is not retried, and 410 Gone also removes
-         * the push notification config. Between 0 and 30, where 0 sends each
-         * notification once.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 3
-         * Group: advanced
-         * 
-         * @param pushRetryAttempts the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointBuilder pushRetryAttempts(int pushRetryAttempts) {
-            doSetProperty("pushRetryAttempts", pushRetryAttempts);
-            return this;
-        }
-        /**
-         * The number of times that the consumer retries a push notification
-         * after a network error or a webhook response with a status other than
-         * 2xx and 4xx. A 4xx status is not retried, and 410 Gone also removes
-         * the push notification config. Between 0 and 30, where 0 sends each
-         * notification once.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 3
-         * Group: advanced
-         * 
-         * @param pushRetryAttempts the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointBuilder pushRetryAttempts(String pushRetryAttempts) {
-            doSetProperty("pushRetryAttempts", pushRetryAttempts);
-            return this;
-        }
-        /**
-         * The delay in milliseconds before the first retry of a push
-         * notification, doubled for each further retry and capped at one hour.
-         * At most 3600000, and greater than 0 when pushRetryAttempts is greater
-         * than 0.
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param pushRetryBackoffMs the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointBuilder pushRetryBackoffMs(long pushRetryBackoffMs) {
-            doSetProperty("pushRetryBackoffMs", pushRetryBackoffMs);
-            return this;
-        }
-        /**
-         * The delay in milliseconds before the first retry of a push
-         * notification, doubled for each further retry and capped at one hour.
-         * At most 3600000, and greater than 0 when pushRetryAttempts is greater
-         * than 0.
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param pushRetryBackoffMs the value to set
-         * @return the dsl builder
-         */
-        default AdvancedA2AEndpointBuilder pushRetryBackoffMs(String pushRetryBackoffMs) {
-            doSetProperty("pushRetryBackoffMs", pushRetryBackoffMs);
-            return this;
-        }
     }
 
     public interface A2ABuilders {
@@ -2526,7 +2208,8 @@ public interface A2AEndpointBuilderFactory {
          * /.well-known/agent-card.json. The consumer serves the card as its
          * own. The producer calls the URL that the card gives for
          * protocolBinding, or this URL without the well-known path when the
-         * card gives none or when apiKey, bearerToken or oauthProfile is set.
+         * card gives none or when apiKey, bearerToken, oauthProfile or TLS key
+         * managers are configured.
          * 
          * @param path agentCardSource
          * @return the dsl builder
@@ -2554,7 +2237,8 @@ public interface A2AEndpointBuilderFactory {
          * /.well-known/agent-card.json. The consumer serves the card as its
          * own. The producer calls the URL that the card gives for
          * protocolBinding, or this URL without the well-known path when the
-         * card gives none or when apiKey, bearerToken or oauthProfile is set.
+         * card gives none or when apiKey, bearerToken, oauthProfile or TLS key
+         * managers are configured.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -2636,11 +2320,10 @@ public interface A2AEndpointBuilderFactory {
             return "CamelA2ARequestContextId";
         }
         /**
-         * The state of the task in the reply of the consumer to SendMessage,
-         * set by the route, for example TASK_STATE_INPUT_REQUIRED. If not set,
-         * the task is TASK_STATE_COMPLETED, and an unknown value gives
-         * TASK_STATE_UNSPECIFIED. Not used for SendStreamingMessage, whose task
-         * ends as TASK_STATE_COMPLETED.
+         * The state to store when the route returns a task for SendMessage or
+         * SendStreamingMessage. The stream ends with this status, even for
+         * TASK_STATE_INPUT_REQUIRED. Defaults to TASK_STATE_COMPLETED. An
+         * unknown value gives TASK_STATE_UNSPECIFIED.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2652,10 +2335,9 @@ public interface A2AEndpointBuilderFactory {
             return "CamelA2AReplyTaskState";
         }
         /**
-         * The kind of reply of the consumer to SendMessage, set by the route:
-         * task, the default, for a task that holds the reply message, or
-         * message for the reply message alone. The consumer does not keep a
-         * task that it created for a request answered with a message.
+         * The kind of route reply: task (default) or message. A message reply
+         * completes the tracked task. A blocking SendMessage returns the
+         * message directly and keeps no task for a new request.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2686,13 +2368,12 @@ public interface A2AEndpointBuilderFactory {
          * The id of the push notification config for the producer operations
          * PUSH_CONFIG_GET and PUSH_CONFIG_DELETE, which the producer sets from
          * the response of PUSH_CONFIG_CREATE and PUSH_CONFIG_GET. With
-         * protocolBinding HTTP+JSON, these two operations do not read it, and
-         * take the task id and the config id from the CamelA2ATaskId header
-         * written as taskId:configId.
+         * protocolBinding HTTP+JSON, a CamelA2ATaskId header written as
+         * taskId:configId is also accepted, and then this header is not read.
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code A2APushConfigId}.
          */
@@ -2772,10 +2453,12 @@ public interface A2AEndpointBuilderFactory {
             return "CamelA2AResponseType";
         }
         /**
-         * Not used: the consumer looks for it in the HTTP request after it
-         * removed every header whose name starts with Camel, so the
-         * configuration of the request and the returnImmediately option apply.
-         * The producer does not send it.
+         * Not used: the consumer removes every header whose name starts with
+         * Camel from the HTTP request, so the configuration of the request and
+         * the returnImmediately option apply. The producer does not send it.
+         * Deprecation note: Not used. A client sets returnImmediately in the
+         * configuration of its SendMessage request; the consumer also has the
+         * returnImmediately option.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -2783,17 +2466,20 @@ public interface A2AEndpointBuilderFactory {
          * 
          * @return the name of the header {@code A2AReturnImmediately}.
          */
+        @Deprecated
         public String a2AReturnImmediately() {
             return "CamelA2AReturnImmediately";
         }
         /**
          * The maximum number of the latest messages of the task history that
-         * the remote agent returns, for the producer operations TASK_GET and
-         * TASK_SUBSCRIBE.
+         * the remote agent returns, for the producer operation TASK_GET. It
+         * replaces the historyLength option. The producer also sends it with
+         * TASK_SUBSCRIBE, for remote agents that read it: SubscribeToTask of
+         * A2A 1.0 has no history length.
          * 
          * The option is a: {@code Integer} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code A2AHistoryLength}.
          */
@@ -2822,7 +2508,7 @@ public interface A2AEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code A2AListContextId}.
          */
@@ -2835,7 +2521,7 @@ public interface A2AEndpointBuilderFactory {
          * 
          * The option is a: {@code Integer} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code A2AListPageSize}.
          */
@@ -2844,12 +2530,12 @@ public interface A2AEndpointBuilderFactory {
         }
         /**
          * The token of the page of tasks to return, for the producer operation
-         * TASK_LIST: the nextPageToken of the previous response, which only
-         * dataFormat RAW gives.
+         * TASK_LIST: the CamelA2AListNextPageToken header of the previous
+         * response.
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code A2AListPageToken}.
          */
@@ -2857,12 +2543,27 @@ public interface A2AEndpointBuilderFactory {
             return "CamelA2AListPageToken";
         }
         /**
+         * The nextPageToken of the response of the producer operation
+         * TASK_LIST, to send as the CamelA2AListPageToken header for the next
+         * page. Not set when the response gives no token, nor with dataFormat
+         * RAW.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code A2AListNextPageToken}.
+         */
+        public String a2AListNextPageToken() {
+            return "CamelA2AListNextPageToken";
+        }
+        /**
          * Whether the remote agent includes the artifacts of the tasks, for the
          * producer operation TASK_LIST.
          * 
          * The option is a: {@code Boolean} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code A2AListIncludeArtifacts}.
          */
@@ -2872,10 +2573,11 @@ public interface A2AEndpointBuilderFactory {
         /**
          * The maximum number of the latest messages of the history of each task
          * that the remote agent returns, for the producer operation TASK_LIST.
+         * It replaces the historyLength option.
          * 
          * The option is a: {@code Integer} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code A2AListHistoryLength}.
          */
@@ -2888,7 +2590,7 @@ public interface A2AEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code A2AListStatusTimestampAfter}.
          */
@@ -2902,7 +2604,7 @@ public interface A2AEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code A2AListStatus}.
          */
@@ -2942,9 +2644,8 @@ public interface A2AEndpointBuilderFactory {
          * The HTTP Authorization header that the producer sends to the remote
          * agent when its agent card asks for a security scheme of type http,
          * oauth2 or openIdConnect, or for an apiKey in this header. The
-         * producer takes the value from oauthProfile, bearerToken or apiKey for
-         * the call only, and else sends the value of this header of the
-         * message.
+         * producer sets the value from oauthProfile, bearerToken or apiKey for
+         * the call only. A value of this header on the message is not sent.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2958,8 +2659,8 @@ public interface A2AEndpointBuilderFactory {
         /**
          * The HTTP Cookie header that the producer sends to the remote agent
          * when its agent card asks for an apiKey in a cookie. The producer sets
-         * it from the apiKey option for the call only, and else sends the value
-         * of this header of the message.
+         * it from the apiKey option for the call only. A value of this header
+         * on the message is not sent.
          * 
          * The option is a: {@code String} type.
          * 

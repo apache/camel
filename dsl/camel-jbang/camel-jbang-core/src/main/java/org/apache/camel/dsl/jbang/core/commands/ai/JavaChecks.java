@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 
 import org.apache.camel.dsl.jbang.core.commands.ai.SourceValidator.BeanDeclarations;
 
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.looksLikeProse;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.looksLikeProse;
 
 /**
  * The Java source checks of {@link SourceValidator}: compile errors with hints, a null branch dereference, a class

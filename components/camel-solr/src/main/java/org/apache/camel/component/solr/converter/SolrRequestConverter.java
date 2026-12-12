@@ -54,6 +54,10 @@ public final class SolrRequestConverter {
     private SolrRequestConverter() {
     }
 
+    /**
+     * @deprecated SolrPing is deprecated in SolrJ 10.1, the PING operation sends a HealthCheckRequest.
+     */
+    @Deprecated
     @Converter
     public static SolrPing createSolrPing(Object body, Exchange exchange) {
         return new SolrPing();

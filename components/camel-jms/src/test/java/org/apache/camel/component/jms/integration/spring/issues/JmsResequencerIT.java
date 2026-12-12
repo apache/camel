@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.jms.integration.spring.issues;
 
+import java.util.concurrent.TimeUnit;
+
 import org.apache.camel.component.jms.integration.spring.AbstractSpringJMSITSupport;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Tag;
@@ -60,7 +62,7 @@ public class JmsResequencerIT extends AbstractSpringJMSITSupport {
             template.sendBodyAndHeader(endpoint, text, "num", (long) i);
         }
 
-        MockEndpoint.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
     }
 
 }

@@ -26,13 +26,13 @@ public final class DriveTeamdrivesEndpointConfiguration extends GoogleDriveConfi
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The Team Drive to create, with its name"), @ApiMethod(methodName = "update", description="The Team Drive fields to change, with patch semantics")})
     private com.google.api.services.drive.model.TeamDrive content;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of Team Drives to return, default 10, at most 100")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of Team Drives to return, default 10, at most 100", optional = true)})
     private java.lang.Integer pageSize;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token for Team Drives")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token for Team Drives", optional = true)})
     private java.lang.String pageToken;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Query string for searching Team Drives")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Query string for searching Team Drives", optional = true)})
     private java.lang.String q;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="An ID, such as a random UUID, that identifies this request for the idempotent creation of a Team Drive; a repeated request with the same ID returns a 409 error instead of a duplicate")})
@@ -41,7 +41,7 @@ public final class DriveTeamdrivesEndpointConfiguration extends GoogleDriveConfi
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The ID of the Team Drive"), @ApiMethod(methodName = "get", description="The ID of the Team Drive"), @ApiMethod(methodName = "update", description="The ID of the Team Drive")})
     private String teamDriveId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the Team Drive belongs"), @ApiMethod(methodName = "list", description="Issue the request as a domain administrator; if set to true, then all Team Drives of the domain in which the requester is an administrator are returned"), @ApiMethod(methodName = "update", description="Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the Team Drive belongs")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the Team Drive belongs", optional = true), @ApiMethod(methodName = "list", description="Issue the request as a domain administrator; if set to true, then all Team Drives of the domain in which the requester is an administrator are returned", optional = true), @ApiMethod(methodName = "update", description="Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the Team Drive belongs", optional = true)})
     private java.lang.Boolean useDomainAdminAccess;
 
     public com.google.api.services.drive.model.TeamDrive getContent() {

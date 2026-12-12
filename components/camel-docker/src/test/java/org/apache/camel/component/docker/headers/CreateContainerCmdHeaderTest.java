@@ -28,6 +28,7 @@ import com.github.dockerjava.api.model.VolumesFrom;
 import org.apache.camel.component.docker.DockerConstants;
 import org.apache.camel.component.docker.DockerOperation;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
@@ -138,6 +139,13 @@ class CreateContainerCmdHeaderTest extends BaseDockerHeaderTest<CreateContainerC
         Mockito.verify(hostConfig, Mockito.times(1)).withMemory(memoryLimit);
         Mockito.verify(hostConfig, Mockito.times(1)).withMemorySwap(swapMemory);
         Mockito.verify(hostConfig, Mockito.times(1)).withCpuShares(cpuShares);
+
+        // CamelDockerHostConfig is applied first (withHostConfig), then individual headers override fields on
+        // the same object: verify the ordering so the fix does not regress.
+        InOrder inOrder = Mockito.inOrder(mockObject, hostConfig);
+        inOrder.verify(mockObject).withHostConfig(hostConfig);
+        inOrder.verify(hostConfig).withCapAdd(capAdd);
+        inOrder.verify(hostConfig).withCapDrop(capDrop);
     }
 
     @Override

@@ -16,7 +16,6 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -29,6 +28,13 @@ import dev.tamboui.terminal.Frame;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.MouseEvent;
 import dev.tamboui.widgets.input.TextAreaState;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
+import org.apache.camel.dsl.jbang.assist.EndpointUriContext;
+import org.apache.camel.dsl.jbang.assist.JavaChainContext;
+import org.apache.camel.dsl.jbang.assist.SimpleCompletionContext;
+import org.apache.camel.dsl.jbang.assist.SourceCompletions;
+import org.apache.camel.dsl.jbang.assist.XmlCompletionContext;
+import org.apache.camel.dsl.jbang.assist.XmlCompletions;
 
 import static org.apache.camel.dsl.jbang.core.commands.tui.YamlSourceContext.*;
 
@@ -53,13 +59,14 @@ class SourceCompletion {
         void markDirty();
     }
 
-    private record UriCompletion(int row, int endCol, String prefix, String suffix) {
+    /** A completion being chosen in an endpoint uri or a properties line: its row, and what it replaces there. */
+    private record RangeCompletion(int row, SourceCompletions.Completions completions) {
     }
 
     private record SimpleCompletion(int row, int endCol, SimpleCompletionContext context) {
     }
 
-    private record SemanticCompletion(CompletableFuture<List<AutocompletePopup.CompletionItem>> future,
+    private record SemanticCompletion(CompletableFuture<List<CompletionItem>> future,
             String text, int row, int col, String value) {
     }
 
@@ -78,15 +85,15 @@ class SourceCompletion {
     private AutocompletePopup autocompletePopup;
     /** java or xml: Tab completes the endpoint uris of a Java or XML route file; null for neither. */
     private String uriCompletion;
-    /** The completion being chosen in a uri: its row, the column its prefix ends at, the prefix and suffix. */
-    private UriCompletion pendingUriCompletion;
-    private BiFunction<SimpleCompletionContext, List<String>, List<AutocompletePopup.CompletionItem>> simpleCompletion;
+    /** The completion being chosen in a uri or a properties line (CAMEL-28276). */
+    private RangeCompletion pendingRangeCompletion;
+    private BiFunction<SimpleCompletionContext, List<String>, List<CompletionItem>> simpleCompletion;
     private SimpleCompletion pendingSimpleCompletion;
-    private BiFunction<XmlCompletionContext, List<String>, List<AutocompletePopup.CompletionItem>> xmlCompletion;
+    private BiFunction<XmlCompletionContext, List<String>, List<CompletionItem>> xmlCompletion;
     private XmlCompletion pendingXmlCompletion;
-    private Function<SemanticCompletionContext, CompletableFuture<List<AutocompletePopup.CompletionItem>>> semanticCompletion;
+    private Function<SemanticCompletionContext, CompletableFuture<List<CompletionItem>>> semanticCompletion;
     private SemanticCompletion pendingSemanticCompletion;
-    private Function<JavaChainContext, List<AutocompletePopup.CompletionItem>> javaCompletion;
+    private Function<JavaChainContext, List<CompletionItem>> javaCompletion;
     private JavaCompletion pendingJavaCompletion;
 
     SourceCompletion(TextAreaState editState, YamlSourceContext yaml, Editor editor) {
@@ -124,7 +131,7 @@ class SourceCompletion {
      * of the file; null for a file without routes.
      */
     void setSimpleCompletion(
-            BiFunction<SimpleCompletionContext, List<String>, List<AutocompletePopup.CompletionItem>> provider) {
+            BiFunction<SimpleCompletionContext, List<String>, List<CompletionItem>> provider) {
         this.simpleCompletion = provider;
     }
 
@@ -134,12 +141,12 @@ class SourceCompletion {
      * null for a file that is no XML route.
      */
     void setXmlCompletion(
-            BiFunction<XmlCompletionContext, List<String>, List<AutocompletePopup.CompletionItem>> provider) {
+            BiFunction<XmlCompletionContext, List<String>, List<CompletionItem>> provider) {
         this.xmlCompletion = provider;
     }
 
     void setSemanticCompletion(
-            Function<SemanticCompletionContext, CompletableFuture<List<AutocompletePopup.CompletionItem>>> provider) {
+            Function<SemanticCompletionContext, CompletableFuture<List<CompletionItem>>> provider) {
         this.semanticCompletion = provider;
         pendingSemanticCompletion = null;
     }
@@ -148,7 +155,7 @@ class SourceCompletion {
      * Tab completion of the Java DSL route chain (CAMEL-25241): after a dot, the options of the EIP the chain is on and
      * the EIPs. Null for a file that is no Java route.
      */
-    void setJavaCompletion(Function<JavaChainContext, List<AutocompletePopup.CompletionItem>> provider) {
+    void setJavaCompletion(Function<JavaChainContext, List<CompletionItem>> provider) {
         this.javaCompletion = provider;
     }
 
@@ -207,7 +214,7 @@ class SourceCompletion {
         boolean wasListItem = autocompletePopup.isListItemInsertion();
         AutocompletePopup.Result result = autocompletePopup.handleKeyEvent(ke);
         if (result == AutocompletePopup.Result.CLOSED) {
-            AutocompletePopup.CompletionItem item = autocompletePopup.consumeSelectedItem();
+            CompletionItem item = autocompletePopup.consumeSelectedItem();
             autocompletePopup = null;
             if (item != null) {
                 insertCompletion(item, wasValueMode, wasListItem);
@@ -229,7 +236,7 @@ class SourceCompletion {
         boolean wasListItem = autocompletePopup.isListItemInsertion();
         AutocompletePopup.Result result = autocompletePopup.handleMouseEvent(me);
         if (result == AutocompletePopup.Result.CLOSED) {
-            AutocompletePopup.CompletionItem item = autocompletePopup.consumeSelectedItem();
+            CompletionItem item = autocompletePopup.consumeSelectedItem();
             autocompletePopup = null;
             if (item != null) {
                 insertCompletion(item, wasValueMode, wasListItem);
@@ -258,14 +265,14 @@ class SourceCompletion {
                 || !pending.text().equals(editState.text())) {
             return;
         }
-        List<AutocompletePopup.CompletionItem> items = pending.future().getNow(List.of());
+        List<CompletionItem> items = pending.future().getNow(List.of());
         if (!items.isEmpty()) {
             autocompletePopup = new AutocompletePopup(items, "", pending.value(), true);
         }
     }
 
     void openAutocomplete() {
-        pendingUriCompletion = null;
+        pendingRangeCompletion = null;
         pendingSimpleCompletion = null;
         pendingXmlCompletion = null;
         pendingJavaCompletion = null;
@@ -300,52 +307,53 @@ class SourceCompletion {
         if (c == null || !c.isEndpoint() || autocompleteProvider == null) {
             return false;
         }
-        String before = c.before();
-        int colon = before.indexOf(':');
-        List<AutocompletePopup.CompletionItem> items;
-        String prefix;
-        String suffix;
-        if (colon < 0) {
-            items = autocompleteProvider.provide("yaml-uri:" + c.role());
-            prefix = before;
-            suffix = ":";
+        openRangePopup(row, SourceCompletions.uri(c, line, col, autocompleteProvider::provide,
+                autocompleteValueProvider != null ? autocompleteValueProvider::provide : null), c.before());
+        return true;
+    }
+
+    /**
+     * The completion of the path segment at the cursor of an endpoint uri, in any DSL: the Kamelets of kamelet:, the
+     * api names and method names of an API component (CAMEL-28275).
+     *
+     * @param  before the uri up to the cursor
+     * @return        whether there are names to choose from
+     */
+    private boolean openPathAutocomplete(int row, int col, String role, String before) {
+        if (autocompleteProvider == null) {
+            return false;
+        }
+        return openRangePopup(row, SourceCompletions.path(role, before, editState.getLine(row), col,
+                autocompleteProvider::provide), before);
+    }
+
+    /**
+     * The popup of the completions of a uri or a properties line, which replace their range of the line when chosen.
+     *
+     * @param  before the uri up to the cursor, for the title of the popup; null for a properties line
+     * @return        whether there are completions
+     */
+    private boolean openRangePopup(int row, SourceCompletions.Completions completions, String before) {
+        if (completions == null) {
+            return false;
+        }
+        SourceCompletions.Kind kind = completions.kind();
+        if (kind == SourceCompletions.Kind.PROPERTY_KEY) {
+            // the whole key, for the cursor keys while the popup is open
+            String line = editState.getLine(row);
+            int eq = line.indexOf('=');
+            autocompletePopup = new AutocompletePopup(
+                    completions.items(), completions.prefix(), (eq >= 0 ? line.substring(0, eq) : line).trim());
         } else {
-            String scheme = before.substring(0, colon);
-            int q = before.indexOf('?');
-            if (q < 0) {
-                // the path of the uri: what goes there is the component's own
-                return true;
-            }
-            int sep = Math.max(before.lastIndexOf('?'), before.lastIndexOf('&'));
-            String segment = before.substring(sep + 1);
-            int eq = segment.indexOf('=');
-            if (eq >= 0) {
-                if (autocompleteValueProvider == null) {
-                    return true;
-                }
-                items = autocompleteValueProvider.provide("yaml:" + scheme + ":" + segment.substring(0, eq));
-                prefix = segment.substring(eq + 1);
-                suffix = "";
-            } else {
-                List<String> given = new ArrayList<>();
-                for (String pair : (sep > q ? before.substring(q + 1, sep) : "").split("&")) {
-                    if (!pair.isEmpty()) {
-                        given.add(pair.contains("=") ? pair.substring(0, pair.indexOf('=')) : pair);
-                    }
-                }
-                items = autocompleteProvider.provide("yaml:" + scheme + ":" + c.role() + ":" + String.join(",", given)
-                                                     + "|" + before.substring(0, sep));
-                prefix = segment;
-                suffix = "=";
-            }
+            autocompletePopup = new AutocompletePopup(completions.items(), completions.prefix(), completions.prefix(), true);
         }
-        if (items != null && !items.isEmpty()) {
-            autocompletePopup = new AutocompletePopup(items, prefix, prefix, true);
-            if (colon < 0) {
-                autocompletePopup.setTitlePrefix("Components");
-            }
-            pendingUriCompletion = new UriCompletion(row, col, prefix, suffix);
+        if (kind == SourceCompletions.Kind.COMPONENT) {
+            autocompletePopup.setTitlePrefix("Components");
+        } else if (kind == SourceCompletions.Kind.PATH && before != null) {
+            autocompletePopup.setTitlePrefix(
+                    before.startsWith("kamelet:") ? "Kamelets" : before.substring(0, before.indexOf(':')));
         }
+        pendingRangeCompletion = new RangeCompletion(row, completions);
         return true;
     }
 
@@ -364,7 +372,7 @@ class SourceCompletion {
         if (c == null) {
             return false;
         }
-        List<AutocompletePopup.CompletionItem> items = simpleCompletion.apply(c, all);
+        List<CompletionItem> items = simpleCompletion.apply(c, all);
         if (items != null && !items.isEmpty()) {
             // not in value mode, which puts a popup with a long description over the line being edited
             autocompletePopup = new AutocompletePopup(items, c.prefix(), c.prefix(), false);
@@ -391,7 +399,7 @@ class SourceCompletion {
      * function or name, the space after an operator) unless that is there already. A chosen header. or
      * exchangeProperty. opens the names right away.
      */
-    private void insertSimpleCompletion(AutocompletePopup.CompletionItem item) {
+    private void insertSimpleCompletion(CompletionItem item) {
         SimpleCompletion sc = pendingSimpleCompletion;
         pendingSimpleCompletion = null;
         if (editState.cursorRow() != sc.row()) {
@@ -453,7 +461,7 @@ class SourceCompletion {
         if (c == null) {
             return;
         }
-        List<AutocompletePopup.CompletionItem> items = xmlCompletion.apply(c, all);
+        List<CompletionItem> items = xmlCompletion.apply(c, all);
         if (items != null && !items.isEmpty()) {
             autocompletePopup = new AutocompletePopup(items, c.prefix(), c.prefix(), false);
             autocompletePopup.setFullKeys(true);
@@ -471,7 +479,7 @@ class SourceCompletion {
      * cursor where the snippet says (in the first required attribute, inside the new element, in the quotes of the new
      * attribute, whose values open right away).
      */
-    private void insertXmlCompletion(AutocompletePopup.CompletionItem item) {
+    private void insertXmlCompletion(CompletionItem item) {
         XmlCompletion xc = pendingXmlCompletion;
         pendingXmlCompletion = null;
         if (editState.cursorRow() != xc.row()) {
@@ -517,7 +525,7 @@ class SourceCompletion {
         if (c == null) {
             return;
         }
-        List<AutocompletePopup.CompletionItem> items = javaCompletion.apply(c);
+        List<CompletionItem> items = javaCompletion.apply(c);
         if (items != null && !items.isEmpty()) {
             autocompletePopup = new AutocompletePopup(items, c.prefix(), c.prefix(), false);
             autocompletePopup.setFullKeys(true);
@@ -530,7 +538,7 @@ class SourceCompletion {
      * Replaces the name typed after the dot with the chosen method, with its parentheses (the cursor inside them when
      * it takes arguments) unless they follow already.
      */
-    private void insertJavaCompletion(AutocompletePopup.CompletionItem item) {
+    private void insertJavaCompletion(CompletionItem item) {
         JavaCompletion jc = pendingJavaCompletion;
         pendingJavaCompletion = null;
         if (editState.cursorRow() != jc.row()) {
@@ -561,73 +569,38 @@ class SourceCompletion {
         }
     }
 
-    /** Replaces the prefix the completion was opened on with the chosen item and what follows it (: or =). */
-    private void insertUriCompletion(AutocompletePopup.CompletionItem item) {
-        UriCompletion jc = pendingUriCompletion;
-        pendingUriCompletion = null;
-        if (editState.cursorRow() != jc.row()) {
+    /**
+     * Inserts the completion of a uri or a properties line: it replaces what is typed of the name or value, and the
+     * rest of it after the cursor; the : or = that follows is not doubled when it is there already.
+     */
+    private void insertRangeCompletion(CompletionItem item) {
+        RangeCompletion pending = pendingRangeCompletion;
+        pendingRangeCompletion = null;
+        if (editState.cursorRow() != pending.row()) {
             return;
         }
-        // the arrows move the cursor within the prefix while the popup is open: back to its end
-        SourceEditorNavigation.moveToColumn(editState, jc.endCol());
-        SourceEditorNavigation.deleteBackTo(editState, editState.cursorCol() - jc.prefix().length());
-        // Tab in the middle of a word replaces all of it: the rest of the name after the cursor goes too
-        String line = editState.getLine(jc.row());
-        int from = editState.cursorCol();
-        int end = from;
-        while (end < line.length() && isUriWordChar(line.charAt(end), jc.suffix())) {
-            end++;
+        SourceCompletions.Completions completions = pending.completions();
+        // the arrows move the cursor while the popup is open: to the end of the range, then back to its start
+        SourceEditorNavigation.moveToColumn(editState, completions.end());
+        SourceEditorNavigation.deleteBackTo(editState, completions.start());
+        String text = completions.textFor(item);
+        editState.insert(text);
+        if (completions.kind() == SourceCompletions.Kind.PROPERTY_KEY && text.endsWith(".")
+                && autocompleteProvider != null) {
+            // a group of keys: its keys next
+            openAutocomplete();
         }
-        SourceEditorNavigation.deleteForwardTo(editState, end);
-        // the : or = the name is followed by is not doubled when it is there already
-        boolean hasSuffix = !jc.suffix().isEmpty() && line.startsWith(jc.suffix(), end);
-        editState.insert(item.key() + (hasSuffix ? "" : jc.suffix()));
     }
 
-    /** A character of the name or value being completed: up to the : of a component, the = of an option, the & or ". */
-    private static boolean isUriWordChar(char c, String suffix) {
-        if (suffix.isEmpty()) {
-            return c != '&' && c != '"' && c != '\'' && c != '\\';
-        }
-        return Character.isLetterOrDigit(c) || c == '-' || c == '_' || c == '.';
-    }
-
+    /** The completion of a line of application.properties: the key, or its value after = (CAMEL-28276). */
     private void openPropertiesAutocomplete() {
-        String lineText = editState.getLine(editState.cursorRow());
-        int col = editState.cursorCol();
-        String textBeforeCursor = col <= lineText.length() ? lineText.substring(0, col) : lineText;
-
-        int eq = textBeforeCursor.indexOf('=');
-        if (eq >= 0 && autocompleteValueProvider != null) {
-            // cursor is after '=' — try value completion
-            String key = textBeforeCursor.substring(0, eq).trim();
-            String valuePrefix = textBeforeCursor.substring(eq + 1).trim();
-            List<AutocompletePopup.CompletionItem> values = autocompleteValueProvider.provide(key);
-            if (values != null && !values.isEmpty()) {
-                autocompletePopup = new AutocompletePopup(values, valuePrefix, valuePrefix, true);
-            }
+        if (autocompleteProvider == null) {
             return;
         }
-
-        // key completion
-        String prefix = textBeforeCursor.trim();
-
-        // load all options for the group (up to last dot) so the full list is available
-        int lastDot = prefix.lastIndexOf('.');
-        String groupPrefix = lastDot >= 0 ? prefix.substring(0, lastDot + 1) : prefix;
-
-        // extract full key text for left/right cursor navigation
-        String fullKey = lineText;
-        int eqFull = fullKey.indexOf('=');
-        if (eqFull >= 0) {
-            fullKey = fullKey.substring(0, eqFull);
-        }
-        fullKey = fullKey.trim();
-
-        List<AutocompletePopup.CompletionItem> items = autocompleteProvider.provide(groupPrefix);
-        if (items != null && !items.isEmpty()) {
-            autocompletePopup = new AutocompletePopup(items, prefix, fullKey);
-        }
+        int row = editState.cursorRow();
+        openRangePopup(row, SourceCompletions.property(editState.getLine(row), editState.cursorCol(),
+                autocompleteProvider::provide,
+                autocompleteValueProvider != null ? autocompleteValueProvider::provide : null), null);
     }
 
     private void openYamlAutocomplete() {
@@ -643,12 +616,21 @@ class SourceCompletion {
             trimmed = "";
         }
 
+        // the path of a uri whose scheme is typed: the Kamelet of kamelet:, the api and method of an API component
+        // (CAMEL-28275)
+        YamlUriContext pathCtx = yaml.findUriPathContext(row, editState.cursorCol());
+        if (pathCtx != null
+                && openPathAutocomplete(row, editState.cursorCol(), pathCtx.consumer() ? "consumer" : "producer",
+                        pathCtx.prefix())) {
+            return;
+        }
+
         // try component name completion on uri: lines first
         YamlUriContext uriCtx = yaml.findUriContext(row);
         if (uriCtx != null && autocompleteProvider != null) {
             String role = uriCtx.consumer() ? "consumer" : "producer";
             String context = "yaml-uri:" + role;
-            List<AutocompletePopup.CompletionItem> items = autocompleteProvider.provide(context);
+            List<CompletionItem> items = autocompleteProvider.provide(context);
             if (items != null && !items.isEmpty()) {
                 autocompletePopup = new AutocompletePopup(items, uriCtx.prefix(), uriCtx.prefix(), true);
                 autocompletePopup.setTitlePrefix("Components");
@@ -670,7 +652,7 @@ class SourceCompletion {
                 }
                 if (autocompleteValueProvider != null) {
                     String context = "yaml:" + ctx.component() + ":" + optionName;
-                    List<AutocompletePopup.CompletionItem> values = autocompleteValueProvider.provide(context);
+                    List<CompletionItem> values = autocompleteValueProvider.provide(context);
                     if (values != null && !values.isEmpty()) {
                         autocompletePopup = new AutocompletePopup(values, "", valueText, true);
                     }
@@ -703,7 +685,7 @@ class SourceCompletion {
                 if (ctx.uri() != null) {
                     context += "|" + ctx.uri();
                 }
-                List<AutocompletePopup.CompletionItem> items = autocompleteProvider.provide(context);
+                List<CompletionItem> items = autocompleteProvider.provide(context);
                 if (items != null && !items.isEmpty()) {
                     autocompletePopup = new AutocompletePopup(items, filter, filter);
                     autocompletePopup.setTitlePrefix(optionsTitle(ctx.component(), ctx.uri()));
@@ -738,7 +720,7 @@ class SourceCompletion {
                                 editState.text(), row, editState.cursorCol(), valueText);
                         refreshSemanticCompletion();
                     } else {
-                        List<AutocompletePopup.CompletionItem> values = autocompleteValueProvider.provide(context);
+                        List<CompletionItem> values = autocompleteValueProvider.provide(context);
                         if (values != null && !values.isEmpty()) {
                             autocompletePopup = new AutocompletePopup(values, "", valueText, true);
                         }
@@ -752,7 +734,7 @@ class SourceCompletion {
                 if (!existing.isEmpty()) {
                     context += ":" + String.join(",", existing);
                 }
-                List<AutocompletePopup.CompletionItem> items = autocompleteProvider.provide(context);
+                List<CompletionItem> items = autocompleteProvider.provide(context);
                 if (items != null && !items.isEmpty()) {
                     autocompletePopup = new AutocompletePopup(items, filter, filter);
                     autocompletePopup.setTitlePrefix(parentKey);
@@ -764,10 +746,10 @@ class SourceCompletion {
         }
     }
 
-    private void insertCompletion(AutocompletePopup.CompletionItem item, boolean valueMode, boolean listItem) {
+    private void insertCompletion(CompletionItem item, boolean valueMode, boolean listItem) {
         editor.recordEditChange();
-        if (pendingUriCompletion != null) {
-            insertUriCompletion(item);
+        if (pendingRangeCompletion != null) {
+            insertRangeCompletion(item);
             return;
         }
         if (pendingSimpleCompletion != null) {
@@ -785,44 +767,23 @@ class SourceCompletion {
         String currentLine = editState.getLine(editState.cursorRow());
         if (editor.isCamelYamlFile()) {
             insertYamlCompletion(item, valueMode, currentLine, listItem);
-        } else {
-            insertPropertiesCompletion(item, valueMode, currentLine);
         }
     }
 
-    private void insertPropertiesCompletion(AutocompletePopup.CompletionItem item, boolean valueMode, String currentLine) {
-        if (valueMode) {
-            int eq = currentLine.indexOf('=');
-            if (eq >= 0) {
-                String keyPart = currentLine.substring(0, eq + 1);
-                SourceEditorNavigation.clearLine(editState);
-                editState.insert(keyPart + item.key());
-            }
-        } else {
-            SourceEditorNavigation.clearLine(editState);
-            boolean isGroup = item.key().endsWith(".");
-            String insertText = isGroup ? item.key() : item.key() + "=";
-            editState.insert(insertText);
-            if (isGroup && autocompleteProvider != null) {
-                openAutocomplete();
-            }
-        }
-    }
-
-    void insertYamlCompletion(AutocompletePopup.CompletionItem item, boolean valueMode, String currentLine) {
+    void insertYamlCompletion(CompletionItem item, boolean valueMode, String currentLine) {
         // no explicit cursor column given (e.g. direct test calls) — assume the cursor sits at
         // the end of the given line, matching this method's original, column-agnostic behavior
         insertYamlCompletion(item, valueMode, currentLine, false, currentLine.length());
     }
 
     private void insertYamlCompletion(
-            AutocompletePopup.CompletionItem item, boolean valueMode, String currentLine, boolean listItem) {
+            CompletionItem item, boolean valueMode, String currentLine, boolean listItem) {
         insertYamlCompletion(item, valueMode, currentLine, listItem, editState.cursorCol());
     }
 
     /** Package-private (rather than private) so tests can exercise an explicit cursor column. */
     void insertYamlCompletion(
-            AutocompletePopup.CompletionItem item, boolean valueMode, String currentLine, boolean listItem,
+            CompletionItem item, boolean valueMode, String currentLine, boolean listItem,
             int cursorCol) {
         int indent;
         if (currentLine.isEmpty()) {

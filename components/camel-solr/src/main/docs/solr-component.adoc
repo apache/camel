@@ -31,8 +31,21 @@ for this component:
 == URI format
 
 ----
-solr://host[:port]?[options]
+solr:host[:port][/basePath][?options]
 ----
+
+The `host` is the host name of the Solr server, or `default` to use the `host` option of the component. Without a
+port, the `port` option of the component is used (8983 by default). The URI can also be written as
+`solr://host:port/...`, as in the examples below.
+
+The path after the port is read in one of these forms:
+
+* No path, or `/solr`: the client uses the base path `/solr`.
+* `/solr/<collection>` or `/solr/<collection>/<requestHandler>`: the base path stays `/solr`, and the path sets the
+  `collection` and `requestHandler` options. For example, `solr:localhost:8983/solr/products/update/json` sends the
+  requests to the collection `products` with the request handler `/update/json`.
+* Any other path is the base path of the Solr server, for example `solr:localhost:8983/search`. Set the collection
+  and the request handler with the options of the same name.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
@@ -70,7 +83,7 @@ the `CamelSolrQueryString` header searches. A body that is a request of SolrJ, s
 |`DELETE` | String or Collection<String> | delete a record by ID (or collection of ids), or by a query (or a collection of queries) when the header `CamelSolrDeleteByQuery` or the option `deleteByQuery` is true (false by default)
 |`DELETE` | n/a | sends only the solr parameters (such as a commit)
 
-|`PING` |n/a | Pings the solr instance
+|`PING` |n/a | Checks the health of the solr node with a `HealthCheckRequest` (the `/admin/info/health` handler); the collection is not used. A body that is a `SolrPing`, deprecated in SolrJ 10.1, is still sent as it is
 
 |`SEARCH` |SolrQuery | Performs a search request to the solr instance
 |`SEARCH` |QueryRequest | Performs a search request to the solr instance
@@ -111,6 +124,13 @@ These options do not apply to a client that is set with the `solrClient` option.
 from("direct:search")
     .to("solr:solr.example.com:8983?enableSSL=true&certificatePath=file:/etc/solr/ca.crt&operation=SEARCH");
 ----
+
+=== HTTP basic authentication
+
+The client that Camel creates sends the `username` and `password` options (of the endpoint, or else of the component)
+as the credentials of HTTP basic authentication. Set both options: when only one of them is set, the endpoint fails at
+startup, as the client would send no credentials. These options do not apply to a client that is set with the
+`solrClient` option.
 
 == Example
 

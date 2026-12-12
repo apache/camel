@@ -108,7 +108,7 @@
             "liveness"
           ]
         },
-        "description": "The readiness checks followed by the liveness checks, as the exposure level selects them"
+        "description": "The readiness checks followed by the liveness checks, as the exposure level selects them; a check that is both is listed once, with its result that is not UP when they differ"
       }
     },
     "required": [

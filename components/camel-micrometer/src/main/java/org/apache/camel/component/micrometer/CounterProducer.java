@@ -23,11 +23,16 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.apache.camel.component.micrometer.MicrometerConstants.HEADER_COUNTER_DECREMENT;
 import static org.apache.camel.component.micrometer.MicrometerConstants.HEADER_COUNTER_INCREMENT;
 
 public class CounterProducer extends AbstractMicrometerProducer<Counter> {
+
+    private static final Logger LOG = LoggerFactory.getLogger(CounterProducer.class);
+    private volatile boolean decrementWarningLogged;
 
     public CounterProducer(MicrometerEndpoint endpoint) {
         super(endpoint);
@@ -48,6 +53,14 @@ public class CounterProducer extends AbstractMicrometerProducer<Counter> {
         if (finalIncrement != null) {
             counter.increment(finalIncrement);
         } else if (finalDecrement != null) {
+            if (!decrementWarningLogged) {
+                LOG.warn(
+                        "Decrement on counter '{}' is deprecated and may not work with all registries. "
+                         + "Micrometer counters are monotonic and some registries (e.g., Prometheus) silently ignore negative increments. "
+                         + "Consider using a gauge instead for values that can decrease.",
+                        counter.getId().getName());
+                decrementWarningLogged = true;
+            }
             counter.increment(-finalDecrement);
         } else if (endpoint.getIncrement() != null || endpoint.getDecrement() != null) {
             // an increment or decrement is configured, but it did not give a number (such as a Map or null body)

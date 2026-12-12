@@ -22,8 +22,8 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -64,18 +64,24 @@ public class A2AAuthHandler {
      * Apply authentication headers to a producer exchange using the given card's security schemes.
      */
     public void applyProducerAuth(Exchange exchange, CamelContext context, AgentCard card) {
-        resolveProducerAuth(exchange, context, card, false);
+        resolveProducerAuth(exchange, context, card, false, () -> false);
     }
 
     /**
      * Resolves producer credentials without leaving secrets on the route exchange.
      */
     public ProducerAuth resolveProducerAuth(Exchange exchange, CamelContext context, AgentCard card) {
-        return resolveProducerAuth(exchange, context, card, true);
+        return resolveProducerAuth(exchange, context, card, () -> false);
+    }
+
+    /** Resolves credentials for a request whose HTTPS client can supply the indicated transport credential. */
+    public ProducerAuth resolveProducerAuth(
+            Exchange exchange, CamelContext context, AgentCard card, BooleanSupplier mutualTls) {
+        return resolveProducerAuth(exchange, context, card, true, mutualTls);
     }
 
     private ProducerAuth resolveProducerAuth(
-            Exchange exchange, CamelContext context, AgentCard card, boolean restoreHeaders) {
+            Exchange exchange, CamelContext context, AgentCard card, boolean restoreHeaders, BooleanSupplier mutualTls) {
         List<SecurityRequirement> requirements = resolveRequirements(card);
         if (requirements.isEmpty()) {
             LOG.debug("No A2A security requirements found — request will be unauthenticated");
@@ -86,9 +92,13 @@ public class A2AAuthHandler {
         for (SecurityRequirement requirement : requirements) {
             Map<String, Object> originalHeaders = snapshotHeaders(exchange);
             try {
-                ProducerAuth auth = applyProducerRequirement(exchange, context, card, requirement);
+                ProducerAuth auth = applyProducerRequirement(exchange, context, card, requirement, mutualTls);
                 if (restoreHeaders) {
                     restoreHeaders(exchange, originalHeaders);
+                } else {
+                    // the handlers of the schemes each set their own credential header: leave the combined
+                    // credentials of the requirement on the message, such as the cookies of several cookie schemes
+                    auth.getHeaders().forEach(exchange.getMessage()::setHeader);
                 }
                 return auth;
             } catch (RuntimeException e) {
@@ -136,40 +146,43 @@ public class A2AAuthHandler {
     }
 
     private ProducerAuth applyProducerRequirement(
-            Exchange exchange, CamelContext context, AgentCard card, SecurityRequirement requirement) {
+            Exchange exchange, CamelContext context, AgentCard card, SecurityRequirement requirement,
+            BooleanSupplier mutualTls) {
         Map<String, List<String>> requirementSchemes = requirement.asScopeMap();
         if (requirementSchemes.isEmpty()) {
             return ProducerAuth.empty();
         }
 
-        Map<String, Object> initialHeaders = snapshotHeaders(exchange);
         ProducerAuth auth = new ProducerAuth();
         for (String schemeName : requirementSchemes.keySet()) {
             SecurityScheme scheme = resolveScheme(card, schemeName);
-            A2ASecuritySchemeHandler handler = resolveHandler(schemeName, scheme);
-            Map<String, Object> beforeSchemeHeaders = snapshotHeaders(exchange);
-            Set<String> credentialHeaderNames = credentialHeaderNames(scheme);
-            boolean satisfied = false;
+            boolean satisfied;
 
-            if (isQueryApiKey(scheme)) {
-                String apiKey = configuration.getApiKey();
-                if (apiKey != null) {
-                    auth.addQueryParameter(resolveApiKeyName(scheme), apiKey);
-                    satisfied = true;
-                }
+            if (scheme.getMtlsSecurityScheme() != null) {
+                satisfied = mutualTls.getAsBoolean();
             } else {
-                handler.applyCredentials(exchange, scheme, configuration, context);
+                A2ASecuritySchemeHandler handler = resolveHandler(schemeName, scheme);
+                if (isQueryApiKey(scheme)) {
+                    String apiKey = configuration.getApiKey();
+                    satisfied = apiKey != null;
+                    if (satisfied) {
+                        auth.addQueryParameter(resolveApiKeyName(scheme), apiKey);
+                    }
+                } else {
+                    // Only send a credential set by this handler, even when the message already has that header.
+                    Set<String> credentialHeaderNames = credentialHeaderNames(scheme);
+                    credentialHeaderNames.forEach(exchange.getMessage()::removeHeader);
+                    handler.applyCredentials(exchange, scheme, configuration, context);
+                    satisfied = copyHeaders(exchange, auth, credentialHeaderNames);
+                }
             }
 
-            copyHeaders(exchange, auth, credentialHeaderNames);
-            satisfied = satisfied || hasAnyHeader(exchange, credentialHeaderNames)
-                    || hasHeaderMutations(exchange, beforeSchemeHeaders);
             if (!satisfied) {
-                throw new RuntimeCamelException("No producer credentials available for A2A security scheme " + schemeName);
+                throw new RuntimeCamelException(
+                        "No producer credentials configured for A2A security scheme " + schemeName + " of type "
+                                                + scheme.getType() + " (" + credentialHint(scheme) + ")");
             }
         }
-
-        copyMutatedStringHeaders(exchange, auth, initialHeaders);
         return auth;
     }
 
@@ -315,6 +328,19 @@ public class A2AAuthHandler {
         return headers;
     }
 
+    /**
+     * The endpoint option that provides the credential of a scheme, for the error when none is configured.
+     */
+    private static String credentialHint(SecurityScheme scheme) {
+        return switch (scheme.getType()) {
+            case "mtls" -> "use HTTPS and configure sslContextParameters with a client key";
+            case "apiKey" -> "configure apiKey on the endpoint";
+            case "http" -> "configure oauthProfile or bearerToken on the endpoint";
+            case "oauth2", "openIdConnect" -> "configure oauthProfile on the endpoint";
+            default -> "a scheme of this type sends no credential header that the producer can add to the request";
+        };
+    }
+
     private boolean isQueryApiKey(SecurityScheme scheme) {
         return "apiKey".equals(scheme.getType()) && "query".equals(resolveApiKeyLocation(scheme));
     }
@@ -338,45 +364,16 @@ public class A2AAuthHandler {
         exchange.getMessage().getHeaders().putAll(headers);
     }
 
-    private static void copyHeaders(Exchange exchange, ProducerAuth auth, Set<String> headerNames) {
+    private static boolean copyHeaders(Exchange exchange, ProducerAuth auth, Set<String> headerNames) {
+        boolean copied = false;
         for (String headerName : headerNames) {
             String value = exchange.getMessage().getHeader(headerName, String.class);
             if (value != null) {
                 auth.addHeader(headerName, value);
+                copied = true;
             }
         }
-    }
-
-    private static void copyMutatedStringHeaders(
-            Exchange exchange, ProducerAuth auth, Map<String, Object> originalHeaders) {
-        for (Map.Entry<String, Object> entry : exchange.getMessage().getHeaders().entrySet()) {
-            if (entry.getValue() instanceof String value
-                    && !Objects.equals(originalHeaders.get(entry.getKey()), entry.getValue())) {
-                auth.addHeader(entry.getKey(), value);
-            }
-        }
-    }
-
-    private static boolean hasAnyHeader(Exchange exchange, Set<String> headerNames) {
-        for (String headerName : headerNames) {
-            if (exchange.getMessage().getHeader(headerName) != null) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean hasHeaderMutations(Exchange exchange, Map<String, Object> originalHeaders) {
-        Map<String, Object> currentHeaders = exchange.getMessage().getHeaders();
-        if (!currentHeaders.keySet().equals(originalHeaders.keySet())) {
-            return true;
-        }
-        for (Map.Entry<String, Object> entry : currentHeaders.entrySet()) {
-            if (!Objects.equals(originalHeaders.get(entry.getKey()), entry.getValue())) {
-                return true;
-            }
-        }
-        return false;
+        return copied;
     }
 
     public static final class ProducerAuth {
@@ -396,7 +393,12 @@ public class A2AAuthHandler {
         }
 
         private void addHeader(String name, String value) {
-            headers.put(name, value);
+            if (A2AConstants.HEADER_COOKIE.equalsIgnoreCase(name)) {
+                // each cookie scheme of a requirement contributes its own cookie pairs: send them all in one header
+                headers.merge(A2AConstants.HEADER_COOKIE, value, (first, second) -> first + "; " + second);
+            } else {
+                headers.put(name, value);
+            }
         }
 
         private void addQueryParameter(String name, String value) {

@@ -65,7 +65,9 @@ public class ClusteredRoutePolicyTest extends ContextTestSupport {
 
         assertMockEndpointsSatisfied();
 
-        assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo"));
+        // the route can still be starting when its consumer has processed the message
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(
+                () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo")));
     }
 
     @Test
@@ -117,8 +119,11 @@ public class ClusteredRoutePolicyTest extends ContextTestSupport {
 
         assertMockEndpointsSatisfied();
 
-        assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo"));
-        assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("bar"));
+        // the route can still be starting when its consumer has processed the message
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(
+                () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo")));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(
+                () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("bar")));
     }
 
     @Test
@@ -136,9 +141,11 @@ public class ClusteredRoutePolicyTest extends ContextTestSupport {
             }
         });
 
-        // route is started as we are leader
-        assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo"));
-        assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("bar"));
+        // route is started as we are leader (by the policy thread)
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(
+                () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo")));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(
+                () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("bar")));
 
         getMockEndpoint("mock:foo").expectedBodiesReceived("Hello Foo");
         getMockEndpoint("mock:bar").expectedBodiesReceived("Hello Bar");
@@ -148,8 +155,10 @@ public class ClusteredRoutePolicyTest extends ContextTestSupport {
 
         assertMockEndpointsSatisfied();
 
-        assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo"));
-        assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("bar"));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(
+                () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo")));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(
+                () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("bar")));
     }
 
     @Override

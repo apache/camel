@@ -16,6 +16,8 @@
  */
 package org.apache.camel.processor;
 
+import java.util.concurrent.atomic.LongAdder;
+
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -42,7 +44,7 @@ public class FilterProcessor extends BaseDelegateProcessorSupport implements Tra
     private String routeId;
     private String stepId;
     private final Predicate predicate;
-    private transient long filtered;
+    private final LongAdder filtered = new LongAdder();
     private String statusPropertyName;
 
     public FilterProcessor(CamelContext context, Predicate predicate, Processor processor) {
@@ -92,7 +94,7 @@ public class FilterProcessor extends BaseDelegateProcessorSupport implements Tra
         LOG.debug("Filter matches: {} for exchange: {}", matches, exchange);
 
         if (matches) {
-            filtered++;
+            filtered.increment();
         }
 
         return matches;
@@ -146,14 +148,14 @@ public class FilterProcessor extends BaseDelegateProcessorSupport implements Tra
      * Gets the number of Exchanges that matched the filter predicate and therefore as filtered.
      */
     public long getFilteredCount() {
-        return filtered;
+        return filtered.sum();
     }
 
     /**
      * Reset counters.
      */
     public void reset() {
-        filtered = 0;
+        filtered.reset();
     }
 
     @Override

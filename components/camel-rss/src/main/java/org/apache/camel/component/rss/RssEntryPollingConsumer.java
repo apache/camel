@@ -47,7 +47,9 @@ public class RssEntryPollingConsumer extends FeedEntryPollingConsumer {
 
     @Override
     protected Object createFeed() throws Exception {
-        return RssUtils.createFeed(endpoint.getFeedUri(), RssEntryPollingConsumer.class.getClassLoader());
+        RssEndpoint rssEndpoint = (RssEndpoint) getEndpoint();
+        return RssUtils.createFeed(rssEndpoint.getFeedUri(), RssEntryPollingConsumer.class.getClassLoader(),
+                rssEndpoint.getConnectTimeout(), rssEndpoint.getReadTimeout());
     }
 
     @Override

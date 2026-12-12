@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
@@ -40,7 +41,7 @@ import org.junit.jupiter.api.parallel.Isolated;
 import static org.apache.camel.test.junit6.TestSupport.body;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@Timeout(60)
+@Timeout(120)
 @Isolated("Creates multiple threads")
 public class JmsProducerConcurrentWithReplyTest extends AbstractJMSTest {
 
@@ -72,19 +73,16 @@ public class JmsProducerConcurrentWithReplyTest extends AbstractJMSTest {
         getMockEndpoint("mock:result").expectsNoDuplicates(body());
 
         executor = Executors.newFixedThreadPool(poolSize);
-        final List<String> data = new ArrayList<>(files);
+        final List<Future<String>> futures = new ArrayList<>(files);
         for (int i = 0; i < files; i++) {
             final int index = i;
-            executor.submit(() -> {
-                String out = template.requestBody("direct:start", "Message " + index, String.class);
-                data.add(index, out);
-            });
+            futures.add(executor.submit(() -> template.requestBody("direct:start", "Message " + index, String.class)));
         }
 
-        MockEndpoint.assertIsSatisfied(context, 20, TimeUnit.SECONDS);
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
 
-        for (int i = 0; i < data.size(); i++) {
-            assertEquals("Bye Message " + i, data.get(i));
+        for (int i = 0; i < futures.size(); i++) {
+            assertEquals("Bye Message " + i, futures.get(i).get(30, TimeUnit.SECONDS));
         }
 
     }

@@ -19,6 +19,7 @@ package org.apache.camel.component.docker;
 import java.lang.reflect.Array;
 import java.util.Locale;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.Message;
 import org.apache.camel.util.StringHelper;
 import org.apache.commons.lang3.BooleanUtils;
@@ -99,13 +100,48 @@ public final class DockerHelper {
 
         if (prop != null) {
 
-            if (prop.getClass().isAssignableFrom(clazz)) {
+            if (clazz.isAssignableFrom(prop.getClass())) {
                 return (T) prop;
-            } else if (Integer.class == clazz) {
-                return (T) Integer.valueOf((String) prop);
-            } else if (Boolean.class == clazz) {
-                return (T) BooleanUtils.toBooleanObject((String) prop, "true", "false", "null");
+            } else if (message != null && message.getExchange() != null) {
+                // Use CamelContext TypeConverter for all type conversions
+                return message.getExchange().getContext().getTypeConverter().convertTo(clazz, prop);
+            } else {
+                // Fallback to old logic if message/exchange not available
+                if (Integer.class == clazz) {
+                    return (T) Integer.valueOf((String) prop);
+                } else if (Boolean.class == clazz) {
+                    return (T) BooleanUtils.toBooleanObject((String) prop, "true", "false", "null");
+                }
             }
+        } else if (defaultValue != null) {
+            return defaultValue;
+        }
+
+        return null;
+    }
+
+    /**
+     * Attempts to locate a given property name within a URI parameter, using the CamelContext's TypeConverter for type
+     * conversions. This overload is for callers that do not have a Message, such as consumers.
+     *
+     * @param  name          the header/property name (e.g. {@code DockerConstants.DOCKER_API_REQUEST_TIMEOUT})
+     * @param  configuration the Docker endpoint configuration (URI params are checked first)
+     * @param  context       the CamelContext whose TypeConverter is used for String-to-T conversion
+     * @param  clazz         the target type
+     * @param  defaultValue  the value to return when the property is absent or cannot be converted
+     * @return               the resolved value, or {@code defaultValue} when not found
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> T getProperty(
+            String name, DockerConfiguration configuration, CamelContext context, Class<T> clazz, T defaultValue) {
+
+        Object prop = configuration.getParameters().get(transformFromHeaderName(name));
+
+        if (prop != null) {
+            if (clazz.isAssignableFrom(prop.getClass())) {
+                return (T) prop;
+            }
+            return context.getTypeConverter().convertTo(clazz, prop);
         } else if (defaultValue != null) {
             return defaultValue;
         }

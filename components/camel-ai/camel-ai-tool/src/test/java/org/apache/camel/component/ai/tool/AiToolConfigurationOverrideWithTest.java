@@ -68,6 +68,18 @@ class AiToolConfigurationOverrideWithTest {
         }
     }
 
+    @Test
+    void overrideWithLetsAnExplicitFalseOverrideTheComponentDefault() {
+        AiToolConfiguration component = new AiToolConfiguration();
+        component.setSchemaValidationEnabled(true);
+
+        AiToolConfiguration endpoint = new AiToolConfiguration();
+        endpoint.setSchemaValidationEnabled(false);
+        component.overrideWith(endpoint);
+
+        assertThat(component.getSchemaValidationEnabled()).isFalse();
+    }
+
     private static Field[] options() {
         return Arrays.stream(AiToolConfiguration.class.getDeclaredFields())
                 .filter(f -> !Modifier.isStatic(f.getModifiers()))

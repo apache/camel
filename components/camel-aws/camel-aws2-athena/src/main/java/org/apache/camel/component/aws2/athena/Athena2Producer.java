@@ -16,7 +16,9 @@
  */
 package org.apache.camel.component.aws2.athena;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 import org.apache.camel.Endpoint;
@@ -215,7 +217,8 @@ public class Athena2Producer extends DefaultProducer {
         Athena2QueryHelper athena2QueryHelper = new Athena2QueryHelper(exchange, getConfiguration());
         String queryExecutionId = null;
         while (athena2QueryHelper.shouldAttempt()) {
-            queryExecutionId = doStartQueryExecution(athenaClient, exchange).queryExecutionId();
+            queryExecutionId
+                    = doStartQueryExecution(athenaClient, exchange, athena2QueryHelper.getAttempts()).queryExecutionId();
             athena2QueryHelper.markAttempt();
 
             while (athena2QueryHelper.shouldWait()) {
@@ -239,10 +242,10 @@ public class Athena2Producer extends DefaultProducer {
         message.setBody(getQueryExecutionResponse);
     }
 
-    private StartQueryExecutionResponse doStartQueryExecution(AthenaClient athenaClient, Exchange exchange) {
+    private StartQueryExecutionResponse doStartQueryExecution(AthenaClient athenaClient, Exchange exchange, int attemptNumber) {
         StartQueryExecutionRequest.Builder request = StartQueryExecutionRequest.builder();
 
-        String clientRequestToken = determineClientRequestToken(exchange);
+        String clientRequestToken = determineClientRequestToken(exchange, attemptNumber);
         if (ObjectHelper.isNotEmpty(clientRequestToken)) {
             request.clientRequestToken(clientRequestToken);
         }
@@ -260,6 +263,7 @@ public class Athena2Producer extends DefaultProducer {
         ResultConfiguration.Builder resultConfiguration = ResultConfiguration.builder();
         EncryptionOption encryptionOption = determineEncryptionOption(exchange);
         String kmsKey = determineKmsKey(exchange);
+        boolean hasResultConfiguration = false;
         if (ObjectHelper.isNotEmpty(encryptionOption) || ObjectHelper.isNotEmpty(kmsKey)) {
 
             if (ObjectHelper.isEmpty(encryptionOption)) {
@@ -271,12 +275,19 @@ public class Athena2Producer extends DefaultProducer {
             encryptionConfiguration.kmsKey(kmsKey);
 
             resultConfiguration.encryptionConfiguration(encryptionConfiguration.build());
+            hasResultConfiguration = true;
         }
 
         String outputLocation = determineOutputLocation(exchange);
-        resultConfiguration.outputLocation(outputLocation);
+        if (ObjectHelper.isNotEmpty(outputLocation)) {
+            resultConfiguration.outputLocation(outputLocation);
+            hasResultConfiguration = true;
+        }
 
-        request.resultConfiguration(resultConfiguration.build());
+        // Only set result configuration if there's something to configure
+        if (hasResultConfiguration) {
+            request.resultConfiguration(resultConfiguration.build());
+        }
 
         String workGroup = determineWorkGroup(exchange);
         if (ObjectHelper.isNotEmpty(workGroup)) {
@@ -346,13 +357,23 @@ public class Athena2Producer extends DefaultProducer {
         exchange.setProperty(NEXT_TOKEN_RESULT, new NextTokenResult(nextToken, readBy));
     }
 
-    private String determineClientRequestToken(final Exchange exchange) {
-        return getOptionalHeader(
+    private String determineClientRequestToken(final Exchange exchange, int attemptNumber) {
+        String baseToken = getOptionalHeader(
                 exchange,
                 Athena2Constants.CLIENT_REQUEST_TOKEN,
                 String.class,
                 () -> getConfiguration().getClientRequestToken(),
                 "client request token");
+
+        // On the first attempt, send the token unchanged so Athena can deduplicate the initial call.
+        // On retries, derive a fixed-length token from the base token and attempt number so that
+        // each retry is treated as a new query while staying within Athena's 32-128 character limit.
+        if (ObjectHelper.isNotEmpty(baseToken) && attemptNumber > 0) {
+            return UUID.nameUUIDFromBytes(
+                    (baseToken + "#" + attemptNumber).getBytes(StandardCharsets.UTF_8)).toString();
+        }
+
+        return baseToken;
     }
 
     private String determineDatabase(final Exchange exchange) {
@@ -431,9 +452,7 @@ public class Athena2Producer extends DefaultProducer {
         if (ObjectHelper.isEmpty(outputLocation)) {
             outputLocation = getConfiguration().getOutputLocation();
         }
-        if (ObjectHelper.isEmpty(outputLocation)) {
-            throw new IllegalArgumentException("AWS Athena output location is required.");
-        }
+        // Output location is optional - Athena can use workgroup default or managed query results
         return outputLocation;
     }
 

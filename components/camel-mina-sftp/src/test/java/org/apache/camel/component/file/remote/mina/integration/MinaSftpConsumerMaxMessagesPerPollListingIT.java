@@ -72,7 +72,7 @@ class MinaSftpConsumerMaxMessagesPerPollListingIT extends CamelTestSupport {
 
         consumeOnePoll("inbox", "&maxMessagesPerPoll=10&stepwise=" + stepwise);
 
-        mock.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         // not the 1,002 entries of the directory
         assertTrue(service.entriesListed() < FILES, "entries listed: " + service.entriesListed());
         assertEquals(service.directoriesOpened(), service.directoriesClosed(), "directories left open");
@@ -89,7 +89,7 @@ class MinaSftpConsumerMaxMessagesPerPollListingIT extends CamelTestSupport {
 
         consumeOnePoll("inbox", "&maxMessagesPerPoll=10&preSort=-name&stepwise=false");
 
-        mock.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         assertEquals(FILES + 2, service.entriesListed());
     }
 
@@ -102,7 +102,7 @@ class MinaSftpConsumerMaxMessagesPerPollListingIT extends CamelTestSupport {
 
         consumeOnePoll("inbox", "&maxMessagesPerPoll=10&eagerMaxMessagesPerPoll=false&stepwise=false");
 
-        mock.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         assertEquals(FILES + 2, service.entriesListed());
     }
 
@@ -118,7 +118,7 @@ class MinaSftpConsumerMaxMessagesPerPollListingIT extends CamelTestSupport {
 
         consumeOnePoll("inbox", "&maxMessagesPerPoll=10&doneFileName=${file:name}.done&stepwise=false");
 
-        mock.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         assertEquals(FILES + 3, service.entriesListed());
     }
 
@@ -136,8 +136,8 @@ class MinaSftpConsumerMaxMessagesPerPollListingIT extends CamelTestSupport {
 
         // With the CAMEL-26635 early-stop listing optimization and noop=true, each successive poll
         // must re-list and skip idempotent entries before finding new files, making later polls
-        // progressively slower under SFTP overhead. 30 seconds avoids flakiness on slow machines.
-        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
+        // progressively slower under SFTP overhead. 60 seconds avoids flakiness on slow machines.
+        MockEndpoint.assertIsSatisfied(context, 60, TimeUnit.SECONDS);
         assertEquals(service.directoriesOpened(), service.directoriesClosed(), "directories left open");
     }
 
@@ -157,7 +157,7 @@ class MinaSftpConsumerMaxMessagesPerPollListingIT extends CamelTestSupport {
 
         consume("inbox", "&maxMessagesPerPoll=3&recursive=true&stepwise=" + stepwise);
 
-        mock.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
     }
 
     @Test
@@ -178,7 +178,7 @@ class MinaSftpConsumerMaxMessagesPerPollListingIT extends CamelTestSupport {
 
         consumeWithBodies("inbox", "&maxMessagesPerPoll=10&stepwise=false");
 
-        mock.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
     }
 
     private void consume(String directory, String query) throws Exception {

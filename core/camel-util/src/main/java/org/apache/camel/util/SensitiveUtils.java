@@ -74,6 +74,7 @@ public final class SensitiveUtils {
                     "connectionstring",
                     "consumerkey",
                     "consumersecret",
+                    "customerkeyid",
                     "databasepassword",
                     "databasesslkeystorepassword",
                     "databasesslpassword",
@@ -89,8 +90,6 @@ public final class SensitiveUtils {
                     "keystorePassword",
                     "keystorepassword",
                     "knownhosts",
-                    "knownhostsfile",
-                    "knownhostsuri",
                     "mongodbpassword",
                     "oauthclientid",
                     "oauthclientsecret",
@@ -234,6 +233,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qconnectionstring\\E"
                                                     + "|\\Qconsumerkey\\E"
                                                     + "|\\Qconsumersecret\\E"
+                                                    + "|\\Qcustomerkeyid\\E"
                                                     + "|\\Qdatabasepassword\\E"
                                                     + "|\\Qdatabasesslkeystorepassword\\E"
                                                     + "|\\Qdatabasesslpassword\\E"
@@ -249,8 +249,6 @@ public final class SensitiveUtils {
                                                     + "|\\QkeystorePassword\\E"
                                                     + "|\\Qkeystorepassword\\E"
                                                     + "|\\Qknownhosts\\E"
-                                                    + "|\\Qknownhostsfile\\E"
-                                                    + "|\\Qknownhostsuri\\E"
                                                     + "|\\Qmongodbpassword\\E"
                                                     + "|\\Qoauthclientid\\E"
                                                     + "|\\Qoauthclientsecret\\E"

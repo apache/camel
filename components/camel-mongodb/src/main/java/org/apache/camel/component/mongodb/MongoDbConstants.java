@@ -24,11 +24,11 @@ public final class MongoDbConstants {
     @Metadata(label = "producer", description = "The operation to run, instead of the operation option.",
               javaType = "org.apache.camel.component.mongodb.MongoDbOperation or String")
     public static final String OPERATION_HEADER = "CamelMongoDbOperation";
-    @Metadata(label = "producer findAll",
+    @Metadata(label = "producer findById findOneByQuery",
               description = "Set by the findById and findOneByQuery operations: 1 when they found a document, 0 otherwise.",
               javaType = "Integer")
     public static final String RESULT_TOTAL_SIZE = "CamelMongoDbResultTotalSize";
-    @Metadata(label = "producer findAll",
+    @Metadata(label = "producer findAll findDistinct aggregate",
               description = "The number of documents that findAll or aggregate returned in a List (not with"
                             + " outputType=MongoIterable), or the number of values that findDistinct returned.",
               javaType = "Integer")
@@ -81,7 +81,8 @@ public final class MongoDbConstants {
     public static final String COLLECTION = "CamelMongoDbCollection";
     @Metadata(label = "producer",
               description = "The indexes to create on the collection of the CamelMongoDbCollection header, instead of"
-                            + " those of collectionIndex. Used only when dynamicity is enabled.",
+                            + " those of collectionIndex. The producer creates each index once per collection, and again"
+                            + " after it is restarted. Used only when dynamicity is enabled.",
               javaType = "List<org.bson.conversions.Bson>")
     public static final String COLLECTION_INDEX = "CamelMongoDbCollectionIndex";
     @Metadata(label = "producer findAll", description = "The maximum number of documents that findAll returns.",
@@ -102,7 +103,7 @@ public final class MongoDbConstants {
     @Metadata(label = "producer", description = "The name of the field whose distinct values findDistinct returns.",
               javaType = "String")
     public static final String DISTINCT_QUERY_FIELD = "CamelMongoDbDistinctQueryField";
-    @Metadata(label = "producer findAll aggregate",
+    @Metadata(label = "producer findAll findById findOneByQuery aggregate",
               description = "Whether the server may write temporary files to disk for the findAll, findById,"
                             + " findOneByQuery and aggregate operations (allowDiskUse). The find operations need MongoDB"
                             + " 4.4 or later for it.",

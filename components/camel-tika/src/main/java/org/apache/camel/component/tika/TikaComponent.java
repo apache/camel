@@ -29,6 +29,10 @@ public class TikaComponent extends DefaultComponent {
 
     private static final String TIKA_LOADER = "tikaLoader";
 
+    // loading the default Tika loader is expensive (it reads the models of the encoding detectors), so the endpoints
+    // without tikaLoader or tikaConfigFile share one
+    private TikaLoader defaultTikaLoader;
+
     @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
         TikaConfiguration tikaConfiguration = new TikaConfiguration();
@@ -45,5 +49,35 @@ public class TikaComponent extends DefaultComponent {
 
     protected TikaEndpoint createEndpoint(String uri, TikaConfiguration tikaConfiguration) {
         return new TikaEndpoint(uri, this, tikaConfiguration);
+    }
+
+    /**
+     * The default Tika loader, with all the parsers and detectors found on the classpath, shared by the endpoints of
+     * this component that set neither tikaLoader nor tikaConfigFile. It is created on first use.
+     */
+    synchronized TikaLoader getOrCreateDefaultTikaLoader() {
+        if (defaultTikaLoader == null) {
+            defaultTikaLoader = TikaLoader.loadDefault(resolveClassLoader());
+        }
+        return defaultTikaLoader;
+    }
+
+    ClassLoader resolveClassLoader() {
+        ClassLoader classLoader = getCamelContext().getApplicationContextClassLoader();
+        if (classLoader == null) {
+            classLoader = Thread.currentThread().getContextClassLoader();
+        }
+        if (classLoader == null) {
+            classLoader = TikaComponent.class.getClassLoader();
+        }
+        return classLoader;
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+        synchronized (this) {
+            defaultTikaLoader = null;
+        }
     }
 }

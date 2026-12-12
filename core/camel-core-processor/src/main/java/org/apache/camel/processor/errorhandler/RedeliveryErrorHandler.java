@@ -817,6 +817,8 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
                     Message original = ExchangeHelper.getOriginalInMessage(exchange);
                     if (useOriginalInMessage) {
                         LOG.trace("Using the original IN message instead of current");
+                        // the exchange remembers the current breadcrumb, which the original message may not have
+                        ExchangeHelper.rememberBreadcrumbId(exchange);
                         exchange.setIn(original);
                     } else {
                         LOG.trace("Using the original IN message body instead of current");
@@ -2036,6 +2038,8 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
                     Message original = ExchangeHelper.getOriginalInMessage(exchange);
                     if (useOriginalInMessage) {
                         LOG.trace("Using the original IN message instead of current");
+                        // the exchange remembers the current breadcrumb, which the original message may not have
+                        ExchangeHelper.rememberBreadcrumbId(exchange);
                         exchange.setIn(original);
                     } else {
                         LOG.trace("Using the original IN message body instead of current");

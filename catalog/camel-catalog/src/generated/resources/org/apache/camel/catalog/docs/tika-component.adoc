@@ -124,3 +124,10 @@ YAML::
             uri: tika:parse
 ----
 ====
+
+=== Tika configuration
+
+Without `tikaLoader` and `tikaConfigFile`, the endpoints use the Tika parsers and detectors found on the classpath.
+Loading them takes some time, as Tika reads the models of its encoding detectors, so all these endpoints of a component
+share one default Tika loader, which the first of them loads. An endpoint with `tikaConfigFile` loads its own
+configuration, and one with `tikaLoader` uses that loader.

@@ -49,6 +49,35 @@ The producer:
 
 === Authenticated Calls
 
+==== TLS and client certificates
+
+The producer uses the same TLS configuration for HTTPS agent card discovery and operation requests.
+To trust a private CA, register an `SSLContextParameters` bean with its trust store and refer to it on the endpoint:
+
+[source,yaml]
+----
+steps:
+  - to:
+      uri: a2a:https://agent.example.com
+      parameters:
+        sslContextParameters: "#agentTls"
+----
+
+For a mutual TLS scheme, configure the bean's key managers with a client private key and certificate chain.
+A trust store alone can verify the server. The producer also needs a client key and an HTTPS destination to satisfy a mutual TLS requirement.
+To share Camel's global SSL configuration, set `camel.component.a2a.use-global-ssl-context-parameters=true`.
+The TLS handshake selects the client certificate, including when a custom key manager chooses it for a particular host.
+The producer uses the authenticated HTTPS card download to confirm the client identity. With a local card or a different
+operation origin, the producer checks the HTTPS origin with a HEAD request the first time a requirement needs mutual TLS.
+It reuses the result for that origin until the endpoint stops. A failed connection can be retried.
+The agent must request a client certificate for mutual TLS. The check sends no A2A message and does not follow redirects.
+Configuring TLS key managers (including globally) pins the initial producer request to an explicit `host` or the HTTP(S)
+`agentCardSource` origin, even when the card has no mutual TLS requirement. A file or classpath card then needs `host`.
+With `followRedirects=true`, a subsequent request may go to another HTTPS origin, which may also request a client certificate.
+Both producers and consumers use the selected configuration when downloading an HTTPS card. The HTTP server component
+configures inbound consumer TLS.
+The endpoint bean takes precedence. With neither setting, the HTTP clients use the JVM default SSL context.
+
 ==== OIDC (Client Credentials)
 
 [source,yaml]
@@ -227,7 +256,7 @@ steps:
             message: "Task update: ${body.statusUpdate.status.state}"
 ----
 
-Streaming requests use `asyncTimeout` (default 5 minutes) instead of the standard 60-second request timeout. SSE heartbeat comments from the remote agent are automatically filtered during parsing.
+Streaming requests use `asyncTimeout` (default 5 minutes, `0` for no timeout) instead of the standard 60-second request timeout. SSE heartbeat comments from the remote agent are automatically filtered during parsing.
 
 === Async Task Lifecycle (returnImmediately + GetTask Polling)
 
@@ -266,6 +295,53 @@ Streaming requests use `asyncTimeout` (default 5 minutes) instead of the standar
     parameters:
       oauthProfile: assistant
 ----
+
+=== Listing Tasks Page by Page
+
+`TASK_LIST` sets the `CamelA2AListNextPageToken` header to the `nextPageToken` of the response, and removes it on the
+last page. Send it as `CamelA2AListPageToken` to read the next page:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:list-tasks
+      steps:
+        - setHeader:
+            name: CamelA2AOperation
+            expression:
+              constant:
+                expression: TASK_LIST
+        - setHeader:
+            name: CamelA2AListPageSize
+            expression:
+              constant:
+                expression: 50
+        - to:
+            uri: a2a:https://agent.example.com
+        - log:
+            message: "Tasks: ${body}"
+        - loop:
+            doWhile: true
+            expression:
+              simple:
+                expression: "${header.CamelA2AListNextPageToken} != null"
+            steps:
+              - setHeader:
+                  name: CamelA2AListPageToken
+                  expression:
+                    simple:
+                      expression: "${header.CamelA2AListNextPageToken}"
+              - to:
+                  uri: a2a:https://agent.example.com
+              - log:
+                  message: "Tasks: ${body}"
+        - removeHeader:
+            name: CamelA2AListPageToken
+----
+
+Remove the `CamelA2AListPageToken` header after the loop, before another `TASK_LIST`, and keep the same filter headers
+while paging.
 
 === Push Notification Registration
 
@@ -313,7 +389,9 @@ camel.beans.pushConfig = #class:org.apache.camel.component.a2a.model.TaskPushNot
 camel.beans.pushConfig.url = https://my-server:8090/webhook
 ----
 
-The full push notification config CRUD is also available. `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE` require both `CamelA2ATaskId` and `CamelA2APushConfigId`. Use JSON-RPC binding for these two producer operations when addressing another `camel-a2a` agent with separate task and config IDs.
+The full push notification config CRUD is also available. `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE` require both `CamelA2ATaskId` and `CamelA2APushConfigId`, with both bindings. With `HTTP+JSON`, a `CamelA2ATaskId` written as `taskId:configId` is also accepted.
+With `HTTP+JSON`, a task id that contains `:` is read as `taskId:configId` by `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE`.
+With `HTTP+JSON` the producer percent-encodes the task id and the config id in the path, so set the headers to the plain ids.
 
 [source,yaml]
 ----
@@ -348,7 +426,7 @@ The full push notification config CRUD is also available. `PUSH_CONFIG_GET` and 
       simple:
         expression: "${variable.configId}"
 - to:
-    uri: "a2a:https://agent.example.com?protocolBinding=JSONRPC"
+    uri: a2a:https://agent.example.com
 
 # Delete a push config
 - setHeader:
@@ -367,7 +445,7 @@ The full push notification config CRUD is also available. `PUSH_CONFIG_GET` and 
       simple:
         expression: "${variable.configId}"
 - to:
-    uri: "a2a:https://agent.example.com?protocolBinding=JSONRPC"
+    uri: a2a:https://agent.example.com
 ----
 
 When called from an A2A consumer route, producer controls and results are separate from the
@@ -428,9 +506,9 @@ steps:
       uri: a2a:https://agent.example.com?host=http://localhost&port=8080
 ----
 
-Priority without producer credentials: `host` config > card's `supportedInterfaces` URL > `agentCardSource` URL. When producer credentials are configured (`apiKey`, `bearerToken`, or `oauthProfile`) and `host` is not set, the producer sends credentialed requests only to the HTTP(S) `agentCardSource` origin. This avoids sending credentials to a URL supplied by the remote card's `supportedInterfaces` field. The `port` and `basePath` producer overrides are applied when `host` is configured. A `host` value without a scheme is treated as HTTPS.
+Priority without producer credentials: `host` config > card's `supportedInterfaces` URL > `agentCardSource` URL. When producer credentials are configured (`apiKey`, `bearerToken`, `oauthProfile`, or TLS key managers) and `host` is not set, the producer sends the initial credentialed request to the HTTP(S) `agentCardSource` origin. This avoids sending credentials to a URL supplied by the remote card's `supportedInterfaces` field. This destination rule also applies to key managers that select a certificate only during the TLS handshake. The `port` and `basePath` producer overrides are applied when `host` is configured. A `host` value without a scheme is treated as HTTPS.
 
-NOTE: The producer does not forward arbitrary inbound `Authorization` or `Cookie` headers. Only credentials resolved from the A2A endpoint configuration are applied to outgoing requests.
+NOTE: The producer does not forward arbitrary inbound `Authorization` or `Cookie` headers. Only credentials resolved from the A2A endpoint configuration are sent. An `Authorization`, `Cookie` or card-named `apiKey` header already on the message cannot satisfy a scheme. The call fails when none of the alternative security requirements of the card can be satisfied; every scheme of the selected requirement needs a credential. Configure `bearerToken`, `apiKey` or `oauthProfile` on the endpoint as appropriate. A custom `A2ASecuritySchemeHandler` contributes only the credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header). When a requirement has several `apiKey` schemes in a cookie, their cookies are sent together in one `Cookie` header.
 
 === Redirect Handling
 
@@ -445,6 +523,8 @@ steps:
 
 NOTE: `followRedirects` applies to operation requests only. Agent card discovery never follows redirects — a card URL that returns a redirect fails with an error.
 
+With `followRedirects=true`, an HTTPS redirect target can also request the configured client certificate.
+
 Producer operation responses must be 2xx. Redirect and other non-2xx responses fail before response deserialization, so a 3xx response cannot be accidentally parsed as an A2A payload.
 
 === Request Timeouts
@@ -452,7 +532,7 @@ Producer operation responses must be 2xx. Redirect and other non-2xx responses f
 The producer uses different timeouts depending on the operation:
 
 * *Non-streaming requests*: hard-coded at 60 seconds. There is currently no configuration parameter to override this.
-* *Streaming requests* (`SendStreamingMessage`, `SubscribeToTask`): uses `asyncTimeout` (default 300,000 ms / 5 minutes).
+* *Streaming requests* (`SendStreamingMessage`, `SubscribeToTask`): uses `asyncTimeout` (default 300,000 ms / 5 minutes). Use `0` for no timeout.
 * *Streaming read timeout*: `streamingReadTimeout` (default 300,000 ms / 5 minutes) — if no SSE event arrives from the remote agent within this period, the stream is closed with an error. Prevents indefinite blocking when a remote agent stops sending events.
 * *Streaming event size*: each decoded SSE event is limited by `maxPayloadSize` (default 6 MiB). Oversized events fail the producer stream instead of accumulating unbounded memory.
 * *TCP connection*: `connectTimeout` (default 30,000 ms / 30 seconds).

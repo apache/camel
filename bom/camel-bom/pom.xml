@@ -1384,6 +1384,11 @@
       </dependency>
       <dependency>
         <groupId>org.apache.camel</groupId>
+        <artifactId>camel-jbang-code-assist</artifactId>
+        <version>4.25.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.camel</groupId>
         <artifactId>camel-jbang-console</artifactId>
         <version>4.25.0-SNAPSHOT</version>
       </dependency>

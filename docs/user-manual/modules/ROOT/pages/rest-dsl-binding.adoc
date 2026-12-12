@@ -1,7 +1,11 @@
-= Rest DSL - Binding and Configuration
+= Rest DSL - Binding
 :tabs-sync-option:
 
 xref:rest-dsl.adoc[Back to Rest DSL]
+
+The binding of the Rest DSL turns the JSON or XML body of a request into a Java object, and the Java object of a
+response back into JSON or XML. The options of the Rest DSL that are not about binding, such as the component, host
+and port, OAuth and CORS, are on xref:rest-dsl-configuration.adoc[Rest DSL - Configuration].
 
 == Binding to POJOs using data formats
 
@@ -28,7 +32,7 @@ if you want to use jackson XML instead. When neither the JSON nor the XML data f
 and Camel logs a WARN when it creates the route.
 |`json` |Binding to/from JSON is enabled, and requires a JSON capable data
 format on the classpath. By default, Camel will use `jackson` as the data format.
-|`xm` |Binding to/from XML is enabled, and requires `camel-jaxb` or `camel-jacksonxml` on the classpath.
+|`xml` |Binding to/from XML is enabled, and requires `camel-jaxb` or `camel-jacksonxml` on the classpath.
 |`json_xml` |Binding to/from JSON and XML is enabled and requires both data formats to be on the classpath.
 |===
 
@@ -37,62 +41,7 @@ it, with a message that names the artifact to add, for example
 `JSON DataFormat jackson not found (the jackson data format is in camel-jackson3; add camel-jackson3 to the classpath).`
 Jackson 2 users add `camel-jackson` instead.
 
-IMPORTANT: In `auto` binding mode, the `consumes` option is used as a *fallback* for format detection when the incoming request has no `Content-Type` header (or the header does not indicate JSON or XML). It does *not* reject requests whose `Content-Type` does not match `consumes`. For example, an endpoint configured with `.consumes("application/json").bindingMode(auto)` will still accept and deserialize an XML request if the client sends `Content-Type: application/xml` and an XML-capable data format (e.g., `camel-jaxb`) is on the classpath. If you need to enforce that the `Content-Type` matches the `consumes` declaration, enable xref:rest-dsl-validation.adoc#_client_request_and_response_validation[Client Request and Response Validation] with `clientRequestValidation(true)`, which returns HTTP 415 for mismatched content types. Alternatively, use an explicit binding mode (`json` or `xml`) to restrict which data formats are available.
-
-When using `camel-jaxb` for XML bindings, then
-you can use the option `mustBeJAXBElement` to relax the output message
-body must be a class with JAXB annotations. You can use this in
-situations where the message body is already in XML format, and you want
-to use the message body as-is as the output type. If that is the case,
-then set the dataFormatProperty option `mustBeJAXBElement` to `false`
-value.
-
-The binding from POJO to JSon/JAXB will only happen if the `content-type`
-header includes the word `json` or `xml` representatively. This allows you
-to specify a custom content-type if the message body should not attempt to be
-marshalled using the binding. For example, if the message body is a
-custom binary payload, etc.
-
-When automatic binding from POJO to JSON/JAXB takes place the existing `content-type` header will by default be replaced with either `application/json` or `application/xml`.
-To disable the default behavior and be able to produce JSON/JAXB responses with custom `content-type` headers (e.g. `application/user.v2+json`) you configure this as shown below:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-restConfiguration().dataFormatProperty("contentTypeHeader", "false");
-----
-
-XML::
-+
-[source,xml]
-----
-<restConfiguration>
-   <dataFormatProperty key="contentTypeHeader" value="false"/>
-</restConfiguration>
-----
-
-YAML::
-+
-The `value` in `dataFormatProperty` must be defined as a string value, so we use `"false"` in string quotes.
-+
-[source,yaml]
-----
-- restConfiguration:
-    dataFormatProperty:
-      - key: "contentTypeHeader"
-        value: "false"
-----
-====
-
-The binding creates data formats of its own. They start from the options of the data format of the same name that is
-configured on the CamelContext, such as with `camel.dataformat.jackson.include=NON_NULL` in Camel Main, except the
-`objectMapper`, `xmlMapper`, `allowUnmarshallType`, `allowJmsType`, `unmarshalType`, `useList`, `collectionType`,
-`partClass` and `allowPartClassFromHeader` options: the body type comes from the `type` and `outType` of the verb.
-The `dataFormatProperty` options are applied after them, so they take precedence.
+== Enabling binding
 
 To use binding you must include the necessary data formats on the
 classpath, such as `camel-jaxb` / `camel-jacksonxml` (or `camel-jackson3xml`) and/or `camel-jackson` (or `camel-jackson3`). And then enable
@@ -104,7 +53,7 @@ rest configuration, and then override per rest service as well.
 To use Jackson XML for XML binding, then you must configure `xmlDataformat=jacksonXml` and include `camel-jacksonxml` or `camel-jackson3xml` on the classpath.
 ====
 
-To enable binding, you configure this in Java DSL as shown below:
+To enable binding, set the binding mode on the rest configuration:
 
 [tabs]
 ====
@@ -149,7 +98,11 @@ reply messages.
 |JSON |Incoming |auto,json,json_xml |POJO
 |POJO |Outgoing |auto,json,json_xml |JSON
 |===
- 
+
+IMPORTANT: In `auto` binding mode, the `consumes` option is used as a *fallback* for format detection when the incoming request has no `Content-Type` header (or the header does not indicate JSON or XML). It does *not* reject requests whose `Content-Type` does not match `consumes`. For example, an endpoint configured with `.consumes("application/json").bindingMode(auto)` will still accept and deserialize an XML request if the client sends `Content-Type: application/xml` and an XML-capable data format (e.g., `camel-jaxb`) is on the classpath. If you need to enforce that the `Content-Type` matches the `consumes` declaration, enable xref:rest-dsl-validation.adoc#_client_request_and_response_validation[Client Request and Response Validation] with `clientRequestValidation(true)`, which returns HTTP 415 for mismatched content types. Alternatively, use an explicit binding mode (`json` or `xml`) to restrict which data formats are available.
+
+== The POJO type of a REST verb
+
 When using binding, you must also configure what POJO type to map to.
 This is mandatory for incoming messages, and optional for outgoing.
 
@@ -363,44 +316,27 @@ public class UserPojo {
 
 By having the JAXB annotations, the POJO supports both JSON and XML bindings.
 
-=== Camel Rest-DSL configurations
+The POJO can also be a Java record. Jackson binds the JSON fields to the components of the record, and the
+xref:components:languages:simple-language.adoc[Simple] language reads them by name, such as `${body.name}`:
 
-The Rest DSL supports the following options:
+[source,java]
+----
+package com.foo;
 
-[width="100%",cols="2,1,1,4",options="header"]
-|===
-| Name | Default | Type | Description
-| *apiComponent*|| String| Sets the name of the Camel component to use as the REST API (such as swagger or openapi)
-| *apiContextPath*|| String| The path, such as /api-doc, where the REST DSL serves the API documentation of the REST services, as an OpenAPI document. The API documentation is only served when this option is set. This requires camel-openapi-java on the classpath. The document is JSON by default, or YAML when the request path ends with .yaml. The path is relative to contextPath, when that option is set.
-| *apiHost*|| String| To use a specific hostname for the API documentation (such as swagger or openapi) This can be used to override the generated host with this configured hostname
-| *apiProperties*|| Map| Sets additional options on api level
-| *apiVendorExtension*| false| boolean| Whether a vendor extension is enabled in the Rest APIs. If enabled, then Camel will include additional information as a vendor extension (e.g., keys starting with `_x-_`) such as route ids, class names etc. Not all third party API gateways and tools support vendor-extensions when importing your API docs.
-| *bindingMode*| off| RestBindingMode| Sets the binding mode to be used by the REST consumer
-| *clientRequestValidation*| false| boolean| Whether to enable validation of the client request to check: 1) Content-Type header matches what the Rest DSL consumes; returns HTTP Status 415 if validation error. 2) Accept header matches what the Rest DSL produces; returns HTTP Status 406 if validation error. 3) Missing required data (query parameters, HTTP headers, body); returns HTTP Status 400 if validation error. 4) Parsing error of the message body (JSON, XML or Auto binding mode must be enabled); returns HTTP Status 400 if validation error.
-| *clientResponseValidation*| false| boolean| Whether to check what Camel is returning as response to the client: 1) Status-code and Content-Type matches Rest DSL response messages. 2) Check whether expected headers is included according to the Rest DSL repose message headers. 3) If the response body is JSon then check whether its valid JSon. Returns 500 if validation error detected.
-| *component*|| String| Sets the name of the Camel component to use as the REST consumer
-| *componentProperties*|| Map| Sets additional options on component level
-| *consumerProperties*|| Map| Sets additional options on consumer level
-| *contextPath*|| String| Sets a leading context-path the REST services will be using. This can be used when using components such as camel-servlet where the deployed web application is deployed using a context-path. Or for components such as camel-jetty or camel-netty-http that includes a HTTP server.
-| *corsHeaders*|| Map| Sets the CORS headers to use if CORS has been enabled.
-| *dataFormatProperties*|| Map| Sets additional options on data format level
-| *enableCORS*| false| boolean| To specify whether to enable CORS, which means Camel will automatically include CORS in the HTTP headers in the response. This option is default false
-| *enableNoContentResponse*| false| boolean| To specify whether to return HTTP 204 with an empty body when a response contains an empty JSON object or XML root object.
-| *endpointProperties*|| Map| Sets additional options on endpoint level
-| *host*|| String| Sets the hostname to use by the REST consumer
-| *hostNameResolver*| allLocalIp | RestHostNameResolver| Sets the resolver to use for resolving hostname
-| *inlineRoutes*| true| boolean| Inline routes in rest-dsl which are linked using direct endpoints. If disabling then each service in Rest DSL is an individual route, meaning that you would have at least two routes per service (rest-dsl, and the route linked from rest-dsl). By default, this allows Camel to optimize and inline this as a single route. However, this requires using direct endpoints, which must be unique per service.
-| *jsonDataFormat*|| String| Sets a custom JSON data format to be used Important: This option is only for setting a custom name of the data format, not to refer to an existing data format instance.
-| *port*|| int| Sets the port to use by the REST consumer
-| *producerApiDoc*|| String| Sets the location of the api document (swagger api) the REST producer will use to validate the REST uri and query parameters are valid according to the api document...
-| *producerComponent*|| String| Sets the name of the Camel component to use as the REST producer
-| *scheme*|| String| Sets the scheme to use by the REST consumer
-| *skipBindingOnErrorCode*| true| boolean| Whether to skip binding output if there is a custom HTTP error code, and instead use the response body as-is. This option is default true.
-| *useXForwardHeaders*| true| boolean| Whether to use X-Forward headers to set host etc. for Swagger. This option is default true.
-| *xmlDataFormat*|| String| Sets a custom XML data format to be used. Important: This option is only for setting a custom name of the data format, not to refer to an existing data format instance.
-|===
+public record UserPojo(int id, String name) {
+}
+----
 
-For example, to configure the request buffer on the jetty component on port 9091, then we can do as follows:
+== The content type of a bound message
+
+The binding from POJO to JSon/JAXB will only happen if the `content-type`
+header includes the word `json` or `xml` representatively. This allows you
+to specify a custom content-type if the message body should not attempt to be
+marshalled using the binding. For example, if the message body is a
+custom binary payload, etc.
+
+When automatic binding from POJO to JSON/JAXB takes place the existing `content-type` header will by default be replaced with either `application/json` or `application/xml`.
+To disable the default behavior and be able to produce JSON/JAXB responses with custom `content-type` headers (e.g. `application/user.v2+json`) you configure this as shown below:
 
 [tabs]
 ====
@@ -409,103 +345,46 @@ Java::
 +
 [source,java]
 ----
-restConfiguration().component("jetty").port(9091).componentProperty("requestBufferSize", "50000");
+restConfiguration().dataFormatProperty("contentTypeHeader", "false");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<restConfiguration component="jetty" port="9091">
-  <componentProperty key="requestBufferSize" value="50000"/>
+<restConfiguration>
+   <dataFormatProperty key="contentTypeHeader" value="false"/>
 </restConfiguration>
 ----
 
 YAML::
 +
-[source,yaml]
-----
-- restConfiguration:
-    component: "jetty"
-    port: "9091"
-    componentProperty:
-      - key: "requestBufferSize"
-        value: "50000"
-----
-====
-
-
-If no component has been explicitly configured,
-then Camel will look up if there is a Camel component that integrates with the Rest DSL,
-or if a `org.apache.camel.spi.RestConsumerFactory` is registered in the registry.
-If either one is found, then that is being used.
-
-You can configure properties on these levels.
-
-* component - Is used to set any options on the Component class. You can
-also configure these directly on the component.
-* endpoint - Is used set any option on the endpoint level. Many of the
-Camel components has many options you can set on endpoint level.
-* consumer - Is used to set any option on the consumer level.
-* data format - Is used to set any option on the data formats. For
-example, to enable pretty print in the JSON data format.
-* cors headers - If cors is enabled, then custom CORS headers can be
-set. See below for the default values which are in used. If a custom
-header is set then that value takes precedence over the default value.
-
-You can set multiple options of the same level, so you can, for
-example, configure two component options, and three endpoint options, etc.
-
-=== OAuth Bearer token validation
-
-For HTTP consumer components that support OAuth Bearer token validation, such as
-`platform-http`, `servlet`, `jetty`, `netty-http`, and `undertow`, set the `oauthProfile` endpoint
-option with `endpointProperty`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-restConfiguration()
-    .component("netty-http")
-    .endpointProperty("oauthProfile", "myprofile");
-----
-XML::
-+
-[source,xml]
-----
-<restConfiguration component="netty-http">
-  <endpointProperty key="oauthProfile" value="myprofile"/>
-</restConfiguration>
-----
-YAML::
+The `value` in `dataFormatProperty` must be defined as a string value, so we use `"false"` in string quotes.
 +
 [source,yaml]
 ----
 - restConfiguration:
-    component: netty-http
-    endpointProperty:
-      - key: oauthProfile
-        value: myprofile
+    dataFormatProperty:
+      - key: "contentTypeHeader"
+        value: "false"
 ----
 ====
 
-When using the default validator implementation, add the xref:components:others:oauth.adoc[camel-oauth]
-component to the application classpath and configure the named profile with `camel.oauth.<profile>.*`
-properties. The OAuth check runs before route processors. Depending on the selected HTTP consumer,
-the transport may already have accepted, decoded, or bound parts of the inbound request.
+When using `camel-jaxb` for XML bindings, then
+you can use the option `mustBeJAXBElement` to relax the output message
+body must be a class with JAXB annotations. You can use this in
+situations where the message body is already in XML format, and you want
+to use the message body as-is as the output type. If that is the case,
+then set the dataFormatProperty option `mustBeJAXBElement` to `false`
+value.
 
-For valid tokens, route code can read the validation result from the exchange property:
+== Data format options of the binding
 
-[source,java]
-----
-OAuthTokenValidationResult result = exchange.getProperty(
-    "CamelOAuthTokenValidationResult",
-    OAuthTokenValidationResult.class);
-----
-
+The binding creates data formats of its own. They start from the options of the data format of the same name that is
+configured on the CamelContext, such as with `camel.dataformat.jackson.include=NON_NULL` in Camel Main, except the
+`objectMapper`, `xmlMapper`, `allowUnmarshallType`, `allowJmsType`, `unmarshalType`, `useList`, `collectionType`,
+`partClass` and `allowPartClassFromHeader` options: the body type comes from the `type` and `outType` of the verb.
+The `dataFormatProperty` options are applied after them, so they take precedence.
 
 == Enabling or disabling Jackson JSON features
 
@@ -641,24 +520,3 @@ The binding does not turn on `FAIL_ON_UNKNOWN_PROPERTIES` for your mapper: unkno
 is configured. To use the single `ObjectMapper` in the registry instead, set `json.in.autoDiscoverObjectMapper` and
 `json.out.autoDiscoverObjectMapper` to `true`, see
 xref:components:dataformats:jackson3-dataformat.adoc#_using_custom_objectmapper[Using custom ObjectMapper].
-
-
-== Default CORS headers
-
-If CORS is enabled, then the _"follow headers"_ is in use by default.
-You can configure custom CORS headers that take precedence over the default
-value.
-
-[width="100%",cols="1,2",options="header",]
-|===
-|Key |Value
-|`Access-Control-Allow-Origin` |*
-|`Access-Control-Allow-Methods` |GET, HEAD, POST, PUT, DELETE, TRACE, OPTIONS, CONNECT, PATCH
-|`Access-Control-Allow-Headers` |Origin, Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers
-|`Access-Control-Max-Age` |3600
-|===
-
-`Access-Control-Allow-Credentials` is not set by default. You can set it with `corsAllowCredentials(true)`, but
-credentials are only allowed for an origin you configure in `Access-Control-Allow-Origin`, such as
-`https://app.example.com`. With the default origin `*` the `Access-Control-Allow-Credentials` header is left out of the
-response, and Camel logs a WARN when the routes start.

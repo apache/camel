@@ -1,13 +1,18 @@
-= Telemetry Dev Component
+= Telemetry Dev Component (deprecated)
 :doctitle: Telemetry Dev
 :shortname: telemetry-dev
 :artifactid: camel-telemetry-dev
 :description: Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development
 :since: 4.11
-:supportlevel: Preview
+:supportlevel: Preview-deprecated
+:deprecated: *deprecated*
 :tabs-sync-option:
 
 *Since Camel {since}*
+
+NOTE: This component is deprecated since 4.25, and will be removed in a future release. To see the traces of your
+routes during development, use xref:opentelemetry2.adoc[`camel-opentelemetry2`] instead: `camel run --observe` keeps
+the spans in memory with no collector needed, and `camel cmd span` shows them.
 
 This module is a basic implementation of the common `camel-telemetry` interface. You can use this component as a basic tracing component when you can't use any other production grade telemetry component in order to troubleshoot or test the telemetry of your application.
 

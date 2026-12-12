@@ -695,7 +695,16 @@ public class DockerProducer extends DefaultProducer {
         ObjectHelper.notNull(image, "Image must be specified");
 
         CreateContainerCmd createContainerCmd = client.createContainerCmd(image);
-        createContainerCmd.withHostConfig(newHostConfig());
+
+        // Apply HostConfig header first if present, otherwise start with empty config
+        HostConfig hostConfig
+                = DockerHelper.getProperty(DockerConstants.DOCKER_HOST_CONFIG, configuration, message, HostConfig.class);
+
+        if (hostConfig != null) {
+            createContainerCmd.withHostConfig(hostConfig);
+        } else {
+            createContainerCmd.withHostConfig(newHostConfig());
+        }
 
         Boolean attachStdErr
                 = DockerHelper.getProperty(DockerConstants.DOCKER_ATTACH_STD_ERR, configuration, message, Boolean.class);
@@ -778,13 +787,6 @@ public class DockerProducer extends DefaultProducer {
 
         if (exposedPorts != null) {
             createContainerCmd.withExposedPorts(exposedPorts);
-        }
-
-        HostConfig hostConfig
-                = DockerHelper.getProperty(DockerConstants.DOCKER_HOST_CONFIG, configuration, message, HostConfig.class);
-
-        if (hostConfig != null) {
-            createContainerCmd.withHostConfig(hostConfig);
         }
 
         String hostName = DockerHelper.getProperty(DockerConstants.DOCKER_HOSTNAME, configuration, message, String.class);

@@ -31,6 +31,7 @@ import java.util.regex.Pattern;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangeConstantProvider;
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.assist.YamlLines;
 
 import static org.apache.camel.dsl.jbang.core.commands.ai.PropertiesChecks.closestName;
 import static org.apache.camel.dsl.jbang.core.commands.ai.PropertiesChecks.closestNames;

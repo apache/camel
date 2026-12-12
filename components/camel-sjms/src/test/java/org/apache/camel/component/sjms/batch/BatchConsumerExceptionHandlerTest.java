@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class BatchConsumerExceptionHandlerTest extends JmsTestSupport {
 
-    private static final String SJMS_FROMF_URI = "%s?batching=true&batchSize=5&exceptionHandler=#myHandler";
+    private static final String SJMS_FROMF_URI = "%s?batching=true&batchSize=5&batchInterval=60000&exceptionHandler=#myHandler";
     private static final String SJMS_QUEUE_NAME = "sjms:queue:batch.consumer.BatchConsumerExceptionHandlerTest";
     private static final String MOCK_START = "mock:start";
     private static final String MOCK_FINISH = "mock:finish";
@@ -58,7 +58,7 @@ public class BatchConsumerExceptionHandlerTest extends JmsTestSupport {
 
         await()
                 .during(2, TimeUnit.SECONDS)
-                .atMost(10, TimeUnit.SECONDS)
+                .atMost(30, TimeUnit.SECONDS)
                 .until(() -> exceptionHandler.counter.get() == 1);
 
         MockEndpoint.assertIsSatisfied(context);

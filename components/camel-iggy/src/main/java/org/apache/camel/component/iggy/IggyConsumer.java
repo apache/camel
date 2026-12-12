@@ -61,8 +61,7 @@ public class IggyConsumer extends DefaultConsumer {
                 endpoint.getConfiguration().getPassword(),
                 endpoint.getConfiguration().getClientTransport(),
                 endpoint.getConfiguration().isTlsEnabled(),
-                endpoint.getConfiguration().getTlsCertificatePath(),
-                endpoint.getConfiguration().getSslContextParameters());
+                endpoint.getConfiguration().getTlsCertificatePath());
 
         IggyBaseClient client = iggyClientConnectionPool.borrowObject();
         try {

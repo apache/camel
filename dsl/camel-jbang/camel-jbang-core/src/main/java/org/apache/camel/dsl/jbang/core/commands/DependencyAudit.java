@@ -183,8 +183,8 @@ public class DependencyAudit extends DependencyList {
         if (!gavs.isEmpty()) {
             boolean snapshot = gavs.stream().anyMatch(g -> g.contains("SNAPSHOT"));
             try (MavenDownloaderImpl downloader = new MavenDownloaderImpl()) {
-                downloader.setMavenSettingsLocation(mavenSettings);
-                downloader.setMavenSettingsSecurityLocation(mavenSettingsSecurity);
+                downloader.setMavenSettingsLocation(exportOptions.mavenSettings);
+                downloader.setMavenSettingsSecurityLocation(exportOptions.mavenSettingsSecurity);
                 downloader.build();
                 source = vulnerabilitySource(downloader);
                 camelAdvisories = camelAdvisories(downloader, catalog);
@@ -251,7 +251,7 @@ public class DependencyAudit extends DependencyList {
         Map<String, String> env = System.getenv();
         HttpProxy proxy = !url.startsWith("http://") && !url.startsWith("https://") ? null
                 : downloader != null ? OsvProxy.resolve(downloader, env, url)
-                : OsvProxy.resolve(mavenSettings, mavenSettingsSecurity, env, url);
+                : OsvProxy.resolve(exportOptions.mavenSettings, exportOptions.mavenSettingsSecurity, env, url);
         advisories = OnlineAdvisories.load(url, CamelHome.getCamelDir().resolve("advisories"),
                 OnlineAdvisories.DEFAULT_MAX_AGE, proxy, fromCatalog);
         return advisories.advisories();
@@ -270,13 +270,14 @@ public class DependencyAudit extends DependencyList {
             String url = osvDatabaseUrl != null && !osvDatabaseUrl.isBlank() ? osvDatabaseUrl : OsvDatabase.DEFAULT_URL;
             HttpProxy proxy = !url.startsWith("http://") && !url.startsWith("https://") ? null
                     : downloader != null ? OsvProxy.resolve(downloader, env, url)
-                    : OsvProxy.resolve(mavenSettings, mavenSettingsSecurity, env, url);
+                    : OsvProxy.resolve(exportOptions.mavenSettings, exportOptions.mavenSettingsSecurity, env, url);
             database = OsvDatabase.open(url, CamelHome.getCamelDir().resolve("osv"), OsvDatabase.DEFAULT_MAX_AGE, proxy);
             return database;
         }
         return new OsvClient(
                 downloader != null
-                        ? OsvProxy.resolve(downloader, env) : OsvProxy.resolve(mavenSettings, mavenSettingsSecurity, env));
+                        ? OsvProxy.resolve(downloader, env)
+                        : OsvProxy.resolve(exportOptions.mavenSettings, exportOptions.mavenSettingsSecurity, env));
     }
 
     /** The components the routes of the project files use; null when there are no route files. */

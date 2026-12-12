@@ -17,7 +17,7 @@ public class ExchangeConstantProvider {
 
     private static final Map<String, String> MAP;
     static {
-        Map<String, String> map = new HashMap<>(159);
+        Map<String, String> map = new HashMap<>(160);
         map.put("AGGREGATED_COLLECTION_GUARD", "CamelAggregatedCollectionGuard");
         map.put("AGGREGATED_COMPLETED_BY", "CamelAggregatedCompletedBy");
         map.put("AGGREGATED_CORRELATION_KEY", "CamelAggregatedCorrelationKey");
@@ -36,6 +36,7 @@ public class ExchangeConstantProvider {
         map.put("BATCH_SIZE", "CamelBatchSize");
         map.put("BINDING", "CamelBinding");
         map.put("BREADCRUMB_ID", "breadcrumbId");
+        map.put("BREADCRUMB_ID_PROPERTY", "CamelBreadcrumbId");
         map.put("CHARSET_NAME", "CamelCharsetName");
         map.put("CIRCUIT_BREAKER_STATE", "CamelCircuitBreakerState");
         map.put("CLAIM_CHECK_REPOSITORY", "CamelClaimCheckRepository");

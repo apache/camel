@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.KeyModifiers;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -123,19 +124,19 @@ class SourceKameletValidationTest {
         SourceEditAssist assist = new SourceEditAssist(
                 new MonitorContext(
                         new AtomicReference<>(List.of()), new AtomicReference<>(List.of())));
-        List<AutocompletePopup.CompletionItem> items
+        List<CompletionItem> items
                 = assist.provideYamlKeyCompletions("yaml:kamelet:producer|kamelet:tag-order-action", tempDir);
         // the property of the Kamelet first, then the options of the kamelet component
         assertThat(items.get(0).key()).isEqualTo("tag");
         assertThat(items.get(0).required()).isTrue();
         assertThat(items.get(0).group()).isEqualTo("kamelet tag-order-action");
-        assertThat(items).extracting(AutocompletePopup.CompletionItem::key).contains("routeId", "timeout");
+        assertThat(items).extracting(CompletionItem::key).contains("routeId", "timeout");
         // a property already given is not offered again
         assertThat(assist.provideYamlKeyCompletions("yaml:kamelet:producer:tag|kamelet:tag-order-action", tempDir))
-                .extracting(AutocompletePopup.CompletionItem::key).doesNotContain("tag");
+                .extracting(CompletionItem::key).doesNotContain("tag");
         // a Kamelet of the catalog, in the query of the uri
         assertThat(assist.provideYamlKeyCompletions("yaml:kamelet:consumer|kamelet:timer-source?period=1000", tempDir))
-                .extracting(AutocompletePopup.CompletionItem::key).startsWith("message");
+                .extracting(CompletionItem::key).startsWith("message");
     }
 
     @Test
@@ -153,7 +154,7 @@ class SourceKameletValidationTest {
         SourceEditAssist assist = new SourceEditAssist(
                 new MonitorContext(
                         new AtomicReference<>(List.of()), new AtomicReference<>(List.of())));
-        List<AutocompletePopup.CompletionItem> items
+        List<CompletionItem> items
                 = assist.provideYamlKeyCompletions("yaml:kamelet:producer|kamelet:tag-order-action", tempDir);
         // tag above the divider, the options of the kamelet component below it
         assertThat(new AutocompletePopup(items, "", "").dividerAt()).isEqualTo(1);
@@ -181,7 +182,7 @@ class SourceKameletValidationTest {
                         type: string
                 """, "").replace("{{tag}}", "tagged");
         Files.writeString(tempDir.resolve("tag-order-action.kamelet.yaml"), noProperties, StandardCharsets.UTF_8);
-        List<AutocompletePopup.CompletionItem> none
+        List<CompletionItem> none
                 = assist.provideYamlKeyCompletions("yaml:kamelet:producer|kamelet:tag-order-action", tempDir);
         assertThat(none).isNotEmpty();
         assertThat(new AutocompletePopup(none, "", "").dividerAt()).isEqualTo(-1);

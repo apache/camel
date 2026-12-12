@@ -20,6 +20,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -36,6 +37,7 @@ import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.KeyValueRepositoryHelper;
+import org.apache.camel.support.KeyValueRepositoryHelper.ValueType;
 import org.apache.camel.support.LRUCacheFactory;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
@@ -80,10 +82,16 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     private static final int DEFAULT_MAXIMUM_CACHE_SIZE = 1000;
     private static final int DEFAULT_POLL_DURATION_MS = 100;
 
-    // Action bytes for the changelog protocol
-    private static final byte ACTION_PUT = 0;
+    // Action bytes for the changelog protocol. A put record keeps the type of its value in the action byte, and the value
+    // as it is: a String as its UTF-8 text, a byte[] as it is, null as nothing
+    private static final byte ACTION_PUT_SERIALIZED = 0; // written by Camel 4.23 and 4.24 with Java serialization
     private static final byte ACTION_DELETE = 1;
     private static final byte ACTION_CLEAR = 2;
+    private static final byte ACTION_PUT_TEXT = 3;
+    private static final byte ACTION_PUT_BINARY = 4;
+    private static final byte ACTION_PUT_NULL = 5;
+    // 1 byte action + 8 bytes expiresAt
+    private static final int PUT_HEADER_LENGTH = 9;
 
     private CamelContext camelContext;
     private final AtomicLong cacheCounter = new AtomicLong();
@@ -122,13 +130,6 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     @Metadata(description = "Whether to read the topic only on startup. When disabled, a background thread keeps reading the"
                             + " changes of the other instances while the repository runs.")
     private boolean startupOnly;
-    @Metadata(label = "advanced,security",
-              description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing"
-                            + " values read back from the repository. When not set, the JVM-wide jdk.serialFilter is"
-                            + " used if present; otherwise a conservative default filter denying java.net.* and"
-                            + " otherwise allowing java.*, javax.* and org.apache.camel.* packages is applied. Widen"
-                            + " this pattern when storing instances of your own classes in the repository.")
-    private String deserializationFilter;
 
     public KafkaKeyValueRepository() {
     }
@@ -165,6 +166,7 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public Object put(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
         long expiresAt = toExpiresAt(ttl);
         CacheEntry oldEntry = cache.put(key, new CacheEntry(value, expiresAt));
         Object oldValue = (oldEntry != null && !oldEntry.isExpired()) ? oldEntry.value : null;
@@ -258,6 +260,7 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
      */
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
         long expiresAt = toExpiresAt(ttl);
         CacheEntry newEntry = new CacheEntry(value, expiresAt);
         CacheEntry existing = cache.putIfAbsent(key, newEntry);
@@ -316,27 +319,29 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     // -------------------------------------------------------------------------
 
     /**
-     * Serializes a put action: [1 byte action=0][8 bytes expiresAt][serialized Object]
+     * Serializes a put action: [1 byte action, the type of the value][8 bytes expiresAt][the value as it is]
      */
     private byte[] serializePutAction(Object value, long expiresAt) {
         try {
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            bos.write(ACTION_PUT);
+            bos.write(switch (KeyValueRepositoryHelper.valueType(value)) {
+                case TEXT -> ACTION_PUT_TEXT;
+                case BINARY -> ACTION_PUT_BINARY;
+                case NULL -> ACTION_PUT_NULL;
+            });
             // Write expiresAt as 8 bytes big-endian
             ByteBuffer buf = ByteBuffer.allocate(8);
             buf.putLong(expiresAt);
             bos.write(buf.array());
-            // Write serialized value
-            bos.write(KeyValueRepositoryHelper.serialize(value));
+            bos.write(KeyValueRepositoryHelper.toBytes(value));
             return bos.toByteArray();
         } catch (IOException e) {
             throw new RuntimeCamelException("Failed to serialize value for Kafka", e);
         }
     }
 
-    private Object deserializeValue(byte[] data) {
-        // Value starts at offset 9 (1 byte action + 8 bytes expiresAt)
-        return KeyValueRepositoryHelper.deserialize(data, 9, data.length - 9, deserializationFilter);
+    private static Object deserializeValue(ValueType type, byte[] data) {
+        return KeyValueRepositoryHelper.fromBytes(type, Arrays.copyOfRange(data, PUT_HEADER_LENGTH, data.length));
     }
 
     private long deserializeExpiresAt(byte[] data) {
@@ -356,36 +361,34 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
         }
         byte action = data[0];
         String key = record.key();
-        if (key == null && (action == ACTION_PUT || action == ACTION_DELETE)) {
+        ValueType type = switch (action) {
+            case ACTION_PUT_TEXT -> ValueType.TEXT;
+            case ACTION_PUT_BINARY -> ValueType.BINARY;
+            case ACTION_PUT_NULL -> ValueType.NULL;
+            default -> null;
+        };
+        if (key == null && (type != null || action == ACTION_PUT_SERIALIZED || action == ACTION_DELETE)) {
             // the repository never writes such a record (the cache refuses a null key first); applied, it would fail
             // the start, or the rest of the poll
             LOG.warn("Put or delete record without a key on topic:{}, partition:{}, offset:{}. Ignoring.",
                     record.topic(), record.partition(), record.offset());
             return;
         }
-        if (action == ACTION_PUT) {
-            if (data.length < 10) {
+        if (action == ACTION_PUT_SERIALIZED) {
+            // the value of the key is this one, which cannot be read: the key is absent, rather than keeping an older value
+            LOG.warn("Removing key:{} from the cache, as the put record on topic:{}, partition:{}, offset:{} has a value stored"
+                     + " with Java serialization by an older Camel version. Clear the topic, or use a new one.",
+                    key, record.topic(), record.partition(), record.offset());
+            cache.remove(key);
+        } else if (type != null) {
+            if (data.length < PUT_HEADER_LENGTH) {
                 LOG.warn("Malformed put record on topic:{}, partition:{}, offset:{}. Ignoring.",
                         record.topic(), record.partition(), record.offset());
                 return;
             }
             long expiresAt = deserializeExpiresAt(data);
-            Object value;
-            try {
-                value = deserializeValue(data);
-            } catch (RuntimeCamelException e) {
-                // such as a class that is not on the classpath of this application, or that the deserialization filter
-                // does not allow. The cache keeps what it has for the key: the poller also reads back the puts of this
-                // repository, whose value must stay
-                Throwable cause = e.getCause() != null ? e.getCause() : e;
-                LOG.warn("Cannot read the value of the put record for key:{} on topic:{}, partition:{}, offset:{} due to: {}."
-                         + " Ignoring the record.",
-                        key, record.topic(), record.partition(), record.offset(), cause.toString());
-                LOG.debug("Cannot read the value of the put record for key:{}", key, e);
-                return;
-            }
             LOG.debug("Adding to cache key:{}", key);
-            cache.put(key, new CacheEntry(value, expiresAt));
+            cache.put(key, new CacheEntry(deserializeValue(type, data), expiresAt));
         } else if (action == ACTION_DELETE) {
             LOG.debug("Removing from cache key:{}", key);
             cache.remove(key);
@@ -580,20 +583,6 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
      */
     public void setGroupId(String groupId) {
         this.groupId = groupId;
-    }
-
-    public String getDeserializationFilter() {
-        return deserializationFilter;
-    }
-
-    /**
-     * Sets an {@link java.io.ObjectInputFilter} pattern (same syntax as {@code jdk.serialFilter}) applied when
-     * deserializing values read back from the repository. When not set, the JVM-wide {@code jdk.serialFilter} is used
-     * if present, otherwise a conservative default filter is applied. Widen this pattern when storing instances of your
-     * own classes in the repository.
-     */
-    public void setDeserializationFilter(String deserializationFilter) {
-        this.deserializationFilter = deserializationFilter;
     }
 
     @ManagedOperation(description = "Number of sync events received from the kafka topic")

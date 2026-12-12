@@ -72,7 +72,7 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
     public static final String DURATION = "duration";
 
     @Metadata(label = "query",
-              description = "For the stop command: maximum number of sample groups to keep from the recording; 0 keeps all. A recording that stops on its own keeps 100",
+              description = "Maximum number of sample groups to return, the largest sampled size first (for compare: the comparisons with the highest growth first); 0 returns all",
               javaType = "java.lang.Integer", defaultValue = "100")
     public static final String LIMIT = "limit";
 
@@ -148,7 +148,7 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
             @Metadata(description = "Epoch time in milliseconds the recording ended (only present when results are available)") Long recordingEndTime,
             @Metadata(description = "The number of raw samples before aggregation (only present when results are available)") Integer rawSampleCount,
             @Metadata(description = "The number of garbage collections observed (only present when results are available)") Integer gcCount,
-            @Metadata(description = "The sample groups, one per class and allocation site (only present when results are available)") List<SampleEntry> samples,
+            @Metadata(description = "The sample groups, one per class and allocation site, the largest sampled size first (only present when results are available)") List<SampleEntry> samples,
             @Metadata(description = "The baseline recording info (only present for a comparison)") RecordingInfo baseline,
             @Metadata(description = "The current recording info (only present for a comparison)") RecordingInfo current,
             @Metadata(description = "The ratio of the current to the baseline recording duration (only present for a comparison)") Double durationRatio,
@@ -163,7 +163,7 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
     private record ParsedSamples(List<SampleEntry> samples, int sampleCount, int rawSampleCount, int gcCount) {
     }
 
-    private record RecordingSnapshot(
+    record RecordingSnapshot(
             List<SampleEntry> samples, int sampleCount, int rawSampleCount, int gcCount, long recordingDurationMs,
             long recordingEndTime) {
     }
@@ -276,7 +276,7 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
                 ensureScheduler();
                 autoStopFuture = scheduler.schedule(() -> {
                     try {
-                        doStopRecordingAndParse(DEFAULT_LIMIT);
+                        doStopRecordingAndParse();
                     } catch (Exception e) {
                         LOG.warn("Error auto-stopping JFR recording: {}", e.getMessage(), e);
                     }
@@ -307,10 +307,9 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
         }
 
         cancelAutoStop();
-        int limit = optionInt(options, LIMIT, DEFAULT_LIMIT);
 
         try {
-            RecordingSnapshot snapshot = doStopRecordingAndParse(limit);
+            RecordingSnapshot snapshot = doStopRecordingAndParse();
             return snapshotResponse("completed", applyFilters(snapshot, options));
         } catch (IOException e) {
             LOG.warn("Error parsing JFR recording: {}", e.getMessage(), e);
@@ -321,7 +320,7 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
         }
     }
 
-    private synchronized RecordingSnapshot doStopRecordingAndParse(int limit) throws IOException {
+    private synchronized RecordingSnapshot doStopRecordingAndParse() throws IOException {
         Recording rec = activeRecording;
         if (rec == null) {
             return cachedResults != null ? cachedResults : new RecordingSnapshot(List.of(), 0, 0, 0, 0, 0);
@@ -350,7 +349,7 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
 
             long endTime = System.currentTimeMillis();
             long durationMs = endTime - recordingStartTime;
-            ParsedSamples parsed = parseRecordingFile(tempFile, limit);
+            ParsedSamples parsed = parseRecordingFile(tempFile);
             RecordingSnapshot snapshot = new RecordingSnapshot(
                     parsed.samples(), parsed.sampleCount(), parsed.rawSampleCount(), parsed.gcCount(), durationMs,
                     endTime);
@@ -505,6 +504,10 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
 
         // sort by growth ratio descending (leaks first)
         comparisons.sort(Comparator.comparingDouble(ComparisonEntry::growthRatio).reversed());
+        int limit = optionInt(options, LIMIT, DEFAULT_LIMIT);
+        if (limit > 0 && comparisons.size() > limit) {
+            comparisons = new ArrayList<>(comparisons.subList(0, limit));
+        }
 
         RecordingInfo baselineInfo = new RecordingInfo(
                 baselineDurationMs, previousResults.sampleCount(), previousResults.gcCount());
@@ -514,17 +517,23 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
         return compareResponse(baselineInfo, currentInfo, Math.round(durationRatio * 100.0) / 100.0, comparisons);
     }
 
-    private RecordingSnapshot applyFilters(RecordingSnapshot original, Map<String, Object> options) {
+    /**
+     * The sample groups of the recording to return: the largest sampled size first, at least minSize bytes, and no more
+     * than limit of them (0 is all).
+     */
+    RecordingSnapshot applyFilters(RecordingSnapshot original, Map<String, Object> options) {
         long minSize = optionLong(options, MIN_SIZE, 0);
         boolean includeStacktrace = optionBoolean(options, STACKTRACE, false);
+        int limit = optionInt(options, LIMIT, DEFAULT_LIMIT);
 
-        if (minSize <= 0 && includeStacktrace) {
-            return original;
-        }
-
-        // build a filtered copy so the cached results remain unmodified
+        // build a sorted and filtered copy so the cached results remain unmodified
+        List<SampleEntry> sorted = new ArrayList<>(original.samples());
+        sorted.sort(Comparator.comparingLong(SampleEntry::sampledSize).reversed());
         List<SampleEntry> filtered = new ArrayList<>();
-        for (SampleEntry sample : original.samples()) {
+        for (SampleEntry sample : sorted) {
+            if (limit > 0 && filtered.size() >= limit) {
+                break;
+            }
             if (minSize > 0 && sample.sampledSize() < minSize) {
                 continue;
             }
@@ -542,7 +551,7 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
                 sample.count(), sample.sampledSize());
     }
 
-    private ParsedSamples parseRecordingFile(Path file, int limit) throws IOException {
+    private ParsedSamples parseRecordingFile(Path file) throws IOException {
         // parse all raw samples and count GC events
         List<RawSample> rawSamples = new ArrayList<>();
         int gcCount = 0;
@@ -576,17 +585,14 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
             }
         }
 
+        // keep all the groups (bounded by the old object samples JFR keeps): limit and the order are applied when the
+        // results are returned, so they apply alike to stop, query and a recording that stopped on its own
         List<SampleEntry> samples = new ArrayList<>();
-        int count = 0;
         for (SampleAccumulator group : groups.values()) {
-            if (limit > 0 && count >= limit) {
-                break;
-            }
             samples.add(group.toEntry());
-            count++;
         }
 
-        return new ParsedSamples(samples, count, rawSamples.size(), gcCount);
+        return new ParsedSamples(samples, samples.size(), rawSamples.size(), gcCount);
     }
 
     private static String sampleGroupKey(String allocationClass, List<StackFrameEntry> stackTrace) {

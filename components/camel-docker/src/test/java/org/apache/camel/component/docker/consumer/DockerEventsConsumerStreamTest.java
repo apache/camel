@@ -48,6 +48,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -62,6 +63,7 @@ class DockerEventsConsumerStreamTest extends CamelTestSupport {
     private final DockerClient dockerClient = mock(DockerClient.class);
     private final List<ResultCallback<Event>> eventCallbacks = new CopyOnWriteArrayList<>();
     private final List<ResultCallback<Statistics>> statsCallbacks = new CopyOnWriteArrayList<>();
+    private final List<String> sinceValues = new CopyOnWriteArrayList<>();
     private final AtomicInteger eventExecs = new AtomicInteger();
     private final AtomicBoolean failEventExec = new AtomicBoolean();
 
@@ -82,7 +84,10 @@ class DockerEventsConsumerStreamTest extends CamelTestSupport {
 
         when(dockerClient.eventsCmd()).thenAnswer(i -> {
             EventsCmd cmd = mock(EventsCmd.class);
-            when(cmd.withSince(anyString())).thenReturn(cmd);
+            when(cmd.withSince(anyString())).thenAnswer(s -> {
+                sinceValues.add(s.getArgument(0));
+                return cmd;
+            });
             when(cmd.exec(any())).thenAnswer(e -> {
                 eventExecs.incrementAndGet();
                 if (failEventExec.getAndSet(false)) {
@@ -246,5 +251,20 @@ class DockerEventsConsumerStreamTest extends CamelTestSupport {
             }
         });
         context.start();
+    }
+
+    @Test
+    void initialRangeIsPassedToEventsSince() throws Exception {
+        // initialRange=60000 means replay events from 60 seconds ago; the consumer converts it to a unix timestamp
+        // in seconds and passes it to eventsCmd.withSince()
+        long before = TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis());
+        addRoute("docker://events?host=localhost&port=2375&initialRange=60000");
+        await().atMost(30, TimeUnit.SECONDS).until(() -> !sinceValues.isEmpty());
+        long after = TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis());
+
+        long since = Long.parseLong(sinceValues.get(0));
+        // since must be approximately (now - 60); use the timestamps taken before and after addRoute
+        assertTrue(since >= before - 60 && since <= after - 60,
+                "since " + since + " should be between " + (before - 60) + " and " + (after - 60));
     }
 }

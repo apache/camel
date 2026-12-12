@@ -50,6 +50,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.MESSAGE;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME;
+import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.REPROMPT;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailType.input;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailType.output;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -201,7 +202,24 @@ class AiGuardrailExecutorTest extends CamelTestSupport {
                         .setHeader(OUTCOME, constant("success"));
                 in("unknown").setHeader(OUTCOME, constant("allow"));
                 from("ai-guardrail:retry?type=output&tags=retry").setHeader(OUTCOME, constant("retry"));
-                from("ai-guardrail:reprompt?type=output&tags=reprompt").setHeader(OUTCOME, constant("reprompt"));
+                from("ai-guardrail:retry-message?type=output&tags=retry-message")
+                        .setHeader(OUTCOME, constant(" Retry ")).setHeader(MESSAGE, constant("too long"));
+                from("ai-guardrail:reprompt?type=output&tags=reprompt")
+                        .setHeader(OUTCOME, constant("REPROMPT")).setHeader(MESSAGE, constant("too long"))
+                        .setHeader(REPROMPT, constant("Answer in one sentence"));
+                from("ai-guardrail:reprompt-no-text?type=output&tags=reprompt-no-text")
+                        .setHeader(OUTCOME, constant("reprompt"));
+                from("ai-guardrail:reprompt-blank?type=output&tags=reprompt-blank")
+                        .setHeader(OUTCOME, constant("reprompt")).setHeader(REPROMPT, constant(" "));
+                // LangChain4j has no input retry
+                in("input-retry").setHeader(OUTCOME, constant("retry"));
+                in("input-reprompt").setHeader(OUTCOME, constant("reprompt")).setHeader(REPROMPT, constant("again"));
+                // rollback-only and a handled exception win over retry
+                from("ai-guardrail:retry-rollback?type=output&tags=retry-rollback")
+                        .setHeader(OUTCOME, constant("retry")).markRollbackOnly();
+                from("ai-guardrail:retry-handled?type=output&tags=retry-handled")
+                        .onException(Exception.class).handled(true).end()
+                        .setHeader(OUTCOME, constant("retry")).throwException(new IllegalStateException("backend down"));
                 from("ai-guardrail:context?type=output&tags=context")
                         .setHeader(OUTCOME, constant("rewrite"))
                         .setBody(simple("${exchangeProperty.CamelAiGuardrailType}|${exchangeProperty.CamelAiGuardrailName}"
@@ -291,6 +309,20 @@ class AiGuardrailExecutorTest extends CamelTestSupport {
                         .setHeader(OUTCOME, constant("fatal")).setHeader(MESSAGE, constant("stop"));
                 from("ai-guardrail:halt-after?type=input&tags=halt&order=3").to("mock:halt-after")
                         .setHeader(OUTCOME, constant("success"));
+
+                // retry stops at once, the failures collected before it are dropped (as in LangChain4j)
+                from("ai-guardrail:again-failure?type=output&tags=again&order=1")
+                        .setHeader(OUTCOME, constant("failure")).setHeader(MESSAGE, constant("early"));
+                from("ai-guardrail:again-retry?type=output&tags=again&order=2")
+                        .setHeader(OUTCOME, constant("retry")).setHeader(MESSAGE, constant("again"));
+                from("ai-guardrail:again-after?type=output&tags=again&order=3").to("mock:again-after")
+                        .setHeader(OUTCOME, constant("success"));
+
+                // no retry after a rewrite of the chain (LangChain4j blockRetry)
+                from("ai-guardrail:rewritten?type=output&tags=rewritten-retry&order=1")
+                        .setHeader(OUTCOME, constant("rewrite")).setBody(constant("masked"));
+                from("ai-guardrail:rewritten-retry?type=output&tags=rewritten-retry&order=2")
+                        .setHeader(OUTCOME, constant("retry"));
             }
         };
     }
@@ -316,6 +348,12 @@ class AiGuardrailExecutorTest extends CamelTestSupport {
                         new AiGuardrailResult.Failure("caught-failure", "backend down, rejected")),
                 Arguments.of("breaker-open-failure", input,
                         new AiGuardrailResult.Failure("breaker-open-failure", "moderation unavailable")),
+                Arguments.of("retry", output,
+                        new AiGuardrailResult.Retry("retry", "Guardrail 'retry' rejected the text", null)),
+                // the outcome is trimmed and case-insensitive
+                Arguments.of("retry-message", output, new AiGuardrailResult.Retry("retry-message", "too long", null)),
+                Arguments.of("reprompt", output,
+                        new AiGuardrailResult.Retry("reprompt", "too long", "Answer in one sentence")),
                 // the chain runs by order and only the routes of the type
                 Arguments.of("chain", input, new AiGuardrailResult.Rewrite("hello-1-2")));
     }
@@ -354,8 +392,12 @@ class AiGuardrailExecutorTest extends CamelTestSupport {
             "redelivered-failure, input, -, backend down",
             "slow, input, Guardrail 'slow' timed out after 200 ms, -",
             "unknown, input, Guardrail 'unknown' returned the unsupported outcome 'allow', -",
-            "retry, output, Guardrail 'retry' returned the unsupported outcome 'retry', -",
-            "reprompt, output, Guardrail 'reprompt' returned the unsupported outcome 'reprompt', -",
+            "reprompt-no-text, output, Guardrail 'reprompt-no-text' returned reprompt without a reprompt text, -",
+            "reprompt-blank, output, Guardrail 'reprompt-blank' returned reprompt without a reprompt text, -",
+            "input-retry, input, Guardrail 'input-retry' returned retry on an input guardrail, -",
+            "input-reprompt, input, Guardrail 'input-reprompt' returned reprompt on an input guardrail, -",
+            "retry-rollback, output, Guardrail 'retry-rollback' was marked rollback only, -",
+            "retry-handled, output, -, backend down",
             "null-outcome, input, Guardrail 'null-outcome' returned a blank outcome, -",
             "blank-outcome, input, Guardrail 'blank-outcome' returned a blank outcome, -",
             "rollback, input, Guardrail 'rollback' was marked rollback only, -",
@@ -587,6 +629,29 @@ class AiGuardrailExecutorTest extends CamelTestSupport {
         after.assertIsSatisfied();
     }
 
+    @Test
+    void retryStopsTheChainAndDropsTheEarlierFailures() throws Exception {
+        MockEndpoint after = getMockEndpoint("mock:again-after");
+        after.expectedMessageCount(0);
+        assertThat(run("again", output, "x")).isEqualTo(new AiGuardrailResult.Retry("again-retry", "again", null));
+        after.assertIsSatisfied();
+    }
+
+    @Test
+    void retryAfterARewriteIsFatal() {
+        assertThat(run("rewritten-retry", output, "x")).isEqualTo(new AiGuardrailResult.Fatal(
+                "rewritten-retry", "Retry or reprompt is not allowed after a rewritten output", null));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", " " })
+    void retryWithABlankRepromptIsRejected(String reprompt) {
+        // a blank reprompt would send an empty user message to the model
+        assertThatThrownBy(() -> new AiGuardrailResult.Retry("g", "m", reprompt))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The reprompt of guardrail 'g' is blank");
+    }
+
     @ParameterizedTest
     @CsvSource({ "fatal, input", "pass, output" })
     void tagWithoutARouteOfTheTypeFailsClosed(String tag, AiGuardrailType type) {
@@ -744,9 +809,9 @@ class AiGuardrailExecutorTest extends CamelTestSupport {
     @Test
     void timeoutAcceptsADuration() {
         assertThat(context.getEndpoint("ai-guardrail:duration?type=input&tags=duration&timeout=2s", AiGuardrailEndpoint.class)
-                .getTimeout()).isEqualTo(2000);
+                .getConfiguration().getTimeout()).isEqualTo(2000);
         assertThat(context.getEndpoint("ai-guardrail:millis?type=input&tags=millis&timeout=1500", AiGuardrailEndpoint.class)
-                .getTimeout()).isEqualTo(1500);
+                .getConfiguration().getTimeout()).isEqualTo(1500);
     }
 
     @Test

@@ -199,7 +199,7 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
                 MDC.put(MDC_CORRELATION_ID, corrId);
             }
             // Backward compatibility: this info may not be longer widely used
-            String breadcrumbId = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID, String.class);
+            String breadcrumbId = ExchangeHelper.getBreadcrumbId(exchange);
             if (breadcrumbId != null) {
                 MDC.put(MDC_BREADCRUMB_ID, breadcrumbId);
             }
@@ -218,7 +218,7 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
                 MDC.remove(MDC_CORRELATION_ID);
             }
             // Backward compatibility: this info may not be longer widely used
-            String breadcrumbId = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID, String.class);
+            String breadcrumbId = ExchangeHelper.getBreadcrumbId(exchange);
             if (breadcrumbId != null) {
                 MDC.remove(MDC_BREADCRUMB_ID);
             }

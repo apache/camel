@@ -98,7 +98,8 @@ public class AuthoringTools {
                         + "page, docPage one of its sections. A component option carries its application.properties "
                         + "key (configKey); a full key (camel.server.port, camel.jbang.dependencies) lists its group. "
                         + "name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its "
-                        + "actions; name=rest-dsl the Rest DSL pages of the user manual.")
+                        + "actions or endpoints (docPage=endpoints:kafka); name=rest-dsl the Rest DSL pages of the "
+                        + "user manual.")
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_doc(
             McpConnection connection,
@@ -145,16 +146,16 @@ public class AuthoringTools {
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
-          description = "A validated YAML DSL sample of an EIP or file entry (onException, aggregate, split, rest, beans), "
-                        + "a component (kafka, file), a data format (csv) or a language (jq) from the docs, with where "
-                        + "it goes (a top-level entry, a step, an endpoint uri, a marshal step, an expression). Use "
-                        + "before writing one the first time or after a 'not defined in the schema' error.")
+          description = "For multi-step Camel outcomes, omit name for the recipe index, then use name=recipe:<id> for the full route, options and pitfalls. "
+                        + "Use named EIP, component, data format or language samples only for building-block requests or after a "
+                        + "'not defined in the schema' error. Check options with camel_catalog_doc and validate with camel_validate_source; "
+                        + "with no kind, exact recipe IDs take precedence.")
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_sample(
             McpConnection connection,
-            @ToolArg(description = "EIP, component, data format or language name, or what to do (read file, call "
-                                   + "service, retry, batch)",
-                     required = true) String name,
+            @ToolArg(description = "Omit for a problem-level recipe index; pass recipe:<id> for the full recipe. Pass a "
+                                   + "building-block name only for an explicit named request or a schema correction.",
+                     required = false) String name,
             @ToolArg(description = "eip, component, dataformat or language; needed only when a name is in several "
                                    + "(avro, file)",
                      required = false) String kind,
@@ -569,6 +570,14 @@ public class AuthoringTools {
         }
         JsonObject result = call(tool, args, catalogService, configure);
         if (repeatedCalls != null) {
+            // the same answer as an earlier call with other arguments counts as that call
+            JsonObject same = repeatedCalls.sameAnswerOf(connection, tool, args, result);
+            if (same != null) {
+                if (Boolean.TRUE.equals(same.get(RepeatedToolCalls.REFUSED))) {
+                    throw new ToolCallException(same.getString("note"));
+                }
+                return same;
+            }
             repeatedCalls.recordSuccessfulAnswer(connection, tool, args, result);
         }
         if (readNote != null) {

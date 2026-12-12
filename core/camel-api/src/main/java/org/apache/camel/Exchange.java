@@ -105,6 +105,13 @@ public interface Exchange extends VariableAware {
     // do not prefix with Camel and use a lower-case starting letter as it's a shared key
     // used across other Apache products such as AMQ, SMX etc.
     String BREADCRUMB_ID = "breadcrumbId";
+    /**
+     * The exchange property that keeps the breadcrumb when breadcrumbs are enabled, as the {@link #BREADCRUMB_ID}
+     * header is lost when the headers are removed or the message is replaced. The header takes precedence.
+     *
+     * @since 4.25
+     */
+    String BREADCRUMB_ID_PROPERTY = "CamelBreadcrumbId";
 
     String CHARSET_NAME = "CamelCharsetName";
     @Deprecated(since = "4.5.0")

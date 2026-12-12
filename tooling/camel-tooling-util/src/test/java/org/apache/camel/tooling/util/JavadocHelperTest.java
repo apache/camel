@@ -152,6 +152,13 @@ public class JavadocHelperTest {
     }
 
     @Test
+    void testSanitizePreservesTilde() {
+        // Tilde is a valid character in descriptions (Azure runtime versions use ~4, ~3, etc.)
+        String javadoc = "The runtime version, such as '~4' or '~3'. Defaults to '~4'.";
+        Assertions.assertEquals(javadoc, JavadocHelper.sanitizeDescription(javadoc, false));
+    }
+
+    @Test
     public void testSanitizeJavaDoc() throws Exception {
         String s = "* more memory. The total size is provided in the {@link org.apache.camel.Exchange#SPLIT_SIZE} header.";
         String s2 = JavadocHelper.sanitizeDescription(s, false);

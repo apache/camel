@@ -155,6 +155,19 @@ public final class Utils {
                 null, worklogs, null, null, null, null, null, null, null);
     }
 
+    /**
+     * Creates an issue whose self link, from which the Jira client derives the comment, worklog and attachments links,
+     * and whose watchers link use the given base URL, as Jira writes them from its own base URL setting.
+     */
+    public static Issue createIssueWithLinksBaseUrl(long id, String baseUrl) {
+        URI selfUri = URI.create(baseUrl + "/rest/api/2/issue/" + id);
+        BasicWatchers watchers = new BasicWatchers(URI.create(selfUri + "/watchers"), false, 0);
+        return new Issue(
+                "jira summary test " + id, selfUri, KEY + "-" + id, id, null, issueType, null, "Description " + id,
+                null, null, new ArrayList<>(), null, userAssignee, null, null, null, null, null, null, null, null,
+                new ArrayList<>(), null, null, null, null, watchers, null, null, null, null, null, null);
+    }
+
     public static Comment newComment(long issueId, int newCommentId, String comment) {
         DateTime now = DateTime.now();
         long id = Long.parseLong(issueId + "0" + newCommentId);

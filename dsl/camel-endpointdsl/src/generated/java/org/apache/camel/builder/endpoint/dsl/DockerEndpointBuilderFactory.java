@@ -112,11 +112,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -130,11 +134,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -149,8 +157,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The directory with the certificates and the key of the client
-         * (ca.pem, cert.pem and key.pem), used when secure is enabled.
+         * The directory with the CA certificate, and the certificate and the
+         * key of the client (ca.pem, cert.pem and key.pem), used when secure or
+         * tlsVerify is enabled.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -178,8 +187,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to connect to the Docker daemon with HTTPS, using the
-         * certificates in certPath, which is then required.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -194,8 +205,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to connect to the Docker daemon with HTTPS, using the
-         * certificates in certPath, which is then required.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -210,7 +223,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -225,7 +241,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -469,8 +488,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -485,8 +505,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -502,8 +523,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -518,8 +540,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -702,11 +725,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -720,11 +747,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -743,11 +774,13 @@ public interface DockerEndpointBuilderFactory {
          * the endpoint with the CamelDockerHost, CamelDockerPort,
          * CamelDockerSocketEnabled, CamelDockerSecure, CamelDockerTlsVerify,
          * CamelDockerCertPath, CamelDockerCmdExecFactory, CamelDockerUsername,
-         * CamelDockerPassword and CamelDockerServerAddress headers. Disabled by
-         * default; enable it only when the header source is trusted, since it
-         * lets a message choose the Docker daemon that the client connects to
-         * and how, and the registry that receives the username and password of
-         * the endpoint.
+         * CamelDockerPassword, CamelDockerEmail, CamelDockerServerAddress,
+         * CamelDockerRequestTimeout, CamelDockerMaxTotalConnections and
+         * CamelDockerMaxPerRouteConnections headers. Disabled by default;
+         * enable it only when the header source is trusted, since it lets a
+         * message choose the Docker daemon that the client connects to and how,
+         * and the registry that receives the username and password of the
+         * endpoint.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -766,11 +799,13 @@ public interface DockerEndpointBuilderFactory {
          * the endpoint with the CamelDockerHost, CamelDockerPort,
          * CamelDockerSocketEnabled, CamelDockerSecure, CamelDockerTlsVerify,
          * CamelDockerCertPath, CamelDockerCmdExecFactory, CamelDockerUsername,
-         * CamelDockerPassword and CamelDockerServerAddress headers. Disabled by
-         * default; enable it only when the header source is trusted, since it
-         * lets a message choose the Docker daemon that the client connects to
-         * and how, and the registry that receives the username and password of
-         * the endpoint.
+         * CamelDockerPassword, CamelDockerEmail, CamelDockerServerAddress,
+         * CamelDockerRequestTimeout, CamelDockerMaxTotalConnections and
+         * CamelDockerMaxPerRouteConnections headers. Disabled by default;
+         * enable it only when the header source is trusted, since it lets a
+         * message choose the Docker daemon that the client connects to and how,
+         * and the registry that receives the username and password of the
+         * endpoint.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -785,8 +820,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The directory with the certificates and the key of the client
-         * (ca.pem, cert.pem and key.pem), used when secure is enabled.
+         * The directory with the CA certificate, and the certificate and the
+         * key of the client (ca.pem, cert.pem and key.pem), used when secure or
+         * tlsVerify is enabled.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -814,8 +850,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to connect to the Docker daemon with HTTPS, using the
-         * certificates in certPath, which is then required.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -830,8 +868,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to connect to the Docker daemon with HTTPS, using the
-         * certificates in certPath, which is then required.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -846,7 +886,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -861,7 +904,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1033,8 +1079,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1049,8 +1096,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1066,8 +1114,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1082,8 +1131,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1267,11 +1317,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1285,11 +1339,15 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response. Not
-         * used with a cmdExecFactory other than NettyDockerCmdExecFactory and
-         * JerseyDockerCmdExecFactory. When not set, the defaults of the
-         * transport apply.
+         * The timeout in milliseconds to connect to the Docker daemon, and also
+         * to wait for data of a response with JerseyDockerCmdExecFactory and
+         * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+         * implementations. When not set, the defaults of the transport apply.
+         * Note: with NettyDockerCmdExecFactory, the read timeout also applies
+         * to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats; these will fail when no
+         * data arrives within the timeout. Leave requestTimeout unset for
+         * streaming endpoints.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1304,8 +1362,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * The directory with the certificates and the key of the client
-         * (ca.pem, cert.pem and key.pem), used when secure is enabled.
+         * The directory with the CA certificate, and the certificate and the
+         * key of the client (ca.pem, cert.pem and key.pem), used when secure or
+         * tlsVerify is enabled.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1333,8 +1392,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to connect to the Docker daemon with HTTPS, using the
-         * certificates in certPath, which is then required.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1349,8 +1410,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to connect to the Docker daemon with HTTPS, using the
-         * certificates in certPath, which is then required.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1365,7 +1428,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1380,7 +1446,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1509,8 +1578,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1525,8 +1595,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1542,8 +1613,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1558,8 +1630,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the component does not pass this value to the
-         * DockerCmdExecFactory.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory
+         * or other factories.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1754,9 +1827,13 @@ public interface DockerEndpointBuilderFactory {
         public static final DockerHeaderNameBuilder INSTANCE = new DockerHeaderNameBuilder();
 
         /**
-         * The timeout in milliseconds to connect to the Docker daemon, and with
-         * JerseyDockerCmdExecFactory also to wait for data of a response, as
-         * the requestTimeout option.
+         * The timeout in milliseconds to connect to the Docker daemon and to
+         * wait for data of a response, as the requestTimeout option. With
+         * NettyDockerCmdExecFactory (the default), this also applies as a read
+         * timeout to long-running streaming commands such as the events stream,
+         * waitcontainer, log follow, attach and stats. This header is ignored
+         * unless the endpoint enables
+         * allowConnectionAndCredentialsFromHeaders=true (disabled by default).
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -1769,9 +1846,9 @@ public interface DockerEndpointBuilderFactory {
         }
         /**
          * The directory with the certificates and the key of the client, used
-         * when secure is enabled. This header is ignored unless the endpoint
-         * enables allowConnectionAndCredentialsFromHeaders=true (disabled by
-         * default).
+         * when secure or tlsVerify is enabled. This header is ignored unless
+         * the endpoint enables allowConnectionAndCredentialsFromHeaders=true
+         * (disabled by default).
          * 
          * The option is a: {@code String} type.
          * 
@@ -1809,7 +1886,10 @@ public interface DockerEndpointBuilderFactory {
             return "CamelDockerPort";
         }
         /**
-         * Not used, as the maxPerRouteConnections option.
+         * The maximum number of connections per route when using
+         * JerseyDockerCmdExecFactory, as the maxPerRouteConnections option.
+         * This header is ignored unless the endpoint enables
+         * allowConnectionAndCredentialsFromHeaders=true (disabled by default).
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -1821,7 +1901,10 @@ public interface DockerEndpointBuilderFactory {
             return "CamelDockerMaxPerRouteConnections";
         }
         /**
-         * Not used, as the maxTotalConnections option.
+         * The maximum number of connections across all routes when using
+         * JerseyDockerCmdExecFactory, as the maxTotalConnections option. This
+         * header is ignored unless the endpoint enables
+         * allowConnectionAndCredentialsFromHeaders=true (disabled by default).
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -1848,7 +1931,8 @@ public interface DockerEndpointBuilderFactory {
             return "CamelDockerSecure";
         }
         /**
-         * Check TLS. This header is ignored unless the endpoint enables
+         * Whether to connect with TLS, the same as the secure option. This
+         * header is ignored unless the endpoint enables
          * allowConnectionAndCredentialsFromHeaders=true (disabled by default).
          * 
          * The option is a: {@code Boolean} type.
@@ -1947,7 +2031,9 @@ public interface DockerEndpointBuilderFactory {
             return "CamelDockerImageId";
         }
         /**
-         * The email address associated with the user.
+         * The email address associated with the user. This header is ignored
+         * unless the endpoint enables
+         * allowConnectionAndCredentialsFromHeaders=true (disabled by default).
          * 
          * The option is a: {@code String} type.
          * 
@@ -2675,9 +2761,14 @@ public interface DockerEndpointBuilderFactory {
             return "CamelDockerEntryPoint";
         }
         /**
-         * For containercreate: the host configuration of the container. It
-         * replaces the one that CamelDockerCapAdd, CamelDockerCapDrop,
-         * CamelDockerCpuShares and CamelDockerDns configure.
+         * For containercreate: the host configuration of the container. When
+         * set, it is applied first, then the individual host-config headers
+         * (CamelDockerCapAdd, CamelDockerCapDrop, CamelDockerCpuShares,
+         * CamelDockerDns, CamelDockerMemoryLimit, CamelDockerMemorySwap,
+         * CamelDockerBinds and CamelDockerVolumesFrom) apply their values on
+         * top of it. Note that these headers modify the HostConfig object
+         * in-place; if the same object is shared across exchanges, changes from
+         * one exchange carry over to the next.
          * 
          * The option is a: {@code com.github.dockerjava.api.model.HostConfig}
          * type.

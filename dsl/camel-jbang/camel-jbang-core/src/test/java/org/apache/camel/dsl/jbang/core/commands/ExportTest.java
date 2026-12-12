@@ -359,7 +359,7 @@ class ExportTest extends ExportBaseTestSupport {
         Export command = new CamelJBangMain().command(new Export());
         CommandLineTestHelper.parse(command, "--runtime=jbang", "route.yaml");
 
-        assertThat(command.runtime).isEqualTo(RuntimeType.main);
+        assertThat(command.exportOptions.runtime).isEqualTo(RuntimeType.main);
     }
 
     @Test

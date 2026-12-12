@@ -56,7 +56,7 @@ runs:
     # honours that block. Installed here rather than in the caller so the action
     # stays self-contained for downstream repos that reuse it.
     - id: install-uv
-      uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: true
         # uv only runs when the flake report is reached, so there may be nothing to cache
