@@ -25,6 +25,7 @@ import org.apache.camel.component.clickup.util.ClickUpTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ClickUpConfigurationTest extends ClickUpTestSupport {
 
@@ -42,6 +43,31 @@ class ClickUpConfigurationTest extends ClickUpTestSupport {
         assertThat(config.getAuthorizationToken()).isEqualTo(AUTHORIZATION_TOKEN);
         assertThat(config.getWebhookSecret()).isEqualTo(WEBHOOK_SECRET);
         assertThat(config.getEvents()).isEqualTo(EVENTS);
+    }
+
+    @Test
+    void testEventsTrimmingAndFiltering() {
+        ClickUpConfiguration config = new ClickUpConfiguration();
+
+        // Test trimming with spaces
+        config.setEvents("taskTimeTrackedUpdated, taskCreated , taskUpdated");
+        Set<String> events = config.getEvents();
+        assertThat(events).containsExactlyInAnyOrder("taskTimeTrackedUpdated", "taskCreated", "taskUpdated");
+
+        // Test filtering empty strings
+        config.setEvents("taskTimeTrackedUpdated,,taskCreated");
+        events = config.getEvents();
+        assertThat(events).containsExactlyInAnyOrder("taskTimeTrackedUpdated", "taskCreated");
+    }
+
+    @Test
+    void testNullEventsThrowsException() {
+        ClickUpConfiguration config = new ClickUpConfiguration();
+        config.setEvents(null);
+
+        assertThatThrownBy(() -> config.getEvents())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("events parameter is required");
     }
 
     @Override

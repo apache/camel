@@ -70,6 +70,7 @@ public class ClickUpEndpoint extends DefaultEndpoint implements WebhookCapableEn
     private ClickUpWebhookService clickUpWebhookService;
     private WebhookConfiguration webhookConfiguration;
     private Webhook registeredWebhook;
+    private boolean webhookCreatedByCamel;
     private ClickUpWebhookProcessor clickUpWebhookProcessor;
 
     public ClickUpEndpoint(String uri,
@@ -102,17 +103,31 @@ public class ClickUpEndpoint extends DefaultEndpoint implements WebhookCapableEn
         Long workspaceId = this.configuration.getWorkspaceId();
         String webhookExternalUrl = this.webhookConfiguration.computeFullExternalUrl();
 
-        this.registeredWebhook
+        var result
                 = this.clickUpWebhookService.registerWebhook(workspaceId, webhookExternalUrl, this.configuration.getEvents());
+
+        this.registeredWebhook = result.getWebhook();
+        this.webhookCreatedByCamel = result.isCreatedNew();
 
         this.clickUpWebhookProcessor.setWebhookSecret(this.registeredWebhook.getSecret());
 
-        LOG.info("Webhook registered for workspace {} at the url {} with the following id {}.", workspaceId, webhookExternalUrl,
-                this.registeredWebhook.getId());
+        LOG.info("Webhook {} for workspace {} at the url {} with the following id {}.",
+                result.isCreatedNew() ? "registered" : "reused",
+                workspaceId, webhookExternalUrl, this.registeredWebhook.getId());
     }
 
     @Override
     public void unregisterWebhook() {
+        if (this.registeredWebhook == null) {
+            LOG.warn("No webhook to unregister");
+            return;
+        }
+
+        if (!this.webhookCreatedByCamel) {
+            LOG.info("Webhook {} was not created by Camel, skipping deletion", this.registeredWebhook.getId());
+            return;
+        }
+
         this.clickUpService.deleteWebhook(this.registeredWebhook.getId());
 
         LOG.info("Webhook {} unregistered", this.registeredWebhook.getId());

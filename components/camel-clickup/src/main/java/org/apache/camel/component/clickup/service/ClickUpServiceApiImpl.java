@@ -72,6 +72,12 @@ public class ClickUpServiceApiImpl implements ClickUpService {
             throw new RuntimeException(e);
         }
 
+        int statusCode = response.statusCode();
+        if (statusCode < 200 || statusCode >= 300) {
+            throw new RuntimeException(
+                    "ClickUp API returned status " + statusCode + " for webhook creation: " + response.body());
+        }
+
         WebhookCreationResult result;
         try {
             String body = response.body();
@@ -111,6 +117,12 @@ public class ClickUpServiceApiImpl implements ClickUpService {
             throw new RuntimeException(e);
         }
 
+        int statusCode = response.statusCode();
+        if (statusCode < 200 || statusCode >= 300) {
+            throw new RuntimeException(
+                    "ClickUp API returned status " + statusCode + " for webhook list: " + response.body());
+        }
+
         WebhooksReadResult result;
         try {
             String body = response.body();
@@ -120,7 +132,8 @@ public class ClickUpServiceApiImpl implements ClickUpService {
             throw new RuntimeException(e);
         }
 
-        return result.getWebhooks();
+        Set<Webhook> webhooks = result.getWebhooks();
+        return webhooks != null ? webhooks : Set.of();
     }
 
     @Override
@@ -132,10 +145,17 @@ public class ClickUpServiceApiImpl implements ClickUpService {
                 .header("Authorization", this.authorizationToken)
                 .build();
 
+        HttpResponse<String> response;
         try {
-            this.httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            response = this.httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException | InterruptedException e) {
             throw new RuntimeException(e);
+        }
+
+        int statusCode = response.statusCode();
+        if (statusCode < 200 || statusCode >= 300) {
+            throw new RuntimeException(
+                    "ClickUp API returned status " + statusCode + " for webhook deletion: " + response.body());
         }
     }
 }

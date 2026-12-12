@@ -35,13 +35,14 @@ public class ClickUpConfiguration {
     @UriParam(description = "The base URL of the ClickUp API, used to register, list and delete the webhook."
                             + " If not set, https://api.clickup.com/api/v2 is used. Set it to use another server, for"
                             + " example a mock of the ClickUp API in tests.",
-              label = "advanced")
+              label = "advanced", defaultValue = ClickUpEndpoint.API_BASE_URL)
     private String baseUrl;
 
     @UriParam(description = "The token that is sent as is in the Authorization header of the ClickUp API calls that"
                             + " register, list and delete the webhook, for example a personal API token (pk_...). The"
                             + " endpoint cannot be created without it.",
               label = "security", security = "secret")
+    @Metadata(required = true)
     private String authorizationToken;
 
     @UriParam(description = "The shared secret of the webhook, which ClickUp returns when the webhook is created. Set it"
@@ -89,7 +90,12 @@ public class ClickUpConfiguration {
     }
 
     public Set<String> getEvents() {
+        if (events == null) {
+            throw new IllegalArgumentException("events parameter is required");
+        }
         return Arrays.stream(events.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
                 .collect(Collectors.toSet());
     }
 
