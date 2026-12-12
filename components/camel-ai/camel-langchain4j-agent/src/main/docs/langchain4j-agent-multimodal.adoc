@@ -60,7 +60,7 @@ The agent component automatically converts files from various Camel components t
 
 The MIME type selects the content sent to the model:
 
-* `image/*`, `audio/*` and `video/*` are sent as an image, audio or video content.
+* `+image/*+`, `+audio/*+` and `video/*` are sent as an image, audio or video content.
 * `application/pdf` is sent as a PDF content.
 * `text/*`, `application/json`, `application/xml`, `application/yaml` and types with a `+json` or `+xml` suffix are sent as a text content (read as UTF-8).
 

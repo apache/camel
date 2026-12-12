@@ -90,7 +90,7 @@ loaded from the file system.
 
 === Message Operations
 
-The `CamelFop.Render.*` headers set the metadata and rendering options of each document, and the `CamelFop.Encrypt.*`
+The `+CamelFop.Render.*+` headers set the metadata and rendering options of each document, and the `CamelFop.Encrypt.*`
 headers encrypt a PDF document. The option names are matched case-insensitively (`CamelFop.Render.Creator` sets the
 creator too). The values are used as given and converted to the type of the option, so a route that needs a property
 placeholder or a bean in such a value resolves it before the `fop` endpoint, for example with the

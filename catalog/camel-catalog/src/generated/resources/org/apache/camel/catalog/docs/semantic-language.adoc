@@ -185,7 +185,7 @@ Content-Type handling applies only to the exact `$\{body}` selector after placeh
 Other expressions, including `$\{bodyAs(byte[])}`, use the generic selected-state path: raw binary
 values are rejected. Select `$\{body}` for image bytes, or select an explicit media envelope or
 self-describing image data URL. An image header does not reclassify separately selected headers or variables.
-With `$\{body}`, `audio/*` and `video/*` content types are rejected, including for a `String` body;
+With `$\{body}`, `+audio/*+` and `video/*` content types are rejected, including for a `String` body;
 no expert currently supports these modalities. Select an explicitly textual field when evaluating
 text that accompanies such a body.
 

@@ -1842,7 +1842,7 @@ Normalization is now always order-independent. As part of the fix, the encoding 
 query string is also less aggressive: characters that are legal unescaped in a URI query per RFC 3986
 (`:`, `/`, `,`, `'`, etc. - for example a MIME type such as `produces=application/json`, or a `host:port`
 value) are no longer percent-encoded, as long as no key or value in the query needs a percent escape.
-A value with `=` or `#` (for example `secretKey=abc/def==`) needs one, and then the whole query is
+A value with `=` or `+#+` (for example `secretKey=abc/def==`) needs one, and then the whole query is
 form-encoded as in earlier releases, the same way as an endpoint URI that is already percent-encoded, so
 normalizing a normalized URI gives the same URI. Such a URI is then normalized as a whole like a percent-encoded
 URI, so a `#` in the path becomes `%23`, and in a user info with more than one `@` (an email address as the user)
@@ -3360,12 +3360,12 @@ Some configuration options of camel-main were not applied, and are now:
 
 * The backlog tracer now traces the routes of the Rest DSL by default (`camel.trace.traceRests=true`), as documented.
   Previously camel-main turned this off. Set `camel.trace.traceRests=false` to not trace them.
-* Wildcard component options (such as `camel.component.seda*.queueSize=123`) are now also applied to components that
+* Wildcard component options (such as `+camel.component.seda*.queueSize=123+`) are now also applied to components that
   are created after startup, such as when a route uses the component the first time. Previously they were only
   applied to the components that existed at startup.
 * Options of `metrics`, `otel` and `lra` configured using the Java API (such as
   `main.configure().metrics().withEnabled(true).withEnableMessageHistory(true)`) are now applied. When no
-  `camel.metrics.*` (or `camel.opentelemetry.*` or `camel.lra.*`) properties are configured, the service is only enabled
+  `+camel.metrics.*+` (or `+camel.opentelemetry.*+` or `camel.lra.*`) properties are configured, the service is only enabled
   when `withEnabled(true)` is set (previously configuring the service using the Java API always enabled it).
 * The documented `camel.main.cloudPropertiesLocation` option is now used (previously only
   `camel.main.cloud-properties-location` worked), and override properties are no longer lost when cloud properties
@@ -3409,8 +3409,8 @@ not be applied (such as a typo in the name of an option), for example
 sensitive options (such as passwords) are masked. With fail-fast (the default) an unknown property fails the startup
 as before.
 
-When `camel.opentelemetry.*` properties are configured but OpenTelemetry is disabled (`camel.opentelemetry.enabled=false`),
-the `camel.opentelemetry2.*` or `camel.telemetryDev.*` properties are now used. Previously they were ignored whenever
+When `+camel.opentelemetry.*+` properties are configured but OpenTelemetry is disabled (`camel.opentelemetry.enabled=false`),
+the `+camel.opentelemetry2.*+` or `+camel.telemetryDev.*+` properties are now used. Previously they were ignored whenever
 any `camel.opentelemetry.*` property was configured.
 
 ==== `CAMEL_COMPONENT_*`, `CAMEL_DATAFORMAT_*`, `CAMEL_LANGUAGE_*` environment variables now take effect
@@ -3821,7 +3821,7 @@ The `camel-openai` component now registers the `llm` URI scheme alongside the ex
 
 * New routes should prefer `llm:chat-completion` (and other `llm:` operations) for discoverability.
 * Existing routes using `openai:chat-completion` continue to work unchanged.
-* Component configuration properties accept both prefixes: `camel.component.llm.*` and
+* Component configuration properties accept both prefixes: `+camel.component.llm.*+` and
   `camel.component.openai.*` create independent component instances when both are set.
 
 Java packages, exchange headers (`CamelOpenAI*`), and the Maven artifact id are unchanged.

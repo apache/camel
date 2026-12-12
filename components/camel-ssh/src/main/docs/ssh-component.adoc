@@ -254,7 +254,7 @@ The entries are matched as OpenSSH matches them:
 
 * Each host pattern of an entry is compared, ignoring case, with the host name or address the client
 connects to: the host configured on the endpoint, or the `HostName` that `~/.ssh/config` gives for it.
-It is written `host` for port 22 and `[host]:port` for another port. `*` and `?` are wildcards, a
+It is written `host` for port 22 and `[host]:port` for another port. `+*+` and `?` are wildcards, a
 pattern starting with `!` excludes the hosts it matches, and hashed entries are supported. So
 `db.example.com` only applies to port 22, `[db.example.com]:2222` to port 2222, and `*` to every host
 and port. The host is never resolved: an endpoint configured with an address only uses the entries for

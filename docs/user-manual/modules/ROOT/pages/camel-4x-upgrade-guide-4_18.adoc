@@ -98,7 +98,7 @@ Linux: to poll such a directory, set `stepwise=false`.
 
 === camel-fop - the CamelFop.Render and CamelFop.Encrypt headers are applied as given
 
-The `fop` producer now applies only the `CamelFop.Render.*` and `CamelFop.Encrypt.*` headers that the
+The `fop` producer now applies only the `+CamelFop.Render.*+` and `CamelFop.Encrypt.*` headers that the
 xref:components::fop-component.adoc[FOP] component page lists, and uses their values as given, converted to the type
 of the option. Before, these headers were bound onto the FOP user agent and the PDF encryption parameters like
 endpoint options, so a value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or
@@ -500,7 +500,7 @@ consumed a file.
 
 === camel-ftp - sftp uses remote file and directory names as given
 
-The `sftp` component now uses a remote file or directory name exactly as given, also when it contains `*` or `?`.
+The `sftp` component now uses a remote file or directory name exactly as given, also when it contains `+*+` or `?`.
 Before, the JSch library read `*` and `?` in the name as wildcards, so storing, retrieving, deleting, renaming, listing
 or changing to a directory could resolve the name to another file or directory whose name matched. If you relied on a
 wildcard to select a file, use the real name of the file in the producer, and the `include` or `antInclude` option of a
@@ -1128,7 +1128,7 @@ as with the other components that use `SSLContextParameters`; before, the keysto
 === camel-cometd - the CORS filter allows credentials only for listed origins
 
 With `crossOriginFilterOn=true`, the CORS responses now include `Access-Control-Allow-Credentials: true` only when
-`allowedOrigins` lists the origins explicitly, without any `*` or `null`. When `allowedOrigins` is not set, is `*`, or
+`allowedOrigins` lists the origins explicitly, without any `+*+` or `null`. When `allowedOrigins` is not set, is `+*+`, or
 has an entry with a wildcard such as `https://*` or an entry `null`, the origin is still allowed, but without
 credentials. Previously credentials were allowed for every origin. A cross-origin client that sends cookies or other
 credentials must have its origin listed in `allowedOrigins`.
@@ -1516,7 +1516,7 @@ of a `RedissonClient` given with the `redisson` option is no longer used for the
 
 The new option `deserializationFilter` sets the filter pattern, in the syntax of the `jdk.serialFilter` system
 property. When it is not set, the JVM-wide `jdk.serialFilter` applies if it is set, otherwise the default filter
-`!java.net.**;java.**;javax.**;org.apache.camel.**;maxdepth=20;maxrefs=10000;maxbytes=10485760;!*`. It allows the
+`+!java.net.**;java.**;javax.**;org.apache.camel.**;maxdepth=20;maxrefs=10000;maxbytes=10485760;!*+`. It allows the
 `java`, `javax` and `org.apache.camel` packages, except `java.net`, and rejects the other classes. It also limits the
 size of a stored exchange: `maxdepth=20` (the depth of the object graph), `maxrefs=10000` (the number of objects in it)
 and `maxbytes=10485760` (10 MB). Before, there was no such limit. An exchange over a limit cannot be read back, and its
@@ -1604,7 +1604,7 @@ sent. A route that has to call a backend with credentials sets them on that prod
 
 The credential options (`clientId`, `clientSecret`, `accessToken`, `refreshToken`, `serviceAccountKey`, `delegate`,
 and `p12FileName` for calendar) are no longer set on the request of the Google API, whether they are given as endpoint
-options or as `CamelGoogleSheets.*`, `CamelGoogleDrive.*`, `CamelGoogleMail.*` or `CamelGoogleCalendar.*` headers (in
+options or as `+CamelGoogleSheets.*+`, `+CamelGoogleDrive.*+`, `+CamelGoogleMail.*+` or `CamelGoogleCalendar.*` headers (in
 any case). Before, an `accessToken` option or header could also be added to the request URL as the `access_token`
 query parameter. The access token is now sent only in the `Authorization` header, as the client already did.
 
