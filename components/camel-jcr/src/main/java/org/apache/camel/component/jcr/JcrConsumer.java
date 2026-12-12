@@ -108,6 +108,7 @@ public class JcrConsumer extends DefaultConsumer {
             try {
                 newSession.logout();
             } catch (RuntimeException logoutException) {
+                // A repository may reuse the same exception instance; self-suppression is illegal.
                 if (logoutException != e) {
                     e.addSuppressed(logoutException);
                 }
@@ -118,10 +119,11 @@ public class JcrConsumer extends DefaultConsumer {
     }
 
     private static String[] splitAndTrim(String value) {
-        if (value == null || value.trim().isEmpty()) {
+        if (value == null) {
             return null;
         }
-        return Arrays.stream(value.trim().split(",")).map(String::trim).filter(s -> !s.isEmpty()).toArray(String[]::new);
+        String[] entries = Arrays.stream(value.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toArray(String[]::new);
+        return entries.length == 0 ? null : entries;
     }
 
     private void unregisterListenerAndLogoutSession() throws RepositoryException {

@@ -89,11 +89,13 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
     private boolean deep;
     @UriParam(description = "A comma separated list of node identifiers (UUIDs). When set, the consumer only receives"
                             + " the events whose associated parent node has one of these identifiers. Whitespace around"
-                            + " entries is ignored.")
+                            + " entries is ignored. Empty entries are ignored; if no entries remain, this filter is"
+                            + " unrestricted.")
     private String uuids;
     @UriParam(description = "A comma separated list of node type names, such as nt:folder. When set, the consumer only"
                             + " receives the events whose associated parent node has one of these node types, or a"
-                            + " subtype of one. Whitespace around entries is ignored.")
+                            + " subtype of one. Whitespace around entries is ignored. Empty entries are ignored; if no"
+                            + " entries remain, this filter is unrestricted.")
     private String nodeTypeNames;
     @UriParam(description = "Whether to ignore the events of the changes made through the session that the consumer"
                             + " registered its event listener with. The consumer makes no changes through that session,"

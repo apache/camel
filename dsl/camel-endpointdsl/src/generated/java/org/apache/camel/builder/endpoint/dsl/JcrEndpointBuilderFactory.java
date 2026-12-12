@@ -122,7 +122,8 @@ public interface JcrEndpointBuilderFactory {
          * A comma separated list of node type names, such as nt:folder. When
          * set, the consumer only receives the events whose associated parent
          * node has one of these node types, or a subtype of one. Whitespace
-         * around entries is ignored.
+         * around entries is ignored. Empty entries are ignored; if no entries
+         * remain, this filter is unrestricted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -265,7 +266,9 @@ public interface JcrEndpointBuilderFactory {
         /**
          * A comma separated list of node identifiers (UUIDs). When set, the
          * consumer only receives the events whose associated parent node has
-         * one of these identifiers. Whitespace around entries is ignored.
+         * one of these identifiers. Whitespace around entries is ignored. Empty
+         * entries are ignored; if no entries remain, this filter is
+         * unrestricted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -526,7 +529,8 @@ public interface JcrEndpointBuilderFactory {
          * A comma separated list of node type names, such as nt:folder. When
          * set, the consumer only receives the events whose associated parent
          * node has one of these node types, or a subtype of one. Whitespace
-         * around entries is ignored.
+         * around entries is ignored. Empty entries are ignored; if no entries
+         * remain, this filter is unrestricted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -669,7 +673,9 @@ public interface JcrEndpointBuilderFactory {
         /**
          * A comma separated list of node identifiers (UUIDs). When set, the
          * consumer only receives the events whose associated parent node has
-         * one of these identifiers. Whitespace around entries is ignored.
+         * one of these identifiers. Whitespace around entries is ignored. Empty
+         * entries are ignored; if no entries remain, this filter is
+         * unrestricted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -895,7 +901,8 @@ public interface JcrEndpointBuilderFactory {
          * A comma separated list of node type names, such as nt:folder. When
          * set, the consumer only receives the events whose associated parent
          * node has one of these node types, or a subtype of one. Whitespace
-         * around entries is ignored.
+         * around entries is ignored. Empty entries are ignored; if no entries
+         * remain, this filter is unrestricted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1038,7 +1045,9 @@ public interface JcrEndpointBuilderFactory {
         /**
          * A comma separated list of node identifiers (UUIDs). When set, the
          * consumer only receives the events whose associated parent node has
-         * one of these identifiers. Whitespace around entries is ignored.
+         * one of these identifiers. Whitespace around entries is ignored. Empty
+         * entries are ignored; if no entries remain, this filter is
+         * unrestricted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1205,7 +1214,9 @@ public interface JcrEndpointBuilderFactory {
          * body, and sets its properties as message headers. Integer and Long
          * headers are stored as LONG, Double as DOUBLE, and BigDecimal as
          * DECIMAL. Single-valued LONG, DOUBLE and DECIMAL properties are
-         * returned as Long, Double and BigDecimal headers respectively.
+         * returned as Long, Double and BigDecimal headers respectively. Other
+         * numeric header types are not supported by the built-in JCR
+         * converters.
          * 
          * The option is a: {@code String} type.
          * 

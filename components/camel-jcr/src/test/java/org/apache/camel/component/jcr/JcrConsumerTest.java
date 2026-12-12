@@ -17,6 +17,7 @@
 package org.apache.camel.component.jcr;
 
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.jcr.Credentials;
 import javax.jcr.Repository;
@@ -121,7 +122,7 @@ public class JcrConsumerTest extends CamelTestSupport {
     }
 
     @Test
-    public void testSeparatorOnlyFilters() throws Exception {
+    public void testSeparatorOnlyFiltersRemainUnrestricted() throws Exception {
         ObservationManager manager = mock(ObservationManager.class);
         Session session = createSession(manager);
         when(repository.login((Credentials) null)).thenReturn(session);
@@ -129,7 +130,7 @@ public class JcrConsumerTest extends CamelTestSupport {
         Consumer consumer = createConsumer(" , , ", ",,");
         try {
             consumer.start();
-            awaitRegistration(manager, new String[0], new String[0]);
+            awaitRegistration(manager, null, null);
         } finally {
             consumer.stop();
         }
@@ -140,7 +141,9 @@ public class JcrConsumerTest extends CamelTestSupport {
     public void testReconnectAfterSessionExpires() throws Exception {
         ObservationManager firstManager = mock(ObservationManager.class);
         ObservationManager secondManager = mock(ObservationManager.class);
+        AtomicBoolean firstSessionLive = new AtomicBoolean(true);
         Session firstSession = createSession(firstManager);
+        when(firstSession.isLive()).thenAnswer(invocation -> firstSessionLive.get());
         Session secondSession = createSession(secondManager);
         when(repository.login((Credentials) null)).thenReturn(firstSession, secondSession);
 
@@ -148,7 +151,7 @@ public class JcrConsumerTest extends CamelTestSupport {
         try {
             consumer.start();
             awaitRegistration(firstManager, null, null);
-            when(firstSession.isLive()).thenReturn(false);
+            firstSessionLive.set(false);
             awaitRegistration(secondManager, null, null);
             verify(firstSession).logout();
         } finally {

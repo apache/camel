@@ -41,7 +41,8 @@ public final class JcrConstants {
                             + " identifier as the message body; " + JCR_GET_BY_ID + " reads the node whose identifier is"
                             + " the message body, and sets its properties as message headers. Integer and Long headers are"
                             + " stored as LONG, Double as DOUBLE, and BigDecimal as DECIMAL. Single-valued LONG, DOUBLE and"
-                            + " DECIMAL properties are returned as Long, Double and BigDecimal headers respectively.",
+                            + " DECIMAL properties are returned as Long, Double and BigDecimal headers respectively."
+                            + " Other numeric header types are not supported by the built-in JCR converters.",
               javaType = "String", defaultValue = JCR_INSERT)
     public static final String JCR_OPERATION = "CamelJcrOperation";
     @Metadata(label = "producer",
