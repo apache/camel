@@ -2370,3 +2370,24 @@ instead, and the parameter is no longer sent to the server.
 The `rss` data format now writes the XML in the encoding of the feed (`SyndFeed.getEncoding()`), or in UTF-8 when the
 feed has no encoding. Before, it used the default charset of the JVM, so a feed with another encoding got an XML prolog
 that did not match its bytes.
+
+=== camel-ssh, camel-mina-sftp - the ML-KEM key exchange is proposed before sntrup761
+
+When the `kex` option of `ssh` or the `keyExchangeProtocols` option of `mina-sftp` is not set, the client now proposes
+`mlkem768x25519-sha256` ahead of `sntrup761x25519-sha512` and its `sntrup761x25519-sha512@openssh.com` alias, and keeps
+the rest of the order of Apache MINA SSHD, which proposes `sntrup761x25519-sha512` first. This matches the OpenSSH 10
+client. The pure-Java `sntrup761x25519-sha512` costs tens of milliseconds of CPU per key exchange, and the `ssh`
+endpoint opens a new session, with its own key exchange, for every Camel message exchange. On `ssh` this also applies to
+a client built from a `clientBuilder` when `kex` is not set: `mlkem768x25519-sha256` moves just ahead of the first
+`sntrup761x25519-sha512` entry of its list.
+
+Against a server that offers both, such as OpenSSH 9.9 or later, these endpoints therefore negotiate
+`mlkem768x25519-sha256` instead of `sntrup761x25519-sha512`. Both are hybrid post-quantum key exchanges. An OpenSSH
+server from 9.0 to 9.8 offers only `sntrup761x25519-sha512@openssh.com` and still negotiates it, and other servers fall
+back as before. An endpoint that sets `kex` or `keyExchangeProtocols` is unaffected. To keep the previous order, set
+`kex` on `ssh`, or `keyExchangeProtocols` on `mina-sftp`, to the full default list of Apache MINA SSHD 2.20.0:
+
+[source,text]
+----
+sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,mlkem768x25519-sha256,mlkem1024nistp384-sha384,mlkem768nistp256-sha256,curve25519-sha256,curve25519-sha256@libssh.org,curve448-sha512,ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256,diffie-hellman-group18-sha512,diffie-hellman-group17-sha512,diffie-hellman-group16-sha512,diffie-hellman-group15-sha512,diffie-hellman-group14-sha256
+----

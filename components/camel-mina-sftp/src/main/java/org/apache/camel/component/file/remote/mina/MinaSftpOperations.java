@@ -387,7 +387,40 @@ public class MinaSftpOperations
             if (!kexFactories.isEmpty()) {
                 client.setKeyExchangeFactories(kexFactories);
             }
+        } else {
+            client.setKeyExchangeFactories(preferMlKem(client.getKeyExchangeFactories()));
         }
+    }
+
+    /**
+     * Moves {@code mlkem768x25519-sha256} just before the first {@code sntrup761x25519-sha512} key exchange, under
+     * either of its names, keeping the rest of the order. Apache MINA SSHD proposes sntrup761 first, and its pure-Java
+     * implementation costs tens of milliseconds of CPU per key exchange, while ML-KEM costs a few milliseconds. OpenSSH
+     * 10 proposes ML-KEM first as well.
+     *
+     * @param  factories the key exchange factories in the order they are proposed
+     * @return           a copy with {@code mlkem768x25519-sha256} just before the first sntrup761 entry, or
+     *                   {@code factories} itself when either is missing or ML-KEM already comes first
+     */
+    static List<KeyExchangeFactory> preferMlKem(List<KeyExchangeFactory> factories) {
+        int mlkem = -1;
+        int sntrup = -1;
+        for (int i = 0; i < factories.size(); i++) {
+            String name = factories.get(i).getName();
+            if (BuiltinDHFactories.mlkem768x25519.getName().equals(name)) {
+                mlkem = i;
+            } else if (sntrup < 0 && (BuiltinDHFactories.sntrup761x25519.getName().equals(name)
+                    || BuiltinDHFactories.sntrup761x25519_openssh.getName().equals(name))) {
+                sntrup = i;
+            }
+        }
+        if (mlkem < 0 || sntrup < 0 || mlkem < sntrup) {
+            return factories;
+        }
+        LOG.debug("Proposing {} ahead of {}", factories.get(mlkem).getName(), factories.get(sntrup).getName());
+        List<KeyExchangeFactory> reordered = new ArrayList<>(factories);
+        reordered.add(sntrup, reordered.remove(mlkem));
+        return reordered;
     }
 
     /**

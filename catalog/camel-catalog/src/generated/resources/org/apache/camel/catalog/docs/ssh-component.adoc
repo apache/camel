@@ -314,9 +314,15 @@ YAML::
 `sshd-core` offers the hybrid post-quantum key exchanges `mlkem768x25519-sha256`, `mlkem768nistp256-sha256` and
 `mlkem1024nistp384-sha384`, as well as `sntrup761x25519-sha512`, and proposes them to a server that supports them
 without any configuration. They are implemented through Bouncy Castle, which `camel-ssh` already brings on the
-classpath. `sntrup761x25519-sha512` is proposed first, under its name and under its `sntrup761x25519-sha512@openssh.com`
-alias, so a server that offers both, such as OpenSSH 9.9 or later, negotiates it rather than ML-KEM; an OpenSSH server
-before 9.9 offers only the alias. To prefer ML-KEM, put `mlkem768x25519-sha256` first in `kex`.
+classpath. When `kex` is not set, Camel proposes `mlkem768x25519-sha256` first, then `sntrup761x25519-sha512` under its
+name and under its `sntrup761x25519-sha512@openssh.com` alias, and keeps the rest of the order of `sshd-core`, which
+proposes `sntrup761x25519-sha512` first. A server that offers both, such as OpenSSH 9.9 or later, therefore negotiates
+ML-KEM, as the OpenSSH 10 client does: the pure-Java `sntrup761x25519-sha512` costs tens of milliseconds of CPU per key
+exchange, and the `ssh` endpoint opens a new session, with its own key exchange, for every Camel message exchange. An
+OpenSSH server from 9.0 to 9.8 offers only the `sntrup761x25519-sha512@openssh.com` alias and negotiates it.
+
+A client built from a `clientBuilder` is reordered the same way when `kex` is not set: `mlkem768x25519-sha256` moves
+just ahead of the first `sntrup761x25519-sha512` entry of its list, and the rest of its order is kept.
 
 The `kex` option *replaces* the proposal rather than adding to it, so an endpoint that pins a list of classical
 algorithms never negotiates a post-quantum one. Check any value configured before Camel 4.24. To require the
