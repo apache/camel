@@ -37,6 +37,7 @@ import org.apache.camel.component.telegram.model.InlineKeyboardButton;
 import org.apache.camel.component.telegram.model.InlineKeyboardMarkup;
 import org.apache.camel.component.telegram.model.OutgoingAudioMessage;
 import org.apache.camel.component.telegram.model.OutgoingGameMessage;
+import org.apache.camel.component.telegram.model.OutgoingPhotoMessage;
 import org.apache.camel.component.telegram.model.OutgoingTextMessage;
 import org.apache.camel.component.telegram.model.ReplyKeyboardMarkup;
 import org.apache.camel.component.telegram.model.ReplyKeyboardRemove;
@@ -49,6 +50,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -228,6 +230,30 @@ public class TelegramProducerMediaTest extends TelegramTestSupport {
         assertMultipartText(message, "chat_id", "my-id");
         assertTrue(contains(message, image));
         assertMultipartFilename(message, "photo", "photo.jpg");
+        assertMultipartText(message, "caption", "Photo");
+    }
+
+    @Test
+    public void testRouteWithPhotoUrl() {
+        final MockProcessor<byte[]> mockProcessor = getMockRoutes().getMock("sendPhoto");
+        mockProcessor.clearRecordedMessages();
+
+        OutgoingPhotoMessage msg = new OutgoingPhotoMessage();
+        msg.setPhotoUrl("https://example.com/photo.jpg");
+        msg.setCaption("Photo");
+
+        Exchange ex = endpoint.createExchange();
+        ex.getIn().setBody(msg);
+
+        template.send(endpoint, ex);
+        assertNull(ex.getException());
+
+        final byte[] message = mockProcessor.awaitRecordedMessages(1, 5000).get(0);
+
+        assertMultipartText(message, "chat_id", "my-id");
+        // the URL is sent as a text part, for Telegram to download the photo
+        assertMultipartText(message, "photo", "https://example.com/photo.jpg");
+        assertFalse(new String(message, StandardCharsets.UTF_8).contains("filename="));
         assertMultipartText(message, "caption", "Photo");
     }
 

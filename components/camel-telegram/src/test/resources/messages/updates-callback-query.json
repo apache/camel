@@ -1,0 +1,66 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "update_id": 375228826,
+      "callback_query": {
+        "id": "746025497253340930",
+        "from": {
+          "id": 1585844777,
+          "is_bot": false,
+          "first_name": "John",
+          "last_name": "Doe",
+          "username": "JohnDoe",
+          "language_code": "en"
+        },
+        "message": {
+          "message_id": 425,
+          "from": {
+            "id": 8197436552,
+            "is_bot": true,
+            "first_name": "CamelDevelopmentBot",
+            "username": "CamelDevelopmentBot"
+          },
+          "chat": {
+            "id": 1585844777,
+            "first_name": "John",
+            "last_name": "Doe",
+            "username": "JohnDoe",
+            "type": "private"
+          },
+          "date": 1743080362,
+          "text": "Test text",
+          "reply_markup": {
+            "inline_keyboard": [
+              [
+                {
+                  "text": "Test",
+                  "callback_data": "test data"
+                }
+              ]
+            ]
+          }
+        },
+        "chat_instance": "-1046422970525186681",
+        "data": "test data"
+      }
+    },
+    {
+      "update_id": 375228827,
+      "callback_query": {
+        "id": "746025497253340931",
+        "from": {
+          "id": 1585844777,
+          "is_bot": false,
+          "first_name": "John",
+          "last_name": "Doe",
+          "username": "JohnDoe",
+          "language_code": "en"
+        },
+        "inline_message_id": "AgAAAPsLAQD5xV1qxYyA6Q",
+        "chat_instance": "-1046422970525186681",
+        "data": "inline data"
+      }
+    }
+  ]
+}

@@ -291,7 +291,12 @@ public class TelegramServiceRestBotAPIAdapter implements TelegramService {
         @Override
         protected void addBody(TelegramBodyPublisher bodyPublisher, OutgoingPhotoMessage message) {
             fillCommonMediaParts(bodyPublisher, message);
-            buildMediaPart(bodyPublisher, "photo", message.getFilenameWithExtension(), message.getPhoto());
+            if (message.getPhotoUrl() != null) {
+                // an HTTP URL or the file_id of a photo on the Telegram servers
+                buildTextPart(bodyPublisher, "photo", message.getPhotoUrl());
+            } else {
+                buildMediaPart(bodyPublisher, "photo", message.getFilenameWithExtension(), message.getPhoto());
+            }
             buildTextPart(bodyPublisher, "caption", message.getCaption());
             buildTextPart(bodyPublisher, "reply_markup", message.replyMarkupJson());
         }

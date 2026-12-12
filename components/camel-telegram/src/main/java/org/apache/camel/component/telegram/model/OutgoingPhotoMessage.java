@@ -29,6 +29,8 @@ public class OutgoingPhotoMessage extends OutgoingMessage {
 
     private byte[] photo;
 
+    private String photoUrl;
+
     private String filenameWithExtension;
 
     private String caption;
@@ -45,6 +47,18 @@ public class OutgoingPhotoMessage extends OutgoingMessage {
 
     public void setPhoto(byte[] photo) {
         this.photo = photo;
+    }
+
+    /**
+     * The photo to send as an HTTP URL, which Telegram downloads, or as the file_id of a photo that is already on the
+     * Telegram servers. It is sent instead of the photo bytes when set.
+     */
+    public String getPhotoUrl() {
+        return photoUrl;
+    }
+
+    public void setPhotoUrl(String photoUrl) {
+        this.photoUrl = photoUrl;
     }
 
     public String getFilenameWithExtension() {
@@ -79,6 +93,7 @@ public class OutgoingPhotoMessage extends OutgoingMessage {
     public String toString() {
         final StringBuilder sb = new StringBuilder("OutgoingPhotoMessage{");
         sb.append("photo(length)=").append(photo != null ? photo.length : null);
+        sb.append(", photoUrl='").append(photoUrl).append('\'');
         sb.append(", filenameWithExtension='").append(filenameWithExtension).append('\'');
         sb.append(", caption='").append(caption).append('\'');
         sb.append(", replyMarkup='").append(replyMarkup).append('\'');

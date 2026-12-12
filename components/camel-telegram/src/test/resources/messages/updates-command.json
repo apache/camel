@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "update_id": 375228830,
+      "message": {
+        "message_id": 320,
+        "from": {
+          "id": 1585844777,
+          "is_bot": false,
+          "first_name": "John",
+          "username": "JohnDoe"
+        },
+        "chat": {
+          "id": 1585844777,
+          "first_name": "John",
+          "username": "JohnDoe",
+          "type": "private"
+        },
+        "date": 1743068200,
+        "text": "/start@CamelDevelopmentBot hello",
+        "entities": [
+          {
+            "offset": 0,
+            "length": 26,
+            "type": "bot_command"
+          }
+        ]
+      }
+    },
+    {
+      "update_id": 375228831,
+      "message": {
+        "message_id": 321,
+        "from": {
+          "id": 1585844777,
+          "is_bot": false,
+          "first_name": "John",
+          "username": "JohnDoe"
+        },
+        "chat": {
+          "id": 1585844777,
+          "first_name": "John",
+          "username": "JohnDoe",
+          "type": "private"
+        },
+        "date": 1743068210,
+        "text": "please run /help",
+        "entities": [
+          {
+            "offset": 11,
+            "length": 5,
+            "type": "bot_command"
+          }
+        ]
+      }
+    }
+  ]
+}
