@@ -2370,3 +2370,10 @@ instead, and the parameter is no longer sent to the server.
 The `rss` data format now writes the XML in the encoding of the feed (`SyndFeed.getEncoding()`), or in UTF-8 when the
 feed has no encoding. Before, it used the default charset of the JVM, so a feed with another encoding got an XML prolog
 that did not match its bytes.
+
+=== camel-xml-jaxp-util - XmlStringHelper moved to the org.apache.camel.util.xml.helper package
+
+The `XmlStringHelper` class, added in Camel 4.24 for the XML functions of the Simple language, is moved from
+`org.apache.camel.util.xml` to `org.apache.camel.util.xml.helper`. The `org.apache.camel.util.xml` package belongs to
+`camel-xml-jaxp`, so the class split that package across two JARs. Code that uses `XmlStringHelper` directly must
+change its import to `org.apache.camel.util.xml.helper.XmlStringHelper`.
