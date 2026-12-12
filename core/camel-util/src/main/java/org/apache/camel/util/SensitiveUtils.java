@@ -193,7 +193,7 @@ public final class SensitiveUtils {
             "camel.vault.springconfig.username",
             "camel.vault.sql.password",
             "camel.vault.sql.username"
-            // SENSITIVE-WHOLE-KEYS: END
+    // SENSITIVE-WHOLE-KEYS: END
     );
 
     private static final String SENSITIVE_PATTERN = ""
