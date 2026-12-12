@@ -13,6 +13,17 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-jcr - numeric headers and consumer filters
+
+The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and
+`BigDecimal` as `DECIMAL`. Previously these headers were not stored. The `CamelJcrGetById` operation now returns
+single-valued `LONG`, `DOUBLE`, and `DECIMAL` properties as `Long`, `Double`, and `BigDecimal` headers respectively.
+Other numeric header types are not supported by the built-in JCR converters.
+
+Whitespace around comma-separated entries in the `uuids` and `nodeTypeNames` consumer parameters is now trimmed.
+Empty entries are ignored. If no entries remain, the corresponding filter is unrestricted.
+Previously, entries were not trimmed.
+
 === camel-ai-tool - validate tool arguments and structured results by default
 
 The `camel-ai-tool` component now validates tool arguments against the declared input JSON Schema before invoking the

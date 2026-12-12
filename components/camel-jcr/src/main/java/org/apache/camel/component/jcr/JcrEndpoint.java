@@ -88,12 +88,14 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
                             + " the parent of an added, removed or moved node, or the node of a changed property.")
     private boolean deep;
     @UriParam(description = "A comma separated list of node identifiers (UUIDs). When set, the consumer only receives"
-                            + " the events whose associated parent node has one of these identifiers. The entries are"
-                            + " not trimmed, so do not put spaces around the commas.")
+                            + " the events whose associated parent node has one of these identifiers. Whitespace around"
+                            + " entries is ignored. Empty entries are ignored; if no entries remain, this filter is"
+                            + " unrestricted.")
     private String uuids;
     @UriParam(description = "A comma separated list of node type names, such as nt:folder. When set, the consumer only"
                             + " receives the events whose associated parent node has one of these node types, or a"
-                            + " subtype of one. The entries are not trimmed, so do not put spaces around the commas.")
+                            + " subtype of one. Whitespace around entries is ignored. Empty entries are ignored; if no"
+                            + " entries remain, this filter is unrestricted.")
     private String nodeTypeNames;
     @UriParam(description = "Whether to ignore the events of the changes made through the session that the consumer"
                             + " registered its event listener with. The consumer makes no changes through that session,"
@@ -106,8 +108,8 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
                             + " milliseconds, or a duration such as 3s; must be positive.")
     private long sessionLiveCheckIntervalOnStart = 3000L;
     @UriParam(defaultValue = "60000", javaType = "java.time.Duration",
-              description = "The delay between the session checks of the consumer. When a check finds that the session"
-                            + " is no longer live, the consumer logs in again and registers a new event listener. In"
+              description = "The delay between the session checks of the consumer. If the session is not live or listener"
+                            + " registration failed, the consumer logs in again and registers a new event listener. In"
                             + " milliseconds, or a duration such as 1m; must be positive.")
     private long sessionLiveCheckInterval = 60000L;
     @UriParam(description = "The name of the workspace that the producer and the consumer log in to. When not set, the"
