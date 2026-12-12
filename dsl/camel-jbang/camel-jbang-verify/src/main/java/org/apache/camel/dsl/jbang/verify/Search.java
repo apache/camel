@@ -75,11 +75,11 @@ final class Search {
             return change;
         }
 
-        Message message(Exchange x) {
+        VerifyMessage message(Exchange x) {
             return program.message(x.message());
         }
 
-        Message message(String name) {
+        VerifyMessage message(String name) {
             return program.message(name);
         }
 

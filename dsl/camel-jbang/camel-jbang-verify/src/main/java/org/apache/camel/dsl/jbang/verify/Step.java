@@ -23,7 +23,7 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
 /**
  * A step of a route after its consumer: an EIP or a producer.
  */
-public abstract sealed class Step extends Model permits LocalStep, RemoteSend, IdempotentConsumer {
+public abstract sealed class Step extends Model permits LocalStep, RemoteSend, IdempotentConsumerModel {
 
     /**
      * In and out: what the step does with exchange {@code x}, which is at this step. Each outcome is a branch of

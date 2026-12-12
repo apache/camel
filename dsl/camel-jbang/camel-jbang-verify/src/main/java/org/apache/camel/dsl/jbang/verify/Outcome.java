@@ -41,7 +41,7 @@ final class Outcome {
     /**
      * A message, and the remote call it lacks or has twice, or null for the end of the route.
      */
-    record Violation(Message message, RemoteSend effect) {
+    record Violation(VerifyMessage message, RemoteSend effect) {
     }
 
     private final Program program;
@@ -58,7 +58,7 @@ final class Outcome {
     }
 
     Violation loss(State s) {
-        for (Message m : program.messages()) {
+        for (VerifyMessage m : program.messages()) {
             Violation v = missing(s, m.name(), 0, program.size(), Set.of(m.name()));
             if (v != null) {
                 return v;
@@ -111,7 +111,7 @@ final class Outcome {
     private Violation missing(State s, String m, int from, int to, Set<String> visited) {
         for (int pc = from; pc < to; pc++) {
             Program.Instr instr = program.instr(pc);
-            if (instr.step() instanceof IdempotentConsumer) {
+            if (instr.step() instanceof IdempotentConsumerModel) {
                 Drop drop = s.drops().get(new DropKey(pc, m));
                 if (drop != null && intended(s, drop, pc, visited)) {
                     pc = instr.end();

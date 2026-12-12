@@ -30,20 +30,20 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class IdempotentConsumerModelTest {
 
-    private static final Message F1 = new Message("f1", "A");
-    private static final Message F2 = new Message("f2", "A");
+    private static final VerifyMessage F1 = new VerifyMessage("f1", "A");
+    private static final VerifyMessage F2 = new VerifyMessage("f2", "A");
     private static final Repository KEYS = Repository.persistent("keys");
     private static final RemoteSend API = new RemoteSend("http:api").label("the API");
 
-    private static Route route(IdempotentConsumer idempotent, Step... after) {
+    private static VerifyRoute route(IdempotentConsumerModel idempotent, Step... after) {
         Step[] steps = new Step[after.length + 1];
         steps[0] = idempotent;
         System.arraycopy(after, 0, steps, 1, after.length);
-        return Route.of(new FileConsumer("in"), steps);
+        return VerifyRoute.of(new FileConsumerModel("in"), steps);
     }
 
-    private static IdempotentConsumer byBody(Repository repository) {
-        return new IdempotentConsumer("${body}", repository, API);
+    private static IdempotentConsumerModel byBody(Repository repository) {
+        return new IdempotentConsumerModel("${body}", repository, API);
     }
 
     @Test
@@ -70,7 +70,7 @@ class IdempotentConsumerModelTest {
 
     @Test
     void storesTheKeyWhenTheBlockEndsWithCompletionEager() {
-        IdempotentConsumer idempotent = new IdempotentConsumer("${body}", KEYS, LocalStep.log())
+        IdempotentConsumerModel idempotent = new IdempotentConsumerModel("${body}", KEYS, LocalStep.log())
                 .option("eager", "false").option("completionEager", "true");
 
         Walk walk = new Walk(route(idempotent, API), Bounds.of(F1)).take(Event.Read.class).take(Event.KeyNotStored.class)
@@ -85,7 +85,7 @@ class IdempotentConsumerModelTest {
 
     @Test
     void passesTheEndOfTheBlockWithCompletionEagerAndEager() {
-        IdempotentConsumer idempotent = new IdempotentConsumer("${body}", KEYS, LocalStep.log())
+        IdempotentConsumerModel idempotent = new IdempotentConsumerModel("${body}", KEYS, LocalStep.log())
                 .option("completionEager", "true");
 
         Walk walk = new Walk(route(idempotent, API), Bounds.of(F1)).take(Event.Read.class).take(Event.KeyStored.class);
@@ -111,7 +111,7 @@ class IdempotentConsumerModelTest {
 
     @Test
     void keepsTheKeyOfAFailedExchangeWithoutRemoveOnFailure() {
-        Route route = route(byBody(KEYS).option("removeOnFailure", "false"));
+        VerifyRoute route = route(byBody(KEYS).option("removeOnFailure", "false"));
         Walk walk = new Walk(route, Bounds.of(F1))
                 .take(Event.Read.class).take(Event.KeyStored.class).take(Event.CallFailed.class);
         assertThat(walk.next()).first().isEqualTo("Stays");
@@ -137,7 +137,7 @@ class IdempotentConsumerModelTest {
 
     @Test
     void theSkipEndsTheBlockAndNotTheRoute() {
-        IdempotentConsumer idempotent = new IdempotentConsumer("${body}", KEYS, LocalStep.log());
+        IdempotentConsumerModel idempotent = new IdempotentConsumerModel("${body}", KEYS, LocalStep.log());
 
         Walk walk = new Walk(route(idempotent, API), Bounds.of(F1, F2))
                 .take(Event.Read.class).take(Event.KeyStored.class).take(Event.Done.class).take(Event.Moved.class)
@@ -185,7 +185,7 @@ class IdempotentConsumerModelTest {
 
     @Test
     void doesNotCheckAKeyItCannotEvaluate() {
-        Result result = Verifier.check(route(new IdempotentConsumer("${header.orderId}", KEYS, API)), Bounds.of(F1));
+        Result result = Verifier.check(route(new IdempotentConsumerModel("${header.orderId}", KEYS, API)), Bounds.of(F1));
 
         assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.NOT_CHECKED);
         assertThat(result.limitations()).isEqualTo(List.of("idempotentConsumer(${header.orderId}): the key"

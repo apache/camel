@@ -36,8 +36,11 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * produced the effects of the block, or was dropped as intended, by the time the run is at rest.</li>
  * <li>A crash empties a repository that is in memory; a persistent one keeps every key.</li>
  * </ul>
+ * Its conformance tests are {@code IdempotentConsumerConformanceTest} and
+ * {@code IdempotentConsumerCrashConformanceTest} in the camel-core tests, and
+ * {@code IdempotentRepositoryCrashConformanceTest} in the camel-support tests.
  */
-public final class IdempotentConsumer extends Step {
+public final class IdempotentConsumerModel extends Step {
 
     private final String expression;
     private final Repository repository;
@@ -51,11 +54,11 @@ public final class IdempotentConsumer extends Step {
      * @param repository its idempotent repository
      * @param block      the steps up to its end; without an {@code end()}, the rest of the route
      */
-    public IdempotentConsumer(String expression, Repository repository, Step... block) {
+    public IdempotentConsumerModel(String expression, Repository repository, Step... block) {
         this(expression, repository, Options.NONE, List.of(block));
     }
 
-    private IdempotentConsumer(String expression, Repository repository, Options options, List<Step> block) {
+    private IdempotentConsumerModel(String expression, Repository repository, Options options, List<Step> block) {
         this.expression = expression;
         this.repository = repository;
         this.options = options;
@@ -65,15 +68,15 @@ public final class IdempotentConsumer extends Step {
     /**
      * This idempotent consumer, with an option of the EIP, such as {@code eager=false}.
      */
-    public IdempotentConsumer option(String name, String value) {
-        return new IdempotentConsumer(expression, repository, options.with(name, value), block);
+    public IdempotentConsumerModel option(String name, String value) {
+        return new IdempotentConsumerModel(expression, repository, options.with(name, value), block);
     }
 
     /**
      * This idempotent consumer, with another repository.
      */
-    public IdempotentConsumer repository(Repository repository) {
-        return new IdempotentConsumer(expression, repository, options, block);
+    public IdempotentConsumerModel repository(Repository repository) {
+        return new IdempotentConsumerModel(expression, repository, options, block);
     }
 
     private boolean eager() {
@@ -92,7 +95,7 @@ public final class IdempotentConsumer extends Step {
         return options.bool("skipDuplicate", true);
     }
 
-    private String key(Message m) {
+    private String key(VerifyMessage m) {
         return switch (expression) {
             case "${body}" -> m.body();
             case "${header.CamelFileName}", "${file:name}" -> m.name();
@@ -117,7 +120,7 @@ public final class IdempotentConsumer extends Step {
 
     @Override
     List<String> limitations() {
-        if (key(new Message("", "")) == null) {
+        if (key(new VerifyMessage("", "")) == null) {
             return List.of("the key " + expression + " is not one the model can evaluate (${body} or"
                            + " ${header.CamelFileName})");
         }
@@ -148,7 +151,7 @@ public final class IdempotentConsumer extends Step {
 
     @Override
     void process(Search.Successors next, Exchange x) {
-        Message m = next.message(x);
+        VerifyMessage m = next.message(x);
         String key = key(m);
         Change change = next.branch();
         String storer = change.storer(repository, key);
@@ -179,7 +182,7 @@ public final class IdempotentConsumer extends Step {
 
     @Override
     void complete(Change change, Exchange x, Completion completion) {
-        Message m = change.message(x);
+        VerifyMessage m = change.message(x);
         if (x.failed()) {
             change.remove(repository, completion.key());
             change.event(new Event.KeyRemoved(completion.key()));

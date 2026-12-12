@@ -28,10 +28,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class E1AcceptanceTest {
 
-    static final Route E1 = Route.of(
-            new FileConsumer("target/input-files"),
+    static final VerifyRoute E1 = VerifyRoute.of(
+            new FileConsumerModel("target/input-files"),
             LocalStep.log(),
-            new IdempotentConsumer(
+            new IdempotentConsumerModel(
                     "${body}",
                     Repository.persistent("jpaIdempotentRepository")
                             .assumed("class JpaMessageIdRepository, from its @Produces method; its database is not in"
@@ -39,7 +39,8 @@ class E1AcceptanceTest {
                     LocalStep.log(),
                     new RemoteSend("http:costly-api-call").label("the API")));
 
-    static final Bounds BOUNDS = Bounds.of(new Message("f1", "A"), new Message("f2", "A"), new Message("f3", "B"));
+    static final Bounds BOUNDS
+            = Bounds.of(new VerifyMessage("f1", "A"), new VerifyMessage("f2", "A"), new VerifyMessage("f3", "B"));
 
     @Test
     void givesTheVerdictsOfTheDesign() {
@@ -56,7 +57,7 @@ class E1AcceptanceTest {
         assertThat(TextReport.render(E1, BOUNDS)).isEqualTo(
                 """
                         Route    file:target/input-files -> log -> idempotentConsumer(${body}) -> log -> http:costly-api-call
-                        Models   file, idempotentConsumer (Camel 4.24.0); http:costly-api-call is a remote send
+                        Models   file, idempotentConsumer (Camel 4.25.0); http:costly-api-call is a remote send
                         Assumed  jpaIdempotentRepository is persistent (class JpaMessageIdRepository, from its @Produces method; its database
                                  is not in the route files)
                                  idempotentConsumer eager=true (default), removeOnFailure=true (default)

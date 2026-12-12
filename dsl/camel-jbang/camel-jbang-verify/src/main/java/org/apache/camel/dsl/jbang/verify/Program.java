@@ -40,16 +40,16 @@ final class Program {
     record Instr(Step step, int enter, int end) {
     }
 
-    private final Route route;
+    private final VerifyRoute route;
     private final List<Instr> instrs = new ArrayList<>();
-    private final Map<String, Message> messages = new LinkedHashMap<>();
+    private final Map<String, VerifyMessage> messages = new LinkedHashMap<>();
 
     /**
      * Compiles the route, with each step that is a key of {@code replace} replaced by its value.
      */
-    Program(Route route, Bounds bounds, Map<Step, Step> replace) {
+    Program(VerifyRoute route, Bounds bounds, Map<Step, Step> replace) {
         this.route = route;
-        for (Message m : bounds.messages()) {
+        for (VerifyMessage m : bounds.messages()) {
             messages.put(m.name(), m);
         }
         compile(route.steps(), replace);
@@ -61,7 +61,7 @@ final class Program {
             int index = instrs.size();
             instrs.add(null);
             int end = -1;
-            if (step instanceof IdempotentConsumer) {
+            if (step instanceof IdempotentConsumerModel) {
                 compile(step.block(), replace);
                 end = instrs.size();
                 instrs.add(new Instr(null, index, -1));
@@ -70,7 +70,7 @@ final class Program {
         }
     }
 
-    FileConsumer input() {
+    FileConsumerModel input() {
         return route.input();
     }
 
@@ -89,11 +89,11 @@ final class Program {
         return instrs.stream().noneMatch(i -> i.step() instanceof RemoteSend);
     }
 
-    Message message(String name) {
+    VerifyMessage message(String name) {
         return messages.get(name);
     }
 
-    List<Message> messages() {
+    List<VerifyMessage> messages() {
         return List.copyOf(messages.values());
     }
 

@@ -27,25 +27,25 @@ sealed interface Event {
     /**
      * A file consumer reads a file.
      */
-    record Read(Message m) implements Event {
+    record Read(VerifyMessage m) implements Event {
     }
 
     /**
      * A file consumer stores the name of a file in its idempotent repository.
      */
-    record NameStored(Message m, String repository) implements Event {
+    record NameStored(VerifyMessage m, String repository) implements Event {
     }
 
     /**
      * A file consumer removes the name of a failed file from its idempotent repository.
      */
-    record NameRemoved(Message m, String repository) implements Event {
+    record NameRemoved(VerifyMessage m, String repository) implements Event {
     }
 
     /**
      * The idempotent consumer at {@code pc} stores a key.
      */
-    record KeyStored(String key, Message m, boolean eager, int pc) implements Event {
+    record KeyStored(String key, VerifyMessage m, boolean eager, int pc) implements Event {
     }
 
     /**
@@ -58,7 +58,7 @@ sealed interface Event {
      * The idempotent consumer at {@code pc} finds the key stored already, by {@code storer}, and skips the message or
      * not.
      */
-    record Duplicate(String key, Message m, String storer, boolean skipped, int pc) implements Event {
+    record Duplicate(String key, VerifyMessage m, String storer, boolean skipped, int pc) implements Event {
     }
 
     /**
@@ -70,25 +70,25 @@ sealed interface Event {
     /**
      * A remote call happens.
      */
-    record Done(RemoteSend step, Message m) implements Event {
+    record Done(RemoteSend step, VerifyMessage m) implements Event {
     }
 
     /**
      * A remote call fails.
      */
-    record CallFailed(RemoteSend step, Message m) implements Event {
+    record CallFailed(RemoteSend step, VerifyMessage m) implements Event {
     }
 
     /**
      * A file consumer moves the file to {@code to}, or deletes it when {@code to} is null.
      */
-    record Moved(Message m, String to) implements Event {
+    record Moved(VerifyMessage m, String to) implements Event {
     }
 
     /**
      * A file consumer leaves the file in its inbox.
      */
-    record Stays(Message m, String note) implements Event {
+    record Stays(VerifyMessage m, String note) implements Event {
     }
 
     /**
@@ -110,7 +110,7 @@ sealed interface Event {
      * The exchange in flight when the JVM goes down: its message, the remote call it is at (or null), and whether an
      * idempotent consumer with {@code eager=false} has yet to store its key.
      */
-    record InFlight(Message m, RemoteSend next, boolean keyPending) {
+    record InFlight(VerifyMessage m, RemoteSend next, boolean keyPending) {
     }
 
     /**

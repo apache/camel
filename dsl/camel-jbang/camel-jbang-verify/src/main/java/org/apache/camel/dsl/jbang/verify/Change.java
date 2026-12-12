@@ -83,7 +83,7 @@ final class Change {
         events.add(event);
     }
 
-    Message message(Exchange x) {
+    VerifyMessage message(Exchange x) {
         return program.message(x.message());
     }
 
@@ -155,7 +155,7 @@ final class Change {
         }
         Step at = exchange.failed() || exchange.pc() == program.size() ? null : program.instr(exchange.pc()).step();
         boolean keyPending = exchange.completions().stream()
-                .anyMatch(c -> program.owner(c) instanceof IdempotentConsumer ic && ic.acts(c, false));
+                .anyMatch(c -> program.owner(c) instanceof IdempotentConsumerModel ic && ic.acts(c, false));
         return new Event.InFlight(message(exchange), at instanceof RemoteSend send ? send : null, keyPending);
     }
 

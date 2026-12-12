@@ -36,7 +36,7 @@ public final class TextReport {
     private TextReport() {
     }
 
-    public static String render(Route route, Bounds bounds) {
+    public static String render(VerifyRoute route, Bounds bounds) {
         Program program = new Program(route, bounds, Map.of());
         Result result = Verifier.check(route, bounds);
         List<String> out = new ArrayList<>();
@@ -68,7 +68,7 @@ public final class TextReport {
         return String.join("\n", out) + "\n";
     }
 
-    private static void otherSettings(List<String> out, Route route, Bounds bounds, Program program) {
+    private static void otherSettings(List<String> out, VerifyRoute route, Bounds bounds, Program program) {
         List<String> lines = new ArrayList<>();
         for (Model model : program.models()) {
             if (!(model instanceof Step step)) {

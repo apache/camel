@@ -87,9 +87,10 @@ final class Story {
                         boolean again = !read.add(r.m().name());
                         line.add(r.m().name() + (again ? " is read again." : " (body " + r.m().body() + ") is read."));
                     }
-                    case Event.NameStored n -> line.add("The name " + n.m().name() + " is stored in " + n.repository() + ".");
+                    case Event.NameStored n ->
+                        line.add("The path of " + n.m().name() + " is stored in " + n.repository() + ".");
                     case Event.NameRemoved n ->
-                        line.add("The name " + n.m().name() + " is removed from " + n.repository() + ".");
+                        line.add("The path of " + n.m().name() + " is removed from " + n.repository() + ".");
                     case Event.KeyStored k -> {
                         storedAt.put(k.pc() + "/" + k.key(), i);
                         String note = k.eager() && causesLoss(run.last(), k) ? " (eager=true)" : "";
@@ -138,7 +139,7 @@ final class Story {
      * Why the run breaks the property, in a few words that start in lower case.
      */
     String explain(Run run, Property property) {
-        Message m = run.violation().message();
+        VerifyMessage m = run.violation().message();
         RemoteSend effect = run.violation().effect();
         if (property == Property.NO_LOSS) {
             String where = "skipped by its consumer";
@@ -211,7 +212,7 @@ final class Story {
     }
 
     private String ending(Run run, Property property) {
-        Message m = run.violation().message();
+        VerifyMessage m = run.violation().message();
         RemoteSend effect = run.violation().effect();
         if (property == Property.NO_DUPLICATE_EFFECT) {
             return "So " + m.name() + " " + effect.twice() + ".";

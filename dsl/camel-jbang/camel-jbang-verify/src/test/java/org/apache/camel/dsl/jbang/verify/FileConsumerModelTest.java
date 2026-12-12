@@ -30,52 +30,52 @@ import static org.assertj.core.api.Assertions.assertThat;
 class FileConsumerModelTest {
 
     private static final RemoteSend API = new RemoteSend("http:api").label("the API");
-    private static final Bounds ONE = Bounds.of(new Message("f1", "A"));
+    private static final Bounds ONE = Bounds.of(new VerifyMessage("f1", "A"));
 
-    private static Walk walk(FileConsumer consumer) {
-        return new Walk(Route.of(consumer, API), ONE);
+    private static Walk walk(FileConsumerModel consumer) {
+        return new Walk(VerifyRoute.of(consumer, API), ONE);
     }
 
     @Test
     void movesTheFileWhenTheExchangeCompletes() {
-        Walk walk = walk(new FileConsumer("in")).take(Event.Read.class).take(Event.Done.class);
+        Walk walk = walk(new FileConsumerModel("in")).take(Event.Read.class).take(Event.Done.class);
         assertThat(walk.state.inbox()).containsExactly("f1");
 
         walk.take(Event.Moved.class);
 
-        assertThat(walk.events).containsExactly(new Event.Moved(new Message("f1", "A"), ".camel"));
+        assertThat(walk.events).containsExactly(new Event.Moved(new VerifyMessage("f1", "A"), ".camel"));
         assertThat(walk.state.inbox()).isEmpty();
         assertThat(walk.state.exchange()).isNull();
     }
 
     @Test
     void deletesTheFileWithDelete() {
-        Walk walk = walk(new FileConsumer("in").option("delete", "true"))
+        Walk walk = walk(new FileConsumerModel("in").option("delete", "true"))
                 .take(Event.Read.class).take(Event.Done.class).take(Event.Moved.class);
 
-        assertThat(walk.events).containsExactly(new Event.Moved(new Message("f1", "A"), null));
+        assertThat(walk.events).containsExactly(new Event.Moved(new VerifyMessage("f1", "A"), null));
         assertThat(walk.state.inbox()).isEmpty();
     }
 
     @Test
     void deletesTheFileWithNoopAndDelete() {
         // delete wins over noop, as in FileProcessStrategyFactory
-        FileConsumer consumer = new FileConsumer("in").option("noop", "true").option("delete", "true")
+        FileConsumerModel consumer = new FileConsumerModel("in").option("noop", "true").option("delete", "true")
                 .idempotentRepository(Repository.persistent("names"));
 
         Walk walk = walk(consumer).take(Event.Read.class).take(Event.Done.class).take(Event.Moved.class);
 
-        assertThat(walk.events).containsExactly(new Event.Moved(new Message("f1", "A"), null));
+        assertThat(walk.events).containsExactly(new Event.Moved(new VerifyMessage("f1", "A"), null));
         assertThat(walk.state.inbox()).isEmpty();
-        FileConsumer notIdempotent = consumer.option("idempotent", "false");
-        assertThat(Verifier.check(Route.of(notIdempotent, API), ONE).limitations()).isEmpty();
-        FileConsumer noRepository = new FileConsumer("in").option("noop", "true").option("delete", "true");
-        assertThat(Verifier.check(Route.of(noRepository, API), ONE).limitations()).isEmpty();
+        FileConsumerModel notIdempotent = consumer.option("idempotent", "false");
+        assertThat(Verifier.check(VerifyRoute.of(notIdempotent, API), ONE).limitations()).isEmpty();
+        FileConsumerModel noRepository = new FileConsumerModel("in").option("noop", "true").option("delete", "true");
+        assertThat(Verifier.check(VerifyRoute.of(noRepository, API), ONE).limitations()).isEmpty();
     }
 
     @Test
     void leavesAFailedFileInTheInboxToBeReadAgain() {
-        Walk walk = walk(new FileConsumer("in")).take(Event.Read.class).take(Event.CallFailed.class);
+        Walk walk = walk(new FileConsumerModel("in")).take(Event.Read.class).take(Event.CallFailed.class);
         assertThat(walk.state.failures()).isEqualTo(1);
 
         walk.take(Event.Stays.class);
@@ -86,11 +86,11 @@ class FileConsumerModelTest {
 
     @Test
     void movesAFailedFileWithMoveFailed() {
-        Walk walk = walk(new FileConsumer("in").option("moveFailed", ".error"))
+        Walk walk = walk(new FileConsumerModel("in").option("moveFailed", ".error"))
                 .take(Event.Read.class).take(Event.CallFailed.class).take(Event.Moved.class);
 
-        assertThat(walk.events).containsExactly(new Event.Moved(new Message("f1", "A"), ".error"));
-        Result result = Verifier.check(Route.of(new FileConsumer("in").option("moveFailed", ".error"), API), ONE);
+        assertThat(walk.events).containsExactly(new Event.Moved(new VerifyMessage("f1", "A"), ".error"));
+        Result result = Verifier.check(VerifyRoute.of(new FileConsumerModel("in").option("moveFailed", ".error"), API), ONE);
         assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
         assertThat(result.story(Property.NO_LOSS)).containsExactly(
                 "  1. f1 (body A) is read. The call to the API with A fails. f1 is moved to .error.",
@@ -99,7 +99,7 @@ class FileConsumerModelTest {
 
     @Test
     void readsTheFileAgainAfterACrash() {
-        Walk walk = walk(new FileConsumer("in")).take(Event.Read.class).take(Event.Down.class);
+        Walk walk = walk(new FileConsumerModel("in")).take(Event.Read.class).take(Event.Down.class);
         assertThat(walk.state.up()).isFalse();
         assertThat(walk.state.exchange()).isNull();
         assertThat(walk.state.inbox()).containsExactly("f1");
@@ -111,24 +111,40 @@ class FileConsumerModelTest {
 
     @Test
     void storesTheNameWhenAPollPicksTheFile() {
-        FileConsumer consumer = new FileConsumer("in").option("idempotent", "true")
+        FileConsumerModel consumer = new FileConsumerModel("in").option("idempotent", "true")
                 .idempotentRepository(Repository.persistent("names"));
 
         Walk walk = walk(consumer).take(Event.Read.class);
 
-        assertThat(walk.keys("names")).containsEntry("f1", "f1");
+        assertThat(walk.keys("names")).containsEntry("in/f1", "f1");
         // the name survives the crash in a persistent repository, so the restart does not read the file again
         walk.take(Event.Down.class).take(Event.Restart.class);
         assertThat(walk.state.inbox()).containsExactly("f1");
         assertThat(walk.next()).doesNotContain("Read");
-        Result result = Verifier.check(Route.of(consumer, API), ONE);
+        Result result = Verifier.check(VerifyRoute.of(consumer, API), ONE);
         assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
         assertThat(result.explanation()).isEqualTo("a file can be skipped by its consumer before the API gets its body");
     }
 
     @Test
+    void keysTheFileByItsPathSoAnIdempotentConsumerByNameDoesNotMatchIt() {
+        // Camel keys the file by its absolute path (GenericFileConsumer.notUnique), while ${header.CamelFileName} is
+        // the relative name, so the two keys do not meet in a repository both use
+        Repository r = Repository.persistent("r");
+        FileConsumerModel consumer = new FileConsumerModel("in").option("idempotent", "true").idempotentRepository(r);
+        VerifyRoute route = VerifyRoute.of(consumer, new IdempotentConsumerModel("${header.CamelFileName}", r, API));
+
+        Walk walk = new Walk(route, ONE).take(Event.Read.class).take(Event.KeyStored.class);
+
+        assertThat(walk.keys("r")).containsEntry("in/f1", "f1").containsEntry("f1", "f1");
+        Result result = Verifier.check(route, ONE.withCrashes(0));
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.OK);
+    }
+
+    @Test
     void storesTheNameOnCompletionWithoutIdempotentEager() {
-        FileConsumer consumer = new FileConsumer("in").option("idempotent", "true").option("idempotentEager", "false")
+        FileConsumerModel consumer = new FileConsumerModel("in").option("idempotent", "true").option("idempotentEager", "false")
                 .idempotentRepository(Repository.persistent("names"));
 
         Walk walk = walk(consumer).take(Event.Read.class).take(Event.Done.class);
@@ -137,12 +153,12 @@ class FileConsumerModelTest {
         walk.take(Event.NameStored.class);
 
         assertThat(walk.events).hasSize(2).last().isInstanceOf(Event.Moved.class);
-        assertThat(walk.keys("names")).containsEntry("f1", "f1");
+        assertThat(walk.keys("names")).containsEntry("in/f1", "f1");
     }
 
     @Test
     void removesTheNameOfAFailedFile() {
-        FileConsumer consumer = new FileConsumer("in").option("idempotent", "true")
+        FileConsumerModel consumer = new FileConsumerModel("in").option("idempotent", "true")
                 .idempotentRepository(Repository.persistent("names"));
 
         Walk walk = walk(consumer).take(Event.Read.class).take(Event.CallFailed.class).take(Event.NameRemoved.class);
@@ -153,20 +169,21 @@ class FileConsumerModelTest {
 
     @Test
     void leavesTheFileWithNoopAndSkipsItAfterwards() {
-        FileConsumer consumer = new FileConsumer("in").option("noop", "true")
+        FileConsumerModel consumer = new FileConsumerModel("in").option("noop", "true")
                 .idempotentRepository(Repository.persistent("names"));
 
         Walk walk = walk(consumer).take(Event.Read.class).take(Event.Done.class).take(Event.Stays.class);
 
         assertThat(walk.state.inbox()).containsExactly("f1");
         assertThat(walk.next()).doesNotContain("Read");
-        assertThat(Verifier.check(Route.of(consumer, API), ONE.withCrashes(0)).guarantee()).isEqualTo("effectively once");
+        assertThat(Verifier.check(VerifyRoute.of(consumer, API), ONE.withCrashes(0)).guarantee()).isEqualTo("effectively once");
     }
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
             "preMove=.work | preMove: the file is moved before the route runs",
             "noop=true | noop=true without an idempotentRepository",
+            "noop=true,idempotent=true | noop=true without an idempotentRepository",
             "readLock=markerFile,readLockDeleteOrphanLockFiles=false | a crash leaves the .camelLock file",
             "readLock=changed,readLockDeleteOrphanLockFiles=false | readLock=changed with readLockDeleteOrphanLockFiles=false",
             "readLock=rename | (CAMEL-27913)",
@@ -174,35 +191,36 @@ class FileConsumerModelTest {
             "readLock=idempotent | the read locks that use an idempotent repository are not in the file model",
             "idempotent=true,idempotentKey=${file:name}-${file:size} | idempotentKey: the file model keys" })
     void doesNotCheckWhatTheModelCannotRepresent(String options, String rule) {
-        FileConsumer consumer = new FileConsumer("in");
+        FileConsumerModel consumer = new FileConsumerModel("in");
         for (String option : options.split(",")) {
             String[] nameValue = option.split("=");
             consumer = consumer.option(nameValue[0], nameValue[1]);
         }
 
-        Result result = Verifier.check(Route.of(consumer, API), ONE);
+        Result result = Verifier.check(VerifyRoute.of(consumer, API), ONE);
 
         assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.NOT_CHECKED);
         assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.NOT_CHECKED);
         assertThat(result.limitations()).singleElement().asString().startsWith(consumer.text() + ": ").contains(rule);
-        assertThat(TextReport.render(Route.of(consumer, API), ONE)).contains("NoLoss              n/a      not checked");
+        assertThat(TextReport.render(VerifyRoute.of(consumer, API), ONE)).contains("NoLoss              n/a      not checked");
     }
 
     @Test
     void noopWithoutIdempotentIsNotChecked() {
-        FileConsumer consumer = new FileConsumer("in").option("noop", "true").option("idempotent", "false");
+        FileConsumerModel consumer = new FileConsumerModel("in").option("noop", "true").option("idempotent", "false");
 
-        Result result = Verifier.check(Route.of(consumer, API), ONE);
+        Result result = Verifier.check(VerifyRoute.of(consumer, API), ONE);
 
         assertThat(result.limitations()).singleElement().asString().contains("read again on every poll");
     }
 
     @Test
     void theReadLocksThatCleanUpTheirMarkerAreChecked() {
-        FileConsumer markerFile = new FileConsumer("in").option("readLock", "markerFile");
-        FileConsumer rename = new FileConsumer("in").option("readLock", "rename").option("readLockMarkerFile", "false");
+        FileConsumerModel markerFile = new FileConsumerModel("in").option("readLock", "markerFile");
+        FileConsumerModel rename
+                = new FileConsumerModel("in").option("readLock", "rename").option("readLockMarkerFile", "false");
 
-        assertThat(Verifier.check(Route.of(markerFile, API), ONE).limitations()).isEmpty();
-        assertThat(Verifier.check(Route.of(rename, API), ONE).limitations()).isEmpty();
+        assertThat(Verifier.check(VerifyRoute.of(markerFile, API), ONE).limitations()).isEmpty();
+        assertThat(Verifier.check(VerifyRoute.of(rename, API), ONE).limitations()).isEmpty();
     }
 }
