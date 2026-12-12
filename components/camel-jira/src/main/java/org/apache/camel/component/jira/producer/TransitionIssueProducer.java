@@ -21,7 +21,6 @@ import java.net.URI;
 import com.atlassian.jira.rest.client.api.IssueRestClient;
 import com.atlassian.jira.rest.client.api.JiraRestClient;
 import com.atlassian.jira.rest.client.api.domain.Comment;
-import com.atlassian.jira.rest.client.api.domain.Issue;
 import com.atlassian.jira.rest.client.api.domain.input.TransitionInput;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.jira.JiraEndpoint;
@@ -46,14 +45,17 @@ public class TransitionIssueProducer extends DefaultProducer {
             throw new IllegalArgumentException(
                     "Missing exchange input header named 'CamelJiraIssueTransitionId', it should specify the transition id.");
         }
-        JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
+        JiraEndpoint endpoint = (JiraEndpoint) getEndpoint();
+        JiraRestClient client = endpoint.getClient();
         IssueRestClient issueClient = client.getIssueClient();
-        Issue issue = issueClient.getIssue(issueKey).claim();
+        // read the issue first, so that an issue that does not exist fails the exchange
+        issueClient.getIssue(issueKey).claim();
+        String jiraUrl = endpoint.getConfiguration().getJiraUrl();
         TransitionInput transitionInput = new TransitionInput(transitionId);
-        issueClient.transition(issue, transitionInput);
+        issueClient.transition(JiraIssueUris.transitionsUri(jiraUrl, issueKey), transitionInput);
         // add a comment in an additional operation as using the TransitionInput doesn't add the comment.
         if (commentStr != null) {
-            URI commentsUri = issue.getCommentsUri();
+            URI commentsUri = JiraIssueUris.commentsUri(jiraUrl, issueKey);
             // there is a bug in addComment, it doesn't use the author parameter to add the comment
             // it uses the authenticated username. https://ecosystem.atlassian.net/browse/JRJC-241
             issueClient.addComment(commentsUri, Comment.valueOf(commentStr));
