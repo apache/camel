@@ -326,7 +326,7 @@ public class MongoDbKeyValueRepository extends ServiceSupport implements KeyValu
                                         + value.getClass().getSimpleName() + "): it was not written by this repository");
     }
 
-    // the value that a put or delete replaced: an entry that cannot be read does not make the write fail
+    // the value that a put or delete overwrote or removed: an entry that cannot be read does not make the write fail
     private static Object previousValueOf(Document entry, String key) {
         if (isExpired(entry)) {
             return null;
@@ -334,7 +334,7 @@ public class MongoDbKeyValueRepository extends ServiceSupport implements KeyValu
         try {
             return valueOf(entry, key);
         } catch (IllegalStateException e) {
-            LOG.warn("Replaced an entry that cannot be read: {}", e.getMessage());
+            LOG.warn("Overwrote or deleted an entry that cannot be read: {}", e.getMessage());
             return null;
         }
     }
