@@ -686,10 +686,17 @@ public class DoclingProducer extends DefaultProducer {
             chunkerOptionsBuilder.useMarkdownTables(configuration.getChunkingUseMarkdownTables());
         }
 
+        // Build conversion options to apply OCR, pipeline and other settings to the chunking operation
+        OcrSettings ocrSettings = resolveOcrSettings(exchange);
+        ConvertDocumentOptions.Builder optionsBuilder = ConvertDocumentOptions.builder();
+        applyConfigurationToOptions(optionsBuilder, ocrSettings);
+        ConvertDocumentOptions convertOptions = optionsBuilder.build();
+
         // Build the request
         HybridChunkDocumentRequest.Builder requestBuilder = HybridChunkDocumentRequest.builder();
         addSourceToChunkRequest(requestBuilder, inputPath);
         requestBuilder.chunkingOptions(chunkerOptionsBuilder.build());
+        requestBuilder.options(convertOptions);
 
         HybridChunkDocumentRequest request = requestBuilder.build();
         ChunkDocumentResponse response = doclingServeApi.chunkSourceWithHybridChunker(request);
@@ -725,10 +732,17 @@ public class DoclingProducer extends DefaultProducer {
             chunkerOptionsBuilder.useMarkdownTables(configuration.getChunkingUseMarkdownTables());
         }
 
+        // Build conversion options to apply OCR, pipeline and other settings to the chunking operation
+        OcrSettings ocrSettings = resolveOcrSettings(exchange);
+        ConvertDocumentOptions.Builder optionsBuilder = ConvertDocumentOptions.builder();
+        applyConfigurationToOptions(optionsBuilder, ocrSettings);
+        ConvertDocumentOptions convertOptions = optionsBuilder.build();
+
         // Build the request
         HierarchicalChunkDocumentRequest.Builder requestBuilder = HierarchicalChunkDocumentRequest.builder();
         addSourceToChunkRequest(requestBuilder, inputPath);
         requestBuilder.chunkingOptions(chunkerOptionsBuilder.build());
+        requestBuilder.options(convertOptions);
 
         HierarchicalChunkDocumentRequest request = requestBuilder.build();
         ChunkDocumentResponse response = doclingServeApi.chunkSourceWithHierarchicalChunker(request);
@@ -2094,7 +2108,13 @@ public class DoclingProducer extends DefaultProducer {
     private String executeDoclingCommand(String inputPath, String outputFormat, Exchange exchange) throws Exception {
         LOG.debug("DoclingProducer executing Docling command for input: {} with format: {}", inputPath, outputFormat);
         // Create secure temporary output directory with restrictive permissions
+        // Note: If OUTPUT_FILE_PATH header is set, buildDoclingCommand will pass it to --output,
+        // but we still create a temp dir in case of errors (the CLI may still write to current dir)
         Path tempOutputDir = createSecureTempDir();
+
+        // Track whether the header specifies an output directory
+        String headerOutputPath = exchange.getIn().getHeader(DoclingHeaders.OUTPUT_FILE_PATH, String.class);
+        boolean useHeaderOutputDir = headerOutputPath != null;
 
         try {
             List<String> command = buildDoclingCommand(inputPath, outputFormat, exchange, tempOutputDir.toString());
@@ -2112,9 +2132,11 @@ public class DoclingProducer extends DefaultProducer {
             StringBuilder output = new StringBuilder();
             StringBuilder error = new StringBuilder();
 
-            // Read stdout and stderr concurrently to prevent deadlock.
-            // If stderr fills the OS pipe buffer (~64KB) while we're blocked
-            // reading stdout, the process would hang waiting to write to stderr.
+            // Read stdout and stderr concurrently to prevent deadlock and apply timeout correctly.
+            // If we read stdout synchronously (blocking until EOF) before calling waitFor with timeout,
+            // the timeout would only begin after stdout closes, so a hung process keeping stdout open
+            // would never time out. Reading both streams in separate threads allows the timeout to apply
+            // to the whole process lifetime.
             Thread stderrReader = new Thread(() -> {
                 try (BufferedReader errorReader = new BufferedReader(new InputStreamReader(process.getErrorStream()))) {
                     String line;
@@ -2128,17 +2150,24 @@ public class DoclingProducer extends DefaultProducer {
             stderrReader.setDaemon(true);
             stderrReader.start();
 
-            try (BufferedReader outputReader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-                String line;
-                while ((line = outputReader.readLine()) != null) {
-                    LOG.debug("Docling output: {}", line);
-                    output.append(line).append("\n");
+            Thread stdoutReader = new Thread(() -> {
+                try (BufferedReader outputReader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+                    String line;
+                    while ((line = outputReader.readLine()) != null) {
+                        LOG.debug("Docling output: {}", line);
+                        output.append(line).append("\n");
+                    }
+                } catch (IOException e) {
+                    LOG.debug("Error reading stdout: {}", e.getMessage());
                 }
-            }
+            }, "docling-stdout-reader");
+            stdoutReader.setDaemon(true);
+            stdoutReader.start();
 
             boolean finished = process.waitFor(configuration.getProcessTimeout(), TimeUnit.MILLISECONDS);
 
-            // Wait for stderr reader to finish (with a bounded wait to avoid hanging)
+            // Wait for stream readers to finish (with a bounded wait to avoid hanging)
+            stdoutReader.join(5000);
             stderrReader.join(5000);
 
             if (!finished) {
@@ -2153,21 +2182,28 @@ public class DoclingProducer extends DefaultProducer {
                         "Docling process failed with exit code " + exitCode + ". Error: " + error.toString());
             }
 
-            // Read the generated output file or return file path based on configuration
-            String result = readGeneratedOutputFile(tempOutputDir, inputPath, outputFormat);
-
-            // If contentInBody is false, we need to move the file to a permanent location
-            if (!configuration.isContentInBody()) {
-                result = moveOutputFileToFinalLocation(tempOutputDir, inputPath, outputFormat);
+            // Determine which directory to look for the output file
+            Path actualOutputDir;
+            if (useHeaderOutputDir) {
+                // The header was validated and used by buildDoclingCommand, so get the resolved path
+                actualOutputDir = resolveWithinOutputBaseDirectory(headerOutputPath);
+            } else {
+                actualOutputDir = tempOutputDir;
             }
+
+            // Read the generated output file or return file path based on configuration
+            String result = readGeneratedOutputFile(actualOutputDir, inputPath, outputFormat);
+
+            // If contentInBody is false, we need to move the file to a permanent location (unless already using header dir)
+            if (!configuration.isContentInBody() && !useHeaderOutputDir) {
+                result = moveOutputFileToFinalLocation(actualOutputDir, inputPath, outputFormat, exchange);
+            }
+            // else: contentInBody=true (already read content) or useHeaderOutputDir=true (already in final location)
 
             return result;
 
         } finally {
-            // Always clean up the temporary output directory. When contentInBody is true,
-            // the file content has been read into the exchange body. When contentInBody is false,
-            // the output file has been moved to its final location. In both cases (and on failure),
-            // the temp directory is no longer needed.
+            // Always clean up the temporary output directory
             deleteDirectory(tempOutputDir);
         }
     }
@@ -2216,7 +2252,9 @@ public class DoclingProducer extends DefaultProducer {
         }
     }
 
-    private String moveOutputFileToFinalLocation(Path tempOutputDir, String inputPath, String outputFormat) throws IOException {
+    private String moveOutputFileToFinalLocation(
+            Path tempOutputDir, String inputPath, String outputFormat, Exchange exchange)
+            throws IOException {
         // Find the generated output file
         Path inputFilePath = Paths.get(inputPath);
         String baseName = inputFilePath.getFileName().toString();
@@ -2239,15 +2277,37 @@ public class DoclingProducer extends DefaultProducer {
             }
         }
 
+        // For temp files (from String/byte[]/InputStream body) and URL inputs, we cannot place the output
+        // next to the input as the temp directory will be deleted or the input is not a local file.
+        // In these cases, we should either keep content in body or fail with a clear message.
+        if (isRemoteSource(inputPath)) {
+            throw new IOException(
+                    "Cannot use contentInBody=false with URL input (" + inputPath
+                                  + "). URLs have no parent directory to place the output file. "
+                                  + "Either set contentInBody=true to get the content in the message body, "
+                                  + "or use the " + DoclingHeaders.OUTPUT_FILE_PATH
+                                  + " header to specify an output directory.");
+        }
+
+        // Check if the input is a temp file that will be deleted
+        Path inputParent = inputFilePath.getParent();
+        if (inputParent != null && inputParent.toString().contains("docling-") && Files.isDirectory(inputParent)) {
+            // This looks like a temp directory - check if it's registered for cleanup
+            // If the input file is in a temp dir, we can't reliably place the output there
+            LOG.warn(
+                    "Input file {} appears to be in a temporary directory. With contentInBody=false, the output file would be placed next to the input, but the temp directory will be deleted when the exchange completes. Consider setting contentInBody=true or using the {} header to specify an output directory.",
+                    inputPath, DoclingHeaders.OUTPUT_FILE_PATH);
+        }
+
         // Create final output file in the same directory as input
-        Path finalOutputFile = inputFilePath.getParent().resolve(tempOutputFile.getFileName());
+        Path finalOutputFile = inputParent.resolve(tempOutputFile.getFileName());
 
         // Ensure we don't overwrite an existing file
         int counter = 1;
         while (Files.exists(finalOutputFile)) {
             String nameWithoutExt = baseName;
             String ext = extension;
-            finalOutputFile = inputFilePath.getParent().resolve(nameWithoutExt + "_" + counter + "." + ext);
+            finalOutputFile = inputParent.resolve(nameWithoutExt + "_" + counter + "." + ext);
             counter++;
         }
 
