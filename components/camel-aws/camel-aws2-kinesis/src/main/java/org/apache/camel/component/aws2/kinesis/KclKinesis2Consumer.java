@@ -25,19 +25,13 @@ import java.util.concurrent.TimeoutException;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
+import org.apache.camel.component.aws.common.AwsClientBuilderUtil;
 import org.apache.camel.support.DefaultConsumer;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
-import software.amazon.awssdk.auth.credentials.AwsSessionCredentials;
-import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider;
-import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
-import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.cloudwatch.CloudWatchAsyncClient;
-import software.amazon.awssdk.services.cloudwatch.CloudWatchAsyncClientBuilder;
 import software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient;
-import software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClientBuilder;
 import software.amazon.awssdk.services.kinesis.KinesisAsyncClient;
 import software.amazon.kinesis.common.ConfigsBuilder;
 import software.amazon.kinesis.coordinator.Scheduler;
@@ -64,6 +58,9 @@ public class KclKinesis2Consumer extends DefaultConsumer {
     private final Processor processor;
     private ExecutorService executor;
     private Scheduler schedulerKcl;
+    // Track clients this consumer created so they can be closed in doStop
+    private DynamoDbAsyncClient createdDynamoDbClient;
+    private CloudWatchAsyncClient createdCloudWatchClient;
 
     public KclKinesis2Consumer(Kinesis2Endpoint endpoint, Processor processor) {
         super(endpoint, processor);
@@ -90,53 +87,23 @@ public class KclKinesis2Consumer extends DefaultConsumer {
         KinesisAsyncClient kinesisAsyncClient = getEndpoint().getAsyncClient() != null
                 ? getEndpoint().getAsyncClient()
                 : getEndpoint().getConfiguration().getAmazonKinesisAsyncClient();
+
+        if (kinesisAsyncClient == null) {
+            throw new IllegalArgumentException(
+                    "KCL consumer requires an async client. Set asyncClient=true or provide amazonKinesisAsyncClient.");
+        }
         Kinesis2Configuration configuration = getEndpoint().getConfiguration();
         if (ObjectHelper.isEmpty(getEndpoint().getConfiguration().getDynamoDbAsyncClient())) {
-            DynamoDbAsyncClientBuilder clientBuilder = DynamoDbAsyncClient.builder();
-            if (ObjectHelper.isNotEmpty(configuration.getAccessKey())
-                    && ObjectHelper.isNotEmpty(configuration.getSecretKey())
-                    && ObjectHelper.isNotEmpty(configuration.getSessionToken())) {
-                clientBuilder = clientBuilder.credentialsProvider(StaticCredentialsProvider
-                        .create(AwsSessionCredentials.create(configuration.getAccessKey(), configuration.getSecretKey(),
-                                configuration.getSessionToken())));
-            } else if (ObjectHelper.isNotEmpty(configuration.getAccessKey())
-                    && ObjectHelper.isNotEmpty(configuration.getSecretKey())) {
-                clientBuilder = clientBuilder.credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(configuration.getAccessKey(), configuration.getSecretKey())));
-            } else if (ObjectHelper.isNotEmpty(configuration.getProfileCredentialsName())) {
-                clientBuilder = clientBuilder
-                        .credentialsProvider(
-                                ProfileCredentialsProvider.create(configuration.getProfileCredentialsName()));
-            }
-            if (ObjectHelper.isNotEmpty(configuration.getRegion())) {
-                clientBuilder = clientBuilder.region(Region.of(configuration.getRegion()));
-            }
-            dynamoDbAsyncClient
-                    = clientBuilder.build();
+            dynamoDbAsyncClient = AwsClientBuilderUtil.buildAsyncClient(
+                    configuration, DynamoDbAsyncClient::builder);
+            createdDynamoDbClient = dynamoDbAsyncClient;
         } else {
             dynamoDbAsyncClient = getEndpoint().getConfiguration().getDynamoDbAsyncClient();
         }
         if (ObjectHelper.isEmpty(getEndpoint().getConfiguration().getCloudWatchAsyncClient())) {
-            CloudWatchAsyncClientBuilder clientBuilder = CloudWatchAsyncClient.builder();
-            if (ObjectHelper.isNotEmpty(configuration.getAccessKey())
-                    && ObjectHelper.isNotEmpty(configuration.getSecretKey())
-                    && ObjectHelper.isNotEmpty(configuration.getSessionToken())) {
-                clientBuilder = clientBuilder.credentialsProvider(StaticCredentialsProvider
-                        .create(AwsSessionCredentials.create(configuration.getAccessKey(), configuration.getSecretKey(),
-                                configuration.getSessionToken())));
-            } else if (ObjectHelper.isNotEmpty(configuration.getAccessKey())
-                    && ObjectHelper.isNotEmpty(configuration.getSecretKey())) {
-                clientBuilder = clientBuilder.credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(configuration.getAccessKey(), configuration.getSecretKey())));
-            } else if (ObjectHelper.isNotEmpty(configuration.getProfileCredentialsName())) {
-                clientBuilder = clientBuilder
-                        .credentialsProvider(
-                                ProfileCredentialsProvider.create(configuration.getProfileCredentialsName()));
-            }
-            if (ObjectHelper.isNotEmpty(configuration.getRegion())) {
-                clientBuilder = clientBuilder.region(Region.of(configuration.getRegion()));
-            }
-            cloudWatchAsyncClient = clientBuilder.build();
+            cloudWatchAsyncClient = AwsClientBuilderUtil.buildAsyncClient(
+                    configuration, CloudWatchAsyncClient::builder);
+            createdCloudWatchClient = cloudWatchAsyncClient;
         } else {
             cloudWatchAsyncClient = getEndpoint().getConfiguration().getCloudWatchAsyncClient();
         }
@@ -172,6 +139,15 @@ public class KclKinesis2Consumer extends DefaultConsumer {
             LOG.debug("Completed, shutting down now.");
         }
         this.executor = null;
+        // Close clients this consumer created
+        if (createdDynamoDbClient != null) {
+            createdDynamoDbClient.close();
+            createdDynamoDbClient = null;
+        }
+        if (createdCloudWatchClient != null) {
+            createdCloudWatchClient.close();
+            createdCloudWatchClient = null;
+        }
         super.doStop();
     }
 
@@ -302,7 +278,7 @@ public class KclKinesis2Consumer extends DefaultConsumer {
             exchange.getMessage().setHeader(Kinesis2Constants.SHARD_ID, shardId);
             exchange.getMessage().setHeader(Kinesis2Constants.STREAM_NAME, endpoint.getConfiguration().getStreamName());
             if (dataRecord.approximateArrivalTimestamp() != null) {
-                long ts = dataRecord.approximateArrivalTimestamp().getEpochSecond() * 1000;
+                long ts = dataRecord.approximateArrivalTimestamp().toEpochMilli();
                 exchange.getMessage().setHeader(Kinesis2Constants.MESSAGE_TIMESTAMP, ts);
             }
             return exchange;
