@@ -41,6 +41,7 @@ import org.kiwiproject.consul.model.ConsulResponse;
 import org.kiwiproject.consul.model.kv.Value;
 import org.kiwiproject.consul.model.session.ImmutableSession;
 import org.kiwiproject.consul.model.session.SessionInfo;
+import org.kiwiproject.consul.option.ImmutablePutOptions;
 import org.kiwiproject.consul.option.QueryOptions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -91,7 +92,9 @@ final class ConsulClusterView extends AbstractCamelClusterView {
             return Collections.emptyList();
         }
 
-        return sessionClient.listSessions().stream().filter(i -> i.getName().orElse("").equals(getNamespace()))
+        String dc = configuration.getDatacenter();
+        return (dc != null ? sessionClient.listSessions(dc) : sessionClient.listSessions()).stream()
+                .filter(i -> i.getName().orElse("").equals(getNamespace()))
                 .map(ConsulClusterMember::new).collect(Collectors.toList());
     }
 
@@ -101,6 +104,14 @@ final class ConsulClusterView extends AbstractCamelClusterView {
             client = configuration.createConsulClient(getCamelContext());
             sessionClient = client.sessionClient();
             keyValueClient = client.keyValueClient();
+
+            if (configuration.getBlockSeconds() != null
+                    && configuration.getBlockSeconds() >= configuration.getSessionTtl()) {
+                LOGGER.warn(
+                        "blockSeconds ({}) is greater than or equal to sessionTtl ({}): the session may expire"
+                            + " before the blocking query returns, causing unnecessary session failures.",
+                        configuration.getBlockSeconds(), configuration.getSessionTtl());
+            }
 
             sessionId.set(createSession());
             LOGGER.debug("Acquired session with id '{}'", sessionId.get());
@@ -140,8 +151,13 @@ final class ConsulClusterView extends AbstractCamelClusterView {
                 // releases the lock. The view gives up its session and the leadership anyway, so that a stopped view
                 // is not leader and a new start takes part in the leader election with a new session
                 try {
+                    String dc = configuration.getDatacenter();
                     try {
-                        if (keyValueClient.releaseLock(this.path, sid)) {
+                        boolean released = dc != null
+                                ? keyValueClient.putValue(this.path, "", 0,
+                                        ImmutablePutOptions.builder().release(sid).dc(dc).build())
+                                : keyValueClient.releaseLock(this.path, sid);
+                        if (released) {
                             LOGGER.debug("Successfully released lock on path '{}' with id '{}'", path, sid);
                         }
                     } catch (Exception e) {
@@ -149,7 +165,11 @@ final class ConsulClusterView extends AbstractCamelClusterView {
                         LOGGER.debug("Failed to release the lock on path '{}' with id '{}'", path, sid, e);
                     }
                     try {
-                        sessionClient.destroySession(sid);
+                        if (dc != null) {
+                            sessionClient.destroySession(sid, dc);
+                        } else {
+                            sessionClient.destroySession(sid);
+                        }
                     } catch (Exception e) {
                         LOGGER.warn("Failed to destroy session with id '{}': {}", sid, e.getMessage());
                         LOGGER.debug("Failed to destroy session with id '{}'", sid, e);
@@ -165,15 +185,16 @@ final class ConsulClusterView extends AbstractCamelClusterView {
     }
 
     private String createSession() {
-        return sessionClient
-                .createSession(ImmutableSession.builder().name(getNamespace()).ttl(configuration.getSessionTtl() + "s")
-                        .lockDelay(configuration.getSessionLockDelay() + "s").build())
-                .getId();
+        String dc = configuration.getDatacenter();
+        ImmutableSession session = ImmutableSession.builder().name(getNamespace()).ttl(configuration.getSessionTtl() + "s")
+                .lockDelay(configuration.getSessionLockDelay() + "s").build();
+        return (dc != null ? sessionClient.createSession(session, dc) : sessionClient.createSession(session)).getId();
     }
 
     private void renewSession(String sid) {
         try {
-            if (sessionClient.renewSession(sid).isPresent()) {
+            String dc = configuration.getDatacenter();
+            if ((dc != null ? sessionClient.renewSession(dc, sid) : sessionClient.renewSession(sid)).isPresent()) {
                 return;
             }
         } catch (ConsulException e) {
@@ -217,9 +238,18 @@ final class ConsulClusterView extends AbstractCamelClusterView {
         sessionIdLock.lock();
         try {
             String sid = sessionId.get();
-
-            return (sid != null)
-                    && sessionClient.getSessionInfo(sid).map(si -> keyValueClient.acquireLock(path, sid)).orElse(Boolean.FALSE);
+            if (sid == null) {
+                return false;
+            }
+            String dc = configuration.getDatacenter();
+            if (dc != null) {
+                return sessionClient.getSessionInfo(sid, dc)
+                        .map(si -> keyValueClient.putValue(path, "", 0,
+                                ImmutablePutOptions.builder().acquire(sid).dc(dc).build()))
+                        .orElse(Boolean.FALSE);
+            }
+            return sessionClient.getSessionInfo(sid)
+                    .map(si -> keyValueClient.acquireLock(path, sid)).orElse(Boolean.FALSE);
         } finally {
             sessionIdLock.unlock();
         }
@@ -411,8 +441,11 @@ final class ConsulClusterView extends AbstractCamelClusterView {
 
             if (isCurrent()) {
                 // Watch for changes
-                keyValueClient.getValue(path,
-                        QueryOptions.blockSeconds(configuration.getSessionRefreshInterval(), index.get()).build(), this);
+                var queryBuilder = QueryOptions.blockSeconds(configuration.getBlockSeconds(), index.get());
+                if (configuration.getDatacenter() != null) {
+                    queryBuilder.datacenter(configuration.getDatacenter());
+                }
+                keyValueClient.getValue(path, queryBuilder.build(), this);
 
                 // Refresh session
                 renewSession(sid);

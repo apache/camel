@@ -45,7 +45,10 @@ public final class ConsulClusterService extends AbstractCamelClusterService<Cons
                             + " key, named rootPath/namespace.",
               defaultValue = "/camel")
     private String rootPath;
-    @Metadata(description = "Not used: the cluster service always uses the datacenter of the Consul agent.")
+    @Metadata(description = "The datacenter passed to all Consul operations: the blocking watch query that watches"
+                            + " the lock key, session operations (createSession, renewSession, destroySession),"
+                            + " and key-value operations (acquireLock, releaseLock). When not set, the datacenter"
+                            + " of the Consul agent is used.")
     private String datacenter;
     @Metadata(label = "security", description = "The SSL configuration of the HTTPS connection to the Consul agent.")
     private SSLContextParameters sslContextParameters;
@@ -84,13 +87,13 @@ public final class ConsulClusterService extends AbstractCamelClusterService<Cons
                             + " session can acquire the lock it held for this time. Consul accepts 0 to 60 seconds.",
               defaultValue = "5")
     private int sessionLockDelay;
-    @Metadata(description = "The wait time in seconds of the blocking query that watches the lock key; the session is renewed"
-                            + " after each answer, so keep it well below sessionTtl. Also the time to wait before watching"
-                            + " again after a failed query.",
+    @Metadata(description = "The time in seconds to wait before watching again after a failed query. The session is renewed"
+                            + " before each watch attempt, so keep it well below sessionTtl.",
               defaultValue = "5")
     private int sessionRefreshInterval;
     @Metadata(label = "advanced",
-              description = "Not used: the blocking query that watches the lock key waits sessionRefreshInterval seconds.",
+              description = "The wait time in seconds of the blocking query that watches the lock key. The session is"
+                            + " renewed after each answer; keep it well below sessionTtl.",
               defaultValue = "10")
     private int blockSeconds;
     @Metadata(label = "advanced",
