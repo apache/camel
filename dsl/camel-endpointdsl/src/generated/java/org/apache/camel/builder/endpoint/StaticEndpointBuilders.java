@@ -13647,6 +13647,54 @@ public class StaticEndpointBuilders {
         return MicrometerEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
     /**
+     * Microsoft Teams (camel-microsoft-teams)
+     * Receive the new messages of a Microsoft Teams channel and post messages
+     * to it.
+     * 
+     * Category: chat
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-microsoft-teams
+     * 
+     * Syntax: <code>microsoft-teams:teamId/channelId</code>
+     * 
+     * Path parameter: teamId (required)
+     * The ID of the team that owns the channel.
+     * 
+     * Path parameter: channelId (required)
+     * The ID of the channel to read messages from and post messages to.
+     * 
+     * @param path teamId/channelId
+     * @return the dsl builder
+     */
+    public static MicrosoftTeamsEndpointBuilderFactory.MicrosoftTeamsEndpointBuilder microsoftTeams(String path) {
+        return microsoftTeams("microsoft-teams", path);
+    }
+    /**
+     * Microsoft Teams (camel-microsoft-teams)
+     * Receive the new messages of a Microsoft Teams channel and post messages
+     * to it.
+     * 
+     * Category: chat
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-microsoft-teams
+     * 
+     * Syntax: <code>microsoft-teams:teamId/channelId</code>
+     * 
+     * Path parameter: teamId (required)
+     * The ID of the team that owns the channel.
+     * 
+     * Path parameter: channelId (required)
+     * The ID of the channel to read messages from and post messages to.
+     * 
+     * @param componentName to use a custom component name for the endpoint
+     * instead of the default name
+     * @param path teamId/channelId
+     * @return the dsl builder
+     */
+    public static MicrosoftTeamsEndpointBuilderFactory.MicrosoftTeamsEndpointBuilder microsoftTeams(String componentName, String path) {
+        return MicrosoftTeamsEndpointBuilderFactory.endpointBuilder(componentName, path);
+    }
+    /**
      * OPC UA Browser (camel-milo)
      * Browse the nodes of an OPC UA server and the references between them.
      * 
