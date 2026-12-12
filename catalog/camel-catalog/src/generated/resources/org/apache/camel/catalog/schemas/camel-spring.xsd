@@ -3017,7 +3017,8 @@ Whether to use a scheduled thread pool. Default value: false
 The keystore to load. The keystore is by default loaded from classpath. If you must load from file system, then use
 file: as prefix. file:nameOfFile (to refer to the file system) classpath:nameOfFile (to refer to the classpath; default)
 http:uri (to load the resource using HTTP) ref:nameOfBean (to lookup an existing KeyStore instance from the registry,
-for example for testing and development).
+for example for testing and development) base64: (to load Base64-encoded keystore content directly from memory, for
+example from a secret) pem: (to load PEM-encoded X.509 certificates and an unencrypted PKCS#8 private key from memory).
 ]]>
             </xs:documentation>
           </xs:annotation>
