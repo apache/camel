@@ -29,7 +29,7 @@ final class Walk {
     State state;
     List<Event> events = List.of();
 
-    Walk(Route route, Bounds bounds) {
+    Walk(VerifyRoute route, Bounds bounds) {
         search = new Search(new Program(route, bounds, Map.of()), bounds);
         state = search.start();
     }

@@ -29,7 +29,7 @@ public final class Verifier {
     private Verifier() {
     }
 
-    public static Result check(Route route, Bounds bounds) {
+    public static Result check(VerifyRoute route, Bounds bounds) {
         return check(route, bounds, Map.of());
     }
 
@@ -37,7 +37,7 @@ public final class Verifier {
      * Checks the route with each step that is a key of {@code replace} replaced by its value, for the other settings of
      * a step.
      */
-    static Result check(Route route, Bounds bounds, Map<Step, Step> replace) {
+    static Result check(VerifyRoute route, Bounds bounds, Map<Step, Step> replace) {
         Program program = new Program(route, bounds, replace);
         List<String> limitations = new ArrayList<>();
         for (Model model : program.models()) {

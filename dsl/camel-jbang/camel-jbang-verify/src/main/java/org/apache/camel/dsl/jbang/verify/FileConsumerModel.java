@@ -31,25 +31,30 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * <p>
  * With {@code delete=true} and {@code noop=true}, delete wins, as in {@code FileProcessStrategyFactory}.
  * <p>
- * With {@code idempotent=true}, which {@code noop=true} turns on, the consumer skips a file whose name is in its
- * idempotent repository. It stores the name when a poll picks the file ({@code idempotentEager}, true by default except
- * with an idempotent read lock) or when the exchange completes, and removes it when the exchange fails.
+ * With {@code idempotent=true}, which {@code noop=true} turns on, the consumer skips a file whose key is in its
+ * idempotent repository. It stores the key when a poll picks the file ({@code idempotentEager}, true by default except
+ * with an idempotent read lock) or when the exchange completes, and removes it when the exchange fails. The key is the
+ * directory and the name, {@code in/f1}, as Camel keys the file by its absolute path ({@code GenericFileConsumer}), so
+ * an idempotent consumer EIP keyed by {@code ${header.CamelFileName}}, the relative name, does not match it when both
+ * use the same repository.
  * <p>
  * A poll is taken to pick one file. With {@code idempotentEager=true} the consumer stores the names of all the files a
  * poll lists before it routes the first, so a crash also leaves the names of the files of the poll not yet started; the
  * model keeps only the name of the file in flight.
+ * <p>
+ * Its conformance tests are {@code FileConformanceTest} and {@code FileCrashConformanceTest} in the camel-file tests.
  */
-public final class FileConsumer extends Model {
+public final class FileConsumerModel extends Model {
 
     private final String directory;
     private final Options options;
     private final Repository idempotentRepository;
 
-    public FileConsumer(String directory) {
+    public FileConsumerModel(String directory) {
         this(directory, Options.NONE, null);
     }
 
-    private FileConsumer(String directory, Options options, Repository idempotentRepository) {
+    private FileConsumerModel(String directory, Options options, Repository idempotentRepository) {
         this.directory = directory;
         this.options = options;
         this.idempotentRepository = idempotentRepository;
@@ -58,15 +63,15 @@ public final class FileConsumer extends Model {
     /**
      * This consumer, with an option of the endpoint, such as {@code noop=true}.
      */
-    public FileConsumer option(String name, String value) {
-        return new FileConsumer(directory, options.with(name, value), idempotentRepository);
+    public FileConsumerModel option(String name, String value) {
+        return new FileConsumerModel(directory, options.with(name, value), idempotentRepository);
     }
 
     /**
      * This consumer, with the {@code idempotentRepository} option set to the given repository.
      */
-    public FileConsumer idempotentRepository(Repository repository) {
-        return new FileConsumer(directory, options.with("idempotentRepository", "#" + repository.name()), repository);
+    public FileConsumerModel idempotentRepository(Repository repository) {
+        return new FileConsumerModel(directory, options.with("idempotentRepository", "#" + repository.name()), repository);
     }
 
     private boolean noop() {
@@ -122,9 +127,10 @@ public final class FileConsumer extends Model {
             rules.add("preMove: the file is moved before the route runs, so where a crash leaves it depends on the"
                       + " target; this is not in the file model");
         }
-        if (noop() && !delete() && !options.isSet("idempotent") && idempotentRepository == null) {
-            rules.add("noop=true without an idempotentRepository: the names of the files read are kept in memory"
-                      + " (1000 entries), so after a restart every file is read again");
+        if (noop() && idempotent() && !delete() && idempotentRepository == null) {
+            rules.add("noop=true without an idempotentRepository: the files read are kept in a memory repository of"
+                      + " 1000 entries, a limit the model does not have; past 1000 files a file that stays in the"
+                      + " inbox is read again");
         }
         if (noop() && !idempotent() && !delete()) {
             rules.add("noop=true with idempotent=false: the file stays in the inbox and is read again on every poll");
@@ -142,7 +148,7 @@ public final class FileConsumer extends Model {
                       + " not picked up");
         }
         if (idempotent() && options.isSet("idempotentKey")) {
-            rules.add("idempotentKey: the file model keys the idempotent repository by the name of the file, not by"
+            rules.add("idempotentKey: the file model keys the idempotent repository by the path of the file, not by"
                       + " another expression");
         }
         if (readLock().startsWith("idempotent")) {
@@ -161,11 +167,20 @@ public final class FileConsumer extends Model {
     }
 
     /**
+     * The key of a file in the idempotent repository: its directory and its name, as Camel keys it by its absolute
+     * path.
+     */
+    private String key(String name) {
+        return directory + "/" + name;
+    }
+
+    /**
      * In: the files a poll can pick now, by name.
      */
     List<String> readable(State s) {
         return s.inbox().stream()
-                .filter(name -> !idempotent() || !s.keys().getOrDefault(repository().name(), Map.of()).containsKey(name))
+                .filter(name -> !idempotent()
+                        || !s.keys().getOrDefault(repository().name(), Map.of()).containsKey(key(name)))
                 .toList();
     }
 
@@ -177,7 +192,7 @@ public final class FileConsumer extends Model {
         change.event(new Event.Read(next.message(name)));
         change.start(name);
         if (eagerKey()) {
-            change.store(repository(), name, name);
+            change.store(repository(), key(name), name);
             change.event(new Event.NameStored(next.message(name), repository().name()));
         }
     }
@@ -189,10 +204,10 @@ public final class FileConsumer extends Model {
 
     @Override
     void complete(Change change, Exchange x, Completion completion) {
-        Message m = change.message(x);
+        VerifyMessage m = change.message(x);
         if (x.failed()) {
             if (idempotent()) {
-                change.remove(repository(), m.name());
+                change.remove(repository(), key(m.name()));
                 change.event(new Event.NameRemoved(m, repository().name()));
             }
             String moveFailed = options.get("moveFailed", null);
@@ -205,7 +220,7 @@ public final class FileConsumer extends Model {
             return;
         }
         if (idempotent() && !idempotentEager()) {
-            change.store(repository(), m.name(), m.name());
+            change.store(repository(), key(m.name()), m.name());
             change.event(new Event.NameStored(m, repository().name()));
         }
         if (delete()) {

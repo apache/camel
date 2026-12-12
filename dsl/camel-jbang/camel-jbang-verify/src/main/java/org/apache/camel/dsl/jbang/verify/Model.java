@@ -25,7 +25,7 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * The model of a component or EIP. Every model has the same shape, the six parts of "One shape for component models" in
  * {@code design/verify.adoc}:
  * <ul>
- * <li><b>in</b>: what the step takes. {@link FileConsumer#read} reads a file; a {@link Step} gets the exchange in
+ * <li><b>in</b>: what the step takes. {@link FileConsumerModel#read} reads a file; a {@link Step} gets the exchange in
  * {@link Step#process}.</li>
  * <li><b>out</b>: what it passes on, in {@link Step#process}: to the next step, or an effect on a remote system.</li>
  * <li><b>ack</b>: when and what it commits, in {@link #complete}, run from a {@link Completion} the exchange registered
@@ -39,12 +39,12 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * A model reads the options of its endpoint or EIP, with the defaults of {@link #CAMEL_VERSION}. What a model cannot
  * represent is one of its {@link #limitations()}, and a route that matches one is not checked.
  */
-public abstract sealed class Model permits FileConsumer, Step {
+public abstract sealed class Model permits FileConsumerModel, Step {
 
     /**
-     * The Camel version the models describe.
+     * The Camel version the models describe: they follow main, and this module ships in 4.25.0.
      */
-    public static final String CAMEL_VERSION = "4.24.0";
+    public static final String CAMEL_VERSION = "4.25.0";
 
     /**
      * How the route shows this step, as on the Route line of the report.

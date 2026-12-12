@@ -33,13 +33,13 @@ import java.util.stream.Collectors;
  * @param failedCalls the failed remote calls, at most
  * @param stateLimit  the states the search visits, at most
  */
-public record Bounds(List<Message> messages, int crashes, int stops, int failedCalls, int stateLimit) {
+public record Bounds(List<VerifyMessage> messages, int crashes, int stops, int failedCalls, int stateLimit) {
 
     public static final int DEFAULT_STATE_LIMIT = 100_000;
 
     public Bounds {
         messages = List.copyOf(messages);
-        if (messages.stream().map(Message::name).distinct().count() != messages.size()) {
+        if (messages.stream().map(VerifyMessage::name).distinct().count() != messages.size()) {
             throw new IllegalArgumentException("Two messages have the same name: " + messages);
         }
     }
@@ -47,7 +47,7 @@ public record Bounds(List<Message> messages, int crashes, int stops, int failedC
     /**
      * The given messages, at most one crash, no graceful stop and at most one failed call.
      */
-    public static Bounds of(Message... messages) {
+    public static Bounds of(VerifyMessage... messages) {
         return new Bounds(List.of(messages), 1, 0, 1, DEFAULT_STATE_LIMIT);
     }
 
@@ -72,7 +72,7 @@ public record Bounds(List<Message> messages, int crashes, int stops, int failedC
      */
     public String text() {
         List<String> parts = new ArrayList<>();
-        Map<String, Long> bodies = messages.stream().collect(Collectors.groupingBy(Message::body, Collectors.counting()));
+        Map<String, Long> bodies = messages.stream().collect(Collectors.groupingBy(VerifyMessage::body, Collectors.counting()));
         List<Long> repeated = bodies.values().stream().filter(n -> n > 1).toList();
         long same = repeated.stream().mapToLong(Long::longValue).sum();
         String files = messages.size() + (messages.size() == 1 ? " file" : " files");

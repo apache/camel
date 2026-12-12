@@ -23,5 +23,5 @@ package org.apache.camel.dsl.jbang.verify;
  * @param name the name of the file, such as {@code f1}
  * @param body the body of the file, such as {@code A}
  */
-public record Message(String name, String body) {
+public record VerifyMessage(String name, String body) {
 }

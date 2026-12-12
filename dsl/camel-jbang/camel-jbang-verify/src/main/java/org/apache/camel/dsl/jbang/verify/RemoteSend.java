@@ -68,7 +68,7 @@ public final class RemoteSend extends Step {
 
     @Override
     void process(Search.Successors next, Exchange x) {
-        Message m = next.message(x);
+        VerifyMessage m = next.message(x);
         Change ok = next.branch();
         ok.effect();
         ok.event(new Event.Done(this, m));
@@ -88,15 +88,15 @@ public final class RemoteSend extends Step {
         return label.equals(uri) ? uri : Character.toUpperCase(label.charAt(0)) + label.substring(1);
     }
 
-    String done(Message m) {
+    String done(VerifyMessage m) {
         return start() + " is called with " + m.body();
     }
 
-    String missed(Message m) {
+    String missed(VerifyMessage m) {
         return start() + " never got " + m.body();
     }
 
-    String failed(Message m) {
+    String failed(VerifyMessage m) {
         return "the call to " + label + " with " + m.body() + " fails";
     }
 
@@ -112,7 +112,7 @@ public final class RemoteSend extends Step {
         return "calls " + label + " twice";
     }
 
-    String again(Message m) {
+    String again(VerifyMessage m) {
         return m.body() + " can be sent again";
     }
 }

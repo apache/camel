@@ -20,9 +20,10 @@ package org.apache.camel.dsl.jbang.verify;
  * An idempotent repository, by its name. Two steps that name the same repository share its keys. A repository that is
  * not persistent is in the memory of the JVM, and a crash empties it.
  * <p>
- * The keys are plain strings: a file consumer stores the name of the file and an idempotent consumer the value of its
- * expression, so a file consumer and an idempotent consumer that name the same repository share one key space, and a
- * body equal to a file name is a duplicate. In Camel the key of the file consumer is the absolute path.
+ * The keys are plain strings: a file consumer stores the directory and the name of the file ({@code in/f1}), standing
+ * in for the absolute path Camel uses, and an idempotent consumer the value of its expression. Two steps that name the
+ * same repository share it, but a key by {@code ${header.CamelFileName}} (the relative name) does not match the key of
+ * the file consumer.
  *
  * @param name       the name of the repository, such as the name of its bean
  * @param persistent whether the repository survives a crash (file, JDBC, JPA, Kafka) or not (memory)
