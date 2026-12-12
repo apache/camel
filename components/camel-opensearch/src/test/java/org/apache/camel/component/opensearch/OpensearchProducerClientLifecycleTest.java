@@ -34,6 +34,7 @@ import org.opensearch.client.RestClient;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -133,6 +134,28 @@ class OpensearchProducerClientLifecycleTest {
             assertEquals(Boolean.TRUE, template.requestBody("direct:a", "", Boolean.class));
             assertEquals(Boolean.TRUE, template.requestBody("direct:b", "", Boolean.class));
             assertTrue(client.isRunning(), "the client of the component was closed after a request");
+        }
+    }
+
+    @Test
+    void startWithoutHostsOrClientFails() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.start();
+            Endpoint endpoint = context.getEndpoint("opensearch:test-cluster?operation=Ping");
+            OpensearchProducer producer = (OpensearchProducer) endpoint.createProducer();
+            assertThrows(IllegalArgumentException.class, producer::start,
+                    "producer should fail at startup when no hostAddresses, client or openSearchClient is configured");
+        }
+    }
+
+    @Test
+    void startWithDisconnectButWithoutHostsFails() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.start();
+            Endpoint endpoint = context.getEndpoint("opensearch:test-cluster?operation=Ping&disconnect=true");
+            OpensearchProducer producer = (OpensearchProducer) endpoint.createProducer();
+            assertThrows(IllegalArgumentException.class, producer::start,
+                    "producer should fail at startup when no hostAddresses, client or openSearchClient is configured, even with disconnect=true");
         }
     }
 
