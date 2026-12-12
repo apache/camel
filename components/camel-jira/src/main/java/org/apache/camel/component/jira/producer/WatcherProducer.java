@@ -16,9 +16,10 @@
  */
 package org.apache.camel.component.jira.producer;
 
+import java.net.URI;
+
 import com.atlassian.jira.rest.client.api.IssueRestClient;
 import com.atlassian.jira.rest.client.api.JiraRestClient;
-import com.atlassian.jira.rest.client.api.domain.Issue;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.jira.JiraEndpoint;
 import org.apache.camel.support.DefaultProducer;
@@ -39,18 +40,21 @@ public class WatcherProducer extends DefaultProducer {
                 "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to add/remove watchers to.");
         String watchersAdd = exchange.getIn().getHeader(ISSUE_WATCHERS_ADD, String.class);
         String watchersRemove = exchange.getIn().getHeader(ISSUE_WATCHERS_REMOVE, String.class);
-        JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
+        JiraEndpoint endpoint = (JiraEndpoint) getEndpoint();
+        JiraRestClient client = endpoint.getClient();
         boolean hasWatchersToAdd = ObjectHelper.isNotEmpty(watchersAdd);
         boolean hasWatchersToRemove = ObjectHelper.isNotEmpty(watchersRemove);
         if (hasWatchersToAdd || hasWatchersToRemove) {
             IssueRestClient issueClient = client.getIssueClient();
-            Issue issue = issueClient.getIssue(issueKey).claim();
+            // read the issue first, so that an issue that does not exist fails the exchange
+            issueClient.getIssue(issueKey).claim();
+            URI watchersUri = JiraIssueUris.watchersUri(endpoint.getConfiguration().getJiraUrl(), issueKey);
             if (hasWatchersToAdd) {
                 String[] watArr = watchersAdd.split(",");
                 for (String s : watArr) {
                     String watcher = s.trim();
                     if (!watcher.isEmpty()) {
-                        issueClient.addWatcher(issue.getWatchers().getSelf(), watcher);
+                        issueClient.addWatcher(watchersUri, watcher);
                     }
                 }
             }
@@ -59,7 +63,7 @@ public class WatcherProducer extends DefaultProducer {
                 for (String s : watArr) {
                     String watcher = s.trim();
                     if (!watcher.isEmpty()) {
-                        issueClient.removeWatcher(issue.getWatchers().getSelf(), watcher);
+                        issueClient.removeWatcher(watchersUri, watcher);
                     }
                 }
             }

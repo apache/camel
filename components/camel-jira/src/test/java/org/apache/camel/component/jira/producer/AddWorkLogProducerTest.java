@@ -42,6 +42,7 @@ import org.apache.camel.spi.Registry;
 import org.apache.camel.test.junit5.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.stubbing.Answer;
@@ -51,11 +52,16 @@ import static org.apache.camel.component.jira.JiraConstants.JIRA;
 import static org.apache.camel.component.jira.JiraConstants.JIRA_REST_CLIENT_FACTORY;
 import static org.apache.camel.component.jira.JiraConstants.MINUTES_SPENT;
 import static org.apache.camel.component.jira.JiraTestConstants.JIRA_CREDENTIALS;
+import static org.apache.camel.component.jira.JiraTestConstants.JIRA_LINKS_BASE_URL;
+import static org.apache.camel.component.jira.JiraTestConstants.KEY;
+import static org.apache.camel.component.jira.JiraTestConstants.TEST_JIRA_URL;
 import static org.apache.camel.component.jira.Utils.createIssueWithComments;
+import static org.apache.camel.component.jira.Utils.createIssueWithLinksBaseUrl;
 import static org.apache.camel.component.jira.Utils.createIssueWithWorkLogs;
 import static org.apache.camel.component.jira.Utils.newWorkLog;
 import static org.apache.camel.test.junit5.TestSupport.assertIsInstanceOf;
 import static org.apache.camel.test.junit5.TestSupport.assertStringContains;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -140,7 +146,30 @@ public class AddWorkLogProducerTest extends CamelTestSupport {
         mockResult.assertIsSatisfied();
 
         verify(issueRestClient).getIssue(backendIssue.getKey());
-        verify(issueRestClient).addWorklog(eq(backendIssue.getWorklogUri()), any(WorklogInput.class));
+        verify(issueRestClient).addWorklog(
+                eq(URI.create(TEST_JIRA_URL + "/rest/api/latest/issue/" + backendIssue.getKey() + "/worklog")),
+                any(WorklogInput.class));
+    }
+
+    @Test
+    public void worklogIsSentToConfiguredJiraUrl() throws InterruptedException {
+        // the links in the issue that Jira returns use another base URL than the jiraUrl of the endpoint
+        backendIssue = createIssueWithLinksBaseUrl(1, JIRA_LINKS_BASE_URL);
+        when(issueRestClient.addWorklog(any(URI.class), any(WorklogInput.class))).thenReturn(Promises.promise(null));
+        Map<String, Object> headers = new HashMap<>();
+        headers.put(ISSUE_KEY, backendIssue.getKey());
+        headers.put(MINUTES_SPENT, 10);
+        mockResult.expectedMessageCount(1);
+
+        template.sendBodyAndHeaders("A new test comment " + new Date(), headers);
+
+        ArgumentCaptor<URI> worklogUri = ArgumentCaptor.forClass(URI.class);
+        ArgumentCaptor<WorklogInput> worklogInput = ArgumentCaptor.forClass(WorklogInput.class);
+        verify(issueRestClient).addWorklog(worklogUri.capture(), worklogInput.capture());
+        String issueUri = TEST_JIRA_URL + "/rest/api/latest/issue/" + KEY + "-1";
+        assertEquals(URI.create(issueUri + "/worklog"), worklogUri.getValue());
+        assertEquals(URI.create(issueUri), worklogInput.getValue().getIssueUri());
+        mockResult.assertIsSatisfied();
     }
 
     @Test
