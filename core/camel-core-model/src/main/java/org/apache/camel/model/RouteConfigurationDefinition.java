@@ -45,7 +45,7 @@ public class RouteConfigurationDefinition extends OptionalIdentifiedDefinition<R
 
     @XmlTransient
     private Resource resource;
-    @XmlElement
+    @XmlElement(name = "errorHandler")
     @Metadata(description = "Error handler to use for routes that have not already been configured with an error handler.")
     private ErrorHandlerDefinition errorHandler;
     @XmlElement(name = "intercept")
@@ -63,6 +63,9 @@ public class RouteConfigurationDefinition extends OptionalIdentifiedDefinition<R
     @XmlElement(name = "onCompletion")
     @Metadata(description = "On completion callbacks for custom routing when the exchange is complete.")
     private List<OnCompletionDefinition> onCompletions = new ArrayList<>();
+    @XmlElement(name = "transacted")
+    @Metadata(description = "Transacted policy that wraps the routes in a transaction (for routes that do not have a transacted of their own). It only holds the settings of the transacted policy, it cannot have steps.")
+    private TransactedDefinition transacted;
     @XmlAttribute
     @Metadata(label = "advanced",
               description = "Predicate in simple language to evaluate whether this route configuration should be included or not.")
@@ -142,6 +145,14 @@ public class RouteConfigurationDefinition extends OptionalIdentifiedDefinition<R
 
     public void setInterceptSendTos(List<InterceptSendToEndpointDefinition> interceptSendTos) {
         this.interceptSendTos = interceptSendTos;
+    }
+
+    public TransactedDefinition getTransacted() {
+        return transacted;
+    }
+
+    public void setTransacted(TransactedDefinition transacted) {
+        this.transacted = transacted;
     }
 
     @Override
@@ -296,6 +307,31 @@ public class RouteConfigurationDefinition extends OptionalIdentifiedDefinition<R
         InterceptSendToEndpointDefinition answer = new InterceptSendToEndpointDefinition(uri);
         answer.setRouteConfiguration(this);
         interceptSendTos.add(answer);
+        return answer;
+    }
+
+    /**
+     * Marks the routes as transacted, using the default transacted policy found in the registry. A route that has a
+     * transacted of its own keeps it.
+     *
+     * @return the transacted definition to configure
+     */
+    public TransactedDefinition transacted() {
+        TransactedDefinition answer = new TransactedDefinition();
+        answer.setRouteConfiguration(this);
+        setTransacted(answer);
+        return answer;
+    }
+
+    /**
+     * Marks the routes as transacted. A route that has a transacted of its own keeps it.
+     *
+     * @param  ref reference to lookup a transacted policy in the registry
+     * @return     the transacted definition to configure
+     */
+    public TransactedDefinition transacted(String ref) {
+        TransactedDefinition answer = transacted();
+        answer.setRef(ref);
         return answer;
     }
 

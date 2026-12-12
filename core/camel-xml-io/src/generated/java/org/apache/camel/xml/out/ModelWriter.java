@@ -1623,6 +1623,7 @@ public class ModelWriter extends BaseWriter {
         doWriteList(null, "interceptFrom", def.getInterceptFroms(), this::doWriteInterceptFromDefinition);
         doWriteList(null, "intercept", def.getIntercepts(), this::doWriteInterceptDefinition);
         doWriteElement("errorHandler", def.getErrorHandler(), this::doWriteErrorHandlerDefinition);
+        doWriteElement("transacted", def.getTransacted(), this::doWriteTransactedDefinition);
         endElement(name);
     }
     protected void doWriteRouteConfigurationsDefinition(String name, RouteConfigurationsDefinition def) throws IOException {

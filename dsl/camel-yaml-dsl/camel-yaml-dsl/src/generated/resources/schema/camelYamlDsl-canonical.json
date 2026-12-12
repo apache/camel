@@ -4061,6 +4061,9 @@
           },
           "precondition" : {
             "type" : "string"
+          },
+          "transacted" : {
+            "$ref" : "#/items/definitions/org.apache.camel.model.TransactedDefinition"
           }
         }
       },
