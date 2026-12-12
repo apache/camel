@@ -245,6 +245,14 @@ in the computed uri work as before. A computed query that loads the SQL from a r
 `http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource.
 With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
 
+=== camel-sql - the sql: properties function
+
+`camel-sql` now provides a properties function named `sql`, which reads secrets from a database table configured with
+the `camel.vault.sql.*` options (see xref:security.adoc[Configuration Security using Vaults]). When `camel-sql` is on the
+classpath, a placeholder that starts with `sql:`, such as `{{sql:timeout}}` for a property named `sql` with a default
+value, is now resolved by this function, which fails when the `camel.vault.sql.*` options are not set. Rename such a
+property.
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not,

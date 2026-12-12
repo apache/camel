@@ -190,7 +190,9 @@ public final class SensitiveUtils {
             "camel.vault.ibm.token",
             "camel.vault.springconfig.password",
             "camel.vault.springconfig.token",
-            "camel.vault.springconfig.username"
+            "camel.vault.springconfig.username",
+            "camel.vault.sql.password",
+            "camel.vault.sql.username"
     // SENSITIVE-WHOLE-KEYS: END
     );
 

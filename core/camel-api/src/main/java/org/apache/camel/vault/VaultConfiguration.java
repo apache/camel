@@ -34,6 +34,7 @@ public class VaultConfiguration {
     private @Nullable IBMSecretsManagerVaultConfiguration ibmSecretsManager;
     private @Nullable SpringCloudConfigConfiguration springConfig;
     private @Nullable CyberArkVaultConfiguration cyberark;
+    private @Nullable SqlVaultConfiguration sql;
 
     /**
      * AWS Vault Configuration
@@ -125,6 +126,18 @@ public class VaultConfiguration {
         return cyberark;
     }
 
+    /**
+     * SQL database Vault Configuration
+     *
+     * @since 4.25
+     */
+    public SqlVaultConfiguration sql() {
+        if (sql == null) {
+            sql = new SqlVaultConfiguration();
+        }
+        return sql;
+    }
+
     /** Gets the AWS Vault configuration. */
     public @Nullable AwsVaultConfiguration getAwsVaultConfiguration() {
         return aws;
@@ -213,5 +226,23 @@ public class VaultConfiguration {
     /** Sets the CyberArk Vault configuration. */
     public void setCyberArkVaultConfiguration(@Nullable CyberArkVaultConfiguration cyberark) {
         this.cyberark = cyberark;
+    }
+
+    /**
+     * Gets the SQL database Vault configuration.
+     *
+     * @since 4.25
+     */
+    public @Nullable SqlVaultConfiguration getSqlVaultConfiguration() {
+        return sql;
+    }
+
+    /**
+     * Sets the SQL database Vault configuration.
+     *
+     * @since 4.25
+     */
+    public void setSqlVaultConfiguration(@Nullable SqlVaultConfiguration sql) {
+        this.sql = sql;
     }
 }

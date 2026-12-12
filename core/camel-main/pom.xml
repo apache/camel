@@ -202,6 +202,8 @@
                                 <class>org.apache.camel.vault.SpringCloudConfigConfiguration=org.apache.camel.main.SpringCloudConfigConfiguration</class>
                                 <!-- we want to have configurer for CyberarkVaultConfiguration in the package main to prevent a split packages issue -->
                                 <class>org.apache.camel.vault.CyberArkVaultConfiguration=org.apache.camel.main.CyberArkVaultConfiguration</class>
+                                <!-- we want to have configurer for SqlVaultConfiguration in the package main to prevent a split packages issue -->
+                                <class>org.apache.camel.vault.SqlVaultConfiguration=org.apache.camel.main.SqlVaultConfiguration</class>
                             </classes>
                         </configuration>
                     </execution>
