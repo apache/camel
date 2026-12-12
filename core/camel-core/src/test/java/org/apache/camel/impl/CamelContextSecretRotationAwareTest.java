@@ -19,6 +19,7 @@ package org.apache.camel.impl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.CamelContext;
@@ -29,6 +30,7 @@ import org.apache.camel.spi.ContextReloadStrategy;
 import org.apache.camel.spi.PropertiesComponent;
 import org.apache.camel.spi.PropertiesSource;
 import org.apache.camel.spi.SecretRotationAware;
+import org.apache.camel.spi.SecretRotationException;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.apache.camel.support.service.ServiceHelper;
@@ -45,6 +47,7 @@ public class CamelContextSecretRotationAwareTest extends ContextTestSupport {
 
     private final MyRotationAware bean = new MyRotationAware();
     private final FailingRotationAware failing = new FailingRotationAware();
+    private final CriticalFailingRotationAware critical = new CriticalFailingRotationAware();
     private final MyRotationAwareComponent component = new MyRotationAwareComponent();
     private final MyRotationAwareComponent sharedComponent = new MyRotationAwareComponent();
     private final List<String> order = new ArrayList<>();
@@ -108,6 +111,21 @@ public class CamelContextSecretRotationAwareTest extends ContextTestSupport {
     }
 
     @Test
+    public void testCriticalListenerFailsReloadAfterAllListenersAreNotified() {
+        critical.failNext();
+
+        ContextReloadStrategy crs = context.hasService(ContextReloadStrategy.class);
+        crs.onReload("critical-secret-rotation");
+
+        assertThat(critical.getCounter()).isOne();
+        assertThat(bean.getCounter()).isOne();
+        assertThat(component.getCounter()).isOne();
+        assertThat(crs.getReloadCounter()).isZero();
+        assertThat(crs.getFailedCounter()).isOne();
+        assertThat(crs.getLastError()).isInstanceOf(SecretRotationException.class);
+    }
+
+    @Test
     public void testNotifiedBeforeRoutesAreReloaded() {
         ContextReloadStrategy crs = context.hasService(ContextReloadStrategy.class);
         crs.onReload("ordering");
@@ -128,6 +146,7 @@ public class CamelContextSecretRotationAwareTest extends ContextTestSupport {
 
         context.getRegistry().bind("myRotationAware", bean);
         context.getRegistry().bind("failingRotationAware", failing);
+        context.getRegistry().bind("criticalRotationAware", critical);
 
         context.addComponent("myrotate", component);
         // the shared component is reachable both as a component and as a registry bean
@@ -192,6 +211,28 @@ public class CamelContextSecretRotationAwareTest extends ContextTestSupport {
         public void onSecretRotation(Object source) {
             counter.incrementAndGet();
             throw new IllegalStateException("Cannot re-authenticate");
+        }
+
+        int getCounter() {
+            return counter.get();
+        }
+    }
+
+    private static class CriticalFailingRotationAware implements SecretRotationAware {
+
+        private final AtomicInteger counter = new AtomicInteger();
+        private final AtomicBoolean failNext = new AtomicBoolean();
+
+        void failNext() {
+            failNext.set(true);
+        }
+
+        @Override
+        public void onSecretRotation(Object source) {
+            counter.incrementAndGet();
+            if (failNext.compareAndSet(true, false)) {
+                throw new SecretRotationException("Critical secret refresh failed");
+            }
         }
 
         int getCounter() {

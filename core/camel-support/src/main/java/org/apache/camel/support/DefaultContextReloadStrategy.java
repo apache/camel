@@ -32,6 +32,7 @@ import org.apache.camel.spi.PropertiesComponent;
 import org.apache.camel.spi.PropertiesReload;
 import org.apache.camel.spi.PropertiesSource;
 import org.apache.camel.spi.SecretRotationAware;
+import org.apache.camel.spi.SecretRotationException;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.support.service.ServiceSupport;
 import org.slf4j.Logger;
@@ -49,9 +50,9 @@ public class DefaultContextReloadStrategy extends ServiceSupport implements Cont
     // reloads that overlap would each create a copy of every route
     private final Lock reloadLock = new ReentrantLock();
     private CamelContext camelContext;
-    private int succeeded;
-    private int failed;
-    private Exception lastError;
+    private volatile int succeeded;
+    private volatile int failed;
+    private volatile Exception lastError;
 
     @Override
     public CamelContext getCamelContext() {
@@ -82,6 +83,24 @@ public class DefaultContextReloadStrategy extends ServiceSupport implements Cont
         }
     }
 
+    @Override
+    public boolean tryReload(Object source) {
+        reloadLock.lock();
+        try {
+            int failedBefore = failed;
+            try {
+                // Call the overridable onReload method while holding the same lock. This preserves subclasses that
+                // customize onReload, while preventing another reload from changing this invocation's result.
+                onReload(source);
+            } catch (Exception e) {
+                return false;
+            }
+            return failed == failedBefore;
+        } finally {
+            reloadLock.unlock();
+        }
+    }
+
     private void doReload(Object source) {
         LOG.info("Reloading CamelContext ({}) triggered by: {}", camelContext.getName(), source);
         try {
@@ -97,10 +116,14 @@ public class DefaultContextReloadStrategy extends ServiceSupport implements Cont
             incSucceededCounter();
             EventHelper.notifyContextReloaded(getCamelContext(), source);
         } catch (Exception e) {
-            lastError = e;
+            // Secret-rotation callbacks can fail with an exception message that contains credential material.
+            // Keep the reload outcome observable, but do not retain, log or publish that message to context listeners.
+            Exception reported = e instanceof SecretRotationException
+                    ? new SecretRotationException("Secret rotation listener failed") : e;
+            lastError = reported;
             incFailedCounter();
-            LOG.warn("Error reloading CamelContext ({}) due to: {}", camelContext.getName(), e.getMessage(), e);
-            EventHelper.notifyContextReloadFailure(getCamelContext(), source, e);
+            LOG.warn("Error reloading CamelContext ({}) due to: {}", camelContext.getName(), reported.getMessage(), reported);
+            EventHelper.notifyContextReloadFailure(getCamelContext(), source, reported);
         }
     }
 
@@ -159,10 +182,11 @@ public class DefaultContextReloadStrategy extends ServiceSupport implements Cont
      * Notifies every {@link SecretRotationAware} component and registry bean that the secrets they captured may have
      * been rotated, so they can re-authenticate before the routes are restarted.
      * <p>
-     * A listener that throws is logged and skipped, so that one component cannot prevent the others from being
-     * refreshed, nor fail the reload as a whole.
+     * An ordinary listener exception is logged and skipped. A listener that throws {@link SecretRotationException}
+     * marks the reload as failed after all listeners have been notified, allowing the provider to retry.
      */
     protected void notifySecretRotation(Object source) {
+        SecretRotationException criticalFailure = null;
         Set<SecretRotationAware> targets = new LinkedHashSet<>();
         for (String name : getCamelContext().getComponentNames()) {
             Component component = getCamelContext().hasComponent(name);
@@ -175,10 +199,21 @@ public class DefaultContextReloadStrategy extends ServiceSupport implements Cont
         for (SecretRotationAware target : targets) {
             try {
                 target.onSecretRotation(source);
+            } catch (SecretRotationException e) {
+                // Continue notifying every listener, but do not report a successful context reload if a critical
+                // resource (for example a Spring SSL bundle) could not be refreshed safely.
+                if (criticalFailure == null) {
+                    criticalFailure = e;
+                } else {
+                    criticalFailure.addSuppressed(e);
+                }
             } catch (Exception e) {
-                LOG.warn("Error re-authenticating {} after secret rotation due to: {}. This exception is ignored.",
-                        target, e.getMessage(), e);
+                LOG.warn("Error re-authenticating a SecretRotationAware resource ({}). This exception is ignored.",
+                        target.getClass().getName());
             }
+        }
+        if (criticalFailure != null) {
+            throw criticalFailure;
         }
     }
 
@@ -193,17 +228,32 @@ public class DefaultContextReloadStrategy extends ServiceSupport implements Cont
     }
 
     public void setSucceeded(int succeeded) {
-        this.succeeded = succeeded;
+        reloadLock.lock();
+        try {
+            this.succeeded = succeeded;
+        } finally {
+            reloadLock.unlock();
+        }
     }
 
     public void setFailed(int failed) {
-        this.failed = failed;
+        reloadLock.lock();
+        try {
+            this.failed = failed;
+        } finally {
+            reloadLock.unlock();
+        }
     }
 
     @ManagedOperation(description = "Reset counters")
     public void resetCounters() {
-        succeeded = 0;
-        failed = 0;
+        reloadLock.lock();
+        try {
+            succeeded = 0;
+            failed = 0;
+        } finally {
+            reloadLock.unlock();
+        }
     }
 
     @Override

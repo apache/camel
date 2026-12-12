@@ -36,7 +36,9 @@ public abstract class AbstractKeyStoreParametersFactoryBean extends AbstractJsse
                             + " file:nameOfFile (to refer to the file system)"
                             + " classpath:nameOfFile (to refer to the classpath; default)"
                             + " http:uri (to load the resource using HTTP)"
-                            + " ref:nameOfBean (to lookup an existing KeyStore instance from the registry, for example for testing and development)")
+                            + " ref:nameOfBean (to lookup an existing KeyStore instance from the registry, for example for testing and development)"
+                            + " base64:<content> (to load Base64-encoded keystore content directly from memory, for example from a secret)"
+                            + " pem:<content> (to load PEM-encoded X.509 certificates and an unencrypted PKCS#8 private key from memory)")
     protected String resource;
     @XmlAttribute
     @Metadata(description = "The password for reading/opening/verifying the key store")

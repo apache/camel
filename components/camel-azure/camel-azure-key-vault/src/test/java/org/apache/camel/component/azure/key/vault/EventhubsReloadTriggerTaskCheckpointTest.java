@@ -16,15 +16,28 @@
  */
 package org.apache.camel.component.azure.key.vault;
 
+import java.lang.reflect.Field;
 import java.time.Instant;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.azure.messaging.eventhubs.EventData;
 import com.azure.messaging.eventhubs.models.EventContext;
 import com.azure.messaging.eventhubs.models.PartitionContext;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.SecretRotationAware;
+import org.apache.camel.spi.SecretRotationException;
+import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -45,6 +58,7 @@ class EventhubsReloadTriggerTaskCheckpointTest {
         when(eventData.getEnqueuedTime()).thenReturn(Instant.now());
 
         PartitionContext partitionContext = mock(PartitionContext.class);
+        when(partitionContext.getPartitionId()).thenReturn("0");
         EventContext eventContext = mock(EventContext.class);
         when(eventContext.getEventData()).thenReturn(eventData);
         when(eventContext.getPartitionContext()).thenReturn(partitionContext);
@@ -56,5 +70,198 @@ class EventhubsReloadTriggerTaskCheckpointTest {
 
         // The checkpoint must be written regardless of whether a reload was triggered
         verify(eventContext).updateCheckpoint();
+    }
+
+    @Test
+    void failedRefreshWithholdsCheckpointUntilALaterMatchingEventRefreshesSuccessfully() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        AtomicBoolean failNext = new AtomicBoolean(true);
+        context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
+            if (failNext.compareAndSet(true, false)) {
+                throw new SecretRotationException("Test SSL bundle refresh failure");
+            }
+        });
+        DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
+        context.addService(reload);
+        context.start();
+        try {
+            EventhubsReloadTriggerTask task = new EventhubsReloadTriggerTask();
+            task.setCamelContext(context);
+            setField(task, "secrets", "tracked");
+
+            EventContext failed = eventContext(
+                    "[{\"subject\":\"/subscriptions/s/secrets/tracked/version\","
+                                               + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]",
+                    "0");
+            task.onEventListener(failed);
+            verify(failed, never()).updateCheckpoint();
+            assertEquals(1, reload.getFailedCounter());
+
+            // An unrelated later event must not checkpoint past the failed update in this partition.
+            EventContext unrelated = eventContext(
+                    "[{\"subject\":\"/subscriptions/s/secrets/other/version\","
+                                                  + "\"eventType\":\"Other.Event\"}]",
+                    "0");
+            task.onEventListener(unrelated);
+            verify(unrelated, never()).updateCheckpoint();
+
+            // A later matching event successfully reloads the current provider values and releases the checkpoint.
+            EventContext retried = eventContext(
+                    "[{\"subject\":\"/subscriptions/s/secrets/tracked/version\","
+                                                + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]",
+                    "0");
+            task.onEventListener(retried);
+            verify(retried).updateCheckpoint();
+            assertEquals(1, reload.getReloadCounter());
+        } finally {
+            context.stop();
+        }
+    }
+
+    @Test
+    void failedRefreshInOnePartitionDoesNotBlockAnotherPartitionCheckpoint() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        AtomicBoolean failNext = new AtomicBoolean(true);
+        context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
+            if (failNext.compareAndSet(true, false)) {
+                throw new SecretRotationException("Test SSL bundle refresh failure");
+            }
+        });
+        DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
+        context.addService(reload);
+        context.start();
+        try {
+            EventhubsReloadTriggerTask task = new EventhubsReloadTriggerTask();
+            task.setCamelContext(context);
+            setField(task, "secrets", "tracked");
+
+            EventContext failedPartition = eventContext(
+                    "[{\"subject\":\"/subscriptions/s/secrets/tracked/version\","
+                                                        + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]",
+                    "0");
+            task.onEventListener(failedPartition);
+            verify(failedPartition, never()).updateCheckpoint();
+
+            EventContext healthyPartition = eventContext(
+                    "[{\"subject\":\"/subscriptions/s/secrets/other/version\","
+                                                         + "\"eventType\":\"Other.Event\"}]",
+                    "1");
+            task.onEventListener(healthyPartition);
+            verify(healthyPartition).updateCheckpoint();
+
+            EventContext stillFailedPartition = eventContext(
+                    "[{\"subject\":\"/subscriptions/s/secrets/other/version\","
+                                                             + "\"eventType\":\"Other.Event\"}]",
+                    "0");
+            task.onEventListener(stillFailedPartition);
+            verify(stillFailedPartition, never()).updateCheckpoint();
+        } finally {
+            context.stop();
+        }
+    }
+
+    @Test
+    void outOfOrderNotificationsDoNotMoveTheObservedUpdateTimeBackwards() throws Exception {
+        EventhubsReloadTriggerTask task = new EventhubsReloadTriggerTask();
+        task.setCamelContext(new DefaultCamelContext());
+        setField(task, "secrets", "tracked");
+        String payload = "[{\"subject\":\"/subscriptions/s/secrets/tracked/version\","
+                         + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]";
+
+        task.onEventListener(eventContext(payload, "0", Instant.ofEpochSecond(200)));
+        task.onEventListener(eventContext(payload, "0", Instant.ofEpochSecond(100)));
+
+        assertEquals(Instant.ofEpochSecond(200), task.getUpdates().values().iterator().next());
+    }
+
+    private static EventContext eventContext(String payload, String partitionId) {
+        return eventContext(payload, partitionId, Instant.now());
+    }
+
+    private static EventContext eventContext(String payload, String partitionId, Instant enqueuedTime) {
+        EventData eventData = mock(EventData.class);
+        when(eventData.getBodyAsString()).thenReturn(payload);
+        when(eventData.getEnqueuedTime()).thenReturn(enqueuedTime);
+
+        PartitionContext partitionContext = mock(PartitionContext.class);
+        when(partitionContext.getPartitionId()).thenReturn(partitionId);
+
+        EventContext eventContext = mock(EventContext.class);
+        when(eventContext.getEventData()).thenReturn(eventData);
+        when(eventContext.getPartitionContext()).thenReturn(partitionContext);
+        return eventContext;
+    }
+
+    private static void setField(Object target, String name, Object value) throws Exception {
+        Field field = EventhubsReloadTriggerTask.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(target, value);
+    }
+
+    @Test
+    void concurrentPartitionCallbacksUseTheirOwnReloadOutcome() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        CountDownLatch firstRefreshEntered = new CountDownLatch(1);
+        CountDownLatch releaseFirstRefresh = new CountDownLatch(1);
+        AtomicBoolean failFirstRefresh = new AtomicBoolean(true);
+        context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
+            if (failFirstRefresh.compareAndSet(true, false)) {
+                firstRefreshEntered.countDown();
+                try {
+                    if (!releaseFirstRefresh.await(5, TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("timed out waiting to release the first refresh");
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("interrupted while holding the first refresh", e);
+                }
+                throw new SecretRotationException("simulated first-partition refresh failure");
+            }
+        });
+        DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
+        context.addService(reload);
+        context.start();
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            EventhubsReloadTriggerTask task = new EventhubsReloadTriggerTask();
+            task.setCamelContext(context);
+            setField(task, "secrets", "tracked");
+            String payload = "[{\"subject\":\"/subscriptions/s/secrets/tracked/version\","
+                             + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]";
+            EventContext failedPartition = eventContext(payload, "0");
+            EventContext healthyPartition = eventContext(payload, "1");
+
+            Future<?> first = executor.submit(() -> task.onEventListener(failedPartition));
+            assertTrue(firstRefreshEntered.await(5, TimeUnit.SECONDS),
+                    "the first partition must enter the serialized refresh before the second starts");
+            Future<?> second = executor.submit(() -> task.onEventListener(healthyPartition));
+            releaseFirstRefresh.countDown();
+
+            first.get(10, TimeUnit.SECONDS);
+            second.get(10, TimeUnit.SECONDS);
+
+            verify(failedPartition, never()).updateCheckpoint();
+            verify(healthyPartition).updateCheckpoint();
+            assertEquals(1, reload.getFailedCounter());
+            assertEquals(1, reload.getReloadCounter());
+        } finally {
+            releaseFirstRefresh.countDown();
+            executor.shutdownNow();
+            context.stop();
+        }
+    }
+
+    @Test
+    void shutdownStopsTheEventProcessorClient() throws Exception {
+        EventhubsReloadTriggerTask task = new EventhubsReloadTriggerTask();
+        com.azure.messaging.eventhubs.EventProcessorClient eventProcessorClient
+                = mock(com.azure.messaging.eventhubs.EventProcessorClient.class);
+        task.setCamelContext(new DefaultCamelContext());
+        setField(task, "eventProcessorClient", eventProcessorClient);
+
+        task.shutdown();
+
+        verify(eventProcessorClient).stop();
     }
 }

@@ -18,11 +18,12 @@ package org.apache.camel.component.azure.key.vault;
 
 import java.time.Instant;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 import com.azure.core.amqp.AmqpTransportType;
 import com.azure.messaging.eventhubs.EventProcessorClient;
@@ -68,10 +69,17 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     private boolean reloadEnabled = true;
     private String secrets;
     private EventProcessorClient eventProcessorClient;
+    // Injectable so a Testcontainers test can supply a processor with the emulator's Blob checkpoint store endpoint.
+    // Production uses the configured Event Hubs and Blob account values below.
+    Supplier<EventProcessorClient> eventProcessorClientFactory;
     private KeyVaultPropertiesFunction propertiesFunction;
     private volatile Instant lastCheckTime;
     private volatile Instant lastReloadTime;
-    private final Map<String, Instant> updates = new HashMap<>();
+    private final Map<String, Instant> updates = new ConcurrentHashMap<>();
+    private final Set<String> partitionsWithUncheckpointedFailure = ConcurrentHashMap.newKeySet();
+    private final Object eventProcessingLock = new Object();
+    private int activeEventCallbacks;
+    private boolean stopping;
 
     public EventhubsReloadTriggerTask() {
     }
@@ -121,16 +129,25 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-
-        // auto-detect secrets in-use
-        PropertiesComponent pc = camelContext.getPropertiesComponent();
-        PropertiesFunction pf = pc.getPropertiesFunction("azure");
-        if (pf instanceof KeyVaultPropertiesFunction) {
-            propertiesFunction = (KeyVaultPropertiesFunction) pf;
-            LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
+        synchronized (eventProcessingLock) {
+            stopping = false;
         }
+
         // specific secrets
         secrets = camelContext.getVaultConfiguration().azure().getSecrets();
+
+        // Auto-detect secrets from the Azure properties function only when it has already
+        // been registered/resolved by Camel. Resolving it speculatively here would start the
+        // Key Vault client even when no azure: property function is used, forcing unrelated
+        // Event Hubs notification users to configure Key Vault credentials.
+        PropertiesComponent pc = camelContext.getPropertiesComponent();
+        if (pc.hasPropertiesFunction("azure")) {
+            PropertiesFunction pf = pc.getPropertiesFunction("azure");
+            if (pf instanceof KeyVaultPropertiesFunction keyVaultPropertiesFunction) {
+                propertiesFunction = keyVaultPropertiesFunction;
+                LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
+            }
+        }
         if (ObjectHelper.isEmpty(secrets) && propertiesFunction == null) {
             throw new IllegalArgumentException("Secrets must be configured on Azure Key vault configuration");
         }
@@ -146,7 +163,9 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
             blobAccountName = azureVaultConfiguration.getBlobAccountName();
             blobContainerName = azureVaultConfiguration.getBlobContainerName();
         }
-        if (ObjectHelper.isNotEmpty(eventhubConnectionString) && ObjectHelper.isNotEmpty(blobAccessKey)
+        if (eventProcessorClientFactory != null) {
+            eventProcessorClient = eventProcessorClientFactory.get();
+        } else if (ObjectHelper.isNotEmpty(eventhubConnectionString) && ObjectHelper.isNotEmpty(blobAccessKey)
                 && ObjectHelper.isNotEmpty(blobAccountName) && ObjectHelper.isNotEmpty(blobContainerName)) {
             BlobContainerAsyncClient c = new BlobContainerClientBuilder()
                     .endpoint(String.format(Locale.ROOT, "https://%s" + BLOB_SERVICE_URI_SEGMENT, blobAccountName))
@@ -159,15 +178,21 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
                     .processError(this::onErrorListener).transportType(AmqpTransportType.AMQP);
 
             eventProcessorClient = eventProcessorClientBuilder.buildEventProcessorClient();
-            eventProcessorClient.start();
         } else {
             throw new RuntimeCamelException(
                     "Using the Azure Key Vault Secret refresh task requires setting Eventhub connection String, Blob Account Name, Blob Access Key and Blob Container Name  as application properties ");
         }
+        eventProcessorClient.start();
     }
 
     @Override
     protected void doShutdown() throws Exception {
+        synchronized (eventProcessingLock) {
+            stopping = true;
+            while (activeEventCallbacks > 0) {
+                eventProcessingLock.wait();
+            }
+        }
         super.doShutdown();
 
         if (eventProcessorClient != null) {
@@ -180,6 +205,7 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
         }
 
         updates.clear();
+        partitionsWithUncheckpointedFailure.clear();
     }
 
     @Override
@@ -217,7 +243,25 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     }
 
     protected void onEventListener(final EventContext eventContext) {
+        synchronized (eventProcessingLock) {
+            if (stopping) {
+                return;
+            }
+            activeEventCallbacks++;
+        }
+        try {
+            processEvent(eventContext);
+        } finally {
+            synchronized (eventProcessingLock) {
+                activeEventCallbacks--;
+                eventProcessingLock.notifyAll();
+            }
+        }
+    }
+
+    private void processEvent(final EventContext eventContext) {
         boolean triggerReloading = false;
+        String partitionId = eventContext.getPartitionContext().getPartitionId();
 
         final JsonNode actualObj = retrieveEventData(eventContext);
 
@@ -227,8 +271,12 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
             if (ObjectHelper.isNotEmpty(secret) && ObjectHelper.isNotEmpty(eventType)) {
                 if (eventType.equalsIgnoreCase(SECRET_VERSION_ADD)) {
                     if (matchSecret(secret)) {
-                        if (ObjectHelper.isNotEmpty(eventContext.getEventData().getEnqueuedTime())) {
-                            updates.put(secret, eventContext.getEventData().getEnqueuedTime());
+                        Instant enqueuedTime = eventContext.getEventData().getEnqueuedTime();
+                        if (ObjectHelper.isNotEmpty(enqueuedTime)) {
+                            // Event Grid notifications may be delivered late or out of order. Keep the latest
+                            // observed timestamp rather than moving the diagnostic state backwards.
+                            updates.merge(secret, enqueuedTime,
+                                    (previous, current) -> previous.isAfter(current) ? previous : current);
                         }
                         if (isReloadEnabled()) {
                             LOG.info("Update for Azure secret: {} detected, triggering CamelContext reload", secret);
@@ -243,12 +291,23 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
             if (reload != null) {
                 // trigger reload
                 lastReloadTime = Instant.now();
-                reload.onReload(this);
+                if (!reload.tryReload(this)) {
+                    // Do not checkpoint this event or later events in this partition until a subsequent matching
+                    // notification successfully refreshes the current secret values. A restart/rebalance will then
+                    // resume from the last successful checkpoint and replay the failed notification.
+                    partitionsWithUncheckpointedFailure.add(partitionId);
+                    LOG.warn("Azure secret refresh failed; withholding the Event Hubs checkpoint for partition {}",
+                            partitionId);
+                } else {
+                    partitionsWithUncheckpointedFailure.remove(partitionId);
+                }
             }
         }
         // Checkpoint after processing so that after a restart the processor resumes
         // from the next event rather than from EventPosition.latest() (the default when no checkpoint exists)
-        eventContext.updateCheckpoint();
+        if (!partitionsWithUncheckpointedFailure.contains(partitionId)) {
+            eventContext.updateCheckpoint();
+        }
     }
 
     private static JsonNode retrieveEventData(EventContext eventContext) {
@@ -263,6 +322,8 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     }
 
     public void onErrorListener(final ErrorContext errorContext) {
-        // NOOP
+        String partitionId = errorContext.getPartitionContext().getPartitionId();
+        LOG.warn("Error in Azure Key Vault Event Hubs secret refresh processor for partition {}",
+                partitionId, errorContext.getThrowable());
     }
 }
