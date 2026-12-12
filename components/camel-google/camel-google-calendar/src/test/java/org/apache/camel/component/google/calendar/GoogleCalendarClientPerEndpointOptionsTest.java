@@ -76,6 +76,25 @@ class GoogleCalendarClientPerEndpointOptionsTest {
         }
     }
 
+    @Test
+    void shouldCreateClientWithP12Credentials() throws Exception {
+        RecordingClientFactory factory = new RecordingClientFactory();
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.getComponent("google-calendar", GoogleCalendarComponent.class).setClientFactory(factory);
+            context.start();
+
+            // P12 credentials: emailAddress + p12FileName without clientId/clientSecret.
+            // Before the fix, the component fell through to an IllegalArgumentException.
+            GoogleCalendarEndpoint endpoint = context.getEndpoint(
+                    "google-calendar://calendars/get?emailAddress=svc@project.iam.gserviceaccount.com&p12FileName=/key.p12",
+                    GoogleCalendarEndpoint.class);
+
+            endpoint.getClient();
+
+            assertEquals(List.of("p12:/key.p12"), factory.created);
+        }
+    }
+
     private static final class RecordingClientFactory implements GoogleCalendarClientFactory {
 
         private final List<String> created = new ArrayList<>();
@@ -84,7 +103,12 @@ class GoogleCalendarClientPerEndpointOptionsTest {
         public Calendar makeClient(
                 String clientId, String clientSecret, Collection<String> scopes, String applicationName,
                 String refreshToken, String accessToken, String emailAddress, String p12FileName, String user) {
-            created.add(refreshToken);
+            // Distinguish OAuth (refreshToken non-null) from P12 (p12FileName non-null, refreshToken null)
+            if (p12FileName != null && refreshToken == null) {
+                created.add("p12:" + p12FileName);
+            } else {
+                created.add(refreshToken);
+            }
             return newClient();
         }
 

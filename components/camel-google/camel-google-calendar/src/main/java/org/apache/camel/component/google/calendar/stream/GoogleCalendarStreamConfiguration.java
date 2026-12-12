@@ -200,8 +200,8 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
     }
 
     /**
-     * Maximum number of events returned per Google Calendar API page. With syncFlow=false and considerLastUpdate=true,
-     * each poll reads all pages; otherwise each poll reads one page.
+     * Maximum number of events returned per Google Calendar API page. With syncFlow=false, all pages are read per poll;
+     * otherwise each poll reads one page.
      */
     public void setMaxResults(int maxResults) {
         this.maxResults = maxResults;
