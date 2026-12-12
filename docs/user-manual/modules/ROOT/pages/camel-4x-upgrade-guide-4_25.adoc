@@ -369,6 +369,21 @@ it was `Serializable`). Convert the body first.
 The default `replace` and `delete(key, expected)` of `KeyValueRepository` now match a stored `null` with an expected
 `null`, as the stores that override them do, and the default `putIfAbsent` no longer replaces a stored `null`.
 
+=== camel-core - bean constructor and factory method arguments resolve #name
+
+A constructor or factory method argument of a bean (`constructors` in the YAML and XML DSL, or the arguments of a
+`#class:` value in property binding) that is a plain `#name` now refers to the bean of that name in the registry, as
+`#bean:name` does. Before, the text `#name` was passed on: an argument of another type than `String` got `null` (for
+example `#kvStore` for the repository of `KeyValueIdempotentRepository` failed with "repository must be specified"),
+and a `String` argument got the text `#name`. Now a `String` argument still gets the text when there is no bean of
+that name, and an argument of another type fails with `NoSuchBeanException` instead of getting `null`.
+Note that when a bean of that name exists in the registry, a `String` argument gets that bean (converted to a
+`String`) and not the text: there is no escape for the text `#name` when it is also the name of a bean, so rename
+the bean or change the text.
+
+A `factoryBean` that refers to an existing bean by its id can now use an instance (non-static) factory method of that
+bean; before, only static methods were called.
+
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage.
