@@ -205,6 +205,12 @@ public class ODataProducer extends DefaultProducer {
             exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, responseCode);
         }
 
+        // Remove OData response headers from the previous call, so a pagination loop sees the current page's headers,
+        // not the page before.
+        exchange.getMessage().removeHeader(ODataConstants.NEXT_LINK);
+        exchange.getMessage().removeHeader(ODataConstants.COUNT);
+        exchange.getMessage().removeHeader(ODataConstants.ETAG);
+
         String responseEtag = httpExchange.getMessage().getHeader("ETag", String.class);
 
         String body = httpExchange.getMessage().getBody(String.class);
