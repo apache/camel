@@ -17,7 +17,7 @@
 package org.apache.camel.attachment;
 
 import java.io.File;
-import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 
 import jakarta.activation.DataHandler;
@@ -32,7 +32,6 @@ import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.language.simple.OgnlExpressionBuilder;
 import org.apache.camel.support.ExpressionAdapter;
 import org.apache.camel.support.ObjectHelper;
-import org.apache.camel.support.ResourceHelper;
 
 import static org.apache.camel.support.builder.ExpressionBuilder.simpleExpression;
 
@@ -228,7 +227,9 @@ public class AttachmentExpressionBuilder {
     }
 
     /**
-     * Sets the attachment with the given expression value
+     * Sets the attachment with the given expression value. The value is the content of the attachment: a String is
+     * stored as its text, a File as the file, and any other value is converted to a byte array. A null value removes
+     * the attachment.
      */
     public static Expression setAttachmentExpression(
             final String attachmentName, final String expression) {
@@ -251,15 +252,7 @@ public class AttachmentExpressionBuilder {
                         if (value instanceof File f) {
                             ds = new CamelFileDataSource(f, attachmentName);
                         } else if (value instanceof String str) {
-                            byte[] data;
-                            if (ResourceHelper.hasScheme(str)) {
-                                InputStream is
-                                        = ResourceHelper.resolveMandatoryResourceAsInputStream(exchange.getContext(), str);
-                                data = exchange.getContext().getTypeConverter().convertTo(byte[].class, is);
-                            } else {
-                                data = str.getBytes();
-                            }
-                            ds = new ByteArrayDataSource(attachmentName, data);
+                            ds = new ByteArrayDataSource(attachmentName, str.getBytes(StandardCharsets.UTF_8));
                         } else {
                             byte[] data = exchange.getContext().getTypeConverter().convertTo(byte[].class, value);
                             ds = new ByteArrayDataSource(attachmentName, data);
