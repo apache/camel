@@ -37,7 +37,6 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Processor;
-import org.apache.camel.component.alibaba.oss.constants.OSSHeaders;
 import org.apache.camel.spi.Synchronization;
 import org.apache.camel.support.ScheduledBatchPollingConsumer;
 import org.apache.camel.support.SynchronizationAdapter;
@@ -169,17 +168,16 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             exchange.setProperty(ExchangePropertyKey.BATCH_INDEX, index);
             exchange.setProperty(ExchangePropertyKey.BATCH_COMPLETE, index == total - 1);
 
-            // the object to delete once the exchange is done. It is taken now, as the route may change or remove the
-            // bucket and key headers before it ends (the producer takes the bucket to write to from the bucket header)
-            final String bucketName = exchange.getIn().getHeader(OSSHeaders.BUCKET_NAME, String.class);
-            final String objectKey = exchange.getIn().getHeader(OSSHeaders.OBJECT_KEY, String.class);
+            // the object to delete once the exchange is done. Its key comes from the listing, and its bucket from the
+            // endpoint. The consumer reads neither from a header, as the route may change or remove the headers
+            final String bucketName = endpoint.getBucketName();
             exchange.getExchangeExtension().addOnCompletion(new Synchronization() {
                 @Override
                 public void onComplete(Exchange exchange) {
                     try {
-                        processComplete(exchange, bucketName, objectKey);
+                        processComplete(exchange, bucketName, key);
                     } finally {
-                        inProgress.remove(objectKey);
+                        inProgress.remove(key);
                     }
                 }
 
@@ -188,7 +186,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
                     try {
                         processFailure(exchange);
                     } finally {
-                        inProgress.remove(objectKey);
+                        inProgress.remove(key);
                     }
                 }
             });
