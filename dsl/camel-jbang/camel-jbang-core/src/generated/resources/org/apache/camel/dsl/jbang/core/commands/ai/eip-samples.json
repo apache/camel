@@ -1092,7 +1092,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
+      "yaml": "- rest:\n    path: \/orders\n    get:\n      - path: \"\/{id}\"\n        outType: com.example.Order\n        responseMessage:\n          - code: \"200\"\n            message: The order\n            responseModel: com.example.Order\n          - code: \"404\"\n            message: No order with that id\n        to:\n          uri: \"direct:get-order\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1100,7 +1100,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
+      "yaml": "- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1108,7 +1108,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"items\/\"\n    get:\n      - path: \"{id}\/{filename}.{content-type}\"\n        to:\n          uri: \"direct:item\"\n"
+      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1116,11 +1116,15 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
+      "yaml": "- rest:\n    path: \"items\/\"\n    get:\n      - path: \"{id}\/{filename}.{content-type}\"\n        to:\n          uri: \"direct:item\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
       "yaml": "- rest:\n    openApi:\n      specification: petstore-v3.json\n      externalReferences: none\n"
+    },
+    {
+      "source": "rest-dsl.adoc",
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl.adoc",

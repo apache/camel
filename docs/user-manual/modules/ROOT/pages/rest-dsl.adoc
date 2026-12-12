@@ -295,7 +295,8 @@ YAML::
             responseModel: com.example.Order
           - code: "404"
             message: No order with that id
-        to: direct:get-order
+        to:
+          uri: "direct:get-order"
 ----
 ====
 

@@ -951,6 +951,13 @@ class CitrusTestChecksTest {
         assertThat(CitrusTestChecks.validate(test.replace("//*[local-name()='orderId' and text()='ORD-2002']",
                 "\"header-filter-key = 'id' AND header-filter-value = 'x' AND event-lookback-window = 'PT1M'\"")))
                 .isEmpty();
+        // selector: value: takes the same text (qwen4 wrote a JSONPath there)
+        String selector = test.replace("select: //*[local-name()='orderId' and text()='ORD-2002']",
+                "selector:\n        value: \"$.orderId == 'ORD-2002'\"");
+        assertThat(CitrusTestChecks.validate(selector)).singleElement().asString()
+                .startsWith("Line 11: selector: value: $.orderId == 'ORD-2002' is not a selector of a Kafka record");
+        assertThat(CitrusTestChecks.validate(selector.replace("\"$.orderId == 'ORD-2002'\"",
+                "\"citrus_kafka_messageKey = 'ORD-2002' AND event-lookback-window = 'PT1M'\""))).isEmpty();
         // the select of another endpoint is its own business (a JMS message selector)
         assertThat(CitrusTestChecks.validate(test.replace("  - kafka:", "  - jms:").replace("      topic: emails\n", "")
                 .replace("      server: localhost:9092\n", "      destination: emails\n")

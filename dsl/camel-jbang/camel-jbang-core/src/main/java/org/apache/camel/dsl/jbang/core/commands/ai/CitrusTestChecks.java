@@ -603,9 +603,16 @@ public final class CitrusTestChecks {
                 type = namedEndpointType(uri.trim());
             }
             Node select = valueOf(map, "select");
+            String selectKey = "select: ";
+            // selector: value: takes the same text as select: (qwen4 wrote a JSONPath there, and Citrus failed the
+            // same way at run time: the local-model benchmark, Dec 2026)
+            if (select == null && valueOf(map, "selector") instanceof MappingNode selector) {
+                select = valueOf(selector, "value");
+                selectKey = "selector: value: ";
+            }
             String selected = select != null ? scalar(select) : null;
             if (!send && "kafka".equals(type) && selected != null && !isKafkaSelect(selected)) {
-                add(line(select), "select: " + selected + " is not a selector of a Kafka record. "
+                add(line(select), selectKey + selected + " is not a selector of a Kafka record. "
                                   + CitrusTestDocs.KAFKA_SELECT_NOTE);
             }
             if (send && "kafka".equals(type) && message instanceof MappingNode m) {
