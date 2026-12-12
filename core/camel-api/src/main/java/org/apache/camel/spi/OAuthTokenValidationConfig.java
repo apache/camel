@@ -53,6 +53,7 @@ public class OAuthTokenValidationConfig {
     private boolean allowInsecureHttp;
     private @Nullable Set<String> requiredAcr;
     private int maxAuthAgeSeconds;
+    private boolean retainToken;
 
     public OAuthTokenValidationConfig() {
     }
@@ -84,6 +85,7 @@ public class OAuthTokenValidationConfig {
         this.allowInsecureHttp = source.isAllowInsecureHttp();
         this.requiredAcr = source.getRequiredAcr() != null ? copyStringSet(source.getRequiredAcr()) : null;
         this.maxAuthAgeSeconds = source.getMaxAuthAgeSeconds();
+        this.retainToken = source.isRetainToken();
     }
 
     /**
@@ -525,6 +527,27 @@ public class OAuthTokenValidationConfig {
             throw new IllegalArgumentException("maxAuthAgeSeconds must be >= 0");
         }
         this.maxAuthAgeSeconds = maxAuthAgeSeconds;
+        return this;
+    }
+
+    /**
+     * Whether a valid token is kept on the validation result ({@link OAuthTokenValidationResult#bearerToken()}), so
+     * that a token exchange can act on behalf of the caller. False by default.
+     *
+     * @since 4.25
+     */
+    public boolean isRetainToken() {
+        return retainToken;
+    }
+
+    /**
+     * Sets whether a valid token is kept on the validation result, so that a token exchange can act on behalf of the
+     * caller.
+     *
+     * @since 4.25
+     */
+    public OAuthTokenValidationConfig setRetainToken(boolean retainToken) {
+        this.retainToken = retainToken;
         return this;
     }
 

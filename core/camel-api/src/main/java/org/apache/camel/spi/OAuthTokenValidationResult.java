@@ -30,10 +30,23 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Contains the validation outcome (valid/invalid), extracted claims from the token, and an error message when the token
  * is invalid.
+ * <p>
+ * With {@code retain-token=true} the result also carries the bearer token of the caller ({@link #bearerToken()}). This
+ * class must therefore stay non-serializable and must not be marshalled, for example to JSON: being non-serializable
+ * keeps it out of aggregation repositories and transferred exchanges, and its accessor of the token is not a bean
+ * getter, so that bean introspection does not find it.
  *
  * @since 4.21
  */
 public final class OAuthTokenValidationResult {
+
+    /**
+     * The exchange property in which the consumers that validate the caller with an OAuth profile (the HTTP consumers,
+     * the MCP server, A2A) keep the validation result, and from which a token exchange reads the token of the caller.
+     *
+     * @since 4.25
+     */
+    public static final String EXCHANGE_PROPERTY = "CamelOAuthTokenValidationResult";
 
     /**
      * Stable validation failure categories for rejected bearer tokens.
@@ -99,6 +112,7 @@ public final class OAuthTokenValidationResult {
     private final long expiresAt;
     private final @Nullable ErrorCode errorCode;
     private final @Nullable String error;
+    private final transient @Nullable String bearerToken;
 
     private OAuthTokenValidationResult(
                                        boolean valid,
@@ -119,6 +133,20 @@ public final class OAuthTokenValidationResult {
         this.expiresAt = expiresAt;
         this.errorCode = errorCode;
         this.error = error;
+        this.bearerToken = null;
+    }
+
+    private OAuthTokenValidationResult(OAuthTokenValidationResult source, String bearerToken) {
+        this.valid = source.valid;
+        this.subject = source.subject;
+        this.issuer = source.issuer;
+        this.audience = source.audience;
+        this.scopes = source.scopes;
+        this.claims = source.claims;
+        this.expiresAt = source.expiresAt;
+        this.errorCode = source.errorCode;
+        this.error = source.error;
+        this.bearerToken = bearerToken;
     }
 
     /**
@@ -155,6 +183,21 @@ public final class OAuthTokenValidationResult {
                 false, null, null, Collections.emptyList(), Collections.emptyList(),
                 Collections.emptyMap(), 0, Objects.requireNonNull(errorCode, "errorCode"),
                 Objects.requireNonNull(error, "error"));
+    }
+
+    /**
+     * Returns a copy of this valid result that keeps the validated bearer token, for a validation profile with
+     * {@code retain-token=true}.
+     *
+     * @param  bearerToken           the bearer token this result was validated from
+     * @throws IllegalStateException if this result is not valid
+     * @since                        4.25
+     */
+    public OAuthTokenValidationResult withBearerToken(String bearerToken) {
+        if (!valid) {
+            throw new IllegalStateException("Only a valid token validation result can keep the bearer token");
+        }
+        return new OAuthTokenValidationResult(this, Objects.requireNonNull(bearerToken, "bearerToken"));
     }
 
     /**
@@ -313,5 +356,28 @@ public final class OAuthTokenValidationResult {
      */
     public @Nullable String getError() {
         return error;
+    }
+
+    /**
+     * The validated bearer token when the validation profile keeps it ({@code retain-token=true}), otherwise null.
+     * <p>
+     * The token is the credential of the caller. It is kept so that a token exchange can act on behalf of the caller,
+     * and is never part of {@link #toString()}. This accessor is deliberately not a bean getter.
+     *
+     * @since 4.25
+     */
+    public @Nullable String bearerToken() {
+        return bearerToken;
+    }
+
+    /**
+     * The outcome, the subject, the issuer, the audience, the scopes and the expiry, never the claims nor the bearer
+     * token.
+     */
+    @Override
+    public String toString() {
+        return "OAuthTokenValidationResult[valid=" + valid + ", subject=" + subject + ", issuer=" + issuer
+               + ", audience=" + audience + ", scopes=" + scopes + ", expiresAt=" + expiresAt
+               + (errorCode != null ? ", errorCode=" + errorCode : "") + "]";
     }
 }
