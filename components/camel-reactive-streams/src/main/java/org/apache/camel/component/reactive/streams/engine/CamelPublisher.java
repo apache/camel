@@ -58,7 +58,8 @@ public class CamelPublisher implements Publisher<Exchange>, AutoCloseable {
     private ReactiveStreamsProducer producer;
 
     /**
-     * @deprecated since 4.25, use {@link #CamelPublisher(ExecutorService, ReactiveStreamsBackpressureStrategy, String)} instead.
+     * @deprecated since 4.25, use {@link #CamelPublisher(ExecutorService, ReactiveStreamsBackpressureStrategy, String)}
+     *             instead.
      */
     @Deprecated(since = "4.25")
     public CamelPublisher(ExecutorService workerPool, CamelContext context, String name) {
