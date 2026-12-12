@@ -2006,6 +2006,11 @@ effective core pool size is adjusted to match the maximum pool size.
 Idle core threads can still time out after 60 seconds with the default executor
 configuration.
 
+The `CamelReactiveStreamsServiceFactory` SPI now provides an additional
+`newInstance` overload that accepts a `ReactiveStreamsBackpressureStrategy`.
+Existing custom implementations remain compatible and inherit the default
+implementation, which delegates to the original `newInstance` method.
+
 === camel-pulsar - batchingMaxMessages, keySharedPolicy and the client of the endpoint
 * With `dynamicity=true` and the `CamelMongoDbCollection` header, the producer creates each index of
   `collectionIndex` or of the `CamelMongoDbCollectionIndex` header once for a collection, instead of asking the
