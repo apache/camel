@@ -367,6 +367,39 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
         LOG.debug("Started event span: {}", span);
     }
 
+    /**
+     * When the message has no CAMEL_TRACE_ID header (for example after useOriginalMessage or removeHeaders), writes
+     * CAMEL_TRACE_ID and CAMEL_SPAN_ID from the span on top of the exchange's span stack, so the next steps (and
+     * camel-mdc) see them. Called before a processor's own span begins, so the ids are those of the enclosing span: the
+     * route or endpoint span, or the span of an enclosing processor such as a split. Both ids are written together to
+     * keep them a consistent pair; nothing is written while CAMEL_TRACE_ID is present.
+     */
+    protected void restoreTraceHeaders(Exchange exchange) {
+        if (!traceHeadersInclusion) {
+            return;
+        }
+        try {
+            // inside the try: reading the headers of some messages (such as JMS) can fail, and tracing must not fail
+            // the route
+            if (exchange.getMessage().getHeader(TRACE_HEADER) != null) {
+                return;
+            }
+            Span span = spanStorageManager.peek(exchange);
+            if (span != null) {
+                // only the two ids: the propagation headers (such as traceparent) are written when the span of a route
+                // or an endpoint begins, and the route may have removed them on purpose
+                spanLifecycleManager.inject(span, (key, value) -> {
+                    if (TRACE_HEADER.equals(key) || SPAN_HEADER.equals(key)) {
+                        exchange.getMessage().setHeader(key, value);
+                    }
+                }, true);
+            }
+        } catch (Exception t) {
+            // This exception is ignored
+            LOG.warn("Tracing: Failed to restore the trace headers. This exception is ignored.", t);
+        }
+    }
+
     protected void beginProcessorSpan(Exchange exchange, String processorName) throws Exception {
         SpanDecorator spanDecorator = spanDecoratorManager.get(processorName);
         Span parentSpan = spanStorageManager.peek(exchange);
