@@ -594,6 +594,17 @@ exchange failed.
 Failed spans from `camel-opentelemetry2` and `camel-micrometer-observability` have the attribute `error.type` with the
 same value, and the `error` span event has the attributes `exception.type` and `exception.message`.
 
+=== camel-telemetry, camel-opentelemetry2, camel-micrometer-observability - CAMEL_TRACE_ID and CAMEL_SPAN_ID are restored before each step
+
+With `traceHeadersInclusion=true`, when the message has no `CAMEL_TRACE_ID` header before a step of a route, the
+tracer now writes `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` again from the current span. Before, the message lost them
+until the next endpoint was called, for example after `useOriginalMessage()` (in `onException`, the dead letter
+channel or `onCompletion`) or `removeHeaders("*")`, and camel-mdc logged those steps without trace id.
+
+As a result, a message that the route returns after such a step carries the two headers, for example the reply of a
+request-reply (InOut) exchange handled by `onException(...).handled(true).useOriginalMessage()`. Nothing changes
+when `traceHeadersInclusion` is `false` (the default).
+
 === camel-metrics - a counter header wins over both counter options
 
 On a `metrics:counter` endpoint, the `CamelMetricsCounterDecrement` header now decrements the counter also when the

@@ -62,6 +62,8 @@ public class TraceProcessorsInterceptStrategy implements InterceptStrategy {
 
         @Override
         public void process(Exchange exchange) throws Exception {
+            // before this processor's own span begins, see Tracer.restoreTraceHeaders
+            tracer.restoreTraceHeaders(exchange);
             String processorName = processorDefinition.getId() + "-" + processorDefinition.getShortName();
             if (shouldTrace(processorName, exchange)) {
                 tracer.beginProcessorSpan(exchange, processorName);
@@ -93,6 +95,8 @@ public class TraceProcessorsInterceptStrategy implements InterceptStrategy {
 
         @Override
         public boolean process(Exchange exchange, AsyncCallback callback) {
+            // before this processor's own span begins, see Tracer.restoreTraceHeaders
+            tracer.restoreTraceHeaders(exchange);
             String processorName = processorDefinition.getId() + "-" + processorDefinition.getShortName();
             boolean started = false;
             if (shouldTrace(processorName, exchange)) {
