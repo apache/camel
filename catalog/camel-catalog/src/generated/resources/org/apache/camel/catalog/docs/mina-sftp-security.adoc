@@ -201,9 +201,11 @@ connection is protected against harvest-now-decrypt-later attacks by default. Th
 Castle, which `camel-mina-sftp` brings on the classpath.
 
 `sshd-core` proposes `sntrup761x25519-sha512` first, under its name and under its `sntrup761x25519-sha512@openssh.com`
-alias, and the ML-KEM groups after it. A server that offers both, such as OpenSSH 9.9 or later, therefore negotiates
-`sntrup761x25519-sha512` rather than ML-KEM, and an OpenSSH server before 9.9 offers only the alias. To prefer ML-KEM,
-put `mlkem768x25519-sha256` first in `keyExchangeProtocols`.
+alias, and the ML-KEM groups after it. When `keyExchangeProtocols` is not set, Camel moves `mlkem768x25519-sha256` ahead
+of the two `sntrup761x25519-sha512` entries and keeps the rest of that order, so that, like the OpenSSH 10 client, it
+proposes ML-KEM first: the pure-Java `sntrup761x25519-sha512` costs tens of milliseconds of CPU per key exchange. A server that offers both, such as
+OpenSSH 9.9 or later, therefore negotiates ML-KEM, and an OpenSSH server from 9.0 to 9.8 offers only the
+`sntrup761x25519-sha512@openssh.com` alias and negotiates it.
 
 Note that `keyExchangeProtocols` *replaces* the proposal rather than adding to it: an endpoint that pins a list of
 classical algorithms never negotiates a post-quantum one. Check any value configured before Camel 4.24. To require
