@@ -419,7 +419,7 @@ class AggregatorConformanceTest {
                 }
             });
             Exception e = assertThrows(Exception.class, keyValue::start);
-            assertInstanceOf(IllegalArgumentException.class, rootCause(e));
+            assertOptimisticLockingRefused(e);
         } finally {
             keyValue.stop();
         }
@@ -453,10 +453,17 @@ class AggregatorConformanceTest {
                 }
             });
             Exception e = assertThrows(Exception.class, locking::start);
-            assertInstanceOf(IllegalArgumentException.class, rootCause(e));
+            assertOptimisticLockingRefused(e);
         } finally {
             locking.stop();
         }
+    }
+
+    private static void assertOptimisticLockingRefused(Exception e) {
+        Throwable cause = rootCause(e);
+        assertInstanceOf(IllegalArgumentException.class, cause);
+        assertTrue(cause.getMessage().contains("OptimisticLockingAggregationRepository"),
+                () -> "the route should not start because of optimistic locking, but: " + cause.getMessage());
     }
 
     private static Throwable rootCause(Throwable e) {

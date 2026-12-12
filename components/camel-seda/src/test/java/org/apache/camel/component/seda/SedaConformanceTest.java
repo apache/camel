@@ -251,7 +251,7 @@ class SedaConformanceTest {
                 from("seda:input").routeId("input")
                         .filter(e -> e.getMessage().getHeader("nested") == null)
                             .process(e -> e.getMessage().setHeader("nested", true))
-                            .process(e -> assertTrue(outerReturned.await(20, TimeUnit.SECONDS)))
+                            .process(e -> awaitInRoute(outerReturned, "the outer send did not return"))
                             .to(ExchangePattern.InOut, "seda:input?timeout=500")
                         .end()
                         .process(e -> done.add(e.getMessage().getBody(String.class)));
@@ -600,6 +600,17 @@ class SedaConformanceTest {
                 e.getMessage().setHeader("done", true);
             }
         };
+    }
+
+    /**
+     * Waits in a step of a route until the test counts the latch down, and throws with the given message when the wait
+     * runs out, as the blockOn steps do. Like a failed assertion, this fails only the exchange, but with a message that
+     * says what went wrong.
+     */
+    private static void awaitInRoute(CountDownLatch latch, String failure) throws InterruptedException {
+        if (!latch.await(20, TimeUnit.SECONDS)) {
+            throw new IllegalStateException(failure);
+        }
     }
 
     private CompletableFuture<Void> stopRouteAsync(String routeId) {
