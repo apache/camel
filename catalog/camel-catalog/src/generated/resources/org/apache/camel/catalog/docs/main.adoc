@@ -642,7 +642,7 @@ The camel.vault.sql supports 8 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.vault.sql.dataSource` | The name of the DataSource bean in the registry to read the secrets with. When it is not set, the url, username and password are used to connect to the database. |  | String
+| `camel.vault.sql.dataSource` | The name of the DataSource bean in the registry to read the secrets with. When it is not set, the url, username, password and driverClassName are used to connect to the database. |  | String
 | `camel.vault.sql.driverClassName` | The class name of the JDBC driver, used when no dataSource is set and the driver is not found from the url |  | String
 | `camel.vault.sql.keyColumn` | The column of the table with the name (key) of the secret |  | String
 | `camel.vault.sql.password` | The password of the user, used when no dataSource is set |  | String

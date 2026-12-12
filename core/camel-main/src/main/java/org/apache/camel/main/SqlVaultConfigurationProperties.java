@@ -50,7 +50,8 @@ public class SqlVaultConfigurationProperties extends SqlVaultConfiguration imple
     // --------------------------------------------------------------
 
     /**
-     * The name of the DataSource bean in the registry to read the secrets with
+     * The name of the DataSource bean in the registry to read the secrets with. When it is not set, the url, username,
+     * password and driverClassName are used to connect to the database.
      */
     public SqlVaultConfigurationProperties withDataSource(String dataSource) {
         setDataSource(dataSource);

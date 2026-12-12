@@ -48,8 +48,8 @@ public class SqlVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The name of the DataSource bean in the registry to read the secrets with. When it is not set, the url, username
-     * and password are used to connect to the database.
+     * The name of the DataSource bean in the registry to read the secrets with. When it is not set, the url, username,
+     * password and driverClassName are used to connect to the database.
      */
     public void setDataSource(@Nullable String dataSource) {
         this.dataSource = dataSource;

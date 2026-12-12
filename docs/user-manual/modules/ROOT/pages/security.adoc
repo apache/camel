@@ -111,7 +111,8 @@ The following _Vaults_ are supported by Camel:
 
 ==== Vault Usage Syntax
 
-All vault providers use the same property placeholder syntax. The prefix identifies which vault to use:
+All vault providers use the same property placeholder syntax, except the SQL database, which supports only the first two
+forms below (see <<Using a SQL database as Vault>>). The prefix identifies which vault to use:
 
 [width="100%",cols="2,1,3",options="header"]
 |===
@@ -122,6 +123,7 @@ All vault providers use the same property placeholder syntax. The prefix identif
 | Hashicorp Vault | `hashicorp:` | `camel-hashicorp-vault`
 | IBM Secrets Manager | `ibm:` | `camel-ibm-secrets-manager`
 | CyberArk Conjur | `cyberark:` | `camel-cyberark-vault`
+| SQL database | `sql:` | `camel-sql`
 |===
 
 The following syntax forms are supported (replace `<prefix>` with the provider prefix from the table above):
@@ -192,7 +194,7 @@ YAML::
 ----
 ====
 
-The examples above use the `aws:` prefix but the same syntax works with any provider prefix (`gcp:`, `azure:`, `hashicorp:`, `ibm:`, `cyberark:`).
+The examples above use the `aws:` prefix but the same syntax works with any provider prefix (`gcp:`, `azure:`, `hashicorp:`, `ibm:`, `cyberark:`), except `sql:`.
 
 ===== Version Syntax
 
@@ -537,10 +539,11 @@ camel.vault.sql.keyColumn = SECRET_KEY
 camel.vault.sql.valueColumn = SECRET_VALUE
 ----
 
-Each option can also be set with an environment variable, which wins over the property:
-`CAMEL_VAULT_SQL_DATA_SOURCE`, `CAMEL_VAULT_SQL_URL`, `CAMEL_VAULT_SQL_USERNAME`, `CAMEL_VAULT_SQL_PASSWORD`,
-`CAMEL_VAULT_SQL_DRIVER_CLASS_NAME`, `CAMEL_VAULT_SQL_TABLE`, `CAMEL_VAULT_SQL_KEY_COLUMN` and
-`CAMEL_VAULT_SQL_VALUE_COLUMN`.
+The options can also be set with environment variables: `CAMEL_VAULT_SQL_DATA_SOURCE`, `CAMEL_VAULT_SQL_URL`,
+`CAMEL_VAULT_SQL_USERNAME`, `CAMEL_VAULT_SQL_PASSWORD`, `CAMEL_VAULT_SQL_DRIVER_CLASS_NAME`, `CAMEL_VAULT_SQL_TABLE`,
+`CAMEL_VAULT_SQL_KEY_COLUMN` and `CAMEL_VAULT_SQL_VALUE_COLUMN`. When `CAMEL_VAULT_SQL_DATA_SOURCE` or
+`CAMEL_VAULT_SQL_URL` is set, all the options are read from the environment variables and the `camel.vault.sql.*`
+properties are not used, so the two are never mixed. When a data source is set, the url options are not used.
 
 At this point you'll be able to reference a property by using `sql:` as prefix in the `{{ }}` syntax:
 
@@ -549,11 +552,14 @@ At this point you'll be able to reference a property by using `sql:` as prefix i
 {{sql:dbPassword}}        <1>
 {{sql:dbPassword:admin}}  <2>
 ----
-<1> The value of the row whose key column is `dbPassword`. Fails if there is no such row.
-<2> The same, or `admin` when there is no such row or the database cannot be read.
+<1> The value of the row whose key column is `dbPassword`. Fails if there is no such row, or its value is NULL.
+<2> The same, or `admin` when there is no such row, its value is NULL, or the database cannot be reached (a warning is
+logged then). A table or column that does not exist, and the errors in the `camel.vault.sql.*` options, fail also
+with a default value. An empty default value (`{{sql:dbPassword:}}`) is used only when there is no such row.
 
-The SQL vault does not support the field (`#`) and version (`@`) forms of the other vaults, and has no secret
-refresh. A key that is stored in more than one row is an error.
+The SQL vault does not interpret the field (`#`) and version (`@`) forms of the other vaults: they are part of the key,
+so `{{sql:db#user}}` looks for the key `db#user`. A key cannot contain `:`, which starts the default value.
+The SQL vault has no secret refresh. A key that is stored in more than one row is an error, also with a default value.
 The table and column names must be plain SQL names (the table may have a schema, as `schema.table`), as they are
 written into the query; the key is always a parameter of the query.
 
