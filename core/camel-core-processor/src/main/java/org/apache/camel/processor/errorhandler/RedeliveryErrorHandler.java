@@ -539,6 +539,7 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
             // not first: a callback that a processor calls again after the task was released must not start the task
             // (prepare sets it back when the task is used again)
             this.first = false;
+            this.failedBeforeNode = false;
         }
 
         @Override
