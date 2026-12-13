@@ -29,6 +29,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class CamelLibsonnetTest extends CamelTestSupport {
 
+    private static final String ORDER_XML = "<Order xmlns:x=\"urn:x\" id=\"7\">"
+                                            + "<Customer>Ann</Customer><Note/>"
+                                            + "<Items><Item sku=\"a\">2</Item><Item sku=\"b\">1</Item></Items>"
+                                            + "<Text>Hi <b>there</b> you<![CDATA[ & co]]></Text>"
+                                            + "</Order>";
+
     @Override
     protected RoutesBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -135,6 +141,41 @@ public class CamelLibsonnetTest extends CamelTestSupport {
                                               + " c.fromEntries([{key:'a',value:1},{key:'b',value:2}])",
                                 String.class,
                                 null, MediaTypes.APPLICATION_JSON_VALUE))
+                        .to("mock:result");
+
+                // XML helper tests
+                from("direct:asArray")
+                        .transform(datasonnet(
+                                "local c = import 'camel.libsonnet';"
+                                              + " { none: c.asArray(null),"
+                                              + "   scalar: c.asArray(1),"
+                                              + "   object: c.asArray({a: 1}),"
+                                              + "   array: c.asArray([1, 2])"
+                                              + " }",
+                                String.class,
+                                null, MediaTypes.APPLICATION_JSON_VALUE))
+                        .to("mock:result");
+
+                from("direct:asArrayXml")
+                        .transform(datasonnet(
+                                "local c = import 'camel.libsonnet';"
+                                              + " std.map(function(i) i['@sku'], c.asArray(body.Order.Items.Item))",
+                                String.class,
+                                MediaTypes.APPLICATION_XML_VALUE, MediaTypes.APPLICATION_JSON_VALUE))
+                        .to("mock:result");
+
+                from("direct:xmlValue")
+                        .transform(datasonnet(
+                                "local c = import 'camel.libsonnet'; c.xmlValue(body.Order)",
+                                String.class,
+                                MediaTypes.APPLICATION_XML_VALUE, MediaTypes.APPLICATION_JSON_VALUE))
+                        .to("mock:result");
+
+                from("direct:xmlValueJson")
+                        .transform(datasonnet(
+                                "local c = import 'camel.libsonnet'; c.xmlValue(body)",
+                                String.class,
+                                MediaTypes.APPLICATION_JSON_VALUE, MediaTypes.APPLICATION_JSON_VALUE))
                         .to("mock:result");
 
                 // Combined test with body data
@@ -251,6 +292,85 @@ public class CamelLibsonnetTest extends CamelTestSupport {
         JSONAssert.assertEquals(
                 "{\"total\":80,\"names\":\"Widget, Gadget\",\"count\":2}",
                 result, false);
+    }
+
+    @Test
+    public void testAsArray() throws Exception {
+        String result = sendAndGetString("direct:asArray", "");
+        JSONAssert.assertEquals(
+                "{\"none\":[],\"scalar\":[1],\"object\":[{\"a\":1}],\"array\":[1,2]}",
+                result, true);
+    }
+
+    @Test
+    public void testAsArrayXmlOneElement() throws Exception {
+        // the reader gives a single <Item> as an object: without asArray, std.map fails with "expected Array, got object"
+        String result = sendAndGetString("direct:asArrayXml",
+                "<Order><Items><Item sku=\"a\">2</Item></Items></Order>");
+        JSONAssert.assertEquals("[\"a\"]", result, true);
+    }
+
+    @Test
+    public void testAsArrayXmlRepeatedElement() throws Exception {
+        String result = sendAndGetString("direct:asArrayXml", ORDER_XML);
+        JSONAssert.assertEquals("[\"a\",\"b\"]", result, true);
+    }
+
+    @Test
+    public void testXmlValue() throws Exception {
+        // no order ('~') or namespace ('@xmlns') keys; text-only elements are their text, an empty one null; elements
+        // with attributes keep them and their text in '$'; the text of mixed content (with CDATA) is one text
+        String result = sendAndGetString("direct:xmlValue", ORDER_XML);
+        JSONAssert.assertEquals(
+                "{\"@id\":\"7\","
+                                + "\"Customer\":\"Ann\","
+                                + "\"Note\":null,"
+                                + "\"Items\":{\"Item\":[{\"@sku\":\"a\",\"$\":\"2\"},{\"@sku\":\"b\",\"$\":\"1\"}]},"
+                                + "\"Text\":{\"b\":\"there\",\"$\":\"Hi  you & co\"}}",
+                result, true);
+    }
+
+    @Test
+    public void testXmlValueIndented() throws Exception {
+        // the whitespace between elements of an indented document is not text: no '$' on Order or Items
+        String xml = "<Order xmlns:x=\"urn:x\" id=\"7\">\n"
+                     + "  <Customer>Ann</Customer>\n"
+                     + "  <Note/>\n"
+                     + "  <Items>\n"
+                     + "    <Item sku=\"a\">2</Item>\n"
+                     + "    <Item sku=\"b\">1</Item>\n"
+                     + "  </Items>\n"
+                     + "</Order>\n";
+        String result = sendAndGetString("direct:xmlValue", xml);
+        JSONAssert.assertEquals(
+                "{\"@id\":\"7\","
+                                + "\"Customer\":\"Ann\","
+                                + "\"Note\":null,"
+                                + "\"Items\":{\"Item\":[{\"@sku\":\"a\",\"$\":\"2\"},{\"@sku\":\"b\",\"$\":\"1\"}]}}",
+                result, true);
+    }
+
+    @Test
+    public void testXmlValueMixedContentOrder() throws Exception {
+        // 11 nodes in <P>: the text segments are $1, $3, ..., $11, which sort wrongly as strings ($11 before $3)
+        String result = sendAndGetString("direct:xmlValue", "<Order><P>a<b/>b<b/>c<b/>d<b/>e<b/>f</P></Order>");
+        JSONAssert.assertEquals("{\"P\":{\"b\":[null,null,null,null,null],\"$\":\"abcdef\"}}", result, true);
+    }
+
+    @Test
+    public void testXmlValueAttributesWithoutText() throws Exception {
+        // an element with attributes and no text has no '$'; repeated text-only elements are an array of their texts
+        String result = sendAndGetString("direct:xmlValue",
+                "<Order><Item sku=\"a\"/><Tag>x</Tag><Tag>y</Tag></Order>");
+        JSONAssert.assertEquals("{\"Item\":{\"@sku\":\"a\"},\"Tag\":[\"x\",\"y\"]}", result, true);
+    }
+
+    @Test
+    public void testXmlValueKeepsJson() throws Exception {
+        // keys that only look like the ones of the XML reader ('$ref', '#comment') are fields of a JSON object
+        String json = "{\"$ref\":\"#/x\",\"#comment\":\"hi\",\"a\":[{\"b\":1},2,null],\"e\":{}}";
+        String result = sendAndGetString("direct:xmlValueJson", json);
+        JSONAssert.assertEquals(json, result, true);
     }
 
     private String sendAndGetString(String uri, Object body) {

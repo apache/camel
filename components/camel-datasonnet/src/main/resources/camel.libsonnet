@@ -80,4 +80,37 @@
   fromEntries(arr):: { [e.key]: e.value for e in arr },
   keys(obj):: std.objectFields(obj),
   values(obj):: [obj[k] for k in std.objectFields(obj)],
+
+  // XML helpers (for the keys of the default DataSonnet XML reader: '~' order, '@' attributes, '$' text)
+  //
+  // The reader gives an element that repeats under the same name as an array, but a single one as an object.
+  // asArray(x) is always an array: [] for null, [x] for an object or a value, x itself for an array.
+  asArray(x):: if x == null then [] else if std.isArray(x) then x else [x],
+  // The value of something read from XML without the keys the reader adds: the order ('~') and the namespace
+  // declarations ('@xmlns') are dropped, the text of mixed content ('$1', '#2', ...) is one text, and an element
+  // without attributes and child elements is its text (null when empty). An element with attributes keeps them
+  // ('@name') and its text in '$'.
+  xmlValue(x)::
+    // a text segment of mixed content: '$' or '#' and its position ('$1', '#2'); other keys such as '$ref' are fields
+    local isSegment(k) = std.length(k) > 1 && (std.startsWith(k, '$') || std.startsWith(k, '#'))
+                         && std.all([std.member('0123456789', ch) for ch in std.stringChars(k[1:])]);
+    if std.isArray(x) then std.map($.xmlValue, x)
+    else if !std.isObject(x) then x
+    else
+      local fields = std.objectFields(x);
+      local attrs = [k for k in fields if std.startsWith(k, '@') && k != '@xmlns'];
+      // in document order: sorted as numbers, so '$10' follows '$9' (std.sort ignores keyF for strings)
+      local segmentKeys = [k for k in fields if isSegment(k)];
+      local segments = [k for n in std.sort([std.parseInt(k[1:]) for k in segmentKeys])
+                        for k in segmentKeys if std.parseInt(k[1:]) == n];
+      local children = [k for k in fields
+                        if k != '~' && k != '$' && !isSegment(k) && !std.startsWith(k, '@')];
+      local text = if std.objectHas(x, '$') then x['$']
+                   else if std.length(segments) > 0 then std.join('', [x[k] for k in segments])
+                   else null;
+      local isElement = std.objectHas(x, '~') || text != null;
+      if isElement && std.length(attrs) == 0 && std.length(children) == 0 then (if text == '' then null else text)
+      else { [k]: x[k] for k in attrs }
+           + { [k]: $.xmlValue(x[k]) for k in children }
+           + (if text == null || text == '' then {} else { '$': text }),
 }

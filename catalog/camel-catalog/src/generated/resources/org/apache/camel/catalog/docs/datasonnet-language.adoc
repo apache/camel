@@ -332,6 +332,95 @@ YAML::
 ----
 ====
 
+==== XML Helpers
+
+See <<Reading XML>> for when to use them.
+
+[width="100%",cols="30%,70%",options="header",]
+|===
+|Function |Description
+
+|`c.asArray(x)` |Always an array: `[]` for `null`, `[x]` for an object or a value, `x` itself for an array.
+|`c.xmlValue(x)` |The value of something read from XML without the keys the XML reader adds (`~`, `@xmlns`,
+`$1`, `#2`, ...). An element without attributes and child elements becomes its text (`null` when empty).
+|===
+
+=== Reading XML
+
+With the body media type `application/xml`, the XML reader of DataSonnet gives an element as an object with:
+
+* its attributes in `@` keys: `body.Order['@id']`,
+* its text in `$`: `body.Order.Customer['$']` (an empty string for an empty element),
+* its child elements by name, with the prefix of their namespace (such as `body['soapenv:Envelope']['soapenv:Body']`),
+* its position among the nodes of its parent in `~`, and the namespaces it declares in `@xmlns`,
+* the text of mixed content (text and child elements) in numbered keys, `$n` for text and `#n` for CDATA, where `n`
+  is the position among the nodes of the element (such as `$1`, `#4`).
+
+For example, this message:
+
+[source,xml]
+----
+<Order id="7">
+  <Customer>Ann</Customer>
+  <Items>
+    <Item sku="a">2</Item>
+    <Item sku="b">1</Item>
+  </Items>
+</Order>
+----
+
+is read as:
+
+[source,json]
+----
+{"Order": {"@id": "7", "~": 1,
+           "Customer": {"$": "Ann", "~": 1},
+           "Items": {"~": 2, "Item": [{"@sku": "a", "$": "2", "~": 1}, {"@sku": "b", "$": "1", "~": 2}]}}}
+----
+
+==== One element or several
+
+An element that repeats under the same name is an array, but an element that appears once is an object. A script that
+works on a message with two `Item` elements fails on a message with one:
+
+[source,datasonnet]
+----
+std.map(function(i) i['@sku'], body.Order.Items.Item)
+// with one Item: Wrong parameter type: expected Array, got object
+----
+
+Wrap every element that can repeat in `c.asArray` of the Camel standard library: it gives an array for one element
+and for several, and `[]` for `null`.
+
+[source,datasonnet]
+----
+local c = import 'camel.libsonnet';
+std.map(function(i) i['@sku'], c.asArray(body.Order.Items.Item))
+----
+
+A missing element is an error (`Field does not exist: Item`) before `c.asArray` is called. When the element can be
+missing, read it with `std.get`, which gives `null` for a missing field:
+`c.asArray(std.get(body.Order.Items, 'Item'))`.
+
+==== Keys of the XML reader in the output
+
+When a part of an XML document is written as JSON as it is, the `~`, `$` and `@xmlns` keys are written too:
+`body.Order.Items` gives `{"~": 2, "Item": [{"@sku": "a", "$": "2", "~": 1}, ...]}`. Map the fields you need, or
+use `c.xmlValue`: it removes the `~` and `@xmlns` keys, makes the text of mixed content one text (the text of its
+child elements stays in the child elements), and gives an element without attributes and child elements as its text
+(`null` when empty). An element with attributes keeps them, with its text in `$`.
+
+[source,datasonnet]
+----
+local c = import 'camel.libsonnet';
+c.xmlValue(body.Order)
+// {"@id": "7", "Customer": "Ann", "Items": {"Item": [{"@sku": "a", "$": "2"}, {"@sku": "b", "$": "1"}]}}
+----
+
+NOTE: `c.asArray` works on any value, while `c.xmlValue` expects the keys of the default XML reader. A script that
+changes them with the parameters of the `input` line of its DataSonnet header (such as `TextValueKey=__text` or
+`AttributeCharacter=*`) maps them itself.
+
 === Loading script from external resource
 
 You can externalize the script and have Apache Camel load it from a resource
