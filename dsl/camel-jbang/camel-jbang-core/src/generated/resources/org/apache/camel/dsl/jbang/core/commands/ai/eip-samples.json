@@ -68,6 +68,10 @@
     },
     {
       "source": "yaml-dsl.adoc",
+      "yaml": "- beans:\n  - name: kvStore\n    type: org.apache.camel.support.MemoryKeyValueRepository\n  - name: myRepo\n    type: org.apache.camel.support.KeyValueIdempotentRepository\n    constructors:\n      0: \"#bean:kvStore\"\n"
+    },
+    {
+      "source": "yaml-dsl.adoc",
       "yaml": "- beans:\n  - name: myBean\n    type: com.acme.MyBean\n    factoryMethod: createMyBean\n    constructors:\n      0: true\n      1: \"Hello World\"\n"
     },
     {
