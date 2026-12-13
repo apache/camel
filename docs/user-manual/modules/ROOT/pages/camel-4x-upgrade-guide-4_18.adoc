@@ -16,7 +16,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 === Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and
-`Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request
+`Access-Control-Allow-Origin` is left at its default `+*+`, the response no longer echoes the `Origin` of the request
 and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials,
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 
@@ -52,14 +52,14 @@ put an expression into a header for such an option need to write the expression 
 === camel-sql - a dynamic uri keeps the expression parameters of the query
 
 With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters
-of a `sql` query (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) now keep the text that is written in the uri, and
+of a `sql` query (`+:#${...}+`, `+:#$simple{...}+` and `+:#in:${...}+`) now keep the text that is written in the uri, and
 the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and
-their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")`
+their values became part of the query text, so `+toD("sql:select * from projects where project = :#${header.p}")+`
 looked up a parameter named after the value of the header.
 
 * An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for
-  example with `toD("sql:${header.myQuery}")` where the header holds `:#${...}`), now fails with a
-  `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`)
+  example with `toD("sql:${header.myQuery}")` where the header holds `+:#${...}+`), now fails with a
+  `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`+:#name+`)
   in the computed uri work as before.
 * A computed query that loads the SQL from a resource (`file:`, `classpath:`, `http:`, `ref:` or `bean:`) is rejected
   as well, unless the uri as written in the route starts with that resource, such as
@@ -98,10 +98,10 @@ Linux: to poll such a directory, set `stepwise=false`.
 
 === camel-fop - the CamelFop.Render and CamelFop.Encrypt headers are applied as given
 
-The `fop` producer now applies only the `CamelFop.Render.*` and `CamelFop.Encrypt.*` headers that the
+The `fop` producer now applies only the `+CamelFop.Render.*+` and `+CamelFop.Encrypt.*+` headers that the
 xref:components::fop-component.adoc[FOP] component page lists, and uses their values as given, converted to the type
 of the option. Before, these headers were bound onto the FOP user agent and the PDF encryption parameters like
-endpoint options, so a value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or
+endpoint options, so a value with `{{` `}}` or a value that starts with `+#+` was resolved as a property placeholder or
 a bean reference, and any property of these objects could be set. A route that needs a property placeholder or a bean
 in such a header resolves it before the `fop` endpoint, for example with the Simple language. Other names are ignored,
 and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a
@@ -142,6 +142,22 @@ these options are the same. Before, the endpoints with the same `merchantId` (or
 gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are
 also created again when the component is restarted, so changed keys are used after a restart.
 
+=== camel-servicenow - each identifier value is sent as one path segment
+
+The producer now sends each value that it puts into the path of a request as exactly one path segment: the table
+name (`CamelServiceNowTable` header or `table` option), the record id (`CamelServiceNowSysId` header), the user id
+and the cart item id of the service catalog cart (`CamelServiceNowUserId` and `CamelServiceNowCartItemId` headers),
+the API version (`CamelServiceNowApiVersion` header or `apiVersion` option), and the `table` and `sys_id` of the
+import result that `retrieveTargetRecordOnImport` reads back. The value is percent-encoded as UTF-8: a `/`, `:`,
+`?`, `#` or `%` is sent as `%XX`, and a space as `%20`. Before, the values were put into the path as they were, so a
+value with a `/` was sent as several segments, and a `%XX` sequence in a value was sent as an escape instead of as
+its characters. A value of `.` or `..` now fails the exchange with an `IllegalArgumentException` before any request
+is sent. Values made of letters, digits and `_`, such as sys_ids, table names and API versions like `v1`, are sent as
+before. If a route percent-encoded such a value itself, remove that encoding, as the `%` is now encoded again.
+
+The `Authorization` header (Basic or OAuth) is added only to requests for the scheme, host and port of the configured
+`apiUrl`; the client does not send a request for another address.
+
 === camel-aws2-kinesis - each endpoint uses its own client
 
 Each `aws2-kinesis` endpoint now uses the Kinesis client of its own configuration (`region`, credentials,
@@ -167,6 +183,17 @@ The `headerFilterStrategy` option of the vertx-http component was ignored: the e
 `VertxHttpHeaderFilterStrategy`. It is now used by the endpoints that do not set their own `headerFilterStrategy`. An
 endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as
 before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
+
+=== camel-cxfrs - response headers named after CXF request properties keep their names
+
+When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request
+properties `org.apache.cxf.request.uri`, `org.apache.cxf.request.method`, `org.apache.cxf.message.Message.PATH_INFO`
+and `org.apache.cxf.message.Message.QUERY_STRING` was set as `CamelHttpUri`, `CamelHttpMethod`, `CamelHttpPath` or
+`CamelHttpQuery`. Such a header now keeps its own name. The header filter strategy now also applies to the Camel header
+name that a response header is mapped to: with the default `CxfRsHeaderFilterStrategy`, a response header named
+`org.apache.cxf.message.Message.ENCODING` or `org.apache.cxf.message.Message.RESPONSE_CODE` no longer sets
+`CamelHttpCharacterEncoding` or `CamelHttpResponseCode`. `Content-Type` is mapped as before, and the producer still
+sets `CamelHttpResponseCode` from the status of the response.
 
 === camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
 
@@ -201,6 +228,22 @@ before they call Jira. The value must be an issue key, such as `CAMEL-123` (a pr
 has letters, digits or underscores, a dash and a number), or a numeric issue id, such as `10001`. Any other value, for
 example one with spaces, slashes or other separators, now fails the exchange with an `IllegalArgumentException`, and no
 request is sent to Jira. Before, the producers passed the value to the Jira client as given.
+
+=== camel-jira - the producers send their requests to the configured jiraUrl
+
+The `addComment`, `addWorkLog`, `attach`, `transitionIssue` and `watchers` producers, and `addIssue` when the
+`CamelJiraIssueWatchersAdd` header is set, now build the URL of their request from the configured `jiraUrl` and the
+issue key, for example `<jiraUrl>/rest/api/latest/issue/CAMEL-123/comment`, as the other operations do. Before, they
+read the issue and sent the request to the links in the issue that Jira returned, which Jira builds from its own base
+URL setting. When that base URL differs from `jiraUrl`, for example another host name, port or scheme behind a reverse
+proxy, these requests now go to `jiraUrl` as well.
+
+The Jira client that the component creates adds the authentication of the endpoint (basic authentication, the personal
+access token or the OAuth signature) only to the requests for the scheme, host and port of `jiraUrl`. The
+`OAuthHttpClientDecorator` class takes the URI of the Jira server as a new constructor argument.
+
+`addIssue` now fails the exchange with an `IllegalStateException`, and sends no further request, when Jira returns a key
+for the created issue that is not an issue key or a numeric issue id.
 
 === camel-whatsapp - a rejected webhook verification request no longer reaches the route
 
@@ -323,6 +366,23 @@ values of the first route:
 Set these options to the same values on all routes that use the same port. Routes that use the `nettySharedHttpServer`
 option are not checked.
 
+=== camel-netty-http - securityConstraint below a context path that ends with a slash, and the path that selects the route
+
+The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the
+context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on
+`netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/`
+or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start
+with a slash, such as `/*` and `/admin/*`, did not match it. The relative path now keeps its leading slash, and the
+patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern
+restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix
+with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
+
+The route of a request is now selected by the path of its request target only: the path of the URI for an
+absolute-form target (`GET http://host:8080/api/x HTTP/1.1`), and the target itself for an origin-form target
+(`GET /api/x HTTP/1.1`). Before, the consumer removed the part of the request target up to the first `:` followed by
+its port, which is meant for the host and port of an absolute-form target, also from an origin-form target. An
+absolute-form target that is not a valid URI now answers with status 404.
+
 === camel-undertow - https and wss endpoints need an SSL configuration, shared handler beans, rest-dsl binding options
 
 A consumer, or a WebSocket producer, with an `https` or `wss` URI now fails to start when it has no SSL
@@ -333,7 +393,7 @@ already runs on its port fails to start. An `http` or `ws` endpoint that gets an
 the component, still starts the server with TLS, and now logs a warning.
 
 A handler bean of the `handlers` option can now be shared by several endpoints, for example with
-`restConfiguration().endpointProperty("handlers", "#myHandler")`: each request continues with the handlers, options
+`+restConfiguration().endpointProperty("handlers", "#myHandler")+`: each request continues with the handlers, options
 and route of the endpoint it was sent to. Before, the endpoint that started last set the next handler of the bean, so
 the requests to the other endpoints that use the bean continued with the handlers, options and route of that endpoint.
 A handler bean now always gets an internal handler as its next handler, which continues with the chain of the
@@ -489,8 +549,8 @@ consumed a file.
 
 === camel-ftp - sftp uses remote file and directory names as given
 
-The `sftp` component now uses a remote file or directory name exactly as given, also when it contains `*` or `?`.
-Before, the JSch library read `*` and `?` in the name as wildcards, so storing, retrieving, deleting, renaming, listing
+The `sftp` component now uses a remote file or directory name exactly as given, also when it contains `+*+` or `?`.
+Before, the JSch library read `+*+` and `?` in the name as wildcards, so storing, retrieving, deleting, renaming, listing
 or changing to a directory could resolve the name to another file or directory whose name matched. If you relied on a
 wildcard to select a file, use the real name of the file in the producer, and the `include` or `antInclude` option of a
 consumer that lists the directory instead of a wildcard in `fileName` with `useList=false`. See the
@@ -616,7 +676,7 @@ matches them, against the host name or address the client connects to, written `
 * A host pattern must match that name as a whole. An entry for another host whose name or address
 contains the configured one is no longer used.
 * A pattern such as `db.example.com` only applies to port 22. A server on another port needs an entry
-such as `[db.example.com]:2222`, or a pattern that matches that form, such as `*`.
+such as `[db.example.com]:2222`, or a pattern that matches that form, such as `+*+`.
 * The host is used as it is written: the host configured on the endpoint, or the `HostName` that
 `~/.ssh/config` gives for it. An endpoint configured with a host name no longer uses entries listed
 only under its address, an endpoint configured with an address no longer uses entries listed under the
@@ -659,7 +719,7 @@ call.
 
 The roles of a `SecurityConstraintMapping` inclusion are a comma-separated list of role names, and an authenticated
 user is now accepted only when one of their roles is equal to one of those names. The comparison is case-sensitive,
-whitespace around each name and blank entries are ignored, and a value of `*` still accepts any role. A roles value
+whitespace around each name and blank entries are ignored, and a value of `+*+` still accepts any role. A roles value
 that uses another separator, such as `admin;guest` or `admin guest`, must be changed to `admin,guest`.
 
 === camel-graphql - the credentials are only sent to the authority of httpUri
@@ -688,13 +748,13 @@ sent without them. A client set with the `restClient` option is not changed.
 === camel-elasticsearch-rest-client - the document id and the index name are each sent as one path segment
 
 The producer now percent-encodes the document id and the index name, so each is sent as one path segment of the
-request and Elasticsearch takes it literally. Before, they were placed into the path as given: a `/`, `?` or `#` in
+request and Elasticsearch takes it literally. Before, they were placed into the path as given: a `/`, `?` or `+#+` in
 the value changed the path of the request, and a space or a `%` made the request fail. A route that put extra path
 segments or request parameters into the document id or the index name must change.
 
 A document id of `.` or `..` is now rejected, as is an index name that is empty, `.` or `..`, or that contains `\`,
-`/`, `?`, `"`, `<`, `>`, `|`, `#` or a space. A comma separated list of index names and patterns, such as
-`logs-*,my_index`, still works. A `GET_BY_ID` response without the source of the document now gives a `null` body
+`/`, `?`, `"`, `<`, `>`, `|`, `+#+` or a space. A comma separated list of index names and patterns, such as
+`+logs-*,my_index+`, still works. A `GET_BY_ID` response without the source of the document now gives a `null` body
 instead of failing with a `NullPointerException`.
 
 === camel-opensearch - the credentials are only sent to the nodes of the cluster
@@ -773,11 +833,11 @@ message, cause or stack trace of the exception of the route. Set `muteException=
 === camel-netty - with transferExchange the consumer keeps its own connection headers
 
 With `transferExchange=true` the connection headers `CamelNettyRemoteAddress`, `CamelNettyLocalAddress`,
-`CamelNettyChannelHandlerContext`, `CamelNettySSLSession` and the `CamelNettySSLClientCert*` headers (and the
+`CamelNettyChannelHandlerContext`, `CamelNettySSLSession` and the `+CamelNettySSLClientCert*+` headers (and the
 `CamelNettyRemoteAddress` and `CamelNettyChannel` exchange properties) are now always the ones of the receiving side:
 the connection it accepted is the source of truth. Before, the headers of the transferred exchange replaced them. Such
 a header in the transferred exchange is no longer used, also when the receiving side has no value for it (for example
-the `CamelNettySSLClientCert*` headers on a connection without a client certificate). This also applies to the reply
+the `+CamelNettySSLClientCert*+` headers on a connection without a client certificate). This also applies to the reply
 the producer receives. Send any such value of the sender under a header name of your own.
 
 === camel-netty - transferExchange requires explicit endpoint configuration
@@ -908,7 +968,7 @@ options of the management server, which were ignored without notice:
 Camel now fails to start when the management server shares the port and one of them is configured, with a message
 that lists them. Set `camel.management.port` to another port, so that the management server runs a server of its own
 and applies them. To keep a single port, remove them and configure the HTTP server instead: for example,
-authentication configured on the HTTP server for `/*` also applies to the management endpoints.
+authentication configured on the HTTP server for `+/*+` also applies to the management endpoints.
 
 === camel-mina - the host name of the server is verified over SSL
 
@@ -1117,8 +1177,8 @@ as with the other components that use `SSLContextParameters`; before, the keysto
 === camel-cometd - the CORS filter allows credentials only for listed origins
 
 With `crossOriginFilterOn=true`, the CORS responses now include `Access-Control-Allow-Credentials: true` only when
-`allowedOrigins` lists the origins explicitly, without any `*` or `null`. When `allowedOrigins` is not set, is `*`, or
-has an entry with a wildcard such as `https://*` or an entry `null`, the origin is still allowed, but without
+`allowedOrigins` lists the origins explicitly, without any `+*+` or `null`. When `allowedOrigins` is not set, is `+*+`, or
+has an entry with a wildcard such as `+https://*+` or an entry `null`, the origin is still allowed, but without
 credentials. Previously credentials were allowed for every origin. A cross-origin client that sends cookies or other
 credentials must have its origin listed in `allowedOrigins`.
 
@@ -1296,7 +1356,7 @@ and `CamelAzureStorageBlobSourceBlobContainerName`) with an `IllegalArgumentExce
 
 The `netty-http` producer no longer sends some of its endpoint options, such as `cookieHandler`, `httpMethodRestrict`,
 `traceEnabled` and `exchangePattern`, to the HTTP server as query parameters. For example,
-`netty-http:http://localhost:8080/foo?bar=1&cookieHandler=#myCookieHandler` now calls
+`+netty-http:http://localhost:8080/foo?bar=1&cookieHandler=#myCookieHandler+` now calls
 `http://localhost:8080/foo?bar=1`. Before, the server also received the `cookieHandler` parameter. Only the
 query parameters that are not endpoint options are sent, as the documentation describes. To send a query parameter
 that has the same name as an endpoint option, set the query in the `CamelHttpQuery` header.
@@ -1413,15 +1473,15 @@ response header.
 
 The dynamic-endpoint EIPs -- `toD`, `enrich`, `wireTap`, `pollEnrich`, `recipientList`, `routingSlip` and
 `dynamicRouter` -- compute their target endpoint from the current message at runtime. The option values of that
-endpoint are now bound as literal text: a `#class:` value or a `#property:` value is not resolved. This holds regardless
+endpoint are now bound as literal text: a `+#class:+` value or a `+#property:+` value is not resolved. This holds regardless
 of how the component binds its options, including components that bind them in their own `createEndpoint` or look up
 a reference option with `resolveAndRemoveReferenceParameter`.
 
-This applies to every option of that uri, not only to the parts that come from the message: a `#class:` or
-`#property:` value written in the text of a `toD`, or in a uri that a bean of the route builds for `recipientList`,
+This applies to every option of that uri, not only to the parts that come from the message: a `+#class:+` or
+`+#property:+` value written in the text of a `toD`, or in a uri that a bean of the route builds for `recipientList`,
 `routingSlip` or `dynamicRouter`, is not resolved either. For an option of type `String` the text is bound as is. For
-an option of another type, a `#class:` value fails the creation of the endpoint with a `ResolveEndpointFailedException`.
-Register the bean instead and refer to it with `#bean:`, for example:
+an option of another type, a `+#class:+` value fails the creation of the endpoint with a `ResolveEndpointFailedException`.
+Register the bean instead and refer to it with `+#bean:+`, for example:
 
 [source,java]
 ----
@@ -1434,10 +1494,10 @@ toD("log:audit?exchangeFormatter=#bean:myFormatter&marker=${header.customer}")
 
 What still works as before:
 
-* Registry references (`#bean:name`, `#type:`, `#name`) are still resolved, so `+toD("sql:${header.query}?dataSource=#ds")+` keeps working.
+* Registry references (`+#bean:name+`, `+#type:+`, `+#name+`) are still resolved, so `+toD("sql:${header.query}?dataSource=#ds")+` keeps working.
 * Property placeholders (`+{{...}}+`) in the uri computed per message are still resolved by `recipientList`,
   `routingSlip` and `dynamicRouter`. For `toD`, `enrich`, `wireTap` and `pollEnrich`, see the next sections.
-* An endpoint in a static `to(...)`, or configured on the component, binds `#class:`, `#property:` and placeholders as
+* An endpoint in a static `to(...)`, or configured on the component, binds `+#class:+`, `+#property:+` and placeholders as
   before.
 
 === camel-core - RAW() option values of a dynamic endpoint computed from the message are literal text
@@ -1505,14 +1565,14 @@ of a `RedissonClient` given with the `redisson` option is no longer used for the
 
 The new option `deserializationFilter` sets the filter pattern, in the syntax of the `jdk.serialFilter` system
 property. When it is not set, the JVM-wide `jdk.serialFilter` applies if it is set, otherwise the default filter
-`!java.net.**;java.**;javax.**;org.apache.camel.**;maxdepth=20;maxrefs=10000;maxbytes=10485760;!*`. It allows the
+`+!java.net.**;java.**;javax.**;org.apache.camel.**;maxdepth=20;maxrefs=10000;maxbytes=10485760;!*+`. It allows the
 `java`, `javax` and `org.apache.camel` packages, except `java.net`, and rejects the other classes. It also limits the
 size of a stored exchange: `maxdepth=20` (the depth of the object graph), `maxrefs=10000` (the number of objects in it)
 and `maxbytes=10485760` (10 MB). Before, there was no such limit. An exchange over a limit cannot be read back, and its
 aggregation does not complete, for example a `List` body that collects more than 10000 strings, or a body of more than
 10 MB. If the bodies or headers are instances of your own classes, or are larger, set `deserializationFilter`. It
 replaces the whole default pattern, so keep its other parts, for example
-`!java.net.**;com.foo.model.**;java.**;javax.**;org.apache.camel.**;maxdepth=50;maxrefs=1000000;maxbytes=104857600;!*`,
+`+!java.net.**;com.foo.model.**;java.**;javax.**;org.apache.camel.**;maxdepth=50;maxrefs=1000000;maxbytes=104857600;!*+`,
 or leave out the `maxdepth`, `maxrefs` and `maxbytes` parts to have no limits. The objects that a body or header value
 refers to must be `java.io.Serializable`.
 
@@ -1593,7 +1653,7 @@ sent. A route that has to call a backend with credentials sets them on that prod
 
 The credential options (`clientId`, `clientSecret`, `accessToken`, `refreshToken`, `serviceAccountKey`, `delegate`,
 and `p12FileName` for calendar) are no longer set on the request of the Google API, whether they are given as endpoint
-options or as `CamelGoogleSheets.*`, `CamelGoogleDrive.*`, `CamelGoogleMail.*` or `CamelGoogleCalendar.*` headers (in
+options or as `+CamelGoogleSheets.*+`, `+CamelGoogleDrive.*+`, `+CamelGoogleMail.*+` or `+CamelGoogleCalendar.*+` headers (in
 any case). Before, an `accessToken` option or header could also be added to the request URL as the `access_token`
 query parameter. The access token is now sent only in the `Authorization` header, as the client already did.
 
@@ -1604,7 +1664,7 @@ configure the token on the endpoint or the component instead.
 
 === camel-azure-eventhubs
 
-The producer now leaves the Camel-internal headers (`Camel*`) out of the `EventData` application properties by
+The producer now leaves the Camel-internal headers (`+Camel*+`) out of the `EventData` application properties by
 default. The 4.18.4 upgrade guide already announced this, but the filter was not installed, so 4.18.4 and earlier 4.18
 releases still copied every header. Configure a custom `headerFilterStrategy` on the component
 to change which headers are sent.
@@ -1662,7 +1722,7 @@ places still matched each extension as a substring of the whitelist, so for exam
 accepted an upload named `evil.x`: the `camel-platform-http-vertx` consumer, and `DefaultHttpBinding` in
 `camel-http-common` for uploads that arrive as request attributes, which also replaced the configured
 `fileNameExtWhitelist` with its lower-cased value. Both now compare each comma-separated entry exactly and
-case-insensitively. `*` still accepts every file, a file name without an extension is still accepted, and the
+case-insensitively. `+*+` still accepts every file, a file name without an extension is still accepted, and the
 configured value is left unchanged. An upload whose extension only matched as part of a longer entry is now
 rejected.
 
@@ -1686,7 +1746,7 @@ Under json or xml binding, a response without a Content-Type header again takes 
 verb, as before Camel 4.18.4 and 4.22.0. Those releases used `application/json` (or `application/xml`) whenever the
 binding mode allowed it and marshalled the body, so a verb producing `text/plain` answered with a json-quoted body and
 a binary body failed. When `produces` lists several media types, the first json (or xml) type is used, otherwise the
-first one. Wildcards such as `*/*` are skipped, falling back to `application/json` or `application/xml`.
+first one. Wildcards such as `+*/*+` are skipped, falling back to `application/json` or `application/xml`.
 
 === camel-docling
 
@@ -1792,7 +1852,7 @@ subscribed channels, and the producer read commands, which deserialize the value
 
 When no explicit pattern is configured, the JVM-wide `jdk.serialFilter` is honoured if set,
 otherwise a conservative default allow-list is applied (it permits standard Java and Apache Camel
-types and denies `java.net.**`). Routes that exchange classes outside that allow-list must widen it
+types and denies `+java.net.**+`). Routes that exchange classes outside that allow-list must widen it
 through the new `deserializationFilter` endpoint option, for example:
 
 [source,java]
@@ -1878,7 +1938,7 @@ example:
 from("jgroups:clusterName?deserializationFilter=com.example.model.**;java.**;!*")
 ----
 
-Setting `deserializationFilter=*` accepts any type and so restores the previous behavior. A refused
+Setting `+deserializationFilter=*+` accepts any type and so restores the previous behavior. A refused
 message is not routed; it is reported to the consumer's `ExceptionHandler`, which logs it at WARN
 level by default.
 
@@ -2015,37 +2075,37 @@ servers with default settings.
 
 When unmarshalling a MIME message with `headersInline=true`, the `mime-multipart` data format now applies a
 `HeaderFilterStrategy` to the headers copied from the MIME content onto the Camel message. Camel-internal headers
-(the `Camel*` namespace, matched case-insensitively) present in the external MIME headers are no longer copied onto
+(the `+Camel*+` namespace, matched case-insensitively) present in the external MIME headers are no longer copied onto
 the message, consistent with the inbound header filtering already performed by the camel-mail consumer.
 
-Ordinary application headers are unaffected. If a route relied on `Camel*` headers being propagated from the MIME
+Ordinary application headers are unaffected. If a route relied on `+Camel*+` headers being propagated from the MIME
 content, set them explicitly after unmarshalling.
 
 === camel-knative - structured-mode CloudEvent header filtering
 
 When consuming a CloudEvent in structured content mode (`application/cloudevents+json`), the Knative component now
 applies a `HeaderFilterStrategy` to the event fields (extensions) mapped from the payload onto the Camel message.
-Camel-internal headers (the `Camel*` namespace, matched case-insensitively) present as structured-event fields are
+Camel-internal headers (the `+Camel*+` namespace, matched case-insensitively) present as structured-event fields are
 no longer mapped onto the message, consistent with the inbound header filtering already performed on the binary
 content-mode / HTTP header path.
 
-Ordinary CloudEvent extension attributes are unaffected. If a route relied on `Camel*`-named fields being
+Ordinary CloudEvent extension attributes are unaffected. If a route relied on `+Camel*+`-named fields being
 propagated from the structured payload, set them explicitly after consuming the event.
 
 === camel-ironmq - message envelope header filtering
 
 When consuming a message with `preserveHeaders=true`, the IronMQ consumer now applies a `HeaderFilterStrategy` to
 the header entries embedded in the JSON message envelope before mapping them onto the Camel message. Camel-internal
-headers (the `Camel*` namespace, matched case-insensitively) present in the envelope are no longer mapped onto the
+headers (the `+Camel*+` namespace, matched case-insensitively) present in the envelope are no longer mapped onto the
 message, consistent with the inbound header filtering performed by other consumers.
 
-Ordinary application headers are unaffected. If a route relied on `Camel*` headers being propagated from the
+Ordinary application headers are unaffected. If a route relied on `+Camel*+` headers being propagated from the
 message envelope, set them explicitly after consuming the message.
 
 === camel-azure-eventhubs - producer now filters Camel-internal headers
 
 The `azure-eventhubs` producer now applies a `DefaultHeaderFilterStrategy` to the headers copied onto
-`EventData` application properties. Camel-internal headers (the `Camel*` namespace, matched
+`EventData` application properties. Camel-internal headers (the `+Camel*+` namespace, matched
 case-insensitively) are no longer forwarded to Azure Event Hubs, consistent with the inbound header
 filtering performed by other components.
 
@@ -2265,7 +2325,7 @@ This affects:
 `hazelcastConfigUri`, nor a referenced `Config` is supplied
 * `HazelcastAggregationRepository` and `HazelcastIdempotentRepository`
 when no `hazelcastInstance` is supplied
-* `HazelcastUtil#newInstance()` (no-arg)
+* `+HazelcastUtil#newInstance()+` (no-arg)
 
 A user-supplied `JavaSerializationFilterConfig` (set on the
 `SerializationConfig` of a `Config` provided via `hazelcastConfigUri`, a
@@ -2374,7 +2434,7 @@ new value (`setHeader("CamelElasticsearchSearchQuery", ...)`).
 When using the `RETRIEVE_NODES` or `DELETE_NODE` operations with the `CamelNeo4jMatchProperties`
 header, the property names provided in the JSON match map are now validated before the `MATCH` /
 `DELETE` `WHERE` clause is built. Property names must be valid identifiers matching
-`[A-Za-z_][A-Za-z0-9_]*`. A request whose match map contains a property name that does not match
+`+[A-Za-z_][A-Za-z0-9_]*+`. A request whose match map contains a property name that does not match
 this pattern now fails fast with an `IllegalArgumentException` (wrapped in a
 `Neo4jOperationException`) instead of producing a malformed query. Property values continue to be
 passed as bound query parameters and are unaffected.
@@ -2559,7 +2619,7 @@ post-processing of a consumed mail message used header values outside the
 `Camel` namespace (`copyTo`, `moveTo`, `delete`) and were therefore not
 filtered by the default `HeaderFilterStrategy`. They have been renamed to
 follow the Camel naming convention (companion to the CAMEL-23522
-`mail.smtp.*` hardening). The Java field names are unchanged; only the header
+`+mail.smtp.*+` hardening). The Java field names are unchanged; only the header
 string values have changed:
 
 [options="header"]
@@ -2850,7 +2910,7 @@ their previous values (`X-Container-Meta-`, `X-Versions-Location`,
 
 NOTE: These four constants have since been renamed to follow the Camel naming
 convention, in 4.18.6, 4.22.3 and 4.24.0 (CAMEL-25895). They are
-Exchange header keys only: openstack4j builds the `X-Container-*` wire headers
+Exchange header keys only: openstack4j builds the `+X-Container-*+` wire headers
 itself from `CreateUpdateContainerOptions`, so the Camel header name never
 reaches Swift.
 
@@ -2891,7 +2951,7 @@ work without changes. Routes that set the header by its literal string value
 (for example `setHeader("SHIRO_SECURITY_USERNAME", ...)`) must be updated to
 use the new value (`setHeader("CamelShiroSecurityUsername", ...)`).
 
-Because the three header values are now in the `Camel*` namespace, transports
+Because the three header values are now in the `+Camel*+` namespace, transports
 that filter Camel-internal headers by default (JMS, CXF, HTTP, etc.) will
 strip the serialized Shiro authentication token before publishing. This is
 the intended behavior for untrusted producers. Trusted Shiro-over-transport
@@ -3618,7 +3678,7 @@ from("jetty:http://0.0.0.0:8080/api")
     .to("undertow:ws://internal-broker/notifications");
 ----
 
-Routes that intentionally relied on undertow mapping `websocket.*` wire
+Routes that intentionally relied on undertow mapping `+websocket.*+` wire
 headers in or out can supply a custom `headerFilterStrategy` endpoint option
 to restore the previous behaviour.
 
@@ -3633,7 +3693,7 @@ endpoint-configured routes.
 The endpoint now defaults to `UndertowHeaderFilterStrategy`, which makes two already
 documented behaviours take effect:
 
-* The legacy `websocket.*` Exchange-header prefix, added to the in and out filters in
+* The legacy `+websocket.*+` Exchange-header prefix, added to the in and out filters in
   4.14.8 / 4.18.3 / 4.21.0 (see above), is now filtered at the undertow
   transport boundary as described there.
 * Header names that undertow does not accept (those for which
@@ -3642,7 +3702,7 @@ documented behaviours take effect:
 
 Ordinary application headers are unaffected, and Rest DSL consumers already used an
 undertow-specific strategy (`UndertowRestHeaderFilterStrategy`) so their behaviour does not
-change. Routes that relied on `websocket.*` headers crossing the undertow boundary in either
+change. Routes that relied on `+websocket.*+` headers crossing the undertow boundary in either
 direction, and routes that relied on undertow-invalid header names being mapped, can restore
 the previous behaviour by configuring `headerFilterStrategy` explicitly on the endpoint:
 
@@ -3658,7 +3718,7 @@ are unaffected.
 
 `Sqs2HeaderFilterStrategy` now also configures an inbound filter aligned with the existing
 outbound regex. Headers starting with `Camel` / `camel` (case-insensitive), `breadcrumbId` and
-`org.apache.camel.*` are now filtered in both the inbound and outbound directions, aligning the
+`+org.apache.camel.*+` are now filtered in both the inbound and outbound directions, aligning the
 component with the rest of the Camel component catalog (`camel-kafka`, `camel-mail`,
 `camel-coap`, `camel-google-pubsub`, ...). Routes that relied on receiving these header names
 from inbound SQS messages can supply a custom `headerFilterStrategy` to restore the previous
@@ -3668,7 +3728,7 @@ behaviour.
 
 `Sns2HeaderFilterStrategy` now also configures an inbound filter aligned with the existing
 outbound regex. Headers starting with `Camel` / `camel` (case-insensitive), `breadcrumbId` and
-`org.apache.camel.*` are now filtered in both the inbound and outbound directions, aligning the
+`+org.apache.camel.*+` are now filtered in both the inbound and outbound directions, aligning the
 component with the rest of the Camel component catalog. Routes that relied on receiving these
 header names on inbound SNS messages can supply a custom `headerFilterStrategy` to restore the
 previous behaviour.
@@ -3713,7 +3773,7 @@ from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
 Because the renamed header value now begins with `Camel`, it is filtered by the
 standard transport `HeaderFilterStrategy` (`JmsHeaderFilterStrategy`,
 `HttpHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design
-— `Camel*` headers are framework-internal and are not propagated over the wire.
+— `+Camel*+` headers are framework-internal and are not propagated over the wire.
 
 Routes that bridge an external transport (JMS, HTTP, ...) into a `cxf:` producer
 and select the SOAP operation from a header supplied by the sender must
@@ -3746,7 +3806,7 @@ between the transport `from` and the `cxf:` `to`:
 
 The same pattern applies to HTTP-based bridges (`platform-http`/`jetty`/`netty
 -http`/`http` -> `cxf:`) and any other transport whose default
-`HeaderFilterStrategy` filters `Camel*` headers.
+`HeaderFilterStrategy` filters `+Camel*+` headers.
 
 === camel-dns - potential breaking change
 
@@ -3792,7 +3852,7 @@ from("direct:start")
 Because the renamed header values now begin with `Camel`, they are filtered by
 the standard transport `HeaderFilterStrategy` (`JmsHeaderFilterStrategy`,
 `HttpHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design
-— `Camel*` headers are framework-internal and are not propagated over the wire.
+— `+Camel*+` headers are framework-internal and are not propagated over the wire.
 
 Routes that bridge an external transport (HTTP, JMS, ...) into a `dns:`
 producer and let the sender choose the DNS operation parameters via headers
@@ -3806,7 +3866,7 @@ component.
 === camel-kafka - potential breaking change
 
 The Exchange header constants in `KafkaConstants` used header values in the
-lowercase / dotted `kafka.*` namespace, outside the `Camel` namespace, and were
+lowercase / dotted `+kafka.*+` namespace, outside the `Camel` namespace, and were
 therefore not filtered by the default `HeaderFilterStrategy` on upstream HTTP /
 REST consumers. They have been renamed to follow the Camel naming convention
 used across the rest of the component catalog. The Java field names are
@@ -3855,14 +3915,14 @@ from("platform-http:/api/events")
 The generated Endpoint DSL header accessors on `KafkaEndpointBuilderFactory`
 keep their method names (`kafkaOverrideTopic()`, `kafkaTopic()`,
 `kafkaPartitionKey()`, ...); only the returned string value reflects the new
-`CamelKafka*` convention.
+`+CamelKafka*+` convention.
 
 ==== Behaviour change: cross-transport propagation of kafka.* headers
 
 Because the renamed header values now begin with `Camel`, they are filtered by
 the standard transport `HeaderFilterStrategy` (`HttpHeaderFilterStrategy`,
 `JmsHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design
-— `Camel*` headers are framework-internal and are not propagated over the wire.
+— `+Camel*+` headers are framework-internal and are not propagated over the wire.
 
 Routes that bridge an external transport (HTTP, JMS, ...) into a `kafka:`
 producer and let the sender choose the destination topic via the
@@ -3951,7 +4011,7 @@ parameter name).
 Because the renamed header values now begin with `Camel`, they are filtered by the
 standard transport `HeaderFilterStrategy` (`HttpHeaderFilterStrategy`,
 `JmsHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design --
-`Camel*` headers are framework-internal and are not propagated over the wire.
+`+Camel*+` headers are framework-internal and are not propagated over the wire.
 
 Routes that bridge an external transport (HTTP, JMS, ...) into a `salesforce:`
 producer and let the sender choose, for example, the SOQL query, the target SObject
@@ -3959,8 +4019,8 @@ or the Apex endpoint via these headers must carry those values in
 non-`Camel`-prefixed application headers and map them to the corresponding
 `SalesforceEndpointConfig` constants in the route between the transport `from` and
 the `salesforce:` `to`. As defence-in-depth, strip inbound Camel-internal headers
-arriving from untrusted producers with `removeHeaders("CamelSalesforce*")` (or the
-broader `removeHeaders("Camel*")`) before the producer.
+arriving from untrusted producers with `+removeHeaders("CamelSalesforce*")+` (or the
+broader `+removeHeaders("Camel*")+`) before the producer.
 
 === camel-pqc
 

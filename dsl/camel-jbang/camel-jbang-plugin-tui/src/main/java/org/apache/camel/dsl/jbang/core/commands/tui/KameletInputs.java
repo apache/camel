@@ -26,7 +26,7 @@ import java.util.concurrent.Executors;
 import dev.tamboui.style.Style;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
-import org.apache.camel.dsl.jbang.core.commands.ai.KameletDefinitions;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.core.commands.ai.KameletInput;
 import org.apache.camel.util.json.JsonObject;
 

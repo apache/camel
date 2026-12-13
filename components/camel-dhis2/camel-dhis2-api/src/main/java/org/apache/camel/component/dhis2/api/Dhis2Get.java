@@ -20,6 +20,7 @@ import java.io.InputStream;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.hisp.dhis.integration.sdk.api.Dhis2Client;
 import org.hisp.dhis.integration.sdk.api.IterableDhis2Response;
@@ -83,11 +84,11 @@ public class Dhis2Get {
         if (queryParams != null) {
             for (Map.Entry<String, Object> queryParam : queryParams.entrySet()) {
                 if (queryParam.getValue() instanceof List) {
-                    for (String queryValue : (List<String>) queryParam.getValue()) {
-                        getOperation.withParameter(queryParam.getKey(), queryValue);
+                    for (Object queryValue : (List<?>) queryParam.getValue()) {
+                        getOperation.withParameter(queryParam.getKey(), Objects.toString(queryValue, null));
                     }
                 } else {
-                    getOperation.withParameter(queryParam.getKey(), (String) queryParam.getValue());
+                    getOperation.withParameter(queryParam.getKey(), Objects.toString(queryParam.getValue(), null));
                 }
             }
         }

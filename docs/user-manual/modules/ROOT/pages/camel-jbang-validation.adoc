@@ -113,6 +113,24 @@ The check stays quiet when it cannot be certain: a route that consumes an endpoi
 property placeholder, an expression), route templates, Kamelets and Pipes, and a directory that is only a part of a
 Maven or Gradle project, such as `src/main/resources/camel`.
 
+=== Deprecated components, options and EIPs
+
+`camel validate source` also lists what a route uses that is deprecated: a component (such as `paho`), an endpoint
+option (such as `forceWrites` of `file`), an EIP or an option of an EIP (such as `parallelAggregate` of `split`),
+with the reason the catalog gives. This works for YAML, Java and XML routes. These are notes that appear after the
+result: the route still works, so a file with only notes is valid and the exit code stays 0. With `--json` they are in the
+`notes` of the file.
+
+[source,text]
+----
+Validation success (files:1)
+
+Notes (notes:1)
+
+	File: orders.yaml
+		Line 12: the option forceWrites of file is deprecated
+----
+
 == Validating configuration properties
 
 `camel validate properties` checks every `camel.*` key of `application.properties` (or any `.properties` file)

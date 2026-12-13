@@ -35,6 +35,7 @@
 
     <modules>
         <module>camel-jbang-console</module>
+        <module>camel-jbang-code-assist</module>
         <module>camel-jbang-core</module>
         <module>camel-jbang-run</module>
         <module>camel-jbang-main</module>

@@ -139,7 +139,7 @@ public final class OSSUtils {
         Message message = exchange.getIn();
         message.setBody(body);
 
-        message.setHeader(OSSHeaders.BUCKET_NAME, bucketName);
+        message.setHeader(OSSHeaders.OBJECT_BUCKET, bucketName);
         message.setHeader(OSSHeaders.OBJECT_KEY, objectKey);
         message.setHeader(OSSHeaders.LAST_MODIFIED, result.lastModified());
         message.setHeader(OSSHeaders.CONTENT_LENGTH, result.contentLength());

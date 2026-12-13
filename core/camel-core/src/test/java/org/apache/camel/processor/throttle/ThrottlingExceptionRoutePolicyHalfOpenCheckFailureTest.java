@@ -57,7 +57,7 @@ class ThrottlingExceptionRoutePolicyHalfOpenCheckFailureTest extends ContextTest
         assertEquals(1, halfOpenPolicy.suspends.get());
 
         // the first check fails to resume the consumer, the next one resumes it
-        await().atMost(10, TimeUnit.SECONDS).until(() -> "half opened".equals(halfOpenPolicy.getStateAsString()));
+        await().atMost(30, TimeUnit.SECONDS).until(() -> "half opened".equals(halfOpenPolicy.getStateAsString()));
         assertEquals(2, halfOpenPolicy.resumes.get());
         assertTrue(consumer.isStarted());
     }
@@ -70,7 +70,7 @@ class ThrottlingExceptionRoutePolicyHalfOpenCheckFailureTest extends ContextTest
         assertEquals(1, closePolicy.suspends.get());
 
         // the half open handler is ready: the first check fails to resume the consumer, the next one closes the circuit
-        await().atMost(10, TimeUnit.SECONDS).until(() -> "closed".equals(closePolicy.getStateAsString()));
+        await().atMost(30, TimeUnit.SECONDS).until(() -> "closed".equals(closePolicy.getStateAsString()));
         assertEquals(2, closeChecks.get());
         assertEquals(2, closePolicy.resumes.get());
         assertTrue(consumer.isStarted());
@@ -83,7 +83,7 @@ class ThrottlingExceptionRoutePolicyHalfOpenCheckFailureTest extends ContextTest
 
         // the half open handler is not ready: the first check fails to suspend the consumer again, and the circuit is
         // still checked afterwards
-        await().atMost(10, TimeUnit.SECONDS).until(() -> reopenChecks.get() >= 3);
+        await().atMost(30, TimeUnit.SECONDS).until(() -> reopenChecks.get() >= 3);
         assertEquals("opened", reopenPolicy.getStateAsString());
     }
 

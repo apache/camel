@@ -26,13 +26,16 @@ import org.apache.camel.component.kubernetes.KubernetesConstants;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 
+import static org.apache.camel.component.kubernetes.KubernetesConstants.CUSTOM_RESOURCES_ONLY_OPTIONS;
 import static org.apache.camel.component.kubernetes.KubernetesConstants.SCHEME_CRON_JOB;
 
 /**
  * Perform operations on Kubernetes CronJobs.
  */
+@Metadata(excludeProperties = CUSTOM_RESOURCES_ONLY_OPTIONS)
 @UriEndpoint(firstVersion = "4.3.0", scheme = SCHEME_CRON_JOB, title = "Kubernetes Cronjob",
              syntax = "kubernetes-cronjob:masterUrl", producerOnly = true,
              category = { Category.CONTAINER, Category.CLOUD }, headersClass = KubernetesConstants.class)

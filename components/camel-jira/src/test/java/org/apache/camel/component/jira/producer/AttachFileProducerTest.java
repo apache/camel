@@ -42,6 +42,7 @@ import org.apache.camel.spi.Registry;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -49,11 +50,15 @@ import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
 import static org.apache.camel.component.jira.JiraConstants.JIRA;
 import static org.apache.camel.component.jira.JiraConstants.JIRA_REST_CLIENT_FACTORY;
 import static org.apache.camel.component.jira.JiraTestConstants.JIRA_CREDENTIALS;
+import static org.apache.camel.component.jira.JiraTestConstants.JIRA_LINKS_BASE_URL;
 import static org.apache.camel.component.jira.JiraTestConstants.KEY;
+import static org.apache.camel.component.jira.JiraTestConstants.TEST_JIRA_URL;
 import static org.apache.camel.component.jira.Utils.createIssue;
 import static org.apache.camel.component.jira.Utils.createIssueWithAttachment;
+import static org.apache.camel.component.jira.Utils.createIssueWithLinksBaseUrl;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -154,5 +159,20 @@ public class AttachFileProducerTest extends CamelTestSupport {
         Attachment attachFile = retrievedIssue.getAttachments().iterator().next();
         assertEquals(attachFile.getFilename(), attachedFile.getName());
         assertEquals(attachFile.getSize(), attachedFile.length());
+    }
+
+    @Test
+    public void attachmentIsSentToConfiguredJiraUrl() throws InterruptedException, IOException {
+        // the links in the issue that Jira returns use another base URL than the jiraUrl of the endpoint
+        issue = createIssueWithLinksBaseUrl(1, JIRA_LINKS_BASE_URL);
+        mockResult.expectedMessageCount(1);
+
+        template.sendBody(generateSampleFile());
+
+        ArgumentCaptor<URI> attachmentsUri = ArgumentCaptor.forClass(URI.class);
+        verify(issueRestClient).addAttachments(attachmentsUri.capture(), any(File.class));
+        assertEquals(URI.create(TEST_JIRA_URL + "/rest/api/latest/issue/" + KEY + "-1/attachments"),
+                attachmentsUri.getValue());
+        mockResult.assertIsSatisfied();
     }
 }

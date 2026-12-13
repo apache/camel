@@ -2473,4 +2473,38 @@ public class YamlValidatorPropertyHintTest {
                            + " it a key of the item, as simple is, or in column 19 to make it a key next to when (line"
                            + " 12)");
     }
+
+    /**
+     * responses: or response: on a rest verb: the responses of an operation are responseMessage items, the 200 body is
+     * outType (contracts-rest-code-first step 4 of the local-model benchmark: "not defined in the schema" alone cost 8
+     * doc lookups, and the test was never written).
+     */
+    @Test
+    public void testResponsesOfARestVerbGetResponseMessage() throws Exception {
+        String hint = "(the responses of an operation are documented with responseMessage: a list of - code: \"404\""
+                      + " with message: \"...\" (and responseModel: com.example.Order when the answer has a body); the"
+                      + " type of the body of a 200 answer is outType: com.example.Order)";
+        for (YamlValidator v : bothModes()) {
+            String rest = """
+                    - rest:
+                        path: /orders
+                        get:
+                          - path: "/{id}"
+                            outType: com.example.Order
+                            responses:
+                              - code: "200"
+                                message: The order
+                              - code: "404"
+                                message: No order with that id
+                            to:
+                              uri: direct:get-order
+                    """;
+            assertThat(v.validate(rest)).singleElement().extracting(Error::getMessage).asString()
+                    .contains("property 'responses' is not defined").endsWith(hint);
+            assertThat(v.validate(rest.replace("responses:", "response:"))).singleElement()
+                    .extracting(Error::getMessage).asString().endsWith(hint);
+            // what is said to write is valid
+            assertThat(v.validate(rest.replace("responses:", "responseMessage:"))).isEmpty();
+        }
+    }
 }

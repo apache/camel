@@ -930,6 +930,59 @@ public final class ExchangeHelper {
     }
 
     /**
+     * Gets the breadcrumb id of the exchange.
+     * <p>
+     * The breadcrumb id is the {@link Exchange#BREADCRUMB_ID} header of the message. When breadcrumbs are enabled
+     * ({@link CamelContext#isUseBreadcrumb()}), Camel also keeps the breadcrumb id on the exchange, as the
+     * {@link ExchangePropertyKey#BREADCRUMB_ID} exchange property. That value is returned when the message has no such
+     * header, for example because the route removed the headers, or because the error handler replaced the message with
+     * the original message.
+     * <p>
+     * A header that is present always wins, so a route can set its own breadcrumb id. This method only reads: the
+     * exchange is not changed.
+     *
+     * @param  exchange the exchange
+     * @return          the breadcrumb id, or <code>null</code> if the exchange has none
+     * @see             #rememberBreadcrumbId(Exchange)
+     */
+    public static String getBreadcrumbId(Exchange exchange) {
+        String answer = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID, String.class);
+        if (answer == null && Boolean.TRUE.equals(exchange.getContext().isUseBreadcrumb())) {
+            answer = exchange.getProperty(ExchangePropertyKey.BREADCRUMB_ID, String.class);
+        }
+        return answer;
+    }
+
+    /**
+     * Lets the exchange remember the breadcrumb id of its message, as the {@link ExchangePropertyKey#BREADCRUMB_ID}
+     * exchange property.
+     * <p>
+     * The unit of work stores the breadcrumb id the exchange starts with. This method is for the places where Camel
+     * itself removes the {@link Exchange#BREADCRUMB_ID} header or replaces the message afterwards, so a breadcrumb id
+     * that the route has set in the meantime is not lost. It does nothing when breadcrumbs are disabled
+     * ({@link CamelContext#isUseBreadcrumb()}), or when the message has no such header. It is best effort and does not
+     * fail: a header that cannot be converted to a String is not remembered.
+     *
+     * @param exchange the exchange
+     * @see            #getBreadcrumbId(Exchange)
+     */
+    public static void rememberBreadcrumbId(Exchange exchange) {
+        CamelContext context = exchange.getContext();
+        if (Boolean.TRUE.equals(context.isUseBreadcrumb())) {
+            Object header = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID);
+            String breadcrumbId = null;
+            if (header instanceof String str) {
+                breadcrumbId = str;
+            } else if (header != null) {
+                breadcrumbId = context.getTypeConverter().tryConvertTo(String.class, exchange, header);
+            }
+            if (breadcrumbId != null) {
+                exchange.setProperty(ExchangePropertyKey.BREADCRUMB_ID, breadcrumbId);
+            }
+        }
+    }
+
+    /**
      * Gets the original IN {@link Message} this Unit of Work was started with.
      * <p>
      * The original message is only returned if the option

@@ -1552,14 +1552,13 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssOperation";
         }
         /**
-         * The name of the bucket. The consumer sets it for a consumed object,
-         * and the producer for getObject. An exchange property of the same name
-         * replaces the bucketName option for the producer, and this header
-         * replaces both.
+         * The name of the bucket for the producer, or of the destination bucket
+         * for copyObject. An exchange property of the same name replaces the
+         * bucketName option, and this header replaces both.
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code AlibabaOssBucketName}.
          */
@@ -1666,6 +1665,20 @@ public interface OSSEndpointBuilderFactory {
          */
         public String alibabaOssNextContinuationToken() {
             return "CamelAlibabaOssNextContinuationToken";
+        }
+        /**
+         * The name of the bucket of the object. The consumer sets it for a
+         * consumed object, and the producer for getObject. The producer does
+         * not read it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code AlibabaOssObjectBucket}.
+         */
+        public String alibabaOssObjectBucket() {
+            return "CamelAlibabaOssObjectBucket";
         }
         /**
          * The key that the object is stored under.

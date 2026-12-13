@@ -83,7 +83,7 @@ the `CamelSolrQueryString` header searches. A body that is a request of SolrJ, s
 |`DELETE` | String or Collection<String> | delete a record by ID (or collection of ids), or by a query (or a collection of queries) when the header `CamelSolrDeleteByQuery` or the option `deleteByQuery` is true (false by default)
 |`DELETE` | n/a | sends only the solr parameters (such as a commit)
 
-|`PING` |n/a | Pings the solr instance
+|`PING` |n/a | Checks the health of the solr node with a `HealthCheckRequest` (the `/admin/info/health` handler); the collection is not used. A body that is a `SolrPing`, deprecated in SolrJ 10.1, is still sent as it is
 
 |`SEARCH` |SolrQuery | Performs a search request to the solr instance
 |`SEARCH` |QueryRequest | Performs a search request to the solr instance
