@@ -48,7 +48,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 - listBuckets
 - listObjects - `bucketName` parameter is *required*
-- putObject - `bucketName` and `objectName` parameters are *required*
+- putObject - `bucketName` and `objectName` parameters are *required* (unless uploading a `File`)
 - getObject - `bucketName` and `objectName` parameters are *required*
 - deleteObject - `bucketName` and `objectName` parameters are *required*
 - copyObject - source and destination bucket/object names are *required*

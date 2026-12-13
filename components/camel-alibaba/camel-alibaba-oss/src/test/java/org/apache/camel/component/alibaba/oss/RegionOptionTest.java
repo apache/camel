@@ -86,7 +86,7 @@ class RegionOptionTest extends CamelTestSupport {
         OSSEndpoint endpoint = new OSSEndpoint();
         endpoint.setAccessKey("ak");
         endpoint.setSecretKey("sk");
-        endpoint.setEndpoint("http://127.0.0.1:9");
+        endpoint.setEndpoint("https://oss.invalid");
 
         // a client that the test creates is closed at once, so it sends no request
         Throwable thrown = catchThrowable(() -> OSSUtils.createClient(endpoint).close());
@@ -98,11 +98,11 @@ class RegionOptionTest extends CamelTestSupport {
 
     @Test
     void routeThatConsumesWithEndpointAndNoRegionDoesNotStart() {
-        // with startScheduler=false no poll runs, and the endpoint option names this computer
+        // with startScheduler=false no poll runs, and the endpoint option names a host that does not exist
         Throwable thrown = catchThrowable(() -> context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("alibaba-oss:bucket?endpoint=http://127.0.0.1:9&accessKey=ak&secretKey=sk&startScheduler=false")
+                from("alibaba-oss:bucket?endpoint=https://oss.invalid&accessKey=ak&secretKey=sk&startScheduler=false")
                         .routeId("noRegion").to("mock:noRegion");
             }
         }));
