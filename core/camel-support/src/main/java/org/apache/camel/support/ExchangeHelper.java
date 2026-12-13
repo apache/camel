@@ -43,6 +43,7 @@ import org.apache.camel.ExchangePattern;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Message;
 import org.apache.camel.MessageHistory;
+import org.apache.camel.NamedNode;
 import org.apache.camel.NoSuchBeanException;
 import org.apache.camel.NoSuchEndpointException;
 import org.apache.camel.NoSuchHeaderException;
@@ -1200,19 +1201,37 @@ public final class ExchangeHelper {
      *
      * @param exchange the exchange that failed
      */
-    @SuppressWarnings("unchecked")
     public static void captureFailureOrigin(Exchange exchange) {
+        captureFailureOrigin(exchange, false);
+    }
+
+    /**
+     * Captures where the Exchange failed, as {@link #captureFailureOrigin(Exchange)} does.
+     *
+     * @param exchange         the exchange that failed
+     * @param failedBeforeNode whether the exchange was already failed when it reached the current node, whose processor
+     *                         therefore did not run (such as a failure in the rest binding or in the input type
+     *                         validation, before the first step of the route, or a consumer failure bridged to the
+     *                         error handler). The last entry of the message history is then the current node, which its
+     *                         channel added before the error handler saw the failure, so the failure is reported at the
+     *                         input of the route instead.
+     */
+    @SuppressWarnings("unchecked")
+    public static void captureFailureOrigin(Exchange exchange, boolean failedBeforeNode) {
         Route rc = getRoute(exchange);
         if (rc != null) {
             exchange.setProperty(ExchangePropertyKey.FAILURE_ROUTE_ID, rc.getRouteId());
         }
         List<MessageHistory> history = exchange.getProperty(ExchangePropertyKey.MESSAGE_HISTORY, List.class);
         if (history != null && !history.isEmpty()) {
-            MessageHistory last = history.get(history.size() - 1);
-            if (last.getNode() != null) {
-                exchange.setProperty(ExchangePropertyKey.FAILURE_NODE_ID, last.getNode().getId());
-                exchange.setProperty(ExchangePropertyKey.FAILURE_LOCATION,
-                        LoggerHelper.getLineNumberLoggerName(last.getNode()));
+            NamedNode node = history.get(history.size() - 1).getNode();
+            if (failedBeforeNode && rc != null && rc.getRoute() != null) {
+                // the route input (its id is the route id, and its location is the line of the from)
+                node = rc.getRoute();
+            }
+            if (node != null) {
+                exchange.setProperty(ExchangePropertyKey.FAILURE_NODE_ID, node.getId());
+                exchange.setProperty(ExchangePropertyKey.FAILURE_LOCATION, LoggerHelper.getLineNumberLoggerName(node));
             }
         }
     }
