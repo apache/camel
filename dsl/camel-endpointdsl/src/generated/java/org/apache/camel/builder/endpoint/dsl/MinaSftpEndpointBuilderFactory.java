@@ -1921,7 +1921,8 @@ public interface MinaSftpEndpointBuilderFactory {
          * server, in order of preference, for example
          * curve25519-sha256,ecdh-sha2-nistp256. The names are those of Apache
          * MINA SSHD; an unknown or unsupported name fails the connection. If
-         * not set, the default list of Apache MINA SSHD is used.
+         * not set, the default list of Apache MINA SSHD is used, with
+         * mlkem768x25519-sha256 moved ahead of sntrup761x25519-sha512.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4089,7 +4090,8 @@ public interface MinaSftpEndpointBuilderFactory {
          * server, in order of preference, for example
          * curve25519-sha256,ecdh-sha2-nistp256. The names are those of Apache
          * MINA SSHD; an unknown or unsupported name fails the connection. If
-         * not set, the default list of Apache MINA SSHD is used.
+         * not set, the default list of Apache MINA SSHD is used, with
+         * mlkem768x25519-sha256 moved ahead of sntrup761x25519-sha512.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5810,7 +5812,8 @@ public interface MinaSftpEndpointBuilderFactory {
          * server, in order of preference, for example
          * curve25519-sha256,ecdh-sha2-nistp256. The names are those of Apache
          * MINA SSHD; an unknown or unsupported name fails the connection. If
-         * not set, the default list of Apache MINA SSHD is used.
+         * not set, the default list of Apache MINA SSHD is used, with
+         * mlkem768x25519-sha256 moved ahead of sntrup761x25519-sha512.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

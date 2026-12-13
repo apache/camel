@@ -42,6 +42,7 @@ public class AwsVaultConfigurationPropertiesConfigurer extends org.apache.camel.
         map.put("SecretKey", java.lang.String.class);
         map.put("Secrets", java.lang.String.class);
         map.put("SpringCloudConfigConfiguration", org.apache.camel.vault.SpringCloudConfigConfiguration.class);
+        map.put("SqlVaultConfiguration", org.apache.camel.vault.SqlVaultConfiguration.class);
         map.put("SqsQueueUrl", java.lang.String.class);
         map.put("UriEndpointOverride", java.lang.String.class);
         map.put("UseSqsNotification", boolean.class);
@@ -88,6 +89,8 @@ public class AwsVaultConfigurationPropertiesConfigurer extends org.apache.camel.
         case "secrets": target.setSecrets(property(camelContext, java.lang.String.class, value)); return true;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": target.setSpringCloudConfigConfiguration(property(camelContext, org.apache.camel.vault.SpringCloudConfigConfiguration.class, value)); return true;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": target.setSqlVaultConfiguration(property(camelContext, org.apache.camel.vault.SqlVaultConfiguration.class, value)); return true;
         case "sqsqueueurl":
         case "sqsQueueUrl": target.setSqsQueueUrl(property(camelContext, java.lang.String.class, value)); return true;
         case "uriendpointoverride":
@@ -142,6 +145,8 @@ public class AwsVaultConfigurationPropertiesConfigurer extends org.apache.camel.
         case "secrets": return java.lang.String.class;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return org.apache.camel.vault.SpringCloudConfigConfiguration.class;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return org.apache.camel.vault.SqlVaultConfiguration.class;
         case "sqsqueueurl":
         case "sqsQueueUrl": return java.lang.String.class;
         case "uriendpointoverride":
@@ -192,6 +197,8 @@ public class AwsVaultConfigurationPropertiesConfigurer extends org.apache.camel.
         case "secrets": return target.getSecrets();
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return target.getSpringCloudConfigConfiguration();
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return target.getSqlVaultConfiguration();
         case "sqsqueueurl":
         case "sqsQueueUrl": return target.getSqsQueueUrl();
         case "uriendpointoverride":

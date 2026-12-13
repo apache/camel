@@ -142,6 +142,22 @@ these options are the same. Before, the endpoints with the same `merchantId` (or
 gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are
 also created again when the component is restarted, so changed keys are used after a restart.
 
+=== camel-servicenow - each identifier value is sent as one path segment
+
+The producer now sends each value that it puts into the path of a request as exactly one path segment: the table
+name (`CamelServiceNowTable` header or `table` option), the record id (`CamelServiceNowSysId` header), the user id
+and the cart item id of the service catalog cart (`CamelServiceNowUserId` and `CamelServiceNowCartItemId` headers),
+the API version (`CamelServiceNowApiVersion` header or `apiVersion` option), and the `table` and `sys_id` of the
+import result that `retrieveTargetRecordOnImport` reads back. The value is percent-encoded as UTF-8: a `/`, `:`,
+`?`, `#` or `%` is sent as `%XX`, and a space as `%20`. Before, the values were put into the path as they were, so a
+value with a `/` was sent as several segments, and a `%XX` sequence in a value was sent as an escape instead of as
+its characters. A value of `.` or `..` now fails the exchange with an `IllegalArgumentException` before any request
+is sent. Values made of letters, digits and `_`, such as sys_ids, table names and API versions like `v1`, are sent as
+before. If a route percent-encoded such a value itself, remove that encoding, as the `%` is now encoded again.
+
+The `Authorization` header (Basic or OAuth) is added only to requests for the scheme, host and port of the configured
+`apiUrl`; the client does not send a request for another address.
+
 === camel-aws2-kinesis - each endpoint uses its own client
 
 Each `aws2-kinesis` endpoint now uses the Kinesis client of its own configuration (`region`, credentials,
@@ -212,6 +228,22 @@ before they call Jira. The value must be an issue key, such as `CAMEL-123` (a pr
 has letters, digits or underscores, a dash and a number), or a numeric issue id, such as `10001`. Any other value, for
 example one with spaces, slashes or other separators, now fails the exchange with an `IllegalArgumentException`, and no
 request is sent to Jira. Before, the producers passed the value to the Jira client as given.
+
+=== camel-jira - the producers send their requests to the configured jiraUrl
+
+The `addComment`, `addWorkLog`, `attach`, `transitionIssue` and `watchers` producers, and `addIssue` when the
+`CamelJiraIssueWatchersAdd` header is set, now build the URL of their request from the configured `jiraUrl` and the
+issue key, for example `<jiraUrl>/rest/api/latest/issue/CAMEL-123/comment`, as the other operations do. Before, they
+read the issue and sent the request to the links in the issue that Jira returned, which Jira builds from its own base
+URL setting. When that base URL differs from `jiraUrl`, for example another host name, port or scheme behind a reverse
+proxy, these requests now go to `jiraUrl` as well.
+
+The Jira client that the component creates adds the authentication of the endpoint (basic authentication, the personal
+access token or the OAuth signature) only to the requests for the scheme, host and port of `jiraUrl`. The
+`OAuthHttpClientDecorator` class takes the URI of the Jira server as a new constructor argument.
+
+`addIssue` now fails the exchange with an `IllegalStateException`, and sends no further request, when Jira returns a key
+for the created issue that is not an issue key or a numeric issue id.
 
 === camel-whatsapp - a rejected webhook verification request no longer reaches the route
 
@@ -333,6 +365,23 @@ values of the first route:
 
 Set these options to the same values on all routes that use the same port. Routes that use the `nettySharedHttpServer`
 option are not checked.
+
+=== camel-netty-http - securityConstraint below a context path that ends with a slash, and the path that selects the route
+
+The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the
+context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on
+`netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/`
+or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start
+with a slash, such as `/*` and `/admin/*`, did not match it. The relative path now keeps its leading slash, and the
+patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern
+restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix
+with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
+
+The route of a request is now selected by the path of its request target only: the path of the URI for an
+absolute-form target (`GET http://host:8080/api/x HTTP/1.1`), and the target itself for an origin-form target
+(`GET /api/x HTTP/1.1`). Before, the consumer removed the part of the request target up to the first `:` followed by
+its port, which is meant for the host and port of an absolute-form target, also from an origin-form target. An
+absolute-form target that is not a valid URI now answers with status 404.
 
 === camel-undertow - https and wss endpoints need an SSL configuration, shared handler beans, rest-dsl binding options
 

@@ -192,8 +192,10 @@ public final class ProcessorDefinitionHelper {
             return set;
         }
 
-        // skip abstract
-        if (node.isAbstract() && !includeAbstract) {
+        // skip abstract nodes, but still look into the steps of a transacted or saga (not its own id), as it wraps the
+        // steps of the route
+        boolean skipSelf = node.isAbstract() && !includeAbstract;
+        if (skipSelf && !node.isWrappingEntireOutput()) {
             return set;
         }
 
@@ -202,7 +204,7 @@ public final class ProcessorDefinitionHelper {
         }
 
         // add ourselves
-        if (node.getId() != null) {
+        if (!skipSelf && node.getId() != null) {
             if (!onlyCustomId || node.hasCustomIdAssigned()) {
                 set.add(node.getId());
             }

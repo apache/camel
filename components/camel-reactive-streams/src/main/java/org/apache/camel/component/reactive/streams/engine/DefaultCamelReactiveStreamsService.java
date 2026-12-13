@@ -39,6 +39,7 @@ import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.api.management.ManagedOperation;
 import org.apache.camel.api.management.ManagedResource;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.reactive.streams.ReactiveStreamsBackpressureStrategy;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsCamelSubscriber;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsConstants;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsConsumer;
@@ -64,6 +65,7 @@ public class DefaultCamelReactiveStreamsService extends ServiceSupport implement
     private final CamelContext context;
     private final ReactiveStreamsEngineConfiguration configuration;
     private final Supplier<UnwrapStreamProcessor> unwrapStreamProcessorSupplier;
+    private final ReactiveStreamsBackpressureStrategy backpressureStrategy;
 
     private ExecutorService workerPool;
 
@@ -72,12 +74,23 @@ public class DefaultCamelReactiveStreamsService extends ServiceSupport implement
     private final ConcurrentMap<String, String> publishedUriToStream = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, String> requestedUriToStream = new ConcurrentHashMap<>();
 
-    public DefaultCamelReactiveStreamsService(CamelContext context, ReactiveStreamsEngineConfiguration configuration) {
+    public DefaultCamelReactiveStreamsService(
+                                              CamelContext context,
+                                              ReactiveStreamsEngineConfiguration configuration) {
+        this(context, configuration, ReactiveStreamsBackpressureStrategy.BUFFER);
+    }
+
+    public DefaultCamelReactiveStreamsService(
+                                              CamelContext context,
+                                              ReactiveStreamsEngineConfiguration configuration,
+                                              ReactiveStreamsBackpressureStrategy backpressureStrategy) {
+
         this.context = context;
         this.configuration = configuration;
+        this.backpressureStrategy = backpressureStrategy;
         this.unwrapStreamProcessorSupplier = Suppliers.memorize(UnwrapStreamProcessor::new);
 
-        // must initialize the worker pool as early as possible
+        // Initialize the worker pool as early as possible
         init();
     }
 
@@ -91,14 +104,21 @@ public class DefaultCamelReactiveStreamsService extends ServiceSupport implement
         return context;
     }
 
+    ExecutorService getWorkerPool() {
+        return workerPool;
+    }
+
     @Override
     protected void doInit() {
         if (this.workerPool == null) {
+            int max = configuration.getThreadPoolMaxSize();
+            int core = Math.min(configuration.getThreadPoolMinSize(), max);
+
             this.workerPool = context.getExecutorServiceManager().newThreadPool(
                     this,
                     configuration.getThreadPoolName(),
-                    configuration.getThreadPoolMinSize(),
-                    configuration.getThreadPoolMaxSize());
+                    core,
+                    max);
         }
     }
 
@@ -202,7 +222,9 @@ public class DefaultCamelReactiveStreamsService extends ServiceSupport implement
     }
 
     private CamelPublisher getPayloadPublisher(String name) {
-        publishers.computeIfAbsent(name, n -> new CamelPublisher(this.workerPool, this.context, n));
+        publishers.computeIfAbsent(name,
+                n -> new CamelPublisher(this.workerPool, this.backpressureStrategy, n));
+
         return publishers.get(name);
     }
 

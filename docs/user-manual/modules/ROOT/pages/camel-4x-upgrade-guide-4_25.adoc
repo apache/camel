@@ -13,6 +13,17 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-jcr - numeric headers and consumer filters
+
+The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and
+`BigDecimal` as `DECIMAL`. Previously these headers were not stored. The `CamelJcrGetById` operation now returns
+single-valued `LONG`, `DOUBLE`, and `DECIMAL` properties as `Long`, `Double`, and `BigDecimal` headers respectively.
+Other numeric header types are not supported by the built-in JCR converters.
+
+Whitespace around comma-separated entries in the `uuids` and `nodeTypeNames` consumer parameters is now trimmed.
+Empty entries are ignored. If no entries remain, the corresponding filter is unrestricted.
+Previously, entries were not trimmed.
+
 === camel-ai-tool - validate tool arguments and structured results by default
 
 The `camel-ai-tool` component now validates tool arguments against the declared input JSON Schema before invoking the
@@ -164,6 +175,12 @@ with `camel.mdc.customExchangeProperties=*`.
 None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as
 before.
 
+=== camel-core - duplicate node ids inside transacted and saga are detected
+
+The check for duplicate node ids now also looks at the steps inside a `transacted` and a `saga`. Before, these steps
+were not checked, so a custom id of a step inside a `transacted` (or `saga`) could repeat an id of the same route or of
+another route. Now this is rejected with `Duplicate id detected`, as for the other steps. Give such steps unique ids.
+
 === camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
 
 The `maximumRedeliveries` option of a recoverable aggregation repository only applies when a `deadLetterUri` is set.
@@ -244,6 +261,14 @@ example with `toD("sql:${header.myQuery}")` where the header holds `:#${...}`), 
 in the computed uri work as before. A computed query that loads the SQL from a resource (`file:`, `classpath:`,
 `http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource.
 With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
+
+=== camel-sql - the sql: properties function
+
+`camel-sql` now provides a properties function named `sql`, which reads secrets from a database table configured with
+the `camel.vault.sql.*` options (see xref:security.adoc[Configuration Security using Vaults]). When `camel-sql` is on the
+classpath, a placeholder that starts with `sql:`, such as `{{sql:timeout}}` for a property named `sql` with a default
+value, is now resolved by this function, which fails when the `camel.vault.sql.*` options are not set. Rename such a
+property.
 
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
@@ -375,6 +400,13 @@ The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted int
 Set an Exchange property named `CamelBaggage_<name>` instead, for example
 `.setProperty("CamelBaggage_tenant.id", constant("1234"))`, as described in the
 xref:components:others:opentelemetry2.adoc[OpenTelemetry2] component documentation.
+
+=== camel-opensearch - startup validation, scroll lifecycle and sniffer
+
+A producer without `hostAddresses`, `client`, or `openSearchClient` now fails at startup instead of logging a WARN.
+
+The scroll iterator closes itself after its last page. This clears the scroll and, with `disconnect=true`, closes the
+client. If you stop reading a scroll iterator early, close it explicitly to clear the scroll and release the client.
 
 === camel-netty-http - connection closure on streamed responses
 
@@ -1205,6 +1237,16 @@ So it no longer downloads the rest of an object that the route did not read to i
 read the rest of the object to use the connection again. The SDK now drops the connection of such a stream. A
 route needs no change.
 
+=== camel-alibaba-oss - a producer after the consumer or getObject uses the bucket of its own endpoint
+
+The `alibaba-oss` consumer and `getObject` now set the bucket of the object in the new `CamelAlibabaOssObjectBucket`
+header. They no longer set `CamelAlibabaOssBucketName`, which the producer reads as the bucket to use. Before, an
+operation after the consumer or after `getObject` used the bucket of that object. It ignored the bucket of its own
+endpoint. So a route from one bucket to another with `putObject` wrote the object back into the first bucket. With
+`deleteAfterRead=true` and the same key, the consumer then deleted it. A route that reads the bucket of the object
+from `CamelAlibabaOssBucketName` must read `CamelAlibabaOssObjectBucket`. A route can still set
+`CamelAlibabaOssBucketName` to choose the bucket of the producer.
+
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
 A producer whose `endpoint` option is set without the `region` option now logs a WARN when it starts, as the URN of
@@ -2002,6 +2044,24 @@ returns the first global route configuration.
   returns `AdvancedMongoDbEndpointConsumerBuilder`. Code that assigns the result to `MongoDbEndpointBuilder` or
   `AdvancedMongoDbEndpointBuilder` no longer compiles: use the returned type for the variable.
 
+=== camel-reactive-streams - default worker pool minimum size is increased
+
+The default `threadPoolMinSize` of the Reactive Streams component has changed
+from `0` to `10`. This allows the worker pool to use multiple core threads by
+default instead of initially relying on a single worker thread.
+
+If you have explicitly configured `threadPoolMinSize`, your configured value
+is preserved. When `threadPoolMaxSize` is lower than `threadPoolMinSize`, the
+effective core pool size is adjusted to match the maximum pool size.
+
+Idle core threads can still time out after 60 seconds with the default executor
+configuration.
+
+The `CamelReactiveStreamsServiceFactory` SPI now provides an additional
+`newInstance` overload that accepts a `ReactiveStreamsBackpressureStrategy`.
+Existing custom implementations remain compatible and inherit the default
+implementation, which delegates to the original `newInstance` method.
+
 === camel-pulsar - batchingMaxMessages, keySharedPolicy, the client of the endpoint and Pulsar 5
 
 * The producer now passes `batchingMaxMessages` as the maximum number of messages in a batch. Previously it passed
@@ -2040,6 +2100,19 @@ not only of the matching ones, so its memory use grows with the number of resour
 The `kubernetes-secrets` and `kubernetes-configmaps` dev consoles now list these secrets and config maps in use, in their
 text output and in the `secrets` and `configmaps` fields of their JSON output. Before, they listed the names or patterns
 of `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps`.
+
+=== camel-kubernetes - the crd options are options of kubernetes-custom-resources only
+
+The `crdName`, `crdGroup`, `crdScope`, `crdVersion` and `crdPlural` options are now common options of
+`kubernetes-custom-resources`, as its producer uses them too. Before, they were labeled consumer, so catalog validation
+of a producer endpoint (for example in the Camel CLI) reported them as consumer-only options. In the Endpoint DSL, the
+producer builder of `kubernetes-custom-resources` now has their methods.
+
+The other Kubernetes and OpenShift components that have a consumer, such as `kubernetes-pods`, no longer have these
+options, which they never used. An endpoint URI of one of them that sets one of these options now fails with an unknown
+parameter, where the option was silently ignored before, and their Endpoint DSL builders no longer have the methods.
+Remove the option from such endpoints. The producer-only components, such as `kubernetes-secrets`, never had these
+options.
 
 === camel-vertx-http - an http:// address is called without TLS
 
@@ -2370,6 +2443,34 @@ instead, and the parameter is no longer sent to the server.
 The `rss` data format now writes the XML in the encoding of the feed (`SyndFeed.getEncoding()`), or in UTF-8 when the
 feed has no encoding. Before, it used the default charset of the JVM, so a feed with another encoding got an XML prolog
 that did not match its bytes.
+
+=== camel-file - readLock=fileLock deletes orphaned marker files on startup
+
+`readLock=fileLock` now deletes orphaned `.camelLock` files on startup, like `markerFile` and `changed`;
+set `readLockDeleteOrphanLockFiles=false` to keep them. This also deletes the marker files of other nodes
+that share the directory, and files that were stuck behind an old orphan marker now get consumed.
+The fileLock read lock only does this when `readLockMarkerFile=true`.
+
+=== camel-ssh, camel-mina-sftp - the ML-KEM key exchange is proposed before sntrup761
+
+When the `kex` option of `ssh` or the `keyExchangeProtocols` option of `mina-sftp` is not set, the client now proposes
+`mlkem768x25519-sha256` ahead of `sntrup761x25519-sha512` and its `sntrup761x25519-sha512@openssh.com` alias, and keeps
+the rest of the order of Apache MINA SSHD, which proposes `sntrup761x25519-sha512` first. This matches the OpenSSH 10
+client. The pure-Java `sntrup761x25519-sha512` costs tens of milliseconds of CPU per key exchange, and the `ssh`
+endpoint opens a new session, with its own key exchange, for every Camel message exchange. On `ssh` this also applies to
+a client built from a `clientBuilder` when `kex` is not set, unless the builder sets its own `keyExchangeFactories`,
+which keep their order.
+
+Against a server that offers both, such as OpenSSH 9.9 or later, these endpoints therefore negotiate
+`mlkem768x25519-sha256` instead of `sntrup761x25519-sha512`. Both are hybrid post-quantum key exchanges. An OpenSSH
+server from 9.0 to 9.8 offers only `sntrup761x25519-sha512@openssh.com` and still negotiates it, and other servers fall
+back as before. An endpoint that sets `kex` or `keyExchangeProtocols` is unaffected. To keep the previous order, set
+`kex` on `ssh`, or `keyExchangeProtocols` on `mina-sftp`, to the full default list of Apache MINA SSHD 2.20.0:
+
+[source,text]
+----
+sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,mlkem768x25519-sha256,mlkem1024nistp384-sha384,mlkem768nistp256-sha256,curve25519-sha256,curve25519-sha256@libssh.org,curve448-sha512,ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256,diffie-hellman-group18-sha512,diffie-hellman-group17-sha512,diffie-hellman-group16-sha512,diffie-hellman-group15-sha512,diffie-hellman-group14-sha256
+----
 
 === camel-xml-jaxp-util - XmlStringHelper moved to the org.apache.camel.util.xml.helper package
 

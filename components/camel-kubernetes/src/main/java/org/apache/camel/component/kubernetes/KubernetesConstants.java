@@ -40,6 +40,10 @@ public final class KubernetesConstants {
     public static final String SCHEME_BUILD_CONFIG = "openshift-build-configs";
     public static final String SCHEME_BUILDS = "openshift-builds";
     public static final String SCHEME_DEPLOYMENT_CONFIGS = "openshift-deploymentconfigs";
+    // the options of KubernetesConfiguration that only kubernetes-custom-resources uses: every other endpoint excludes
+    // them with @Metadata(excludeProperties = CUSTOM_RESOURCES_ONLY_OPTIONS), and a new endpoint must do the same.
+    // Keep the list in sync with the crd* fields of KubernetesConfiguration.
+    public static final String CUSTOM_RESOURCES_ONLY_OPTIONS = "crdName,crdGroup,crdScope,crdVersion,crdPlural";
     // Producer
     @Metadata(label = "producer",
               description = "The operation of the producer, such as listPods or createConfigMap. Used only when the "

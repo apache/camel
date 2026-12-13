@@ -473,7 +473,7 @@ The plugins of the Apache Camel project:
 
 The plugins of the Apache Camel project are installed on first use: the first `camel tui` installs the tui plugin.
 The Camel CLI launcher, as installed by the install script or a package manager such as Homebrew, has kubernetes, test,
-validate, tui and mcp in it, and downloads generate and edit from Maven Central the first time they are used.
+validate, tui, mcp and edit in it, and downloads generate from Maven Central the first time it is used.
 
 Add, list installed, update and remove plugins:
 
