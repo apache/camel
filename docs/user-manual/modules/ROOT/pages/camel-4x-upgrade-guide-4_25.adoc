@@ -2502,6 +2502,13 @@ back as before. An endpoint that sets `kex` or `keyExchangeProtocols` is unaffec
 sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,mlkem768x25519-sha256,mlkem1024nistp384-sha384,mlkem768nistp256-sha256,curve25519-sha256,curve25519-sha256@libssh.org,curve448-sha512,ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256,diffie-hellman-group18-sha512,diffie-hellman-group17-sha512,diffie-hellman-group16-sha512,diffie-hellman-group15-sha512,diffie-hellman-group14-sha256
 ----
 
+=== camel-xml-jaxp-util - XmlStringHelper moved to the org.apache.camel.util.xml.helper package
+
+The `XmlStringHelper` class, added in Camel 4.24 for the XML functions of the Simple language, is moved from
+`org.apache.camel.util.xml` to `org.apache.camel.util.xml.helper`. The `org.apache.camel.util.xml` package belongs to
+`camel-xml-jaxp`, so the class split that package across two JARs. Code that uses `XmlStringHelper` directly must
+change its import to `org.apache.camel.util.xml.helper.XmlStringHelper`.
+
 === camel-telegram - a callback query sets the CamelTelegramChatId header
 
 The `telegram` consumer now sets the `CamelTelegramChatId` header for a callback query, from a button of an inline
