@@ -357,7 +357,10 @@ public interface SqlEndpointBuilderFactory {
         /**
          * A query to run once after all the rows of a poll were processed, for
          * example to update them in bulk. The query cannot have parameters. It
-         * does not run when the poll ended before all the rows were routed.
+         * does not run when the poll ended before all the rows were routed, or
+         * when the exchange of a row failed or was marked rollback only, as it
+         * cannot tell the rows apart: the failed rows are then consumed again by
+         * the next poll.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

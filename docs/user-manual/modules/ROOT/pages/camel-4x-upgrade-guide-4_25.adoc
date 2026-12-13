@@ -327,6 +327,15 @@ removed behavior read the location as raw bytes. Adding the `resource:` prefix t
 evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value
 instead, for example `+${setAttachment(mydata.pdf,${variable.myFile})}+`.
 
+=== camel-sql - onConsumeBatchComplete does not run when a row of the poll failed
+
+The SQL consumer no longer runs the `onConsumeBatchComplete` query when the exchange of a row of the poll failed, or was
+marked rollback only. The query cannot tell the rows apart, so a bulk query, such as
+`update orders set processed = true where processed = false` or `delete from projects`, also marked or deleted the rows
+that failed, and they were not consumed again. The consumer now logs a WARN, and the failed rows are consumed again by
+the next poll, together with the rows of the poll that were processed (unless `onConsume` or `onConsumeFailed` changed
+them so that the query of the consumer no longer selects them).
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not,
