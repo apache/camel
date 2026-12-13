@@ -202393,6 +202393,71 @@
     },
     {
       "type" : "library",
+      "bom-ref" : "pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar",
+      "group" : "org.jxmpp",
+      "name" : "jxmpp-util-cache",
+      "version" : "1.1.0",
+      "description" : "A minimalistic and efficient bounded LRU Cache with optional expiration.",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "7f7e156f164156f0e9e553cf84cfc52c"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "de8c098e2c3d9c9c9980caba3597292e264d6640"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "37fdf28ebff67811053e9f7ac1d1737dd1ad61a263e0e2ea9c39a285e007ad84"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "19f719580a53337e9414b930c1e0cf67593d9c0e0f0b75edaec8d08a7983d97368118f6505c1264191f98c947d25654b4204c81d33e599dcc9b08adc33d68f68"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "d3fe175151f5e78c2470a4199ccbb01bbff640a6103aa3774b2a6dce1158495b5b60010e65e4c56fe09fb2cafd30285c"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "393d5154708a0d37a2cb296ad0e328038715c647c0f1314ac0c0f278aebc79b44225dadc55d9adf286a837797a15401d"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "974a55c318b36ee45b72cb0c757bb0e1f22a6a4eff014f755e4e38b8aa28c367"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "342164343a6bc20f0cc7acfbe11eccc8f53d9896c4c9bd1ff3b04cbd95eef6375c34998879dacd7e80eb4585b0e6cd0790e18338b3f579d25fa9d08c83cad36b"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://github.com/igniterealtime/jxmpp"
+        },
+        {
+          "type" : "issue-tracker",
+          "url" : "https://github.com/igniterealtime/jxmpp/issues"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/igniterealtime/jxmpp"
+        }
+      ]
+    },
+    {
+      "type" : "library",
       "bom-ref" : "pkg:maven/org.igniterealtime.smack/smack-core@4.3.5?type=jar",
       "group" : "org.igniterealtime.smack",
       "name" : "smack-core",
@@ -202581,71 +202646,6 @@
         }
       ],
       "purl" : "pkg:maven/org.jxmpp/jxmpp-core@0.6.4?type=jar",
-      "externalReferences" : [
-        {
-          "type" : "website",
-          "url" : "http://www.igniterealtime.org/projects/jxmpp/"
-        },
-        {
-          "type" : "issue-tracker",
-          "url" : "http://issues.igniterealtime.org/browse/JXMPP"
-        },
-        {
-          "type" : "vcs",
-          "url" : "https://github.com/igniterealtime/Smack"
-        }
-      ]
-    },
-    {
-      "type" : "library",
-      "bom-ref" : "pkg:maven/org.jxmpp/jxmpp-util-cache@0.6.4?type=jar",
-      "group" : "org.jxmpp",
-      "name" : "jxmpp-util-cache",
-      "version" : "0.6.4",
-      "description" : "A minimalistic and efficient bounded LRU Cache with optional expiration.",
-      "scope" : "required",
-      "hashes" : [
-        {
-          "alg" : "MD5",
-          "content" : "e8ca5b0fc89beafdba7f1a51cdf1b69e"
-        },
-        {
-          "alg" : "SHA-1",
-          "content" : "076ef7eaed32885e64ca77557822159fbbe6f560"
-        },
-        {
-          "alg" : "SHA-256",
-          "content" : "09dabc4e7dfbb906cdaac063bde6b743459d8e3c75bca56569604ca8eb17475c"
-        },
-        {
-          "alg" : "SHA-512",
-          "content" : "3f2cff25b31166d51d50414bd525febb5d231504330f078a473529fdf1a3037549c66ba56ca80e46494094c6dd66b1cc4540c00b1abafd46c3ddd686bd07cb99"
-        },
-        {
-          "alg" : "SHA-384",
-          "content" : "f6f1bc5fbbd4c78ff6dfe35528673c26abfe97ac91867ef2bed9d72bcef421d0254e6dcbcbb02187304345adc9c7e5e1"
-        },
-        {
-          "alg" : "SHA3-384",
-          "content" : "034787239e5ee2b2803f42b3eccc5f70e7697a3cdfdd216b51fbcc0ffb7ab8b582379e06bf813f0dcbf9a82de7a5a628"
-        },
-        {
-          "alg" : "SHA3-256",
-          "content" : "ea169f8cea5d20480904bcfd016915d2b429f753231558bf31822673f0422655"
-        },
-        {
-          "alg" : "SHA3-512",
-          "content" : "897760da047b744f62cade1594221a1707004e1bbd714349b54b27c6243436fe5743b11f472c1958a2deafe6c2e8a24e9fde0f7c43520731ea86d6c63d31a6fd"
-        }
-      ],
-      "licenses" : [
-        {
-          "license" : {
-            "id" : "Apache-2.0"
-          }
-        }
-      ],
-      "purl" : "pkg:maven/org.jxmpp/jxmpp-util-cache@0.6.4?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -245186,6 +245186,7 @@
       "dependsOn" : [
         "pkg:maven/org.apache.camel/camel-support@4.18.7-SNAPSHOT?type=jar",
         "pkg:maven/org.jxmpp/jxmpp-jid@0.6.4?type=jar",
+        "pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar",
         "pkg:maven/org.igniterealtime.smack/smack-core@4.3.5?type=jar",
         "pkg:maven/org.igniterealtime.smack/smack-extensions@4.3.5?type=jar",
         "pkg:maven/org.igniterealtime.smack/smack-java7@4.3.5?type=jar",
@@ -245197,17 +245198,17 @@
       "ref" : "pkg:maven/org.jxmpp/jxmpp-jid@0.6.4?type=jar",
       "dependsOn" : [
         "pkg:maven/org.jxmpp/jxmpp-core@0.6.4?type=jar",
-        "pkg:maven/org.jxmpp/jxmpp-util-cache@0.6.4?type=jar"
+        "pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar"
       ]
     },
     {
       "ref" : "pkg:maven/org.jxmpp/jxmpp-core@0.6.4?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.jxmpp/jxmpp-util-cache@0.6.4?type=jar"
+        "pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/org.jxmpp/jxmpp-util-cache@0.6.4?type=jar",
+      "ref" : "pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar",
       "dependsOn" : [ ]
     },
     {
