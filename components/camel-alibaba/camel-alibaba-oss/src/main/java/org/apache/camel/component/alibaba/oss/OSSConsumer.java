@@ -124,7 +124,13 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
         }
 
         Queue<ObjectSummary> listed = takeListedObjects(listing.contents());
-        return processBatch(CastUtils.cast(listed));
+        try {
+            return processBatch(CastUtils.cast(listed));
+        } finally {
+            // the batch ends early when the consumer stops or suspends, or when it fails with an exception or an Error.
+            // A later poll, or the consumer of a restarted route, can take the objects that the batch did not take
+            releaseNotProcessed(listed);
+        }
     }
 
     /**
@@ -156,6 +162,10 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             } catch (Exception e) {
                 failures.put(key, e);
                 exchange = null;
+            } catch (Error e) {
+                // the Error fails the poll, and a later poll can take the object again
+                inProgress.remove(key);
+                throw e;
             }
             if (exchange == null) {
                 // this poll does not consume the object: a later poll can take it
@@ -196,8 +206,6 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             AsyncCallback callback = defaultConsumerCallback(exchange, true);
             getAsyncProcessor().process(exchange, callback);
         }
-        // the consumer is stopping, so it gets none of the remaining listed objects
-        releaseNotProcessed(exchanges);
 
         if (!failures.isEmpty()) {
             String bucketName = endpoint.getBucketName();
@@ -283,7 +291,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
     /**
      * Creates the exchange of an object whose body is the stream of its content. The consumer does not read the stream
      * into memory. When the exchange is done, the consumer aborts the stream and then closes it. It does the same when
-     * the creation of the exchange fails with a RuntimeException.
+     * the creation of the exchange fails with a RuntimeException or an Error.
      */
     private Exchange createStreamExchange(String bucketName, String key, GetObjectResult result) {
         InputStream stream = result.body();
@@ -298,7 +306,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
                 }
             });
             return exchange;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | Error e) {
             abortAndClose(key, result, stream);
             throw e;
         }
