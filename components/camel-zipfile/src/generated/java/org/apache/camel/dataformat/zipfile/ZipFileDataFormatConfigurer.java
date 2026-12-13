@@ -23,8 +23,11 @@ public class ZipFileDataFormatConfigurer extends org.apache.camel.support.compon
     private static final Map<String, Object> ALL_OPTIONS;
     static {
         Map<String, Object> map = new CaseInsensitiveMap();
+        map.put("AesKeyStrength", int.class);
         map.put("AllowEmptyDirectory", boolean.class);
+        map.put("EncryptionMethod", java.lang.String.class);
         map.put("MaxDecompressedSize", long.class);
+        map.put("Password", java.lang.String.class);
         map.put("PreservePathElements", boolean.class);
         map.put("UsingIterator", boolean.class);
         ALL_OPTIONS = map;
@@ -34,10 +37,15 @@ public class ZipFileDataFormatConfigurer extends org.apache.camel.support.compon
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         ZipFileDataFormat target = (ZipFileDataFormat) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "aeskeystrength":
+        case "aesKeyStrength": target.setAesKeyStrength(property(camelContext, int.class, value)); return true;
         case "allowemptydirectory":
         case "allowEmptyDirectory": target.setAllowEmptyDirectory(property(camelContext, boolean.class, value)); return true;
+        case "encryptionmethod":
+        case "encryptionMethod": target.setEncryptionMethod(property(camelContext, java.lang.String.class, value)); return true;
         case "maxdecompressedsize":
         case "maxDecompressedSize": target.setMaxDecompressedSize(property(camelContext, long.class, value)); return true;
+        case "password": target.setPassword(property(camelContext, java.lang.String.class, value)); return true;
         case "preservepathelements":
         case "preservePathElements": target.setPreservePathElements(property(camelContext, boolean.class, value)); return true;
         case "usingiterator":
@@ -54,10 +62,15 @@ public class ZipFileDataFormatConfigurer extends org.apache.camel.support.compon
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "aeskeystrength":
+        case "aesKeyStrength": return int.class;
         case "allowemptydirectory":
         case "allowEmptyDirectory": return boolean.class;
+        case "encryptionmethod":
+        case "encryptionMethod": return java.lang.String.class;
         case "maxdecompressedsize":
         case "maxDecompressedSize": return long.class;
+        case "password": return java.lang.String.class;
         case "preservepathelements":
         case "preservePathElements": return boolean.class;
         case "usingiterator":
@@ -70,10 +83,15 @@ public class ZipFileDataFormatConfigurer extends org.apache.camel.support.compon
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
         ZipFileDataFormat target = (ZipFileDataFormat) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "aeskeystrength":
+        case "aesKeyStrength": return target.getAesKeyStrength();
         case "allowemptydirectory":
         case "allowEmptyDirectory": return target.isAllowEmptyDirectory();
+        case "encryptionmethod":
+        case "encryptionMethod": return target.getEncryptionMethod();
         case "maxdecompressedsize":
         case "maxDecompressedSize": return target.getMaxDecompressedSize();
+        case "password": return target.getPassword();
         case "preservepathelements":
         case "preservePathElements": return target.isPreservePathElements();
         case "usingiterator":

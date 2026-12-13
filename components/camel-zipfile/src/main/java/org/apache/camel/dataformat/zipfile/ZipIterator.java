@@ -19,13 +19,18 @@ package org.apache.camel.dataformat.zipfile;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.Closeable;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 
+import net.lingala.zip4j.exception.ZipException;
+import net.lingala.zip4j.io.inputstream.ZipInputStream;
+import net.lingala.zip4j.model.LocalFileHeader;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.RuntimeCamelException;
@@ -51,19 +56,49 @@ public class ZipIterator implements Iterator<Message>, Closeable {
     private final Exchange exchange;
     private boolean allowEmptyDirectory;
     private long maxDecompressedSize = -1;
-    private volatile ZipArchiveInputStream zipInputStream;
-    private volatile ZipArchiveEntry currentEntry;
+    // a commons-compress ZipArchiveInputStream, or a zip4j ZipInputStream when a password is given
+    private volatile InputStream zipInputStream;
+    private volatile Entry currentEntry;
     private volatile List<CachedOutputStream> cachedOutputStreamsToClose = new ArrayList<>();
     private volatile Message parent;
     private volatile boolean first;
+    // only when a password is given: zip4j does not fail at a damaged entry header or at data that is not a zip file
+    private volatile ZipEndOfArchiveCheck endCheck;
+    private int entriesRead;
+    private volatile char[] password;
+    // where the password comes from, for the error of a wrong password (never the password itself)
+    private final String passwordSource;
 
     public ZipIterator(Exchange exchange, InputStream inputStream) {
+        this(exchange, inputStream, null);
+    }
+
+    /**
+     * @param  password                 the password to decrypt the entries with, or null to read the zip file without
+     *                                  decryption. The iterator takes the array over: {@link #close()} clears it.
+     * @throws IllegalArgumentException if a password is given with a {@link ZipArchiveInputStream}, which cannot be
+     *                                  decrypted: give the stream of the zip file instead
+     */
+    public ZipIterator(Exchange exchange, InputStream inputStream, char[] password) {
+        this(exchange, inputStream, password, "the password given to the iterator");
+    }
+
+    ZipIterator(Exchange exchange, InputStream inputStream, char[] password, String passwordSource) {
         this.exchange = exchange;
+        this.passwordSource = passwordSource;
         this.allowEmptyDirectory = false;
 
         Objects.requireNonNull(inputStream);
 
-        if (inputStream instanceof ZipArchiveInputStream zipArchiveInputStream) {
+        if (password != null) {
+            if (inputStream instanceof ZipArchiveInputStream) {
+                throw new IllegalArgumentException(
+                        "A ZipArchiveInputStream cannot be decrypted: give the stream of the zip file with a password");
+            }
+            this.password = password;
+            endCheck = new ZipEndOfArchiveCheck(inputStream);
+            zipInputStream = new ZipInputStream(new BufferedInputStream(endCheck), password);
+        } else if (inputStream instanceof ZipArchiveInputStream zipArchiveInputStream) {
             zipInputStream = zipArchiveInputStream;
         } else {
             try {
@@ -96,6 +131,8 @@ public class ZipIterator implements Iterator<Message>, Closeable {
                 parent = getNextElement();
                 if (parent == null) {
                     zipInputStream.close();
+                    // hasNext can be called again at the end, and a closed zip4j stream fails instead of ending
+                    zipInputStream = null;
                 } else {
                     availableDataInCurrentEntry = true;
                 }
@@ -140,16 +177,18 @@ public class ZipIterator implements Iterator<Message>, Closeable {
             currentEntry = getNextEntry();
 
             if (currentEntry != null) {
-                String zipFileName = currentEntry.getName();
+                String zipFileName = currentEntry.name();
                 LOG.debug("read zipEntry {}", zipFileName);
 
                 Message answer = new DefaultMessage(exchange.getContext());
                 answer.getHeaders().putAll(exchange.getIn().getHeaders());
+                // the password must not travel with the parts, also when the ZipSplitter does not use it
+                answer.removeHeader(ZipFileConstants.PASSWORD);
                 answer.setHeader("zipFileName", zipFileName);
                 // CAMEL-24293: the entry name is attacker-influenced archive content, so reduce the
                 // CamelFileName control header to the leaf name (Zip Slip). The full path stays on zipFileName.
                 answer.setHeader(Exchange.FILE_NAME, FileUtil.stripPath(zipFileName));
-                if (currentEntry.isDirectory()) {
+                if (currentEntry.directory()) {
                     if (allowEmptyDirectory) {
                         answer.setHeader(Exchange.FILE_LENGTH, 0L);
                         answer.setBody(new ByteArrayInputStream(new byte[0]));
@@ -158,7 +197,12 @@ public class ZipIterator implements Iterator<Message>, Closeable {
                     }
                 } else {
                     CachedOutputStream cos = new CachedOutputStream(exchange);
-                    long size = IOHelper.copy(zipInputStream, cos, IOHelper.DEFAULT_BUFFER_SIZE, false, maxDecompressedSize);
+                    long size;
+                    try {
+                        size = IOHelper.copy(zipInputStream, cos, IOHelper.DEFAULT_BUFFER_SIZE, false, maxDecompressedSize);
+                    } catch (IOException e) {
+                        throw password != null ? readFailure(e, zipFileName, passwordSource) : e;
+                    }
                     // the size of this entry, not the one of the archive the headers are copied from
                     answer.setHeader(Exchange.FILE_LENGTH, size);
                     answer.setBody(cos.getInputStream());
@@ -182,11 +226,11 @@ public class ZipIterator implements Iterator<Message>, Closeable {
         }
     }
 
-    private ZipArchiveEntry getNextEntry() throws IOException {
-        ZipArchiveEntry entry;
+    private Entry getNextEntry() throws IOException {
+        Entry entry;
 
-        while ((entry = zipInputStream.getNextEntry()) != null) {
-            if (!entry.isDirectory()) {
+        while ((entry = readNextEntry()) != null) {
+            if (!entry.directory()) {
                 return entry;
             } else {
                 if (allowEmptyDirectory) {
@@ -196,6 +240,57 @@ public class ZipIterator implements Iterator<Message>, Closeable {
         }
 
         return null;
+    }
+
+    private Entry readNextEntry() throws IOException {
+        if (zipInputStream instanceof ZipInputStream encrypted) {
+            LocalFileHeader header;
+            try {
+                header = encrypted.getNextEntry();
+            } catch (IOException e) {
+                throw readFailure(e, null, passwordSource);
+            }
+            if (header == null) {
+                if (endCheck != null) {
+                    endCheck.verify(entriesRead);
+                    endCheck = null;
+                }
+                return null;
+            }
+            entriesRead++;
+            if (!header.isDirectory() && !header.isEncrypted()) {
+                LOG.debug("The zip entry {} is not encrypted, although a password is set", header.getFileName());
+            }
+            return new Entry(header.getFileName(), header.isDirectory());
+        }
+        ZipArchiveEntry entry = ((ZipArchiveInputStream) zipInputStream).getNextEntry();
+        return entry == null ? null : new Entry(entry.getName(), entry.isDirectory());
+    }
+
+    private record Entry(String name, boolean directory) {
+    }
+
+    /**
+     * The exception for an error of zip4j while reading with a password. zip4j reports a wrong password, and the
+     * garbage that a wrong ZipCrypto password can decrypt to, as WRONG_PASSWORD: that one is returned, with the entry
+     * and where the password comes from (never the password). Its other errors, and the end of the data in an entry,
+     * mean a damaged or truncated zip file, thrown as an IllegalStateException, as for data that is not a zip file. Any
+     * other IOException, such as the maximum decompressed size, is returned as is.
+     *
+     * @param entryName the entry being read, or null when the error comes before its name is known
+     */
+    static IOException readFailure(IOException e, String entryName, String passwordSource) {
+        if (e instanceof ZipException zipException && zipException.getType() == ZipException.Type.WRONG_PASSWORD) {
+            String entry = entryName != null ? "the zip entry " + entryName : "a zip entry";
+            return new ZipException(
+                    "Unable to decrypt " + entry + ": wrong password (from " + passwordSource + "), or damaged data. "
+                                    + e.getMessage(),
+                    e, ZipException.Type.WRONG_PASSWORD);
+        }
+        if (e instanceof ZipException || e instanceof EOFException) {
+            throw new IllegalStateException("Unable to unzip the file, it may be corrupted: " + e.getMessage(), e);
+        }
+        return e;
     }
 
     @Override
@@ -211,6 +306,9 @@ public class ZipIterator implements Iterator<Message>, Closeable {
 
         for (CachedOutputStream cos : cachedOutputStreamsToClose) {
             IOHelper.close(cos);
+        }
+        if (password != null) {
+            Arrays.fill(password, '\0');
         }
     }
 

@@ -2874,6 +2874,9 @@ public class ModelWriter extends BaseWriter {
         doWriteAttribute("allowEmptyDirectory", def.getAllowEmptyDirectory(), null);
         doWriteAttribute("preservePathElements", def.getPreservePathElements(), null);
         doWriteAttribute("maxDecompressedSize", def.getMaxDecompressedSize(), "1073741824");
+        doWriteAttribute("password", def.getPassword(), null);
+        doWriteAttribute("encryptionMethod", def.getEncryptionMethod(), "AES");
+        doWriteAttribute("aesKeyStrength", def.getAesKeyStrength(), "256");
         endElement(name);
     }
     protected void doWriteDeadLetterChannelDefinition(String name, DeadLetterChannelDefinition def) throws IOException {

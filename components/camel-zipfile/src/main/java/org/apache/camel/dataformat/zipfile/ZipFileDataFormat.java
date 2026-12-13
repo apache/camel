@@ -22,8 +22,15 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.Iterator;
 
+import net.lingala.zip4j.io.inputstream.ZipInputStream;
+import net.lingala.zip4j.io.outputstream.ZipOutputStream;
+import net.lingala.zip4j.model.LocalFileHeader;
+import net.lingala.zip4j.model.ZipParameters;
+import net.lingala.zip4j.model.enums.AesKeyStrength;
+import net.lingala.zip4j.model.enums.EncryptionMethod;
 import org.apache.camel.Exchange;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
@@ -40,6 +47,8 @@ import org.apache.commons.compress.archivers.ArchiveStreamFactory;
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
 import org.apache.commons.compress.archivers.zip.ZipArchiveInputStream;
 import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.apache.camel.Exchange.FILE_LENGTH;
 import static org.apache.camel.Exchange.FILE_NAME;
@@ -67,6 +76,8 @@ import static org.apache.camel.Exchange.FILE_NAME;
                                                   + " messages with the content of one file each, in a stream cache"))
 public class ZipFileDataFormat extends ServiceSupport implements DataFormat, DataFormatName {
 
+    private static final Logger LOG = LoggerFactory.getLogger(ZipFileDataFormat.class);
+
     /**
      * The default maximum decompressed size (in bytes), which corresponds to 1G.
      */
@@ -76,6 +87,12 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
     private boolean allowEmptyDirectory;
     private boolean preservePathElements;
     private long maxDecompressedSize = DEFAULT_MAXIMUM_DECOMPRESSED_SIZE;
+    private static final String EMPTY_PASSWORD
+            = "The password option is empty: set a password, or remove the option to not encrypt.";
+
+    private String password;
+    private String encryptionMethod = "AES";
+    private int aesKeyStrength = 256;
 
     @Override
     public String getDataFormatName() {
@@ -84,6 +101,8 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
 
     @Override
     public void marshal(final Exchange exchange, final Object graph, final OutputStream stream) throws Exception {
+        // first, so that the header is removed also when the body cannot be converted
+        ZipPassword zipPassword = resolvePassword(exchange);
         String filename = null;
 
         String filepath = exchange.getIn().getHeader(FILE_NAME, String.class);
@@ -101,6 +120,12 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
         InputStream is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, graph);
         if (fileLength == null) {
             fileLength = (long) is.available();
+        }
+
+        if (zipPassword != null) {
+            marshalEncrypted(is, stream, preservePathElements ? filepath : filename, zipPassword.value().toCharArray());
+            exchange.getMessage().setHeader(FILE_NAME, filename + ".zip");
+            return;
         }
 
         ZipArchiveOutputStream zos = new ZipArchiveOutputStream(stream);
@@ -121,13 +146,130 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
         exchange.getMessage().setHeader(FILE_NAME, newFilename);
     }
 
+    private void marshalEncrypted(InputStream is, OutputStream stream, String entryPath, char[] zipPassword)
+            throws IOException {
+        ZipOutputStream zos = null;
+        try {
+            // validate the settings before anything is written
+            EncryptionMethod method = toEncryptionMethod();
+            AesKeyStrength keyStrength = method == EncryptionMethod.AES ? toAesKeyStrength() : null;
+            zos = new ZipOutputStream(stream, zipPassword);
+            Iterator<Path> elements = Paths.get(entryPath).iterator();
+            StringBuilder sb = new StringBuilder(256);
+            while (elements.hasNext()) {
+                String element = elements.next().toString();
+                ZipParameters parameters = new ZipParameters();
+                if (elements.hasNext()) {
+                    // a parent folder of the file: folder entries hold no data, so they are not encrypted
+                    element += "/";
+                    parameters.setFileNameInZip(sb + element);
+                    zos.putNextEntry(parameters);
+                    zos.closeEntry();
+                } else {
+                    parameters.setFileNameInZip(sb + element);
+                    parameters.setEncryptFiles(true);
+                    parameters.setEncryptionMethod(method);
+                    if (keyStrength != null) {
+                        parameters.setAesKeyStrength(keyStrength);
+                    }
+                    zos.putNextEntry(parameters);
+                    IOHelper.copy(is, zos);
+                    zos.closeEntry();
+                }
+                sb.append(element);
+            }
+            // closing writes the central directory, so a failure must fail the exchange; zip4j writes the central
+            // directory again when closed twice, so it is not closed again below
+            zos.close();
+            zos = null;
+        } finally {
+            if (zos != null) {
+                // failed: closing zos would end the zip file with a central directory, as a valid zip file of the
+                // content written so far, so close the stream under it instead
+                IOHelper.close(is, stream);
+            } else {
+                IOHelper.close(is);
+            }
+            Arrays.fill(zipPassword, '\0');
+        }
+    }
+
+    private EncryptionMethod toEncryptionMethod() {
+        if ("AES".equalsIgnoreCase(encryptionMethod)) {
+            return EncryptionMethod.AES;
+        } else if ("ZIP_STANDARD".equalsIgnoreCase(encryptionMethod)) {
+            return EncryptionMethod.ZIP_STANDARD;
+        }
+        throw new IllegalArgumentException(
+                "Unsupported encryptionMethod: " + encryptionMethod + ". Supported values are AES and ZIP_STANDARD.");
+    }
+
+    private AesKeyStrength toAesKeyStrength() {
+        return switch (aesKeyStrength) {
+            case 128 -> AesKeyStrength.KEY_STRENGTH_128;
+            case 256 -> AesKeyStrength.KEY_STRENGTH_256;
+            default -> throw new IllegalArgumentException(
+                    "Unsupported aesKeyStrength: " + aesKeyStrength + ". Supported values are 128 and 256.");
+        };
+    }
+
+    /**
+     * The password of this exchange: the CamelZipFilePassword header, which is removed so the password does not travel
+     * further with the message, or else the password option. Null when neither is set, to use the unencrypted path. An
+     * empty password fails, as it would silently write a zip file without encryption.
+     */
+    private ZipPassword resolvePassword(Exchange exchange) {
+        String header = exchange.getMessage().getHeader(ZipFileConstants.PASSWORD, String.class);
+        // the marshal and unmarshal processors copy the in message to a new out message before calling the data
+        // format, and the iterator copies the headers of the in message to each part, so remove it from both
+        exchange.getMessage().removeHeader(ZipFileConstants.PASSWORD);
+        exchange.getIn().removeHeader(ZipFileConstants.PASSWORD);
+        if (header != null) {
+            if (header.isEmpty()) {
+                throw new IllegalArgumentException("The " + ZipFileConstants.PASSWORD + " header is empty.");
+            }
+            return new ZipPassword(header, "the " + ZipFileConstants.PASSWORD + " header");
+        }
+        if (password == null) {
+            return null;
+        }
+        if (password.isEmpty()) {
+            throw new IllegalArgumentException(EMPTY_PASSWORD);
+        }
+        return new ZipPassword(password, "the password option");
+    }
+
+    /**
+     * A password, and where it comes from for the error of a wrong password. It is turned into the char[] that zip4j
+     * takes only where it is used, which clears it after.
+     */
+    private record ZipPassword(String value, String source) {
+    }
+
+    @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        // fail at startup on a wrong configuration, not at the first message with a password
+        if (toEncryptionMethod() == EncryptionMethod.AES) {
+            toAesKeyStrength();
+        }
+        if (password != null && password.isEmpty()) {
+            throw new IllegalArgumentException(EMPTY_PASSWORD);
+        }
+    }
+
     @Override
     public Object unmarshal(final Exchange exchange, final InputStream inputStream) throws Exception {
+        ZipPassword zipPassword = resolvePassword(exchange);
         if (usingIterator) {
-            ZipIterator zipIterator = new ZipIterator(exchange, inputStream);
+            ZipIterator zipIterator = zipPassword != null
+                    ? new ZipIterator(exchange, inputStream, zipPassword.value().toCharArray(), zipPassword.source())
+                    : new ZipIterator(exchange, inputStream);
             zipIterator.setAllowEmptyDirectory(allowEmptyDirectory);
             zipIterator.setMaxDecompressedSize(maxDecompressedSize);
             return zipIterator;
+        } else if (zipPassword != null) {
+            return unmarshalEncrypted(exchange, inputStream, zipPassword.value().toCharArray(), zipPassword.source());
         } else {
             BufferedInputStream bis = new BufferedInputStream(inputStream);
             ZipArchiveInputStream zis = new ArchiveStreamFactory()
@@ -152,6 +294,52 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
             } finally {
                 IOHelper.close(osb, zis, bis);
             }
+        }
+    }
+
+    private Object unmarshalEncrypted(Exchange exchange, InputStream inputStream, char[] zipPassword, String passwordSource)
+            throws Exception {
+        ZipEndOfArchiveCheck endCheck = new ZipEndOfArchiveCheck(inputStream);
+        BufferedInputStream bis = new BufferedInputStream(endCheck);
+        ZipInputStream zis = new ZipInputStream(bis, zipPassword);
+        OutputStreamBuilder osb = OutputStreamBuilder.withExchange(exchange);
+
+        // the entry being read, for the error of a wrong password
+        String entryName = null;
+        try {
+            // skip the folder entries, as an archive of a folder with one file has an entry for the folder too
+            LocalFileHeader file = null;
+            int entries = 0;
+            LocalFileHeader entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                entries++;
+                if (entry.isDirectory()) {
+                    continue;
+                }
+                if (file != null) {
+                    throw new IllegalStateException("Zip file has more than 1 entry.");
+                }
+                file = entry;
+                if (!entry.isEncrypted()) {
+                    LOG.debug("The zip entry {} is not encrypted, although a password is set", entry.getFileName());
+                }
+                exchange.getMessage().setHeader(FILE_NAME, FileUtil.stripPath(entry.getFileName()));
+                entryName = entry.getFileName();
+                IOHelper.copy(zis, osb, IOHelper.DEFAULT_BUFFER_SIZE, false, maxDecompressedSize);
+                entryName = null;
+            }
+            // zip4j ends the entries at a damaged header or at data that is not a zip file, without an error
+            endCheck.verify(entries);
+            if (file == null) {
+                throw new IllegalStateException("Unable to unzip the file, it may be corrupted.");
+            }
+
+            return osb.build();
+        } catch (IOException e) {
+            throw ZipIterator.readFailure(e, entryName, passwordSource);
+        } finally {
+            IOHelper.close(osb, zis, bis);
+            Arrays.fill(zipPassword, '\0');
         }
     }
 
@@ -221,6 +409,41 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
 
     public void setMaxDecompressedSize(long maxDecompressedSize) {
         this.maxDecompressedSize = maxDecompressedSize;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    /**
+     * Password used to encrypt the zip file (marshal) or to decrypt it (unmarshal). The CamelZipFilePassword header,
+     * when present, takes precedence. When neither is set, the zip file is not encrypted, and an encrypted zip file
+     * cannot be read. An empty password fails.
+     */
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getEncryptionMethod() {
+        return encryptionMethod;
+    }
+
+    /**
+     * The encryption method used to encrypt the zip file when a password is set: AES (default) or ZIP_STANDARD.
+     */
+    public void setEncryptionMethod(String encryptionMethod) {
+        this.encryptionMethod = encryptionMethod;
+    }
+
+    public int getAesKeyStrength() {
+        return aesKeyStrength;
+    }
+
+    /**
+     * The AES key strength in bits used to encrypt the zip file: 128 or 256 (default).
+     */
+    public void setAesKeyStrength(int aesKeyStrength) {
+        this.aesKeyStrength = aesKeyStrength;
     }
 
 }

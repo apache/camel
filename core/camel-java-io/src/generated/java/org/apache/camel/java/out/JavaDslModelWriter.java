@@ -3462,6 +3462,9 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteAttribute(sb, "allowEmptyDirectory", def.getAllowEmptyDirectory(), null);
         doWriteAttribute(sb, "preservePathElements", def.getPreservePathElements(), null);
         doWriteAttribute(sb, "maxDecompressedSize", def.getMaxDecompressedSize(), "1073741824");
+        doWriteAttribute(sb, "password", def.getPassword(), null);
+        doWriteAttribute(sb, "encryptionMethod", def.getEncryptionMethod(), "AES");
+        doWriteAttribute(sb, "aesKeyStrength", def.getAesKeyStrength(), "256");
     }
     protected void doWriteDeadLetterChannelDefinition(StringBuilder sb, DeadLetterChannelDefinition def) {
         doWriteDefaultErrorHandlerDefinitionAttributes(sb, def);

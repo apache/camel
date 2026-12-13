@@ -14472,6 +14472,41 @@
         "index" : 4,
         "group" : "advanced",
         "label" : "advanced"
+      }, {
+        "name" : "password",
+        "type" : "string",
+        "description" : "Password used to encrypt the zip file (marshal) or to decrypt it (unmarshal). The CamelZipFilePassword header, when present, takes precedence over this option. When neither is set, the zip file is not encrypted, and an encrypted zip file cannot be read. An empty password fails.",
+        "title" : "Password",
+        "displayName" : "Password",
+        "kind" : "attribute",
+        "index" : 5,
+        "group" : "security",
+        "label" : "security",
+        "secret" : true
+      }, {
+        "name" : "encryptionMethod",
+        "type" : "enum",
+        "enum" : [ "AES", "ZIP_STANDARD" ],
+        "description" : "The encryption method used to encrypt the zip file when a password is set (marshal only). ZIP_STANDARD (ZipCrypto) is a legacy method with known weaknesses; prefer AES. When decrypting, the method is detected from the zip file. An unsupported value fails at startup.",
+        "title" : "Encryption Method",
+        "default" : "AES",
+        "displayName" : "Encryption Method",
+        "kind" : "attribute",
+        "index" : 6,
+        "group" : "security",
+        "label" : "security"
+      }, {
+        "name" : "aesKeyStrength",
+        "type" : "enum",
+        "enum" : [ "128", "256" ],
+        "description" : "The AES key strength in bits, used when encrypting with the AES method (marshal only). When decrypting, the key strength is detected from the zip file. An unsupported value fails at startup.",
+        "title" : "Aes Key Strength",
+        "default" : "256",
+        "displayName" : "Aes Key Strength",
+        "kind" : "attribute",
+        "index" : 7,
+        "group" : "security",
+        "label" : "security"
       } ]
     },
     "deadLetterChannel" : {

@@ -11064,6 +11064,38 @@ gigabyte. Set to -1 to disable setting a maximum decompressed size. Default valu
             </xs:documentation>
           </xs:annotation>
         </xs:attribute>
+        <xs:attribute name="password" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Password used to encrypt the zip file (marshal) or to decrypt it (unmarshal). The CamelZipFilePassword header, when
+present, takes precedence over this option. When neither is set, the zip file is not encrypted, and an encrypted zip
+file cannot be read. An empty password fails.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="encryptionMethod" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+The encryption method used to encrypt the zip file when a password is set (marshal only). ZIP_STANDARD (ZipCrypto) is a
+legacy method with known weaknesses; prefer AES. When decrypting, the method is detected from the zip file. An
+unsupported value fails at startup. Default value: AES
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="aesKeyStrength" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+The AES key strength in bits, used when encrypting with the AES method (marshal only). When decrypting, the key strength
+is detected from the zip file. An unsupported value fails at startup. Default value: 256
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
