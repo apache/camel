@@ -40,9 +40,11 @@ import org.apache.camel.spi.CamelBeanPostProcessor;
 import org.apache.camel.spi.ExtendedRoutesBuilderLoader;
 import org.apache.camel.spi.ModelineFactory;
 import org.apache.camel.spi.Resource;
+import org.apache.camel.spi.ResourceAware;
 import org.apache.camel.spi.RoutesBuilderLoader;
 import org.apache.camel.spi.RoutesLoader;
 import org.apache.camel.spi.StartupStepRecorder;
+import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.OrderedComparator;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.service.ServiceSupport;
@@ -251,7 +253,7 @@ public class RoutesConfigurer extends ServiceSupport implements NonManagedServic
                         }
                     } catch (Exception e) {
                         if (isIgnoreLoadingError()) {
-                            LOG.warn("Ignore loading error due to: {}. This exception is ignored.", e.getMessage());
+                            logIgnoredLoadingError(routeClazz.getName(), e);
                         } else {
                             throw RuntimeCamelException.wrapRuntimeException(e);
                         }
@@ -292,7 +294,7 @@ public class RoutesConfigurer extends ServiceSupport implements NonManagedServic
                 }
             } catch (Exception e) {
                 if (isIgnoreLoadingError()) {
-                    LOG.warn("Ignore loading error due to: {}. This exception is ignored.", e.getMessage());
+                    logIgnoredLoadingError(null, e);
                 } else {
                     throw RuntimeCamelException.wrapRuntimeException(e);
                 }
@@ -311,7 +313,7 @@ public class RoutesConfigurer extends ServiceSupport implements NonManagedServic
                     getBeanPostProcessor().postProcessAfterInitialization(routeBuilder, routeBuilder.getClass().getName());
                 } catch (Exception e) {
                     if (isIgnoreLoadingError()) {
-                        LOG.warn("Ignore loading error due to: {}. This exception is ignored.", e.getMessage());
+                        logIgnoredLoadingError(sourceOf(routeBuilder), e);
                     } else {
                         throw RuntimeCamelException.wrapRuntimeException(e);
                     }
@@ -342,7 +344,7 @@ public class RoutesConfigurer extends ServiceSupport implements NonManagedServic
                 }
             } catch (Exception e) {
                 if (isIgnoreLoadingError()) {
-                    LOG.warn("Ignore loading error due to: {}. This exception is ignored.", e.getMessage());
+                    logIgnoredLoadingError(sourceOf(builder), e);
                 } else {
                     throw RuntimeCamelException.wrapRuntimeException(e);
                 }
@@ -355,7 +357,7 @@ public class RoutesConfigurer extends ServiceSupport implements NonManagedServic
                 camelContext.addRoutes(builder);
             } catch (Exception e) {
                 if (isIgnoreLoadingError()) {
-                    LOG.warn("Ignore loading error due to: {}. This exception is ignored.", e.getMessage());
+                    logIgnoredLoadingError(sourceOf(builder), e);
                 } else {
                     throw RuntimeCamelException.wrapRuntimeException(e);
                 }
@@ -368,7 +370,7 @@ public class RoutesConfigurer extends ServiceSupport implements NonManagedServic
                 camelContext.addTemplatedRoutes(builder);
             } catch (Exception e) {
                 if (isIgnoreLoadingError()) {
-                    LOG.warn("Ignore loading error due to: {}. This exception is ignored.", e.getMessage());
+                    logIgnoredLoadingError(sourceOf(builder), e);
                 } else {
                     throw RuntimeCamelException.wrapRuntimeException(e);
                 }
@@ -503,7 +505,8 @@ public class RoutesConfigurer extends ServiceSupport implements NonManagedServic
                     extLoader.preParseRoutes(files);
                 } catch (Exception e) {
                     if (isIgnoreLoadingError()) {
-                        LOG.warn("Ignore loading error: {} due to: {}. This exception is ignored.", files, e.getMessage());
+                        // loading the same resources reports the error again, so it is logged once (as a WARN) there
+                        LOG.debug("Ignore pre-parsing error: {}. This exception is ignored.", files, e);
                     } else {
                         throw e;
                     }
@@ -518,8 +521,8 @@ public class RoutesConfigurer extends ServiceSupport implements NonManagedServic
                         loader.preParseRoute(resource);
                     } catch (Exception e) {
                         if (isIgnoreLoadingError()) {
-                            LOG.warn("Ignore loading error: {} due to: {}. This exception is ignored.", resource,
-                                    e.getMessage());
+                            // loading the same resource reports the error again, so it is logged once (as a WARN) there
+                            LOG.debug("Ignore pre-parsing error: {}. This exception is ignored.", resource, e);
                         } else {
                             throw e;
                         }
@@ -529,6 +532,31 @@ public class RoutesConfigurer extends ServiceSupport implements NonManagedServic
                 }
             }
         }
+    }
+
+    /**
+     * Logs a loading error that is ignored (ignoreLoadingError): with the source when known, and the message of the
+     * root cause, which has the details (such as the line and column of a parse error).
+     */
+    private static void logIgnoredLoadingError(Object source, Exception e) {
+        String msg = ExceptionHelper.messageWithRootCause(e);
+        if (source != null) {
+            LOG.warn("Ignore loading error: {} due to: {}. This exception is ignored.", source, msg);
+        } else {
+            LOG.warn("Ignore loading error due to: {}. This exception is ignored.", msg);
+        }
+        LOG.debug("Ignored loading error", e);
+    }
+
+    /**
+     * The resource the routes builder was loaded from (such as a YAML file), or the class of the builder (its toString
+     * can print all its routes).
+     */
+    private static String sourceOf(RoutesBuilder builder) {
+        if (builder instanceof ResourceAware ra && ra.getResource() != null) {
+            return ra.getResource().getLocation();
+        }
+        return builder.getClass().getName();
     }
 
     protected RoutesBuilderLoader resolveRoutesBuilderLoader(
