@@ -4,7 +4,8 @@
 source of the description of each option and header. The descriptions in camel-catalog are what the docs, the Camel
 CLI, the MCP server, IDE tooling and AI agents read. Today the build takes the description from the annotation and,
 when it has none, from the Javadoc of the field, setter or constant. Options that are documented in both places drift
-apart, so the Javadoc copy goes away.
+apart. So the text moves into the annotation, and when all modules are done, a build step generates the Javadoc of
+the public methods from the annotation: Java users keep their Javadoc in the IDE, and it can no longer drift.
 
 This file tracks which modules are done. Anyone, person or agent, can take a module that is not done yet. The ticket is
 shared, so leave it unassigned.
@@ -27,16 +28,17 @@ header constants). An option counts as described when one of its annotations has
 `@UriParam` together with a `@Metadata(description = "...")`.
 
 - **Javadoc only**: the annotation has no `description`, so the build reads the Javadoc of the field, of its setter (or
-  getter) or of the header constant. Move that text into the `description` of the annotation and remove the Javadoc.
-  Keep the text as it is unless it is wrong. Regenerating then gives the same description in the component JSON.
-- **Both**: the annotation has a `description` and the field, setter or constant also has Javadoc with the same
-  meaning. Keep the more accurate and complete of the two texts in the annotation and remove the Javadoc. When the two
-  texts say different things, check the code to find which one is right.
-- When you remove a Javadoc that has a `@deprecated` tag, keep the tag (as a Javadoc with only that tag) next to the
-  `@Deprecated` annotation.
+  getter) or of the header constant. Copy that text into the `description` of the annotation. Keep the text as it is
+  unless it is wrong. Regenerating then gives the same description in the component JSON.
+- **Both**: the annotation has a `description` and the field, setter or constant also has Javadoc. Make sure the
+  annotation has the more accurate and complete of the two texts. When they say different things, check the code to
+  find which one is right.
+- Leave the Javadoc as it is, in both cases. The build step at the end of this task replaces the description part of
+  the Javadoc with the text of the annotation, so editing or removing it now only makes the diff bigger and takes the
+  Javadoc away from Java users in the meantime.
 - A field such as `configuration` whose type is an `@UriParams` class is not an option: its fields are. Leave it alone.
-- Change only description texts and Javadoc: no option names, default values, labels or types. If you find such a
-  problem, report it in the pull request description.
+- Change only description texts: no option names, default values, labels or types. If you find such a problem, report
+  it in the pull request description.
 - The Javadoc of the endpoint class (the class annotated with `@UriEndpoint`) is the description of the component
   itself. Leave it.
 - The options of the API components that the build generates from the Javadoc of the library (box, braintree, dhis2,
@@ -214,16 +216,20 @@ two: check the module itself.
 | Other model classes (rest, error handlers, configuration) | `core/camel-core-model` | 0 | 80 | |
 | Camel Main options | `core/camel-main` | 435 | 6 | |
 
-- In `camel-core-model`, the Javadoc of the "Both" column is on the fluent builder methods of the Java DSL and of the
-  data format builders, which Java DSL users read in their IDE. Whether it stays as Java API documentation or is removed
-  is still open in CAMEL-28308. Until that is decided, only move the "Javadoc only" options into
-  `@Metadata(description)`, and leave the builder Javadoc.
+- In `camel-core-model` the options are described with `@Metadata(description)`, and the Javadoc of the "Both" column
+  is on the fluent builder methods of the Java DSL and of the data format builders. Put the text in
+  `@Metadata(description)` in the same way, and leave the builder Javadoc: the build step generates it later.
 - Camel Main needs the tooling first: `PrepareCamelMainMojo` reads only the Javadoc of the setters. Take this row only
-  after it reads `@Metadata(description)` on the fields of the `*ConfigurationProperties` classes. The same open point
-  applies to the Javadoc of the `withXxx` methods.
+  after it reads `@Metadata(description)` on the fields of the `*ConfigurationProperties` classes.
 
 ## When all rows are done
 
-The build tooling (`EndpointSchemaGeneratorMojo`, `SchemaGeneratorMojo`, `PackageDataFormatMojo`, `UpdateReadmeMojo`,
-`PrepareCamelMainMojo`) stops reading Javadoc for option descriptions and fails on an option without one. Then resolve
-CAMEL-28308 and remove this file.
+1. The build tooling (`EndpointSchemaGeneratorMojo`, `SchemaGeneratorMojo`, `PackageDataFormatMojo`, `UpdateReadmeMojo`,
+   `PrepareCamelMainMojo`) stops reading Javadoc for option descriptions and fails on an option without one.
+2. A new goal of camel-package-maven-plugin writes the description of each option from the annotation (as in the
+   catalog JSON) into the Javadoc of its public methods: the setters of components and configuration classes, the
+   header constants, the fluent builder methods of the model and the data format builders, and the setters and
+   `withXxx` methods of Camel Main. It replaces only the description part and keeps tags such as `@deprecated`,
+   `@param` and `@return`. Like the other generated files, its changes are committed, so that the build fails when an
+   annotation changed and the Javadoc was not regenerated.
+3. Resolve CAMEL-28308 and remove this file.
