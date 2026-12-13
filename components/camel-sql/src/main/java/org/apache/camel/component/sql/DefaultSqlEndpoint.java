@@ -100,7 +100,7 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
               description = "A query to run once after all the rows of a poll were processed, for example to update them in"
                             + " bulk. The query cannot have parameters. It does not run when the poll ended before all the"
                             + " rows were routed, or when the exchange of a row failed or was marked rollback only, as it"
-                            + " cannot tell the rows apart: the failed rows are then consumed again by the next poll.")
+                            + " cannot tell the rows apart: the next poll consumes the failed rows again.")
     private String onConsumeBatchComplete;
     @UriParam(label = "consumer", defaultValue = "true",
               description = "Whether the consumer routes each row as its own exchange (true), or all the rows of a poll as"

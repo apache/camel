@@ -359,8 +359,8 @@ public interface SqlEndpointBuilderFactory {
          * example to update them in bulk. The query cannot have parameters. It
          * does not run when the poll ended before all the rows were routed, or
          * when the exchange of a row failed or was marked rollback only, as it
-         * cannot tell the rows apart: the failed rows are then consumed again by
-         * the next poll.
+         * cannot tell the rows apart: the next poll consumes the failed rows
+         * again.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
