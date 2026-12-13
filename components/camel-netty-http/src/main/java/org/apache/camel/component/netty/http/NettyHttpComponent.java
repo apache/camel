@@ -232,9 +232,9 @@ public class NettyHttpComponent extends NettyComponent
                 if (lower.startsWith("securityauthenticator.") || lower.startsWith("securityconstraint.")) {
                     throw new IllegalArgumentException(
                             "Cannot bind endpoint option securityConfiguration." + key
-                            + " because the securityAuthenticator and securityConstraint are shared with the component and the other endpoints."
-                            + " Set a complete securityConfiguration.securityAuthenticator or securityConfiguration.securityConstraint object by reference instead"
-                            + " (for example securityConfiguration.securityAuthenticator=#myAuthenticator).");
+                                                       + " because the securityAuthenticator and securityConstraint are shared with the component and the other endpoints."
+                                                       + " Set a complete securityConfiguration.securityAuthenticator or securityConfiguration.securityConstraint object by reference instead"
+                                                       + " (for example securityConfiguration.securityAuthenticator=#myAuthenticator).");
                 }
             }
 
