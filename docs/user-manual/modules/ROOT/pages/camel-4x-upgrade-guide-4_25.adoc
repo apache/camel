@@ -2516,3 +2516,15 @@ keyboard of a message, to the chat of that message. Before, the header was set o
 post. A route that sends a reply to a `telegram` producer with a `chatId` option now sends it to the chat of the button,
 as the header takes precedence over the option. Remove the header before the producer to keep sending to the chat of
 the `chatId` option.
+
+=== camel-route-parser - the Java DSL parser is deprecated
+
+The Java DSL parser of `camel-route-parser` (`RouteBuilderParser`, `RestDslParser`, `CamelJavaParserHelper`,
+`CamelJavaRestDslParserHelper`, `CamelJavaTreeParserHelper`, `ParserCommon` and the classes of the
+`org.apache.camel.parser.roaster` package) is deprecated, and will be removed in a future release. It is built on
+Roaster, and Camel itself no longer uses it: the Camel CLI and the `validate` and `route-coverage` goals of
+`camel-report-maven-plugin` read Java routes with `LwJavaParser` of `camel-java-io`. To read the routes of a Java
+source, use `org.apache.camel.java.in.LwJavaParser`: it reads them into the Camel model without compiling the source.
+
+The XML parsers (`XmlRouteParser`, `XmlRestDslParser`), their helpers and the `org.apache.camel.parser.model` classes
+are not deprecated.
