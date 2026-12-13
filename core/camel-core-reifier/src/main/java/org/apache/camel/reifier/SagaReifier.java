@@ -126,7 +126,7 @@ public class SagaReifier extends ProcessorReifier<SagaDefinition> {
         if (completionMode == SagaCompletionMode.AUTO
                 && (propagation == SagaPropagation.REQUIRED || propagation == SagaPropagation.REQUIRES_NEW)
                 && hasSiblingSteps()) {
-            LOG.warn("Saga in route '{}' has steps before or after the saga block. Since Camel 4.25 a saga only covers"
+            LOG.info("Saga in route '{}' has steps before or after the saga block. Since Camel 4.25 a saga only covers"
                      + " the steps nested in it, so these steps are not part of the saga and are not compensated."
                      + " Move them inside the saga block if they must be. See the 4.25 upgrade guide.",
                     route.getRouteId());

@@ -39,7 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Before Camel 4.25 the steps of the route next to a saga were part of the saga. A saga that starts a saga and has such
- * steps logs a WARN at startup, as these steps are now outside the saga and are not compensated.
+ * steps logs a hint at INFO level at startup, as these steps are now outside the saga and are not compensated. It is
+ * not a WARN, as a saga block with other steps next to it is the recommended way to write such a route since 4.25.
  */
 public class SagaSiblingStepsWarningTest extends ContextTestSupport {
 
@@ -67,14 +68,14 @@ public class SagaSiblingStepsWarningTest extends ContextTestSupport {
             @Override
             public void append(LogEvent event) {
                 String message = event.getMessage().getFormattedMessage();
-                if (event.getLevel() == Level.WARN && message.contains(routeId)) {
+                if (event.getLevel() == Level.INFO && message.contains("Saga in route '" + routeId + "'")) {
                     warnings.add(message);
                 }
             }
         };
         appender.start();
         LoggerContext logging = (LoggerContext) LogManager.getContext(false);
-        logging.getConfiguration().getRootLogger().addAppender(appender, Level.WARN, null);
+        logging.getConfiguration().getRootLogger().addAppender(appender, Level.INFO, null);
     }
 
     @AfterEach

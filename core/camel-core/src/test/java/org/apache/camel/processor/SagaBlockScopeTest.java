@@ -231,6 +231,45 @@ public class SagaBlockScopeTest extends ContextTestSupport {
     }
 
     @Test
+    public void testNestedManualRequiresNewSagaStaysCurrentAfterItsBlock() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start")
+                        .saga().completion("mock:outerComplete")
+                            .to("mock:outer")
+                            .saga().propagation(SagaPropagation.REQUIRES_NEW).completionMode(SagaCompletionMode.MANUAL)
+                                .completion("mock:innerComplete")
+                                .to("mock:inner")
+                            .end()
+                            .process(recordCount("mock:innerComplete", "innerCompletedBefore"))
+                            .to("mock:afterInner")
+                            .to("saga:complete")
+                        .end()
+                        .to("mock:after");
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:outerComplete").expectedMessageCount(1);
+        getMockEndpoint("mock:innerComplete").expectedMessageCount(1);
+
+        template.sendBody("direct:start", "x");
+
+        assertMockEndpointsSatisfied();
+        // a manual saga is not completed when its block ends, so the previous saga is not restored: the remaining steps
+        // of the outer block run in the inner saga, and saga:complete there completes the inner saga, not the outer one
+        String outer = sagaId("mock:outer");
+        String inner = sagaId("mock:inner");
+        assertThat(inner).isNotNull().isNotEqualTo(outer);
+        Exchange afterInner = getMockEndpoint("mock:afterInner").getReceivedExchanges().get(0);
+        assertThat(afterInner.getMessage().getHeader("innerCompletedBefore", Integer.class)).isZero();
+        assertThat(sagaId("mock:afterInner")).isEqualTo(inner);
+        // the outer saga still completes when its own block ends
+        assertThat(sagaId("mock:after")).isNull();
+    }
+
+    @Test
     public void testTwoSagasInOneRoute() throws Exception {
         context.addRoutes(new RouteBuilder() {
             @Override

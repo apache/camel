@@ -194,8 +194,8 @@ it. Now:
 * In the XML DSL, the steps written before and after the `saga` element run outside the saga. A failure after it no
   longer compensates the saga, which has already completed. The same applies in the YAML DSL to a `saga` with its own
   `steps`. A YAML `saga` without `steps` takes the steps written after it, as in the Java DSL, so such a route works
-  as before (except for the steps before the `saga`). Camel logs a WARN at startup for a saga that starts a saga
-  (`REQUIRED` or `REQUIRES_NEW`, with `AUTO` completion) and has other steps in the route next to it.
+  as before (except for the steps before the `saga`). Camel logs a hint at INFO level at startup for a saga that starts
+  a saga (`REQUIRED` or `REQUIRES_NEW`, with `AUTO` completion) and has other steps in the route next to it.
 * In the Java DSL, the steps written before `.saga()` run outside the saga. The steps after `.saga()` are still in the
   saga until `.end()`, so a route such as `from("direct:a").saga().to("direct:b").to("direct:c")` works as before.
   Check for a superfluous `.end()`: one more `.end()` than the EIPs nested in the saga now ends the saga, and the

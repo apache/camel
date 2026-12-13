@@ -518,6 +518,9 @@ as it is already completed.
 A saga block that joins the saga of the exchange (`REQUIRED`, `MANDATORY` or `SUPPORTS`) does not complete it: the saga
 ends with the block that started it. With the `MANUAL` completion mode, the exchange stays in the saga after the block,
 until the saga is completed or compensated with the xref:components::saga-component.adoc[Saga] component.
+This also applies to a nested `REQUIRES_NEW` block with the `MANUAL` completion mode: the steps of the outer block after
+it run in the inner saga, not in the outer one, and a `saga:complete` or `saga:compensate` there acts on the inner saga.
+The outer saga still completes or compensates when its own block ends.
 
 In the Java DSL, `end()` ends the saga block. Without `end()`, the saga covers all the steps after it in the route.
 An `end()` that ends an EIP nested in the saga (such as a `filter` or a `choice`) does not end the saga.
