@@ -860,6 +860,17 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
         MockEndpoint.assertIsSatisfied(context);
     }
 
+    @Test
+    public void testPasswordNotInToString() {
+        // a password resolved for a message may end up in a log or an exception message
+        ZipFileDataFormat.ZipPassword zipPassword = new ZipFileDataFormat.ZipPassword("s3cr3t-Pa55", "the password option");
+
+        String text = zipPassword.toString();
+
+        assertFalse(text.contains("s3cr3t-Pa55"), text);
+        assertTrue(text.contains("the password option"), text);
+    }
+
     // model
 
     @Test

@@ -37,6 +37,7 @@ import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.DataFormat;
 import org.apache.camel.spi.DataFormatName;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Dataformat;
 import org.apache.camel.support.builder.OutputStreamBuilder;
 import org.apache.camel.support.service.ServiceSupport;
@@ -78,14 +79,14 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
      * The default maximum decompressed size (in bytes), which corresponds to 1G.
      */
     private static final long DEFAULT_MAXIMUM_DECOMPRESSED_SIZE = 1073741824;
+    private static final String EMPTY_PASSWORD
+            = "The password option is empty: set a password, or remove the option to not encrypt.";
 
     private boolean usingIterator;
     private boolean allowEmptyDirectory;
     private boolean preservePathElements;
     private long maxDecompressedSize = DEFAULT_MAXIMUM_DECOMPRESSED_SIZE;
-    private static final String EMPTY_PASSWORD
-            = "The password option is empty: set a password, or remove the option to not encrypt.";
-
+    @Metadata(label = "security", secret = true)
     private String password;
     private String encryptionMethod = "AES";
     private int aesKeyStrength = 256;
@@ -240,7 +241,12 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
      * A password, and where it comes from for the error of a wrong password. It is turned into the char[] that zip4j
      * takes only where it is used, which clears it after.
      */
-    private record ZipPassword(String value, String source) {
+    record ZipPassword(String value, String source) {
+        @Override
+        public String toString() {
+            // the generated toString would print the password
+            return "ZipPassword[value=<redacted>, source=" + source + "]";
+        }
     }
 
     @Override
