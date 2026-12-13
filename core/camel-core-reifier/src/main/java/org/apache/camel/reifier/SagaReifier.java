@@ -152,7 +152,7 @@ public class SagaReifier extends ProcessorReifier<SagaDefinition> {
     private boolean hasSiblingSteps() {
         ProcessorDefinition<?> parent = definition.getParent();
         boolean routeLevel = parent instanceof RouteDefinition
-                || parent instanceof TransactedDefinition && parent.getParent() instanceof RouteDefinition;
+                || (parent instanceof TransactedDefinition && parent.getParent() instanceof RouteDefinition);
         if (!routeLevel) {
             return false;
         }

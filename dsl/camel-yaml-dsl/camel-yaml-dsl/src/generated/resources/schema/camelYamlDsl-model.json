@@ -6834,17 +6834,21 @@
         "index" : 8,
         "group" : "common"
       }, {
+        "name" : "transacted",
+        "type" : "object",
+        "ref" : "transacted",
+        "displayName" : "Transacted",
+        "kind" : "element",
+        "index" : 9,
+        "group" : "common"
+      }, {
         "name" : "precondition",
         "type" : "string",
         "displayName" : "Precondition",
         "kind" : "attribute",
-        "index" : 9,
+        "index" : 10,
         "group" : "advanced",
         "label" : "advanced"
-      }, {
-        "name" : "transacted",
-        "type" : "object",
-        "ref" : "transacted"
       } ]
     },
     "routeContextRef" : {
@@ -7305,7 +7309,7 @@
         "name" : "completionMode",
         "type" : "enum",
         "enum" : [ "AUTO", "MANUAL" ],
-        "description" : "Determine how the saga should be considered complete. When set to AUTO, the saga is completed when the exchange is processed successfully, or compensated when it completes exceptionally. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.",
+        "description" : "Determine how the saga should be considered complete. When set to AUTO, a saga started by this block is completed when the block ends successfully, or compensated when a step of the block fails. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.",
         "title" : "Completion Mode",
         "default" : "AUTO",
         "displayName" : "Completion Mode",
