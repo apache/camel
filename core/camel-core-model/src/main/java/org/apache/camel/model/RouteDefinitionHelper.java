@@ -572,6 +572,11 @@ public final class RouteDefinitionHelper {
             return "The transacted cannot be inside a saga, as it applies to the entire route. Place the transacted before"
                    + " the saga: " + output;
         }
+        if (parent instanceof SagaDefinition) {
+            return "The output cannot be inside a saga, as it applies to the entire route (since Camel 4.25 a saga is a"
+                   + " block that only covers its nested steps). Place it at the top of the route, before the saga: "
+                   + output;
+        }
         return "The output must be added as top-level on the route. Try moving " + output + " to the top of route.";
     }
 

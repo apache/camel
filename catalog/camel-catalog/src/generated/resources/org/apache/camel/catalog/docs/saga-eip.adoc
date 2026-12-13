@@ -278,8 +278,8 @@ Java::
 ----
 from("direct:newOrder")
   .saga()
-  .propagation(SagaPropagation.MANDATORY)
-  .compensation("direct:cancelOrder")
+    .propagation(SagaPropagation.MANDATORY)
+    .compensation("direct:cancelOrder")
     .transform().header(Exchange.SAGA_LONG_RUNNING_ACTION)
     .bean("orderManagerService", "newOrder")
     .log("Order ${body} created");
@@ -325,7 +325,7 @@ YAML::
 ----
 ====
 
-Here the propagation mode is set to `MANDATORY` meaning that any exchange flowing in this route must be already part of a saga.
+Here the propagation mode is set to `MANDATORY` meaning that any exchange entering the saga block must be already part of a saga.
 And it is the case in this example, since the saga is created in the `direct:buy` route.
 
 The `direct:newOrder` route declares a compensating action called `direct:cancelOrder`,
@@ -426,9 +426,9 @@ from("direct:reserveCredit")
   .saga()
     .propagation(SagaPropagation.MANDATORY)
     .compensation("direct:refundCredit")
-  .transform().header(Exchange.SAGA_LONG_RUNNING_ACTION)
-  .bean("creditService", "reserveCredit")
-  .log("Credit ${header.amount} reserved in action ${body}");
+    .transform().header(Exchange.SAGA_LONG_RUNNING_ACTION)
+    .bean("creditService", "reserveCredit")
+    .log("Credit ${header.amount} reserved in action ${body}");
 
 // compensation
 from("direct:refundCredit")
@@ -509,11 +509,18 @@ Further, options will be shown next.
 === Scope of a Saga
 
 A saga is a block, as the xref:circuitBreaker-eip.adoc[Circuit Breaker] EIP: it covers only the steps nested in it.
-The steps before and after the saga block run outside the saga. With the `AUTO` completion mode (default), the saga
-completes when its block ends, or it is compensated when a step of the block fails. A failure after the block does not
-compensate the saga, as it is already completed.
 
-In the Java DSL, `end()` ends the saga block. Without `end()`, the saga covers all the steps after it.
+A saga block that starts a saga (`REQUIRED` when the exchange is not in a saga yet, or `REQUIRES_NEW`) completes it
+when the block ends with the `AUTO` completion mode (default), or compensates it when a step of the block fails. The
+steps before and after such a block run outside the saga, and a failure after the block does not compensate the saga,
+as it is already completed.
+
+A saga block that joins the saga of the exchange (`REQUIRED`, `MANDATORY` or `SUPPORTS`) does not complete it: the saga
+ends with the block that started it. With the `MANUAL` completion mode, the exchange stays in the saga after the block,
+until the saga is completed or compensated with the xref:components::saga-component.adoc[Saga] component.
+
+In the Java DSL, `end()` ends the saga block. Without `end()`, the saga covers all the steps after it in the route.
+An `end()` that ends an EIP nested in the saga (such as a `filter` or a `choice`) does not end the saga.
 
 [tabs]
 ====
@@ -570,9 +577,11 @@ A saga must have at least one nested step, otherwise the route fails to start.
 A route can have more than one saga, and a saga can be nested in another saga, or in another EIP. The propagation
 mode of the inner saga decides whether it is part of the outer saga (`REQUIRED`, the default, so the inner saga is
 completed or compensated with the outer saga) or a saga of its own (`REQUIRES_NEW`, completed when its block ends).
+A `REQUIRES_NEW` saga that is already completed is not compensated when the outer saga is compensated later.
 See <<Choosing Propagation>>.
 
 A `transacted` applies to the entire route, so it cannot be inside a saga: place the `transacted` before the saga.
+The same applies to the other route-level definitions, such as `onException`, `onCompletion` and `intercept`.
 
 === Handling Completion Events
 
@@ -599,9 +608,9 @@ from("direct:newOrder")
     .propagation(SagaPropagation.MANDATORY)
     .compensation("direct:cancelOrder")
     .completion("direct:completeOrder") // completion endpoint
-  .transform().header(Exchange.SAGA_LONG_RUNNING_ACTION)
-  .bean("orderManagerService", "newOrder")
-  .log("Order ${body} created");
+    .transform().header(Exchange.SAGA_LONG_RUNNING_ACTION)
+    .bean("orderManagerService", "newOrder")
+    .log("Order ${body} created");
 
 // direct:cancelOrder is the same as in the previous example
 
@@ -719,8 +728,8 @@ from("direct:creditReservation")
     .propagation(SagaPropagation.SUPPORTS)
     .option("CreditId", body()) // mark the current body as needed in the compensating action
     .compensation("direct:creditRefund")
-  .bean("creditService", "reserveCredit")
-  .log("Credit ${header.amount} reserved. Custom Id used is ${body}");
+    .bean("creditService", "reserveCredit")
+    .log("Credit ${header.amount} reserved. Custom Id used is ${body}");
 
 // called only if the saga is canceled
 from("direct:creditRefund")
@@ -747,9 +756,9 @@ Notice the listing below is not using the `Long-Running-Action` header at all.
         <option key="CreditId">
             <simple>${body}</simple>
         </option>
+        <bean ref="creditService" method="reserveCredit"/>
+        <log message="Credit ${header.amount} reserved. Custom Id used is ${body}"/>
     </saga>
-    <bean ref="creditService" method="reserveCredit"/>
-    <log message="Credit ${header.amount} reserved. Custom Id used is ${body}"/>
 </route>
 
 <route>
@@ -845,7 +854,7 @@ from("direct:newOrder")
     .compensation("direct:cancelOrder")
     .completion("direct:completeOrder")
     // ...
-  .log("Order ${body} created");
+    .log("Order ${body} created");
 ----
 
 XML::
@@ -898,8 +907,8 @@ Java::
 ----
 from("direct:buy")
   .saga().timeout(5, TimeUnit.MINUTES) // timeout at saga level
-  .to("direct:newOrder")
-  .to("direct:reserveCredit");
+    .to("direct:newOrder")
+    .to("direct:reserveCredit");
 ----
 
 XML::
@@ -972,8 +981,8 @@ from("direct:mysaga")
     .completionMode(SagaCompletionMode.MANUAL)
     .completion("direct:finalize")
     .timeout(2, TimeUnit.HOURS)
-  .to("seda:newOrder")
-  .to("seda:reserveCredit");
+    .to("seda:newOrder")
+    .to("seda:reserveCredit");
 
 // Put here asynchronous processing for seda:newOrder and seda:reserveCredit
 // They will send asynchronous callbacks to seda:operationCompleted
@@ -981,10 +990,10 @@ from("direct:mysaga")
 from("seda:operationCompleted") // an asynchronous callback
   .saga()
     .propagation(SagaPropagation.MANDATORY)
-  .bean("controlService", "actionExecuted")
-  .filter(simple("${body} == 'ok'"))
+    .bean("controlService", "actionExecuted")
+    .filter(simple("${body} == 'ok'"))
       .to("saga:complete") // complete the current saga manually (saga component)
-  .end();
+    .end(); // ends the filter
 
 // You can put here the direct:finalize endpoint to execute final actions
 ----

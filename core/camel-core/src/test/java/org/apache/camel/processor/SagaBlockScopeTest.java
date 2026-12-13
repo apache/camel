@@ -22,13 +22,16 @@ import java.util.List;
 import org.apache.camel.CamelContext;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
+import org.apache.camel.NamedNode;
 import org.apache.camel.Processor;
+import org.apache.camel.Route;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.model.ModelCamelContext;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.SagaCompletionMode;
 import org.apache.camel.model.SagaPropagation;
 import org.apache.camel.saga.InMemorySagaService;
+import org.apache.camel.spi.Policy;
 import org.apache.camel.xml.in.ModelParser;
 import org.junit.jupiter.api.Test;
 
@@ -36,8 +39,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * A saga is a block, as a circuit breaker: it only covers the steps nested in it. It completes (AUTO) when the block
- * ends, and the steps after the block run outside the saga, so a failure there does not compensate the saga.
+ * A saga is a block, as a circuit breaker: it only covers the steps nested in it. A saga started by the block completes
+ * (AUTO) when the block ends, and the steps after the block run outside the saga, so a failure there does not
+ * compensate the saga. A block that joins the saga of the exchange does not complete it.
  */
 public class SagaBlockScopeTest extends ContextTestSupport {
 
@@ -342,6 +346,221 @@ public class SagaBlockScopeTest extends ContextTestSupport {
 
         assertThatThrownBy(() -> context.start())
                 .hasStackTraceContaining("The transacted cannot be inside a saga");
+    }
+
+    @Test
+    public void testFailureInTheOuterBlockAfterANestedRequiredBlockCompensatesBoth() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start")
+                        .saga().compensation("mock:outerCompensate").completion("mock:outerComplete")
+                            .saga().compensation("mock:innerCompensate").completion("mock:innerComplete")
+                                .to("mock:inner")
+                            .end()
+                            .throwException(new IllegalStateException("outer"))
+                        .end();
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:inner").expectedMessageCount(1);
+        getMockEndpoint("mock:innerCompensate").expectedMessageCount(1);
+        getMockEndpoint("mock:outerCompensate").expectedMessageCount(1);
+        getMockEndpoint("mock:innerComplete").expectedMessageCount(0);
+        getMockEndpoint("mock:outerComplete").expectedMessageCount(0);
+
+        assertThatThrownBy(() -> template.sendBody("direct:start", "x")).hasStackTraceContaining("outer");
+
+        // the inner saga joined the outer saga, so the failure in the outer block compensates the inner step too
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testCompletedRequiresNewSagaIsNotCompensatedByTheOuterSaga() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start")
+                        .saga().compensation("mock:outerCompensate")
+                            .saga().propagation(SagaPropagation.REQUIRES_NEW)
+                                .compensation("mock:innerCompensate").completion("mock:innerComplete")
+                                .to("mock:inner")
+                            .end()
+                            .throwException(new IllegalStateException("outer"))
+                        .end();
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:innerComplete").expectedMessageCount(1);
+        getMockEndpoint("mock:innerCompensate").expectedMessageCount(0);
+        getMockEndpoint("mock:outerCompensate").expectedMessageCount(1);
+
+        assertThatThrownBy(() -> template.sendBody("direct:start", "x")).hasStackTraceContaining("outer");
+
+        // the inner saga is a saga of its own, already completed when the outer saga is compensated
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testNotSupportedBlockSuspendsTheOuterSagaUntilItEnds() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start")
+                        .saga().completion("mock:outerComplete")
+                            .to("mock:outer")
+                            .saga().propagation(SagaPropagation.NOT_SUPPORTED)
+                                .to("mock:notSupported")
+                            .end()
+                            .to("mock:afterNotSupported")
+                        .end();
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:outerComplete").expectedMessageCount(1);
+
+        template.sendBody("direct:start", "x");
+
+        assertMockEndpointsSatisfied();
+        assertThat(sagaId("mock:outer")).isNotNull();
+        assertThat(sagaId("mock:notSupported")).isNull();
+        // the steps after the block are in the outer saga again
+        assertThat(sagaId("mock:afterNotSupported")).isEqualTo(sagaId("mock:outer"));
+    }
+
+    @Test
+    public void testMandatoryBlockJoinsTheSagaWithoutCompletingIt() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start")
+                        .saga().completion("mock:outerComplete")
+                            .to("mock:outer")
+                            .saga().propagation(SagaPropagation.MANDATORY).completion("mock:innerComplete")
+                                .to("mock:inner")
+                            .end()
+                            .process(recordCount("mock:innerComplete", "innerCompletedBefore"))
+                            .to("mock:afterInner")
+                        .end();
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:outerComplete").expectedMessageCount(1);
+        getMockEndpoint("mock:innerComplete").expectedMessageCount(1);
+
+        template.sendBody("direct:start", "x");
+
+        assertMockEndpointsSatisfied();
+        // a block that joins the saga does not complete it when the block ends: the saga that started it does
+        assertThat(sagaId("mock:inner")).isNotNull().isEqualTo(sagaId("mock:outer"));
+        Exchange afterInner = getMockEndpoint("mock:afterInner").getReceivedExchanges().get(0);
+        assertThat(afterInner.getMessage().getHeader("innerCompletedBefore", Integer.class)).isZero();
+        assertThat(sagaId("mock:afterInner")).isEqualTo(sagaId("mock:outer"));
+    }
+
+    @Test
+    public void testSagaInsideSplitIsOneSagaPerItem() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start")
+                        .split(body().tokenize(","))
+                            .saga().compensation("mock:compensate").completion("mock:complete")
+                                .filter(body().isEqualTo("b"))
+                                    .throwException(new IllegalStateException("item b"))
+                                .end()
+                                .to("mock:item")
+                            .end()
+                        .end();
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:item").expectedBodiesReceived("a", "c");
+        getMockEndpoint("mock:complete").expectedMessageCount(2);
+        getMockEndpoint("mock:compensate").expectedMessageCount(1);
+
+        assertThatThrownBy(() -> template.sendBody("direct:start", "a,b,c")).hasStackTraceContaining("item b");
+
+        // each item has its own saga: the failing item compensates only its own saga
+        assertMockEndpointsSatisfied();
+        List<Exchange> items = getMockEndpoint("mock:item").getReceivedExchanges();
+        String first = items.get(0).getMessage().getHeader(Exchange.SAGA_LONG_RUNNING_ACTION, String.class);
+        String second = items.get(1).getMessage().getHeader(Exchange.SAGA_LONG_RUNNING_ACTION, String.class);
+        assertThat(first).isNotNull().isNotEqualTo(second);
+    }
+
+    @Test
+    public void testTransactedBeforeTheSagaWrapsTheRouteAndEndClosesTheSaga() throws Exception {
+        context.getRegistry().bind("myPolicy", new Policy() {
+            @Override
+            public void beforeWrap(Route route, NamedNode definition) {
+                // noop
+            }
+
+            @Override
+            public Processor wrap(Route route, Processor processor) {
+                return processor;
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start")
+                        .transacted("myPolicy")
+                        .saga().compensation("mock:compensate").completion("mock:complete")
+                            .to("mock:inside")
+                        .end()
+                        .throwException(new IllegalStateException("after"));
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:complete").expectedMessageCount(1);
+        getMockEndpoint("mock:compensate").expectedMessageCount(0);
+
+        assertThatThrownBy(() -> template.sendBody("direct:start", "x")).hasStackTraceContaining("after");
+
+        // the end() closes the saga, not the transacted: the failure after it does not compensate the saga
+        assertMockEndpointsSatisfied();
+        assertThat(sagaId("mock:inside")).isNotNull();
+    }
+
+    @Test
+    public void testOnExceptionInsideSagaIsRejected() {
+        assertThatThrownBy(() -> context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start")
+                        .saga()
+                            .onException(IllegalStateException.class).handled(true).end()
+                            .to("mock:inside");
+            }
+        })).hasStackTraceContaining("The output cannot be inside a saga");
+    }
+
+    @Test
+    public void testXmlOnCompletionInsideSagaIsRejected() throws Exception {
+        addXmlRoutes("""
+                <routes xmlns="http://camel.apache.org/schema/xml-io">
+                  <route>
+                    <from uri="direct:start"/>
+                    <saga>
+                      <onCompletion>
+                        <to uri="mock:done"/>
+                      </onCompletion>
+                      <to uri="mock:inside"/>
+                    </saga>
+                  </route>
+                </routes>
+                """);
+
+        assertThatThrownBy(() -> context.start())
+                .hasStackTraceContaining("The output cannot be inside a saga");
     }
 
     private Processor recordCount(String mock, String header) {

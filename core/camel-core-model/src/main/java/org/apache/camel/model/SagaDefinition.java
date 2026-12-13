@@ -41,7 +41,7 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.TimeUtils;
 
 /**
- * Enables Sagas on the route
+ * A block whose nested steps take part in a Saga
  */
 @Metadata(label = "eip,routing",
           aliases = { "compensate" },
@@ -73,7 +73,7 @@ public class SagaDefinition extends OutputDefinition<SagaDefinition> {
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "org.apache.camel.model.SagaCompletionMode", defaultValue = "AUTO",
               enums = "AUTO,MANUAL",
-              description = "Determine how the saga should be considered complete. When set to AUTO, the saga is completed when the exchange is processed successfully, or compensated when it completes exceptionally. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.")
+              description = "Determine how the saga should be considered complete. When set to AUTO, a saga started by this block is completed when the block ends successfully, or compensated when a step of the block fails. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.")
     private String completionMode;
     @XmlAttribute
     @Metadata(javaType = "java.time.Duration",

@@ -2562,8 +2562,9 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
     }
 
     /**
-     * Starts a saga block: the steps added to the saga, until {@link #end()}, take part in the saga. The steps after
-     * the block run outside the saga.
+     * Starts a saga block: the steps added to the saga, until {@link #end()}, take part in the saga. With the AUTO
+     * completion mode, a saga started by this block is completed when the block ends, and the steps after the block run
+     * outside the saga. A saga that the block joins, or a MANUAL saga, stays active after the block.
      *
      * @return the saga definition
      */
