@@ -173,8 +173,8 @@ public interface MiloClientEndpointBuilderFactory {
         /**
          * Whether the producer waits for the outcome of a write or method call
          * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at once
-         * and a failed request is not reported. The CamelMiloAwait header
+         * CallMethodResult of a method call. If false, the route goes on at
+         * once and a failed request is not reported. The CamelMiloAwait header
          * replaces this option. Reads (with the CamelMiloNodeIds header) always
          * wait and set the List of DataValue of the nodes read.
          * 
@@ -193,8 +193,8 @@ public interface MiloClientEndpointBuilderFactory {
         /**
          * Whether the producer waits for the outcome of a write or method call
          * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at once
-         * and a failed request is not reported. The CamelMiloAwait header
+         * CallMethodResult of a method call. If false, the route goes on at
+         * once and a failed request is not reported. The CamelMiloAwait header
          * replaces this option. Reads (with the CamelMiloNodeIds header) always
          * wait and set the List of DataValue of the nodes read.
          * 
@@ -1282,8 +1282,8 @@ public interface MiloClientEndpointBuilderFactory {
         /**
          * Whether the producer waits for the outcome of a write or method call
          * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at once
-         * and a failed request is not reported. The CamelMiloAwait header
+         * CallMethodResult of a method call. If false, the route goes on at
+         * once and a failed request is not reported. The CamelMiloAwait header
          * replaces this option. Reads (with the CamelMiloNodeIds header) always
          * wait and set the List of DataValue of the nodes read.
          * 
@@ -1302,8 +1302,8 @@ public interface MiloClientEndpointBuilderFactory {
         /**
          * Whether the producer waits for the outcome of a write or method call
          * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at once
-         * and a failed request is not reported. The CamelMiloAwait header
+         * CallMethodResult of a method call. If false, the route goes on at
+         * once and a failed request is not reported. The CamelMiloAwait header
          * replaces this option. Reads (with the CamelMiloNodeIds header) always
          * wait and set the List of DataValue of the nodes read.
          * 
@@ -2303,8 +2303,8 @@ public interface MiloClientEndpointBuilderFactory {
         /**
          * Whether the producer waits for the outcome of a write or method call
          * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at once
-         * and a failed request is not reported. The CamelMiloAwait header
+         * CallMethodResult of a method call. If false, the route goes on at
+         * once and a failed request is not reported. The CamelMiloAwait header
          * replaces this option. Reads (with the CamelMiloNodeIds header) always
          * wait and set the List of DataValue of the nodes read.
          * 
@@ -2323,8 +2323,8 @@ public interface MiloClientEndpointBuilderFactory {
         /**
          * Whether the producer waits for the outcome of a write or method call
          * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at once
-         * and a failed request is not reported. The CamelMiloAwait header
+         * CallMethodResult of a method call. If false, the route goes on at
+         * once and a failed request is not reported. The CamelMiloAwait header
          * replaces this option. Reads (with the CamelMiloNodeIds header) always
          * wait and set the List of DataValue of the nodes read.
          * 
