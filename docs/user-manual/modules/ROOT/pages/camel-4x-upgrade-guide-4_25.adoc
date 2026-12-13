@@ -1193,6 +1193,14 @@ has no client by then, the exception handler now gets an `IllegalStateException`
 timeout of the queue. An exception handler that tests for the `NullPointerException` must test for the
 `IllegalStateException` now.
 
+=== camel-alibaba-oss - putObject needs an object name for a file too
+
+The `putObject` operation of `alibaba-oss` now fails for a file without an object name, as for each other body. Before,
+it stored such a file under its file name without its folders. So two files of the same name in two folders overwrote
+each other. Set the `CamelAlibabaOssObjectName` header or the `objectName` option. For a file of the `file` component,
+the `CamelFileName` header holds the name with its folders, with backslashes on Windows. The `CamelFileNameOnly` header
+holds the name that the producer used before.
+
 === camel-alibaba-oss - listBuckets returns every bucket, and listObjects uses ListObjectsV2
 
 The `listBuckets` operation of `alibaba-oss` now returns every bucket of the account. Before, it returned only the
