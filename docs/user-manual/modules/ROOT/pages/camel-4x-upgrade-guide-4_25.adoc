@@ -1003,6 +1003,25 @@ xref:camel-4x-upgrade-guide-4_24.adoc#_kamelets_removed_kamelets[Kamelets entrie
 removed Kamelets and what to use instead. To keep the old catalog, run with `--kamelets-version=4.23.0`, or set
 `camel.jbang.kameletsVersion=4.23.0` in `application.properties`.
 
+=== camel-jbang-mcp - tools removed
+
+These tools of the Camel CLI MCP server (`camel mcp`) are removed:
+
+* `camel_catalog_docs`: it listed the names of the documentation pages of the catalog. `camel_catalog_find` finds
+  the components, EIPs, languages, data formats and Kamelets by name or description, and `camel_catalog_doc` returns
+  their documentation, the AsciiDoc page with `includeDoc=true`. It still takes a page name such as
+  `kafka-component` or `split-eip`.
+* `camel_runtime_receive`: it took messages from an endpoint of the running application, away from the routes that
+  consume it. `camel cmd receive` does this from the command line, and `camel_runtime_browse` shows the queued
+  messages without taking them.
+* `camel_runtime_route_analysis`, `camel_runtime_eip_stats` and `camel_runtime_config_drift`: each returned the
+  answers of two other tools together, with fixed hint texts, and did no analysis of its own. Call those tools
+  instead: `camel_runtime_route_structure` and `camel_runtime_route_dump` for the routes, `camel_runtime_top` for
+  the processor statistics, and `camel_runtime_route_source` for the source files.
+
+`camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind the last three, which are
+`get_route_analysis`, `get_eip_stats` and `detect_config_drift`.
+
 === camel-alibaba-eventbridge - the producer checks the values that it reads, and names the host of a network error
 
 For a `putEvents` request, the SDK can throw a `TeaUnretryableException` without a message and without a cause. The

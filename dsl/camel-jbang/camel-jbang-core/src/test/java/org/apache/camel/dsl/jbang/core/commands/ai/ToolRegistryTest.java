@@ -263,24 +263,6 @@ class ToolRegistryTest {
     }
 
     @Test
-    void analysisToolsPresent() {
-        assertNotNull(ToolRegistry.findTool("get_route_analysis"), "get_route_analysis should be registered");
-        assertNotNull(ToolRegistry.findTool("get_eip_stats"), "get_eip_stats should be registered");
-        assertNotNull(ToolRegistry.findTool("detect_config_drift"), "detect_config_drift should be registered");
-    }
-
-    @Test
-    void analysisToolsRequireProcess() {
-        ToolContext ctx = new ToolContext();
-        assertThrows(ToolExecutionException.class,
-                () -> ToolRegistry.execute("get_route_analysis", ctx, Map.of()));
-        assertThrows(ToolExecutionException.class,
-                () -> ToolRegistry.execute("get_eip_stats", ctx, Map.of()));
-        assertThrows(ToolExecutionException.class,
-                () -> ToolRegistry.execute("detect_config_drift", ctx, Map.of()));
-    }
-
-    @Test
     void historySummaryKeepsTheStepsAndTheBodyTypeAndSize() {
         // CAMEL-24844: the compact form of get_history a small model can read
         JsonObject body = new JsonObject();
