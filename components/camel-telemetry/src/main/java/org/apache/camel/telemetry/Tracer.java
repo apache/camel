@@ -67,7 +67,7 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
 
     private final Set<String> customIdRoutes = ConcurrentHashMap.newKeySet();
     private final TracingEventNotifier eventNotifier = new TracingEventNotifier();
-    private final SpanStorageManager spanStorageManager = new SpanStorageManagerExchange();
+    private final SpanStorageManagerExchange spanStorageManager = new SpanStorageManagerExchange();
     private final SpanDecoratorManager spanDecoratorManager = new SpanDecoratorManagerImpl();
 
     /*
@@ -374,33 +374,50 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
      * {@link ExchangePropertyKey#TELEMETRY_TRACE_ID} and {@link ExchangePropertyKey#TELEMETRY_SPAN_ID}, or removes them
      * when the stack is empty. Called after each push and pull, so the properties always name the current span, never
      * one that has ended. Unlike the CAMEL_TRACE_ID and CAMEL_SPAN_ID headers, they are not lost when the route removes
-     * the headers or the message is replaced (useOriginalMessage), and camel-mdc falls back to them. The message is not
-     * changed.
+     * the headers or the message is replaced (useOriginalMessage), and camel-mdc falls back to them. They are not
+     * written into the message.
+     * <p>
+     * The ids are computed once per span, when it is pushed, and kept with it on the stack: a pull restores those of
+     * the parent span without computing them again.
      */
     private void storeTraceIds(Exchange exchange) {
         if (!traceHeadersInclusion) {
             return;
         }
-        exchange.removeProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID);
-        exchange.removeProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID);
-        Span span = spanStorageManager.peek(exchange);
-        if (span != null) {
-            try {
-                // only the two ids, the propagation headers (such as traceparent) are of no use here
-                spanLifecycleManager.inject(span, (key, value) -> {
-                    if (TRACE_HEADER.equals(key)) {
-                        exchange.setProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID, value);
-                    } else if (SPAN_HEADER.equals(key)) {
-                        exchange.setProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID, value);
-                    }
-                }, true);
-            } catch (Exception t) {
-                // must not prevent the span that was just pulled from being closed
-                exchange.removeProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID);
-                exchange.removeProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID);
-                LOG.warn("Tracing: Failed to store the trace ids on the exchange. This exception is ignored.", t);
-            }
+        SpanStorageManagerExchange.SpanWrapper top = spanStorageManager.peekWrapper(exchange);
+        String[] ids = top != null ? top.traceIds() : null;
+        if (top != null && ids == null) {
+            ids = computeTraceIds(top.current());
+            top.traceIds(ids);
         }
+        if (ids != null && ids[0] != null && ids[1] != null) {
+            exchange.setProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID, ids[0]);
+            exchange.setProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID, ids[1]);
+        } else {
+            exchange.removeProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID);
+            exchange.removeProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID);
+        }
+    }
+
+    // the trace and span id of the span, both null when they cannot be read: then no ids are kept for the span
+    private String[] computeTraceIds(Span span) {
+        String[] ids = new String[2];
+        try {
+            // only the two ids, the propagation headers (such as traceparent) are of no use here
+            spanLifecycleManager.inject(span, (key, value) -> {
+                if (TRACE_HEADER.equals(key)) {
+                    ids[0] = value;
+                } else if (SPAN_HEADER.equals(key)) {
+                    ids[1] = value;
+                }
+            }, true);
+        } catch (Exception t) {
+            // a failure must not fail the route, nor keep a pulled span from being closed; it is not retried for
+            // this span, so it is logged once per span
+            LOG.warn("Tracing: Failed to read the trace ids of the span. This exception is ignored.", t);
+            return new String[2];
+        }
+        return ids;
     }
 
     protected void beginProcessorSpan(Exchange exchange, String processorName) throws Exception {

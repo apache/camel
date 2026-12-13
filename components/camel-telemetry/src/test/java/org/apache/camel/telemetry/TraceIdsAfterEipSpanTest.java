@@ -62,7 +62,7 @@ public class TraceIdsAfterEipSpanTest extends ExchangeTestSupport {
     void idsAfterAFilterBlockAreThoseOfTheRouteSpan() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:filter");
         mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context);
 
         Captured inFilter = captured.get("inFilter");
         Captured after = captured.get("afterFilter");
@@ -82,7 +82,7 @@ public class TraceIdsAfterEipSpanTest extends ExchangeTestSupport {
     void idsAfterAFilterBlockWithoutRouteSpanAreGone() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:excluded");
         mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context);
 
         Captured inFilter = captured.get("excludedInFilter");
         Captured after = captured.get("excludedAfterFilter");
@@ -95,6 +95,21 @@ public class TraceIdsAfterEipSpanTest extends ExchangeTestSupport {
         // so there are no ids to log, rather than those of the filter's trace
         assertNull(after.traceIdProperty);
         assertNull(after.spanIdProperty);
+    }
+
+    @Test
+    void idsAfterAnEipThatCompletesOnAnotherThreadAreThoseOfTheRouteSpan() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:async");
+        mock.expectedMessageCount(1);
+        MockEndpoint.assertIsSatisfied(context);
+
+        Captured after = captured.get("afterAsyncDelay");
+        assertNotNull(after, "the processor after the delay did not run");
+        // the delay span ends on the thread that completes it, and the route continues there: the pull on that thread
+        // must restore the ids of the route span
+        assertEquals(Op.EVENT_RECEIVED.toString(), after.activeSpan.getTag(TagConstants.OP));
+        assertEquals(after.activeSpan.getTag("traceid"), after.traceIdProperty);
+        assertEquals(after.activeSpan.getTag("spanid"), after.spanIdProperty);
     }
 
     private Processor capture(String key) {
@@ -113,6 +128,11 @@ public class TraceIdsAfterEipSpanTest extends ExchangeTestSupport {
                         .end()
                         .process(capture("afterFilter"))
                         .to("mock:filter");
+
+                from("timer:async?repeatCount=1&delay=-1").routeId("async")
+                        .delay(1).asyncDelayed()
+                        .process(capture("afterAsyncDelay"))
+                        .to("mock:async");
 
                 from("timer:excluded?repeatCount=1&delay=-1").routeId("excluded")
                         .filter(constant(true))

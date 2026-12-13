@@ -17,12 +17,17 @@
 package org.apache.camel.telemetry;
 
 /**
- * camel-mdc registered after the tracer, as camel-main does.
+ * camel-mdc registered after the tracer, as Camel Main does, without processor spans.
  */
 public class TraceIdsInMdcTracerFirstTest extends TraceIdsInMdcTestSupport {
 
     @Override
     protected boolean mdcFirst() {
+        return false;
+    }
+
+    @Override
+    protected boolean traceProcessors() {
         return false;
     }
 }

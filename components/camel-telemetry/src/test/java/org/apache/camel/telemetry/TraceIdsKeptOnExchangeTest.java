@@ -64,7 +64,7 @@ public class TraceIdsKeptOnExchangeTest extends ExchangeTestSupport {
     void idsAreKeptInOnExceptionWithUseOriginalMessage() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:dead");
         mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context);
 
         Captured c = captured.get("onException");
         // the premise: the message that useOriginalMessage put back has no ids, and the tracer does not change it
@@ -78,7 +78,7 @@ public class TraceIdsKeptOnExchangeTest extends ExchangeTestSupport {
     void idsAreKeptAfterRemoveHeaders() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:removed");
         mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context);
 
         Captured c = captured.get("removeHeaders");
         assertNotNull(c, "the processor did not run");
@@ -92,7 +92,7 @@ public class TraceIdsKeptOnExchangeTest extends ExchangeTestSupport {
     void idsFollowTheCurrentSpanAfterAnEndpoint() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:after");
         mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context);
 
         Captured c = captured.get("afterEndpoint");
         assertNotNull(c, "the processor did not run");
@@ -106,7 +106,7 @@ public class TraceIdsKeptOnExchangeTest extends ExchangeTestSupport {
     void headerSetByTheRouteIsNotChanged() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:custom");
         mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context);
 
         Captured c = captured.get("custom");
         assertNotNull(c, "the processor did not run");

@@ -250,19 +250,32 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
     }
 
     // The tracer keeps the ids of its current span on the exchange. They are used for the selected CAMEL_TRACE_ID and
-    // CAMEL_SPAN_ID headers when the message has lost the CAMEL_TRACE_ID header (removeHeaders, useOriginalMessage).
-    // A header that is present wins, and both ids come from the same place, so they stay a pair.
+    // CAMEL_SPAN_ID headers when the message has no CAMEL_TRACE_ID header (for example after removeHeaders or
+    // useOriginalMessage). A CAMEL_TRACE_ID header that is present wins, and then no kept id is used, not even for
+    // CAMEL_SPAN_ID, so the two ids in the MDC always come from the same place.
     private void traceIdsMDC(Exchange exchange, boolean push) {
+        if (!push) {
+            // the step may have changed the header or the kept ids since they were set: remove the keys regardless
+            if (isSelectedHeader(TRACE_ID_HEADER)) {
+                MDC.remove(TRACE_ID_HEADER);
+            }
+            if (isSelectedHeader(SPAN_ID_HEADER)) {
+                MDC.remove(SPAN_ID_HEADER);
+            }
+            return;
+        }
         String traceId = exchange.getProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID, String.class);
         if (traceId == null || exchange.getIn().getHeader(TRACE_ID_HEADER) != null) {
             return;
         }
         if (isSelectedHeader(TRACE_ID_HEADER)) {
-            mdcAction(exchange, TRACE_ID_HEADER, traceId, push);
+            MDC.put(TRACE_ID_HEADER, traceId);
         }
         if (isSelectedHeader(SPAN_ID_HEADER)) {
             String spanId = exchange.getProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID, String.class);
-            mdcAction(exchange, SPAN_ID_HEADER, spanId, push);
+            if (spanId != null) {
+                MDC.put(SPAN_ID_HEADER, spanId);
+            }
         }
     }
 

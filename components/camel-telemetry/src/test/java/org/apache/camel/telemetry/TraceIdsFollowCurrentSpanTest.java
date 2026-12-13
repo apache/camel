@@ -68,7 +68,7 @@ public class TraceIdsFollowCurrentSpanTest extends ExchangeTestSupport {
     void idsAreThoseOfTheStepSpan() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:top");
         mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context);
 
         Captured c = assertIdsOfStepSpan(captured.get("top"));
         assertEquals(Op.EVENT_RECEIVED.toString(), parentOf(c).getTag(TagConstants.OP));
@@ -78,7 +78,7 @@ public class TraceIdsFollowCurrentSpanTest extends ExchangeTestSupport {
     void idsInsideSplitAreInTheSplitSpan() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:nested");
         mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context);
 
         Captured c = assertIdsOfStepSpan(captured.get("nested"));
         // the step's span is a child of the split span, not of the route span
@@ -86,10 +86,32 @@ public class TraceIdsFollowCurrentSpanTest extends ExchangeTestSupport {
     }
 
     @Test
+    void idsInsideMulticastAreThoseOfTheStepInTheBranch() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:multicast");
+        mock.expectedMessageCount(1);
+        MockEndpoint.assertIsSatisfied(context);
+
+        // the copy of the exchange carries the span stack and the kept ids together; the step runs in the route of the
+        // branch, so its span is a child of that route's span
+        Captured c = assertIdsOfStepSpan(captured.get("multicast"));
+        assertEquals(Op.EVENT_RECEIVED.toString(), parentOf(c).getTag(TagConstants.OP));
+    }
+
+    @Test
+    void idsInsideWireTapAreThoseOfTheTappedStep() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:tapped");
+        mock.expectedMessageCount(1);
+        MockEndpoint.assertIsSatisfied(context);
+
+        // the tapped exchange runs on its own thread, possibly after the spans of the original route have ended
+        assertIdsOfStepSpan(captured.get("tapped"));
+    }
+
+    @Test
     void idsAfterAsyncStepAreThoseOfTheNextStep() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:async");
         mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context);
 
         // the async step completes on its own thread, and callback.done runs the next step there: the ids must have
         // followed the span stack on that path too
@@ -143,6 +165,25 @@ public class TraceIdsFollowCurrentSpanTest extends ExchangeTestSupport {
                             .process(capture("nested"))
                         .end()
                         .to("mock:nested");
+
+                from("timer:multicast?repeatCount=1&delay=-1").routeId("multicast")
+                        .multicast().parallelProcessing()
+                            .to("direct:branch")
+                        .end()
+                        .to("mock:multicast");
+
+                from("direct:branch").routeId("branch")
+                        .removeHeaders("*")
+                        .process(capture("multicast"));
+
+                from("timer:wireTap?repeatCount=1&delay=-1").routeId("wireTap")
+                        .wireTap("direct:tapped")
+                        .removeHeaders("*");
+
+                from("direct:tapped").routeId("tapped")
+                        .removeHeaders("*")
+                        .process(capture("tapped"))
+                        .to("mock:tapped");
 
                 from("timer:async?repeatCount=1&delay=-1").routeId("async")
                         .process(new RemoveHeadersOnAnotherThread())

@@ -337,7 +337,8 @@ public interface Exchange extends VariableAware {
     /**
      * The exchange property that keeps the trace id of the telemetry span that is current on the exchange, when the
      * tracer is configured to include the trace headers. The {@code CAMEL_TRACE_ID} header is lost when the headers are
-     * removed or the message is replaced, this property follows the current span instead.
+     * removed or the message is replaced; this property follows the current span instead, and is removed when no span
+     * is current.
      *
      * @since 4.25
      */
