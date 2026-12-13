@@ -594,16 +594,17 @@ exchange failed.
 Failed spans from `camel-opentelemetry2` and `camel-micrometer-observability` have the attribute `error.type` with the
 same value, and the `error` span event has the attributes `exception.type` and `exception.message`.
 
-=== camel-telemetry, camel-opentelemetry2, camel-micrometer-observability - CAMEL_TRACE_ID and CAMEL_SPAN_ID are restored before each step
+=== camel-telemetry, camel-opentelemetry2, camel-micrometer-observability, camel-telemetry-dev, camel-mdc - the trace ids stay in the MDC when the message loses its headers
 
-With `traceHeadersInclusion=true`, when the message has no `CAMEL_TRACE_ID` header before a step of a route, the
-tracer now writes `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` again from the current span. Before, the message lost them
-until the next endpoint was called, for example after `useOriginalMessage()` (in `onException`, the dead letter
-channel or `onCompletion`) or `removeHeaders("*")`, and camel-mdc logged those steps without trace id.
+With `traceHeadersInclusion=true`, the tracer now also keeps the trace and span id of the current span on the exchange,
+as the exchange properties `CamelTelemetryTraceId` and `CamelTelemetrySpanId`. When `camel.mdc.customExchangeHeaders`
+selects `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` and the message has no `CAMEL_TRACE_ID` header, camel-mdc now puts the
+kept ids into the MDC. Before, the steps after `removeHeaders("*")`, or in an `onException` that uses
+`useOriginalMessage()`, logged without trace id until the next endpoint was called. A `CAMEL_TRACE_ID` header that is
+present still takes precedence, and the message is not changed.
 
-As a result, a message that the route returns after such a step carries the two headers, for example the reply of a
-request-reply (InOut) exchange handled by `onException(...).handled(true).useOriginalMessage()`. Nothing changes
-when `traceHeadersInclusion` is `false` (the default).
+The two exchange properties are new: they show up where all the properties of an exchange are listed, for example with
+`camel.mdc.customExchangeProperties=*`. Nothing changes when `traceHeadersInclusion` is `false` (the default).
 
 === camel-metrics - a counter header wins over both counter options
 

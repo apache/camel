@@ -25,6 +25,7 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Processor;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
@@ -37,15 +38,14 @@ import org.apache.camel.test.junit6.ExchangeTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * With processor spans, the restored ids are those of the span that encloses the step, never of the step's own span:
- * that span ends with the step, and a header naming it would outlive it.
+ * The ids kept on the exchange always name the span that is current, so a log line never points to a span that has
+ * ended, or to another trace. With processor spans, inside process() that is the step's own span.
  */
-public class TraceHeadersRestoreProcessorSpanTest extends ExchangeTestSupport {
+public class TraceIdsFollowCurrentSpanTest extends ExchangeTestSupport {
 
     private final Map<String, Captured> captured = new ConcurrentHashMap<>();
     private MockTracer mockTracer;
@@ -65,63 +65,61 @@ public class TraceHeadersRestoreProcessorSpanTest extends ExchangeTestSupport {
     }
 
     @Test
-    void restoredIdsAreThoseOfTheRouteSpan() throws Exception {
+    void idsAreThoseOfTheStepSpan() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:top");
         mock.expectedMessageCount(1);
         mock.assertIsSatisfied(context);
 
-        Captured c = assertEnclosingSpanRestored(captured.get("top"));
-        assertEquals(Op.EVENT_RECEIVED.toString(), spanById(c.spanId).getTag(TagConstants.OP));
+        Captured c = assertIdsOfStepSpan(captured.get("top"));
+        assertEquals(Op.EVENT_RECEIVED.toString(), parentOf(c).getTag(TagConstants.OP));
     }
 
     @Test
-    void restoredIdsInsideSplitAreThoseOfTheSplitSpan() throws Exception {
+    void idsInsideSplitAreInTheSplitSpan() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:nested");
         mock.expectedMessageCount(1);
         mock.assertIsSatisfied(context);
 
-        // inside an EIP that has its own span, the enclosing span is that EIP's span, not the route span
-        Captured c = assertEnclosingSpanRestored(captured.get("nested"));
-        assertEquals(Op.EVENT_PROCESS.toString(), spanById(c.spanId).getTag(TagConstants.OP));
+        Captured c = assertIdsOfStepSpan(captured.get("nested"));
+        // the step's span is a child of the split span, not of the route span
+        assertEquals(Op.EVENT_PROCESS.toString(), parentOf(c).getTag(TagConstants.OP));
     }
 
     @Test
-    void restoredIdsAfterAsyncStepAreThoseOfTheRouteSpan() throws Exception {
+    void idsAfterAsyncStepAreThoseOfTheNextStep() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:async");
         mock.expectedMessageCount(1);
         mock.assertIsSatisfied(context);
 
-        // the async step completes on its own thread, and callback.done runs the next step there: the restore must
-        // happen on that path too
-        Captured c = assertEnclosingSpanRestored(captured.get("async"));
+        // the async step completes on its own thread, and callback.done runs the next step there: the ids must have
+        // followed the span stack on that path too
+        Captured c = assertIdsOfStepSpan(captured.get("async"));
         assertTrue(c.threadName.contains("async-step"), "the next step did not run on the async step's thread");
-        // the async step's span has ended before the route continued, so the restored ids are the route span's, not
-        // those of the async step's span
-        assertEquals(Op.EVENT_RECEIVED.toString(), spanById(c.spanId).getTag(TagConstants.OP));
+        assertEquals(Op.EVENT_RECEIVED.toString(), parentOf(c).getTag(TagConstants.OP));
     }
 
-    private static Captured assertEnclosingSpanRestored(Captured c) {
+    private static Captured assertIdsOfStepSpan(Captured c) {
         assertNotNull(c, "the processor did not run");
         assertNotNull(c.activeSpan, "no active span on the exchange");
-        // process() is traced, so the active span is the step's own span
+        // process() is traced, so the current span is the step's own span
         assertEquals(Op.EVENT_PROCESS.toString(), c.activeSpan.getTag(TagConstants.OP));
-        assertEquals(c.activeSpan.getTag("traceid"), c.traceId);
-        // the restored span id is the parent of the step's span, not the step's span
-        assertEquals(c.activeSpan.getTag("parentSpan"), c.spanId);
-        assertNotEquals(c.activeSpan.getTag("spanid"), c.spanId);
+        assertEquals(c.activeSpan.getTag("traceid"), c.traceIdProperty);
+        assertEquals(c.activeSpan.getTag("spanid"), c.spanIdProperty);
         return c;
     }
 
-    private MockSpanAdapter spanById(String spanId) {
+    private MockSpanAdapter parentOf(Captured c) {
+        String parentId = (String) c.activeSpan.getTag("parentSpan");
+        assertNotNull(parentId, "the step's span has no parent");
         for (MockTrace trace : mockTracer.traces().values()) {
             for (Span span : trace.spans()) {
                 MockSpanAdapter mock = (MockSpanAdapter) span;
-                if (spanId.equals(mock.getTag("spanid"))) {
+                if (parentId.equals(mock.getTag("spanid"))) {
                     return mock;
                 }
             }
         }
-        throw new AssertionError("no span with id " + spanId);
+        throw new AssertionError("no span with id " + parentId);
     }
 
     private Processor capture(String key) {
@@ -171,14 +169,14 @@ public class TraceHeadersRestoreProcessorSpanTest extends ExchangeTestSupport {
 
     private static final class Captured {
         private final String threadName;
-        private final String traceId;
-        private final String spanId;
+        private final String traceIdProperty;
+        private final String spanIdProperty;
         private final MockSpanAdapter activeSpan;
 
         private Captured(Exchange exchange, MockTracer tracer) {
             this.threadName = Thread.currentThread().getName();
-            this.traceId = exchange.getMessage().getHeader("CAMEL_TRACE_ID", String.class);
-            this.spanId = exchange.getMessage().getHeader("CAMEL_SPAN_ID", String.class);
+            this.traceIdProperty = exchange.getProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID, String.class);
+            this.spanIdProperty = exchange.getProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID, String.class);
             this.activeSpan = (MockSpanAdapter) tracer.getSpanStorageManager().peek(exchange);
         }
     }

@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.NamedNode;
 import org.apache.camel.Route;
 import org.apache.camel.RuntimeCamelException;
@@ -363,40 +364,42 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
 
         spanLifecycleManager.activate(span);
         spanStorageManager.push(exchange, span);
+        storeTraceIds(exchange);
         spanLifecycleManager.inject(span, spanDecorator.getInjector(exchange), this.traceHeadersInclusion);
         LOG.debug("Started event span: {}", span);
     }
 
     /**
-     * When the message has no CAMEL_TRACE_ID header (for example after useOriginalMessage or removeHeaders), writes
-     * CAMEL_TRACE_ID and CAMEL_SPAN_ID from the span on top of the exchange's span stack, so the next steps (and
-     * camel-mdc) see them. Called before a processor's own span begins, so the ids are those of the enclosing span: the
-     * route or endpoint span, or the span of an enclosing processor such as a split. Both ids are written together to
-     * keep them a consistent pair; nothing is written while CAMEL_TRACE_ID is present.
+     * Keeps the trace and span id of the span on top of the exchange's span stack as the exchange properties
+     * {@link ExchangePropertyKey#TELEMETRY_TRACE_ID} and {@link ExchangePropertyKey#TELEMETRY_SPAN_ID}, or removes them
+     * when the stack is empty. Called after each push and pull, so the properties always name the current span, never
+     * one that has ended. Unlike the CAMEL_TRACE_ID and CAMEL_SPAN_ID headers, they are not lost when the route removes
+     * the headers or the message is replaced (useOriginalMessage), and camel-mdc falls back to them. The message is not
+     * changed.
      */
-    protected void restoreTraceHeaders(Exchange exchange) {
+    private void storeTraceIds(Exchange exchange) {
         if (!traceHeadersInclusion) {
             return;
         }
-        try {
-            // inside the try: reading the headers of some messages (such as JMS) can fail, and tracing must not fail
-            // the route
-            if (exchange.getMessage().getHeader(TRACE_HEADER) != null) {
-                return;
-            }
-            Span span = spanStorageManager.peek(exchange);
-            if (span != null) {
-                // only the two ids: the propagation headers (such as traceparent) are written when the span of a route
-                // or an endpoint begins, and the route may have removed them on purpose
+        exchange.removeProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID);
+        exchange.removeProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID);
+        Span span = spanStorageManager.peek(exchange);
+        if (span != null) {
+            try {
+                // only the two ids, the propagation headers (such as traceparent) are of no use here
                 spanLifecycleManager.inject(span, (key, value) -> {
-                    if (TRACE_HEADER.equals(key) || SPAN_HEADER.equals(key)) {
-                        exchange.getMessage().setHeader(key, value);
+                    if (TRACE_HEADER.equals(key)) {
+                        exchange.setProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID, value);
+                    } else if (SPAN_HEADER.equals(key)) {
+                        exchange.setProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID, value);
                     }
                 }, true);
+            } catch (Exception t) {
+                // must not prevent the span that was just pulled from being closed
+                exchange.removeProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID);
+                exchange.removeProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID);
+                LOG.warn("Tracing: Failed to store the trace ids on the exchange. This exception is ignored.", t);
             }
-        } catch (Exception t) {
-            // This exception is ignored
-            LOG.warn("Tracing: Failed to restore the trace headers. This exception is ignored.", t);
         }
     }
 
@@ -414,11 +417,13 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
         spanDecorator.beforeTracingEvent(span, exchange, null);
         spanLifecycleManager.activate(span);
         spanStorageManager.push(exchange, span);
+        storeTraceIds(exchange);
         LOG.debug("Started processor span: {}", span);
     }
 
     protected void endEventSpan(Exchange exchange, Endpoint endpoint) throws Exception {
         Span span = spanStorageManager.pull(exchange);
+        storeTraceIds(exchange);
         if (span == null) {
             LOG.warn("Could not find managed span for event: {}", endpoint);
             return;
@@ -432,6 +437,7 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
 
     protected void endProcessorSpan(Exchange exchange, String processorName) throws Exception {
         Span span = spanStorageManager.pull(exchange);
+        storeTraceIds(exchange);
         if (span == null) {
             LOG.warn("Could not find managed span for processor: {}", processorName);
             return;

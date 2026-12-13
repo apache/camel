@@ -20,6 +20,8 @@ import java.util.Map;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
+import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -28,11 +30,12 @@ import org.apache.camel.test.junit6.ExchangeTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Without traceHeadersInclusion the tracer must not add the trace and span id headers before any step, not even after
- * the route removed the headers.
+ * Without traceHeadersInclusion the tracer must not add the trace and span id headers, and must not keep the ids on the
+ * exchange either: camel-mdc would otherwise log ids that the user did not ask for.
  */
 public class TraceHeadersNotIncludedTest extends ExchangeTestSupport {
 
@@ -54,13 +57,17 @@ public class TraceHeadersNotIncludedTest extends ExchangeTestSupport {
         mock.expectedMessageCount(1);
         mock.assertIsSatisfied(context);
 
-        Map<String, Object> headers = mock.getExchanges().get(0).getMessage().getHeaders();
+        Exchange received = mock.getExchanges().get(0);
+        Map<String, Object> headers = received.getMessage().getHeaders();
         // positive control: tracing ran (the endpoint span injected its propagation header), so the ids are missing
         // because of the option and not because nothing was traced
         assertFalse(mockTracer.traces().isEmpty());
         assertTrue(headers.containsKey("traceparent"));
         assertFalse(headers.containsKey("CAMEL_TRACE_ID"));
         assertFalse(headers.containsKey("CAMEL_SPAN_ID"));
+        // the route span is still open when mock:result receives the exchange, so the ids would be kept here
+        assertNull(received.getProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID));
+        assertNull(received.getProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID));
     }
 
     @Override

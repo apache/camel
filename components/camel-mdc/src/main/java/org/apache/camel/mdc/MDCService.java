@@ -48,6 +48,10 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
     static String MDC_CAMEL_THREAD_ID = "camel.threadId";
     static String MDC_CAMEL_CONTEXT_ID = "camel.contextId";
 
+    // the headers of the trace ids that camel-telemetry writes with traceHeadersInclusion=true
+    static final String TRACE_ID_HEADER = "CAMEL_TRACE_ID";
+    static final String SPAN_ID_HEADER = "CAMEL_SPAN_ID";
+
     private static final Logger LOG = LoggerFactory.getLogger(MDCService.class);
 
     private CamelContext camelContext;
@@ -143,6 +147,7 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
                 } else {
                     userSelectedHeadersMDC(exchange, push);
                 }
+                traceIdsMDC(exchange, push);
             }
             if (getCustomProperties() != null) {
                 if (getCustomProperties().equals("*")) {
@@ -242,6 +247,36 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
                 mdcAction(exchange, customHeader, value, push);
             }
         }
+    }
+
+    // The tracer keeps the ids of its current span on the exchange. They are used for the selected CAMEL_TRACE_ID and
+    // CAMEL_SPAN_ID headers when the message has lost the CAMEL_TRACE_ID header (removeHeaders, useOriginalMessage).
+    // A header that is present wins, and both ids come from the same place, so they stay a pair.
+    private void traceIdsMDC(Exchange exchange, boolean push) {
+        String traceId = exchange.getProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID, String.class);
+        if (traceId == null || exchange.getIn().getHeader(TRACE_ID_HEADER) != null) {
+            return;
+        }
+        if (isSelectedHeader(TRACE_ID_HEADER)) {
+            mdcAction(exchange, TRACE_ID_HEADER, traceId, push);
+        }
+        if (isSelectedHeader(SPAN_ID_HEADER)) {
+            String spanId = exchange.getProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID, String.class);
+            mdcAction(exchange, SPAN_ID_HEADER, spanId, push);
+        }
+    }
+
+    // whether the header is selected by the custom headers, by name, by a pattern or with "*"
+    private boolean isSelectedHeader(String header) {
+        if (getCustomHeaders().equals("*")) {
+            return true;
+        }
+        for (String customHeader : getCustomHeaders().split(",")) {
+            if (customHeader.contains("*") ? matches(customHeader, header) : customHeader.equals(header)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // filter returns a list of values matching the condition expressed in the filter.
