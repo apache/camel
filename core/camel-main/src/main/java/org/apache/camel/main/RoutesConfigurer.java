@@ -196,12 +196,17 @@ public class RoutesConfigurer extends ServiceSupport implements NonManagedServic
             step = recorder.beginStep(RoutesConfigurer.class, "resolveRoutesBuilderClasses", "Routes Configurer");
             String[] routeClasses = getRoutesBuilderClasses().split(",");
             for (String routeClass : routeClasses) {
+                routeClass = routeClass.trim();
+                if (routeClass.isEmpty()) {
+                    continue;
+                }
                 try {
                     Class<RoutesBuilder> routeClazz
                             = camelContext.getClassResolver().resolveClass(routeClass, RoutesBuilder.class);
                     if (routeClazz == null) {
-                        LOG.warn("Unable to resolve class: {}", routeClass);
-                        continue;
+                        // a loading error as any other: the routes of this class would be missing
+                        throw new ClassNotFoundException(
+                                "Cannot find the class " + routeClass + " of camel.main.routesBuilderClasses");
                     }
                     // do not post process as we do this later
                     RoutesBuilder builder = camelContext.getInjector().newInstance(routeClazz, false);
