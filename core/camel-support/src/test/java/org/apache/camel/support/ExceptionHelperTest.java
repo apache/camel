@@ -30,6 +30,27 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 public class ExceptionHelperTest {
 
     @Test
+    public void testMessageWithRootCause() {
+        assertNull(ExceptionHelper.messageWithRootCause(null));
+        assertEquals("bad", ExceptionHelper.messageWithRootCause(new IllegalArgumentException("bad")));
+
+        // the wrapper does not say what is wrong: the message of the root cause is added
+        Exception e = new RuntimeCamelException(
+                "Error pre-parsing resource: file:x.yaml",
+                new IllegalStateException("wrap", new IllegalArgumentException("line 3, column 7")));
+        assertEquals("Error pre-parsing resource: file:x.yaml Caused by: line 3, column 7",
+                ExceptionHelper.messageWithRootCause(e));
+
+        // the wrapper has the message of its cause already
+        Exception wrapped = new RuntimeCamelException(new IllegalArgumentException("line 3, column 7"));
+        assertEquals(wrapped.getMessage(), ExceptionHelper.messageWithRootCause(wrapped));
+
+        // a root cause without a message adds nothing
+        assertEquals("Error",
+                ExceptionHelper.messageWithRootCause(new RuntimeCamelException("Error", new IllegalStateException())));
+    }
+
+    @Test
     public void testGetHttpResponseCode() {
         assertEquals(503, ExceptionHelper.getHttpResponseCode(new MyHttpException(503)));
 
