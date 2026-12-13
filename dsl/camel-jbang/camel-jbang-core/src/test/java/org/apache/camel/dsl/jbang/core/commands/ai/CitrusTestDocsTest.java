@@ -214,4 +214,19 @@ class CitrusTestDocsTest {
         JsonObject overview = call("camel_catalog_doc", Map.of("name", "citrus-test"));
         assertThat(overview.getString("configurationHint")).contains("docPage=configuration");
     }
+
+    @Test
+    void theNotesOfOpenapiReceiveAndRun() throws Exception {
+        JsonObject openapi = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "openapi:sendRequest"));
+        assertThat(openapi.getString("openapiNote")).contains("test variables of the same name", "name: id",
+                "two openapi actions, one with sendRequest and one with receiveResponse");
+        JsonObject receive = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "receive"));
+        assertThat(receive.getString("selectNote")).contains("event-lookback-window");
+        JsonObject kafka = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "endpoints:kafka"));
+        assertThat(kafka.getString("selectNote")).isEqualTo(CitrusTestDocs.KAFKA_SELECT_NOTE);
+        JsonObject run = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "camel:cli:run"));
+        assertThat(run.getString("resourcesNote")).contains("not ../Order.java");
+        JsonObject send = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "send"));
+        assertThat(send.get("selectNote")).isNull();
+    }
 }

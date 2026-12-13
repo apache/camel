@@ -89,6 +89,12 @@ Choosing the right backend is typically a matter of:
 | ✗ (non-atomic)
 | ✓ (Cassandra TTL)
 
+| `MongoDbKeyValueRepository`
+| `camel-mongodb`
+| MongoDB collection with one document per entry; values readable in the database
+| ✓
+| ✓ (TTL index)
+
 | `KafkaKeyValueRepository`
 | `camel-kafka`
 | Kafka topic as a compacted key-value log; state rebuilt on startup; eventually consistent
@@ -765,6 +771,73 @@ Although this is CAS at the Cassandra level, it is _not_ classified as fully ato
 table above because it is subject to Paxos latency and only provides linearizability within
 a single partition.
 
+=== MongoDbKeyValueRepository
+
+[source,xml,role=dependency]
+----
+<dependency>
+  <groupId>org.apache.camel</groupId>
+  <artifactId>camel-mongodb</artifactId>
+</dependency>
+----
+
+Required properties:
+
+* `mongoClient` — a `com.mongodb.client.MongoClient` bean. The repository does not close it.
+* `dbName` — name of the database.
+
+Optional properties:
+
+* `collectionName` — name of the collection (default: `"camel_keyvalue"`). Do not use the collection for anything
+else: `clear` removes all its documents.
+* `createTtlIndex` — whether to create the TTL index when the repository starts (default: `true`). Set it to `false`
+when the MongoDB user may not create an index, or when the collection already has an index on `expiresAt` with other
+options (the repository then fails to start), and create the index yourself:
+`db.camel_keyvalue.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })`.
+
+[tabs]
+====
+Java DSL::
++
+[source,java]
+----
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import org.apache.camel.component.mongodb.processor.keyvalue.MongoDbKeyValueRepository;
+
+@BindToRegistry("mongoClient")
+public MongoClient mongoClient() {
+    return MongoClients.create("mongodb://localhost:27017");
+}
+
+@BindToRegistry("mongoKvr")
+public KeyValueRepository mongoKvr(MongoClient mongoClient) {
+    return new MongoDbKeyValueRepository(mongoClient, "myapp", "product_cache");
+}
+----
+
+YAML DSL::
++
+[source,yaml]
+----
+- beans:
+    - name: mongoKvr
+      type: org.apache.camel.component.mongodb.processor.keyvalue.MongoDbKeyValueRepository
+      properties:
+        mongoClient: "#bean:mongoClient"
+        dbName: myapp
+        collectionName: product_cache
+----
+====
+
+Each entry is a document, with the key in `_id`, the value in `value`, and in `expiresAt` the date at which an entry
+with a TTL expires. An expired entry is never returned, and MongoDB removes it in the background, usually within a
+minute or two. The size of a document, and so of a value, is limited to 16 MB.
+
+`putIfAbsent`, `replace` and `delete(key, expected)` are single commands that MongoDB runs atomically. The expiry is
+computed and checked with the clock of each node, so keep their clocks synchronized. To keep the entries when the
+primary of a replica set changes, use the write concern `majority`, which is the default of MongoDB 5.0 and later.
+
 === KafkaKeyValueRepository
 
 [source,xml,role=dependency]
@@ -881,6 +954,10 @@ _first_ caller and `false` for all subsequent callers with the same key.
 | ✓
 | Lightweight transactions: `INSERT … IF NOT EXISTS`, `UPDATE … IF value = ?`, `DELETE … IF value = ?`
 
+| `MongoDbKeyValueRepository`
+| ✓
+| Single-document commands: an upsert that fails on the unique `_id`, and a replace or delete that matches the expected value
+
 | `KafkaKeyValueRepository`
 | ✗
 | In-memory replica check — no distributed coordination
@@ -936,6 +1013,10 @@ backend with a distributed lock (e.g. via `camel-hazelcast` `ILock`).
 | `CassandraKeyValueRepository`
 | ✓
 | `USING TTL <seconds>` clause; Cache EIP `ttl` forwarded; expired rows deleted by Cassandra
+
+| `MongoDbKeyValueRepository`
+| ✓
+| `expiresAt` date with a TTL index; expired entries are ignored until MongoDB removes them
 
 | `KafkaKeyValueRepository`
 | ✗
@@ -1017,6 +1098,12 @@ backend determines whether state is shared and whether CAS operations are safe a
 | ✅
 | Shared cluster. Full lightweight transaction (LWT) support: `IF NOT EXISTS`, `IF value = ?`.
 
+| `MongoDbKeyValueRepository`
+| ✓
+| ✓
+| ✅
+| Shared database. Every write is an atomic command on one document, and reads go to the primary.
+
 | `KafkaKeyValueRepository`
 | ✓ (eventually)
 | ✗
@@ -1027,7 +1114,7 @@ backend determines whether state is shared and whether CAS operations are safe a
 
 *Recommendations:*
 
-* **Idempotent Consumer in a cluster** — use Hazelcast, Redis, Infinispan, JDBC, or Cassandra for guaranteed exactly-once deduplication.
+* **Idempotent Consumer in a cluster** — use Hazelcast, Redis, Infinispan, JDBC, Cassandra, or MongoDB for guaranteed exactly-once deduplication.
 * **Aggregator in a cluster** — use any shared-state backend (recovery requires the same backend to be visible from the recovering node).
 * **Cache EIP in a cluster** — any backend works. JVM-local backends give each node its own cache (fine for read-through caching); distributed backends share cached values.
 * **Single-node deployment** — any backend works, including Memory and Caffeine.

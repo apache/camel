@@ -189,7 +189,7 @@ public abstract class JavaDslModelWriterSupport {
             "eager", "enableCORS", "enableNoContentResponse",
             "failIfNoTaskContext",
             "inheritErrorHandler", "intermittent",
-            "parallelProcessing", "precondition",
+            "parallelProcessing",
             "removeOnFailure", "skipBindingOnErrorCode", "skipDuplicate",
             "validate");
 
@@ -224,6 +224,8 @@ public abstract class JavaDslModelWriterSupport {
     private boolean generatedIds;
     private boolean sourceLocation;
     private boolean currentNodeCustomId;
+    /** The number of route configurations written into a local variable, to give each its own name. */
+    private int routeConfigurationLocals;
 
     protected int indentLevel = 1;
     protected final Set<String> handledAttributes = new HashSet<>();
@@ -405,6 +407,25 @@ public abstract class JavaDslModelWriterSupport {
 
     public String writeRouteConfiguration(RouteConfigurationDefinition def) {
         resetState();
+        // onException(), onCompletion(), the intercepts and transacted() return the definition, not the route
+        // configuration, so they cannot be chained: the route configuration is kept in a local variable, and each is
+        // a statement of its own. They are written first, as writing them clears the handled attributes.
+        List<String> statements = new ArrayList<>();
+        List<ProcessorDefinition<?>> children = new ArrayList<>();
+        children.addAll(def.getOnExceptions());
+        children.addAll(def.getOnCompletions());
+        children.addAll(def.getInterceptSendTos());
+        children.addAll(def.getInterceptFroms());
+        children.addAll(def.getIntercepts());
+        if (def.getTransacted() != null) {
+            children.add(def.getTransacted());
+        }
+        for (ProcessorDefinition<?> child : children) {
+            statements.add(writeRouteConfigurationChild(child));
+        }
+
+        handledAttributes.clear();
+        optionOwner = def;
         StringBuilder sb = new StringBuilder();
         sb.append("routeConfiguration(");
         if (def.getId() != null) {
@@ -413,6 +434,7 @@ public abstract class JavaDslModelWriterSupport {
         sb.append(")");
         handledAttributes.add("id");
         handledAttributes.add("customId");
+        handledAttributes.addAll(ROUTE_CONFIGURATION_CHILDREN);
 
         // error handler — rendered as chained .errorHandler(deadLetterChannel("uri")...)
         if (def.getErrorHandler() != null) {
@@ -420,8 +442,67 @@ public abstract class JavaDslModelWriterSupport {
             handledAttributes.add("errorHandler");
         }
 
+        int chainStart = sb.length();
         doWriteRouteConfigurationDefinition(sb, def);
-        sb.append(";");
+        if (statements.isEmpty()) {
+            sb.append(";");
+            return sb.toString();
+        }
+
+        String local = "configuration" + ++routeConfigurationLocals;
+        String chain = sb.substring(chainStart);
+        StringBuilder answer = new StringBuilder();
+        answer.append("var ").append(local).append(" = ").append(reindent(sb.substring(0, chainStart))).append(";");
+        for (String statement : statements) {
+            answer.append(NL).append(local).append(statement).append(";");
+        }
+        if (!chain.isEmpty()) {
+            answer.append(NL).append(local).append(reindent(chain.substring(chain.indexOf('.'))));
+            answer.append(";");
+        }
+        return answer.toString();
+    }
+
+    /** The definitions of a route configuration that are written as statements of their own. */
+    private static final Set<String> ROUTE_CONFIGURATION_CHILDREN = Set.of(
+            "onException", "onCompletion", "interceptSendToEndpoint", "interceptFrom", "intercept", "transacted");
+
+    /**
+     * {@code .onException(...)...}: a definition of a route configuration, to follow the local variable of the route
+     * configuration. It is written as a step of a route (a new line, the margin, then the dot of the call), without the
+     * end() of a block, as the statement ends there.
+     */
+    private String writeRouteConfigurationChild(ProcessorDefinition<?> definition) {
+        StringBuilder step = new StringBuilder();
+        doWriteProcessorDefinitionRef(step, definition);
+        String text = step.substring(NL.length());
+        String margin = text.substring(0, text.indexOf('.'));
+        String end = NL + margin + ".end()";
+        if (text.endsWith(end)) {
+            text = text.substring(0, text.length() - end.length());
+        }
+        return reindent(text.substring(margin.length()));
+    }
+
+    /**
+     * Re-indents the lines after the first, so the least indented one starts with 4 spaces, keeping their relative
+     * indentation; blank lines are emptied.
+     */
+    private static String reindent(String text) {
+        String[] lines = text.split(NL, -1);
+        int margin = Integer.MAX_VALUE;
+        for (int i = 1; i < lines.length; i++) {
+            if (!lines[i].isBlank()) {
+                margin = Math.min(margin, lines[i].length() - lines[i].stripLeading().length());
+            }
+        }
+        StringBuilder sb = new StringBuilder(lines[0]);
+        for (int i = 1; i < lines.length; i++) {
+            sb.append(NL);
+            if (!lines[i].isBlank()) {
+                sb.append("    ").append(lines[i].substring(margin));
+            }
+        }
         return sb.toString();
     }
 

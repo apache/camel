@@ -26,6 +26,7 @@ import org.apache.camel.vault.IBMSecretsManagerVaultConfiguration;
 import org.apache.camel.vault.KubernetesConfigMapVaultConfiguration;
 import org.apache.camel.vault.KubernetesVaultConfiguration;
 import org.apache.camel.vault.SpringCloudConfigConfiguration;
+import org.apache.camel.vault.SqlVaultConfiguration;
 import org.apache.camel.vault.VaultConfiguration;
 
 public class VaultConfigurationProperties extends VaultConfiguration implements BootstrapCloseable {
@@ -40,6 +41,7 @@ public class VaultConfigurationProperties extends VaultConfiguration implements 
     private IBMSecretsManagerVaultConfigurationProperties ibmSecretsManager;
     private SpringCloudConfigConfigurationProperties springConfig;
     private CyberArkVaultConfigurationProperties cyberark;
+    private SqlVaultConfigurationProperties sql;
 
     public VaultConfigurationProperties(MainConfigurationProperties parent) {
         this.parent = parent;
@@ -78,6 +80,9 @@ public class VaultConfigurationProperties extends VaultConfiguration implements 
         }
         if (cyberark != null) {
             cyberark.close();
+        }
+        if (sql != null) {
+            sql.close();
         }
     }
 
@@ -195,6 +200,18 @@ public class VaultConfigurationProperties extends VaultConfiguration implements 
         this.cyberark = cyberark instanceof CyberArkVaultConfigurationProperties p ? p : null;
     }
 
+    @Override
+    public SqlVaultConfiguration getSqlVaultConfiguration() {
+        // the configuration from the fluent builder, or else what has been set
+        return sql != null ? sql : super.getSqlVaultConfiguration();
+    }
+
+    @Override
+    public void setSqlVaultConfiguration(SqlVaultConfiguration sql) {
+        super.setSqlVaultConfiguration(sql);
+        this.sql = sql instanceof SqlVaultConfigurationProperties p ? p : null;
+    }
+
     // fluent builders
     // --------------------------------------------------------------
 
@@ -268,5 +285,13 @@ public class VaultConfigurationProperties extends VaultConfiguration implements 
             cyberark = new CyberArkVaultConfigurationProperties(parent);
         }
         return cyberark;
+    }
+
+    @Override
+    public SqlVaultConfigurationProperties sql() {
+        if (sql == null) {
+            sql = new SqlVaultConfigurationProperties(parent);
+        }
+        return sql;
     }
 }

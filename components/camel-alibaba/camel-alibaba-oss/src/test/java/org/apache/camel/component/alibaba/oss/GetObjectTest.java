@@ -91,7 +91,7 @@ class GetObjectTest extends CamelTestSupport {
         assertThat(responseExchange.getIn().getHeader(OSSHeaders.ETAG)).isEqualTo("eb733a00c0c9d336e65691a37ab54293");
         assertThat(responseExchange.getIn().getHeader(OSSHeaders.CONTENT_MD5)).isEqualTo("63M6AMDJ0zbmVpGjerVCkw==");
         assertThat(responseExchange.getIn().getHeader(OSSHeaders.LAST_MODIFIED)).isEqualTo("2024-01-01T00:00:00Z");
-        assertThat(responseExchange.getIn().getHeader(OSSHeaders.BUCKET_NAME)).isEqualTo(bucketName);
+        assertThat(responseExchange.getIn().getHeader(OSSHeaders.OBJECT_BUCKET)).isEqualTo(bucketName);
         assertThat(responseExchange.getIn().getHeader(OSSHeaders.OBJECT_KEY)).isEqualTo(objectName);
         assertThat(responseExchange.getIn().getHeader(Exchange.FILE_NAME)).isEqualTo(objectName);
         assertThat(responseExchange.getIn().getBody(byte[].class)).isEqualTo("hello oss".getBytes());
