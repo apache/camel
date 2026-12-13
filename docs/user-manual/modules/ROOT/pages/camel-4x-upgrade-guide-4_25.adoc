@@ -2073,6 +2073,19 @@ The `kubernetes-secrets` and `kubernetes-configmaps` dev consoles now list these
 text output and in the `secrets` and `configmaps` fields of their JSON output. Before, they listed the names or patterns
 of `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps`.
 
+=== camel-kubernetes - the crd options are options of kubernetes-custom-resources only
+
+The `crdName`, `crdGroup`, `crdScope`, `crdVersion` and `crdPlural` options are now common options of
+`kubernetes-custom-resources`, as its producer uses them too. Before, they were labeled consumer, so catalog validation
+of a producer endpoint (for example in the Camel CLI) reported them as consumer-only options. In the Endpoint DSL, the
+producer builder of `kubernetes-custom-resources` now has their methods.
+
+The other Kubernetes and OpenShift components that have a consumer, such as `kubernetes-pods`, no longer have these
+options, which they never used. An endpoint URI of one of them that sets one of these options now fails with an unknown
+parameter, where the option was silently ignored before, and their Endpoint DSL builders no longer have the methods.
+Remove the option from such endpoints. The producer-only components, such as `kubernetes-secrets`, never had these
+options.
+
 === camel-vertx-http - an http:// address is called without TLS
 
 The scheme of the address now decides whether a call uses TLS. Before, an `http://` address called without a proxy
