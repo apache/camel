@@ -1237,6 +1237,16 @@ So it no longer downloads the rest of an object that the route did not read to i
 read the rest of the object to use the connection again. The SDK now drops the connection of such a stream. A
 route needs no change.
 
+=== camel-alibaba-oss - a producer after the consumer or getObject uses the bucket of its own endpoint
+
+The `alibaba-oss` consumer and `getObject` now set the bucket of the object in the new `CamelAlibabaOssObjectBucket`
+header. They no longer set `CamelAlibabaOssBucketName`, which the producer reads as the bucket to use. Before, an
+operation after the consumer or after `getObject` used the bucket of that object. It ignored the bucket of its own
+endpoint. So a route from one bucket to another with `putObject` wrote the object back into the first bucket. With
+`deleteAfterRead=true` and the same key, the consumer then deleted it. A route that reads the bucket of the object
+from `CamelAlibabaOssBucketName` must read `CamelAlibabaOssObjectBucket`. A route can still set
+`CamelAlibabaOssBucketName` to choose the bucket of the producer.
+
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
 A producer whose `endpoint` option is set without the `region` option now logs a WARN when it starts, as the URN of
