@@ -27,20 +27,12 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * camel edit completes and checks with camel-jbang-code-assist: a completion changes only the text it replaces
- * (CAMEL-26933), and the diagnostics have the range of what they are about (CAMEL-28276).
+ * camel edit checks with camel-jbang-code-assist: the diagnostics have the range of what they are about (CAMEL-28276).
+ * Its completions are those of SourceCompletions, tested in camel-jbang-code-assist.
  */
 class CamelNanoEditorTest {
 
     private static final SourceAssist ASSIST = new SourceAssist(AssistProject.of(null));
-
-    @Test
-    void aCompletionReplacesItsRangeAndKeepsTheRestOfTheLine() {
-        assertThat(CamelNanoEditor.replace("    uri: tim?period=1", 9, 12, "timer:")).isEqualTo("    uri: timer:?period=1");
-        assertThat(CamelNanoEditor.replace("uri: \"timer:tick\"", 5, 5, "x")).isEqualTo("uri: x\"timer:tick\"");
-        // a range past the end of the line is cut to it
-        assertThat(CamelNanoEditor.replace("uri", 10, 12, "x")).isEqualTo("urix");
-    }
 
     @Test
     void theProblemsAndDeprecatedPartsOfAYamlRoute() {

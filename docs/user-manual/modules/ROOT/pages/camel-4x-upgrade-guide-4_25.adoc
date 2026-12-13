@@ -96,14 +96,14 @@ configs. A `CamelA2ATaskId` header written as `taskId:configId` works as before.
 the last page and with `dataFormat` `RAW`, where the response is not read. Send it as `CamelA2AListPageToken` to read
 the next page.
 
-The `CamelA2AReturnImmediately` header is deprecated. It was never read: the consumer removes the `Camel*` headers of
+The `CamelA2AReturnImmediately` header is deprecated. It was never read: the consumer removes the `+Camel*+` headers of
 the HTTP request.
 
 === camel-a2a - the producer percent-encodes the task id and the push config id in the HTTP+JSON path
 
 With `protocolBinding` `HTTP+JSON`, the producer now percent-encodes the `CamelA2ATaskId` and `CamelA2APushConfigId`
 headers as path segments: every character other than letters, digits, `-`, `.`, `_` and `~` is sent as `%XX` of its
-UTF-8 bytes. Before, the ids were put into the path as they were, so an id with a `/`, `:`, `?` or `#` was sent to
+UTF-8 bytes. Before, the ids were put into the path as they were, so an id with a `/`, `:`, `?` or `+#+` was sent to
 another path or read by the remote agent as another id, and an id with a space failed the exchange. Ids made only of
 those characters, such as the UUIDs that the camel-a2a consumer creates, are sent as before. A `CamelA2ATaskId` header
 written as `taskId:configId` is still split at its first colon, and each of the two ids is encoded. If a route
@@ -170,7 +170,7 @@ The exchange then has no breadcrumb for the rest of the route, as before. Anothe
 header to a new value, which the exchange and the exchanges created from it then use.
 
 The exchange property is listed with the other exchange properties, for example in a trace, and it is one more MDC key
-with `camel.mdc.customExchangeProperties=*`.
+with `+camel.mdc.customExchangeProperties=*+`.
 
 None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as
 before.
@@ -192,6 +192,21 @@ Infinispan and Redis aggregation repositories and of `KeyValueAggregationReposit
 
 The `CamelRedeliveryMaxCounter` header is now only set on a recovered exchange when a `deadLetterUri` is set.
 
+=== camel-core - Aggregate EIP: completeAllOnStop completes the groups that form while the route or CamelContext stops
+
+With `completeAllOnStop` and no `completionInterval` or `completionTimeout` (or a completion timeout expression), a
+group that formed after a graceful stop of the route or the CamelContext started, for example from a message that a
+`seda` consumer routed during the shutdown wait, was not completed. The stop then waited for the whole shutdown timeout
+and was forced. On a stop of the CamelContext a memory aggregation repository then dropped the group; on a stop of the
+route the group stayed in the repository. Now the aggregator no longer counts its groups as pending once its route has
+no exchange in flight, so the shutdown wait ends, and such a group is completed before the deferred consumers stop, as
+with `forceCompletionOnStop`. The aggregated exchange is sent on during the stop, with `CamelAggregatedCompletedBy` set
+to `force`. On a stop of the CamelContext, if the aggregator sends to a route through an in-memory queue (such as
+`seda`), the consumer of that route has already drained its queue and stopped its threads when the group is completed,
+so the group is not delivered there and the stop runs out of time, as with `forceCompletionOnStop`. A `direct` route
+still gets the group, and so does any route that keeps running when only the route of the aggregator stops. With a
+`completionInterval` or `completionTimeout`, the stop still waits for it as before.
+
 === camel-opentelemetry-metrics - a summary value that does not give a number fails the exchange
 
 A `summary` with the `value` option (such as `+value=${body}+` or `+value=${header.amount}+`)
@@ -200,7 +215,7 @@ missing header. It now fails the exchange with an `IllegalArgumentException`, an
 A summary without a `value` option still records nothing.
 
 When an expression of the metric name, description, or attributes of any metric type (`counter`, `summary`, `timer`)
-fails, the exchange now also fails and the `CamelMetrics*` headers are removed. Before, these expressions were
+fails, the exchange now also fails and the `+CamelMetrics*+` headers are removed. Before, these expressions were
 evaluated outside the error handler, so a failing expression could leave the headers on the exchange.
 
 === camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
@@ -243,21 +258,21 @@ Blocking, asynchronous, and streaming turns now publish `SUBMITTED` and `WORKING
 A blocking continuation with `CamelA2AReplyType=message` now completes the existing task, matching asynchronous and streaming continuations. Previously the task could retain its earlier state, such as `INPUT_REQUIRED`. To keep a conversation open for more input, return a task with `CamelA2AReplyTaskState=TASK_STATE_INPUT_REQUIRED`.
 For both `SendMessage` and `SendStreamingMessage`, omit `message.contextId` on a continuation or send the stored context ID. A conflicting value now returns `InvalidParamsError`.
 
-For custom task stores and subscribers, `notifySubscribers`, `updateStatusAndNotify`, and `A2AProgress.emit*` can now return before `onEvent` runs. Another thread already delivering events for that task can invoke the callback in task order.
+For custom task stores and subscribers, `notifySubscribers`, `updateStatusAndNotify`, and `+A2AProgress.emit*+` can now return before `onEvent` runs. Another thread already delivering events for that task can invoke the callback in task order.
 
 Custom `A2ATaskStore` implementations with writers outside Camel's store lock must override `putIfNotTerminal` to check the current state and write atomically in the backing store. A losing writer returns `false` and preserves the terminal task.
 
 === camel-sql - a dynamic uri keeps the expression parameters of the query
 
 With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters
-of a `sql` query (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) now keep the text that is written in the uri, and
+of a `sql` query (`+:#${...}+`, `+:#$simple{...}+` and `+:#in:${...}+`) now keep the text that is written in the uri, and
 the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and
-their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")`
+their values became part of the query text, so `+toD("sql:select * from projects where project = :#${header.p}")+`
 looked up a parameter named after the value of the header.
 
 An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for
-example with `toD("sql:${header.myQuery}")` where the header holds `:#${...}`), now fails with a
-`ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`)
+example with `toD("sql:${header.myQuery}")` where the header holds `+:#${...}+`), now fails with a
+`ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`+:#name+`)
 in the computed uri work as before. A computed query that loads the SQL from a resource (`file:`, `classpath:`,
 `http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource.
 With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
@@ -307,7 +322,7 @@ it. The `KeyValueEntry` entity has a new `valueType` property, and its construct
 * Cassandra: add a `value_type text` column to the table (`camel_keyvalue` by default:
   `ALTER TABLE camel_keyvalue ADD value_type text;`) and truncate it.
 * Redis: each entry is now a Redis hash (field `v` the value, field `t` its type) instead of a Redis string, read
-  with `HGET <keyPrefix><key> v`. Delete the keys of the repository (`camel-kvr:*` by default). A key of an older
+  with `HGET <keyPrefix><key> v`. Delete the keys of the repository (`+camel-kvr:*+` by default). A key of an older
   version fails a `get` or `putIfAbsent` with an error that says so, and a `put` or `delete` replaces it.
 * Kafka: a put record of an older version removes its key from the cache, with a WARN. Use a new topic, or delete and
   create the topic again.
@@ -393,6 +408,21 @@ it was `Serializable`). Convert the body first.
 
 The default `replace` and `delete(key, expected)` of `KeyValueRepository` now match a stored `null` with an expected
 `null`, as the stores that override them do, and the default `putIfAbsent` no longer replaces a stored `null`.
+
+=== camel-core - bean constructor and factory method arguments resolve #name
+
+A constructor or factory method argument of a bean (`constructors` in the YAML and XML DSL, or the arguments of a
+`#class:` value in property binding) that is a plain `#name` now refers to the bean of that name in the registry, as
+`#bean:name` does. Before, the text `#name` was passed on: an argument of another type than `String` got `null` (for
+example `#kvStore` for the repository of `KeyValueIdempotentRepository` failed with "repository must be specified"),
+and a `String` argument got the text `#name`. Now a `String` argument still gets the text when there is no bean of
+that name, and an argument of another type fails with `NoSuchBeanException` instead of getting `null`.
+Note that when a bean of that name exists in the registry, a `String` argument gets that bean (converted to a
+`String`) and not the text: there is no escape for the text `#name` when it is also the name of a bean, so rename
+the bean or change the text.
+
+A `factoryBean` that refers to an existing bean by its id can now use an instance (non-static) factory method of that
+bean; before, only static methods were called.
 
 === camel-opentelemetry2 - OTEL_BAGGAGE_ headers removed
 
@@ -497,7 +527,7 @@ The inclusions and exclusions of a `SecurityConstraintMapping` are matched again
 context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on
 `netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/`
 or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start
-with a slash, such as `/*` and `/admin/*`, did not match it. The relative path now keeps its leading slash, and the
+with a slash, such as `+/*+` and `+/admin/*+`, did not match it. The relative path now keeps its leading slash, and the
 patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern
 restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix
 with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
@@ -511,7 +541,7 @@ absolute-form target that is not a valid URI now answers with status 404.
 === Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and
-`Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request
+`Access-Control-Allow-Origin` is left at its default `+*+`, the response no longer echoes the `Origin` of the request
 and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials,
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 This matches what `platform-http-vertx` and `camel-a2a` already do.
@@ -523,12 +553,12 @@ The `fileNameExtWhitelist` option of the HTTP consumers (`camel-servlet`, `camel
 concrete list was configured, an upload whose file name had no extension (for example `report`) or was a
 dot-file (for example `.config`) was still accepted, because the shared check treated a name with no extension
 as a match. The shared check now rejects a file name with no extension while a concrete list is configured. An
-unset list and `*` still accept every upload, and a listed extension is matched exactly and case-insensitively
+unset list and `+*+` still accept every upload, and a listed extension is matched exactly and case-insensitively
 as before. A multipart part that carries no file name at all, such as a plain form field, is not a file upload
 and is handled as before.
 
 A consumer that set `fileNameExtWhitelist` and relied on uploads with no extension passing through should
-widen the list explicitly, for example by adding the expected extensions or by using `*` to accept every name.
+widen the list explicitly, for example by adding the expected extensions or by using `+*+` to accept every name.
 This matches the behaviour already applied by `camel-platform-http-starter`.
 
 === camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
@@ -717,7 +747,7 @@ Only standard account-key connection strings (`DefaultEndpointsProtocol=...;Acco
 
 === camel-pqc - default-material accessors and provider resolution
 
-The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing
+The `+PQCDefault*Material+` helper classes now initialize their default cryptographic material lazily. Their backing
 fields (`keyPair`, `signer`, `keyGenerator` and `generator`) are private. Application code that accessed those fields
 directly must migrate to the corresponding accessors, for example `getKeyPair()`, `getSigner()`,
 `getKeyGenerator()` and `getGenerator()`. Hybrid material holders expose the specific accessors for their classical and
@@ -780,7 +810,7 @@ before. A custom `KeyLifecycleManager` should compare `KeyMetadata.getAge()` wit
 `classicalKeyPair` and `classicalSigner` are no longer autowired. A single `KeyPair` or `Signature` bean in the
 registry filled both the PQC and the classical slot, so one half of a hybrid operation got a key (or `Signature`) of
 the wrong algorithm. Set `classicalKeyPair` and `classicalSigner` explicitly (for example
-`classicalKeyPair=#myEcKeyPair`) when you relied on autowiring. `classicalKeyAgreement` is still autowired, as no PQC
+`+classicalKeyPair=#myEcKeyPair+`) when you relied on autowiring. `classicalKeyAgreement` is still autowired, as no PQC
 option has its type.
 
 With `keyRotationSchedulerEnabled=true` and no `keyLifecycleManager` on the component, a manager set on endpoints now
@@ -799,7 +829,7 @@ documented as `String`.
 === camel-kafka, camel-kafka-share - sslContextParameters now configures the complete TLS engine
 
 The Kafka components now create their TLS engines from the complete `SSLContext` produced by Camel's
-`sslContextParameters`, rather than translating a subset of the parameters into Kafka `ssl.*` properties. This applies
+`sslContextParameters`, rather than translating a subset of the parameters into Kafka `+ssl.*+` properties. This applies
 whether the parameters are configured on the endpoint or supplied through the global SSL context
 (`useGlobalSslContextParameters`). Key and trust managers, cipher suites, enabled protocols, named groups, signature
 schemes and Camel's post-quantum named-group preference (when available) are now applied. A `KeyManager` supplied
@@ -820,7 +850,7 @@ post-quantum named-group preference is also applied when supported by the JVM. T
 in the 4.24 upgrade guide is no longer needed when using `sslContextParameters`; those JVM-wide properties may still
 be relevant to other TLS clients.
 
-Without `sslContextParameters`, the existing Kafka `ssl.*` endpoint options and `additionalProperties` behavior is
+Without `sslContextParameters`, the existing Kafka `+ssl.*+` endpoint options and `additionalProperties` behavior is
 unchanged.
 
 === camel-iggy - sslContextParameters fails the endpoint
@@ -831,7 +861,7 @@ store, key store (client certificate), protocols and cipher suites were not used
 with `tlsCertificatePath` or the default trust store of the JVM. An endpoint with `sslContextParameters`, or with
 `useGlobalSslContextParameters=true` and a global `SSLContextParameters`, now fails to start. Remove the option, and
 use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the
-default trust store of the JVM, which the `javax.net.ssl.*` system properties configure.
+default trust store of the JVM, which the `+javax.net.ssl.*+` system properties configure.
 
 === camel-openai - oauthProfile takes precedence over apiKey
 
@@ -842,7 +872,7 @@ relying on `apiKey` taking precedence must remove the `oauthProfile` option or s
 resolution order.
 
 Additionally, a misconfigured `oauthProfile` on the OpenAI API client (the `oauthProfile` option on the endpoint
-itself, not on a nested `mcpServer.*`) will only be reported on the first exchange rather than at route startup. This
+itself, not on a nested `+mcpServer.*+`) will only be reported on the first exchange rather than at route startup. This
 is an intentional trade-off that enables short-lived token refresh.
 
 === camel-openai - embeddings fails a Map or POJO body, or List element, instead of embedding its toString()
@@ -1037,7 +1067,7 @@ another value in `anything-but`.
 A value outside an array matches nothing. The page wraps each value in an array, and says that a `prefix` object outside
 an array fails to match. Before, the producer read a text, a number or a boolean outside an array as an exact value. It
 read a `prefix` object there as a prefix, and dropped the other objects. An empty array matches nothing too, also in
-`anything-but`. Before, the producer dropped the empty arrays. The text `*` in a rule is a literal character, as the
+`anything-but`. Before, the producer dropped the empty arrays. The text `+*+` in a rule is a literal character, as the
 page says. Before, it matched every source or type. `validateEventType` no longer takes the exact source of a rule as a
 prefix. Before, an event from `app.orders-test` passed the type check of a rule for `app.orders`. The two checks now
 match the source and the type as the event carries them. Before, they trimmed both first. So a type that ends with a
@@ -1057,7 +1087,7 @@ that filled the cache. A failed check of `allowedEventSources` now leaves the bu
 TTL. The cache keeps the rules and no result of a check, so each message still runs every check. A new or changed rule
 takes effect when that entry expires. Before, the producer cached nothing after such a failure. The messages that list
 the known sources or types now show the values as the rules write them, in JSON. Before, they showed a prefix as
-`acs.*`.
+`+acs.*+`.
 
 For a `Map` body and a JSON text body, the SDK percent-encodes each character of the source outside ASCII. So the source
 `app.café` goes out as `app.caf%C3%A9`, as before. `allowedEventSources`, `validateEventSource` and `validateEventType`
@@ -1291,7 +1321,7 @@ already runs on its port fails to start. An `http` or `ws` endpoint that gets an
 the component, still starts the server with TLS, and now logs a warning.
 
 A handler bean of the `handlers` option can now be shared by several endpoints, for example with
-`restConfiguration().endpointProperty("handlers", "#myHandler")`: each request continues with the handlers, options
+`+restConfiguration().endpointProperty("handlers", "#myHandler")+`: each request continues with the handlers, options
 and route of the endpoint it was sent to. Before, the endpoint that started last set the next handler of the bean, so
 the requests to the other endpoints that use the bean continued with the handlers, options and route of that endpoint.
 A handler bean now always gets an internal handler as its next handler, which continues with the chain of the
@@ -1378,7 +1408,7 @@ name (`CamelServiceNowTable` header or `table` option), the record id (`CamelSer
 and the cart item id of the service catalog cart (`CamelServiceNowUserId` and `CamelServiceNowCartItemId` headers),
 the API version (`CamelServiceNowApiVersion` header or `apiVersion` option), and the `table` and `sys_id` of the
 import result that `retrieveTargetRecordOnImport` reads back. The value is percent-encoded as UTF-8: a `/`, `:`,
-`?`, `#` or `%` is sent as `%XX`, and a space as `%20`. Before, the values were put into the path as they were, so a
+`?`, `+#+` or `%` is sent as `%XX`, and a space as `%20`. Before, the values were put into the path as they were, so a
 value with a `/` was sent as several segments, and a `%XX` sequence in a value was sent as an escape instead of as
 its characters. A value of `.` or `..` now fails the exchange with an `IllegalArgumentException` before any request
 is sent. Values made of letters, digits and `_`, such as sys_ids, table names and API versions like `v1`, are sent as
@@ -1502,7 +1532,7 @@ With the file schema history, `schemaHistoryInternalFileFilename` is required: a
 endpoint is created, with `Required field 'schemaHistoryInternalFileFilename' must be set`. Set it to the file the
 schema history is saved to, such as `data/history-file-1.dat`. To keep the Kafka schema history, set
 `schemaHistoryInternal=io.debezium.storage.kafka.history.KafkaSchemaHistory` explicitly, with its
-`additionalProperties.schema.history.internal.kafka.*` settings as before.
+`+additionalProperties.schema.history.internal.kafka.*+` settings as before.
 
 === camel-infinispan - no longer depends on infinispan-query
 
@@ -1606,7 +1636,7 @@ The endpoint options `pkChunking`, `pkChunkingChunkSize`, `pkChunkingParent`, an
 no effect because they were not included in the value map read by the Bulk API processor. They are now forwarded as
 the `Sforce-Enable-PKChunking` request header when `pkChunking=true` is set.
 
-If you rely on `pkChunking*` options being silently ignored — for example if you set them in an endpoint URI but
+If you rely on `+pkChunking*+` options being silently ignored — for example if you set them in an endpoint URI but
 intended jobs to run without chunking — remove those options or set `pkChunking=false` to restore the previous
 behaviour.
 
@@ -1667,17 +1697,17 @@ plain `?` placeholders, unless it also overrides `createPopulateIterator`.
 
 With `outputClass`, the `jdbc` and `spring-jdbc` producers now set the value of each column on the bean as the JDBC
 driver returns it, converted to the type of the property, with every `outputType`. Before, the row was bound onto the
-bean like endpoint options, so a text value with `{{` `}}` or a value that starts with `#` was resolved as a property
-placeholder or a bean reference: for example `#bean:name` or `#name` was replaced by the bean of that name in the
+bean like endpoint options, so a text value with `{{` `}}` or a value that starts with `+#+` was resolved as a property
+placeholder or a bean reference: for example `+#bean:name+` or `+#name+` was replaced by the bean of that name in the
 registry, and a value with a placeholder of a property that does not exist failed the exchange. A route that needs
 such a value resolved does it after the `jdbc` endpoint, for example in a processor.
 
 === camel-sql - with allowNamedParameters=false, :#name text in the query is not a named parameter
 
-With `allowNamedParameters=false`, a query that contains the text `:#name` (for example inside a string literal) was
+With `allowNamedParameters=false`, a query that contains the text `+:#name+` (for example inside a string literal) was
 still read as a query with named parameters: its parameters took the values of those names, or the exchange failed
 with `Cannot find key [name]`. Its parameters now take their values, in order, from the message body, as in any query
-without named parameters, and text such as `:#${header.name}` is no longer evaluated as a Simple expression. The same
+without named parameters, and text such as `+:#${header.name}+` is no longer evaluated as a Simple expression. The same
 applies to the text `:?name` in a query that `useMessageBodyForSql=true` takes from the message body: its parameters
 take their values, in order, from the `CamelSqlParameters` header.
 
@@ -1709,7 +1739,7 @@ JAX-WS `MessageContext`) reads it from the protocol headers instead, which JAX-W
 for each header of the reply: read them from `MessageContext.HTTP_RESPONSE_HEADERS`. The `Content-Type` and
 `CamelHttpResponseCode` headers still set the content type and the response code of the CXF message, and the HTTP
 request data that the destination sets on the CXF message (request URI, base path, method, path, query string, `Accept`
-and encoding) does not change. Other headers that the `HeaderFilterStrategy` filters out, for example the `Camel*`
+and encoding) does not change. Other headers that the `HeaderFilterStrategy` filters out, for example the `+Camel*+`
 headers with the default strategy of the `CamelTransportFactory`, no longer reach CXF. Set the CXF properties that a
 service or a client needs on the CXF endpoint, for example with `<jaxws:properties>`, or in a CXF interceptor.
 
@@ -1800,14 +1830,14 @@ timeouts should count toward opening the circuit.
 === camel-aws-secrets-manager and camel-aws-parameter-store
 
 The environment variable names for the AWS profile-credentials provider, SQS notification,
-SQS queue URL, and endpoint override settings previously used the wrong `CAMEL_AWS_VAULT_*`
-prefix. The correct prefix is `CAMEL_VAULT_AWS_*`, consistent with all other AWS Vault
+SQS queue URL, and endpoint override settings previously used the wrong `+CAMEL_AWS_VAULT_*+`
+prefix. The correct prefix is `+CAMEL_VAULT_AWS_*+`, consistent with all other AWS Vault
 environment variables.
 
 The old names (`CAMEL_AWS_VAULT_PROFILE_NAME`, `CAMEL_AWS_VAULT_SQS_QUEUE_URL`,
 `CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION`, `CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT`,
 `CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE`) are still accepted as a fallback but are
-deprecated. Update your environment to use the `CAMEL_VAULT_AWS_*` spellings.
+deprecated. Update your environment to use the `+CAMEL_VAULT_AWS_*+` spellings.
 
 === camel-xml-io-dsl - legacy Spring XML <beans> and OSGi <blueprint> files removed
 
@@ -1825,7 +1855,7 @@ Legacy Spring XML <beans> and OSGi <blueprint> XML is not supported by the XML D
 
 To migrate:
 
-* Declare the beans with Camel's own `<bean>` elements in the `<camel>` file. Use `#bean:name` to refer to another
+* Declare the beans with Camel's own `<bean>` elements in the `<camel>` file. Use `+#bean:name+` to refer to another
   bean. For example, the Spring bean:
 +
 [source,xml]
@@ -1886,8 +1916,8 @@ no longer turns on virtual threads when the OS environment variables are disable
 
 The `usePlaceholder` option of a `sql` endpoint now applies to the query in the URI and to the `onConsume`,
 `onConsumeFailed` and `onConsumeBatchComplete` queries. Before, these queries followed only the `usePlaceholder`
-option of the component, so `usePlaceholder=false` on the endpoint did not keep a `#` in them. An endpoint with
-`usePlaceholder=false` now sends `#` to the database as is: replace it with `?` in such a query.
+option of the component, so `usePlaceholder=false` on the endpoint did not keep a `+#+` in them. An endpoint with
+`usePlaceholder=false` now sends `+#+` to the database as is: replace it with `?` in such a query.
 
 The `sql` consumer no longer resets `template.maxRows` when `maxMessagesPerPoll` is not set (`0`, the default), so
 `template.maxRows` now limits the rows of a poll. When `maxMessagesPerPoll` is set, it still takes precedence.
@@ -1900,7 +1930,7 @@ With `outputType=StreamList`, the `sql` producer now reads the generated keys wh
 header is `true`, into the `CamelSqlGeneratedKeyRows` and `CamelSqlGeneratedKeysRowCount` headers.
 
 With `batch=true`, the `sql-stored` producer now evaluates a simple expression of an IN parameter (such as
-`+${body[num]}+`) with the batch item as the message body, as `:#name` already did. Before, `+${body}+` referred to the
+`+${body[num]}+`) with the batch item as the message body, as `+:#name+` already did. Before, `+${body}+` referred to the
 whole message body, so every item got the same value.
 
 === camel-as2 - the sslContextParameters of the component are used
@@ -2008,7 +2038,7 @@ file with a route configuration.
 
 As a result, reloading a file with a global route configuration now replaces the old one, and
 `removeRouteConfiguration` of a global route configuration removes it. Before, the old copy stayed in the list under a
-generated id, and still applied to routes with `routeConfigurationId="*"` or a pattern.
+generated id, and still applied to routes with `+routeConfigurationId="*"+` or a pattern.
 `getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
 returns the first global route configuration.
 
@@ -2191,7 +2221,7 @@ parameters, whatever the case of their names. A firewall that only allows the co
 connections on that range. A range that is not `min-max`, with both ports from 1 to 65535 and min not higher than
 max, now fails when the consumer or producer is created; before, the client ignored it. Active mode settings made on a
 custom `ftpClient` bean are still reset when the client connects: use these options instead.
-* An `ftpClientConfig.*` parameter without an `ftpClientConfig` bean no longer turns off the detection of the system
+* An `+ftpClientConfig.*+` parameter without an `ftpClientConfig` bean no longer turns off the detection of the system
 type of the server: Camel now creates the `FTPClientConfig` with an empty system type, so the client still sends the
 `SYST` command to pick the parser of the directory listings. Before, it was the UNIX system type. To keep the UNIX
 parser, configure an `ftpClientConfig` bean created with `new FTPClientConfig(FTPClientConfig.SYST_UNIX)`.
@@ -2214,7 +2244,7 @@ locks never create a marker file. A uri that sets it still works, and the option
 DSL builders of these components no longer have a `readLockMarkerFile` method: remove the call.
 * sftp, mina-sftp: `knownHostsFile` and `knownHostsUri` are no longer marked as secret, as they are the location of a
 file, so tools no longer mask their values.
-* The ftps client no longer calls `setNeedClientAuth(true)` when `ftpClient.keyStore.*` is set: this setting of Apache
+* The ftps client no longer calls `setNeedClientAuth(true)` when `+ftpClient.keyStore.*+` is set: this setting of Apache
 Commons Net only applies when the client works in server mode (`ftpClient.useClientMode=false`), where it required a
 certificate from the FTP server.
 
@@ -2423,7 +2453,7 @@ as Vert.x does not keep the raw body of a multipart request, the message body is
 fails.
 
 Unchanged: a consumer whose `consumes` is not set (and not derived from the binding mode), contains a form content
-type or contains a wildcard (such as `application/*` or `*/*`) still decodes a form body with these limits, also
+type or contains a wildcard (such as `+application/*+` or `+*/*+`) still decodes a form body with these limits, also
 when `consumes` names only the other form content type than the one of the request. With
 `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes`
 accepts no form with 415 before the body is read, as before; a contract-first API with
@@ -2478,3 +2508,11 @@ The `XmlStringHelper` class, added in Camel 4.24 for the XML functions of the Si
 `org.apache.camel.util.xml` to `org.apache.camel.util.xml.helper`. The `org.apache.camel.util.xml` package belongs to
 `camel-xml-jaxp`, so the class split that package across two JARs. Code that uses `XmlStringHelper` directly must
 change its import to `org.apache.camel.util.xml.helper.XmlStringHelper`.
+
+=== camel-telegram - a callback query sets the CamelTelegramChatId header
+
+The `telegram` consumer now sets the `CamelTelegramChatId` header for a callback query, from a button of an inline
+keyboard of a message, to the chat of that message. Before, the header was set only for a received message or channel
+post. A route that sends a reply to a `telegram` producer with a `chatId` option now sends it to the chat of the button,
+as the header takes precedence over the option. Remove the header before the producer to keep sending to the chat of
+the `chatId` option.
