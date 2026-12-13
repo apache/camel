@@ -265,9 +265,15 @@ A wrong password fails the exchange with a `net.lingala.zip4j.exception.ZipExcep
 `usingIterator`, as the cause of a `RuntimeCamelException` raised while splitting). Its message tells where the
 password comes from, the `CamelZipFilePassword` header or the `password` option, but not the password. As ZipCrypto
 checks a password with only one check byte, a wrong password with `ZIP_STANDARD` is sometimes detected only at the end
-of the entry, as a checksum mismatch or as data that cannot be decompressed, reported with the same exception. Data
-that is not a zip file, an empty file, and a damaged or truncated zip file fail with an `IllegalStateException`. With
-`usingIterator`, the entries before the damaged one have already been split when the exchange fails.
+of the entry, as a checksum mismatch or as data that cannot be decompressed, reported with the same exception. AES
+checks a password with a 2-byte verifier, so about 1 in 65536 wrong passwords passes it: such a password fails at the
+end of the entry, where the authentication code of its data does not match, or earlier when what it decrypts to cannot
+be decompressed. An AES entry whose encrypted data was changed fails in the same way, so both are reported with the
+same `WRONG_PASSWORD` exception, which says "wrong password, or damaged data". Data that is not a zip file, an empty
+file, and a damaged or truncated zip file fail with an `IllegalStateException`. With a password, the zip file must end
+with its end of central directory record (and its comment): bytes appended after it fail with an
+`IllegalStateException` too, where they are ignored without a password. With `usingIterator`, the entries before the
+damaged one have already been split when the exchange fails.
 
 NOTE: AES encrypted zip files can be opened with 7-Zip, WinZip and other tools that support the WinZip AES encryption,
 but not with Info-ZIP `unzip` 6.0, the `unzip` command of most Linux distributions and of macOS.

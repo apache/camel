@@ -27,6 +27,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.zip.DataFormatException;
 
 import net.lingala.zip4j.exception.ZipException;
 import net.lingala.zip4j.io.inputstream.ZipInputStream;
@@ -202,7 +203,10 @@ public class ZipIterator implements Iterator<Message>, Closeable {
                     try {
                         size = IOHelper.copy(zipInputStream, cos, IOHelper.DEFAULT_BUFFER_SIZE, false, maxDecompressedSize);
                     } catch (IOException e) {
-                        throw password != null ? readFailure(e, zipFileName, passwordSource) : e;
+                        if (password != null) {
+                            throwReadFailure(e, zipFileName, currentEntry.encrypted(), passwordSource);
+                        }
+                        throw e;
                     }
                     // the size of this entry, not the one of the archive the headers are copied from
                     answer.setHeader(Exchange.FILE_LENGTH, size);
@@ -245,11 +249,11 @@ public class ZipIterator implements Iterator<Message>, Closeable {
 
     private Entry readNextEntry() throws IOException {
         if (zipInputStream instanceof ZipInputStream encrypted) {
-            LocalFileHeader header;
+            LocalFileHeader header = null;
             try {
                 header = encrypted.getNextEntry();
             } catch (IOException e) {
-                throw readFailure(e, null, passwordSource);
+                throwReadFailure(e, null, false, passwordSource);
             }
             if (header == null) {
                 if (endCheck != null) {
@@ -260,13 +264,13 @@ public class ZipIterator implements Iterator<Message>, Closeable {
             }
             entriesRead++;
             checkEncrypted(header, allowUnencrypted);
-            return new Entry(header.getFileName(), header.isDirectory());
+            return new Entry(header.getFileName(), header.isDirectory(), header.isEncrypted());
         }
         ZipArchiveEntry entry = ((ZipArchiveInputStream) zipInputStream).getNextEntry();
-        return entry == null ? null : new Entry(entry.getName(), entry.isDirectory());
+        return entry == null ? null : new Entry(entry.getName(), entry.isDirectory(), false);
     }
 
-    private record Entry(String name, boolean directory) {
+    private record Entry(String name, boolean directory, boolean encrypted) {
     }
 
     /**
@@ -287,26 +291,44 @@ public class ZipIterator implements Iterator<Message>, Closeable {
     }
 
     /**
-     * The exception for an error of zip4j while reading with a password. zip4j reports a wrong password, and the
-     * garbage that a wrong ZipCrypto password can decrypt to, as WRONG_PASSWORD: that one is returned, with the entry
-     * and where the password comes from (never the password). Its other errors, and the end of the data in an entry,
-     * mean a damaged or truncated zip file, thrown as an IllegalStateException, as for data that is not a zip file. Any
-     * other IOException, such as the maximum decompressed size, is returned as is.
+     * Throws the exception for an error of zip4j while reading with a password, in every case.
+     * <ul>
+     * <li>A wrong password, and the garbage that a wrong ZipCrypto password can decrypt to, are reported by zip4j as
+     * WRONG_PASSWORD. For an AES entry, zip4j reports a wrong password that passes the 2-byte verifier (about 1 in
+     * 65536), and data that was changed, as a plain IOException: the authentication code at the end of the entry does
+     * not match, or the decrypted data cannot be decompressed. All of these are thrown as a WRONG_PASSWORD
+     * ZipException, with the entry and where the password comes from (never the password).</li>
+     * <li>The other errors of zip4j, and the end of the data in an entry, mean a damaged or truncated zip file, thrown
+     * as an IllegalStateException, as for data that is not a zip file.</li>
+     * <li>Any other IOException, such as the maximum decompressed size, is thrown as is.</li>
+     * </ul>
      *
      * @param entryName the entry being read, or null when the error comes before its name is known
+     * @param encrypted whether the entry being read is encrypted
      */
-    static IOException readFailure(IOException e, String entryName, String passwordSource) {
-        if (e instanceof ZipException zipException && zipException.getType() == ZipException.Type.WRONG_PASSWORD) {
+    static void throwReadFailure(IOException e, String entryName, boolean encrypted, String passwordSource)
+            throws IOException {
+        if (e instanceof ZipException zipException && zipException.getType() == ZipException.Type.WRONG_PASSWORD
+                || encrypted && isAesFailure(e)) {
             String entry = entryName != null ? "the zip entry " + entryName : "a zip entry";
-            return new ZipException(
+            throw new ZipException(
                     "Unable to decrypt " + entry + ": wrong password (from " + passwordSource + "), or damaged data. "
-                                    + e.getMessage(),
+                                   + e.getMessage(),
                     e, ZipException.Type.WRONG_PASSWORD);
         }
-        if (e instanceof ZipException || e instanceof EOFException) {
+        if (e instanceof ZipException || e instanceof EOFException || e.getCause() instanceof DataFormatException) {
             throw new IllegalStateException("Unable to unzip the file, it may be corrupted: " + e.getMessage(), e);
         }
-        return e;
+        throw e;
+    }
+
+    /**
+     * Whether zip4j failed to authenticate or to decompress what it decrypted: it has no type for these, only the
+     * message of AesCipherInputStream, and the DataFormatException of its InflaterInputStream.
+     */
+    private static boolean isAesFailure(IOException e) {
+        return e.getCause() instanceof DataFormatException
+                || e.getMessage() != null && e.getMessage().endsWith("aes verification failed");
     }
 
     @Override

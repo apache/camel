@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.zip.DataFormatException;
 
 import net.lingala.zip4j.exception.ZipException;
 import net.lingala.zip4j.io.inputstream.ZipInputStream;
@@ -364,6 +365,67 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
         assertFalse(header.getMessage().contains("another-password"), "the password must not be in the error");
     }
 
+    // AES checks a wrong password with a 2-byte verifier, so about 1 in 65536 wrong passwords pass it: those, and an
+    // entry whose encrypted data was changed, fail the authentication code at the end of the entry, which zip4j reports
+    // as a plain IOException. AES-CTR flips the same bit in the decrypted data, so the damage is the same at each run.
+
+    @Test
+    public void testUnmarshalAesTamperedStoredEntry() {
+        byte[] zip = tamperFirstEntry(zip(EncryptionMethod.AES, null, CompressionMethod.STORE, PASSWORD, "a.txt", TEXT));
+
+        ZipException e = assertWrongPassword("direct:unmarshal", zip, null);
+
+        assertTrue(e.getMessage().startsWith("Unable to decrypt the zip entry a.txt: wrong password"), e.getMessage());
+    }
+
+    @Test
+    public void testUnmarshalAesTamperedDeflatedEntry() {
+        byte[] zip = tamperFirstEntry(zip(EncryptionMethod.AES, PASSWORD, "a.txt", randomText(1, 10_000)));
+
+        ZipException e = assertWrongPassword("direct:unmarshal", zip, null);
+
+        assertTrue(e.getMessage().startsWith("Unable to decrypt the zip entry a.txt: wrong password"), e.getMessage());
+    }
+
+    @Test
+    public void testUnmarshalAesTamperedCannotBeDecompressed() {
+        // the damaged deflate data fails to decompress before the authentication code at the end of the entry is checked
+        byte[] zip = tamperFirstEntry(zip(EncryptionMethod.AES, PASSWORD, "a.txt", randomText(1, 10_000)), 16 + 2, 0,
+                0x06);
+
+        ZipException e = assertWrongPassword("direct:unmarshal", zip, null);
+
+        assertTrue(e.getMessage().startsWith("Unable to decrypt the zip entry a.txt: wrong password"), e.getMessage());
+        assertNotNull(ObjectHelper.getException(DataFormatException.class, e), "expected a DataFormatException in " + e);
+    }
+
+    @Test
+    public void testUnmarshalUnencryptedDamagedIsNotAWrongPassword() {
+        // the same damage without encryption cannot come from the password
+        byte[] zip = tamperFirstEntry(zip(null, null, "a.txt", randomText(1, 10_000)), 0, 0, 0x06);
+
+        Exchange out = template.send("direct:unmarshalAllowUnencrypted", e -> e.getIn().setBody(zip));
+
+        IllegalStateException cause = ObjectHelper.getException(IllegalStateException.class, out.getException());
+        assertNotNull(cause, "expected an IllegalStateException but got " + out.getException());
+        assertTrue(cause.getMessage().startsWith("Unable to unzip the file, it may be corrupted: "), cause.getMessage());
+        assertInstanceOf(DataFormatException.class, cause.getCause().getCause());
+        assertNull(ObjectHelper.getException(ZipException.class, out.getException()), "not a wrong password");
+    }
+
+    @Test
+    public void testSplitAesTamperedEntry() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:split");
+        mock.expectedMessageCount(0);
+
+        byte[] zip = tamperFirstEntry(zip(EncryptionMethod.AES, null, CompressionMethod.STORE, PASSWORD, "a.txt", TEXT));
+
+        ZipException e = assertWrongPassword("direct:split", zip, null);
+
+        assertTrue(e.getMessage().startsWith("Unable to decrypt the zip entry a.txt: wrong password"), e.getMessage());
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
     // ZipCrypto checks a wrong password with one byte of the decrypted encryption header, so about 2 in 256 wrong
     // passwords pass that check: they must still fail, at the end of the entry or when the garbage cannot be decompressed.
     // zip4j writes a random encryption header, so these zip files, and a wrong password that passes the check for each,
@@ -526,6 +588,18 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
     }
 
     @Test
+    public void testUnmarshalBytesAfterTheEndRecord() {
+        // as documented: with a password the end record must end the file, without one the extra bytes are ignored
+        byte[] encrypted = zip(EncryptionMethod.AES, PASSWORD, "hello.txt", TEXT);
+        byte[] plain = zip(null, null, "hello.txt", TEXT);
+        byte[] garbage = "appended".getBytes(StandardCharsets.UTF_8);
+
+        assertCorrupted("direct:unmarshal", concat(encrypted, garbage),
+                "it does not end with a zip end of central directory record.");
+        assertEquals(TEXT, template.requestBody("direct:unmarshalNoPassword", concat(plain, garbage), String.class));
+    }
+
+    @Test
     public void testUnmarshalEmptyZipFile() throws Exception {
         // as without a password: a zip file without entries cannot be unmarshalled to one file
         try (InputStream empty = getClass().getResourceAsStream("/empty.zip")) {
@@ -536,7 +610,31 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
         }
     }
 
+    @Test
+    public void testUnmarshalStripsThePathOfTheEntryName() {
+        // CAMEL-24293: the entry name is attacker-influenced, also when it is encrypted (the name is not)
+        Exchange out = template.request("direct:unmarshal",
+                e -> e.getIn().setBody(zip(EncryptionMethod.AES, PASSWORD, "../../evil.txt", TEXT)));
+
+        assertNull(out.getException());
+        assertEquals("evil.txt", out.getMessage().getHeader(Exchange.FILE_NAME));
+        assertEquals(TEXT, out.getMessage().getBody(String.class));
+    }
+
     // usingIterator
+
+    @Test
+    public void testSplitStripsThePathOfTheEntryName() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:split");
+        mock.expectedBodiesReceived(TEXT);
+        mock.expectedHeaderReceived(Exchange.FILE_NAME, "evil.txt");
+        // the full name stays on its own header
+        mock.expectedHeaderReceived("zipFileName", "../../evil.txt");
+
+        template.sendBody("direct:split", zip(EncryptionMethod.AES, PASSWORD, "../../evil.txt", TEXT));
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
 
     @Test
     public void testSplitEncrypted() throws Exception {
@@ -1059,6 +1157,12 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
         return answer;
     }
 
+    private static byte[] concat(byte[] first, byte[] second) {
+        byte[] answer = Arrays.copyOf(first, first.length + second.length);
+        System.arraycopy(second, 0, answer, first.length, second.length);
+        return answer;
+    }
+
     private static String randomText(long seed, int length) {
         Random random = new Random(seed);
         StringBuilder sb = new StringBuilder(length);
@@ -1094,6 +1198,39 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
             }
         }
         throw new IllegalStateException("The zip file has no second entry");
+    }
+
+    /**
+     * Flips a bit in the middle of the encrypted data of the first entry, an AES-256 one, as a damaged transfer or an
+     * attacker would. The data follows the local file header and the 16-byte salt and 2-byte password verifier, and is
+     * followed by the 10-byte authentication code.
+     */
+    private static byte[] tamperFirstEntry(byte[] zip) {
+        return tamperFirstEntry(zip, 16 + 2, 10, 0x01);
+    }
+
+    /**
+     * Flips the bits of the mask in the middle of the data of the first entry, or at its start when there is no room
+     * after the given header and trailer, as a damaged transfer or an attacker would. zip4j writes the sizes in a data
+     * descriptor, so the size is read from the central directory.
+     *
+     * @param header  the bytes before the data, such as the salt and the password verifier of AES
+     * @param trailer the bytes after the data, such as the authentication code of AES, or 0 to flip the first byte
+     */
+    private static byte[] tamperFirstEntry(byte[] zip, int header, int trailer, int mask) {
+        int nameLength = (zip[26] & 0xff) | (zip[27] & 0xff) << 8;
+        int extraLength = (zip[28] & 0xff) | (zip[29] & 0xff) << 8;
+        int central = -1;
+        for (int i = 0; i < zip.length - 3 && central < 0; i++) {
+            if (zip[i] == 'P' && zip[i + 1] == 'K' && zip[i + 2] == 1 && zip[i + 3] == 2) {
+                central = i;
+            }
+        }
+        int compressedSize = (zip[central + 20] & 0xff) | (zip[central + 21] & 0xff) << 8
+                             | (zip[central + 22] & 0xff) << 16 | (zip[central + 23] & 0xff) << 24;
+        int data = 30 + nameLength + extraLength + header;
+        zip[data + (trailer == 0 ? 0 : (compressedSize - header - trailer) / 2)] ^= (byte) mask;
+        return zip;
     }
 
     private static byte[] zip(EncryptionMethod method, String password, String... namesAndContents) {

@@ -86,7 +86,7 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
     private boolean allowEmptyDirectory;
     private boolean preservePathElements;
     private long maxDecompressedSize = DEFAULT_MAXIMUM_DECOMPRESSED_SIZE;
-    @Metadata(label = "security", secret = true)
+    @Metadata(label = "security", security = "secret")
     private String password;
     private String encryptionMethod = "AES";
     private int aesKeyStrength = 256;
@@ -310,6 +310,7 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
 
         // the entry being read, for the error of a wrong password
         String entryName = null;
+        boolean entryEncrypted = false;
         try {
             // skip the folder entries, as an archive of a folder with one file has an entry for the folder too
             LocalFileHeader file = null;
@@ -327,8 +328,10 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
                 ZipIterator.checkEncrypted(entry, allowUnencrypted);
                 exchange.getMessage().setHeader(FILE_NAME, FileUtil.stripPath(entry.getFileName()));
                 entryName = entry.getFileName();
+                entryEncrypted = entry.isEncrypted();
                 IOHelper.copy(zis, osb, IOHelper.DEFAULT_BUFFER_SIZE, false, maxDecompressedSize);
                 entryName = null;
+                entryEncrypted = false;
             }
             // zip4j ends the entries at a damaged header or at data that is not a zip file, without an error
             endCheck.verify(entries);
@@ -338,7 +341,8 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
 
             return osb.build();
         } catch (IOException e) {
-            throw ZipIterator.readFailure(e, entryName, passwordSource);
+            ZipIterator.throwReadFailure(e, entryName, entryEncrypted, passwordSource);
+            throw e;
         } finally {
             IOHelper.close(osb, zis, bis);
             Arrays.fill(zipPassword, '\0');
