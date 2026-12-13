@@ -175,6 +175,14 @@ with `+camel.mdc.customExchangeProperties=*+`.
 None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as
 before.
 
+=== camel-core - a failure before the first step is reported at the route input
+
+When an exchange fails before the first step of a route runs, such as an invalid request body in the rest-dsl binding,
+a failed input type validation, or a consumer failure with `bridgeErrorHandler`, the failure is now reported at the
+route input: the `Failed delivery ... at` log, and the `CamelFailureNodeId` and `CamelFailureLocation` exchange
+properties, name the route id and the line of its `from`. Before, they named the first step of the route, which did
+not run.
+
 === camel-core - duplicate node ids inside transacted and saga are detected
 
 The check for duplicate node ids now also looks at the steps inside a `transacted` and a `saga`. Before, these steps
