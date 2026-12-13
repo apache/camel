@@ -1050,7 +1050,6 @@ accept `nameOrPid`). A call that names the integration with another argument the
 
 | `camel_runtime_startup_steps`
 | Startup recorder steps with duration, level and type (requires `camel.main.startup-recorder=backlog`).
-
 |===
 
 ==== Chaos
@@ -1250,7 +1249,6 @@ a| Trace how a running application used AI. The answer starts with the GenAI cal
 
 | `camel_runtime_browse`
 | Browse messages in a Camel endpoint (e.g., messages queued in a SEDA endpoint).
-
 |===
 
 == Available Prompts

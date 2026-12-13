@@ -1008,14 +1008,16 @@ removed Kamelets and what to use instead. To keep the old catalog, run with `--k
 These tools of the Camel CLI MCP server (`camel mcp`) are removed:
 
 * `camel_catalog_docs`: it listed the names of the documentation pages of the catalog. `camel_catalog_find` finds
-  the components, EIPs, languages, data formats and Kamelets by name or description, and `camel_catalog_doc` returns
-  their documentation, the AsciiDoc page with `includeDoc=true`. It still takes a page name such as
-  `kafka-component` or `split-eip`.
+  the components, EIPs, languages and data formats by name, alias or title, and the Kamelets also by description.
+  `camel_catalog_doc` returns the documentation of a component, EIP, language or data format, with the AsciiDoc page
+  when `includeDoc=true`, and also takes a page name such as `kafka-component` or `split-eip`. The two names the
+  list added that are not pages of the catalog are `camel_catalog_doc` names as well: `rest-dsl` for the Rest DSL
+  pages of the user manual, and `citrus-test` for the Citrus YAML test DSL.
 * `camel_runtime_receive`: it took messages from an endpoint of the running application, away from the routes that
   consume it. `camel cmd receive` does this from the command line, and `camel_runtime_browse` shows the queued
   messages without taking them.
 * `camel_runtime_route_analysis`, `camel_runtime_eip_stats` and `camel_runtime_config_drift`: each returned the
-  answers of two other tools together, with fixed hint texts, and did no analysis of its own. Call those tools
+  answers of two other tools together (two of them with fixed hint texts) and did no analysis of its own. Call those tools
   instead: `camel_runtime_route_structure` and `camel_runtime_route_dump` for the routes, `camel_runtime_top` for
   the processor statistics, and `camel_runtime_route_source` for the source files.
 

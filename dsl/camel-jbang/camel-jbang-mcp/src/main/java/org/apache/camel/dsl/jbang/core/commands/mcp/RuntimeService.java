@@ -110,23 +110,6 @@ public class RuntimeService {
         return RuntimeHelper.readStatus(pid);
     }
 
-    public JsonObject readStatusSection(long pid, String section) {
-        JsonObject root = RuntimeHelper.readStatus(pid);
-        if (root == null) {
-            throw new ToolCallException("No status available for PID " + pid, null);
-        }
-        Object value = root.get(section);
-        if (value instanceof JsonObject jo) {
-            return jo;
-        }
-        if (value != null) {
-            JsonObject wrapper = new JsonObject();
-            wrapper.put(section, value);
-            return wrapper;
-        }
-        return new JsonObject();
-    }
-
     public JsonObject readErrorFile(long pid) {
         JsonObject result = RuntimeHelper.readErrorFile(pid);
         if (result == null) {

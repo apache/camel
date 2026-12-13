@@ -157,7 +157,7 @@ class ToolRegistryTest {
 
     @Test
     void registryContainsExpectedToolCount() {
-        // Should have at least 50 tools (process + status + actions + DevConsole + analysis + catalog + examples)
+        // Should have at least 50 tools (process + status + actions + DevConsole + catalog + examples)
         assertTrue(ToolRegistry.allTools().size() >= 50,
                 "Expected at least 50 tools, got " + ToolRegistry.allTools().size());
     }
