@@ -166,5 +166,7 @@ class SearchTest {
         assertThat(Bounds.of(new VerifyMessage("f1", "A")).withCrashes(0).withFailedCalls(0).text()).isEqualTo("1 file");
         assertThatThrownBy(() -> Bounds.of(new VerifyMessage("f1", "A"), new VerifyMessage("f1", "B")))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> Bounds.of(new VerifyMessage("f1", "A")).withStateLimit(0))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("at least 1");
     }
 }

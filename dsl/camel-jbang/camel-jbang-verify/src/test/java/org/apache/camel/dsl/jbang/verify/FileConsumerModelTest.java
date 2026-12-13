@@ -187,7 +187,7 @@ class FileConsumerModelTest {
             "readLock=markerFile,readLockDeleteOrphanLockFiles=false | a crash leaves the .camelLock file",
             "readLock=changed,readLockDeleteOrphanLockFiles=false | readLock=changed with readLockDeleteOrphanLockFiles=false",
             "readLock=rename | (CAMEL-27913)",
-            "readLock=fileLock | (CAMEL-28274)",
+            "readLock=fileLock,readLockDeleteOrphanLockFiles=false | readLock=fileLock with readLockDeleteOrphanLockFiles=false",
             "readLock=idempotent | the read locks that use an idempotent repository are not in the file model",
             "idempotent=true,idempotentKey=${file:name}-${file:size} | idempotentKey: the file model keys" })
     void doesNotCheckWhatTheModelCannotRepresent(String options, String rule) {
@@ -219,8 +219,10 @@ class FileConsumerModelTest {
         FileConsumerModel markerFile = new FileConsumerModel("in").option("readLock", "markerFile");
         FileConsumerModel rename
                 = new FileConsumerModel("in").option("readLock", "rename").option("readLockMarkerFile", "false");
+        FileConsumerModel fileLock = new FileConsumerModel("in").option("readLock", "fileLock");
 
         assertThat(Verifier.check(VerifyRoute.of(markerFile, API), ONE).limitations()).isEmpty();
         assertThat(Verifier.check(VerifyRoute.of(rename, API), ONE).limitations()).isEmpty();
+        assertThat(Verifier.check(VerifyRoute.of(fileLock, API), ONE).limitations()).isEmpty();
     }
 }

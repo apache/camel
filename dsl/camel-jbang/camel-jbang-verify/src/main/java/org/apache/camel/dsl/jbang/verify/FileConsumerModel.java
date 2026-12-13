@@ -137,15 +137,15 @@ public final class FileConsumerModel extends Model {
         }
         boolean markerFile = options.bool("readLockMarkerFile", true);
         boolean deleteOrphans = options.bool("readLockDeleteOrphanLockFiles", true);
-        if (("markerFile".equals(readLock()) || "changed".equals(readLock()) && markerFile) && !deleteOrphans) {
+        boolean usesMarker = "markerFile".equals(readLock())
+                || ("changed".equals(readLock()) || "fileLock".equals(readLock())) && markerFile;
+        if (usesMarker && !deleteOrphans) {
             rules.add("readLock=" + readLock() + " with readLockDeleteOrphanLockFiles=false: a crash leaves the"
                       + " .camelLock file, and after the restart the file it marks is not picked up");
         }
-        Map<String, String> orphans = Map.of("rename", "CAMEL-27913", "fileLock", "CAMEL-28274");
-        if (orphans.containsKey(readLock()) && markerFile) {
-            rules.add("readLock=" + readLock() + " with readLockMarkerFile=true: the .camelLock file is not deleted"
-                      + " when the consumer starts (" + orphans.get(readLock()) + "), so after a crash the file is"
-                      + " not picked up");
+        if ("rename".equals(readLock()) && markerFile) {
+            rules.add("readLock=rename with readLockMarkerFile=true: the .camelLock file is not deleted when the"
+                      + " consumer starts (CAMEL-27913), so after a crash the file is not picked up");
         }
         if (idempotent() && options.isSet("idempotentKey")) {
             rules.add("idempotentKey: the file model keys the idempotent repository by the path of the file, not by"

@@ -42,6 +42,9 @@ public record Bounds(List<VerifyMessage> messages, int crashes, int stops, int f
         if (messages.stream().map(VerifyMessage::name).distinct().count() != messages.size()) {
             throw new IllegalArgumentException("Two messages have the same name: " + messages);
         }
+        if (stateLimit < 1) {
+            throw new IllegalArgumentException("The state limit must be at least 1, got: " + stateLimit);
+        }
     }
 
     /**
