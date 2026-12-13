@@ -102,10 +102,12 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
                             commitManager.getClass().getSimpleName());
                     commitBatchOffsets();
                 } else {
-                    // Standard error handling - just log and continue (original behavior)
+                    // log and continue: the batch is not committed, but the consumer goes on with the next records
+                    // (it does not seek back), and the commit of a later batch moves past it, so the batch is skipped
                     exceptionHandler.handleException(
-                            "Error during processing exchange. Will attempt to process the message on next poll.", exchange,
-                            cause);
+                            "Error processing a batch of " + size + " records. The consumer goes on with the next records,"
+                                                     + " so the batch is skipped (breakOnFirstError=true consumes it again)",
+                            exchange, cause);
                 }
             } else {
                 LOG.warn(
