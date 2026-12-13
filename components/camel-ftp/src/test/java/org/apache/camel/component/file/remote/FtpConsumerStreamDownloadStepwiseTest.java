@@ -31,7 +31,8 @@ public class FtpConsumerStreamDownloadStepwiseTest extends CamelTestSupport {
 
     @Test
     public void testStreamDownloadWithStepwiseFailsAtStart() throws Exception {
-        Endpoint endpoint = context.getEndpoint("ftp://localhost:21/inbox?streamDownload=true&autoCreate=false");
+        // the consumer fails before it connects, so the host (a reserved .invalid name) is never contacted
+        Endpoint endpoint = context.getEndpoint("ftp://camel.invalid/inbox?streamDownload=true&autoCreate=false");
         Consumer consumer = endpoint.createConsumer(exchange -> {
         });
         try {
