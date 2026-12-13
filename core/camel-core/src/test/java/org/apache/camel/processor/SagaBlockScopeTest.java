@@ -25,6 +25,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.NamedNode;
 import org.apache.camel.Processor;
 import org.apache.camel.Route;
+import org.apache.camel.builder.AdviceWith;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.model.ModelCamelContext;
 import org.apache.camel.model.RouteDefinition;
@@ -528,6 +529,37 @@ public class SagaBlockScopeTest extends ContextTestSupport {
         // the end() closes the saga, not the transacted: the failure after it does not compensate the saga
         assertMockEndpointsSatisfied();
         assertThat(sagaId("mock:inside")).isNotNull();
+    }
+
+    @Test
+    public void testAdviceWithAddFirstAndLastAreOutsideTheSagaAndWeaveByIdInside() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").routeId("myRoute")
+                        .saga().completion("mock:complete")
+                            .to("mock:inside").id("inside")
+                        .end();
+            }
+        });
+        AdviceWith.adviceWith(context, "myRoute", a -> {
+            a.weaveAddFirst().to("mock:first");
+            a.weaveAddLast().to("mock:last");
+            a.weaveById("inside").after().to("mock:afterInside");
+        });
+        context.start();
+
+        getMockEndpoint("mock:complete").expectedMessageCount(1);
+
+        template.sendBody("direct:start", "x");
+
+        assertMockEndpointsSatisfied();
+        // the saga is a step of the route: steps added first and last are outside the saga, while a step woven next to
+        // a step of the saga is inside it
+        assertThat(sagaId("mock:inside")).isNotNull();
+        assertThat(sagaId("mock:afterInside")).isEqualTo(sagaId("mock:inside"));
+        assertThat(sagaId("mock:first")).isNull();
+        assertThat(sagaId("mock:last")).isNull();
     }
 
     @Test

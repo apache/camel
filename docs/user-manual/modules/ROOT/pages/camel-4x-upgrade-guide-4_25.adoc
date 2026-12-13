@@ -191,16 +191,21 @@ compensates) when the block ends, not when the route ends. A block that joins th
 Before, all the steps of the route were moved into the saga: the steps before it, its nested steps and the steps after
 it. Now:
 
-* In the XML and YAML DSL, the steps written before and after the `saga` element run outside the saga. A failure
-  after it no longer compensates the saga, which has already completed. Camel logs a WARN at startup for a saga that
-  starts a saga (`REQUIRED` or `REQUIRES_NEW`, with `AUTO` completion) and has other steps in the route next to it.
+* In the XML DSL, the steps written before and after the `saga` element run outside the saga. A failure after it no
+  longer compensates the saga, which has already completed. The same applies in the YAML DSL to a `saga` with its own
+  `steps`. A YAML `saga` without `steps` takes the steps written after it, as in the Java DSL, so such a route works
+  as before (except for the steps before the `saga`). Camel logs a WARN at startup for a saga that starts a saga
+  (`REQUIRED` or `REQUIRES_NEW`, with `AUTO` completion) and has other steps in the route next to it.
 * In the Java DSL, the steps written before `.saga()` run outside the saga. The steps after `.saga()` are still in the
   saga until `.end()`, so a route such as `from("direct:a").saga().to("direct:b").to("direct:c")` works as before.
   Check for a superfluous `.end()`: one more `.end()` than the EIPs nested in the saga now ends the saga, and the
   steps after it run outside the saga.
+* With `adviceWith`, `weaveAddFirst()` and `weaveAddLast()` on a route with a saga add the steps outside the saga
+  block, as the saga is now a step of the route. To add a step inside the saga, weave it next to a step of the saga,
+  for example with `weaveById(...).after()`.
 * A saga without nested steps fails at startup with `The saga in route ... has no steps`, instead of silently running
   the steps after it outside the saga. This is the case of the common XML idiom of an empty `<saga>` element followed
-  by the steps. Move these steps into the saga:
+  by the steps (a YAML `saga` without `steps` is not affected, see above). Move these steps into the saga:
 +
 [source,xml]
 ----

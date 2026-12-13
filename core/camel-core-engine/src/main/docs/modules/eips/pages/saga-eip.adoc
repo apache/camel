@@ -521,6 +521,7 @@ until the saga is completed or compensated with the xref:components::saga-compon
 
 In the Java DSL, `end()` ends the saga block. Without `end()`, the saga covers all the steps after it in the route.
 An `end()` that ends an EIP nested in the saga (such as a `filter` or a `choice`) does not end the saga.
+In the YAML DSL, a `saga` without `steps` likewise takes the steps written after it.
 
 [tabs]
 ====

@@ -13377,9 +13377,9 @@ one. NEVER fails if a saga is already active. Default value: REQUIRED
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Determine how the saga should be considered complete. When set to AUTO, the saga is completed when the exchange is
-processed successfully, or compensated when it completes exceptionally. When set to MANUAL, the user must complete or
-compensate the saga using the saga:complete or saga:compensate endpoints. Default value: AUTO
+Determine how the saga should be considered complete. When set to AUTO, a saga started by this block is completed when
+the block ends successfully, or compensated when a step of the block fails. When set to MANUAL, the user must complete
+or compensate the saga using the saga:complete or saga:compensate endpoints. Default value: AUTO
 ]]>
             </xs:documentation>
           </xs:annotation>
