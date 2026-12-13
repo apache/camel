@@ -2044,6 +2044,24 @@ returns the first global route configuration.
   returns `AdvancedMongoDbEndpointConsumerBuilder`. Code that assigns the result to `MongoDbEndpointBuilder` or
   `AdvancedMongoDbEndpointBuilder` no longer compiles: use the returned type for the variable.
 
+=== camel-reactive-streams - default worker pool minimum size is increased
+
+The default `threadPoolMinSize` of the Reactive Streams component has changed
+from `0` to `10`. This allows the worker pool to use multiple core threads by
+default instead of initially relying on a single worker thread.
+
+If you have explicitly configured `threadPoolMinSize`, your configured value
+is preserved. When `threadPoolMaxSize` is lower than `threadPoolMinSize`, the
+effective core pool size is adjusted to match the maximum pool size.
+
+Idle core threads can still time out after 60 seconds with the default executor
+configuration.
+
+The `CamelReactiveStreamsServiceFactory` SPI now provides an additional
+`newInstance` overload that accepts a `ReactiveStreamsBackpressureStrategy`.
+Existing custom implementations remain compatible and inherit the default
+implementation, which delegates to the original `newInstance` method.
+
 === camel-pulsar - batchingMaxMessages, keySharedPolicy, the client of the endpoint and Pulsar 5
 
 * The producer now passes `batchingMaxMessages` as the maximum number of messages in a batch. Previously it passed
