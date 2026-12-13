@@ -71,7 +71,7 @@ public class FtpConsumer extends RemoteFileConsumer<FTPFile> {
         // the file is downloaded as a stream only without a localWorkDirectory: fail at start rather than at each poll
         RemoteFileConfiguration config = (RemoteFileConfiguration) endpoint.getConfiguration();
         if (config.isStreamDownload() && config.isStepwise()
-                && org.apache.camel.util.ObjectHelper.isEmpty(endpoint.getLocalWorkDirectory())) {
+                && ObjectHelper.isEmpty(endpoint.getLocalWorkDirectory())) {
             throw new IllegalArgumentException(
                     "The options streamDownload and stepwise cannot both be enabled for ftp and ftps: set stepwise=false to"
                                                + " use streamDownload");
