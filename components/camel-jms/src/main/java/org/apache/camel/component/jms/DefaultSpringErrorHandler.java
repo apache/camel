@@ -28,19 +28,35 @@ public class DefaultSpringErrorHandler implements ErrorHandler {
 
     private final LoggingExceptionHandler handler;
     private final boolean logStackTrace;
+    private final String lostMessageNote;
 
     public DefaultSpringErrorHandler(CamelContext camelContext, Class<?> owner, LoggingLevel level, boolean logStackTrace) {
+        this(camelContext, owner, level, logStackTrace, null);
+    }
+
+    /**
+     * @param lostMessageNote a note to add to the log, when the message that failed is not redelivered (such as when
+     *                        the session acknowledged it when it was received), or null
+     */
+    public DefaultSpringErrorHandler(CamelContext camelContext, Class<?> owner, LoggingLevel level, boolean logStackTrace,
+                                     String lostMessageNote) {
         this.handler = new LoggingExceptionHandler(camelContext, owner, level);
         this.logStackTrace = logStackTrace;
+        this.lostMessageNote = lostMessageNote;
+    }
+
+    String getLostMessageNote() {
+        return lostMessageNote;
     }
 
     @Override
     public void handleError(Throwable throwable) {
+        String note = lostMessageNote != null ? ". " + lostMessageNote : "";
         if (logStackTrace) {
-            handler.handleException("Execution of JMS message listener failed", throwable);
+            handler.handleException("Execution of JMS message listener failed" + note, throwable);
         } else {
-            handler.handleException("Execution of JMS message listener failed. Caused by: [" + throwable.getMessage() + "]",
-                    null);
+            handler.handleException(
+                    "Execution of JMS message listener failed. Caused by: [" + throwable.getMessage() + "]" + note, null);
         }
     }
 
