@@ -2486,3 +2486,11 @@ back as before. An endpoint that sets `kex` or `keyExchangeProtocols` is unaffec
 ----
 sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,mlkem768x25519-sha256,mlkem1024nistp384-sha384,mlkem768nistp256-sha256,curve25519-sha256,curve25519-sha256@libssh.org,curve448-sha512,ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256,diffie-hellman-group18-sha512,diffie-hellman-group17-sha512,diffie-hellman-group16-sha512,diffie-hellman-group15-sha512,diffie-hellman-group14-sha256
 ----
+
+=== camel-telegram - a callback query sets the CamelTelegramChatId header
+
+The `telegram` consumer now sets the `CamelTelegramChatId` header for a callback query, from a button of an inline
+keyboard of a message, to the chat of that message. Before, the header was set only for a received message or channel
+post. A route that sends a reply to a `telegram` producer with a `chatId` option now sends it to the chat of the button,
+as the header takes precedence over the option. Remove the header before the producer to keep sending to the chat of
+the `chatId` option.
