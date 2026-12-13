@@ -417,6 +417,12 @@ it was `Serializable`). Convert the body first.
 The default `replace` and `delete(key, expected)` of `KeyValueRepository` now match a stored `null` with an expected
 `null`, as the stores that override them do, and the default `putIfAbsent` no longer replaces a stored `null`.
 
+=== camel-ftp - streamDownload with stepwise fails at start
+
+The ftp and ftps consumer cannot use `streamDownload=true` together with `stepwise=true` (the default) when no
+`localWorkDirectory` is set. The consumer now fails at start with a message that says to set `stepwise=false`. Before,
+the route started, and each poll logged a WARN that the file could not be retrieved, so the route never processed a file.
+
 === camel-core - bean constructor and factory method arguments resolve #name
 
 A constructor or factory method argument of a bean (`constructors` in the YAML and XML DSL, or the arguments of a
