@@ -4,8 +4,8 @@
 source of the description of each option and header. The descriptions in camel-catalog are what the docs, the Camel
 CLI, the MCP server, IDE tooling and AI agents read. Today the build takes the description from the annotation and,
 when it has none, from the Javadoc of the field, setter or constant. Options that are documented in both places drift
-apart. So the text moves into the annotation, and when all modules are done, a build step generates the Javadoc of
-the public methods from the annotation: Java users keep their Javadoc in the IDE, and it can no longer drift.
+apart. So the text moves into the annotation. When all modules are done, a build step generates the Javadoc of the
+public methods from the annotation, so Java users keep their Javadoc in the IDE, and it can no longer drift.
 
 This file tracks which modules are done. Anyone, person or agent, can take a module that is not done yet. The ticket is
 shared, so leave it unassigned.
@@ -43,7 +43,7 @@ header constants). An option counts as described when one of its annotations has
   itself. Leave it.
 - The options of the API components that the build generates from the Javadoc of the library (box, braintree, dhis2,
   fhir, the Google calendar, drive, mail and sheets components, olingo2, olingo4, twilio, zendesk, as2) are not part of
-  this task. Their hand-written options are.
+  this task. Their hand-written options are, which is why `camel-as2-component` is in the table below.
 
 ## Regenerating the files
 
@@ -214,7 +214,7 @@ two: check the module itself.
 | Data formats | `core/camel-core-model` (`model/dataformat`) | 1 | 316 | |
 | Languages | `core/camel-core-model` (`model/language`) | 0 | 46 | |
 | Other model classes (rest, error handlers, configuration) | `core/camel-core-model` | 0 | 80 | |
-| Camel Main options | `core/camel-main` | 435 | 6 | |
+| Camel Main options | `core/camel-main` | 435 | 6 | blocked: needs the tooling first (see below) |
 
 - In `camel-core-model` the options are described with `@Metadata(description)`, and the Javadoc of the "Both" column
   is on the fluent builder methods of the Java DSL and of the data format builders. Put the text in
