@@ -210,7 +210,7 @@ instead of copying the body types of every data format, component and language:
   "description": "What the data format writes. With variableReceive the result goes into the variable, and the body stays as it was" }
 ----
 
-The value `*` is any value of the option: with `variableReceive` set to any name, the body stays as it was, whatever
+The value `+*+` is any value of the option: with `variableReceive` set to any name, the body stays as it was, whatever
 the data format writes. In the same way, with `variableSend` a step sends the variable instead of the body, and does
 not need the body (`any`). A route starts with the body of the consumer of its `from` endpoint, and with no body (`null`) when
 `from` has `variableReceive`.
@@ -418,7 +418,7 @@ for a side with `from`.
 | `dependsOn` | array of strings | The options the body depends on. The side holds while they keep their default values.
 When the step sets one, only a `byOption` entry for that value says the body; without one it is not known.
 | `byOption` | array of objects | The body for a value of an option: `option`, `value`, `carriers`, and optionally
-`javaType` and `javaTypeOption`. The value `*` is any value: the body when the step sets the option at all.
+`javaType` and `javaTypeOption`. The value `+*+` is any value: the body when the step sets the option at all.
 | `javaTypeOption` | string | The option that names the class of the body, such as `resultType`. When the step sets
 it, the body is an object of that class, or null.
 | `from` | string | For an EIP, the side of another model the body is: `expressionIn`, `expressionOut` (the language

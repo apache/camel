@@ -35,7 +35,7 @@ start with the rules of a scenario file with `--chaos=test/chaos/outage.chaos` (
 `camelContextConfiguration.withUseOverridePropertiesWithPropertiesComponent(props)`, where `props` has
 `camel.chaos.enabled=true` (and `camel.chaos.seed` for a fixed sequence).
 * Spring Boot and Quarkus: the plugin works with any `CamelContext`. It reads `+camel.chaos.*+` from the properties
-component, so `camel.chaos.enabled=true` in the application properties switches it on there too. The `camel.chaos.*`
+component, so `camel.chaos.enabled=true` in the application properties switches it on there too. The `+camel.chaos.*+`
 options are camel-main options; camel-main and Camel Spring Boot check `camel.chaos.rules` and `camel.chaos.scenario`
 against the security policy (see below).
 
@@ -46,7 +46,7 @@ with `camel.chaos.enabled=true` (for a plain `Main`, a test or a deterministic s
 on with profile `prod`, also when `camel.chaos.enabled=true`. Without a profile, the usual case for a plain `Main`,
 Spring Boot and Quarkus, chaos stays off unless `camel.chaos.enabled=true`.
 
-With camel-main, when `camel.chaos.*` options are set and chaos would be switched on (profile `dev` or
+With camel-main, when `+camel.chaos.*+` options are set and chaos would be switched on (profile `dev` or
 `camel.chaos.enabled=true`), but the `camel-chaos` JAR is not on the classpath, camel-main logs a WARN that the options
 are ignored.
 
@@ -136,7 +136,7 @@ camel get chaos myapp --report
 ----
 
 `chaos-add` prints the id of the new rule (`r1`, `r2`, ...) with the rule in plain words, to check that it does what
-was meant (`Added chaos rule r1: fail half of the sends to http:stock* with HTTP status 503, for 5 minutes`), and
+was meant (`+Added chaos rule r1: fail half of the sends to http:stock* with HTTP status 503, for 5 minutes+`), and
 `chaos-change` the version of the rule that replaces it, also with the rule in plain words. `--rule` can be given more than once (or a rule can hold several separated by `;`): the rules are added together,
 all or none, which matters when one must be in place before the other fires, as each `chaos-add` takes a moment. The ids are per integration, so `chaos-add`, `chaos-change` and `chaos-remove` act on one integration: the one
 whose name or pid is given, and without one the only integration that runs, or else the only one of them that has
@@ -246,7 +246,7 @@ system: the CLI says so, and `real` is `true` in the JSON. Run with `--stub=remo
 |An HTTP call, in a route with a circuit breaker |The service is down for a while (`outage`): does the breaker open, and
 does the fallback answer?
 |An HTTP call that is known only when it sends (`toD`) |By its address up to the first expression
-(`endpoint=http://stock/items/*` for `+http://stock/items/${variable.sku}+`): the service answers 503 (or is down for a
+(`+endpoint=http://stock/items/*+` for `+http://stock/items/${variable.sku}+`): the service answers 503 (or is down for a
 while, with a circuit breaker), and the resource is not there (`status=404`). An address that starts with an
 expression says nothing of where it goes, and is left out
 |A call to another route (`direct`), in a route with a circuit breaker |That route stands for the service: it is down
@@ -507,7 +507,7 @@ endpoint=http:stock* error rate=0.01 expect=orders:50 within=3m
 
 * One rule per line, in the one-line form of `camel.chaos.rules` (see <<_rules,Rules>>). A rule does not go over
 several lines, and a line holds one rule.
-* A line that starts with `+#+` is a comment, and empty lines are left out. A `#` later in a line is part of the rule.
+* A line that starts with `+#+` is a comment, and empty lines are left out. A `+#+` later in a line is part of the rule.
 * A line `seed=<number>` fixes the random draws of the rules of the scenario, so it fails the same messages each time
 it runs (with one thread and the same messages in the same order, see <<_time_and_the_seed,Time and the seed>>). The
 draws of a rule depend on its place in the scenario, not on the ids the rules get, so the scenario draws the same when it
@@ -525,7 +525,7 @@ camel run * --chaos=test/chaos/outage.chaos
 ----
 
 `--chaos=<file>` adds camel-chaos as `--chaos` does, and sets `camel.chaos.scenario` to the file (it must end with
-`.chaos`; `--chaos Shop.java` still runs `Shop.java`). A plain `Main` sets `camel.chaos.scenario` itself. `camel run *`
+`.chaos`; `--chaos Shop.java` still runs `Shop.java`). A plain `Main` sets `camel.chaos.scenario` itself. `+camel run *+`
 and `camel export` leave `.chaos` files out: they are not routes, and they do not go into an exported project.
 
 To load a scenario into an application that runs:
@@ -588,7 +588,7 @@ The patterns of the targets are matched as text, with `+*+` for any characters; 
 match is case-sensitive and a `+*+` can stand anywhere in the pattern, unlike the patterns of `interceptSendToEndpoint`,
 which ignore case and can be regular expressions: a rule, also one from a tool, cannot make matching slow. An
 `endpoint=` pattern is matched against the endpoint URI, with or without its query parameters, and the `//` after the
-scheme does not count (`kafka:orders*` matches `kafka://orders?brokers=b1`). A `component=` pattern is matched against
+scheme does not count (`+kafka:orders*+` matches `kafka://orders?brokers=b1`). A `component=` pattern is matched against
 the scheme of the URI only, so a pattern with a `:` (`component=http:localhost`) is rejected, with the `endpoint=`
 pattern to use instead. Some components give their endpoints the URI of their address:
 `undertow:http://inventory/stock` has the endpoint URI `http://inventory/stock`. When the scheme of the endpoint URI is
@@ -612,7 +612,7 @@ endpoint=* in=orders error at=send rate=0.1     # 10% of all the sends of route 
 ----
 
 The route is the route of the exchange: a send in a route that `orders` calls with `direct:` is in that other route,
-not in `orders`; take more routes with a pattern (`in=order*`). With `at=poll` it is the route whose consumer polls.
+not in `orders`; take more routes with a pattern (`+in=order*+`). With `at=poll` it is the route whose consumer polls.
 `in=` is checked before the rate, so `rate` and the count of `until` see only the matches in those routes. A `route=`
 rule is about its route already, and `stall` and `lifecycle` act on the route of their `route=`, so they take no `in=`.
 When no route matches `in=`, or the target matches no send, poll or step inside those routes, adding the rule warns,
@@ -685,7 +685,7 @@ target offers, is rejected when it is added, with an error that names the hooks 
 |`error`, `delay`.
 |===
 
-So `endpoint=file:inbox* drop` skips the polls of the `file:inbox` consumer and makes the sends to `file:inbox`
+So `+endpoint=file:inbox* drop+` skips the polls of the `file:inbox` consumer and makes the sends to `file:inbox`
 report success without writing; `at=poll` or `at=send` keeps one of them. The list and the report of the rules show
 the hooks where a rule can fire in the integration now (`hooks`): of the hooks of an `endpoint=` or `component=` rule,
 `poll` only when a route consumes a matching endpoint with a scheduled poll (such as `file` or `ftp`; not Kafka or
@@ -739,7 +739,7 @@ as for `undertow`, with the reason phrase (when it has one) in `CamelHttpRespons
 here too); for `vertx-http` it is left as it is. When the endpoint has `throwExceptionOnFailure=false`, or an
 `okStatusCodeRange` that has the status, chaos returns the response instead, as the producer does: the status in the
 `CamelHttpResponseCode` header, the reason phrase (when it has one, and not for `undertow`) in the
-`CamelHttpResponseText` header, the `header.*` values as headers, and the `body` (empty without it). A `status` rule
+`CamelHttpResponseText` header, the `+header.*+` values as headers, and the `body` (empty without it). A `status` rule
 fires only at the sends; at a matching endpoint that is not one of these HTTP components it does nothing, and the report
 counts it as skipped. A `rest:` endpoint is not one of them: its producer calls the HTTP producer without a send.
 
@@ -776,7 +776,7 @@ of its bytes, and an `InputStream` or stream cache body after the first half of 
 memory; a stream cache stays a stream cache). `empty`: the body becomes empty of its kind, an empty String, no bytes,
 or an empty stream (a stream cache stays a stream cache); any other body, such as a POJO or a file, is removed (it
 becomes null). `remove-header`: the headers that `header=` names are removed, a name or a pattern with `+*+`, ignoring
-case as header names do (`+header=X-Trace-*+`); without `header=` every header that is not one of Camel's own (`Camel*`).
+case as header names do (`+header=X-Trace-*+`); without `header=` every header that is not one of Camel's own (`+Camel*+`).
 On a message the mode cannot change, the message is left as it is, and the report counts the rule as skipped, with the
 reason.
 
@@ -816,7 +816,7 @@ does not wait: `after=` and `delay` are not offered at `reply`.
 
 |`dlq`
 |The send of the dead letter channel (`deadLetterChannel(...)`) to its endpoint, while it delivers a failed exchange.
-Only a rule with `at=dlq` reaches it, so `endpoint=*` or a `component=` rule for the component of the dead letter
+Only a rule with `at=dlq` reaches it, so `+endpoint=*+` or a `component=` rule for the component of the dead letter
 channel does not lose the messages that the dead letter channel keeps. When a rule fails or drops that send, the
 message does not reach the dead letter channel; when the dead letter channel then handles the exchange (with
 `deadLetterHandleNewException`, the default, for a failure), the message is gone, and the report counts it as lost
@@ -839,7 +839,7 @@ there, and acts at the first step of the route, through the step hook: inside th
 redelivery of that step runs the step itself. When the route does not handle the error, its consumer gets the failed
 exchange, as it would for any failure of the route: a JMS message is rolled back, a file stays where it was, an HTTP
 client gets a 500. A `delay` waits on the thread of the consumer (for most consumers), so the consumer takes fewer
-messages. This is the honest form of "fail 5% of the order route": `step=* rate=0.05` would compound the rate over
+messages. This is the honest form of "fail 5% of the order route": `+step=* rate=0.05+` would compound the rate over
 every step. There is no `drop` at the entry: the exchange already belongs to its consumer, and dropping it would make
 the consumer commit a message the route never processed. A fault of the consumer itself, before there is an exchange,
 is a poll fault (`at=poll`) for a scheduled poll consumer, or a route that is down (`stall`, `lifecycle`).
@@ -853,7 +853,7 @@ processors of the step, and a `delay` waits before them. A step that is disabled
 |===
 
 The steps inside `onException` and `doCatch` are steps of the route, and the sends there (other than the one of the dead
-letter channel) are sends: so `+step=*+` also fails the steps that handle a failure, and `endpoint=*` the sends of
+letter channel) are sends: so `+step=*+` also fails the steps that handle a failure, and `+endpoint=*+` the sends of
 `onException`. Name the endpoints or steps under test in the pattern to keep them out.
 
 Chaos shares the send hook and the step hook of camel-core with the other tools that use them: they all run, each
@@ -1117,13 +1117,13 @@ return it, and the chaos screen of the terminal UI shows it when a rule is added
 |===
 |Rule |In plain words
 
-|`endpoint=http:stock* error status=503 rate=0.5 until=5m`
+|`+endpoint=http:stock* error status=503 rate=0.5 until=5m+`
 |fail half of the sends to http:stock* with HTTP status 503, for 5 minutes
 
-|`endpoint=kafka:orders* delay duration=100ms..2s rate=0.2`
+|`+endpoint=kafka:orders* delay duration=100ms..2s rate=0.2+`
 |delay 20% of the sends to kafka:orders* by 100 milliseconds to 2 seconds
 
-|`endpoint=file:inbox* drop at=poll rate=every:10 until=100`
+|`+endpoint=file:inbox* drop at=poll rate=every:10 until=100+`
 |drop 1 in 10 polls of file:inbox*, for the next 100 polls
 
 |`component=kafka duplicate rate=0.05 from=+30s`
@@ -1133,10 +1133,10 @@ return it, and the chaos screen of the terminal UI shows it when a rule is added
 |corrupt every message entering route orders with random header values, during the first 5 seconds of every 30
 seconds
 
-|`step=enrich* error exception=java.sql.SQLException expect=orders:handled<=0`
+|`+step=enrich* error exception=java.sql.SQLException expect=orders:handled<=0+`
 |fail every run of step enrich* with SQLException; expects no exchanges handled by the error handler in route orders
 
-|`endpoint=http:stock* in=orders error status=503 rate=0.5`
+|`+endpoint=http:stock* in=orders error status=503 rate=0.5+`
 |fail half of the sends to http:stock* in route orders with HTTP status 503
 
 |`route=orders error rate=0.05`

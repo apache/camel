@@ -238,12 +238,12 @@ shallow: a `Map` or `List` value is passed through as-is, so anything non-JSON-n
 for the OPA SDK's serializer to render. A policy that reads nested structures should not assume the same string
 conversion applies at depth.
 
-The component's own `CamelOpa*` decision headers are never sent back to OPA, so a policy cannot be shown a
+The component's own `+CamelOpa*+` decision headers are never sent back to OPA, so a policy cannot be shown a
 verdict that an inbound message claimed for itself.
 
 === Custom input expressions
 
-Set `inputExpression=#domainInput` to evaluate a configured Camel `Expression` bean that produces the complete
+Set `+inputExpression=#domainInput+` to evaluate a configured Camel `Expression` bean that produces the complete
 policy input. This replaces the default envelope in both REST and WASM modes, and also applies to
 `OpaSecurityPolicy`. The expression result may be a `Map`, an object JSON node, or a POJO supported by the
 component's Jackson JSON mapping. Nested maps, lists and POJOs are normalized to JSON-native values; a top-level

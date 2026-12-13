@@ -13,7 +13,7 @@
 *{component-header}*
 
 The Cron component is a generic interface component that allows triggering events at a specific time interval
-specified using the Unix cron syntax (e.g. `0/2 * * * * ?` to trigger an event every two seconds).
+specified using the Unix cron syntax (e.g. `+0/2 * * * * ?+` to trigger an event every two seconds).
 
 As an interface component, the Cron component does not contain a default implementation.
 Instead, it requires that the users plug the implementation of their choice.
@@ -96,7 +96,7 @@ YAML::
 
 ====
 
-The schedule expression `0/3{plus}10{plus}*{plus}*{plus}*{plus}?` can be also written as `0/3 10 * * * ?` and triggers an event every three seconds only in the tenth minute of each hour.
+The schedule expression `0/3{plus}10{plus}*{plus}*{plus}*{plus}?` can be also written as `+0/3 10 * * * ?+` and triggers an event every three seconds only in the tenth minute of each hour.
 
 Breaking down the parts in the schedule expression(in order):
 
@@ -113,10 +113,10 @@ Schedule expressions can be made of five to seven parts. When expressions are co
 A five-part expression can also use the Unix cron syntax, with `+*+` in both day fields (for example `+*/5 * * * *+`).
 The day of month and the day of week cannot both be given. With camel-quartz, give the day of week by name (such as
 `MON-FRI`): a number is used as in Quartz, where Sunday is 1 (0 in Unix), and needs `?` in the day of month. With
-camel-spring, the day of week cannot use `*/n`, and the year cannot be given: a seven-part expression fails the
+camel-spring, the day of week cannot use `+*/n+`, and the year cannot be given: a seven-part expression fails the
 endpoint with camel-spring, and works with camel-quartz.
 
 Other valid examples of schedule expressions are:
 
-- `0/2 * * * ?` (Five parts, an event every two minutes)
-- `0 0/2 * * * MON-FRI 2030` (Seven parts, an event every two minutes only in the year 2030)
+- `+0/2 * * * ?+` (Five parts, an event every two minutes)
+- `+0 0/2 * * * MON-FRI 2030+` (Seven parts, an event every two minutes only in the year 2030)
