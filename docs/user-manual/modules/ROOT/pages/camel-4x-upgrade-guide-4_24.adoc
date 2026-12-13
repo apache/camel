@@ -8211,11 +8211,11 @@ listed objects could be got, and the next poll then reads the next page of the l
 
 === camel-alibaba-oss - region, accessKey and secretKey are no longer marked as required
 
-The `region`, `accessKey` and `secretKey` options of `alibaba-oss` are no longer marked as required. To create the
-client, the Camel endpoint needs the `region` or the `endpoint` option. It takes each key of the AccessKey pair from its
-own option or from the `serviceKeys` option. It needs none of these options when the `ossClient` option is set or
-autowired. So the endpoint validation of the catalog no longer reports a URI without them as missing required options.
-The behavior of the component at runtime does not change.
+The `region`, `accessKey` and `secretKey` options of `alibaba-oss` are no longer marked as required. The Camel endpoint
+needs the `region` option to sign its requests, also when the `endpoint` option is set. It takes each key of the
+AccessKey pair from its own option or from the `serviceKeys` option. It needs none of these options when the `ossClient`
+option is set or autowired. So the endpoint validation of the catalog no longer reports a URI without them as missing
+required options. The behavior of the component at runtime does not change.
 
 === camel-alibaba-oss - objectName and maxKeys are producer options, and prefix is also a producer option
 

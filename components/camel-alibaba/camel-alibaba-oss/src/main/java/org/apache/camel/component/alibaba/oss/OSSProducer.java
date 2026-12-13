@@ -135,17 +135,15 @@ public class OSSProducer extends DefaultProducer {
             body = wf.getFile();
         }
 
-        if (ObjectHelper.isEmpty(clientConfigurations.objectName()) && !(body instanceof File)) {
-            throw new IllegalArgumentException("Object name is mandatory when body is not a file");
+        if (ObjectHelper.isEmpty(clientConfigurations.objectName())) {
+            throw new IllegalArgumentException("Object name is mandatory to put objects into bucket");
         }
 
         PutObjectRequest.Builder requestBuilder = PutObjectRequest.newBuilder()
                 .bucket(clientConfigurations.bucketName());
 
         if (body instanceof File file) {
-            String objectName = ObjectHelper.isEmpty(clientConfigurations.objectName())
-                    ? file.getName()
-                    : clientConfigurations.objectName();
+            String objectName = clientConfigurations.objectName();
             requestBuilder.key(objectName);
             PutObjectResult result = ossClient.putObjectFromFile(requestBuilder.build(), file);
             exchange.getMessage()

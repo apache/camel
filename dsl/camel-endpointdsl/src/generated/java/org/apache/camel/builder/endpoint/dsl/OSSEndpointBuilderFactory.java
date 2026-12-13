@@ -46,7 +46,7 @@ public interface OSSEndpointBuilderFactory {
         /**
          * The endpoint of Object Storage Service, for example
          * oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the
-         * region option.
+         * region option. The region option is needed as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -77,9 +77,10 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of Object Storage Service, for example cn-hangzhou. The
-         * SDK uses it to sign requests, and to build the endpoint when the
-         * endpoint option is not set.
+         * The region ID of the bucket, for example cn-hangzhou. The SDK uses it
+         * to sign requests, and to build the endpoint when the endpoint option
+         * is not set. The Camel endpoint needs it to create its client, also
+         * when the endpoint option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1012,7 +1013,7 @@ public interface OSSEndpointBuilderFactory {
         /**
          * The endpoint of Object Storage Service, for example
          * oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the
-         * region option.
+         * region option. The region option is needed as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1043,9 +1044,10 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of Object Storage Service, for example cn-hangzhou. The
-         * SDK uses it to sign requests, and to build the endpoint when the
-         * endpoint option is not set.
+         * The region ID of the bucket, for example cn-hangzhou. The SDK uses it
+         * to sign requests, and to build the endpoint when the endpoint option
+         * is not set. The Camel endpoint needs it to create its client, also
+         * when the endpoint option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1301,7 +1303,7 @@ public interface OSSEndpointBuilderFactory {
         /**
          * The endpoint of Object Storage Service, for example
          * oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the
-         * region option.
+         * region option. The region option is needed as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1332,9 +1334,10 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of Object Storage Service, for example cn-hangzhou. The
-         * SDK uses it to sign requests, and to build the endpoint when the
-         * endpoint option is not set.
+         * The region ID of the bucket, for example cn-hangzhou. The SDK uses it
+         * to sign requests, and to build the endpoint when the endpoint option
+         * is not set. The Camel endpoint needs it to create its client, also
+         * when the endpoint option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

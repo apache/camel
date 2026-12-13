@@ -1222,6 +1222,22 @@ property. A route that sets such a value for that operation must remove it or se
 handles the `TypeConversionException` of these headers, or its `NumberFormatException` cause, must handle the
 `IllegalArgumentException` now.
 
+=== camel-alibaba-oss - the region option is needed also when the endpoint option is set
+
+The `alibaba-oss` endpoint now needs the `region` option to create its client, also when the `endpoint` option is set.
+Before, it accepted the `endpoint` option without a region. Object Storage Service then refused each request, as the SDK
+signs each request with the region. Now a route that consumes without `region` does not start, and a `pollEnrich`
+without it fails. A producer without it fails at its first exchange. Set `region` to the region of the bucket. An
+endpoint with a custom client, set or autowired, needs no region.
+
+=== camel-alibaba-oss - putObject needs an object name for a file too
+
+The `putObject` operation of `alibaba-oss` now fails for a file without an object name, as for each other body. Before,
+it stored such a file under its file name without its folders. So two files of the same name in two folders overwrote
+each other. Set the `CamelAlibabaOssObjectName` header or the `objectName` option. For a file of the `file` component,
+the `CamelFileName` header holds the name with its folders, with backslashes on Windows. The `CamelFileNameOnly` header
+holds the name that the producer used before.
+
 === camel-alibaba-oss - the consumer does not download the rest of an object that the route did not read
 
 With `includeBody=false`, the `alibaba-oss` consumer now aborts the stream of an object when the exchange is done.
