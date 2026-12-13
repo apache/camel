@@ -1193,13 +1193,15 @@ has no client by then, the exception handler now gets an `IllegalStateException`
 timeout of the queue. An exception handler that tests for the `NullPointerException` must test for the
 `IllegalStateException` now.
 
-=== camel-alibaba-oss - putObject needs an object name for a file too
+=== camel-alibaba-oss - putObject can keep the folders of a file of the file component
 
-The `putObject` operation of `alibaba-oss` now fails for a file without an object name, as for each other body. Before,
-it stored such a file under its file name without its folders. So two files of the same name in two folders overwrote
-each other. Set the `CamelAlibabaOssObjectName` header or the `objectName` option. For a file of the `file` component,
-the `CamelFileName` header holds the name with its folders, with backslashes on Windows. The `CamelFileNameOnly` header
-holds the name that the producer used before.
+Without an object name, `putObject` of `alibaba-oss` stored a file under its file name, without its folders. So with a
+recursive route of the `file` component, a file replaced a same-named file of another folder. Now `putObject` can take
+the folders of such a file from its `CamelFileName` header. For that, the body must be a `GenericFile`. The header must
+be a relative path whose last part is the name of the file. Folders that a route sets in the header count too. A route
+from `file:inbox?recursive=true` now stores the file `one/report.csv` of that folder under `one/report.csv`, and no
+longer under `report.csv`. With `preMove`, the body is a `java.io.File`, which keeps its file name. To keep the old
+names, set the `CamelAlibabaOssObjectName` header to the value of the `CamelFileNameOnly` header.
 
 === camel-alibaba-oss - listBuckets returns every bucket, and listObjects uses ListObjectsV2
 
