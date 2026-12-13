@@ -11096,6 +11096,16 @@ is detected from the zip file. An unsupported value fails at startup. Default va
             </xs:documentation>
           </xs:annotation>
         </xs:attribute>
+        <xs:attribute name="allowUnencrypted" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry fails, so
+that the password makes sure the content was encrypted with it. Default value: false
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>

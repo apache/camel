@@ -21957,6 +21957,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             properties = {
                     @YamlProperty(name = "aesKeyStrength", type = "enum:128,256", defaultValue = "256", description = "The AES key strength in bits, used when encrypting with the AES method (marshal only). When decrypting, the key strength is detected from the zip file. An unsupported value fails at startup.", displayName = "Aes Key Strength"),
                     @YamlProperty(name = "allowEmptyDirectory", type = "boolean", defaultValue = "false", description = "If the zip file has more than one entry, setting this option to true, allows to get the iterator even if the directory is empty.", displayName = "Allow Empty Directory"),
+                    @YamlProperty(name = "allowUnencrypted", type = "boolean", defaultValue = "false", description = "When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry fails, so that the password makes sure the content was encrypted with it.", displayName = "Allow Unencrypted"),
                     @YamlProperty(name = "encryptionMethod", type = "enum:AES,ZIP_STANDARD", defaultValue = "AES", description = "The encryption method used to encrypt the zip file when a password is set (marshal only). ZIP_STANDARD (ZipCrypto) is a legacy method with known weaknesses; prefer AES. When decrypting, the method is detected from the zip file. An unsupported value fails at startup.", displayName = "Encryption Method"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxDecompressedSize", type = "number", defaultValue = "1073741824", description = "Set the maximum decompressed size of a zip file (in bytes). The default value if not specified corresponds to 1 gigabyte. Set to -1 to disable setting a maximum decompressed size.", displayName = "Max Decompressed Size"),
@@ -21988,6 +21989,11 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 case "allowEmptyDirectory": {
                     String val = asText(node);
                     target.setAllowEmptyDirectory(val);
+                    break;
+                }
+                case "allowUnencrypted": {
+                    String val = asText(node);
+                    target.setAllowUnencrypted(val);
                     break;
                 }
                 case "encryptionMethod": {

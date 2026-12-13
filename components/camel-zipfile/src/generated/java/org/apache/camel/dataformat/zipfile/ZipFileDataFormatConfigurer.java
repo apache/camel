@@ -25,6 +25,7 @@ public class ZipFileDataFormatConfigurer extends org.apache.camel.support.compon
         Map<String, Object> map = new CaseInsensitiveMap();
         map.put("AesKeyStrength", int.class);
         map.put("AllowEmptyDirectory", boolean.class);
+        map.put("AllowUnencrypted", boolean.class);
         map.put("EncryptionMethod", java.lang.String.class);
         map.put("MaxDecompressedSize", long.class);
         map.put("Password", java.lang.String.class);
@@ -41,6 +42,8 @@ public class ZipFileDataFormatConfigurer extends org.apache.camel.support.compon
         case "aesKeyStrength": target.setAesKeyStrength(property(camelContext, int.class, value)); return true;
         case "allowemptydirectory":
         case "allowEmptyDirectory": target.setAllowEmptyDirectory(property(camelContext, boolean.class, value)); return true;
+        case "allowunencrypted":
+        case "allowUnencrypted": target.setAllowUnencrypted(property(camelContext, boolean.class, value)); return true;
         case "encryptionmethod":
         case "encryptionMethod": target.setEncryptionMethod(property(camelContext, java.lang.String.class, value)); return true;
         case "maxdecompressedsize":
@@ -66,6 +69,8 @@ public class ZipFileDataFormatConfigurer extends org.apache.camel.support.compon
         case "aesKeyStrength": return int.class;
         case "allowemptydirectory":
         case "allowEmptyDirectory": return boolean.class;
+        case "allowunencrypted":
+        case "allowUnencrypted": return boolean.class;
         case "encryptionmethod":
         case "encryptionMethod": return java.lang.String.class;
         case "maxdecompressedsize":
@@ -87,6 +92,8 @@ public class ZipFileDataFormatConfigurer extends org.apache.camel.support.compon
         case "aesKeyStrength": return target.getAesKeyStrength();
         case "allowemptydirectory":
         case "allowEmptyDirectory": return target.isAllowEmptyDirectory();
+        case "allowunencrypted":
+        case "allowUnencrypted": return target.isAllowUnencrypted();
         case "encryptionmethod":
         case "encryptionMethod": return target.getEncryptionMethod();
         case "maxdecompressedsize":

@@ -73,6 +73,12 @@ public class ZipFileDataFormat extends DataFormatDefinition {
                             + " When decrypting, the key strength is detected from the zip file."
                             + " An unsupported value fails at startup.")
     private String aesKeyStrength;
+    @XmlAttribute
+    @Metadata(label = "security", javaType = "java.lang.Boolean", defaultValue = "false",
+              description = "When a password is set, whether to unmarshal a zip file entry that is not encrypted."
+                            + " By default such an entry fails, so that the password makes sure the content was encrypted"
+                            + " with it.")
+    private String allowUnencrypted;
 
     public ZipFileDataFormat() {
         super("zipFile");
@@ -87,6 +93,7 @@ public class ZipFileDataFormat extends DataFormatDefinition {
         this.password = source.password;
         this.encryptionMethod = source.encryptionMethod;
         this.aesKeyStrength = source.aesKeyStrength;
+        this.allowUnencrypted = source.allowUnencrypted;
     }
 
     private ZipFileDataFormat(Builder builder) {
@@ -98,6 +105,7 @@ public class ZipFileDataFormat extends DataFormatDefinition {
         this.password = builder.password;
         this.encryptionMethod = builder.encryptionMethod;
         this.aesKeyStrength = builder.aesKeyStrength;
+        this.allowUnencrypted = builder.allowUnencrypted;
     }
 
     @Override
@@ -161,6 +169,14 @@ public class ZipFileDataFormat extends DataFormatDefinition {
         this.aesKeyStrength = aesKeyStrength;
     }
 
+    public String getAllowUnencrypted() {
+        return allowUnencrypted;
+    }
+
+    public void setAllowUnencrypted(String allowUnencrypted) {
+        this.allowUnencrypted = allowUnencrypted;
+    }
+
     /**
      * {@code Builder} is a specific builder for {@link ZipFileDataFormat}.
      */
@@ -174,6 +190,7 @@ public class ZipFileDataFormat extends DataFormatDefinition {
         private String password;
         private String encryptionMethod;
         private String aesKeyStrength;
+        private String allowUnencrypted;
 
         /**
          * If the zip file has more than one entry, the setting this option to true, allows working with the splitter
@@ -288,6 +305,24 @@ public class ZipFileDataFormat extends DataFormatDefinition {
          */
         public Builder aesKeyStrength(int aesKeyStrength) {
             this.aesKeyStrength = Integer.toString(aesKeyStrength);
+            return this;
+        }
+
+        /**
+         * When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry
+         * fails, so that the password makes sure the content was encrypted with it.
+         */
+        public Builder allowUnencrypted(String allowUnencrypted) {
+            this.allowUnencrypted = allowUnencrypted;
+            return this;
+        }
+
+        /**
+         * When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry
+         * fails, so that the password makes sure the content was encrypted with it.
+         */
+        public Builder allowUnencrypted(boolean allowUnencrypted) {
+            this.allowUnencrypted = Boolean.toString(allowUnencrypted);
             return this;
         }
 

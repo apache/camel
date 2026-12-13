@@ -37,6 +37,7 @@ public class ZipFileDataFormatReifier extends DataFormatReifier<ZipFileDataForma
         properties.put("password", definition.getPassword());
         properties.put("encryptionMethod", definition.getEncryptionMethod());
         properties.put("aesKeyStrength", definition.getAesKeyStrength());
+        properties.put("allowUnencrypted", definition.getAllowUnencrypted());
     }
 
 }

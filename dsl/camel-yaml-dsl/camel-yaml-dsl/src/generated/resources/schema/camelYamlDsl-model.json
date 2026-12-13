@@ -14507,6 +14507,17 @@
         "index" : 7,
         "group" : "security",
         "label" : "security"
+      }, {
+        "name" : "allowUnencrypted",
+        "type" : "boolean",
+        "description" : "When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry fails, so that the password makes sure the content was encrypted with it.",
+        "title" : "Allow Unencrypted",
+        "default" : "false",
+        "displayName" : "Allow Unencrypted",
+        "kind" : "attribute",
+        "index" : 8,
+        "group" : "security",
+        "label" : "security"
       } ]
     },
     "deadLetterChannel" : {

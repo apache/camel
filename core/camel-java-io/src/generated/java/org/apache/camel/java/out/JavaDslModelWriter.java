@@ -3465,6 +3465,7 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteAttribute(sb, "password", def.getPassword(), null);
         doWriteAttribute(sb, "encryptionMethod", def.getEncryptionMethod(), "AES");
         doWriteAttribute(sb, "aesKeyStrength", def.getAesKeyStrength(), "256");
+        doWriteAttribute(sb, "allowUnencrypted", def.getAllowUnencrypted(), "false");
     }
     protected void doWriteDeadLetterChannelDefinition(StringBuilder sb, DeadLetterChannelDefinition def) {
         doWriteDefaultErrorHandlerDefinitionAttributes(sb, def);

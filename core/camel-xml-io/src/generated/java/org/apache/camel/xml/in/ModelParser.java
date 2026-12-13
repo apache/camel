@@ -2216,6 +2216,7 @@ public class ModelParser extends BaseParser {
         return doParse(new ZipFileDataFormat(), (def, key, val) -> switch (key) {
                 case "aesKeyStrength": def.setAesKeyStrength(val); yield true;
                 case "allowEmptyDirectory": def.setAllowEmptyDirectory(val); yield true;
+                case "allowUnencrypted": def.setAllowUnencrypted(val); yield true;
                 case "encryptionMethod": def.setEncryptionMethod(val); yield true;
                 case "maxDecompressedSize": def.setMaxDecompressedSize(val); yield true;
                 case "password": def.setPassword(val); yield true;

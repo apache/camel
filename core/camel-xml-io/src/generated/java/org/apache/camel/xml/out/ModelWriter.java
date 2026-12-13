@@ -2877,6 +2877,7 @@ public class ModelWriter extends BaseWriter {
         doWriteAttribute("password", def.getPassword(), null);
         doWriteAttribute("encryptionMethod", def.getEncryptionMethod(), "AES");
         doWriteAttribute("aesKeyStrength", def.getAesKeyStrength(), "256");
+        doWriteAttribute("allowUnencrypted", def.getAllowUnencrypted(), "false");
         endElement(name);
     }
     protected void doWriteDeadLetterChannelDefinition(String name, DeadLetterChannelDefinition def) throws IOException {

@@ -47,8 +47,6 @@ import org.apache.commons.compress.archivers.ArchiveStreamFactory;
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
 import org.apache.commons.compress.archivers.zip.ZipArchiveInputStream;
 import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import static org.apache.camel.Exchange.FILE_LENGTH;
 import static org.apache.camel.Exchange.FILE_NAME;
@@ -76,8 +74,6 @@ import static org.apache.camel.Exchange.FILE_NAME;
                                                   + " messages with the content of one file each, in a stream cache"))
 public class ZipFileDataFormat extends ServiceSupport implements DataFormat, DataFormatName {
 
-    private static final Logger LOG = LoggerFactory.getLogger(ZipFileDataFormat.class);
-
     /**
      * The default maximum decompressed size (in bytes), which corresponds to 1G.
      */
@@ -93,6 +89,7 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
     private String password;
     private String encryptionMethod = "AES";
     private int aesKeyStrength = 256;
+    private boolean allowUnencrypted;
 
     @Override
     public String getDataFormatName() {
@@ -267,6 +264,7 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
                     : new ZipIterator(exchange, inputStream);
             zipIterator.setAllowEmptyDirectory(allowEmptyDirectory);
             zipIterator.setMaxDecompressedSize(maxDecompressedSize);
+            zipIterator.setAllowUnencrypted(allowUnencrypted);
             return zipIterator;
         } else if (zipPassword != null) {
             return unmarshalEncrypted(exchange, inputStream, zipPassword.value().toCharArray(), zipPassword.source());
@@ -320,9 +318,7 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
                     throw new IllegalStateException("Zip file has more than 1 entry.");
                 }
                 file = entry;
-                if (!entry.isEncrypted()) {
-                    LOG.debug("The zip entry {} is not encrypted, although a password is set", entry.getFileName());
-                }
+                ZipIterator.checkEncrypted(entry, allowUnencrypted);
                 exchange.getMessage().setHeader(FILE_NAME, FileUtil.stripPath(entry.getFileName()));
                 entryName = entry.getFileName();
                 IOHelper.copy(zis, osb, IOHelper.DEFAULT_BUFFER_SIZE, false, maxDecompressedSize);
@@ -444,6 +440,18 @@ public class ZipFileDataFormat extends ServiceSupport implements DataFormat, Dat
      */
     public void setAesKeyStrength(int aesKeyStrength) {
         this.aesKeyStrength = aesKeyStrength;
+    }
+
+    public boolean isAllowUnencrypted() {
+        return allowUnencrypted;
+    }
+
+    /**
+     * When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry
+     * fails, so that the password makes sure the content was encrypted with it.
+     */
+    public void setAllowUnencrypted(boolean allowUnencrypted) {
+        this.allowUnencrypted = allowUnencrypted;
     }
 
 }

@@ -421,10 +421,18 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
     }
 
     @Test
-    public void testUnmarshalUnencryptedWithPassword() {
+    public void testUnmarshalUnencryptedWithPasswordFails() {
+        // with a password, a zip file written without it must not pass: anyone could have written it
         byte[] zip = zip(null, null, "hello.txt", TEXT);
 
-        assertEquals(TEXT, template.requestBody("direct:unmarshal", zip, String.class));
+        assertNotEncrypted("direct:unmarshal", zip, "hello.txt");
+    }
+
+    @Test
+    public void testUnmarshalUnencryptedWithPasswordAllowed() {
+        byte[] zip = zip(null, null, "hello.txt", TEXT);
+
+        assertEquals(TEXT, template.requestBody("direct:unmarshalAllowUnencrypted", zip, String.class));
     }
 
     @Test
@@ -616,11 +624,28 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
     }
 
     @Test
-    public void testSplitUnencryptedWithPassword() throws Exception {
+    public void testSplitUnencryptedWithPasswordFails() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:split");
+        mock.expectedMessageCount(0);
+
+        assertNotEncrypted("direct:split", zip(null, null, "a.txt", "one", "b.txt", "two"), "a.txt");
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    public void testSplitUnencryptedEntryAmongEncryptedFails() {
+        // an entry added to an encrypted zip file without the password must not pass either (how many parts are sent
+        // before depends on how far the splitter looks ahead, so it is not asserted)
+        assertNotEncrypted("direct:split", mixed("a.txt", "one", "b.txt", "planted"), "b.txt");
+    }
+
+    @Test
+    public void testSplitUnencryptedWithPasswordAllowed() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:split");
         mock.expectedBodiesReceived("one", "two");
 
-        template.sendBody("direct:split", zip(null, null, "a.txt", "one", "b.txt", "two"));
+        template.sendBody("direct:splitAllowUnencrypted", zip(null, null, "a.txt", "one", "b.txt", "two"));
 
         MockEndpoint.assertIsSatisfied(context);
     }
@@ -841,13 +866,15 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
     public void testModelCopyKeepsEncryptionOptions() {
         org.apache.camel.model.dataformat.ZipFileDataFormat model
                 = new org.apache.camel.model.dataformat.ZipFileDataFormat.Builder()
-                        .password("pw").encryptionMethod("ZIP_STANDARD").aesKeyStrength(128).end();
+                        .password("pw").encryptionMethod("ZIP_STANDARD").aesKeyStrength(128).allowUnencrypted(true)
+                        .end();
 
         org.apache.camel.model.dataformat.ZipFileDataFormat copy = model.copyDefinition();
 
         assertEquals("pw", copy.getPassword());
         assertEquals("ZIP_STANDARD", copy.getEncryptionMethod());
         assertEquals("128", copy.getAesKeyStrength());
+        assertEquals("true", copy.getAllowUnencrypted());
     }
 
     @Override
@@ -872,6 +899,8 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
 
                 from("direct:unmarshal")
                         .unmarshal(dataFormat().zipFile().password("{{zip.password}}").end());
+                from("direct:unmarshalAllowUnencrypted")
+                        .unmarshal(dataFormat().zipFile().password("{{zip.password}}").allowUnencrypted(true).end());
                 from("direct:unmarshalNoPassword")
                         .unmarshal().zipFile();
                 from("direct:unmarshalLimited")
@@ -879,6 +908,12 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
 
                 from("direct:split")
                         .unmarshal(dataFormat().zipFile().password("{{zip.password}}").usingIterator(true).end())
+                        .split(body()).streaming()
+                        .convertBodyTo(String.class)
+                        .to("mock:split");
+                from("direct:splitAllowUnencrypted")
+                        .unmarshal(dataFormat().zipFile().password("{{zip.password}}").usingIterator(true)
+                                .allowUnencrypted(true).end())
                         .split(body()).streaming()
                         .convertBodyTo(String.class)
                         .to("mock:split");
@@ -932,6 +967,41 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
         try (InputStream body = message.getBody(InputStream.class)) {
             return new String(body.readAllBytes(), StandardCharsets.UTF_8);
         }
+    }
+
+    private void assertNotEncrypted(String endpoint, byte[] zip, String entry) {
+        Exchange out = template.send(endpoint, e -> e.getIn().setBody(zip));
+
+        IllegalStateException cause = ObjectHelper.getException(IllegalStateException.class, out.getException());
+        assertNotNull(cause, "expected an IllegalStateException but got " + out.getException());
+        assertEquals("The zip entry " + entry + " is not encrypted, although a password is set."
+                     + " Set allowUnencrypted to true to read zip files without encryption.",
+                cause.getMessage());
+    }
+
+    /**
+     * A zip file of an encrypted entry, and an entry without encryption (name, content).
+     */
+    private static byte[] mixed(String encryptedName, String encryptedContent, String name, String content) {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try (ZipOutputStream zos = new ZipOutputStream(bos, PASSWORD.toCharArray())) {
+            ZipParameters parameters = new ZipParameters();
+            parameters.setFileNameInZip(encryptedName);
+            parameters.setEncryptFiles(true);
+            parameters.setEncryptionMethod(EncryptionMethod.AES);
+            zos.putNextEntry(parameters);
+            zos.write(encryptedContent.getBytes(StandardCharsets.UTF_8));
+            zos.closeEntry();
+
+            parameters = new ZipParameters();
+            parameters.setFileNameInZip(name);
+            zos.putNextEntry(parameters);
+            zos.write(content.getBytes(StandardCharsets.UTF_8));
+            zos.closeEntry();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+        return bos.toByteArray();
     }
 
     private static void assertPasswordHeaderRemoved(Exchange out) {

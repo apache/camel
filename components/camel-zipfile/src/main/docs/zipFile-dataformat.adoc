@@ -253,9 +253,13 @@ An unsupported value of `encryptionMethod` or `aesKeyStrength` fails when the ro
 set and when the data format only unmarshals.
 
 On unmarshal, the method and the key strength are detected from the zip file: AES-128, AES-192 and AES-256 and
-ZipCrypto entries can be read, also with `usingIterator`, and `maxDecompressedSize` still applies. A zip file without
-encryption is read as well, so a password does not make sure that the received file was encrypted (the data format
-logs such an entry at DEBUG level). The PKWARE strong encryption is not supported.
+ZipCrypto entries can be read, also with `usingIterator`, and `maxDecompressedSize` still applies. The PKWARE strong
+encryption is not supported.
+
+With a password, a file entry that is not encrypted fails with an `IllegalStateException`: anyone can write a zip file
+without the password, so the password makes sure the content was encrypted with it, also for an entry added to an
+encrypted zip file. To read zip files with and without encryption with the same route, set `allowUnencrypted=true`
+(folder entries are never encrypted, and are not checked).
 
 A wrong password fails the exchange with a `net.lingala.zip4j.exception.ZipException` of type `WRONG_PASSWORD` (with
 `usingIterator`, as the cause of a `RuntimeCamelException` raised while splitting). Its message tells where the

@@ -66,6 +66,7 @@ public class ZipIterator implements Iterator<Message>, Closeable {
     private volatile ZipEndOfArchiveCheck endCheck;
     private int entriesRead;
     private volatile char[] password;
+    private boolean allowUnencrypted;
     // where the password comes from, for the error of a wrong password (never the password itself)
     private final String passwordSource;
 
@@ -258,9 +259,7 @@ public class ZipIterator implements Iterator<Message>, Closeable {
                 return null;
             }
             entriesRead++;
-            if (!header.isDirectory() && !header.isEncrypted()) {
-                LOG.debug("The zip entry {} is not encrypted, although a password is set", header.getFileName());
-            }
+            checkEncrypted(header, allowUnencrypted);
             return new Entry(header.getFileName(), header.isDirectory());
         }
         ZipArchiveEntry entry = ((ZipArchiveInputStream) zipInputStream).getNextEntry();
@@ -268,6 +267,23 @@ public class ZipIterator implements Iterator<Message>, Closeable {
     }
 
     private record Entry(String name, boolean directory) {
+    }
+
+    /**
+     * Fails on a file entry that is not encrypted, read with a password, unless allowed: otherwise anyone could replace
+     * an encrypted zip file with one they wrote without the password. Folder entries hold no data, and are never
+     * encrypted.
+     */
+    static void checkEncrypted(LocalFileHeader header, boolean allowUnencrypted) {
+        if (header.isDirectory() || header.isEncrypted()) {
+            return;
+        }
+        if (!allowUnencrypted) {
+            throw new IllegalStateException(
+                    "The zip entry " + header.getFileName() + " is not encrypted, although a password is set."
+                                            + " Set allowUnencrypted to true to read zip files without encryption.");
+        }
+        LOG.debug("The zip entry {} is not encrypted, although a password is set", header.getFileName());
     }
 
     /**
@@ -318,6 +334,17 @@ public class ZipIterator implements Iterator<Message>, Closeable {
 
     public void setAllowEmptyDirectory(boolean allowEmptyDirectory) {
         this.allowEmptyDirectory = allowEmptyDirectory;
+    }
+
+    public boolean isAllowUnencrypted() {
+        return allowUnencrypted;
+    }
+
+    /**
+     * When a password is given, whether to read the entries that are not encrypted (default false: they fail).
+     */
+    public void setAllowUnencrypted(boolean allowUnencrypted) {
+        this.allowUnencrypted = allowUnencrypted;
     }
 
     public long getMaxDecompressedSize() {

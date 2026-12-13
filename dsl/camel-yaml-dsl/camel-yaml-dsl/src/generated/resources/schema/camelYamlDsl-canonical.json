@@ -9390,6 +9390,12 @@
             "description" : "If the zip file has more than one entry, setting this option to true, allows to get the iterator even if the directory is empty.",
             "default" : false
           },
+          "allowUnencrypted" : {
+            "type" : "boolean",
+            "title" : "Allow Unencrypted",
+            "description" : "When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry fails, so that the password makes sure the content was encrypted with it.",
+            "default" : false
+          },
           "encryptionMethod" : {
             "type" : "string",
             "title" : "Encryption Method",
