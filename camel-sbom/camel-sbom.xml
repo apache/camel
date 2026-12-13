@@ -5405,7 +5405,7 @@ SAX2 and Stax2 APIs</description>
       <group>org.apache.camel</group>
       <name>camel-xml-jaxp</name>
       <version>4.22.4-SNAPSHOT</version>
-      <description>Camel XML JAXP</description>
+      <description>XML support with JAXP: type converters for DOM, SAX and StAX sources, and the XML schema validation used by the validator component</description>
       <licenses>
         <license>
           <id>Apache-2.0</id>
@@ -5529,7 +5529,7 @@ SAX2 and Stax2 APIs</description>
       <group>org.apache.camel</group>
       <name>camel-xml-jaxb</name>
       <version>4.22.4-SNAPSHOT</version>
-      <description>Camel XML JAXB</description>
+      <description>Dump routes, beans and data formats as XML, and read XML into the route model, using JAXB</description>
       <licenses>
         <license>
           <id>Apache-2.0</id>
@@ -115527,6 +115527,40 @@ JSON Schema (http://tools.ietf.org/html/draft-zyp-json-schema-03) version 3 gene
         </reference>
       </externalReferences>
     </component>
+    <component type="library" bom-ref="pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar">
+      <group>org.jxmpp</group>
+      <name>jxmpp-util-cache</name>
+      <version>1.1.0</version>
+      <description>A minimalistic and efficient bounded LRU Cache with optional expiration.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">7f7e156f164156f0e9e553cf84cfc52c</hash>
+        <hash alg="SHA-1">de8c098e2c3d9c9c9980caba3597292e264d6640</hash>
+        <hash alg="SHA-256">37fdf28ebff67811053e9f7ac1d1737dd1ad61a263e0e2ea9c39a285e007ad84</hash>
+        <hash alg="SHA-512">19f719580a53337e9414b930c1e0cf67593d9c0e0f0b75edaec8d08a7983d97368118f6505c1264191f98c947d25654b4204c81d33e599dcc9b08adc33d68f68</hash>
+        <hash alg="SHA-384">d3fe175151f5e78c2470a4199ccbb01bbff640a6103aa3774b2a6dce1158495b5b60010e65e4c56fe09fb2cafd30285c</hash>
+        <hash alg="SHA3-384">393d5154708a0d37a2cb296ad0e328038715c647c0f1314ac0c0f278aebc79b44225dadc55d9adf286a837797a15401d</hash>
+        <hash alg="SHA3-256">974a55c318b36ee45b72cb0c757bb0e1f22a6a4eff014f755e4e38b8aa28c367</hash>
+        <hash alg="SHA3-512">342164343a6bc20f0cc7acfbe11eccc8f53d9896c4c9bd1ff3b04cbd95eef6375c34998879dacd7e80eb4585b0e6cd0790e18338b3f579d25fa9d08c83cad36b</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/igniterealtime/jxmpp</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://github.com/igniterealtime/jxmpp/issues</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/igniterealtime/jxmpp</url>
+        </reference>
+      </externalReferences>
+    </component>
     <component type="library" bom-ref="pkg:maven/org.igniterealtime.smack/smack-core@4.4.8?type=jar">
       <group>org.igniterealtime.smack</group>
       <name>smack-core</name>
@@ -115617,40 +115651,6 @@ JSON Schema (http://tools.ietf.org/html/draft-zyp-json-schema-03) version 3 gene
         </license>
       </licenses>
       <purl>pkg:maven/org.jxmpp/jxmpp-core@1.0.3?type=jar</purl>
-      <externalReferences>
-        <reference type="website">
-          <url>http://www.igniterealtime.org/projects/jxmpp/</url>
-        </reference>
-        <reference type="issue-tracker">
-          <url>http://issues.igniterealtime.org/browse/JXMPP</url>
-        </reference>
-        <reference type="vcs">
-          <url>https://github.com/igniterealtime/Smack</url>
-        </reference>
-      </externalReferences>
-    </component>
-    <component type="library" bom-ref="pkg:maven/org.jxmpp/jxmpp-util-cache@1.0.3?type=jar">
-      <group>org.jxmpp</group>
-      <name>jxmpp-util-cache</name>
-      <version>1.0.3</version>
-      <description>A minimalistic and efficient bounded LRU Cache with optional expiration.</description>
-      <scope>required</scope>
-      <hashes>
-        <hash alg="MD5">05ddfc4bed5e3caec09bab608deb034e</hash>
-        <hash alg="SHA-1">6f9c87e7791f359e02c464a335e5cc849fa87c03</hash>
-        <hash alg="SHA-256">5ab2f3d919c4c556de2a8b6af6214c635ec264c934d0e1a93f83aed369a74f03</hash>
-        <hash alg="SHA-512">da86c9c41e4acd7b68ac5bfdaf92ea6cc6b46363b31102fa5f946447d1dba64252906d219fd5504ea40f8ef6961cfb3b4025157aa4d9fb567b166cbfdd60a5d8</hash>
-        <hash alg="SHA-384">8453cf2a3a1f1602e7c40218243d6a65691172c03f8ad061ea183e6a4623176ab07148b6dcc8b7af9fba3d720887fece</hash>
-        <hash alg="SHA3-384">77c136ff2df7de7b80a98c2000d64b58f8e963e9048378e7530b6992a9dd95cfb6be4a1c7449d8f00fd44eac2786bd75</hash>
-        <hash alg="SHA3-256">6845f17ac8fa78e1a91508c4d1d487507b411393a1639c23f4ae0511ab3adcc8</hash>
-        <hash alg="SHA3-512">e3551f79ddc2d023fd7cd623fd706df13f19b20bf95695295adb2ee2dcba94659b93971666644dd20cc629d8691f7ee1e4d770c255f00d2a41ca3690b1c7abbb</hash>
-      </hashes>
-      <licenses>
-        <license>
-          <id>Apache-2.0</id>
-        </license>
-      </licenses>
-      <purl>pkg:maven/org.jxmpp/jxmpp-util-cache@1.0.3?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>http://www.igniterealtime.org/projects/jxmpp/</url>
@@ -144109,6 +144109,7 @@ introspection of method/constructor parameter names, without having to add expli
     <dependency ref="pkg:maven/org.apache.camel/camel-xmpp@4.22.4-SNAPSHOT?type=jar">
       <dependency ref="pkg:maven/org.apache.camel/camel-support@4.22.4-SNAPSHOT?type=jar"/>
       <dependency ref="pkg:maven/org.jxmpp/jxmpp-jid@1.0.3?type=jar"/>
+      <dependency ref="pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar"/>
       <dependency ref="pkg:maven/org.igniterealtime.smack/smack-core@4.4.8?type=jar"/>
       <dependency ref="pkg:maven/org.igniterealtime.smack/smack-extensions@4.4.8?type=jar"/>
       <dependency ref="pkg:maven/org.igniterealtime.smack/smack-java8@4.4.8?type=jar"/>
@@ -144117,12 +144118,12 @@ introspection of method/constructor parameter names, without having to add expli
     </dependency>
     <dependency ref="pkg:maven/org.jxmpp/jxmpp-jid@1.0.3?type=jar">
       <dependency ref="pkg:maven/org.jxmpp/jxmpp-core@1.0.3?type=jar"/>
-      <dependency ref="pkg:maven/org.jxmpp/jxmpp-util-cache@1.0.3?type=jar"/>
+      <dependency ref="pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.jxmpp/jxmpp-core@1.0.3?type=jar">
-      <dependency ref="pkg:maven/org.jxmpp/jxmpp-util-cache@1.0.3?type=jar"/>
+      <dependency ref="pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.jxmpp/jxmpp-util-cache@1.0.3?type=jar"/>
+    <dependency ref="pkg:maven/org.jxmpp/jxmpp-util-cache@1.1.0?type=jar"/>
     <dependency ref="pkg:maven/org.igniterealtime.smack/smack-core@4.4.8?type=jar">
       <dependency ref="pkg:maven/org.igniterealtime.smack/smack-xmlparser@4.4.8?type=jar"/>
       <dependency ref="pkg:maven/org.jxmpp/jxmpp-core@1.0.3?type=jar"/>
