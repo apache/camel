@@ -50,4 +50,16 @@ public class MDCTraceIdsPatternTest extends MDCTraceIdsTest {
         // the CAMEL_SPAN_ID header of the message is not selected either
         assertEquals("header-trace", seen.get("header").get("CAMEL_TRACE_ID"));
     }
+
+    @Test
+    @Override
+    void traceIdHeaderSetInsideABlockDoesNotKeepTheSpanIdOfTheEnclosingStep() {
+        template.sendBody("direct:block", "Hello");
+
+        // CAMEL_SPAN_ID is not selected, so it is in no MDC
+        assertEquals("kept-trace", seen.get("block").get("CAMEL_TRACE_ID"));
+        assertNull(seen.get("block").get("CAMEL_SPAN_ID"));
+        assertEquals("header-trace", seen.get("inBlock").get("CAMEL_TRACE_ID"));
+        assertNull(seen.get("inBlock").get("CAMEL_SPAN_ID"));
+    }
 }

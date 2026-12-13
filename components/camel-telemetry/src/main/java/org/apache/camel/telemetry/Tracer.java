@@ -364,21 +364,47 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
 
         spanLifecycleManager.activate(span);
         spanStorageManager.push(exchange, span);
-        storeTraceIds(exchange);
-        spanLifecycleManager.inject(span, spanDecorator.getInjector(exchange), this.traceHeadersInclusion);
+        SpanContextPropagationInjector injector = spanDecorator.getInjector(exchange);
+        if (!traceHeadersInclusion) {
+            spanLifecycleManager.inject(span, injector, false);
+        } else {
+            // the ids of the span are taken from the write of its headers, so the propagators run once for the span
+            String[] ids = new String[2];
+            try {
+                spanLifecycleManager.inject(span, (key, value) -> {
+                    if (TRACE_HEADER.equals(key)) {
+                        ids[0] = value;
+                    } else if (SPAN_HEADER.equals(key)) {
+                        ids[1] = value;
+                    }
+                    injector.put(key, value);
+                }, true);
+            } finally {
+                // after a failure the ids are incomplete: none are kept for the span, and they are not read again
+                SpanStorageManagerExchange.SpanWrapper top = spanStorageManager.peekWrapper(exchange);
+                if (top != null) {
+                    top.traceIds(ids);
+                }
+                storeTraceIds(exchange);
+            }
+        }
         LOG.debug("Started event span: {}", span);
     }
 
     /**
      * Keeps the trace and span id of the span on top of the exchange's span stack as the exchange properties
      * {@link ExchangePropertyKey#TELEMETRY_TRACE_ID} and {@link ExchangePropertyKey#TELEMETRY_SPAN_ID}, or removes them
-     * when the stack is empty. Called after each push and pull, so the properties always name the current span, never
-     * one that has ended. Unlike the CAMEL_TRACE_ID and CAMEL_SPAN_ID headers, they are not lost when the route removes
-     * the headers or the message is replaced (useOriginalMessage), and camel-mdc falls back to them. They are not
-     * written into the message.
+     * when the stack is empty. Called after each push and pull, so on the exchange that runs the spans the properties
+     * name its current span. Unlike the CAMEL_TRACE_ID and CAMEL_SPAN_ID headers, they are not lost when the route
+     * removes the headers or the message is replaced (useOriginalMessage), and camel-mdc falls back to them. They are
+     * not written into the message.
+     * <p>
+     * A copy of the exchange that continues without a span of its own (for example a wire tap, or a send to an excluded
+     * endpoint) keeps the ids of the parent span, which may have ended by then. The trace id is still right.
      * <p>
      * The ids are computed once per span, when it is pushed, and kept with it on the stack: a pull restores those of
-     * the parent span without computing them again.
+     * the parent span without computing them again. A route or endpoint span takes them from the write of its headers
+     * ({@link #beginEventSpan}), a processor span reads them here.
      */
     private void storeTraceIds(Exchange exchange) {
         if (!traceHeadersInclusion) {

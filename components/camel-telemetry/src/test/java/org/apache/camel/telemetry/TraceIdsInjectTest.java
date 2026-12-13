@@ -80,15 +80,12 @@ public class TraceIdsInjectTest extends ExchangeTestSupport {
         for (Span span : trace.spans()) {
             MockSpanAdapter s = (MockSpanAdapter) span;
             int count = injects.getOrDefault(span, new AtomicInteger()).get();
-            if (Op.EVENT_PROCESS.toString().equals(s.getTag(TagConstants.OP))) {
-                // the filter span: its ids only, read when it was pushed
-                assertEquals(1, count, "injects for " + s);
-            } else {
-                // a route or endpoint span: its ids, and once more for its headers. The pulls of the spans above it
-                // do not read its ids again
-                assertEquals(2, count, "injects for " + s);
-            }
+            // a processor span (the filter): its ids, read when it was pushed. A route or endpoint span: its headers,
+            // and its ids are taken from that same write. The pulls of the spans above a span do not read its ids
+            // again
+            assertEquals(1, count, "injects for " + s);
         }
+        // after the filter the ids of the route span are kept again: those taken from the write of its headers
         assertNotNull(keptTraceIds.get("afterFilter"));
     }
 

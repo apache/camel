@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * The tracer keeps the ids of its current span on the exchange. When CAMEL_TRACE_ID and CAMEL_SPAN_ID are selected
@@ -73,6 +74,17 @@ public class MDCTraceIdsTest extends ExchangeTestSupport {
         assertEquals("header-span", seen.get("header").get("CAMEL_SPAN_ID"));
     }
 
+    @Test
+    void traceIdHeaderSetInsideABlockDoesNotKeepTheSpanIdOfTheEnclosingStep() {
+        template.sendBody("direct:block", "Hello");
+
+        // the filter step took both ids from the kept ids. Inside it the route sets only CAMEL_TRACE_ID: the span id
+        // of the filter step must not be paired with it, as it is not from the same place
+        assertEquals("kept-span", seen.get("block").get("CAMEL_SPAN_ID"));
+        assertEquals("header-trace", seen.get("inBlock").get("CAMEL_TRACE_ID"));
+        assertNull(seen.get("inBlock").get("CAMEL_SPAN_ID"));
+    }
+
     private Processor see(String name) {
         return e -> {
             Map<String, String> ids = new HashMap<>();
@@ -103,6 +115,14 @@ public class MDCTraceIdsTest extends ExchangeTestSupport {
                         .setHeader("CAMEL_TRACE_ID", constant("header-trace"))
                         .setHeader("CAMEL_SPAN_ID", constant("header-span"))
                         .process(see("header"));
+
+                from("direct:block")
+                        .process(keepIds())
+                        .filter(constant(true))
+                            .process(see("block"))
+                            .setHeader("CAMEL_TRACE_ID", constant("header-trace"))
+                            .process(see("inBlock"))
+                        .end();
             }
         };
     }
