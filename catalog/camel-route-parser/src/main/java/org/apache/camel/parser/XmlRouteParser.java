@@ -23,10 +23,8 @@ import java.util.List;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
-import org.apache.camel.parser.helper.CamelJavaParserHelper;
 import org.apache.camel.parser.helper.CamelXmlHelper;
 import org.apache.camel.parser.helper.CamelXmlTreeParserHelper;
-import org.apache.camel.parser.helper.ParserCommon;
 import org.apache.camel.parser.helper.XmlLineNumberParser;
 import org.apache.camel.parser.model.CamelEndpointDetails;
 import org.apache.camel.parser.model.CamelNodeDetails;
@@ -40,7 +38,7 @@ import static org.apache.camel.parser.helper.CamelXmlHelper.getSafeAttribute;
 /**
  * A Camel XML parser that parses Camel XML routes source code.
  * <p/>
- * This implementation is higher level details, and uses the lower level parser {@link CamelJavaParserHelper}.
+ * This implementation is higher level details, and uses the lower level parser {@link CamelXmlHelper}.
  */
 public final class XmlRouteParser {
 
@@ -293,7 +291,7 @@ public final class XmlRouteParser {
             return false;
         }
 
-        if (ParserCommon.isCommonPredicate(name)) {
+        if (isCommonPredicate(name)) {
             return true;
         }
 
@@ -330,6 +328,20 @@ public final class XmlRouteParser {
         uri = uri.replaceAll("(\\&)(\\s+)", "$1");
         uri = uri.replaceAll("(\\?)(\\s+)", "$1");
         return uri;
+    }
+
+    /**
+     * Whether the EIP of the given name has a predicate as its expression. The same list as in ParserCommon of the Java
+     * DSL parser, kept here as that class needs Roaster, which is a provided dependency that users of the XML parser
+     * (such as camel-report-maven-plugin) do not have.
+     */
+    private static boolean isCommonPredicate(String name) {
+        return switch (name) {
+            case "completionPredicate", "completion", "onWhen", "when", "handled", "continued", "retryWhile", "filter",
+                    "validate", "loopDoWhile" ->
+                true;
+            default -> false;
+        };
     }
 
 }
