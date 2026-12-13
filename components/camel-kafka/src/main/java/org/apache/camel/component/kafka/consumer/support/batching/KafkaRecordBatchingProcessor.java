@@ -91,16 +91,15 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
             if (cause != null) {
                 // Check if breakOnFirstError should be applied
                 if (configuration.isBreakOnFirstError()) {
+                    // Do not commit the failed batch: the consumer reconnects and polls again from the last committed
+                    // offset, so the batch is consumed again, as a failed record in streaming mode. Committing the
+                    // offsets of the batch here would drop all its records, also those that were not processed.
                     if (LOG.isWarnEnabled()) {
                         LOG.warn("Error during processing {} from batch due to {}", exchange, cause.getMessage());
-                        LOG.warn("Will break on first error in batch processing mode as configured.");
+                        LOG.warn("Will break on first error in batch processing mode as configured. The batch of {}"
+                                 + " records is not committed and is consumed again.",
+                                size);
                     }
-
-                    // Commit the batch where the error occurred (similar to streaming mode behavior)
-                    // This allows the consumer to move forward and potentially retry the problematic batch
-                    LOG.debug("Calling commit on {} exchanges using {} due to breakOnFirstError", size,
-                            commitManager.getClass().getSimpleName());
-                    commitBatchOffsets();
                 } else {
                     // log and continue: the batch is not committed, but the consumer goes on with the next records
                     // (it does not seek back), and the commit of a later batch moves past it, so the batch is skipped

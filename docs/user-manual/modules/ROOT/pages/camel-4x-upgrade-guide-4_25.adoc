@@ -966,6 +966,16 @@ includes entries protected with an empty password; set `keyPassword` to an
 empty string in that case. An explicitly configured `keyPassword` continues
 to take precedence.
 
+=== camel-kafka - batching with breakOnFirstError consumes the failed batch again
+
+With `batching=true` and `breakOnFirstError=true`, and without manual commit, a failed batch was committed: the consumer
+reconnected after the batch, and the records of the failed batch were not consumed again. Now the failed batch is not
+committed, so the consumer consumes it again after it reconnects, as the documentation describes and as a failed record
+in streaming mode. All records of the batch are consumed again, also those that were processed before the error.
+
+A batch that always fails is now consumed again and again, and the consumer does not go past it. Handle such records in
+the route, for example send them to a dead letter topic, so the batch can complete.
+
 === camel-iggy - sslContextParameters fails the endpoint
 
 The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an
