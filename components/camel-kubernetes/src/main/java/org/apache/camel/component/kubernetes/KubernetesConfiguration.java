@@ -162,32 +162,27 @@ public class KubernetesConfiguration implements Cloneable {
                             + "implementation.")
     private Integer connectionTimeout;
 
-    @UriParam(label = "consumer",
-              description = "The name of the custom resource definition (CRD), such as githubsources.sources.knative.dev. "
+    @UriParam(description = "The name of the custom resource definition (CRD), such as githubsources.sources.knative.dev. "
                             + "Used only by kubernetes-custom-resources: the consumer requires it, and the producer uses the "
                             + "CamelKubernetesCRDName header when it is not set.")
     private String crdName;
 
-    @UriParam(label = "consumer",
-              description = "The API group of the custom resource, such as sources.knative.dev. Used only by "
+    @UriParam(description = "The API group of the custom resource, such as sources.knative.dev. Used only by "
                             + "kubernetes-custom-resources: the consumer requires it, and the producer uses the "
                             + "CamelKubernetesCRDGroup header when it is not set.")
     private String crdGroup;
 
-    @UriParam(label = "consumer",
-              description = "The scope of the custom resource: Namespaced or Cluster (the client takes any value other than "
+    @UriParam(description = "The scope of the custom resource: Namespaced or Cluster (the client takes any value other than "
                             + "Namespaced as cluster-scoped). Used only by kubernetes-custom-resources: the consumer requires "
                             + "it, and the producer uses the CamelKubernetesCRDScope header when it is not set.")
     private String crdScope;
 
-    @UriParam(label = "consumer",
-              description = "The version of the custom resource API, such as v1alpha1. Used only by "
+    @UriParam(description = "The version of the custom resource API, such as v1alpha1. Used only by "
                             + "kubernetes-custom-resources: the consumer requires it, and the producer uses the "
                             + "CamelKubernetesCRDVersion header when it is not set.")
     private String crdVersion;
 
-    @UriParam(label = "consumer",
-              description = "The plural name of the custom resource, as used in its API path, such as githubsources. Used "
+    @UriParam(description = "The plural name of the custom resource, as used in its API path, such as githubsources. Used "
                             + "only by kubernetes-custom-resources: the consumer requires it, and the producer uses the "
                             + "CamelKubernetesCRDPlural header when it is not set.")
     private String crdPlural;
