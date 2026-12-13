@@ -184,11 +184,11 @@ When it runs out, the request is removed from the queue and the exchange fails w
 a route that sends InOut to its own queue with one consumer, does not wait for ever on main: its nested send times out
 and fails the request. The model reports that as a request that fails on a timeout, not as a deadlock, and reports
 NoDeadlock as broken only with `timeout=0` (or a negative value), where the wait has no bound. An outer InOut sender
-gets the failure of the nested send when its own timeout is longer. With both at the default, its own wait started
-first and so ends first (read from the code): it gets its own timeout, and the later failure of the nested send does
-not replace it. For NoLoss and NoDuplicateEffect, a request that times out while it is still in the queue is removed
-from it and has no effect, while one that the consumer has already taken is still routed, so its effect can happen
-although the sender sees the failure.
+gets the failure of the nested send when its own timeout is longer. With both at the default, the outer sender's own
+wait started first and so ends first (read from the code): it gets its own timeout, and the later failure of the
+nested send does not replace it. For NoLoss and NoDuplicateEffect, a request that times out while it is still in the
+queue is removed from it and has no effect, while one that the consumer has already taken is still routed, so its
+effect can happen although the sender sees the failure.
 
 The spike did not check all five under these names. It checked E4 as "the sum survives a restart", which is
 GroupCompletes for one group, and E5 as no lost update, which comes with the model of two instances in phase 2. Atomic
@@ -391,14 +391,14 @@ cases, which a first model is most likely to get wrong:
   it has read in a `MemoryIdempotentRepository` (1000 entries), so after a restart it reads every file again.
 * `noop=true` with `idempotent=false`, with or without an `idempotentRepository`: there is no idempotent check, so the
   file, which stays in the inbox, is read again on every poll, crash or not.
-* `readLock=markerFile`, or `readLock=changed` with `readLockMarkerFile=true` (the default), with
-  `readLockDeleteOrphanLockFiles=false` (the default is true): a crash leaves the `.camelLock` file, and after the
-  restart the consumer does not pick up the file it marks. For `readLock=changed` the crash case is read from the
+* `readLock=markerFile`, or `readLock=changed` or `readLock=fileLock` with `readLockMarkerFile=true` (the default),
+  with `readLockDeleteOrphanLockFiles=false` (the default is true): a crash leaves the `.camelLock` file, and after
+  the restart the consumer does not pick up the file it marks. For `readLock=changed` the crash case is read from the
   code: it inherits the startup cleanup of `readLock=markerFile`.
-* `readLock=fileLock` and `readLock=rename` with `readLockMarkerFile=true` (the default): they write the marker file
-  too, and on main they do not delete an orphan when the consumer starts, whatever `readLockDeleteOrphanLockFiles`
-  says. So a crash leaves the `.camelLock` file and the file is not picked up after the restart, with the defaults as
-  well (CAMEL-27913 for `rename`, CAMEL-28274 for `fileLock`). The idempotent read locks write no marker file.
+* `readLock=rename` with `readLockMarkerFile=true` (the default): it writes the marker file too, and on main it does
+  not delete an orphan when the consumer starts, whatever `readLockDeleteOrphanLockFiles` says. So a crash leaves
+  the `.camelLock` file and the file is not picked up after the restart, with the defaults as well (CAMEL-27913).
+  The idempotent read locks write no marker file.
 
 The aggregator model has one rule: `completeAllOnStop` without an interval or timeout completion. A group that forms
 after the stop starts (from an exchange in flight then, or from a deferred consumer such as `seda`) keeps a stop that
@@ -683,7 +683,6 @@ Each has a proposed answer; the maintainers decide.
   models.
 * CAMEL-27006: `InMemoryStrategy`, whether a repository keeps its state only in memory, at runtime.
 * CAMEL-26603, CAMEL-26642, CAMEL-26705: restart and stop bugs of Camel of the class `verify` looks for in routes.
-* CAMEL-27913, CAMEL-28274: `readLock=rename` and `readLock=fileLock` and their orphaned marker files, named by a
-  limitation rule of the file model.
+* CAMEL-27913: `readLock=rename` and its orphaned marker files, named by a limitation rule of the file model.
 * CAMEL-25208, CAMEL-25180, CAMEL-23656, CAMEL-26823: the route model, `camel validate` and the route topology.
 * CAMEL-25537: tool profiles for the camel-jbang MCP server, before an MCP tool for `verify`.

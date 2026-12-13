@@ -94,6 +94,28 @@ public class KubernetesCustomResourcesProducerCrudTest extends KubernetesTestSup
     }
 
     @Test
+    void crdOptionsTakePrecedenceOverCrdHeaders() {
+        Exchange created = template.request("direct:create",
+                exchange -> exchange.getIn().setHeader(KubernetesConstants.KUBERNETES_CRD_INSTANCE, githubSourceString));
+        assertFalse(created.isFailed(), () -> "create failed: " + created.getException());
+
+        // the headers name another custom resource definition: the options of the endpoint win, so the list still
+        // finds the resource created above, where any header that won would point the request to another API path
+        Exchange listed = template.request("direct:list", exchange -> {
+            exchange.getIn().setHeader(KubernetesConstants.KUBERNETES_CRD_NAME, "othersources.other.example.com");
+            exchange.getIn().setHeader(KubernetesConstants.KUBERNETES_CRD_GROUP, "other.example.com");
+            exchange.getIn().setHeader(KubernetesConstants.KUBERNETES_CRD_SCOPE, "Cluster");
+            exchange.getIn().setHeader(KubernetesConstants.KUBERNETES_CRD_VERSION, "v9");
+            exchange.getIn().setHeader(KubernetesConstants.KUBERNETES_CRD_PLURAL, "othersources");
+        });
+
+        assertFalse(listed.isFailed(), () -> "list failed: " + listed.getException());
+        List<?> resources = listed.getMessage().getBody(List.class);
+        assertEquals(1, resources.size());
+        assertEquals("samplecr", ((GenericKubernetesResource) resources.get(0)).getMetadata().getName());
+    }
+
+    @Test
     void getMissingGivesEmptyJsonObject() {
         Exchange got = template.request("direct:getWithHeaders", exchange -> {
             setCrdHeaders(exchange);

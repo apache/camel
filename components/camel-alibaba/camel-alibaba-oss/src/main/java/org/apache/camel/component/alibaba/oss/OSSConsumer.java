@@ -37,7 +37,6 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Processor;
-import org.apache.camel.component.alibaba.oss.constants.OSSHeaders;
 import org.apache.camel.spi.Synchronization;
 import org.apache.camel.support.ScheduledBatchPollingConsumer;
 import org.apache.camel.support.SynchronizationAdapter;
@@ -124,7 +123,13 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
         }
 
         Queue<ObjectSummary> listed = takeListedObjects(listing.contents());
-        return processBatch(CastUtils.cast(listed));
+        try {
+            return processBatch(CastUtils.cast(listed));
+        } finally {
+            // the batch ends early when the consumer stops or suspends, or when it fails with an exception or an Error.
+            // A later poll, or the consumer of a restarted route, can take the objects that the batch did not take
+            releaseNotProcessed(listed);
+        }
     }
 
     /**
@@ -156,6 +161,10 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             } catch (Exception e) {
                 failures.put(key, e);
                 exchange = null;
+            } catch (Error e) {
+                // the Error fails the poll, and a later poll can take the object again
+                inProgress.remove(key);
+                throw e;
             }
             if (exchange == null) {
                 // this poll does not consume the object: a later poll can take it
@@ -169,17 +178,16 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             exchange.setProperty(ExchangePropertyKey.BATCH_INDEX, index);
             exchange.setProperty(ExchangePropertyKey.BATCH_COMPLETE, index == total - 1);
 
-            // the object to delete once the exchange is done. It is taken now, as the route may change or remove the
-            // bucket and key headers before it ends (the producer takes the bucket to write to from the bucket header)
-            final String bucketName = exchange.getIn().getHeader(OSSHeaders.BUCKET_NAME, String.class);
-            final String objectKey = exchange.getIn().getHeader(OSSHeaders.OBJECT_KEY, String.class);
+            // the object to delete once the exchange is done. Its key comes from the listing, and its bucket from the
+            // endpoint. The consumer reads neither from a header, as the route may change or remove the headers
+            final String bucketName = endpoint.getBucketName();
             exchange.getExchangeExtension().addOnCompletion(new Synchronization() {
                 @Override
                 public void onComplete(Exchange exchange) {
                     try {
-                        processComplete(exchange, bucketName, objectKey);
+                        processComplete(exchange, bucketName, key);
                     } finally {
-                        inProgress.remove(objectKey);
+                        inProgress.remove(key);
                     }
                 }
 
@@ -188,7 +196,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
                     try {
                         processFailure(exchange);
                     } finally {
-                        inProgress.remove(objectKey);
+                        inProgress.remove(key);
                     }
                 }
             });
@@ -196,8 +204,6 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             AsyncCallback callback = defaultConsumerCallback(exchange, true);
             getAsyncProcessor().process(exchange, callback);
         }
-        // the consumer is stopping, so it gets none of the remaining listed objects
-        releaseNotProcessed(exchanges);
 
         if (!failures.isEmpty()) {
             String bucketName = endpoint.getBucketName();
@@ -283,7 +289,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
     /**
      * Creates the exchange of an object whose body is the stream of its content. The consumer does not read the stream
      * into memory. When the exchange is done, the consumer aborts the stream and then closes it. It does the same when
-     * the creation of the exchange fails with a RuntimeException.
+     * the creation of the exchange fails with a RuntimeException or an Error.
      */
     private Exchange createStreamExchange(String bucketName, String key, GetObjectResult result) {
         InputStream stream = result.body();
@@ -298,7 +304,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
                 }
             });
             return exchange;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | Error e) {
             abortAndClose(key, result, stream);
             throw e;
         }

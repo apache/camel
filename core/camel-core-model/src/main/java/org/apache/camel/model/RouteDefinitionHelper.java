@@ -397,7 +397,39 @@ public final class RouteDefinitionHelper {
 
         prepareRouteImp(context, route, errorHandler, onExceptions, intercepts, interceptFromDefinitions,
                 interceptSendToEndpointDefinitions,
-                onCompletions);
+                onCompletions, null);
+    }
+
+    /**
+     * Prepares the route which supports context scoped features such as onException, interceptors, onCompletions, and
+     * the transacted of route configurations
+     * <p>
+     * This method does <b>not</b> mark the route as prepared afterwards.
+     *
+     * @param context                            the camel context
+     * @param route                              the route
+     * @param errorHandler                       optional error handler
+     * @param onExceptions                       optional list of onExceptions
+     * @param intercepts                         optional list of interceptors
+     * @param interceptFromDefinitions           optional list of interceptFroms
+     * @param interceptSendToEndpointDefinitions optional list of interceptSendToEndpoints
+     * @param onCompletions                      optional list onCompletions
+     * @param transacted                         optional transacted of a route configuration, used when the route has
+     *                                           no transacted of its own
+     */
+    public static void prepareRoute(
+            CamelContext context, RouteDefinition route,
+            ErrorHandlerDefinition errorHandler,
+            List<OnExceptionDefinition> onExceptions,
+            List<InterceptDefinition> intercepts,
+            List<InterceptFromDefinition> interceptFromDefinitions,
+            List<InterceptSendToEndpointDefinition> interceptSendToEndpointDefinitions,
+            List<OnCompletionDefinition> onCompletions,
+            TransactedDefinition transacted) {
+
+        prepareRouteImp(context, route, errorHandler, onExceptions, intercepts, interceptFromDefinitions,
+                interceptSendToEndpointDefinitions,
+                onCompletions, transacted);
     }
 
     /**
@@ -413,6 +445,7 @@ public final class RouteDefinitionHelper {
      * @param interceptFromDefinitions           optional list of interceptFroms
      * @param interceptSendToEndpointDefinitions optional list of interceptSendToEndpoints
      * @param onCompletions                      optional list onCompletions
+     * @param transacted                         optional transacted of a route configuration
      */
     private static void prepareRouteImp(
             CamelContext context, RouteDefinition route,
@@ -421,7 +454,8 @@ public final class RouteDefinitionHelper {
             List<InterceptDefinition> intercepts,
             List<InterceptFromDefinition> interceptFromDefinitions,
             List<InterceptSendToEndpointDefinition> interceptSendToEndpointDefinitions,
-            List<OnCompletionDefinition> onCompletions) {
+            List<OnCompletionDefinition> onCompletions,
+            TransactedDefinition transacted) {
 
         // init the route inputs
         initRouteInput();
@@ -430,6 +464,10 @@ public final class RouteDefinitionHelper {
         if (route.getChecksum() == null) {
             route.setChecksum(checksum(context, route));
         }
+
+        // the transacted of route configurations, for a route that has none of its own (after the checksum, as it is
+        // not part of the route as written)
+        addRouteConfigurationTransacted(route, transacted);
 
         // abstracts is the cross cutting concerns
         List<ProcessorDefinition<?>> abstracts = new ArrayList<>();
@@ -825,6 +863,68 @@ public final class RouteDefinitionHelper {
         return false;
     }
 
+    /**
+     * Adds a copy of the transacted of a route configuration as the first output of the route, unless the route already
+     * has one of its own, or from an earlier prepare (adviceWith). A copy, as the definition gets the steps of the
+     * route as its outputs.
+     * <p>
+     * Routes created from the Rest DSL and from Kamelets are skipped: they are called from other routes (a rest route
+     * calls its direct route, which gets the transacted, a Kamelet route is called by the route that uses the Kamelet),
+     * so the transacted would otherwise be applied twice to one exchange. A rest route that inlines its direct route
+     * (the default) gets it with the steps of that route, and the routes that use the same Kamelet can share one
+     * Kamelet route.
+     */
+    private static void addRouteConfigurationTransacted(RouteDefinition route, TransactedDefinition definition) {
+        if (definition == null) {
+            return;
+        }
+        if (definition.getOutputs() != null && !definition.getOutputs().isEmpty()) {
+            RouteConfigurationDefinition config = definition.getRouteConfiguration();
+            String id = config != null && config.getId() != null ? config.getId() : "<default>";
+            throw new IllegalArgumentException(
+                    "The " + definition.getShortName() + " of route configuration " + id
+                                               + " cannot have steps, as it wraps the steps of the routes it applies to");
+        }
+        if (Boolean.TRUE.equals(route.isRest()) || Boolean.TRUE.equals(route.isKamelet())) {
+            return;
+        }
+        if (containsTransacted(route.getOutputs())) {
+            return;
+        }
+        ProcessorDefinition<?> copy = definition.copyDefinition();
+        // each route gets its own copy, so a custom id of the definition would be the same node id in every route
+        copy.setGeneratedId(null);
+        copy.setParent(route);
+        route.getOutputs().add(0, copy);
+    }
+
+    /**
+     * Whether the outputs have a transacted, also nested in a saga (such as a transacted after a saga in the Java DSL).
+     * Other top-level only definitions (such as onCompletion or onException) are not looked into, as a transacted there
+     * does not wrap the route.
+     */
+    private static boolean containsTransacted(List<ProcessorDefinition<?>> outputs) {
+        for (ProcessorDefinition<?> output : outputs) {
+            if (output instanceof TransactedDefinition) {
+                return true;
+            }
+            if (output instanceof SagaDefinition && output.getOutputs() != null && containsTransacted(output.getOutputs())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Moves the steps into the saga or transacted, which becomes the single step. */
+    private static List<ProcessorDefinition<?>> wrapSteps(OutputDefinition<?> wrapper, List<ProcessorDefinition<?>> steps) {
+        wrapper.getOutputs().clear();
+        wrapper.getOutputs().addAll(steps);
+        for (ProcessorDefinition<?> step : steps) {
+            step.setParent(wrapper);
+        }
+        return List.of(wrapper);
+    }
+
     private static void initSagaAndTransacted(
             List<ProcessorDefinition<?>> outputs, List<ProcessorDefinition<?>> abstracts,
             List<ProcessorDefinition<?>> lower) {
@@ -864,16 +964,13 @@ public final class RouteDefinitionHelper {
             }
         }
 
-        // the saga is inside the transacted policy
+        // the saga is inside the transacted policy (and the moved steps get their new parent, as adviceWith follows
+        // the parent of a step to find the outputs it belongs to)
         if (saga != null) {
-            saga.getOutputs().clear();
-            saga.getOutputs().addAll(steps);
-            steps = List.of(saga);
+            steps = wrapSteps(saga, steps);
         }
         if (transacted != null) {
-            transacted.getOutputs().clear();
-            transacted.getOutputs().addAll(steps);
-            steps = List.of(transacted);
+            steps = wrapSteps(transacted, steps);
         }
 
         // and add it as the single output
@@ -956,15 +1053,53 @@ public final class RouteDefinitionHelper {
         };
     }
 
+    /**
+     * Gathers the definitions of the route configurations that match the route, without their transacted.
+     *
+     * @param route          the route the configurations apply to
+     * @param gcErrorHandler receives the last error handler found in the matching route configurations
+     * @param oe             receives the onException definitions of the matching route configurations
+     * @param icp            receives the intercept definitions of the matching route configurations
+     * @param ifrom          receives the interceptFrom definitions of the matching route configurations
+     * @param ito            receives the interceptSendToEndpoint definitions of the matching route configurations
+     * @param oc             receives the onCompletion definitions of the matching route configurations
+     * @see                  #getRouteConfigurationDefinitionConsumer(RouteDefinition, AtomicReference, List, List,
+     *                       List, List, List, AtomicReference)
+     */
     public static Consumer<RouteConfigurationDefinition> getRouteConfigurationDefinitionConsumer(
             RouteDefinition route, AtomicReference<ErrorHandlerDefinition> gcErrorHandler, List<OnExceptionDefinition> oe,
             List<InterceptDefinition> icp, List<InterceptFromDefinition> ifrom, List<InterceptSendToEndpointDefinition> ito,
             List<OnCompletionDefinition> oc) {
+        return getRouteConfigurationDefinitionConsumer(route, gcErrorHandler, oe, icp, ifrom, ito, oc, new AtomicReference<>());
+    }
+
+    /**
+     * Gathers the definitions of the route configurations that match the route.
+     *
+     * @param route          the route the configurations apply to
+     * @param gcErrorHandler receives the last error handler found in the matching route configurations
+     * @param oe             receives the onException definitions of the matching route configurations
+     * @param icp            receives the intercept definitions of the matching route configurations
+     * @param ifrom          receives the interceptFrom definitions of the matching route configurations
+     * @param ito            receives the interceptSendToEndpoint definitions of the matching route configurations
+     * @param oc             receives the onCompletion definitions of the matching route configurations
+     * @param transacted     receives the last transacted found in the matching route configurations, to be applied to
+     *                       the route after all configurations have been visited
+     */
+    public static Consumer<RouteConfigurationDefinition> getRouteConfigurationDefinitionConsumer(
+            RouteDefinition route, AtomicReference<ErrorHandlerDefinition> gcErrorHandler, List<OnExceptionDefinition> oe,
+            List<InterceptDefinition> icp, List<InterceptFromDefinition> ifrom, List<InterceptSendToEndpointDefinition> ito,
+            List<OnCompletionDefinition> oc, AtomicReference<TransactedDefinition> transacted) {
         return g -> {
             // there can only be one global error handler, so override previous, meaning
             // that we will pick the last in the sort (take precedence)
             if (g.getErrorHandler() != null) {
                 gcErrorHandler.set(g.getErrorHandler());
+            }
+            // the same for the transacted: the last one takes precedence
+            if (g.getTransacted() != null) {
+                linkRouteConfiguration(g, List.of(g.getTransacted()));
+                transacted.set(g.getTransacted());
             }
 
             String aid = g.getId() == null ? "<default>" : g.getId();
