@@ -45,20 +45,25 @@ public class YamlContext {
 
     private final Lines editState;
 
+    /** The EIPs whose endpoint is a consumer, in camelCase and dash-case. */
     public static final Set<String> CONSUMER_EIPS
             = Set.of("from", "pollEnrich", "poll-enrich", "poll", "interceptFrom", "intercept-from");
+    /** The EIPs whose endpoint is a producer, in camelCase and dash-case. */
     public static final Set<String> PRODUCER_EIPS
             = Set.of("to", "toD", "to-d", "wireTap", "wire-tap", "enrich",
                     "interceptSendToEndpoint", "intercept-send-to-endpoint");
 
+    /** Keys that structure the YAML DSL and are not EIPs, so the lookups for an enclosing EIP walk past them. */
     public static final Set<String> STRUCTURAL_KEYS
             = Set.of("steps", "uri", "parameters", "from", "expression", "routeConfiguration",
                     "routeTemplate", "templatedRoute", "rest", "beans");
 
+    /** Keys that the breadcrumb leaves out. */
     public static final Set<String> BREADCRUMB_SKIP_KEYS
             = Set.of("steps", "uri", "expression",
                     "routeConfiguration", "routeTemplate", "templatedRoute", "rest", "beans");
 
+    /** The context of the text and the cursor that the given lines give. */
     public YamlContext(Lines editState) {
         this.editState = editState;
     }
@@ -93,18 +98,47 @@ public class YamlContext {
         return editState;
     }
 
+    /**
+     * An endpoint the cursor is inside, for completing its options.
+     *
+     * @param component       the scheme of the endpoint uri, such as {@code kafka}
+     * @param consumer        whether the endpoint is a consumer ({@code from}, {@code pollEnrich}, ...), else a
+     *                        producer
+     * @param uri             the uri as written, or the scheme when it is given inline
+     * @param needsParameters whether the uri has no {@code parameters:} block yet, so one is to be created
+     */
     public record YamlEndpointContext(String component, boolean consumer, String uri, boolean needsParameters) {
+        /** An endpoint whose {@code parameters:} block exists already. */
         public YamlEndpointContext(String component, boolean consumer, String uri) {
             this(component, consumer, uri, false);
         }
     }
 
+    /**
+     * A uri being typed, on a {@code uri:} line or inline after an EIP such as {@code to:}.
+     *
+     * @param consumer whether the uri is of a consumer, else of a producer
+     * @param prefix   the uri typed so far, without quotes
+     */
     public record YamlUriContext(boolean consumer, String prefix) {
     }
 
+    /**
+     * The EIP the cursor is inside, for completing its options.
+     *
+     * @param eipName the name of the EIP in camelCase, such as {@code wireTap}
+     */
     public record YamlEipContext(String eipName) {
     }
 
+    /**
+     * The endpoint whose options the given row is in: inside the {@code parameters:} block of a uri, or on a blank line
+     * next to a {@code uri:} line that has no {@code parameters:} block yet.
+     *
+     * @param  fromRow the row of the cursor
+     * @return         the endpoint, or {@code null} when the row is a list item, is next to an existing
+     *                 {@code parameters:} block, or is not inside the options of an endpoint
+     */
     public YamlEndpointContext findEnclosingComponent(int fromRow) {
         String cursorLine = editState.getLine(fromRow);
         // a blank line's own leading whitespace can be stale after a Shift+Tab dedent (see
@@ -263,6 +297,13 @@ public class YamlContext {
         return new YamlEndpointContext(scheme, consumer, uriValue, true);
     }
 
+    /**
+     * The options already set in the {@code parameters:} block that the given row is in, without the row itself.
+     *
+     * @param  fromRow the row of the cursor
+     * @return         the option names in the order of the text, empty when the row is not inside a {@code parameters:}
+     *                 block
+     */
     public Set<String> collectExistingParameters(int fromRow) {
         Set<String> keys = new java.util.LinkedHashSet<>();
         // find the parameters: row by walking up
@@ -332,6 +373,14 @@ public class YamlContext {
         return keys;
     }
 
+    /**
+     * The uri at the given row while its scheme is typed: a {@code uri:} line, or an EIP line such as {@code to:} with
+     * the uri inline.
+     *
+     * @param  row the row of the cursor
+     * @return     the uri, or {@code null} when the row has no uri, or its value has a colon already (the scheme is
+     *             typed)
+     */
     public YamlUriContext findUriContext(int row) {
         return uriContext(row, editState.getLine(row), false);
     }
@@ -414,10 +463,12 @@ public class YamlContext {
         return path ? value.indexOf(':') > 0 && value.indexOf('?') < 0 : !value.contains(":");
     }
 
+    /** The indent of a new line at the given row, from the nearest non-blank line above it. */
     public int deriveBlankLineIndent(int fromRow) {
         return deriveIndentFromPredecessor(fromRow);
     }
 
+    /** The indent for inserting a child at the given row: one level below the EIP or key the row is in. */
     public int deriveInsertionIndent(int fromRow) {
         // use the scope line (parent EIP) to derive indent for correct nesting
         int scopeRow = findScopeLineRow(fromRow);
@@ -457,6 +508,10 @@ public class YamlContext {
         return deriveIndentFromPredecessor(fromRow);
     }
 
+    /**
+     * The indent of the nearest non-blank line above the given row, one level deeper when that line opens a block (ends
+     * with a colon), or 0 when there is none.
+     */
     public int deriveIndentFromPredecessor(int fromRow) {
         for (int i = fromRow - 1; i >= 0; i--) {
             String prev = editState.getLine(i);
@@ -475,10 +530,10 @@ public class YamlContext {
 
     /**
      * Effective indent for a possibly-blank line. On the live cursor row, the line's own leading whitespace can be
-     * stale — Shift+Tab (see {@link #moveCursorToPreviousIndentStop()}) repositions the cursor within existing
-     * whitespace without trimming it — so the cursor's column is the source of truth there. For any other row (e.g.
-     * tests resolving an arbitrary row without moving the live cursor there), trust the row's own real whitespace when
-     * it has any, and only derive from the preceding line when it is truly empty.
+     * stale — Shift+Tab in the editor repositions the cursor within existing whitespace without trimming it — so the
+     * cursor's column is the source of truth there. For any other row (e.g. tests resolving an arbitrary row without
+     * moving the live cursor there), trust the row's own real whitespace when it has any, and only derive from the
+     * preceding line when it is truly empty.
      */
     public int effectiveBlankIndent(int row) {
         if (row == editState.cursorRow()) {
@@ -488,6 +543,12 @@ public class YamlContext {
         return literal > 0 ? literal : deriveBlankLineIndent(row);
     }
 
+    /**
+     * The key the given row is nested under, in camelCase.
+     *
+     * @param  fromRow the row of the cursor
+     * @return         the key, or {@code root} when the row is at the top level
+     */
     public String findParentYamlKey(int fromRow) {
         String cursorLine = editState.getLine(fromRow);
 
@@ -514,6 +575,12 @@ public class YamlContext {
         return "root";
     }
 
+    /**
+     * The path of the keys the given row is nested under, each key in camelCase and URL encoded.
+     *
+     * @param  fromRow the row of the cursor
+     * @return         the path, or {@code root} when the row is at the top level
+     */
     public String findParentYamlPath(int fromRow) {
         String line = editState.getLine(fromRow);
         int indent = line.isBlank() ? effectiveBlankIndent(fromRow) : countLeadingSpaces(line);
@@ -534,6 +601,14 @@ public class YamlContext {
         return keys.isEmpty() ? "root" : "/" + String.join("/", keys);
     }
 
+    /**
+     * The EIP whose options the given row is in.
+     *
+     * @param  fromRow the row of the cursor
+     * @return         the EIP, or {@code null} when the row is inside a {@code parameters:} block (endpoint options),
+     *                 at the top level, or under a structural key such as {@code steps:} (where a new EIP goes, not an
+     *                 option)
+     */
     public YamlEipContext findEnclosingEip(int fromRow) {
         String cursorLine = editState.getLine(fromRow);
         int cursorIndent = cursorLine.isBlank() ? effectiveBlankIndent(fromRow) : countLeadingSpaces(cursorLine);
@@ -579,6 +654,7 @@ public class YamlContext {
         return null;
     }
 
+    /** The keys at the indent of the given row, above and below it, in the same block. */
     public Set<String> collectExistingSiblingKeys(int fromRow) {
         Set<String> keys = new java.util.LinkedHashSet<>();
         String cursorLine = editState.getLine(fromRow);
@@ -624,6 +700,12 @@ public class YamlContext {
         return keys;
     }
 
+    /**
+     * The row of the EIP or {@code uri:} line that the given row belongs to.
+     *
+     * @param  cursorRow the row of the cursor
+     * @return           the row, or -1 when there is none
+     */
     public int findScopeLineRow(int cursorRow) {
         if (cursorRow < 0 || cursorRow >= editState.lineCount()) {
             return -1;
@@ -723,6 +805,12 @@ public class YamlContext {
         return -1;
     }
 
+    /**
+     * The enclosing nodes of the given row, outermost first, joined by {@code >}.
+     *
+     * @param  cursorRow the row of the cursor
+     * @return           the breadcrumb, empty when the row is out of range or at the top level
+     */
     public String buildBreadcrumb(int cursorRow) {
         if (cursorRow < 0 || cursorRow >= editState.lineCount()) {
             return "";
@@ -772,6 +860,7 @@ public class YamlContext {
         return String.join(" > ", parts);
     }
 
+    /** The given text re-indented for pasting at the cursor in the given row. */
     public String adjustPasteIndent(String text, int cursorRow) {
         String current = editState.getLine(cursorRow);
         int targetIndent;
@@ -791,6 +880,10 @@ public class YamlContext {
         return reindentBlock(text, targetIndent);
     }
 
+    /**
+     * The indent for pasting the given text on the blank line at the given row, from the lines above it, or the given
+     * fallback when nothing above tells.
+     */
     public int inferBlankLineIndent(String text, int cursorRow, int fallback) {
         int prevIndent = -1;
         boolean prevIsParentKey = false;
