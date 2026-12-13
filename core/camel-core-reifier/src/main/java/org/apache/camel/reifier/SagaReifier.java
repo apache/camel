@@ -49,6 +49,12 @@ public class SagaReifier extends ProcessorReifier<SagaDefinition> {
 
     @Override
     public Processor createProcessor() throws Exception {
+        if (definition.getOutputs() == null || definition.getOutputs().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "The saga in route " + route.getRouteId() + " has no steps. A saga only covers the steps nested in"
+                                               + " it, so add the steps inside the saga block: .saga()...end() in Java,"
+                                               + " <saga>...</saga> in XML, or the steps of the saga in YAML.");
+        }
 
         // compensation
         String uri;

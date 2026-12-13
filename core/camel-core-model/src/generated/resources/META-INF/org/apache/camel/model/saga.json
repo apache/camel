@@ -8,7 +8,7 @@
     "label": "eip,routing",
     "javaType": "org.apache.camel.model.SagaDefinition",
     "aliases": [ "compensate" ],
-    "abstract": true,
+    "abstract": false,
     "input": true,
     "output": true
   },

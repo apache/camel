@@ -490,8 +490,8 @@ public final class RouteDefinitionHelper {
                 interceptSendToEndpointDefinitions);
         // then on completion
         initOnCompletions(route, abstracts, upper, onCompletions);
-        // then sagas and transactions
-        initSagaAndTransacted(route.getOutputs(), abstracts, lower);
+        // then transactions
+        initTransacted(route.getOutputs(), abstracts, lower);
         // then on exception
         initOnExceptions(abstracts, upper, onExceptions);
 
@@ -556,13 +556,23 @@ public final class RouteDefinitionHelper {
             boolean parentIsRoute = child.getParent() == route;
             boolean parentIsAlreadyTop = child.getParent() == null || child.getParent().isTopLevelOnly();
             if (child.isTopLevelOnly() && !(parentIsRoute || parentIsAlreadyTop)) {
-                throw new IllegalArgumentException(
-                        "The output must be added as top-level on the route. Try moving " + child + " to the top of route.");
+                throw new IllegalArgumentException(topLevelViolationMessage(child.getParent(), child));
             }
             if (child.getOutputs() != null && !child.getOutputs().isEmpty()) {
                 validateTopLevel(child.getOutputs());
             }
         }
+    }
+
+    /**
+     * The message of the error when a top-level only definition is added in the wrong place.
+     */
+    static String topLevelViolationMessage(ProcessorDefinition<?> parent, ProcessorDefinition<?> output) {
+        if (parent instanceof SagaDefinition && output instanceof TransactedDefinition) {
+            return "The transacted cannot be inside a saga, as it applies to the entire route. Place the transacted before"
+                   + " the saga: " + output;
+        }
+        return "The output must be added as top-level on the route. Try moving " + output + " to the top of route.";
     }
 
     private static void initRouteInput() {
@@ -899,47 +909,25 @@ public final class RouteDefinitionHelper {
     }
 
     /**
-     * Whether the outputs have a transacted, also nested in a saga (such as a transacted after a saga in the Java DSL).
-     * Other top-level only definitions (such as onCompletion or onException) are not looked into, as a transacted there
-     * does not wrap the route.
+     * Whether the outputs have a transacted. Other top-level only definitions (such as onCompletion or onException) are
+     * not looked into, as a transacted there does not wrap the route.
      */
     private static boolean containsTransacted(List<ProcessorDefinition<?>> outputs) {
         for (ProcessorDefinition<?> output : outputs) {
             if (output instanceof TransactedDefinition) {
                 return true;
             }
-            if (output instanceof SagaDefinition && output.getOutputs() != null && containsTransacted(output.getOutputs())) {
-                return true;
-            }
         }
         return false;
     }
 
-    /** Moves the steps into the saga or transacted, which becomes the single step. */
-    private static List<ProcessorDefinition<?>> wrapSteps(OutputDefinition<?> wrapper, List<ProcessorDefinition<?>> steps) {
-        wrapper.getOutputs().clear();
-        wrapper.getOutputs().addAll(steps);
-        for (ProcessorDefinition<?> step : steps) {
-            step.setParent(wrapper);
-        }
-        return List.of(wrapper);
-    }
-
-    private static void initSagaAndTransacted(
+    private static void initTransacted(
             List<ProcessorDefinition<?>> outputs, List<ProcessorDefinition<?>> abstracts,
             List<ProcessorDefinition<?>> lower) {
-        SagaDefinition saga = null;
         TransactedDefinition transacted = null;
 
-        // add to correct type
         for (ProcessorDefinition<?> type : abstracts) {
-            if (type instanceof SagaDefinition sagaDefinition) {
-                if (saga == null) {
-                    saga = sagaDefinition;
-                } else {
-                    throw new IllegalArgumentException("The route can only have one saga defined");
-                }
-            } else if (type instanceof TransactedDefinition transactedDefinition) {
+            if (type instanceof TransactedDefinition transactedDefinition) {
                 if (transacted == null) {
                     transacted = transactedDefinition;
                 } else {
@@ -948,34 +936,33 @@ public final class RouteDefinitionHelper {
             }
         }
 
-        if (saga == null && transacted == null) {
+        if (transacted == null) {
             return;
         }
 
-        // the saga and transacted wrap the entire route, so the regular outputs are moved into them, and they keep
-        // the order they are written in: the outputs before the saga or transacted, then its own nested outputs
-        // (the XML and YAML DSL can have nested steps), then the outputs after it
+        // the transacted wraps the entire route, so the regular outputs are moved into it, and they keep the order
+        // they are written in: the outputs before the transacted, then its own nested outputs (the XML and YAML DSL
+        // can have nested steps), then the outputs after it
         List<ProcessorDefinition<?>> steps = new ArrayList<>();
         for (ProcessorDefinition<?> output : outputs) {
-            if (output == saga || output == transacted) {
+            if (output == transacted) {
                 steps.addAll(output.getOutputs());
             } else if (!output.isAbstract()) {
                 steps.add(output);
             }
         }
 
-        // the saga is inside the transacted policy (and the moved steps get their new parent, as adviceWith follows
-        // the parent of a step to find the outputs it belongs to)
-        if (saga != null) {
-            steps = wrapSteps(saga, steps);
-        }
-        if (transacted != null) {
-            steps = wrapSteps(transacted, steps);
+        // the moved steps get their new parent, as adviceWith follows the parent of a step to find the outputs it
+        // belongs to
+        transacted.getOutputs().clear();
+        transacted.getOutputs().addAll(steps);
+        for (ProcessorDefinition<?> step : steps) {
+            step.setParent(transacted);
         }
 
         // and add it as the single output
         lower.clear();
-        lower.addAll(steps);
+        lower.add(transacted);
     }
 
     /**

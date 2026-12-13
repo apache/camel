@@ -181,6 +181,43 @@ The check for duplicate node ids now also looks at the steps inside a `transacte
 were not checked, so a custom id of a step inside a `transacted` (or `saga`) could repeat an id of the same route or of
 another route. Now this is rejected with `Duplicate id detected`, as for the other steps. Give such steps unique ids.
 
+=== camel-core - Saga EIP is a block, and only covers its own steps
+
+The `saga` EIP no longer applies to the entire route. It is now a block, as `circuitBreaker`: only the steps nested in
+the saga take part in it. With the default `AUTO` completion mode the saga completes (or compensates) when the block
+ends, not when the route ends.
+
+Before, all the steps of the route were moved into the saga: the steps before it, its nested steps and the steps after
+it. Now:
+
+* In the XML and YAML DSL, the steps written after the `saga` element run outside the saga. A failure there no longer
+  compensates the saga, which has already completed.
+* In the Java DSL, the steps written before `.saga()` run outside the saga. The steps after `.saga()` are still in the
+  saga until `.end()`, so a route such as `from("direct:a").saga().to("direct:b").to("direct:c")` works as before.
+* A saga without nested steps fails at startup with `The saga in route ... has no steps`, instead of silently running
+  the steps after it outside the saga. This is the case of the common XML idiom of an empty `<saga>` element followed
+  by the steps. Move these steps into the saga:
++
+[source,xml]
+----
+<!-- before -->
+<saga compensation="direct:cancelOrder"/>
+<to uri="direct:reserveCredit"/>
+
+<!-- after -->
+<saga compensation="direct:cancelOrder">
+    <to uri="direct:reserveCredit"/>
+</saga>
+----
+* A `transacted` inside a saga (such as `.saga().transacted()` in the Java DSL) fails with
+  `The transacted cannot be inside a saga`, as `transacted` still applies to the entire route. Place the `transacted`
+  before the saga.
+* A route can have more than one saga, and a saga can be nested in a saga or in another EIP. The propagation mode of
+  the inner saga decides whether it joins the outer saga (`REQUIRED`, the default) or runs as a saga of its own
+  (`REQUIRES_NEW`).
+* The custom id of a `saga` is now checked for duplicates, as the id of any other step.
+* In the catalog, the `saga` model is no longer `abstract`.
+
 === camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
 
 The `maximumRedeliveries` option of a recoverable aggregation repository only applies when a `deadLetterUri` is set.

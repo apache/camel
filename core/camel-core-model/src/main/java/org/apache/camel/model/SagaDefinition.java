@@ -124,21 +124,6 @@ public class SagaDefinition extends OutputDefinition<SagaDefinition> {
     }
 
     @Override
-    public boolean isAbstract() {
-        return true;
-    }
-
-    @Override
-    public boolean isTopLevelOnly() {
-        return true;
-    }
-
-    @Override
-    public boolean isWrappingEntireOutput() {
-        return true;
-    }
-
-    @Override
     public String getLabel() {
         String desc = description();
         if (ObjectHelper.isEmpty(desc)) {
