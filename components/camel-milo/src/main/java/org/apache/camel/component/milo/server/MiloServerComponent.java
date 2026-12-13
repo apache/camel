@@ -50,6 +50,7 @@ import org.eclipse.milo.opcua.sdk.server.OpcUaServer;
 import org.eclipse.milo.opcua.sdk.server.OpcUaServerConfig;
 import org.eclipse.milo.opcua.sdk.server.OpcUaServerConfigBuilder;
 import org.eclipse.milo.opcua.sdk.server.identity.AnonymousIdentityValidator;
+import org.eclipse.milo.opcua.sdk.server.identity.CompositeValidator;
 import org.eclipse.milo.opcua.sdk.server.identity.IdentityValidator;
 import org.eclipse.milo.opcua.sdk.server.identity.UsernameIdentityValidator;
 import org.eclipse.milo.opcua.sdk.server.util.HostnameUtil;
@@ -226,13 +227,21 @@ public class MiloServerComponent extends DefaultComponent {
         if (!userMap.isEmpty() || enableAnonymousAuthentication != null) {
             // set identity validator
             final boolean allowAnonymous = Boolean.TRUE.equals(this.enableAnonymousAuthentication);
-            final IdentityValidator identityValidator = new UsernameIdentityValidator(challenge -> {
+            final IdentityValidator usernameValidator = new UsernameIdentityValidator(challenge -> {
                 final String pwd = userMap.get(challenge.getUsername());
                 if (pwd == null) {
                     return false;
                 }
                 return pwd.equals(challenge.getPassword());
             });
+            final IdentityValidator identityValidator;
+            if (allowAnonymous && userMap.isEmpty()) {
+                identityValidator = AnonymousIdentityValidator.INSTANCE;
+            } else if (allowAnonymous) {
+                identityValidator = new CompositeValidator(AnonymousIdentityValidator.INSTANCE, usernameValidator);
+            } else {
+                identityValidator = usernameValidator;
+            }
             serverConfig.setIdentityValidator(identityValidator);
 
             // add token policies
