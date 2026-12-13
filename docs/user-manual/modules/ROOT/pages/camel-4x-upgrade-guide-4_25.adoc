@@ -853,6 +853,13 @@ be relevant to other TLS clients.
 Without `sslContextParameters`, the existing Kafka `+ssl.*+` endpoint options and `additionalProperties` behavior is
 unchanged.
 
+=== camel-main - a class in routesBuilderClasses that cannot be found fails the start
+
+A class in `camel.main.routesBuilderClasses` that cannot be found (such as a typo in the name) was only logged as
+`WARN Unable to resolve class`, and Camel started without the routes of that class. Now it fails the start, as other
+route loading errors do. With `camel.main.routesCollectorIgnoreLoadingError=true` it is logged as a WARN, and Camel
+starts with the other routes. Spaces around the class names are now allowed.
+
 === camel-iggy - sslContextParameters fails the endpoint
 
 The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an
