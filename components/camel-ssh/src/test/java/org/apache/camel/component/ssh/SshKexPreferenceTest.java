@@ -85,12 +85,13 @@ public class SshKexPreferenceTest extends SshComponentTestSupport {
     }
 
     /**
-     * A builder with its own order is reordered the same way when {@code kex} is not set: ML-KEM moves just ahead of
-     * sntrup761, which it would otherwise lose to.
+     * The clientBuilder option promises that only the endpoint options that are set are applied over the builder, so a
+     * key exchange list set on the builder is an explicit choice, like {@code kex}, and keeps its order. The server
+     * supports ML-KEM, so the client would negotiate it had Camel reordered the list.
      */
     @Test
-    public void clientBuilderWithItsOwnOrderNegotiatesMlKem() {
-        assertEquals(MLKEM, negotiate("&clientBuilder=#sntrupFirstBuilder"));
+    public void clientBuilderWithItsOwnOrderKeepsItsOrder() {
+        assertEquals(SNTRUP, negotiate("&clientBuilder=#sntrupFirstBuilder"));
     }
 
     /**

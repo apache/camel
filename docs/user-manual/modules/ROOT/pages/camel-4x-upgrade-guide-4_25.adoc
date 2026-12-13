@@ -2409,8 +2409,8 @@ When the `kex` option of `ssh` or the `keyExchangeProtocols` option of `mina-sft
 the rest of the order of Apache MINA SSHD, which proposes `sntrup761x25519-sha512` first. This matches the OpenSSH 10
 client. The pure-Java `sntrup761x25519-sha512` costs tens of milliseconds of CPU per key exchange, and the `ssh`
 endpoint opens a new session, with its own key exchange, for every Camel message exchange. On `ssh` this also applies to
-a client built from a `clientBuilder` when `kex` is not set: `mlkem768x25519-sha256` moves just ahead of the first
-`sntrup761x25519-sha512` entry of its list.
+a client built from a `clientBuilder` when `kex` is not set, unless the builder sets its own `keyExchangeFactories`,
+which keep their order.
 
 Against a server that offers both, such as OpenSSH 9.9 or later, these endpoints therefore negotiate
 `mlkem768x25519-sha256` instead of `sntrup761x25519-sha512`. Both are hybrid post-quantum key exchanges. An OpenSSH

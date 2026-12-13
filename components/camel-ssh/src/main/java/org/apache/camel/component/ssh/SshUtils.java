@@ -213,7 +213,10 @@ public class SshUtils {
             client = configuration.getClientBuilder().build(true);
         }
         configureAlgorithms(configuration, client);
-        if (isBlank(configuration.getKex())) {
+        // only reorder the default list of Apache MINA SSHD: a list set on the clientBuilder is the user's choice
+        if (isBlank(configuration.getKex())
+                && NamedResource.getNameList(client.getKeyExchangeFactories())
+                        .equals(NamedResource.getNameList(ClientBuilder.setUpDefaultKeyExchanges(true)))) {
             client.setKeyExchangeFactories(preferMlKem(client.getKeyExchangeFactories()));
         }
         // Apache MINA SSHD applies only a positive idle timeout, so 0 or less turns it off

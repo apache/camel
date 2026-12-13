@@ -321,8 +321,8 @@ ML-KEM, as the OpenSSH 10 client does: the pure-Java `sntrup761x25519-sha512` co
 exchange, and the `ssh` endpoint opens a new session, with its own key exchange, for every Camel message exchange. An
 OpenSSH server from 9.0 to 9.8 offers only the `sntrup761x25519-sha512@openssh.com` alias and negotiates it.
 
-A client built from a `clientBuilder` is reordered the same way when `kex` is not set: `mlkem768x25519-sha256` moves
-just ahead of the first `sntrup761x25519-sha512` entry of its list, and the rest of its order is kept.
+A client built from a `clientBuilder` is reordered the same way when `kex` is not set, as long as the builder keeps the
+default key exchanges of `sshd-core`. A builder that sets its own `keyExchangeFactories` keeps its order.
 
 The `kex` option *replaces* the proposal rather than adding to it, so an endpoint that pins a list of classical
 algorithms never negotiates a post-quantum one. Check any value configured before Camel 4.24. To require the
