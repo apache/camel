@@ -76,6 +76,16 @@ public class ResequenceInvalidExpressionMessageTest extends ContextTestSupport {
         assertNotNull(cause.getCause(), "The type conversion error should be the cause");
     }
 
+    @Test
+    public void testStreamExpressionFails() {
+        Exception e = send("direct:streamFails", "1");
+
+        IllegalArgumentException cause = findIllegalArgument(e);
+        assertTrue(cause.getMessage().startsWith("Element cannot be used in comparator: Comparator["), cause.getMessage());
+        assertTrue(cause.getMessage().contains(" failed: Forced"), cause.getMessage());
+        assertInstanceOf(IllegalStateException.class, cause.getCause());
+    }
+
     private Exception send(String uri, String seqno) {
         return assertThrows(CamelExecutionException.class,
                 () -> template.sendBodyAndHeader(uri, "A", "seqno", seqno));
@@ -98,6 +108,8 @@ public class ResequenceInvalidExpressionMessageTest extends ContextTestSupport {
                 from("direct:batchFails").resequence(method(ResequenceInvalidExpressionMessageTest.class, "fail"))
                         .batch().timeout(100).to("mock:result");
                 from("direct:stream").resequence(header("seqno")).stream().timeout(100).to("mock:result");
+                from("direct:streamFails").resequence(method(ResequenceInvalidExpressionMessageTest.class, "fail"))
+                        .stream().timeout(100).to("mock:result");
             }
         };
     }
