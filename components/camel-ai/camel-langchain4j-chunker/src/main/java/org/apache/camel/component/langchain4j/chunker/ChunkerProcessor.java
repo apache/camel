@@ -35,6 +35,7 @@ import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.segment.TextSegment;
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
 import org.apache.camel.StreamCache;
@@ -116,17 +117,19 @@ public class ChunkerProcessor extends BaseProcessorSupport implements Traceable,
             return null;
         }
         if (body instanceof Document document) {
-            return document;
+            // a blank document has nothing to split, as a blank text
+            return document.text() == null || document.text().isBlank() ? null : document;
         }
         if (body instanceof CharSequence || body instanceof Reader) {
-            return document(readText(exchange, body), new Metadata());
+            return document(readText(exchange, body), metadataOf(exchange, body));
         }
         byte[] bytes = bytesOf(body);
         if (bytes != null) {
+            Metadata metadata = metadataOf(exchange, body);
             return parser != null
-                    ? parse(new ByteArrayInputStream(bytes), new Metadata())
+                    ? parse(new ByteArrayInputStream(bytes), metadata)
                     : document(exchange.getContext().getTypeConverter().mandatoryConvertTo(String.class, exchange, bytes),
-                            new Metadata());
+                            metadata);
         }
         if (body instanceof InputStream || body instanceof File || body instanceof Path || body instanceof WrappedFile) {
             Metadata metadata = metadataOf(exchange, body);
@@ -259,7 +262,9 @@ public class ChunkerProcessor extends BaseProcessorSupport implements Traceable,
     }
 
     /**
-     * The metadata the chunker adds: the name of a file, as LangChain4j's file system loader does.
+     * The metadata the chunker adds: the name of a file, as LangChain4j's file system loader does. The file is the
+     * body, or the file of the exchange of a file consumer (File, FTP, SFTP, SMB) whose body is its content: as bytes,
+     * as a stream, as text, or as the stream cache that stream caching made of a downloaded stream.
      */
     private static Metadata metadataOf(Exchange exchange, Object body) {
         Metadata metadata = new Metadata();
@@ -268,10 +273,17 @@ public class ChunkerProcessor extends BaseProcessorSupport implements Traceable,
             name = file.getName();
         } else if (body instanceof Path path && path.getFileName() != null) {
             name = path.getFileName().toString();
-        } else if (body instanceof WrappedFile<?> wrapped) {
-            name = exchange.getMessage().getHeader(Exchange.FILE_NAME_ONLY, String.class);
-            if (name == null && wrapped.getFile() instanceof File file) {
-                name = file.getName();
+        } else {
+            WrappedFile<?> wrapped = body instanceof WrappedFile<?> bodyFile
+                    ? bodyFile : exchange.getProperty(ExchangePropertyKey.FILE_EXCHANGE_FILE, WrappedFile.class);
+            if (wrapped != null) {
+                name = exchange.getMessage().getHeader(Exchange.FILE_NAME_ONLY, String.class);
+                if (name == null && wrapped instanceof GenericFile<?> genericFile) {
+                    name = genericFile.getFileNameOnly();
+                }
+                if (name == null && wrapped.getFile() instanceof File file) {
+                    name = file.getName();
+                }
             }
         }
         if (name != null && !name.isBlank()) {

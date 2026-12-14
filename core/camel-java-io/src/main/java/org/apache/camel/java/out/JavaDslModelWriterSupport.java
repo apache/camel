@@ -1459,8 +1459,9 @@ public abstract class JavaDslModelWriterSupport {
         if (value == null) {
             return;
         }
-        // a number as an int, anything else (a placeholder) with the String variant
-        boolean literal = number && value.matches("-?\\d{1,9}");
+        // a decimal number as an int (no leading zero, which Java reads as octal), anything else (a placeholder,
+        // 010) with the String variant
+        boolean literal = number && value.matches("-?(0|[1-9]\\d{0,8})");
         sb.append(NL).append(indent()).append("        .").append(name).append("(")
                 .append(literal ? value : quote(value)).append(")");
     }

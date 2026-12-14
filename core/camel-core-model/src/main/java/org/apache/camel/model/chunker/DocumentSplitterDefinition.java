@@ -35,14 +35,16 @@ public abstract class DocumentSplitterDefinition implements CopyableDefinition<D
     @XmlAttribute(required = true)
     @Metadata(javaType = "java.lang.Integer", required = true,
               description = "The maximum size of a segment: a number of characters, or of tokens when a token count"
-                            + " estimator is set. Must be greater than 0.")
+                            + " estimator is set, in which case a segment can count a few tokens more, as the splitters"
+                            + " add up the counts of its parts. Must be greater than 0.")
     private String maxSegmentSize;
 
     @XmlAttribute
     @Metadata(javaType = "java.lang.Integer", defaultValue = "0",
               description = "The maximum size of the end of a segment that the next segment repeats, in the unit of"
-                            + " maxSegmentSize. Only whole sentences are repeated, as many of the last ones as fit, so"
-                            + " the overlap can be smaller, or empty. Must be 0 or more, and smaller than"
+                            + " maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the"
+                            + " overlap can be smaller, or empty; with the word and character splitters, it can be the"
+                            + " fragment of a sentence that the segment cut. Must be 0 or more, and smaller than"
                             + " maxSegmentSize.")
     private String maxOverlap;
 
@@ -170,14 +172,14 @@ public abstract class DocumentSplitterDefinition implements CopyableDefinition<D
         }
 
         /**
-         * The maximum size of the end of a segment that the next segment repeats; only whole sentences are repeated.
+         * The maximum size of the end of a segment that the next segment repeats: its last sentences, as many as fit.
          */
         public Builder<T> maxOverlap(int maxOverlap) {
             return maxOverlap(Integer.toString(maxOverlap));
         }
 
         /**
-         * The maximum size of the end of a segment that the next segment repeats; only whole sentences are repeated.
+         * The maximum size of the end of a segment that the next segment repeats: its last sentences, as many as fit.
          */
         public Builder<T> maxOverlap(String maxOverlap) {
             definition.setMaxOverlap(maxOverlap);

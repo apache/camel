@@ -46,7 +46,9 @@ class ChunkerFileRouteTest extends CamelTestSupport {
     void textFileToSegments() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:text");
         mock.expectedMessageCount(1);
-        Files.writeString(dir.resolve("text/foxes.txt"), ChunkerSplittersTest.FOXES);
+        // written next to the watched directory, then moved in, so the consumer never sees a partial file
+        Path text = Files.writeString(dir.resolve("foxes.txt"), ChunkerSplittersTest.FOXES);
+        Files.move(text, dir.resolve("text/foxes.txt"));
 
         mock.assertIsSatisfied();
         List<?> segments = mock.getReceivedExchanges().get(0).getMessage().getBody(List.class);

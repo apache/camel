@@ -122,9 +122,6 @@ Qwen::
 -------------------------------------------------------
 ====
 
-IMPORTANT: The Qwen tokenizer counts the tokens with Alibaba Cloud DashScope: it sends the text to DashScope, with your
-API key.
-
 
 
 Starting with Camel 4.12, the code defaults to using segment sizes for determining the maximum number of data to tokenize. To
@@ -173,5 +170,6 @@ from("direct:start")
 ====
 
 The Chunk EIP gives a `List` instead of an array, packs the parts of the text into segments of at most
-`maxSegmentSize`, and needs a bean for Qwen. See the migration table of the
+`maxSegmentSize`, and needs a bean for Qwen. Unlike the Tokenizer EIP, which never counts tokens, the Chunk EIP uses the
+token count estimator: a Qwen estimator then sends the text to Alibaba Cloud DashScope. See the migration table of the
 xref:eips:chunker-eip.adoc#_migrating_from_the_tokenizer_eip[Chunk EIP].

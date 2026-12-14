@@ -40,6 +40,7 @@ import org.apache.camel.model.TransformDefinition;
 import org.apache.camel.model.WhenDefinition;
 import org.apache.camel.model.WireTapDefinition;
 import org.apache.camel.model.chunker.RecursiveSplitterDefinition;
+import org.apache.camel.model.chunker.WordSplitterDefinition;
 import org.apache.camel.model.language.ConstantExpression;
 import org.apache.camel.model.language.HeaderExpression;
 import org.apache.camel.model.language.JsonPathExpression;
@@ -304,6 +305,21 @@ public class JavaDslModelWriterTest {
                                            + ".id(\"chunk1\").disabled(\"true\")"),
                 out);
         Assertions.assertTrue(out.contains(".to(\"mock:result\")"), out);
+    }
+
+    @Test
+    public void testChunkerSizeWithLeadingZero() throws Exception {
+        // Camel reads 010 as the decimal 10, Java as the octal 8: the String variant keeps it
+        JavaDslModelWriter writer = new JavaDslModelWriter();
+        RouteDefinition route = new RouteDefinition();
+        route.setInput(new FromDefinition("direct:start"));
+        WordSplitterDefinition word = new WordSplitterDefinition();
+        word.setMaxSegmentSize("010");
+        word.setMaxOverlap("0");
+        route.addOutput(new ChunkDefinition(word));
+
+        String out = writer.writeRouteDefinition(route).replaceAll("\\s*\\n\\s*", "");
+        Assertions.assertTrue(out.contains(".chunk(chunker().word().maxSegmentSize(\"010\").maxOverlap(0).end())"), out);
     }
 
     @Test

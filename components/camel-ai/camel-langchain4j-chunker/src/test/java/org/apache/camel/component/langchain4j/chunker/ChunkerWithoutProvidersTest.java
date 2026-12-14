@@ -25,6 +25,7 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.model.tokenizer.LangChain4jTokenizerDefinition;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,6 +35,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * An application with this module only, without the modules of the token count estimators and the document parsers: the
  * surefire execution without-providers runs this test with them removed from the class path.
  */
+@Tag("without-providers")
 @SuppressWarnings("deprecation")
 class ChunkerWithoutProvidersTest extends CamelTestSupport {
 

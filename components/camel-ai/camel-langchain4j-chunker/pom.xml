@@ -138,11 +138,15 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <configuration>
-                    <excludes>
-                        <exclude>**/*WithoutProvidersTest.java</exclude>
-                    </excludes>
-                </configuration>
+                <executions>
+                    <execution>
+                        <!-- the tests tagged without-providers run in their own execution, see the profile -->
+                        <id>default-test</id>
+                        <configuration>
+                            <excludedGroups>without-providers</excludedGroups>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
@@ -172,10 +176,9 @@
                                     <goal>test</goal>
                                 </goals>
                                 <configuration>
-                                    <excludes combine.self="override"/>
-                                    <includes>
-                                        <include>**/*WithoutProvidersTest.java</include>
-                                    </includes>
+                                    <!-- a tag rather than includes, which -Dtest overrides -->
+                                    <groups>without-providers</groups>
+                                    <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
                                     <classpathDependencyExcludes>
                                         <classpathDependencyExclude>dev.langchain4j:langchain4j-open-ai</classpathDependencyExclude>
                                         <classpathDependencyExclude>dev.langchain4j:langchain4j-azure-open-ai</classpathDependencyExclude>

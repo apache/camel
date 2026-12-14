@@ -36,7 +36,8 @@ for this component:
 
 A route that reads the PDF files of a folder and stores their segments with the
 xref:ROOT:langchain4j-ingest-component.adoc[LangChain4j Ingest] component, which takes the `List<TextSegment>` of a
-document as it is, with no bean and no processor:
+document as it is, with no processor. The chunker needs no bean; the LangChain4j Ingest component needs an
+`EmbeddingModel` and an `EmbeddingStore` bean (see its page):
 
 [tabs]
 ====
@@ -107,7 +108,9 @@ parser and of the token count estimator it uses, if any:
 |===
 
 Use the LangChain4j version of your Camel release. The document parsers are released with a `-beta` version suffix:
-importing the LangChain4j BOM gives the right version of each module:
+importing the LangChain4j BOM gives the right version of each module. The BOM does not manage
+`langchain4j-community-dashscope`, which the LangChain4j community project releases: give its version, the one of the
+LangChain4j community modules of your Camel release, explicitly.
 
 [source,xml]
 ----

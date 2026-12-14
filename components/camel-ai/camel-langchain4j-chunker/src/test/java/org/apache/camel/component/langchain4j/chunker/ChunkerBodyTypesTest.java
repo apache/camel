@@ -37,12 +37,13 @@ import dev.langchain4j.data.document.DocumentParser;
 import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.segment.TextSegment;
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.StreamCache;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.file.GenericFile;
-import org.apache.camel.converter.stream.CachedOutputStream;
+import org.apache.camel.converter.stream.FileInputStreamCache;
 import org.apache.camel.converter.stream.InputStreamCache;
 import org.apache.camel.converter.stream.ReaderCache;
 import org.apache.camel.model.ChunkDefinition;
@@ -146,19 +147,17 @@ class ChunkerBodyTypesTest extends CamelTestSupport {
     @Test
     void aFileStreamCacheCanBeReadAgainAfterAFailure() throws Exception {
         failingOnce.reset();
-        Exchange exchange = createExchangeWithBody(null);
-        context.getStreamCachingStrategy().setSpoolEnabled(true);
-        context.getStreamCachingStrategy().setSpoolThreshold(1);
-        CachedOutputStream cos = new CachedOutputStream(exchange);
-        cos.write(TEXT.getBytes(StandardCharsets.UTF_8));
-        StreamCache cache = cos.newStreamCache();
-        cos.close();
+        // a stream cache spooled to disk, as stream caching makes of a large body
+        Path spooled = Files.writeString(dir.resolve("spooled.tmp"), TEXT);
+        FileInputStreamCache cache = new FileInputStreamCache(spooled.toFile());
+        assertThat(cache.inMemory()).isFalse();
 
         // the parser reads part of the stream and fails: the cache is reset for the error handler or a redelivery
         Exchange failed = template.send("direct:failingOnce", e -> e.getMessage().setBody(cache));
         assertThat(failed.getException()).hasMessage("failed once");
         assertThat(failed.getMessage().getBody()).isSameAs(cache);
         assertThat(template.requestBody("direct:failingOnce", cache)).isEqualTo(SEGMENTS);
+        assertThat(template.requestBody("direct:text", cache)).isEqualTo(SEGMENTS);
     }
 
     @Test
@@ -230,6 +229,27 @@ class ChunkerBodyTypesTest extends CamelTestSupport {
         pastTheEnd.updateLastOffsetValue(Files.size(file) + 1);
         Exchange exchange = template.send("direct:parsed", e -> e.getMessage().setBody(pastTheEnd));
         assertThat(exchange.getException()).isInstanceOf(EOFException.class);
+    }
+
+    @Test
+    void theFileOfTheExchangeNamesItsContent() throws IOException {
+        // the exchange of a file consumer whose body is the content of the file, such as the stream cache that stream
+        // caching makes of the stream of an FTP download (streamDownload=true)
+        GenericFile<File> file = genericFile(Files.writeString(dir.resolve("manual.txt"), TEXT).toFile());
+        for (Object body : List.of(new InputStreamCache(TEXT.getBytes(StandardCharsets.UTF_8)),
+                TEXT.getBytes(StandardCharsets.UTF_8), TEXT)) {
+            List<?> segments = template.send("direct:segments", e -> {
+                e.setProperty(ExchangePropertyKey.FILE_EXCHANGE_FILE, file);
+                e.getMessage().setHeader(Exchange.FILE_NAME_ONLY, "manual.txt");
+                e.getMessage().setBody(body);
+            }).getMessage().getBody(List.class);
+            assertThat(segments).as(body.getClass().getSimpleName()).isNotEmpty().allSatisfy(
+                    s -> assertThat(((TextSegment) s).metadata().getString(Document.FILE_NAME)).isEqualTo("manual.txt"));
+        }
+
+        // not from a file consumer, such as the bytes of the AWS S3 consumer: no file name
+        List<?> segments = template.requestBody("direct:segments", TEXT.getBytes(StandardCharsets.UTF_8), List.class);
+        assertThat(((TextSegment) segments.get(0)).metadata().containsKey(Document.FILE_NAME)).isFalse();
     }
 
     private static GenericFile<File> genericFile(File file) {

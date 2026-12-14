@@ -185,8 +185,7 @@ The application must also provide the specific tokenizer implementation from Lan
 
 * OpenAI: `dev.langchain4j:langchain4j-open-ai`
 * Azure: `dev.langchain4j:langchain4j-azure-open-ai`
-* Qwen: `dev.langchain4j:langchain4j-community-dashscope`, which sends the text to Alibaba Cloud DashScope to count its
-  tokens
+* Qwen: `dev.langchain4j:langchain4j-community-dashscope`
 
 == See Also
 

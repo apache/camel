@@ -51,8 +51,9 @@ Each splitter has the same options:
   estimator. It must be greater than 0.
 * `maxOverlap` (0 by default): the maximum size of the end of a segment that is repeated at the start of the next one,
   so that a segment keeps some context of the previous one. It must be 0 or more and smaller than `maxSegmentSize`.
-  The overlap is made of whole sentences: when the last sentence of a segment is longer than `maxOverlap`, the next
-  segment repeats nothing.
+  The overlap is made of the last whole sentences of the previous segment, as LangChain4j finds them in that segment:
+  when the last one is longer than `maxOverlap`, the next segment repeats nothing, and with the `word` and `character`
+  splitters, which cut inside sentences, the overlap can be the start of a sentence that the previous segment cut.
 * `tokenCountEstimator` and `modelName`: to count the sizes in tokens instead of characters, see
   <<_sizes_in_tokens,Sizes in tokens>>.
 * `parser`: to parse a document, such as a PDF, before it is chunked, see <<_documents,Documents>>.
@@ -129,8 +130,10 @@ Four red foxes.
 By default, the body becomes a `List<String>` of the segments, in the order of the text.
 
 With `textSegments` set to `true`, the body becomes a `List` of LangChain4j `TextSegment` objects. Each segment has the
-metadata of the document, such as what the parser extracted and the name of the file, and an `index` metadata key with
-its position in the list, from `"0"`. LangChain4j sets `index`: it replaces an `index` key that the document already
+metadata of the document, such as what the parser extracted and the name of the file (`file_name`), and an `index`
+metadata key with its position in the list, from `"0"`. The name of the file is set when the body is a file, or the
+content of the file of a File, FTP, SFTP or SMB consumer, also once stream caching has turned a downloaded stream into a
+stream cache; the parser can set its own. LangChain4j sets `index`: it replaces an `index` key that the document already
 has.
 
 An empty text, a text of whitespace only, a `null` body and a document in which the parser finds no text (such as a
@@ -376,11 +379,12 @@ tokens, as an embedding model does, set a token count estimator:
 * `open-ai` with `modelName`, such as `gpt-4o-mini` or `text-embedding-3-small`: counts the tokens of an OpenAI model on
   the machine, and needs `dev.langchain4j:langchain4j-open-ai`;
 * `azure-open-ai` with `modelName`: the same for Azure OpenAI, and needs `dev.langchain4j:langchain4j-azure-open-ai`;
-* `#name`: any LangChain4j `TokenCountEstimator` bean, configured on the bean. `modelName` is not used then.
+* `#name`: any LangChain4j `TokenCountEstimator` bean, configured on the bean. Setting `modelName` too fails the start
+  of the route: configure the model on the bean.
 
-The route fails to start when LangChain4j does not know the encoding of `modelName`, except for `open-ai` with a name
-that starts with `o`, `gpt-4.`, `gpt-5` or `gpt-6`: LangChain4j counts any such name with the `o200k_base` encoding,
-even a misspelled one.
+The route fails to start when LangChain4j does not know the encoding of `modelName`, except for a name that starts with
+`o` or `gpt-4.` (and, with `open-ai`, `gpt-5` or `gpt-6`): LangChain4j counts any such name with the `o200k_base`
+encoding, even a misspelled one.
 
 [tabs]
 ====
@@ -422,9 +426,11 @@ XML::
 ----
 ====
 
-The splitters compare the sizes that the estimator gives: a segment is within `maxSegmentSize` as far as the estimator
-counts. They ask the estimator for the size of each part, also of a part that is larger than `maxSegmentSize`, and
-can ask for the same text more than once.
+The splitters add up the sizes that the estimator gives for each part and for the separator between two parts. Tokens
+do not add up exactly: the text of a whole segment can count a few tokens more than the sum, and so more than
+`maxSegmentSize`. Keep `maxSegmentSize` a little below the limit of the embedding model. The splitters ask the
+estimator for the size of each part, also of a part that is larger than `maxSegmentSize`, and can ask for the same
+text more than once.
 
 IMPORTANT: An estimator that calls a service sends the text to it. The Qwen estimator of LangChain4j
 (`QwenTokenCountEstimator` of `dev.langchain4j:langchain4j-community-dashscope`) sends each part of the text to Alibaba
@@ -438,7 +444,10 @@ These limitations come from the splitters of LangChain4j:
 * The `character` splitter, and the other splitters when they split a word that is too long, cut at UTF-16 characters:
   a character outside the Basic Multilingual Plane, such as an emoji, can be cut in two.
 * The `character` splitter fails when a run of whitespace is as long as `maxSegmentSize`.
-* The overlap is made of whole sentences, so it can be empty.
+* The overlap is made of the last sentences of the previous segment, as found in that segment: it can be empty, or
+  the fragment of a sentence that the segment cut.
+* With a token count estimator, a segment can count a few tokens more than `maxSegmentSize`, see
+  <<_sizes_in_tokens,Sizes in tokens>>.
 
 == Migrating from the Tokenizer EIP
 
@@ -464,6 +473,9 @@ The xref:tokenizer-eip.adoc[Tokenizer EIP] is deprecated. Its options map to the
 The segments are not the same: the Tokenizer EIP gives one segment per part (one per paragraph, line, sentence, word
 or character) and ignores `maxSegmentSize`, `maxOverlap` and `modelName`, while the chunker packs the parts into
 segments of at most `maxSegmentSize`, with an overlap of at most `maxOverlap`. A blank text gives an empty `List`.
+
+The Tokenizer EIP never counts tokens, so its Qwen tokenizer never calls DashScope. The chunker does count them: with a
+Qwen estimator bean, it sends the text to Alibaba Cloud DashScope (see <<_sizes_in_tokens,Sizes in tokens>>).
 
 == Dependencies
 
