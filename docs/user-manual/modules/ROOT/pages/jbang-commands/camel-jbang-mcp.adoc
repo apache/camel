@@ -4,7 +4,7 @@
 
 MCP server for AI coding assistants
 
-NOTE: This command is provided by the `mcp` plugin. Install it with `camel plugin add mcp`.
+NOTE: This command is provided by the `mcp` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add mcp` adds it ahead of time.
 
 
 == Usage
