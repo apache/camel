@@ -181,6 +181,23 @@ class IdempotentConsumerModelTest {
                 .containsExactly("eager=false", "memory repository");
         assertThat(byBody(Repository.memory("keys")).option("eager", "false").variants())
                 .extracting(Step.Variant::label).containsExactly("eager=true", "persistent repository");
+        // a repository that may be either has its two answers in the result, not as a variant
+        assertThat(byBody(Repository.either("keys", "its bean is not declared in the route files")).variants())
+                .extracting(Step.Variant::label).containsExactly("eager=false");
+    }
+
+    @Test
+    void doesNotCheckARouteWithMoreRepositoriesThatMayBeEitherThanItCombines() {
+        Step[] steps = new Step[Verifier.MAX_EITHER + 1];
+        for (int i = 0; i < steps.length; i++) {
+            steps[i] = byBody(Repository.either("keys" + i, "its bean is not declared in the route files"));
+        }
+        Result result = Verifier.check(VerifyRoute.of(new FileConsumerModel("in"), steps), Bounds.of(F1));
+
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.NOT_CHECKED);
+        assertThat(result.limitations()).containsExactly("the route: 5 repositories may be persistent or in memory"
+                                                         + " (keys0, keys1, keys2, keys3, keys4), more than the 4 whose"
+                                                         + " combinations the check runs");
     }
 
     @Test

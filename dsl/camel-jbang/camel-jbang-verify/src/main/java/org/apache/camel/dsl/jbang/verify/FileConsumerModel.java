@@ -74,6 +74,13 @@ public final class FileConsumerModel extends Model {
         return new FileConsumerModel(directory, options.with("idempotentRepository", "#" + repository.name()), repository);
     }
 
+    /**
+     * The repository of the {@code idempotentRepository} option when the consumer is idempotent, else null.
+     */
+    Repository idempotentRepository() {
+        return idempotent() ? idempotentRepository : null;
+    }
+
     private boolean noop() {
         return options.bool("noop", false);
     }

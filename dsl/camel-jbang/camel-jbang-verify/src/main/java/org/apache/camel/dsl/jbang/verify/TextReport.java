@@ -27,7 +27,8 @@ import org.apache.camel.dsl.jbang.verify.Result.Verdict;
 /**
  * The text output of a check, in the layout of "Using it" in {@code design/verify.adoc}: the route, the models, what is
  * assumed and the bounds; a verdict per property and the guarantee; the story of each property that fails; and the
- * guarantee with the other settings of the steps that have them.
+ * guarantee with the other settings of the steps that have them. For a repository that may be persistent or in memory,
+ * the verdicts and the guarantee are the worse of the two answers, and each answer is printed with the other settings.
  */
 public final class TextReport {
 
@@ -42,7 +43,8 @@ public final class TextReport {
         List<String> out = new ArrayList<>();
         field(out, "Route", List.of(route.text()));
         field(out, "Models", List.of(models(program)));
-        field(out, "Assumed", program.models().stream().flatMap(m -> m.assumptions().stream()).toList());
+        // distinct: the file consumer and an idempotent consumer may name the same repository
+        field(out, "Assumed", program.models().stream().flatMap(m -> m.assumptions().stream()).distinct().toList());
         field(out, "Limits", result.limitations());
         field(out, "Bounds", List.of(bounds.text()));
         out.add("");
@@ -59,31 +61,41 @@ public final class TextReport {
                 "Guarantee: " + result.guarantee() + ". " + Story.capitalize(result.explanation()) + ".", "", ""));
         for (Property property : failed) {
             out.add("");
-            out.add(failed.size() == 1 ? "How it happens:" : "How " + property.title() + " fails:");
+            String condition = result.condition(property) != null ? " (" + result.condition(property) + ")" : "";
+            out.add((failed.size() == 1 ? "How it happens" : "How " + property.title() + " fails") + condition + ":");
             out.addAll(result.story(property));
         }
         if (result.verdict(Property.NO_LOSS) != Verdict.NOT_CHECKED) {
-            otherSettings(out, route, bounds, program);
+            otherSettings(out, route, bounds, program, result);
         }
         return String.join("\n", out) + "\n";
     }
 
-    private static void otherSettings(List<String> out, VerifyRoute route, Bounds bounds, Program program) {
-        List<String> lines = new ArrayList<>();
+    private static void otherSettings(
+            List<String> out, VerifyRoute route, Bounds bounds, Program program, Result result) {
+        // a list, not a map: two steps may have a setting with the same label
+        List<Map.Entry<String, Result>> settings = new ArrayList<>();
         for (Model model : program.models()) {
             if (!(model instanceof Step step)) {
                 continue;
             }
             for (Step.Variant variant : step.variants()) {
-                Result other = Verifier.check(route, bounds, Map.of(step, variant.step()));
-                String text = other.guarantee() + ": " + other.explanation();
-                lines.addAll(Story.wrap(text, "  " + String.format("%-20s", variant.label()), " ".repeat(22)));
+                settings.add(Map.entry(variant.label(), Verifier.check(route, bounds, Map.of(step, variant.step()))));
             }
         }
-        if (!lines.isEmpty()) {
-            out.add("");
-            out.add("Other settings, same bounds:");
-            out.addAll(lines);
+        // each answer for the repositories that may be persistent or in memory
+        settings.addAll(result.answers().entrySet());
+        if (settings.isEmpty()) {
+            return;
+        }
+        // the labels in a column, at least 20 wide
+        int width = Math.max(20, settings.stream().mapToInt(e -> e.getKey().length()).max().orElse(0) + 1);
+        out.add("");
+        out.add("Other settings, same bounds:");
+        for (Map.Entry<String, Result> setting : settings) {
+            Result other = setting.getValue();
+            out.addAll(Story.wrap(other.guarantee() + ": " + other.explanation(),
+                    "  " + String.format("%-" + width + "s", setting.getKey()), " ".repeat(width + 2)));
         }
     }
 
