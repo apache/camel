@@ -39,6 +39,7 @@ public class OpenTelemetryExchangeNotifierStaticTest extends OpenTelemetryExchan
     }
 
     @Test
+    @Override
     public void testEventNotifier() throws Exception {
         int count = 10;
         MockEndpoint mock = getMockEndpoint("mock://out");

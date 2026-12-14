@@ -91,6 +91,7 @@ class SmppConsumerTest {
                 configuration,
                 processor) {
 
+            @Override
             SMPPSession createSMPPSession() {
                 return session;
             }

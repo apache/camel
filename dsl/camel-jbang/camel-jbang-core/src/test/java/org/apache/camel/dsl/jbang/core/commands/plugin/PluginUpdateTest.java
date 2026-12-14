@@ -54,6 +54,7 @@ class PluginUpdateTest extends CamelCommandBaseTestSupport {
     private Path config;
 
     @BeforeEach
+    @Override
     public void setup() throws Exception {
         super.setup();
         config = useTestHomeDir().resolve("plugins.json");

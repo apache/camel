@@ -399,6 +399,7 @@ public class MongoDbTailableCursorConsumerIT extends AbstractMongoDbITSupport im
      *  execution
      */
     @AfterEach
+    @Override
     protected void doPostSetup() {
         super.doPostSetup();
 

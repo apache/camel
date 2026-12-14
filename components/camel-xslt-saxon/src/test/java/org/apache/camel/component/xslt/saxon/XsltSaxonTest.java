@@ -186,6 +186,7 @@ public class XsltSaxonTest extends CamelTestSupport {
         assertTrue(xml.indexOf("<body>Hello world!</body>") > -1);
     }
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

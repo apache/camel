@@ -39,11 +39,13 @@ public class TrustManagersParametersTest extends AbstractJsseParametersTest {
     private CamelContext context;
 
     @BeforeEach
+    @Override
     public void setUp() throws Exception {
         context = new DefaultCamelContext();
     }
 
     @AfterEach
+    @Override
     public void tearDown() throws Exception {
         if (context != null) {
             context.close();

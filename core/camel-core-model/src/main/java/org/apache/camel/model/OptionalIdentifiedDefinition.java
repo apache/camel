@@ -224,6 +224,7 @@ public abstract class OptionalIdentifiedDefinition<T extends OptionalIdentifiedD
     /**
      * Returns whether a custom id has been assigned
      */
+    @Override
     public boolean hasCustomIdAssigned() {
         return customId != null && customId;
     }

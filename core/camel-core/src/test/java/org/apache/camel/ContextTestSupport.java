@@ -516,6 +516,7 @@ public abstract class ContextTestSupport extends TestSupport
     }
 
     @AfterEach
+    @Override
     public void tearDown() throws Exception {
         long time = watch.taken();
 

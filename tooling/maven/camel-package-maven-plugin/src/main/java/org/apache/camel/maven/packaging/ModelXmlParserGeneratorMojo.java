@@ -216,6 +216,7 @@ public class ModelXmlParserGeneratorMojo extends AbstractGeneratorMojo {
         }
     }
 
+    @Override
     public TreeMap<String, String> newTreeMap() {
         return new TreeMap<>();
     }
