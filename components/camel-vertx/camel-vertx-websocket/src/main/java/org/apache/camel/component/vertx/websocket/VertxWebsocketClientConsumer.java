@@ -88,10 +88,10 @@ public class VertxWebsocketClientConsumer extends DefaultConsumer {
                 // consumer of a restarted route, or to a producer: do not attach the handlers of this consumer to it.
                 return null;
             }
-            // Use the BiConsumer overload: getWebSocket tells the callback whether the socket was already open.
-            // This avoids a racy external isWebSocketOpen() check: a producer (which does not hold connectLock)
-            // could open and cache a WebSocket between that check and getWebSocket(), causing the consumer to
-            // treat a pre-existing producer socket as its own and close it on stop.
+            // Use the BiConsumer overload: getWebSocket tells the callback whether the socket was already open, so a
+            // WebSocket that a producer opened first is not taken for this consumer's own and closed on stop. A
+            // producer connects through getWebSocket() under this same lock, so it cannot open a WebSocket between
+            // two steps of this method.
             AtomicReference<WebSocket> opened = new AtomicReference<>();
             WebSocket webSocket = getEndpoint().getWebSocket((ws, wasAlreadyOpen) -> {
                 configureWebSocketHandlers(ws);
