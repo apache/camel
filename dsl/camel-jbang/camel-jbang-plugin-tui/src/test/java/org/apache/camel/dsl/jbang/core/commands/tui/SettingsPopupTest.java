@@ -284,7 +284,7 @@ class SettingsPopupTest {
     }
 
     @Test
-    void enterPersistsSelectionsAndAppliesThemeLive(@TempDir Path tempDir) throws Exception {
+    void enterPersistsSelectionsAndAppliesThemeLive(@TempDir Path tempDir) {
         useHome(tempDir);
         // Exercise the real persistence path (disk read/write) against the isolated home directory.
         Theme.resetForTesting(false);

@@ -101,7 +101,7 @@ public class DefaultProducerTemplateAsyncStopTest extends ContextTestSupport {
     }
 
     @Test
-    public void testFailureBeforeSendingCompletesFuture() throws Exception {
+    public void testFailureBeforeSendingCompletesFuture() {
         Endpoint broken = new DefaultEndpoint("broken:test", null) {
             @Override
             public Producer createProducer() {

@@ -57,21 +57,21 @@ public class HazelcastRingbufferProducerForSpringTest extends HazelcastCamelSpri
     }
 
     @Test
-    public void testAdd() throws InterruptedException {
+    public void testAdd() {
         when(ringbuffer.add(ArgumentMatchers.anyLong())).thenReturn(13L);
         Object result = template.requestBody("direct:add", 12L, Long.class);
         assertEquals(13L, result);
     }
 
     @Test
-    public void testCapacity() throws InterruptedException {
+    public void testCapacity() {
         when(ringbuffer.capacity()).thenReturn(13L);
         Object result = template.requestBody("direct:capacity", 12L, Long.class);
         assertEquals(13L, result);
     }
 
     @Test
-    public void testRemainingCapacity() throws InterruptedException {
+    public void testRemainingCapacity() {
         when(ringbuffer.remainingCapacity()).thenReturn(2L);
         Object result = template.requestBody("direct:remainingCapacity", "", Long.class);
         assertEquals(2L, result);

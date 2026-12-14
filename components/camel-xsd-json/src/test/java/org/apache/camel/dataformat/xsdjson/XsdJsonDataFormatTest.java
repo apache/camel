@@ -251,7 +251,7 @@ class XsdJsonDataFormatTest extends XsdJsonTestSupport {
     }
 
     @Test
-    void marshalNeedsTheElement() throws Exception {
+    void marshalNeedsTheElement() {
         XsdJsonDataFormat df = dataFormat(SCHEMA, d -> {
         });
         assertThatThrownBy(() -> toXml(df, "{\"currency\":\"EUR\",\"value\":2}"))
@@ -281,7 +281,7 @@ class XsdJsonDataFormatTest extends XsdJsonTestSupport {
     }
 
     @Test
-    void wrongNamespace() throws Exception {
+    void wrongNamespace() {
         XsdJsonDataFormat df = dataFormat(SCHEMA, d -> {
         });
         // the children of urn:common are unqualified
@@ -292,7 +292,7 @@ class XsdJsonDataFormatTest extends XsdJsonTestSupport {
     }
 
     @Test
-    void invalidValues() throws Exception {
+    void invalidValues() {
         XsdJsonDataFormat df = dataFormat(SCHEMA, d -> {
         });
         assertThatThrownBy(() -> toJson(df, "<price xmlns=\"urn:shop\" currency=\"EUR\">cheap</price>"))
@@ -312,7 +312,7 @@ class XsdJsonDataFormatTest extends XsdJsonTestSupport {
     }
 
     @Test
-    void notJson() throws Exception {
+    void notJson() {
         XsdJsonDataFormat df = dataFormat(SCHEMA, d -> d.setElement("order"));
         assertThatThrownBy(() -> toXml(df, "<order/>"))
                 .hasMessage("The message body is not JSON (the unexpected character (<) at position 0): <order/>");

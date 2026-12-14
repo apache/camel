@@ -181,7 +181,7 @@ class TimelineTest {
     }
 
     @Test
-    void whatHappenedToTheRoutes() throws Exception {
+    void whatHappenedToTheRoutes() {
         JsonObject json = new TimelineJson(S0 + 2, 3).route("orders", "completed", 0, 1).json();
         JsonObject stopped = new JsonObject();
         stopped.put("routeId", "orders");

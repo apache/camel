@@ -33,14 +33,14 @@ public class FileIdempotentConsumerCreateRepoTest extends TestSupport {
     File store;
 
     @Test
-    public void shouldCreateParentOfRepositoryFileStore() throws Exception {
+    public void shouldCreateParentOfRepositoryFileStore() {
         File parentDirectory = testDirectory("repositoryParent_" + randomUUID()).toFile();
         store = new File(parentDirectory, "store");
         assertStoreExists(store);
     }
 
     @Test
-    public void shouldUseCurrentDirIfHasNoParentFile() throws Exception {
+    public void shouldUseCurrentDirIfHasNoParentFile() {
         String storeFileName = "store" + randomUUID();
         store = new File(storeFileName);
         assertStoreExists(store);

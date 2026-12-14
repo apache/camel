@@ -63,21 +63,21 @@ public class CxfProducerSoapFaultTest {
     protected ProducerTemplate template;
 
     @BeforeAll
-    public static void startService() throws Exception {
+    public static void startService() {
         allocatePorts();
         GreeterImpl greeterImpl = new GreeterImpl();
         Endpoint.publish(JAXWS_SERVER_ADDRESS, greeterImpl);
     }
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.start();
         template = camelContext.createProducerTemplate();
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         template.stop();
         camelContext.stop();
     }
@@ -92,7 +92,7 @@ public class CxfProducerSoapFaultTest {
         invokeSoapFault(true);
     }
 
-    private void invokeSoapFault(boolean sync) throws Exception {
+    private void invokeSoapFault(boolean sync) {
         String cxfEndpointURI = JAXWS_ENDPOINT_URI;
         if (sync) {
             cxfEndpointURI = cxfEndpointURI + "&synchronous=true";

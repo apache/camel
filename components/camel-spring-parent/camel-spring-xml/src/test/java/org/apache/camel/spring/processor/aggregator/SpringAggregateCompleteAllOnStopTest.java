@@ -33,7 +33,7 @@ public class SpringAggregateCompleteAllOnStopTest extends AggregateCompleteAllOn
     }
 
     @Override
-    protected void awaitLastMessageInAggregator() throws Exception {
+    protected void awaitLastMessageInAggregator() {
         // The Spring route uses its own internal MemoryAggregationRepository — the Java
         // test's repo field is not wired here. By the time input.assertIsSatisfied() has
         // returned (C passed mock:input) and mock:aggregated has received A+B, the single-

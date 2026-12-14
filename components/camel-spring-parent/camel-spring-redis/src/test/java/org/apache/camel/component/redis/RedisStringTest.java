@@ -49,7 +49,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSET() throws Exception {
+    public void shouldExecuteSET() {
         sendHeaders(
                 RedisConstants.COMMAND, "SET",
                 RedisConstants.KEY, "key",
@@ -59,7 +59,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSETNX() throws Exception {
+    public void shouldExecuteSETNX() {
         sendHeaders(
                 RedisConstants.COMMAND, "SETNX",
                 RedisConstants.KEY, "key",
@@ -69,7 +69,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSETEX() throws Exception {
+    public void shouldExecuteSETEX() {
         sendHeaders(
                 RedisConstants.COMMAND, "SETEX",
                 RedisConstants.KEY, "key",
@@ -80,7 +80,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSETRANGE() throws Exception {
+    public void shouldExecuteSETRANGE() {
         sendHeaders(
                 RedisConstants.COMMAND, "SETRANGE",
                 RedisConstants.KEY, "key",
@@ -91,7 +91,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteGETRANGE() throws Exception {
+    public void shouldExecuteGETRANGE() {
         when(valueOperations.get(anyString(), anyLong(), anyLong())).thenReturn("test");
 
         Object result = sendHeaders(
@@ -105,7 +105,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSETBIT() throws Exception {
+    public void shouldExecuteSETBIT() {
         sendHeaders(
                 RedisConstants.COMMAND, "SETBIT",
                 RedisConstants.KEY, "key",
@@ -117,7 +117,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteGETBIT() throws Exception {
+    public void shouldExecuteGETBIT() {
         when(valueOperations.getBit("key", 2)).thenReturn(true);
 
         Object result = sendHeaders(
@@ -130,7 +130,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteGET() throws Exception {
+    public void shouldExecuteGET() {
         when(valueOperations.get("key")).thenReturn("value");
 
         Object result = sendHeaders(
@@ -142,7 +142,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteAPPEND() throws Exception {
+    public void shouldExecuteAPPEND() {
         when(valueOperations.append(anyString(), anyString())).thenReturn(5);
 
         Object result = sendHeaders(
@@ -155,7 +155,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteDECR() throws Exception {
+    public void shouldExecuteDECR() {
         when(valueOperations.increment(anyString(), anyLong())).thenReturn(2L);
 
         Object result = sendHeaders(
@@ -167,7 +167,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteDECRBY() throws Exception {
+    public void shouldExecuteDECRBY() {
         when(valueOperations.increment(anyString(), anyLong())).thenReturn(1L);
 
         Object result = sendHeaders(
@@ -180,7 +180,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteINCR() throws Exception {
+    public void shouldExecuteINCR() {
         when(valueOperations.increment(anyString(), anyLong())).thenReturn(2L);
 
         Object result = sendHeaders(
@@ -192,7 +192,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteINCRBY() throws Exception {
+    public void shouldExecuteINCRBY() {
         when(valueOperations.increment(anyString(), anyLong())).thenReturn(1L);
 
         Object result = sendHeaders(
@@ -205,7 +205,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSTRLEN() throws Exception {
+    public void shouldExecuteSTRLEN() {
         when(valueOperations.size(anyString())).thenReturn(5L);
 
         Object result = sendHeaders(
@@ -217,7 +217,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteMGET() throws Exception {
+    public void shouldExecuteMGET() {
         List<String> fields = new ArrayList<>();
         fields.add("field1");
 
@@ -235,7 +235,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteMSET() throws Exception {
+    public void shouldExecuteMSET() {
         Map<String, String> values = new HashMap<>();
         values.put("field1", "valu1");
 
@@ -247,7 +247,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteMSETNX() throws Exception {
+    public void shouldExecuteMSETNX() {
         Map<String, String> values = new HashMap<>();
         values.put("field1", "valu1");
 
@@ -262,7 +262,7 @@ public class RedisStringTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteGETSET() throws Exception {
+    public void shouldExecuteGETSET() {
         when(valueOperations.getAndSet(anyString(), anyString())).thenReturn("old value");
         String value = "new value";
 

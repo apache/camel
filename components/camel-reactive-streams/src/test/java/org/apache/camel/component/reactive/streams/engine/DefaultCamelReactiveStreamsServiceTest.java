@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class DefaultCamelReactiveStreamsServiceTest {
 
     @Test
-    void testDefaultWorkerPoolCoreSize() throws Exception {
+    void testDefaultWorkerPoolCoreSize() {
         DefaultCamelContext context = new DefaultCamelContext();
         ReactiveStreamsComponent component = new ReactiveStreamsComponent();
         context.addComponent(ReactiveStreamsConstants.SCHEME, component);
@@ -51,7 +51,7 @@ public class DefaultCamelReactiveStreamsServiceTest {
     }
 
     @Test
-    void testWorkerPoolCoreSizeDoesNotExceedMaxSize() throws Exception {
+    void testWorkerPoolCoreSizeDoesNotExceedMaxSize() {
         DefaultCamelContext context = new DefaultCamelContext();
         ReactiveStreamsComponent component = new ReactiveStreamsComponent();
 

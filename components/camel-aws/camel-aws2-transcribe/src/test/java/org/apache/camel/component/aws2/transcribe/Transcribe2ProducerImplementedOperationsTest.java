@@ -119,7 +119,7 @@ public class Transcribe2ProducerImplementedOperationsTest extends CamelTestSuppo
     }
 
     @Test
-    public void createVocabularyFailsWithPhrasesOfAnotherType() throws Exception {
+    public void createVocabularyFailsWithPhrasesOfAnotherType() {
         Exchange exchange = template.send("direct:createVocabulary", e -> {
             e.getIn().setHeader(Transcribe2Constants.VOCABULARY_NAME, "my-vocabulary");
             e.getIn().setHeader(Transcribe2Constants.VOCABULARY_PHRASES, 42);
@@ -174,7 +174,7 @@ public class Transcribe2ProducerImplementedOperationsTest extends CamelTestSuppo
     }
 
     @Test
-    public void noOperationFails() throws Exception {
+    public void noOperationFails() {
         Exchange exchange = template.send("direct:noOperation", e -> e.getIn().setBody("test"));
 
         assertThat(exchange.getException()).isInstanceOf(IllegalArgumentException.class)

@@ -32,7 +32,7 @@ public class SpringErrorHandlerRedeliveryPolicyProfileTest extends SpringTestSup
     }
 
     @Test
-    public void testErrorHandlerRedeliveryPolicyProfile() throws Exception {
+    public void testErrorHandlerRedeliveryPolicyProfile() {
         assertThrows(Exception.class, () -> {
             template.sendBody("direct:start", "Hello World");
         });

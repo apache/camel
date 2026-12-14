@@ -46,7 +46,7 @@ class JdbcKeyValueRepositoryTest {
     private EmbeddedDatabase dataSource;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         dataSource = new EmbeddedDatabaseBuilder()
                 .setType(EmbeddedDatabaseType.H2)
                 .build();
@@ -56,7 +56,7 @@ class JdbcKeyValueRepositoryTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         repository.stop();
         dataSource.shutdown();
     }
@@ -237,7 +237,7 @@ class JdbcKeyValueRepositoryTest {
     }
 
     @Test
-    void testReplaceAndDeleteWithExpectedValueCustomTableName() throws Exception {
+    void testReplaceAndDeleteWithExpectedValueCustomTableName() {
         repository.stop();
         repository = new JdbcKeyValueRepository(dataSource);
         repository.setTableName("CUSTOM_KV_TABLE");
@@ -467,7 +467,7 @@ class JdbcKeyValueRepositoryTest {
     }
 
     @Test
-    void testAutoCreateTable() throws Exception {
+    void testAutoCreateTable() {
         repository.stop();
         repository = new JdbcKeyValueRepository(dataSource);
         repository.setTableName("CUSTOM_KV_TABLE");

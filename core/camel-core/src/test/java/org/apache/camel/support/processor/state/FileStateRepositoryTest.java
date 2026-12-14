@@ -123,7 +123,7 @@ public class FileStateRepositoryTest extends TestSupport {
     }
 
     @Test
-    public void shouldPreventUsingNewLineInKey() throws Exception {
+    public void shouldPreventUsingNewLineInKey() {
         // Given a FileStateRepository
         FileStateRepository repository = createRepository();
 
@@ -133,7 +133,7 @@ public class FileStateRepositoryTest extends TestSupport {
     }
 
     @Test
-    public void shouldPreventUsingNewLineInValue() throws Exception {
+    public void shouldPreventUsingNewLineInValue() {
         // Given a FileStateRepository
         FileStateRepository repository = createRepository();
 
@@ -143,7 +143,7 @@ public class FileStateRepositoryTest extends TestSupport {
     }
 
     @Test
-    public void shouldSaveState() throws Exception {
+    public void shouldSaveState() {
         // Given an empty FileStateRepository
         FileStateRepository repository = createRepository();
 
@@ -155,7 +155,7 @@ public class FileStateRepositoryTest extends TestSupport {
     }
 
     @Test
-    public void shouldUpdateState() throws Exception {
+    public void shouldUpdateState() {
         // Given a FileStateRepository with a state in it
         FileStateRepository repository = createRepository();
         repository.setState("key", "value");
@@ -168,7 +168,7 @@ public class FileStateRepositoryTest extends TestSupport {
     }
 
     @Test
-    public void shouldSynchronizeInFile() throws Exception {
+    public void shouldSynchronizeInFile() {
         // Given a FileStateRepository with some content
         FileStateRepository repository = createRepository();
         repository.setState("key1", "value1");
@@ -185,7 +185,7 @@ public class FileStateRepositoryTest extends TestSupport {
     }
 
     @Test
-    public void shouldPreventRepositoryFileFromGrowingInfinitely() throws Exception {
+    public void shouldPreventRepositoryFileFromGrowingInfinitely() {
         // Given a FileStateRepository with a maximum size of 100 bytes
         FileStateRepository repository = createRepository();
         repository.setMaxFileStoreSize(100);
@@ -218,7 +218,7 @@ public class FileStateRepositoryTest extends TestSupport {
     }
 
     @Test
-    public void shouldKeepStoreWhenRewritingFails() throws Exception {
+    public void shouldKeepStoreWhenRewritingFails() {
         // Given a FileStateRepository with some content, whose 1st level cache fails while it is written to the store
         FailingMap cache = new FailingMap();
         FileStateRepository repository = fileStateRepository(repositoryStore, cache);

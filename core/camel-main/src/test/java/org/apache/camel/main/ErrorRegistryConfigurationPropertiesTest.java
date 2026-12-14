@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ErrorRegistryConfigurationPropertiesTest {
 
     @Test
-    void routeStoppingIsLeftOutByDefault() throws Exception {
+    void routeStoppingIsLeftOutByDefault() {
         Main main = new Main();
         main.addInitialProperty("camel.errorRegistry.enabled", "true");
 
@@ -40,7 +40,7 @@ class ErrorRegistryConfigurationPropertiesTest {
     }
 
     @Test
-    void routeStoppingIsIncludedWhenConfigured() throws Exception {
+    void routeStoppingIsIncludedWhenConfigured() {
         Main main = new Main();
         main.addInitialProperty("camel.errorRegistry.enabled", "true");
         main.addInitialProperty("camel.errorRegistry.includeRouteStopping", "true");

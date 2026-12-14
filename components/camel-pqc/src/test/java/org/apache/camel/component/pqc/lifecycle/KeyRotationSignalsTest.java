@@ -141,7 +141,7 @@ public class KeyRotationSignalsTest extends CamelTestSupport {
     }
 
     @Test
-    void aPendingRotationKeyIsSelectedByTheDefaultFilter() throws Exception {
+    void aPendingRotationKeyIsSelectedByTheDefaultFilter() {
         KeyMetadata metadata = keyManager.getKeyMetadata(KEY_ID);
         metadata.setStatus(KeyMetadata.KeyStatus.PENDING_ROTATION);
         keyManager.updateKeyMetadata(KEY_ID, metadata);

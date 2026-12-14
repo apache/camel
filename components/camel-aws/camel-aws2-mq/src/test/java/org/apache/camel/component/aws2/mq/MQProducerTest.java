@@ -294,7 +294,7 @@ public class MQProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void mqUpdateBrokerWithConfigurationIdAsTextTest() throws Exception {
+    public void mqUpdateBrokerWithConfigurationIdAsTextTest() {
         Exchange exchange = template.request("direct:updateBroker", new Processor() {
             @Override
             public void process(Exchange exchange) {
@@ -317,7 +317,7 @@ public class MQProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void mqCreateBrokerPojoSetsHeadersTest() throws Exception {
+    public void mqCreateBrokerPojoSetsHeadersTest() {
         Exchange exchange = template.request("direct:createBrokerPojo", new Processor() {
             @Override
             public void process(Exchange exchange) {
@@ -330,7 +330,7 @@ public class MQProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void mqDescribeBrokerPojoSetsHeadersTest() throws Exception {
+    public void mqDescribeBrokerPojoSetsHeadersTest() {
         Exchange exchange = template.request("direct:describeBrokerPojo", new Processor() {
             @Override
             public void process(Exchange exchange) {

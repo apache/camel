@@ -177,7 +177,7 @@ class AvroStructDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("avro-x-struct"));
         Assertions.assertNotNull(transformer);

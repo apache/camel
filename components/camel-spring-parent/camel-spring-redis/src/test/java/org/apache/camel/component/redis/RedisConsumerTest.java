@@ -49,7 +49,7 @@ public class RedisConsumerTest extends CamelTestSupport {
     private ArgumentCaptor<MessageListener> messageListenerCaptor;
 
     @Test
-    public void registerConsumerForTwoChannelTopics() throws Exception {
+    public void registerConsumerForTwoChannelTopics() {
         verify(listenerContainer).addMessageListener(any(MessageListener.class), collectionCaptor.capture());
 
         Collection<ChannelTopic> topics = collectionCaptor.getValue();

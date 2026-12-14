@@ -65,7 +65,7 @@ class FilesOperationsStoreLengthTest extends CamelTestSupport {
     private FilesOperations operations;
 
     @BeforeEach
-    void setupOperations() throws Exception {
+    void setupOperations() {
         ShareDirectoryClient dir = mock(ShareDirectoryClient.class);
         ShareFileClient file = mock(ShareFileClient.class);
         StorageFileOutputStream out = mock(StorageFileOutputStream.class);

@@ -137,7 +137,7 @@ public class HttpProxyManualIT extends AbstractSalesforceTestBase {
     }
 
     @Override
-    protected void createComponent() throws Exception {
+    protected void createComponent() {
 
         super.createComponent();
         final SalesforceComponent salesforce = (SalesforceComponent) context().getComponent("salesforce");
@@ -160,7 +160,7 @@ public class HttpProxyManualIT extends AbstractSalesforceTestBase {
     }
 
     @Override
-    protected RouteBuilder doCreateRouteBuilder() throws Exception {
+    protected RouteBuilder doCreateRouteBuilder() {
         return new RouteBuilder() {
             @Override
             public void configure() throws Exception {

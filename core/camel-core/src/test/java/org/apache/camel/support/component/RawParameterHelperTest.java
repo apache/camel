@@ -31,7 +31,7 @@ public class RawParameterHelperTest extends ContextTestSupport {
     }
 
     @Test
-    public void testResolveRawParameterValues() throws Exception {
+    public void testResolveRawParameterValues() {
         Map<String, Object> map = new HashMap<>();
         map.put("username", "abc");
         map.put("password", "RAW(sec*ret)");

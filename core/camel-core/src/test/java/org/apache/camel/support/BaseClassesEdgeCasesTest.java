@@ -133,7 +133,7 @@ public class BaseClassesEdgeCasesTest extends ContextTestSupport {
     }
 
     @Test
-    public void testHashParameterIsRemoved() throws Exception {
+    public void testHashParameterIsRemoved() {
         MyComponent component = new MyComponent();
         context.addComponent("my", component);
         context.start();
@@ -157,7 +157,7 @@ public class BaseClassesEdgeCasesTest extends ContextTestSupport {
     }
 
     @Test
-    public void testEndpointWithoutComponent() throws Exception {
+    public void testEndpointWithoutComponent() {
         MyEndpoint endpoint = new MyEndpoint();
         endpoint.setCamelContext(context);
         Map<String, Object> props = new HashMap<>();
@@ -167,7 +167,7 @@ public class BaseClassesEdgeCasesTest extends ContextTestSupport {
     }
 
     @Test
-    public void testReferenceParameterDefaultValue() throws Exception {
+    public void testReferenceParameterDefaultValue() {
         MyComponent component = new MyComponent();
         component.setCamelContext(context);
         Map<String, Object> parameters = new HashMap<>();

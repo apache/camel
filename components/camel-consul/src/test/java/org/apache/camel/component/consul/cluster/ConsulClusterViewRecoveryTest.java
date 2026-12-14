@@ -255,7 +255,7 @@ class ConsulClusterViewRecoveryTest {
     }
 
     @Test
-    void destroysTheSessionWhenTheLockCannotBeReleased() throws Exception {
+    void destroysTheSessionWhenTheLockCannotBeReleased() {
         lockCannotBeReleased = true;
         assertDoesNotThrow(() -> service.stopView(NAMESPACE));
 

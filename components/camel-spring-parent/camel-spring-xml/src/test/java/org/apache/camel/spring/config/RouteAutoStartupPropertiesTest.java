@@ -76,7 +76,7 @@ public class RouteAutoStartupPropertiesTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         IOHelper.close(ac);
 
     }

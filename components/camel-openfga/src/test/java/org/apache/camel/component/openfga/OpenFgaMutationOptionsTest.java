@@ -239,7 +239,7 @@ class OpenFgaMutationOptionsTest extends CamelTestSupport {
     }
 
     @Test
-    void ignoresTheTimestampThatReadTuplesReturns() throws Exception {
+    void ignoresTheTimestampThatReadTuplesReturns() {
         // the shape of a readTuples page, so it can be revoked as it is, like with deleteTuples
         Map<String, String> fromReadTuples = Map.of("user", "user:anne", "relation", "reader",
                 "object", "document:budget", "timestamp", "2026-11-16T08:00:00Z");

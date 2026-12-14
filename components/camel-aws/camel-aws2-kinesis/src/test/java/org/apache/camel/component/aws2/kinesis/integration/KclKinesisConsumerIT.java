@@ -56,7 +56,7 @@ public class KclKinesisConsumerIT extends CamelTestSupport {
     }
 
     @Test
-    public void testConnectivity() throws InterruptedException {
+    public void testConnectivity() {
         result.expectedMessageCount(2);
 
         template.send("direct:start", ExchangePattern.InOnly, exchange -> {

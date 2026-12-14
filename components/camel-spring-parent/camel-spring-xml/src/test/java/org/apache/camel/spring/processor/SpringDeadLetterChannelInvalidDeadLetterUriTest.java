@@ -42,7 +42,7 @@ class SpringDeadLetterChannelInvalidDeadLetterUriTest extends SpringTestSupport 
     }
 
     @Test
-    void testInvalidUri() throws Exception {
+    void testInvalidUri() {
         Exception e = assertThrows(Exception.class, () -> {
             super.setUp();
         });

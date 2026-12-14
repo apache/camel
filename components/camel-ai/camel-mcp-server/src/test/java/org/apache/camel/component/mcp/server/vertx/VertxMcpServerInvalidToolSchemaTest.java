@@ -79,7 +79,7 @@ class VertxMcpServerInvalidToolSchemaTest {
 
     @ParameterizedTest(name = "era {0}, stateless {1}")
     @CsvSource({ "legacy, false", "dual, false", "dual, true", "modern, false" })
-    void routeStartedAfterTheServer(String era, boolean stateless) throws Exception {
+    void routeStartedAfterTheServer(String era, boolean stateless) {
         Main main = new Main();
         main.configure().addRoutesBuilder(routes());
         main.addInitialProperty("camel.server.enabled", "true");

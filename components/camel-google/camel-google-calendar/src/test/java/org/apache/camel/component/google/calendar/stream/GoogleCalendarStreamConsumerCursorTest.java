@@ -41,7 +41,7 @@ class GoogleCalendarStreamConsumerCursorTest {
     private GoogleCalendarStreamConsumer consumer;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         context.start();
         GoogleCalendarStreamEndpoint endpoint = context.getEndpoint(

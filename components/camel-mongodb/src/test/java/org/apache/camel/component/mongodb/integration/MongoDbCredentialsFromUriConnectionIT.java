@@ -34,7 +34,7 @@ public class MongoDbCredentialsFromUriConnectionIT extends MongoDbOperationsIT {
     protected static final String AUTH_SOURCE_PASSWORD = "auth-source-password";
 
     @Override
-    public void doPreSetup() throws Exception {
+    public void doPreSetup() {
         // create user in db
         super.doPreSetup();
         createAuthorizationUser();

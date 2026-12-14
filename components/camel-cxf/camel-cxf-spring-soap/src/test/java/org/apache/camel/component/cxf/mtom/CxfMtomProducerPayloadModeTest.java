@@ -18,7 +18,6 @@ package org.apache.camel.component.cxf.mtom;
 
 import java.awt.image.BufferedImage;
 import java.io.StringReader;
-import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -98,7 +97,7 @@ public class CxfMtomProducerPayloadModeTest {
     protected Endpoint endpoint;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         endpoint = Endpoint.publish("http://localhost:" + port + "/" + getClass().getSimpleName()
                                     + "/jaxws-mtom/hello",
                 getServiceImpl());
@@ -107,7 +106,7 @@ public class CxfMtomProducerPayloadModeTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         if (endpoint != null) {
             endpoint.stop();
         }
@@ -177,7 +176,7 @@ public class CxfMtomProducerPayloadModeTest {
     }
 
     // CXF encoding the XOP reference since 3.0.1
-    private String decodingReference(String reference) throws UnsupportedEncodingException {
+    private String decodingReference(String reference) {
         return URLDecoder.decode(reference, StandardCharsets.UTF_8);
     }
 

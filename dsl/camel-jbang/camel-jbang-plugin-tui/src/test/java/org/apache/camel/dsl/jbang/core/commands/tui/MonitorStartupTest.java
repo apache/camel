@@ -65,7 +65,7 @@ class MonitorStartupTest {
     }
 
     @Test
-    void browserOnlyRefusesMcp() throws Exception {
+    void browserOnlyRefusesMcp() {
         TuiWebServer server = newServer(0);
 
         try {

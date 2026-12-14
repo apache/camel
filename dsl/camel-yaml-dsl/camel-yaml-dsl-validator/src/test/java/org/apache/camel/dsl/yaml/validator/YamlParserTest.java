@@ -27,7 +27,7 @@ public class YamlParserTest {
     private static YamlParser parser;
 
     @BeforeAll
-    public static void setup() throws Exception {
+    public static void setup() {
         parser = new YamlParser();
     }
 

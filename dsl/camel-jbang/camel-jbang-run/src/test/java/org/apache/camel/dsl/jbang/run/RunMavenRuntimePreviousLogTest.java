@@ -199,7 +199,7 @@ class RunMavenRuntimePreviousLogTest {
     }
 
     @Test
-    void withoutALogOrANameNothingIsKept() throws Exception {
+    void withoutALogOrANameNothingIsKept() {
         // a build that failed before the app ran, or a run that stopped before it had a name
         assertThat(MavenRunSupport.keepRunLog("orders", 0, 1, false)).isNull();
         assertThat(MavenRunSupport.keepRunLog(null, 0, 1, false)).isNull();

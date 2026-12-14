@@ -230,7 +230,7 @@ class DocExamplesXmlSchemaTest {
         }
     }
 
-    private static DocExamples validate(List<String> pages) throws Exception {
+    private static DocExamples validate(List<String> pages) {
         Map<String, String> docs = new LinkedHashMap<>();
         for (String page : pages) {
             String doc = catalog.asciiDoc(page);

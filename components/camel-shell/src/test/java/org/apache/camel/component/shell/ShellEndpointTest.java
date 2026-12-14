@@ -40,7 +40,7 @@ class ShellEndpointTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         context.stop();
     }
 

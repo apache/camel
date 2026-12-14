@@ -71,7 +71,7 @@ class FunctionsProducerCreateTest {
     private FunctionApp createdApp;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
 
         appServiceManager = mock(AppServiceManager.class);
@@ -124,7 +124,7 @@ class FunctionsProducerCreateTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (camelContext != null) {
             camelContext.stop();
         }

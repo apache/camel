@@ -73,7 +73,7 @@ public class InfinispanRemoteEmbeddingStoreIT extends InfinispanRemoteTestSuppor
     }
 
     @Test
-    public void dimensionUnspecifiedThrowsException() throws Exception {
+    public void dimensionUnspecifiedThrowsException() {
         assertThrows(IllegalArgumentException.class, () -> {
             InfinispanRemoteConfiguration configuration = new InfinispanRemoteConfiguration();
             try (InfinispanRemoteManager manager = new InfinispanRemoteManager(context, configuration)) {

@@ -72,7 +72,7 @@ public class DaprConfigurationConsumerTest extends CamelTestSupport {
     private final String configKeys = "myKey1,myKey2";
 
     @BeforeEach
-    void beforeEach() throws Exception {
+    void beforeEach() {
         when(context.getCamelContextExtension()).thenReturn(ecc);
         when(ecc.getExchangeFactory()).thenReturn(ef);
         when(ef.newExchangeFactory(any())).thenReturn(ef);

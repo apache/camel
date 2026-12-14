@@ -41,7 +41,7 @@ public class DnsDigProducerTest {
     private DnsDigProducer producer;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         context = new DefaultCamelContext();
         context.start();
         producer = new DnsDigProducer(context.getEndpoint("dns:dig"));

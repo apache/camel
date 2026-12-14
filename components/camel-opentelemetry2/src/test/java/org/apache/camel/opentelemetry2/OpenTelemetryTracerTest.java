@@ -16,7 +16,6 @@
  */
 package org.apache.camel.opentelemetry2;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -51,7 +50,7 @@ public class OpenTelemetryTracerTest extends OpenTelemetryTracerTestSupport {
     }
 
     @Test
-    void testRouteSingleRequest() throws IOException {
+    void testRouteSingleRequest() {
         Exchange result = template.request("direct:start", null);
         // Make sure the trace is propagated downstream
         assertNotNull(result.getIn().getHeader("traceparent"));
@@ -61,7 +60,7 @@ public class OpenTelemetryTracerTest extends OpenTelemetryTracerTestSupport {
     }
 
     @Test
-    void testRouteMultipleRequests() throws IOException {
+    void testRouteMultipleRequests() {
         for (int i = 1; i <= 10; i++) {
             context.createProducerTemplate().sendBody("direct:start", "Hello!");
         }

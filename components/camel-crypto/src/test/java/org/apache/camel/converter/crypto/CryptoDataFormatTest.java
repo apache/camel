@@ -130,7 +130,7 @@ public class CryptoDataFormatTest extends CamelTestSupport {
     }
 
     @Test
-    void testNoAlgorithm() throws Exception {
+    void testNoAlgorithm() {
         CamelExecutionException ex = assertThrows(CamelExecutionException.class,
                 () -> doRoundTripEncryptionTests("direct:no-algorithm"),
                 "Failure expected on no algorithm specified");

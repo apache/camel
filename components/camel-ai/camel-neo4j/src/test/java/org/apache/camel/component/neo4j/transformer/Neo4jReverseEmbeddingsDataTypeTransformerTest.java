@@ -40,7 +40,7 @@ class Neo4jReverseEmbeddingsDataTypeTransformerTest {
     private final Neo4jReverseEmbeddingsDataTypeTransformer transformer = new Neo4jReverseEmbeddingsDataTypeTransformer();
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: the rows of a similarity search, as transformerIn says, and the List of String transformerOut says
         BodyTypes bodyTypes = Neo4jReverseEmbeddingsDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertArrayEquals(new Carrier[] { Carrier.LIST }, bodyTypes.transformerIn().value());

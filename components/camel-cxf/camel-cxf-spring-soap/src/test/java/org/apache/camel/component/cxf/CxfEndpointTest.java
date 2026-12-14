@@ -78,7 +78,7 @@ public class CxfEndpointTest {
                                      + "&dataFormat=PAYLOAD";
 
     @Test
-    public void testSettingContinucationTimout() throws Exception {
+    public void testSettingContinucationTimout() {
         CamelContext context = new DefaultCamelContext();
         context.start();
 

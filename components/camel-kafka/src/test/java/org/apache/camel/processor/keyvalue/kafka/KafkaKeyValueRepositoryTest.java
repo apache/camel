@@ -68,7 +68,7 @@ public class KafkaKeyValueRepositoryTest {
     }
 
     @Test
-    void keysSkipsAnEntryThatHasExpired() throws Exception {
+    void keysSkipsAnEntryThatHasExpired() {
         repository.put("live", "a", null);
         applyPut("expired", "b", EXPIRED);
 
@@ -86,7 +86,7 @@ public class KafkaKeyValueRepositoryTest {
     }
 
     @Test
-    void putIfAbsentReplacesAnEntryThatHasExpired() throws Exception {
+    void putIfAbsentReplacesAnEntryThatHasExpired() {
         applyPut("key", "old", EXPIRED);
 
         assertNull(repository.putIfAbsent("key", "new", null));
@@ -145,7 +145,7 @@ public class KafkaKeyValueRepositoryTest {
     }
 
     @Test
-    void putIfAbsentReturnsTheValueOfAnEntryThatHasNotExpired() throws Exception {
+    void putIfAbsentReturnsTheValueOfAnEntryThatHasNotExpired() {
         applyPut("key", "peer", 0);
 
         assertEquals("peer", repository.putIfAbsent("key", "mine", null));
@@ -155,7 +155,7 @@ public class KafkaKeyValueRepositoryTest {
     }
 
     @Test
-    void putWithoutKeyIsSkippedAndTheNextRecordsAreApplied() throws Exception {
+    void putWithoutKeyIsSkippedAndTheNextRecordsAreApplied() {
         applyPut("key1", "a", 0);
 
         // the repository never writes such a record, another application or a tool can: before, the
@@ -169,7 +169,7 @@ public class KafkaKeyValueRepositoryTest {
     }
 
     @Test
-    void deleteWithoutKeyIsSkippedAndTheNextRecordsAreApplied() throws Exception {
+    void deleteWithoutKeyIsSkippedAndTheNextRecordsAreApplied() {
         applyPut("key1", "a", 0);
 
         apply(null, new byte[] { 1 });
@@ -179,7 +179,7 @@ public class KafkaKeyValueRepositoryTest {
     }
 
     @Test
-    void clearWithoutKeyIsApplied() throws Exception {
+    void clearWithoutKeyIsApplied() {
         // control: the repository writes a clear without a key
         applyPut("key1", "a", 0);
 
@@ -189,7 +189,7 @@ public class KafkaKeyValueRepositoryTest {
     }
 
     @Test
-    void putRecordKeepsTheValueAsItIsAfterItsTypeAndExpiry() throws Exception {
+    void putRecordKeepsTheValueAsItIsAfterItsTypeAndExpiry() {
         repository.put("text", "{\"name\":\"Zo\u00eb\"}", null);
         repository.put("binary", new byte[] { (byte) 0xAC, (byte) 0xED }, null);
         repository.put("null", null, null);
@@ -203,7 +203,7 @@ public class KafkaKeyValueRepositoryTest {
     }
 
     @Test
-    void putRecordsAreReadBackWithTheTypeOfTheirValue() throws Exception {
+    void putRecordsAreReadBackWithTheTypeOfTheirValue() {
         applyPut("text", "hello", 0);
         applyPut("binary", new byte[] { 'h', 'i' }, 0);
         applyPut("null", null, 0);
@@ -224,7 +224,7 @@ public class KafkaKeyValueRepositoryTest {
     }
 
     @Test
-    void putSerializedByAnOlderVersionRemovesTheKey() throws Exception {
+    void putSerializedByAnOlderVersionRemovesTheKey() {
         applyPut("key1", "old", 0);
 
         // a put of Camel 4.23 or 4.24: action 0, then a Java-serialized value. It is the value of the key now, which
@@ -238,7 +238,7 @@ public class KafkaKeyValueRepositoryTest {
     }
 
     @Test
-    void truncatedPutIsSkipped() throws Exception {
+    void truncatedPutIsSkipped() {
         applyPut("key1", "old", 0);
 
         // shorter than the action and the expiry time

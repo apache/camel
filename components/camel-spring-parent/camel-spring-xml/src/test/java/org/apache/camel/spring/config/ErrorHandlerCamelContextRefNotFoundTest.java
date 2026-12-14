@@ -41,7 +41,7 @@ class ErrorHandlerCamelContextRefNotFoundTest extends SpringTestSupport {
     }
 
     @Test
-    void testErrorHandlerCamelContextRefNotFound() throws Exception {
+    void testErrorHandlerCamelContextRefNotFound() {
         Exception e = assertThrows(Exception.class, () -> {
             super.setUp();
         });

@@ -43,7 +43,7 @@ public class S3BucketTaggingOperationIT extends Aws2S3Base {
     private MockEndpoint result;
 
     @Test
-    public void putAndGetBucketTagging() throws Exception {
+    public void putAndGetBucketTagging() {
         // Put tags on the bucket
         Exchange putResult = template.request("direct:putBucketTagging", new Processor() {
             @Override
@@ -71,7 +71,7 @@ public class S3BucketTaggingOperationIT extends Aws2S3Base {
     }
 
     @Test
-    public void deleteBucketTagging() throws Exception {
+    public void deleteBucketTagging() {
         // Put tags on the bucket
         template.send("direct:putBucketTagging2", new Processor() {
             @Override

@@ -86,7 +86,7 @@ public class SagaCompensationFailureTest extends ContextTestSupport {
     }
 
     @Test
-    public void testFailedCompensationIsNotReportedAsCompensated() throws Exception {
+    public void testFailedCompensationIsNotReportedAsCompensated() {
         Exchange result = template.send("direct:saga-fails", e -> e.getMessage().setBody("hello"));
         assertNotNull(result.getException());
 

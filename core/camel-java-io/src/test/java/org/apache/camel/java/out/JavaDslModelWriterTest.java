@@ -203,7 +203,7 @@ public class JavaDslModelWriterTest {
     }
 
     @Test
-    public void testMulticast() throws Exception {
+    public void testMulticast() {
         JavaDslModelWriter writer = new JavaDslModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -225,7 +225,7 @@ public class JavaDslModelWriterTest {
     }
 
     @Test
-    public void testToD() throws Exception {
+    public void testToD() {
         JavaDslModelWriter writer = new JavaDslModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -239,7 +239,7 @@ public class JavaDslModelWriterTest {
     }
 
     @Test
-    public void testRemoveHeader() throws Exception {
+    public void testRemoveHeader() {
         JavaDslModelWriter writer = new JavaDslModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -253,7 +253,7 @@ public class JavaDslModelWriterTest {
     }
 
     @Test
-    public void testA2ASubTask() throws Exception {
+    public void testA2ASubTask() {
         JavaDslModelWriter writer = new JavaDslModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -323,7 +323,7 @@ public class JavaDslModelWriterTest {
     }
 
     @Test
-    public void testExpressionLanguages() throws Exception {
+    public void testExpressionLanguages() {
         JavaDslModelWriter writer = new JavaDslModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -351,7 +351,7 @@ public class JavaDslModelWriterTest {
     }
 
     @Test
-    public void testRouteWithoutId() throws Exception {
+    public void testRouteWithoutId() {
         JavaDslModelWriter writer = new JavaDslModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -365,7 +365,7 @@ public class JavaDslModelWriterTest {
     }
 
     @Test
-    public void testWriterIsReusable() throws Exception {
+    public void testWriterIsReusable() {
         JavaDslModelWriter writer = new JavaDslModelWriter();
 
         RouteDefinition route1 = new RouteDefinition();

@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 
 public class RedisAggregationRepositoryTest {
     @Test
-    public void testOptimisticRecoveryRejectsDifferentClusterSlots() throws Exception {
+    public void testOptimisticRecoveryRejectsDifferentClusterSlots() {
         RedissonClient redisson = mock(RedissonClient.class);
         Config config = mock(Config.class);
         RKeys keys = mock(RKeys.class);

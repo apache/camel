@@ -44,7 +44,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class McpServerMainProtocolEraTest {
 
     @Test
-    void byDefaultBothClientsAreServed() throws Exception {
+    void byDefaultBothClientsAreServed() {
         try (Port portHolder = AvailablePortFinder.find()) {
             int port = portHolder.getPort();
             Main main = main(port);

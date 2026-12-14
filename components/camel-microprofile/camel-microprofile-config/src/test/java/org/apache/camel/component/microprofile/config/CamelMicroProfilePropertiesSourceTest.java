@@ -104,7 +104,7 @@ public class CamelMicroProfilePropertiesSourceTest extends CamelTestSupport {
     }
 
     @Test
-    public void testInactiveConfigProfiles() throws Exception {
+    public void testInactiveConfigProfiles() {
         assertThatThrownBy(() -> {
             template.sendBody("direct:start", context.resolvePropertyPlaceholders("{{test-non-active-profile}}"));
         })

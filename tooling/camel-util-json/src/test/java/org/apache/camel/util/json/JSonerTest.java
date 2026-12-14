@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 public class JSonerTest {
 
     @Test
-    public void testTrySerialize() throws Exception {
+    public void testTrySerialize() {
         String s = Jsoner.trySerialize("Hello World");
         Assertions.assertEquals("\"Hello World\"", s);
 

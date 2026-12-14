@@ -40,12 +40,12 @@ public class SoapServerTest extends CamelTestSupport {
     protected ProducerTemplate producer;
 
     @Test
-    public void testSuccess() throws IOException, InterruptedException {
+    public void testSuccess() throws IOException {
         sendAndCheckReply("request.xml", "response.xml");
     }
 
     @Test
-    public void testFault() throws IOException, InterruptedException {
+    public void testFault() throws IOException {
         sendAndCheckReply("requestFault.xml", "responseFault.xml");
     }
 

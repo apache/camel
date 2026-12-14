@@ -177,7 +177,7 @@ public class SocketInputStreamStub extends InputStream {
         return this;
     }
 
-    public SocketInputStreamStub addPackets(String message, char delimiter) throws IOException {
+    public SocketInputStreamStub addPackets(String message, char delimiter) {
         StringTokenizer tokenizer = new StringTokenizer(message, String.valueOf(delimiter), true);
         while (tokenizer.hasMoreTokens()) {
             addPacket(tokenizer.nextToken());
@@ -194,7 +194,7 @@ public class SocketInputStreamStub extends InputStream {
         return this;
     }
 
-    public SocketInputStreamStub addPackets(byte[]... packets) throws IOException {
+    public SocketInputStreamStub addPackets(byte[]... packets) {
         for (byte[] packet : packets) {
             addPacket(packet);
         }
@@ -202,7 +202,7 @@ public class SocketInputStreamStub extends InputStream {
         return this;
     }
 
-    public SocketInputStreamStub addPackets(byte[] bytes, String s) throws IOException {
+    public SocketInputStreamStub addPackets(byte[] bytes, String s) {
         return addPacket(bytes).addPacket(s);
     }
 }

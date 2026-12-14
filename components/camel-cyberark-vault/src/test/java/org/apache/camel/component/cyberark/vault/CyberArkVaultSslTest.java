@@ -199,7 +199,7 @@ class CyberArkVaultSslTest extends CamelTestSupport {
                 null, String.class);
     }
 
-    private String resolveWithPropertiesFunction(String host) throws Exception {
+    private String resolveWithPropertiesFunction(String host) {
         var vault = context.getVaultConfiguration().cyberark();
         vault.setUrl(conjurUrl(host));
         vault.setAccount("myaccount");

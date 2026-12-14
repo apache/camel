@@ -91,7 +91,7 @@ public class SimpleInitBlockTest extends LanguageTestSupport {
             """;
 
     @Test
-    public void testInitBlockExpression() throws Exception {
+    public void testInitBlockExpression() {
         exchange.getMessage().setBody("Hello Camel");
         exchange.getMessage().setHeader("lines", "75,33");
 
@@ -99,7 +99,7 @@ public class SimpleInitBlockTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testInitBlockOnlyExpression() throws Exception {
+    public void testInitBlockOnlyExpression() {
         exchange.getMessage().setBody("Hello Camel");
         exchange.getMessage().setHeader("lines", "75,33");
 
@@ -109,7 +109,7 @@ public class SimpleInitBlockTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testInitBlockPredicate() throws Exception {
+    public void testInitBlockPredicate() {
         exchange.getMessage().setBody("Hello Camel");
         exchange.getMessage().setHeader("lines", "75,33");
         assertPredicate(exchange, INIT2, true);
@@ -128,7 +128,7 @@ public class SimpleInitBlockTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testInitBlockExpressionWithAssignmentInFunction() throws Exception {
+    public void testInitBlockExpressionWithAssignmentInFunction() {
         exchange.getMessage().setBody("Hello Hi := Me $sku");
         exchange.getMessage().setHeader("lines", "75,33");
 
@@ -136,7 +136,7 @@ public class SimpleInitBlockTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testInitBlockSpanLines() throws Exception {
+    public void testInitBlockSpanLines() {
         exchange.getMessage().setBody("Hello Hi := Me $sku");
         exchange.getMessage().setHeader("lines", "76,34");
 
@@ -144,7 +144,7 @@ public class SimpleInitBlockTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testInitBlockExample() throws Exception {
+    public void testInitBlockExample() {
         exchange.getMessage().setBody("joe");
         exchange.getMessage().setHeader("code", "456");
 

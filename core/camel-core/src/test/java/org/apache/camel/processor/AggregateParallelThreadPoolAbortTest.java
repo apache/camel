@@ -38,7 +38,7 @@ import org.junit.jupiter.api.parallel.Isolated;
 public class AggregateParallelThreadPoolAbortTest extends ContextTestSupport {
 
     @Test
-    public void testAggregateParallel() throws Exception {
+    public void testAggregateParallel() {
         AtomicInteger ok = new AtomicInteger();
         AtomicInteger fail = new AtomicInteger();
 

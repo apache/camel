@@ -39,7 +39,7 @@ public class LazyLoginManualIT extends AbstractSalesforceTestBase {
     }
 
     @Override
-    protected void createComponent() throws Exception {
+    protected void createComponent() {
         // create the component, but do not set any credentials or login info
         component = new SalesforceComponent();
         component.setLazyLogin(true);

@@ -50,7 +50,7 @@ class JactlLanguageTest {
     static CamelContext context;
 
     @BeforeAll
-    static void startContext() throws Exception {
+    static void startContext() {
         context = new DefaultCamelContext();
         context.start();
     }

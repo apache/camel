@@ -42,13 +42,13 @@ public class CassandraAggregationRepositoryIT extends BaseCassandra {
     private CassandraAggregationRepository aggregationRepository;
 
     @BeforeEach
-    protected void doPreSetup() throws Exception {
+    protected void doPreSetup() {
         aggregationRepository = new CassandraAggregationRepository(getSession());
         aggregationRepository.start();
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         if (aggregationRepository != null) {
             aggregationRepository.stop();
         }

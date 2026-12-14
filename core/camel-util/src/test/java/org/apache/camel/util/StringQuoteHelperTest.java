@@ -29,7 +29,7 @@ public class StringQuoteHelperTest {
     }
 
     @Test
-    public void testSplitBeanParametersTrim() throws Exception {
+    public void testSplitBeanParametersTrim() {
         String[] arr = StringQuoteHelper.splitSafeQuote("String.class ${body}, String.class Mars", ',', true, true);
         Assertions.assertEquals(2, arr.length);
         Assertions.assertEquals("String.class ${body}", arr[0]);
@@ -64,7 +64,7 @@ public class StringQuoteHelperTest {
     }
 
     @Test
-    public void testSplitBeanParametersNoTrim() throws Exception {
+    public void testSplitBeanParametersNoTrim() {
         String[] arr = StringQuoteHelper.splitSafeQuote("String.class ${body}, String.class Mars", ',', false, true);
         Assertions.assertEquals(2, arr.length);
         Assertions.assertEquals("String.class ${body}", arr[0]);

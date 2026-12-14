@@ -24,8 +24,6 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map;
 
-import javax.xml.stream.XMLStreamException;
-
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -56,7 +54,7 @@ public class XMLTokenExpressionIteratorInvalidXMLTest {
         invokeAndVerify(xtei.createIterator(new StringReader(data)), true);
     }
 
-    private void invokeAndVerify(Iterator<?> tokenizer, boolean error) throws IOException, XMLStreamException {
+    private void invokeAndVerify(Iterator<?> tokenizer, boolean error) throws IOException {
         Exception exp = null;
         try {
             tokenizer.next();

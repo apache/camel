@@ -275,7 +275,7 @@ class SemanticConsoleTest {
         return new SemanticEvaluation("risk", expert, state, Map.of());
     }
 
-    private static DevConsole console(DefaultCamelContext context, String name) throws Exception {
+    private static DevConsole console(DefaultCamelContext context, String name) {
         return PluginHelper.getDevConsoleResolver(context).resolveDevConsole(name);
     }
 

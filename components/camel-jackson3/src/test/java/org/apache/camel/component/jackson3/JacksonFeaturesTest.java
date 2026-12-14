@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class JacksonFeaturesTest extends CamelTestSupport {
 
     @Test
-    public void testEnableWrongSyntaxOfFeature() throws Exception {
+    public void testEnableWrongSyntaxOfFeature() {
         JacksonDataFormat format = new JacksonDataFormat();
         format.setEnableFeatures("Package.Enum.FEATURE");
         format.setCamelContext(context());
@@ -47,7 +47,7 @@ public class JacksonFeaturesTest extends CamelTestSupport {
     }
 
     @Test
-    public void testEnableWrongTypedFeatureWithClassName() throws Exception {
+    public void testEnableWrongTypedFeatureWithClassName() {
         JacksonDataFormat format = new JacksonDataFormat();
         format.setEnableFeatures("Enum.FEATURE");
         format.setCamelContext(context());
@@ -58,7 +58,7 @@ public class JacksonFeaturesTest extends CamelTestSupport {
     }
 
     @Test
-    public void testEnableWrongTypedFeatureWithoutClassName() throws Exception {
+    public void testEnableWrongTypedFeatureWithoutClassName() {
         JacksonDataFormat format = new JacksonDataFormat();
         format.setEnableFeatures("FEATURE");
         format.setCamelContext(context());

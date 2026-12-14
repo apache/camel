@@ -16,7 +16,6 @@
  */
 package org.apache.camel.service.lra;
 
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.net.http.HttpClient;
@@ -57,7 +56,7 @@ public class LRAClientTest extends CamelTestSupport {
 
     @DisplayName("Tests whether LRAClient is using a default HttpClient")
     @Test
-    void testCanCreateLRAClient() throws Exception {
+    void testCanCreateLRAClient() {
         LRASagaService sagaService = new LRASagaService();
         applyMockProperties(sagaService);
         LRAClient client = new LRAClient(sagaService);
@@ -66,7 +65,7 @@ public class LRAClientTest extends CamelTestSupport {
 
     @DisplayName("Tests whether LRAClient is using a custom set HttpClient")
     @Test
-    void testCanCreateLRAClientWithCustomHttpClient() throws Exception {
+    void testCanCreateLRAClientWithCustomHttpClient() {
         LRASagaService sagaService = new LRASagaService();
         applyMockProperties(sagaService);
         LRAClient client = new LRAClient(sagaService, HttpClient.newBuilder().build());
@@ -75,7 +74,7 @@ public class LRAClientTest extends CamelTestSupport {
 
     @DisplayName("Tests whether LRAClient is throwing an exception if httpclient is null")
     @Test
-    void testCannotCreateLRAClientWithoutHttpClient() throws Exception {
+    void testCannotCreateLRAClientWithoutHttpClient() {
         LRASagaService sagaService = new LRASagaService();
         applyMockProperties(sagaService);
         Assertions.assertThrows(IllegalArgumentException.class, () -> new LRAClient(sagaService, null),
@@ -99,7 +98,7 @@ public class LRAClientTest extends CamelTestSupport {
 
     @DisplayName("Tests whether LRAClient is calling prepareRequest with exchange from compensate()")
     @Test
-    void testCallsPrepareRequestWithExchangeInCompensate() throws MalformedURLException {
+    void testCallsPrepareRequestWithExchangeInCompensate() {
         LRASagaService sagaService = new LRASagaService();
         applyMockProperties(sagaService);
         LRAClient client = new LRAClient(sagaService) {
@@ -115,7 +114,7 @@ public class LRAClientTest extends CamelTestSupport {
 
     @DisplayName("Tests whether LRAClient is calling prepareRequest with exchange from complete()")
     @Test
-    void testCallsPrepareRequestWithExchangeInComplete() throws MalformedURLException {
+    void testCallsPrepareRequestWithExchangeInComplete() {
         LRASagaService sagaService = new LRASagaService();
         applyMockProperties(sagaService);
         LRAClient client = new LRAClient(sagaService) {

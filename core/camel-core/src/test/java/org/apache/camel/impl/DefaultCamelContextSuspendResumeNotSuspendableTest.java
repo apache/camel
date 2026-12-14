@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class DefaultCamelContextSuspendResumeNotSuspendableTest extends ContextTestSupport {
 
     @Test
-    public void testSuspendResume() throws Exception {
+    public void testSuspendResume() {
         assertTrue(ServiceHelper.isStarted(context.getRoute("foo").getConsumer()));
         assertFalse(context.getRoute("foo").supportsSuspension());
 

@@ -81,8 +81,7 @@ class JaegerServiceIT {
         assertTraceReceived(serviceName, operationName);
     }
 
-    private static void sendAndFlushTrace(SpanExporter exporter, String serviceName, String operationName)
-            throws Exception {
+    private static void sendAndFlushTrace(SpanExporter exporter, String serviceName, String operationName) {
         Resource resource = Resource.getDefault().merge(
                 Resource.create(Attributes.of(AttributeKey.stringKey("service.name"), serviceName)));
 

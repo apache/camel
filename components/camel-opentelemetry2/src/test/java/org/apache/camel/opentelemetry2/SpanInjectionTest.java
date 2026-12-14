@@ -16,7 +16,6 @@
  */
 package org.apache.camel.opentelemetry2;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,7 +56,7 @@ public class SpanInjectionTest extends OpenTelemetryTracerTestSupport {
     }
 
     @Test
-    void testRouteSingleRequest() throws IOException {
+    void testRouteSingleRequest() {
         // NOTE: we simulate that any external third party is the root parent, as we want Camel traces to depend on it.
         try (Scope rootScope = Context.root().makeCurrent()) {
             Span span = tracer.spanBuilder("mySpan").startSpan();
@@ -73,7 +72,7 @@ public class SpanInjectionTest extends OpenTelemetryTracerTestSupport {
     }
 
     @Test
-    void testRouteMultipleRequests() throws IOException {
+    void testRouteMultipleRequests() {
         int i = 10;
         Map<String, String> tracesRef = new HashMap<>();
         for (int j = 0; j < i; j++) {

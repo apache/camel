@@ -30,7 +30,7 @@ public class MyServiceTest extends SpringRunWithTestSupport {
     private MyServiceInvoker invoker;
 
     @Test
-    public void testInvokeMyService() throws Exception {
+    public void testInvokeMyService() {
         Double value = 31.7D;
         Double actual = invoker.invokeService(value);
         Double expected = Math.sqrt(value);

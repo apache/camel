@@ -122,7 +122,7 @@ public class DispositionNotificationContentUtilsTest {
     }
 
     @Test
-    public void testDispoistionTypeCaseSensitivity() throws Exception {
+    public void testDispoistionTypeCaseSensitivity() {
         String dispoistionTypeMixedCase = "automatic-action/MDN-Sent-automatically";
         String dispoistionTypeLowerCase = "automatic-action/mdn-sent-automatically";
 

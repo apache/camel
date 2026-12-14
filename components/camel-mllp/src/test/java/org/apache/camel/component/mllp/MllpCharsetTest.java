@@ -194,7 +194,7 @@ public class MllpCharsetTest extends CamelTestSupport {
     }
 
     @Test
-    public void testConsumerEncodesAcknowledgementInCharsetOfMsh18() throws Exception {
+    public void testConsumerEncodesAcknowledgementInCharsetOfMsh18() {
         Exchange exchange = template.send(producerUri(acknowledgementPort.getPort(), null),
                 e -> e.getMessage().setBody(message("", "Sørensen^Anne")));
 

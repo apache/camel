@@ -80,7 +80,7 @@ public abstract class AbstractMongoDbITSupport implements ConfigurableContext {
         context = contextExtension.getContext();
     }
 
-    protected void doPreSetup() throws Exception {
+    protected void doPreSetup() {
         mongo = MongoClients.create(service.getReplicaSetUrl());
 
         db = mongo.getDatabase(dbName);

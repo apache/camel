@@ -45,7 +45,7 @@ class TransactionErrorHandlerRollbackOnlyLastTest {
     private final AtomicInteger rollbacks = new AtomicInteger();
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.start();
     }

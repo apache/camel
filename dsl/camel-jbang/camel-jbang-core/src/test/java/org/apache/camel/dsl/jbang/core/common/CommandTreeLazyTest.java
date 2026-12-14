@@ -71,7 +71,7 @@ class CommandTreeLazyTest {
     }
 
     @Test
-    void aNameThatIsNotASubCommandCreatesAllForTheSuggestions() throws Exception {
+    void aNameThatIsNotASubCommandCreatesAllForTheSuggestions() {
         CommandTree tree = tree();
 
         // the CLI prints the error (CamelJBangMain): aesh suggests from all the sub-commands

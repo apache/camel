@@ -59,7 +59,7 @@ class DoclingAsyncConversionTest extends CamelTestSupport {
     }
 
     @Test
-    void checkStatusReturnsFailedForUnknownTaskId() throws Exception {
+    void checkStatusReturnsFailedForUnknownTaskId() {
         // When CHECK_CONVERSION_STATUS is called with an unknown task ID and the server
         // is not available, it should return FAILED — not COMPLETED (the old bug).
         try {

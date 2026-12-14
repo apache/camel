@@ -286,7 +286,7 @@ class ListSanitizerTest extends ProcessCommandTestSupport {
     }
 
     @Test
-    void theTableAsksWithoutTheReports() throws Exception {
+    void theTableAsksWithoutTheReports() {
         ListSanitizer command = new CamelJBangMain().withPrinter(new StringPrinter()).command(new ListSanitizer());
         CommandLineTestHelper.parse(command);
         assertThat(command.sanitizerRequest().getString("action")).isEqualTo("sanitizer");

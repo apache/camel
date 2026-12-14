@@ -33,7 +33,7 @@ public class BindToRegistryBeanInitDestroyMethodServiceTest extends ContextTestS
     }
 
     @Test
-    public void testStop() throws Exception {
+    public void testStop() {
         // bean post processing dont run on ContextTestSupport
         Runnable task = PluginHelper.getDependencyInjectionAnnotationFactory(context)
                 .createBindToRegistryFactory("myFoo", myFoo(), FooService.class, "myFoo", false, "start", "stop");
@@ -50,7 +50,7 @@ public class BindToRegistryBeanInitDestroyMethodServiceTest extends ContextTestS
     }
 
     @Test
-    public void testUnbind() throws Exception {
+    public void testUnbind() {
         // bean post processing dont run on ContextTestSupport
         Runnable task = PluginHelper.getDependencyInjectionAnnotationFactory(context)
                 .createBindToRegistryFactory("myFoo", myFoo(), FooService.class, "myFoo", false, "start", "stop");

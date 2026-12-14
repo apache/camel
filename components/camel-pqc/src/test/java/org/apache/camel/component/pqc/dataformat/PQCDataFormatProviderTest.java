@@ -70,7 +70,7 @@ class PQCDataFormatProviderTest {
     }
 
     @Test
-    void rejectsConfiguredProviderWithoutKemOrLegacyKeyGeneratorService() throws Exception {
+    void rejectsConfiguredProviderWithoutKemOrLegacyKeyGeneratorService() {
         Provider metadataProvider = new DelegatingProvider("CAMEL-PQC-DATAFORMAT-EMPTY", List.of());
         Security.removeProvider(metadataProvider.getName());
         assertTrue(Security.addProvider(metadataProvider) > 0);

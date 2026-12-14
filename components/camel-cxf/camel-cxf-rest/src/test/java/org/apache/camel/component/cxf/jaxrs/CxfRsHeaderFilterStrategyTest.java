@@ -26,14 +26,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CxfRsHeaderFilterStrategyTest {
     @Test
-    public void testFilterContentType() throws Exception {
+    public void testFilterContentType() {
         HeaderFilterStrategy filter = new CxfRsHeaderFilterStrategy();
         assertTrue(filter.applyFilterToCamelHeaders("content-type", "just a test", null), "Get a wrong filtered result");
         assertTrue(filter.applyFilterToCamelHeaders("Content-Type", "just a test", null), "Get a wrong filtered result");
     }
 
     @Test
-    public void testFilterCamelHeaders() throws Exception {
+    public void testFilterCamelHeaders() {
         HeaderFilterStrategy filter = new CxfRsHeaderFilterStrategy();
         assertTrue(filter.applyFilterToCamelHeaders(Exchange.CHARSET_NAME, "just a test", null), "Get a wrong filtered result");
         assertTrue(filter.applyFilterToCamelHeaders(CxfConstants.CAMEL_CXF_RS_RESPONSE_CLASS, "just a test", null),
@@ -46,7 +46,7 @@ public class CxfRsHeaderFilterStrategyTest {
     }
 
     @Test
-    public void testFilterOperationNameHeaders() throws Exception {
+    public void testFilterOperationNameHeaders() {
         HeaderFilterStrategy filter = new CxfRsHeaderFilterStrategy();
         assertTrue(filter.applyFilterToCamelHeaders(CxfConstants.OPERATION_NAME, "getCustomer", null),
                 "Get a wrong filtered result");

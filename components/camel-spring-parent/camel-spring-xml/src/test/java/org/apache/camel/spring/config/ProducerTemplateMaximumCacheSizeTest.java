@@ -36,7 +36,7 @@ public class ProducerTemplateMaximumCacheSizeTest extends SpringRunWithTestSuppo
     private CamelContext context;
 
     @Test
-    public void testTemplateMaximumCache() throws Exception {
+    public void testTemplateMaximumCache() {
         assertNotNull(template, "Should have injected a producer template");
 
         ProducerTemplate lookup = context.getRegistry().lookupByNameAndType("template", ProducerTemplate.class);

@@ -156,7 +156,7 @@ class GoogleCloudStorageConsumerListingWindowTest extends CamelTestSupport {
     }
 
     @Test
-    void exchangeOfAnObjectThatNoLongerExistsIsReleased() throws Exception {
+    void exchangeOfAnObjectThatNoLongerExistsIsReleased() {
         GoogleCloudStorageEndpoint endpoint
                 = context.getEndpoint("google-storage://myCamelBucket", GoogleCloudStorageEndpoint.class);
         List<Exchange> released = new ArrayList<>();

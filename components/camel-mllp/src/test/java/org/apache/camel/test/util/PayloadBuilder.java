@@ -165,7 +165,7 @@ public class PayloadBuilder {
         }
     }
 
-    public PayloadBuilder append(byte b) throws IOException {
+    public PayloadBuilder append(byte b) {
         builderStream.write(b);
 
         return this;
@@ -177,7 +177,7 @@ public class PayloadBuilder {
         return this;
     }
 
-    public PayloadBuilder append(char... chars) throws IOException {
+    public PayloadBuilder append(char... chars) {
         if (chars != null) {
             for (char c : chars) {
                 builderStream.write(c);
@@ -197,7 +197,7 @@ public class PayloadBuilder {
         return this;
     }
 
-    public PayloadBuilder append(byte[] payload, int startPosition, int length) throws IOException {
+    public PayloadBuilder append(byte[] payload, int startPosition, int length) {
         builderStream.write(payload, startPosition, length);
 
         return this;

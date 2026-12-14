@@ -61,7 +61,7 @@ class RestEndpointProducerConsumerTest {
     private Consumer mockConsumer;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         registry = new SimpleRegistry();
         camelContext = new DefaultCamelContext(registry);
         component = new RestComponent();
@@ -71,7 +71,7 @@ class RestEndpointProducerConsumerTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         camelContext.stop();
     }
 
@@ -158,7 +158,7 @@ class RestEndpointProducerConsumerTest {
     }
 
     @Test
-    void testCreateProducerWithEmptyHost() throws Exception {
+    void testCreateProducerWithEmptyHost() {
         RestEndpoint endpoint = new RestEndpoint("rest:get:users", component);
         endpoint.setMethod("get");
         endpoint.setPath("users");

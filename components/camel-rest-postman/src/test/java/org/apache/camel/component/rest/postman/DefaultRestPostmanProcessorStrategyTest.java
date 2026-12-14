@@ -112,7 +112,7 @@ class DefaultRestPostmanProcessorStrategyTest {
     }
 
     @Test
-    void shouldFailWhenARequestHasNoRoute() throws Exception {
+    void shouldFailWhenARequestHasNoRoute() {
         context.start();
         List<PostmanRequestBinding> bindings = bindings("rest-postman:" + COLLECTION);
 
@@ -123,7 +123,7 @@ class DefaultRestPostmanProcessorStrategyTest {
     }
 
     @Test
-    void shouldNotFailWhenMissingRequestIsIgnore() throws Exception {
+    void shouldNotFailWhenMissingRequestIsIgnore() {
         context.start();
         List<PostmanRequestBinding> bindings = bindings("rest-postman:" + COLLECTION);
 
@@ -132,7 +132,7 @@ class DefaultRestPostmanProcessorStrategyTest {
     }
 
     @Test
-    void shouldNotFailWhenMissingRequestIsMock() throws Exception {
+    void shouldNotFailWhenMissingRequestIsMock() {
         context.start();
         List<PostmanRequestBinding> bindings = bindings("rest-postman:" + COLLECTION);
 
@@ -162,7 +162,7 @@ class DefaultRestPostmanProcessorStrategyTest {
      * startup failure.
      */
     @Test
-    void shouldFailWhenTwoRequestsShareAMethodAndPath() throws Exception {
+    void shouldFailWhenTwoRequestsShareAMethodAndPath() {
         context.start();
         List<PostmanRequestBinding> bindings = bindings("rest-postman:classpath:shadowed-collection.json");
 
@@ -173,7 +173,7 @@ class DefaultRestPostmanProcessorStrategyTest {
     }
 
     @Test
-    void shouldAllowShadowedRequestsToBeFilteredOut() throws Exception {
+    void shouldAllowShadowedRequestsToBeFilteredOut() {
         context.start();
         List<PostmanRequestBinding> bindings
                 = bindings("rest-postman:classpath:shadowed-collection.json?requestFilter=!getUserError");

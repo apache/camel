@@ -41,7 +41,7 @@ public class RedisConnectionTest extends RedisTestSupport {
     private RedisTemplate<String, String> redisTemplate;
 
     @Test
-    public void shouldExecuteECHO() throws Exception {
+    public void shouldExecuteECHO() {
         when(redisTemplate.execute(ArgumentMatchers.<RedisCallback<String>> any())).thenReturn("value");
 
         Object result = sendHeaders(
@@ -52,7 +52,7 @@ public class RedisConnectionTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldFailECHOWithoutValue() throws Exception {
+    public void shouldFailECHOWithoutValue() {
         Exchange exchange = template.send(e -> e.getIn().setHeader(RedisConstants.COMMAND, "ECHO"));
 
         NoSuchHeaderException cause = assertInstanceOf(NoSuchHeaderException.class, exchange.getException());
@@ -61,7 +61,7 @@ public class RedisConnectionTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecutePING() throws Exception {
+    public void shouldExecutePING() {
         when(redisTemplate.execute(ArgumentMatchers.<RedisCallback<String>> any())).thenReturn("PONG");
 
         Object result = sendHeaders(RedisConstants.COMMAND, "PING");
@@ -70,14 +70,14 @@ public class RedisConnectionTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteQUIT() throws Exception {
+    public void shouldExecuteQUIT() {
         sendHeaders(RedisConstants.COMMAND, "QUIT");
 
         verify(redisTemplate).execute(ArgumentMatchers.<RedisCallback<String>> any());
     }
 
     @Test
-    public void shouldExecutePUBLISH() throws Exception {
+    public void shouldExecutePUBLISH() {
         sendHeaders(
                 RedisConstants.COMMAND, "PUBLISH",
                 RedisConstants.CHANNEL, "channel",

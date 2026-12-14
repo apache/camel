@@ -70,7 +70,7 @@ public class HazelcastMapProducerForSpringTest extends HazelcastCamelSpringTestS
     }
 
     @Test
-    public void testPut() throws InterruptedException {
+    public void testPut() {
         template.sendBodyAndHeader("direct:put", "my-foo", HazelcastConstants.OBJECT_ID, 4711L);
         verify(map).put(4711L, "my-foo");
     }
@@ -115,7 +115,7 @@ public class HazelcastMapProducerForSpringTest extends HazelcastCamelSpringTestS
     }
 
     @Test
-    public void testPutIfAbsent() throws InterruptedException {
+    public void testPutIfAbsent() {
         Map<String, Object> headers = new HashMap<>();
         headers.put(HazelcastConstants.OBJECT_ID, "4711");
         template.sendBodyAndHeaders("direct:putIfAbsent", "replaced", headers);
@@ -123,7 +123,7 @@ public class HazelcastMapProducerForSpringTest extends HazelcastCamelSpringTestS
     }
 
     @Test
-    public void testPutIfAbsentWithTtl() throws InterruptedException {
+    public void testPutIfAbsentWithTtl() {
         Map<String, Object> headers = new HashMap<>();
         headers.put(HazelcastConstants.OBJECT_ID, "4711");
         headers.put(HazelcastConstants.TTL_VALUE, Long.valueOf(1));
@@ -162,13 +162,13 @@ public class HazelcastMapProducerForSpringTest extends HazelcastCamelSpringTestS
     }
 
     @Test
-    public void testClear() throws InterruptedException {
+    public void testClear() {
         template.sendBody("direct:clear", "test");
         verify(map).clear();
     }
 
     @Test
-    public void testEvict() throws InterruptedException {
+    public void testEvict() {
         Map<String, Object> headers = new HashMap<>();
         headers.put(HazelcastConstants.OBJECT_ID, "4711");
         template.sendBodyAndHeaders("direct:evict", "", headers);
@@ -176,7 +176,7 @@ public class HazelcastMapProducerForSpringTest extends HazelcastCamelSpringTestS
     }
 
     @Test
-    public void testEvictAll() throws InterruptedException {
+    public void testEvictAll() {
         Map<String, Object> headers = new HashMap<>();
         template.sendBodyAndHeaders("direct:evictAll", "", headers);
         verify(map).evictAll();

@@ -62,7 +62,7 @@ public class GooglePubsubConsumerStopRaceTest {
     private final ScheduledExecutorService taskExecutor = Executors.newSingleThreadScheduledExecutor();
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         when(endpoint.getCamelContext()).thenReturn(context);
         when(context.getCamelContextExtension()).thenReturn(ecc);
         when(ecc.getExchangeFactory()).thenReturn(ef);

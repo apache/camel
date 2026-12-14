@@ -16,7 +16,6 @@
  */
 package org.apache.camel.opentelemetry2;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -51,7 +50,7 @@ public class DisableEndpointTest extends OpenTelemetryTracerTestSupport {
     }
 
     @Test
-    void testProcessorsTraceRequest() throws IOException {
+    void testProcessorsTraceRequest() {
         template.sendBody("direct:start", "my-body");
         Map<String, OtelTrace> traces = otelExtension.getTraces();
         assertEquals(1, traces.size());

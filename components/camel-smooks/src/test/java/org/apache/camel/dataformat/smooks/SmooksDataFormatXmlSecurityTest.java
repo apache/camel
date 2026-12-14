@@ -61,7 +61,7 @@ public class SmooksDataFormatXmlSecurityTest {
     }
 
     @Test
-    public void externalEntityNotResolvedByDefault() throws Exception {
+    public void externalEntityNotResolvedByDefault() {
         SmooksDataFormat dataFormat = newDataFormat(false);
         try {
             String firstName = unmarshalFirstNameSafely(dataFormat, xxePayload());

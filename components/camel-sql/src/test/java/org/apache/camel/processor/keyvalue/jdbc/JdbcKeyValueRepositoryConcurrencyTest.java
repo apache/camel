@@ -57,7 +57,7 @@ class JdbcKeyValueRepositoryConcurrencyTest {
     private JdbcKeyValueRepository nodeB;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    private void startNodes(int isolationLevel) throws Exception {
+    private void startNodes(int isolationLevel) {
         dataSource = new EmbeddedDatabaseBuilder()
                 .setType(EmbeddedDatabaseType.H2)
                 .generateUniqueName(true)

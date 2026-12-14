@@ -47,7 +47,7 @@ public class DefaultCompositeApiClientTest {
     }
 
     @Test
-    public void shouldNotAllowNewerPayloadsWhenConfiguredWithOlderVersion() throws SalesforceException {
+    public void shouldNotAllowNewerPayloadsWhenConfiguredWithOlderVersion() {
         final SObjectBatch batch = new SObjectBatch(V35_0);
 
         assertThrows(SalesforceException.class,

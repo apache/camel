@@ -421,7 +421,7 @@ public class SourceValidatorBeanRefsTest {
     }
 
     @Test
-    void aClassCamelRunDownloadsIsNotReportedAsMissing(@TempDir Path dir) throws IOException {
+    void aClassCamelRunDownloadsIsNotReportedAsMissing(@TempDir Path dir) {
         // the Postgres datasource and the Artemis connection factory are not on the CLI classpath, but camel run
         // resolves them to their Maven dependency (camel-main-known-dependencies.properties) and downloads it, so a
         // bean of that type runs; the validator must not contradict the runtime
@@ -455,7 +455,7 @@ public class SourceValidatorBeanRefsTest {
     }
 
     @Test
-    void aClassFromAnUnknownLibrarySaysHowToDeclareTheDependency(@TempDir Path dir) throws IOException {
+    void aClassFromAnUnknownLibrarySaysHowToDeclareTheDependency(@TempDir Path dir) {
         // a package no mapping will ever name: com.zaxxer.hikari is mapped as a package by CAMEL-24809
         List<String> msgs = SourceValidator.validate("r.camel.yaml", """
                 - beans:

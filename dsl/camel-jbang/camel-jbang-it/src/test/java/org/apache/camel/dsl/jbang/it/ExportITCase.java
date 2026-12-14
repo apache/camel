@@ -84,7 +84,7 @@ public class ExportITCase extends JBangTestSupport {
 
     @Test
     @Tag("main")
-    public void testExportWithAgent() throws IOException {
+    public void testExportWithAgent() {
         newFileInDataFolder("application.properties",
                 "camel.jbang.dependencies=camel:opentelemetry,agent:io.opentelemetry.javaagent:opentelemetry-javaagent:1.31.0\n"
                                                       + "camel.opentelemetry.enabled=true");

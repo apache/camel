@@ -435,7 +435,7 @@ class AuthoringToolsEditTest {
      * (CAMEL-27148). The write goes through, with a note that says to add skipDuplicate: false.
      */
     @Test
-    void aDuplicateCheckThatADuplicateNeverReachesIsANoteOfTheWrite(@TempDir Path dir) throws IOException {
+    void aDuplicateCheckThatADuplicateNeverReachesIsANoteOfTheWrite(@TempDir Path dir) {
         String route = """
                 - beans:
                     - name: orderRepo

@@ -451,7 +451,7 @@ public class MinaSftpProducerConsumerFeaturesIT extends MinaSftpServerTestSuppor
      */
     @Test
     @Timeout(30)
-    public void testProducerAutoCreateFalse() throws Exception {
+    public void testProducerAutoCreateFalse() {
         String uri = baseUri() + "&autoCreate=false";
 
         // Try to write to non-existent subdirectory

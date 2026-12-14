@@ -168,7 +168,7 @@ class WatsonxAiChatTest extends CamelTestSupport {
     }
 
     @Test
-    void aStoppedEndpointSendsNoChunks() throws Exception {
+    void aStoppedEndpointSendsNoChunks() {
         WatsonxAiEndpoint endpoint = context.getEndpoint(uri("chatStreaming", "streamEndpoint=mock:chunks"),
                 WatsonxAiEndpoint.class);
         Exchange exchange = endpoint.createExchange();
@@ -185,7 +185,7 @@ class WatsonxAiChatTest extends CamelTestSupport {
     }
 
     @Test
-    void aStoppedEndpointCreatesNoClientThatARestartWouldKeep() throws Exception {
+    void aStoppedEndpointCreatesNoClientThatARestartWouldKeep() {
         WatsonxAiEndpoint endpoint = context.getEndpoint(uri("chat", ""), WatsonxAiEndpoint.class);
         endpoint.stop();
         assertThrows(IllegalStateException.class, endpoint::getChatService);

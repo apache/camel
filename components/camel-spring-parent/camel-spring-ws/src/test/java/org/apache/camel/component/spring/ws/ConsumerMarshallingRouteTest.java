@@ -58,7 +58,7 @@ public class ConsumerMarshallingRouteTest extends CamelTestSupport {
     }
 
     @Test
-    public void consumeWebserviceWithPojoRequest() throws Exception {
+    public void consumeWebserviceWithPojoRequest() {
         consumePojoRequestStringResponseWithEnpoint("direct:webservice-marshall");
     }
 
@@ -87,7 +87,7 @@ public class ConsumerMarshallingRouteTest extends CamelTestSupport {
     }
 
     @Test
-    public void consumeWebserviceWithPojoRequestAsIn() throws Exception {
+    public void consumeWebserviceWithPojoRequestAsIn() {
         consumePojoRequestStringResponseWithEnpoint("direct:webservice-marshall-asin");
     }
 

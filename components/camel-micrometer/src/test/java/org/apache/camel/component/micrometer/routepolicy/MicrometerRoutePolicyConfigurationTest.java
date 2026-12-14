@@ -57,7 +57,7 @@ public class MicrometerRoutePolicyConfigurationTest extends AbstractMicrometerRo
     }
 
     @Test
-    public void testConfigurationPolicy() throws Exception {
+    public void testConfigurationPolicy() {
         template.request("direct:foo", x -> {
         });
         List<Meter> meters = meterRegistry.getMeters();

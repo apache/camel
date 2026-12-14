@@ -37,7 +37,7 @@ class AvroClassSecurityWithoutVmArgsTest extends CamelTestSupport {
     }
 
     @Test
-    void shouldTrustAvroIpcHandshakeClassesFromComponentInit() throws Exception {
+    void shouldTrustAvroIpcHandshakeClassesFromComponentInit() {
         context.getEndpoint(
                 "avro:netty:localhost:9999?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol",
                 AvroEndpoint.class);
@@ -62,7 +62,7 @@ class AvroClassSecurityWithoutVmArgsTest extends CamelTestSupport {
     }
 
     @Test
-    void shouldTrustAdditionalPackagesFromSerializablePackagesOption() throws Exception {
+    void shouldTrustAdditionalPackagesFromSerializablePackagesOption() {
         context.getEndpoint(
                 "avro:netty:localhost:9999?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol"
                             + "&serializablePackages=org.apache.camel.avro.generated",
@@ -72,7 +72,7 @@ class AvroClassSecurityWithoutVmArgsTest extends CamelTestSupport {
     }
 
     @Test
-    void shouldTrustParentPackageFromSerializablePackagesOption() throws Exception {
+    void shouldTrustParentPackageFromSerializablePackagesOption() {
         context.getEndpoint(
                 "avro:netty:localhost:9999?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol"
                             + "&serializablePackages=org.apache.camel.avro",
@@ -82,7 +82,7 @@ class AvroClassSecurityWithoutVmArgsTest extends CamelTestSupport {
     }
 
     @Test
-    void shouldRejectClassesOutsideConfiguredProtocolPackages() throws Exception {
+    void shouldRejectClassesOutsideConfiguredProtocolPackages() {
         context.getEndpoint(
                 "avro:netty:localhost:9999?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol",
                 AvroEndpoint.class);

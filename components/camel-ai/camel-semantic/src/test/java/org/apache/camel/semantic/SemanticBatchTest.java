@@ -61,7 +61,7 @@ class SemanticBatchTest {
     }
 
     @AfterEach
-    void stop() throws Exception {
+    void stop() {
         context.stop();
     }
 

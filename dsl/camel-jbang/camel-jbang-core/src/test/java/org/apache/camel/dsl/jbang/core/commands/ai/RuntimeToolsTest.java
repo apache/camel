@@ -328,7 +328,7 @@ class RuntimeToolsTest {
         assertThat(call("get_errors", Map.of())).isEqualTo("{\"errors\":[]}");
     }
 
-    private static Object call(String tool, Map<String, String> args) throws Exception {
+    private static Object call(String tool, Map<String, String> args) {
         ToolContext ctx = new ToolContext();
         ctx.selectProcess(PID);
         return ToolRegistry.execute(tool, ctx, new HashMap<>(args));

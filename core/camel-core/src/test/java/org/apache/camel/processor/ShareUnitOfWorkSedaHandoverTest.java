@@ -68,7 +68,7 @@ class ShareUnitOfWorkSedaHandoverTest extends ContextTestSupport {
     }
 
     @Test
-    void testSplitFailsAfterSedaPart() throws Exception {
+    void testSplitFailsAfterSedaPart() {
         NotifyBuilder seda = new NotifyBuilder(context).fromRoute("seda").whenDone(1).create();
 
         Exchange out = template.send("direct:split", e -> {
@@ -82,7 +82,7 @@ class ShareUnitOfWorkSedaHandoverTest extends ContextTestSupport {
     }
 
     @Test
-    void testMulticastFailsAfterSedaPart() throws Exception {
+    void testMulticastFailsAfterSedaPart() {
         NotifyBuilder seda = new NotifyBuilder(context).fromRoute("seda").whenDone(1).create();
 
         Exchange out = template.send("direct:multicast", e -> {
@@ -96,7 +96,7 @@ class ShareUnitOfWorkSedaHandoverTest extends ContextTestSupport {
     }
 
     @Test
-    void testRecipientListFailsAfterSedaPart() throws Exception {
+    void testRecipientListFailsAfterSedaPart() {
         NotifyBuilder seda = new NotifyBuilder(context).fromRoute("seda").whenDone(1).create();
 
         Exchange out = template.send("direct:recipientList", e -> {
@@ -110,7 +110,7 @@ class ShareUnitOfWorkSedaHandoverTest extends ContextTestSupport {
     }
 
     @Test
-    void testSplitSucceedsWhenSedaCopyFails() throws Exception {
+    void testSplitSucceedsWhenSedaCopyFails() {
         NotifyBuilder seda = new NotifyBuilder(context).fromRoute("seda").whenDone(1).create();
 
         Exchange out = template.send("direct:split", e -> {
@@ -182,7 +182,7 @@ class ShareUnitOfWorkSedaHandoverTest extends ContextTestSupport {
     }
 
     @Test
-    void testNestedSplitFailsAfterSedaPart() throws Exception {
+    void testNestedSplitFailsAfterSedaPart() {
         NotifyBuilder seda = new NotifyBuilder(context).fromRoute("seda").whenDone(1).create();
 
         Exchange out = template.send("direct:nested", e -> {
@@ -196,7 +196,7 @@ class ShareUnitOfWorkSedaHandoverTest extends ContextTestSupport {
     }
 
     @Test
-    void testSplitWithoutSedaControl() throws Exception {
+    void testSplitWithoutSedaControl() {
         Exchange out = template.send("direct:split-no-seda", e -> {
             e.getExchangeExtension().addOnCompletion(new Recorder("commit"));
             e.getIn().setBody("a,bad");
@@ -207,7 +207,7 @@ class ShareUnitOfWorkSedaHandoverTest extends ContextTestSupport {
     }
 
     @Test
-    void testSedaWithoutShareUnitOfWorkStillHandsOver() throws Exception {
+    void testSedaWithoutShareUnitOfWorkStillHandsOver() {
         NotifyBuilder seda = new NotifyBuilder(context).fromRoute("seda").whenDone(1).create();
 
         Exchange out = template.send("direct:plain", e -> {

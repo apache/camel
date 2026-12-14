@@ -62,12 +62,12 @@ public class PQCSignatureWrongKeyPairSignatureTest extends CamelTestSupport {
     }
 
     @BeforeAll
-    public static void startup() throws Exception {
+    public static void startup() {
         Security.addProvider(new BouncyCastleProvider());
     }
 
     @Test()
-    void testSignAndVerify() throws Exception {
+    void testSignAndVerify() {
         Throwable throwable = assertThrows(CamelExecutionException.class, () -> {
             resultSign.expectedMessageCount(1);
             resultVerify.expectedMessageCount(1);

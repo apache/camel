@@ -34,7 +34,7 @@ import static org.mockito.Mockito.when;
 class BedrockAgentRuntimeProducerPojoRequestTest {
 
     @Test
-    void retrieveAndGenerateWithPojoRequestAndWrongBodyTypeThrows() throws Exception {
+    void retrieveAndGenerateWithPojoRequestAndWrongBodyTypeThrows() {
         BedrockAgentRuntimeConfiguration configuration = new BedrockAgentRuntimeConfiguration();
         configuration.setPojoRequest(true);
         configuration.setOperation(BedrockAgentRuntimeOperations.retrieveAndGenerate);

@@ -54,7 +54,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteHDEL() throws Exception {
+    public void shouldExecuteHDEL() {
         sendHeaders(
                 RedisConstants.COMMAND, "HDEL",
                 RedisConstants.KEY, "key",
@@ -64,7 +64,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteHEXISTS() throws Exception {
+    public void shouldExecuteHEXISTS() {
         when(hashOperations.hasKey(anyString(), anyString())).thenReturn(true);
 
         Object result = sendHeaders(
@@ -77,7 +77,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteHINCRBY() throws Exception {
+    public void shouldExecuteHINCRBY() {
         when(hashOperations.increment(anyString(), anyString(), anyLong())).thenReturn(1L);
 
         Object result = sendHeaders(
@@ -91,7 +91,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteHKEYS() throws Exception {
+    public void shouldExecuteHKEYS() {
         Set<String> fields = new HashSet<>(Arrays.asList(new String[] { "field1, field2" }));
         when(hashOperations.keys(anyString())).thenReturn(fields);
 
@@ -104,7 +104,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteHMSET() throws Exception {
+    public void shouldExecuteHMSET() {
         Map<String, String> values = new HashMap<>();
         values.put("field1", "value1");
         values.put("field2", "value");
@@ -118,7 +118,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteHVALS() throws Exception {
+    public void shouldExecuteHVALS() {
         List<String> values = new ArrayList<>();
         values.add("val1");
         values.add("val2");
@@ -135,7 +135,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteHLEN() throws Exception {
+    public void shouldExecuteHLEN() {
         when(hashOperations.size(anyString())).thenReturn(2L);
 
         Object result = sendHeaders(
@@ -147,7 +147,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldSetHashValue() throws Exception {
+    public void shouldSetHashValue() {
         sendHeaders(
                 RedisConstants.COMMAND, "HSET",
                 RedisConstants.KEY, "key",
@@ -158,7 +158,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteHSETNX() throws Exception {
+    public void shouldExecuteHSETNX() {
         when(hashOperations.putIfAbsent(anyString(), anyString(), anyString())).thenReturn(true);
 
         Object result = sendHeaders(
@@ -172,7 +172,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteHGET() throws Exception {
+    public void shouldExecuteHGET() {
         when(hashOperations.get(anyString(), anyString())).thenReturn("value");
 
         Object result = sendHeaders(
@@ -185,7 +185,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteHGETALL() throws Exception {
+    public void shouldExecuteHGETALL() {
         HashMap<String, String> values = new HashMap<>();
         values.put("field1", "valu1");
         when(hashOperations.entries(anyString())).thenReturn(values);
@@ -199,7 +199,7 @@ public class RedisHashTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteHMGET() throws Exception {
+    public void shouldExecuteHMGET() {
         List<String> fields = new ArrayList<>();
         fields.add("field1");
         when(hashOperations.multiGet(anyString(), anyList())).thenReturn(fields);

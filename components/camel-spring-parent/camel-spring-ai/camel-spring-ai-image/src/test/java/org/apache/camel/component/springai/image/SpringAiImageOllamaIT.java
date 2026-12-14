@@ -178,7 +178,7 @@ public class SpringAiImageOllamaIT extends CamelTestSupport {
     }
 
     @Test
-    public void testImageGenerationSaveToFile() throws Exception {
+    public void testImageGenerationSaveToFile() {
         String prompt = "A camel resting under a green tree in a field";
         LOG.info("testImageGenerationSaveToFile - Sending prompt: '{}', saving via file component to {}",
                 prompt, tempDir.toAbsolutePath());

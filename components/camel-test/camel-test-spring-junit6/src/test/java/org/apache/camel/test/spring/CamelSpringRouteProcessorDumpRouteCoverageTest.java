@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class CamelSpringRouteProcessorDumpRouteCoverageTest extends CamelSpringPlainTest {
 
     @BeforeAll
-    public static void prepareFiles() throws Exception {
+    public static void prepareFiles() {
         TestSupport.deleteDirectory("target/camel-route-coverage");
     }
 

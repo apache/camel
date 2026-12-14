@@ -48,7 +48,7 @@ class CloudTrailReloadTriggerTaskInitTest {
      * The fix guards with {@code ObjectHelper.isNotEmpty(uriEndpointOverride)}.
      */
     @Test
-    void overrideEndpointTrueWithNullUriDoesNotThrowNPE() throws Exception {
+    void overrideEndpointTrueWithNullUriDoesNotThrowNPE() {
         context = new DefaultCamelContext();
         AwsVaultConfiguration aws = new AwsVaultConfiguration();
         aws.setAccessKey("ak");
@@ -70,7 +70,7 @@ class CloudTrailReloadTriggerTaskInitTest {
      * CAMEL-27992 bug 1 (SQS variant): same guard on the SQS branch.
      */
     @Test
-    void overrideEndpointTrueWithNullUriSqsModeDoesNotThrowNPE() throws Exception {
+    void overrideEndpointTrueWithNullUriSqsModeDoesNotThrowNPE() {
         context = new DefaultCamelContext();
         AwsVaultConfiguration aws = new AwsVaultConfiguration();
         aws.setAccessKey("ak");

@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.jira.producer;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.util.ArrayList;
@@ -135,7 +134,7 @@ public class AttachFileProducerInputStreamTest extends CamelTestSupport {
     }
 
     @Test
-    public void verifyAttachment() throws InterruptedException, IOException {
+    public void verifyAttachment() throws InterruptedException {
         mockResult.expectedMessageCount(1);
 
         String text = "A random text to use on the AttachFileProducerTest.java of camel-jira component.";

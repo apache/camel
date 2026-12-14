@@ -68,7 +68,7 @@ public class CookieHandlerTest extends CamelTestSupport {
     }
 
     @BeforeEach
-    public void setupTest() throws Exception {
+    public void setupTest() {
         exchange = new DefaultExchange(context);
     }
 

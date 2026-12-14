@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class SpelTest extends LanguageTestSupport {
 
     @Test
-    public void testSpelExpressions() throws Exception {
+    public void testSpelExpressions() {
         assertExpression("#{exchange}", exchange);
         assertExpression("#{exchange.getIn().body}", "<hello id='m123'>world!</hello>");
         assertExpression("#{getRequest().body}", "<hello id='m123'>world!</hello>");
@@ -44,7 +44,7 @@ public class SpelTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testSpelPredicates() throws Exception {
+    public void testSpelPredicates() {
         assertPredicate("#{request.headers['foo'].startsWith('a')}");
         assertPredicate("#{request.headers['foo'] == 'abc'}");
         assertPredicateFails("#{request.headers['foo'] == 'badString'}");
@@ -55,7 +55,7 @@ public class SpelTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testResponseCreatesOutMessage() throws Exception {
+    public void testResponseCreatesOutMessage() {
         assertExpression("#{response.body}", null);
         assertTrue(exchange.getMessage() != null);
     }

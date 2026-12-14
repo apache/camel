@@ -57,7 +57,7 @@ class QueueOperationsIT extends CamelTestSupport {
     private QueueServiceClientWrapper serviceClientWrapper;
 
     @BeforeAll
-    public void setup() throws Exception {
+    public void setup() {
         final Properties properties = QueueTestUtils.loadAzureAccessFromJvmEnv();
 
         configuration = new QueueConfiguration();

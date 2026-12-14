@@ -166,7 +166,7 @@ class KafkaExactlyOnceRegressionIT extends BaseKafkaTestSupport {
      * across application replicas.
      */
     @Test
-    void rejectsImplicitTransactionalIdForExactlyOnceDestinationDuringRouteWarmup() throws Exception {
+    void rejectsImplicitTransactionalIdForExactlyOnceDestinationDuringRouteWarmup() {
         String in = name("ImplicitTxIn");
         String out = name("ImplicitTxOut");
         String group = name("ImplicitTxGroup");

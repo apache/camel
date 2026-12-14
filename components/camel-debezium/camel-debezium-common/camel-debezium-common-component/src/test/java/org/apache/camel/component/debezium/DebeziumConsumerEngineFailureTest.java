@@ -81,7 +81,7 @@ public class DebeziumConsumerEngineFailureTest extends CamelTestSupport {
     }
 
     @Test
-    void engineFailureWhileStartingFailsTheStartOfTheRoute() throws Exception {
+    void engineFailureWhileStartingFailsTheStartOfTheRoute() {
         final DebeziumConsumer consumer = (DebeziumConsumer) context.getRoute(ROUTE_ID).getConsumer();
 
         final CapturingExceptionHandler exceptionHandler = new CapturingExceptionHandler();

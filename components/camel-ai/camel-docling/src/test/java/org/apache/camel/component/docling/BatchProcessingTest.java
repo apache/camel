@@ -142,7 +142,7 @@ public class BatchProcessingTest extends CamelTestSupport {
     }
 
     @Test
-    public void testBatchSizeParsedFromEndpointUri() throws Exception {
+    public void testBatchSizeParsedFromEndpointUri() {
         DoclingEndpoint endpoint = (DoclingEndpoint) context.getEndpoint(
                 "docling:convert?useDoclingServe=true&batchSize=5&batchParallelism=2");
         DoclingConfiguration config = endpoint.getConfiguration();

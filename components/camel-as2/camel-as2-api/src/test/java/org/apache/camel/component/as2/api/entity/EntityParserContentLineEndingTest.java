@@ -308,7 +308,7 @@ public class EntityParserContentLineEndingTest {
                 v3CertGen.build(new JcaContentSignerBuilder("MD5withRSA").setProvider("BC").build(issPriv)));
     }
 
-    private AuthorityKeyIdentifier createAuthorityKeyId(PublicKey pub) throws IOException {
+    private AuthorityKeyIdentifier createAuthorityKeyId(PublicKey pub) {
         SubjectPublicKeyInfo info = SubjectPublicKeyInfo.getInstance(pub.getEncoded());
 
         BcX509ExtensionUtils utils = new BcX509ExtensionUtils();
@@ -416,7 +416,7 @@ public class EntityParserContentLineEndingTest {
         return dispositionNotificationMultipartReportEntity;
     }
 
-    static SubjectKeyIdentifier createSubjectKeyId(PublicKey pub) throws IOException {
+    static SubjectKeyIdentifier createSubjectKeyId(PublicKey pub) {
         SubjectPublicKeyInfo info = SubjectPublicKeyInfo.getInstance(pub.getEncoded());
 
         return new BcX509ExtensionUtils().createSubjectKeyIdentifier(info);

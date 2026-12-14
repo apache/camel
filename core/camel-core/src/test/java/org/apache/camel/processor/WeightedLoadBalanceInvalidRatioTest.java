@@ -87,7 +87,7 @@ public class WeightedLoadBalanceInvalidRatioTest extends ContextTestSupport {
     }
 
     @Test
-    public void testExceptionWhenChoosingProcessorIsSetOnExchange() throws Exception {
+    public void testExceptionWhenChoosingProcessorIsSetOnExchange() {
         IllegalStateException cause = new IllegalStateException("Cannot choose");
         QueueLoadBalancer lb = new QueueLoadBalancer() {
             @Override

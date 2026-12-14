@@ -137,7 +137,7 @@ public class PropertiesComponentEdgeCasesTest {
     }
 
     @Test
-    public void testAddPropertiesSourceWhileLookup() throws Exception {
+    public void testAddPropertiesSourceWhileLookup() {
         CamelContext context = new DefaultCamelContext();
         context.getPropertiesComponent().addInitialProperty("greeting", "Hello");
         context.start();
@@ -162,7 +162,7 @@ public class PropertiesComponentEdgeCasesTest {
     }
 
     @Test
-    public void testLookupDoesNotLoadAllProperties() throws Exception {
+    public void testLookupDoesNotLoadAllProperties() {
         MySource source = new MySource();
         CamelContext context = new DefaultCamelContext();
         context.getPropertiesComponent().addPropertiesSource(source);
@@ -256,7 +256,7 @@ public class PropertiesComponentEdgeCasesTest {
     }
 
     @Test
-    public void testOverridePropertiesLocation() throws Exception {
+    public void testOverridePropertiesLocation() {
         CamelContext context = new DefaultCamelContext();
         PropertiesComponent pc = (PropertiesComponent) context.getPropertiesComponent();
         OrderedLocationProperties override = new OrderedLocationProperties();

@@ -22,22 +22,22 @@ import org.junit.jupiter.api.Test;
 public class JdbcGeneratedKeysTest extends AbstractJdbcGeneratedKeysTest {
 
     @Test
-    public void testRetrieveGeneratedKeys() throws Exception {
+    public void testRetrieveGeneratedKeys() {
         super.testRetrieveGeneratedKeys("insert into tableWithAutoIncr (content) values ('value2')");
     }
 
     @Test
-    public void testRetrieveGeneratedKeysWithStringGeneratedColumns() throws Exception {
+    public void testRetrieveGeneratedKeysWithStringGeneratedColumns() {
         super.testRetrieveGeneratedKeysWithStringGeneratedColumns("insert into tableWithAutoIncr (content) values ('value2')");
     }
 
     @Test
-    public void testRetrieveGeneratedKeysWithIntGeneratedColumns() throws Exception {
+    public void testRetrieveGeneratedKeysWithIntGeneratedColumns() {
         super.testRetrieveGeneratedKeysWithIntGeneratedColumns("insert into tableWithAutoIncr (content) values ('value2')");
     }
 
     @Test
-    public void testGivenAnInvalidGeneratedColumnsHeaderThenAnExceptionIsThrown() throws Exception {
+    public void testGivenAnInvalidGeneratedColumnsHeaderThenAnExceptionIsThrown() {
         super.testGivenAnInvalidGeneratedColumnsHeaderThenAnExceptionIsThrown(
                 "insert into tableWithAutoIncr (content) values ('value2')");
     }

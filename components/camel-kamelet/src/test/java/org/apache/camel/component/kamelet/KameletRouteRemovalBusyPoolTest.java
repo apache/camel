@@ -100,7 +100,7 @@ class KameletRouteRemovalBusyPoolTest extends CamelTestSupport {
         return context.getRoutes().stream().filter(Route::isCreatedByKamelet).count();
     }
 
-    private void holdUntilTheKameletRouteStops(Exchange exchange) throws Exception {
+    private void holdUntilTheKameletRouteStops(Exchange exchange) {
         if (holdSource.get()) {
             sourceBusy.countDown();
             ServiceSupport consumer = (ServiceSupport) exchange.getContext().getRoute(exchange.getFromRouteId()).getConsumer();

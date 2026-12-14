@@ -49,7 +49,7 @@ public class RedisKeyTest extends RedisTestSupport {
     private RedisTemplate<String, Integer> redisTemplate;
 
     @Test
-    public void shouldExecuteDEL() throws Exception {
+    public void shouldExecuteDEL() {
         Collection<String> keys = new HashSet<>();
         keys.add("key1");
         keys.add("key2");
@@ -61,7 +61,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteDELWithKeysAsString() throws Exception {
+    public void shouldExecuteDELWithKeysAsString() {
         sendHeaders(
                 RedisConstants.COMMAND, "DEL",
                 RedisConstants.KEYS, "key1, key2");
@@ -70,7 +70,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteDELWithOneKeyAsString() throws Exception {
+    public void shouldExecuteDELWithOneKeyAsString() {
         sendHeaders(
                 RedisConstants.COMMAND, "DEL",
                 RedisConstants.KEYS, "key1");
@@ -79,7 +79,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteEXISTS() throws Exception {
+    public void shouldExecuteEXISTS() {
         when(redisTemplate.hasKey(anyString())).thenReturn(true);
 
         Object result = sendHeaders(
@@ -92,7 +92,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteEXPIRE() throws Exception {
+    public void shouldExecuteEXPIRE() {
         when(redisTemplate.expire(anyString(), anyLong(), any(TimeUnit.class))).thenReturn(true);
 
         Object result = sendHeaders(
@@ -105,7 +105,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteEXPIREAT() throws Exception {
+    public void shouldExecuteEXPIREAT() {
         when(redisTemplate.expireAt(anyString(), any(Date.class))).thenReturn(true);
         long unixTime = System.currentTimeMillis() / 1000L;
 
@@ -119,7 +119,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteKEYS() throws Exception {
+    public void shouldExecuteKEYS() {
         Set<String> keys = new HashSet<>();
         keys.add("key1");
         keys.add("key2");
@@ -134,7 +134,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteMOVE() throws Exception {
+    public void shouldExecuteMOVE() {
         when(redisTemplate.move(anyString(), anyInt())).thenReturn(true);
 
         Object result = sendHeaders(
@@ -147,7 +147,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecutePERSIST() throws Exception {
+    public void shouldExecutePERSIST() {
         when(redisTemplate.persist(anyString())).thenReturn(true);
 
         Object result = sendHeaders(
@@ -159,7 +159,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecutePEXPIRE() throws Exception {
+    public void shouldExecutePEXPIRE() {
         when(redisTemplate.expire(anyString(), anyLong(), any(TimeUnit.class))).thenReturn(true);
 
         Object result = sendHeaders(
@@ -172,7 +172,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecutePEXPIREAT() throws Exception {
+    public void shouldExecutePEXPIREAT() {
         when(redisTemplate.expireAt(anyString(), any(Date.class))).thenReturn(true);
 
         long millis = System.currentTimeMillis();
@@ -187,7 +187,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteRANDOMKEY() throws Exception {
+    public void shouldExecuteRANDOMKEY() {
         when(redisTemplate.randomKey()).thenReturn("key");
 
         Object result = sendHeaders(
@@ -198,7 +198,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteRENAME() throws Exception {
+    public void shouldExecuteRENAME() {
         sendHeaders(
                 RedisConstants.COMMAND, "RENAME",
                 RedisConstants.KEY, "key",
@@ -208,7 +208,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteRENAMENX() throws Exception {
+    public void shouldExecuteRENAMENX() {
         when(redisTemplate.renameIfAbsent(anyString(), anyString())).thenReturn(true);
 
         Object result = sendHeaders(
@@ -221,7 +221,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSORT() throws Exception {
+    public void shouldExecuteSORT() {
         List<Integer> list = new ArrayList<>();
         list.add(5);
         when(redisTemplate.sort(ArgumentMatchers.<SortQuery<String>> any())).thenReturn(list);
@@ -235,7 +235,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteTTL() throws Exception {
+    public void shouldExecuteTTL() {
         when(redisTemplate.getExpire(anyString())).thenReturn(2L);
 
         Object result = sendHeaders(
@@ -247,7 +247,7 @@ public class RedisKeyTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteTYPE() throws Exception {
+    public void shouldExecuteTYPE() {
         when(redisTemplate.type(anyString())).thenReturn(DataType.STRING);
 
         Object result = sendHeaders(

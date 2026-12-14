@@ -119,7 +119,7 @@ class AvroBinaryDataTypeTransformerTest {
     }
 
     @Test
-    void shouldKeepAvroBinaryWithItsContentType() throws Exception {
+    void shouldKeepAvroBinaryWithItsContentType() {
         // CAMEL-27271: bytes or a stream that the Content-Type says are Avro binary already are kept as they are,
         // with that Content-Type, and need no schema
         byte[] binary = new byte[] { 1, 2, 3 };
@@ -143,7 +143,7 @@ class AvroBinaryDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("avro-binary"));
         Assertions.assertNotNull(transformer);

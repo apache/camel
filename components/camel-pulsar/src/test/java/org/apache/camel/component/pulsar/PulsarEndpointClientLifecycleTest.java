@@ -38,7 +38,7 @@ public class PulsarEndpointClientLifecycleTest extends CamelTestSupport {
     private static final String URI = "pulsar:persistent://public/default/camel-client-lifecycle";
 
     @Test
-    public void testTheClientCreatedByTheEndpointIsClosed() throws Exception {
+    public void testTheClientCreatedByTheEndpointIsClosed() {
         // the Pulsar client connects lazily: no broker is needed to build and close it
         PulsarEndpoint endpoint
                 = context.getEndpoint(URI + "?serviceUrl=pulsar://localhost:6650", PulsarEndpoint.class);
@@ -53,7 +53,7 @@ public class PulsarEndpointClientLifecycleTest extends CamelTestSupport {
     }
 
     @Test
-    public void testANewClientIsCreatedWhenTheEndpointStartsAgain() throws Exception {
+    public void testANewClientIsCreatedWhenTheEndpointStartsAgain() {
         PulsarEndpoint endpoint
                 = context.getEndpoint(URI + "?serviceUrl=pulsar://localhost:6650", PulsarEndpoint.class);
         endpoint.start();

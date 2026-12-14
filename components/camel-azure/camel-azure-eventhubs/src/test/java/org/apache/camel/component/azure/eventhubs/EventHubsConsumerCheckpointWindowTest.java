@@ -140,7 +140,7 @@ class EventHubsConsumerCheckpointWindowTest {
         verify(third).updateCheckpointAsync();
     }
 
-    private void complete(EventContext eventContext) throws Exception {
+    private void complete(EventContext eventContext) {
         consumer.processDelivered(eventContext);
         consumer.processCommit(DefaultExchange.newFromEndpoint(endpoint), eventContext);
     }

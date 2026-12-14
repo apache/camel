@@ -60,7 +60,7 @@ public class DefaultJolokiaPlatformHttpPluginTest extends ContextTestSupport {
     }
 
     @Test
-    void jolokiaPlatformHttpPluginCheckAccessTest() throws Exception {
+    void jolokiaPlatformHttpPluginCheckAccessTest() {
         PlatformHttpPluginRegistry registry = resolvePlatformHttpPluginRegistry();
         DefaultJolokiaPlatformHttpPlugin plugin = registry
                 .resolvePluginById("jolokia", DefaultJolokiaPlatformHttpPlugin.class).orElseThrow();

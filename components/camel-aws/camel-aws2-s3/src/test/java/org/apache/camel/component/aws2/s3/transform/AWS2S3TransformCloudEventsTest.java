@@ -60,7 +60,7 @@ public class AWS2S3TransformCloudEventsTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("aws2-s3:application-cloudevents"));
         Assertions.assertNotNull(transformer);

@@ -61,7 +61,7 @@ class GrpcProducerStreamRepliesToTest extends CamelTestSupport {
     }
 
     @Test
-    void testFailedCallFailsTheExchange() throws Exception {
+    void testFailedCallFailsTheExchange() {
         Exchange exchange = template.send("direct:simple",
                 e -> e.getIn().setBody(PingRequest.newBuilder().setPingName("error").build()));
 
@@ -70,7 +70,7 @@ class GrpcProducerStreamRepliesToTest extends CamelTestSupport {
     }
 
     @Test
-    void testServerNotReachableFailsTheExchange() throws Exception {
+    void testServerNotReachableFailsTheExchange() {
         Exchange exchange = template.send("direct:unreachable",
                 e -> e.getIn().setBody(PingRequest.newBuilder().setPingName("ok").build()));
 

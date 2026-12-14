@@ -43,7 +43,7 @@ public class SpringRouteTemplateTest extends SpringTestSupport {
     }
 
     @Test
-    public void testDefineRouteTemplate() throws Exception {
+    public void testDefineRouteTemplate() {
         assertEquals(1, context.getRouteTemplateDefinitions().size());
 
         RouteTemplateDefinition routeTemplate = context.getRouteTemplateDefinition("myTemplate");

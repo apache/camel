@@ -88,7 +88,7 @@ class PineconeEmbeddingsDataTypeTransformerTest {
     }
 
     @Test
-    void theTextIsAddedToTheMetadataOfTheHeader() throws Exception {
+    void theTextIsAddedToTheMetadataOfTheHeader() {
         // CAMEL-26300: the metadata the caller set is kept
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR,
@@ -116,7 +116,7 @@ class PineconeEmbeddingsDataTypeTransformerTest {
     }
 
     @Test
-    void theIndexNameHeaderIsKept() throws Exception {
+    void theIndexNameHeaderIsKept() {
         // CAMEL-27098: a CamelPineconeIndexName header the route set is kept, and the producer takes it over
         // the indexName of its endpoint
         Exchange exchange = new DefaultExchange(camelContext);
@@ -137,7 +137,7 @@ class PineconeEmbeddingsDataTypeTransformerTest {
         assertTrue(noEmbedding.getMessage().contains("CamelLangChain4jEmbeddingsVector"), noEmbedding.getMessage());
     }
 
-    private Message transform(Object body, Embedding embedding) throws Exception {
+    private Message transform(Object body, Embedding embedding) {
         Exchange exchange = new DefaultExchange(camelContext);
         if (embedding != null) {
             exchange.getMessage().setHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR, embedding);

@@ -190,7 +190,7 @@ class LangChain4jAgentRouteGuardrailsStartupTest {
     }
 
     // starts the context, and calls the agent when the given route has started (before the routes after it)
-    private static Object callWhenStarted(CamelContext context, String routeId) throws Exception {
+    private static Object callWhenStarted(CamelContext context, String routeId) {
         AtomicReference<Object> answer = new AtomicReference<>();
         context.getManagementStrategy().addEventNotifier(new EventNotifierSupport() {
             @Override

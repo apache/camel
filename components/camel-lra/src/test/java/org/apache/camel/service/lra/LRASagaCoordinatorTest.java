@@ -59,19 +59,19 @@ public class LRASagaCoordinatorTest extends CamelTestSupport {
 
     @DisplayName("Tests whether no sagaService is causing exception")
     @Test
-    void testSagaServiceIsNotNull() throws Exception {
+    void testSagaServiceIsNotNull() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> new LRASagaCoordinator(null, url));
     }
 
     @DisplayName("Tests whether no sagaService is causing exception")
     @Test
-    void testUrlIsNotNull() throws Exception {
+    void testUrlIsNotNull() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> new LRASagaCoordinator(sagaService, null));
     }
 
     @DisplayName("Tests whether join is called on LRAClient")
     @Test
-    void testBeginStep() throws Exception {
+    void testBeginStep() {
         CamelSagaStep step = new CamelSagaStep(null, null, Collections.emptyMap(), null);
 
         CompletableFuture<Void> expected = CompletableFuture.completedFuture(null);
@@ -86,7 +86,7 @@ public class LRASagaCoordinatorTest extends CamelTestSupport {
 
     @DisplayName("Tests whether complete is called on LRAClient")
     @Test
-    void testComplete() throws Exception {
+    void testComplete() {
         CompletableFuture<Void> expected = CompletableFuture.completedFuture(null);
         Mockito.when(client.complete(url, exchange)).thenReturn(expected);
 
@@ -99,7 +99,7 @@ public class LRASagaCoordinatorTest extends CamelTestSupport {
 
     @DisplayName("Tests whether compensate is called on LRAClient")
     @Test
-    void testCompensate() throws Exception {
+    void testCompensate() {
         CompletableFuture<Void> expected = CompletableFuture.completedFuture(null);
         Mockito.when(client.compensate(url, exchange)).thenReturn(expected);
 

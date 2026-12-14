@@ -196,7 +196,7 @@ public class BoxCollaborationsManagerIT extends AbstractBoxITSupport {
     }
 
     @BeforeEach
-    public void setupTest() throws Exception {
+    public void setupTest() {
         createTestFolder();
         createTestCollaborator();
     }

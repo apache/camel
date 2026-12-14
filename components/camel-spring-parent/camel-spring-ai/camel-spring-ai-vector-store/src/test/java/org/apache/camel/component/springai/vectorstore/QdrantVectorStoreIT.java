@@ -221,7 +221,7 @@ public class QdrantVectorStoreIT extends CamelTestSupport {
     }
 
     @Test
-    public void testAddDocumentDirectly() throws Exception {
+    public void testAddDocumentDirectly() {
         // Test adding a document using the vector store component directly
         String text = "Vector databases enable semantic search";
 

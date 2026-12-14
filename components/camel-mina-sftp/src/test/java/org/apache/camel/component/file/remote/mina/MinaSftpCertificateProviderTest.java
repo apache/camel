@@ -43,13 +43,13 @@ public class MinaSftpCertificateProviderTest {
     private CamelContext context;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         context = new DefaultCamelContext();
         context.start();
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         if (context != null) {
             context.stop();
         }

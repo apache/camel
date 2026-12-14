@@ -102,7 +102,7 @@ public class IBMCOSProducerPutGetDeleteIT extends IBMCOSTestSupport {
     }
 
     @Test
-    public void testPutWithContentType() throws Exception {
+    public void testPutWithContentType() {
         final String testKey = "test-json.json";
         final String testContent = "{\"message\":\"Hello IBM COS\"}";
         final String contentType = "application/json";

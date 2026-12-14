@@ -54,7 +54,7 @@ public class JmsTransferExceptionIT extends AbstractJMSTest {
     }
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         counter = 0;
     }
 

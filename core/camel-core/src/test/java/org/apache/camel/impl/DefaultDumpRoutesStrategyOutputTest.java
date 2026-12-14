@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class DefaultDumpRoutesStrategyOutputTest extends ContextTestSupport {
 
     @Test
-    public void testDirectoryOutputAfterFileOutput() throws Exception {
+    public void testDirectoryOutputAfterFileOutput() {
         DumpRoutesStrategy drs = context.getCamelContextExtension().getContextPlugin(DumpRoutesStrategy.class);
         drs.setInclude("*");
         drs.setLog(false);

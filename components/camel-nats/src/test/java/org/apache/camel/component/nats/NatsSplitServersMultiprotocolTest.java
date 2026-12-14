@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
  */
 public class NatsSplitServersMultiprotocolTest {
     @Test
-    public void testMultiServers() throws Exception {
+    public void testMultiServers() {
         NatsConfiguration conf = new NatsConfiguration();
         conf.setServers("nats://localhost:1234,localhost:6574,ws://localhost:2134");
         String serv = conf.splitServers();
@@ -32,7 +32,7 @@ public class NatsSplitServersMultiprotocolTest {
     }
 
     @Test
-    public void testWssProtocols() throws Exception {
+    public void testWssProtocols() {
         NatsConfiguration conf = new NatsConfiguration();
         conf.setServers("wss://localhost:1234,wss://localhost:6574,wss://localhost:2134");
         String serv = conf.splitServers();
@@ -40,7 +40,7 @@ public class NatsSplitServersMultiprotocolTest {
     }
 
     @Test
-    public void testWsProtocols() throws Exception {
+    public void testWsProtocols() {
         NatsConfiguration conf = new NatsConfiguration();
         conf.setServers("ws://localhost:1234,ws://localhost:6574,ws://localhost:2134");
         String serv = conf.splitServers();
@@ -48,7 +48,7 @@ public class NatsSplitServersMultiprotocolTest {
     }
 
     @Test
-    public void testNoProtocols() throws Exception {
+    public void testNoProtocols() {
         NatsConfiguration conf = new NatsConfiguration();
         conf.setServers("localhost:1234,localhost:6574,localhost:2134");
         String serv = conf.splitServers();

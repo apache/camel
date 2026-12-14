@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class FtpSpecialCharParameterTest extends BaseEndpointDslTest {
 
     @Test
-    void testPlusAndPercentPreservedWithoutManualRaw() throws Exception {
+    void testPlusAndPercentPreservedWithoutManualRaw() {
         FtpEndpoint ftp = (FtpEndpoint) context.getEndpoints().stream()
                 .filter(e -> e.getEndpointUri().startsWith("ftp"))
                 .findFirst().get();

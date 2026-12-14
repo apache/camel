@@ -33,7 +33,7 @@ class ChatScriptProducerTest {
     private CamelContext context;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         context.start();
     }

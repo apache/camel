@@ -129,7 +129,7 @@ class OpenAISslContextParametersTest extends CamelTestSupport {
     }
 
     @Test
-    void endpointSslContextParametersTakesPrecedenceOverGlobal() throws Exception {
+    void endpointSslContextParametersTakesPrecedenceOverGlobal() {
         SSLContextParameters endpointParams = createSslContextParameters();
         SSLContextParameters globalParams = new SSLContextParameters();
 
@@ -151,7 +151,7 @@ class OpenAISslContextParametersTest extends CamelTestSupport {
     }
 
     @Test
-    void globalSslContextParametersUsedWhenEndpointHasNone() throws Exception {
+    void globalSslContextParametersUsedWhenEndpointHasNone() {
         SSLContextParameters globalParams = createSslContextParameters();
 
         CamelContext camelContext = context();
@@ -170,7 +170,7 @@ class OpenAISslContextParametersTest extends CamelTestSupport {
     }
 
     @Test
-    void globalSslContextParametersNotUsedWhenFlagDisabled() throws Exception {
+    void globalSslContextParametersNotUsedWhenFlagDisabled() {
         SSLContextParameters globalParams = createSslContextParameters();
 
         CamelContext camelContext = context();

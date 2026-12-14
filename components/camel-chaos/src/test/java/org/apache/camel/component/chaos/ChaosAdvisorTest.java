@@ -144,7 +144,7 @@ class ChaosAdvisorTest extends ChaosTestSupport {
     }
 
     @Test
-    void aRuleOfToDFailsTheCall() throws Exception {
+    void aRuleOfToDFailsTheCall() {
         chaos().addRule("endpoint=http://stock/items/* error status=404");
         Exchange out = template.request("direct:lookup", e -> {
             e.getMessage().setHeader("sku", "mug");

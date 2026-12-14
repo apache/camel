@@ -57,7 +57,7 @@ public class AggregateCompleteAllOnStopTest extends ContextTestSupport {
         assertMockEndpointsSatisfied();
     }
 
-    protected void awaitLastMessageInAggregator() throws Exception {
+    protected void awaitLastMessageInAggregator() {
         await().atMost(10, TimeUnit.SECONDS)
                 .until(() -> repo.get(context, "foo") != null);
     }

@@ -32,7 +32,7 @@ public class CwEndpointRestartSuppliedClientTest extends CamelTestSupport {
     private final CloudWatchClientMock suppliedClient = new CloudWatchClientMock();
 
     @Test
-    public void aClientTheUserSuppliedSurvivesARestart() throws Exception {
+    public void aClientTheUserSuppliedSurvivesARestart() {
         Cw2Endpoint endpoint = context.getEndpoint(
                 "aws2-cw://namespace?amazonCwClient=#amazonCwClient", Cw2Endpoint.class);
 

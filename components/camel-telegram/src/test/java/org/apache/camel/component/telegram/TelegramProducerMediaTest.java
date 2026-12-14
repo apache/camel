@@ -126,7 +126,7 @@ public class TelegramProducerMediaTest extends TelegramTestSupport {
     }
 
     @Test
-    public void testRouteWithDocumentLargerThanTheBufferSize() throws Exception {
+    public void testRouteWithDocumentLargerThanTheBufferSize() {
         final MockProcessor<byte[]> mockProcessor = getMockRoutes().getMock("sendDocument");
         mockProcessor.clearRecordedMessages();
 

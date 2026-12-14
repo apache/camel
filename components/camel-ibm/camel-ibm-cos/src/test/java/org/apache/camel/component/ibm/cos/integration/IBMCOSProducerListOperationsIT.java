@@ -102,7 +102,7 @@ public class IBMCOSProducerListOperationsIT extends IBMCOSTestSupport {
     }
 
     @Test
-    public void testListObjectsWithPrefix() throws Exception {
+    public void testListObjectsWithPrefix() {
         // Create test objects with different prefixes
         template.send("direct:putObject", new Processor() {
             @Override
@@ -138,7 +138,7 @@ public class IBMCOSProducerListOperationsIT extends IBMCOSTestSupport {
     }
 
     @Test
-    public void testListBuckets() throws Exception {
+    public void testListBuckets() {
         // List all buckets
         Exchange listExchange = template.request("direct:listBuckets", new Processor() {
             @Override

@@ -87,8 +87,7 @@ class MilvusEmbeddingsDataTypeTransformerTest {
         return transform(context, body, action, new Embedding(new float[] { 0.1f, 0.2f, 0.3f }));
     }
 
-    private Object transform(DefaultCamelContext context, Object body, MilvusAction action, Embedding embedding)
-            throws Exception {
+    private Object transform(DefaultCamelContext context, Object body, MilvusAction action, Embedding embedding) {
         Exchange exchange = new DefaultExchange(context);
         exchange.getMessage().setHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR, embedding);
         exchange.getMessage().setHeader(MilvusHeaders.ACTION, action);

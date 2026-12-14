@@ -62,7 +62,7 @@ public class CxfHolderConsumerTest extends CamelTestSupport {
     }
 
     @Test
-    public void testInvokingServiceFromCXFClient() throws Exception {
+    public void testInvokingServiceFromCXFClient() {
         JaxWsProxyFactoryBean proxyFactory = new JaxWsProxyFactoryBean();
         ClientFactoryBean clientBean = proxyFactory.getClientFactoryBean();
         clientBean.setAddress(ADDRESS);
@@ -82,7 +82,7 @@ public class CxfHolderConsumerTest extends CamelTestSupport {
     }
 
     @Test
-    public void testInvokingServiceWithSoapHeaderFromCXFClient() throws Exception {
+    public void testInvokingServiceWithSoapHeaderFromCXFClient() {
         JaxWsProxyFactoryBean proxyFactory = new JaxWsProxyFactoryBean();
         ClientFactoryBean clientBean = proxyFactory.getClientFactoryBean();
         clientBean.setAddress(ADDRESS);

@@ -69,7 +69,7 @@ abstract class ExportBaseTestSupport extends CamelCommandBaseTestSupport {
     }
 
     @AfterEach
-    public void end() throws IOException {
+    public void end() {
         // force removing, since deleteOnExit is not removing.
         FileUtil.removeDir(workingDir);
         baseDirs.forEach(FileUtil::removeDir);

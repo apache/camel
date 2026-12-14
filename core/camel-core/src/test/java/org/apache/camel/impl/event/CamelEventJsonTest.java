@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CamelEventJsonTest extends ContextTestSupport {
 
     @Test
-    void testContextStartedEventAsJson() throws Exception {
+    void testContextStartedEventAsJson() {
         CamelEvent event = new CamelContextStartedEvent(context);
         event.setTimestamp(123456789L);
 
@@ -82,7 +82,7 @@ class CamelEventJsonTest extends ContextTestSupport {
     }
 
     @Test
-    void testExchangeSentEventAsJson() throws Exception {
+    void testExchangeSentEventAsJson() {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
 
@@ -103,7 +103,7 @@ class CamelEventJsonTest extends ContextTestSupport {
     }
 
     @Test
-    void testExchangeFailureHandlingEventAsJson() throws Exception {
+    void testExchangeFailureHandlingEventAsJson() {
         Exchange exchange = createExchangeWithBody("payload");
         exchange.setException(new RuntimeException("failed"));
 

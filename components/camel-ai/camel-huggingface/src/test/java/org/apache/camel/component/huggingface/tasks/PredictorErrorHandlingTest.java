@@ -70,7 +70,7 @@ class PredictorErrorHandlingTest {
     }
 
     @Test
-    void textGenerationPassesThroughSuccessfulResult() throws Exception {
+    void textGenerationPassesThroughSuccessfulResult() {
         TextGenerationPredictor predictor = new TextGenerationPredictor(endpoint);
         Exchange exchange = new DefaultExchange(context);
         predictor.processOutput(exchange, outputWith("a generated sentence"));
@@ -129,7 +129,7 @@ class PredictorErrorHandlingTest {
     }
 
     @Test
-    void textGenerationReturnsATextWithTheQuotedWordError() throws Exception {
+    void textGenerationReturnsATextWithTheQuotedWordError() {
         String text = "The parser answers with \"error\" when the input is empty";
         Exchange exchange = new DefaultExchange(context);
         new TextGenerationPredictor(endpoint).processOutput(exchange, outputWith(text));
@@ -137,7 +137,7 @@ class PredictorErrorHandlingTest {
     }
 
     @Test
-    void textGenerationReturnsAJsonObjectThatHasAnErrorFieldAndOthers() throws Exception {
+    void textGenerationReturnsAJsonObjectThatHasAnErrorFieldAndOthers() {
         String text = "{\"error\": \"not found\", \"status\": 404}";
         Exchange exchange = new DefaultExchange(context);
         new TextGenerationPredictor(endpoint).processOutput(exchange, outputWith(text));
@@ -145,7 +145,7 @@ class PredictorErrorHandlingTest {
     }
 
     @Test
-    void textGenerationReturnsATextThatStartsWithAnErrorObject() throws Exception {
+    void textGenerationReturnsATextThatStartsWithAnErrorObject() {
         String text = "{\"error\": \"not found\"} is what the API returns";
         Exchange exchange = new DefaultExchange(context);
         new TextGenerationPredictor(endpoint).processOutput(exchange, outputWith(text));
@@ -153,7 +153,7 @@ class PredictorErrorHandlingTest {
     }
 
     @Test
-    void summarizationReturnsATextWithTheQuotedWordError() throws Exception {
+    void summarizationReturnsATextWithTheQuotedWordError() {
         String text = "The log has the word \"error\" twice";
         Exchange exchange = new DefaultExchange(context);
         new SummarizationPredictor(endpoint).processOutput(exchange, outputWith(text));
@@ -161,7 +161,7 @@ class PredictorErrorHandlingTest {
     }
 
     @Test
-    void questionAnsweringReturnsTheQuotedWordError() throws Exception {
+    void questionAnsweringReturnsTheQuotedWordError() {
         Exchange exchange = new DefaultExchange(context);
         new QuestionAnsweringPredictor(endpoint).processOutput(exchange, outputWith("\"error\""));
         assertEquals("\"error\"", exchange.getMessage().getBody(String.class));

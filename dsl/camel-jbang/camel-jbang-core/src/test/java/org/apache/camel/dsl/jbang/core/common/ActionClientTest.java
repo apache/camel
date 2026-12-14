@@ -83,7 +83,7 @@ class ActionClientTest {
     }
 
     @Test
-    void failedActionIsAnError() throws Exception {
+    void failedActionIsAnError() {
         answerRequest(r -> json("{\"status\":\"failed\",\"error\":\"Boom\"}"));
 
         ActionResult result = ActionClient.execute(integration("4.24.0"), "eval", null, 5000);
@@ -95,7 +95,7 @@ class ActionClientTest {
     }
 
     @Test
-    void notFoundIsExitCodeThree() throws Exception {
+    void notFoundIsExitCodeThree() {
         answerRequest(r -> json("{\"status\":\"failed\",\"error\":\"No route matching: x\",\"reason\":\"not-found\"}"));
 
         ActionResult result = ActionClient.send(integration("4.24.0"), "route", o -> o.put("id", "x"), 5000);
@@ -212,7 +212,7 @@ class ActionClientTest {
     }
 
     @Test
-    void olderIntegrationTakesAnActionWithoutConfirmingIt() throws Exception {
+    void olderIntegrationTakesAnActionWithoutConfirmingIt() {
         // before 4.24 the connector deletes the request without answering an action without a result
         answerRequest(r -> null);
 
@@ -376,7 +376,7 @@ class ActionClientTest {
         }
     }
 
-    private static void assertNoFilesLeft() throws Exception {
+    private static void assertNoFilesLeft() {
         await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
             try (var files = Files.list(CommandLineHelper.getCamelDir())) {
                 assertThat(files.map(f -> f.getFileName().toString()).filter(n -> !n.endsWith("-status.json")))

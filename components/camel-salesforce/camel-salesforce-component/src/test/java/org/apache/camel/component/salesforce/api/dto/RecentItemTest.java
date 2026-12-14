@@ -16,8 +16,6 @@
  */
 package org.apache.camel.component.salesforce.api.dto;
 
-import java.io.IOException;
-
 import org.apache.camel.component.salesforce.api.utils.JsonUtils;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
@@ -30,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public class RecentItemTest {
 
     @Test
-    public void shouldDeserializeFromJSON() throws IOException {
+    public void shouldDeserializeFromJSON() {
         final ObjectMapper mapper = JsonUtils.createObjectMapper();
 
         final Object read = mapper.readerFor(RecentItem.class).readValue("""

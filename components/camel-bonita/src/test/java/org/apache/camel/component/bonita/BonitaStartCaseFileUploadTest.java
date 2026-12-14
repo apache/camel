@@ -95,7 +95,7 @@ class BonitaStartCaseFileUploadTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (template != null) {
             template.stop();
         }

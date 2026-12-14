@@ -78,7 +78,7 @@ public class ServiceClassRefTest {
     protected CamelContext context;
 
     @Test
-    public void testServiceClassNameCreatedByRefNotation() throws Exception {
+    public void testServiceClassNameCreatedByRefNotation() {
         // verify the '#' notation works
         CxfEndpoint endpoint = context.getEndpoint("cxf:bean:fromEndpoint", CxfEndpoint.class);
         assertEquals("org.apache.camel.component.cxf.HelloServiceImpl",

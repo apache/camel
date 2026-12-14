@@ -90,7 +90,7 @@ public class HazelcastPNCounterProducerTest extends HazelcastCamelTestSupport {
     }
 
     @Test
-    public void testDestroy() throws InterruptedException {
+    public void testDestroy() {
         template.sendBody("direct:destroy", null);
         verify(pnCounter).destroy();
     }

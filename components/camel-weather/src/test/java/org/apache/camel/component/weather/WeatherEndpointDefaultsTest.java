@@ -71,7 +71,7 @@ class WeatherEndpointDefaultsTest extends CamelTestSupport {
     }
 
     @Test
-    void endpointStartedAgainHasAnOpenHttpClient() throws Exception {
+    void endpointStartedAgainHasAnOpenHttpClient() {
         WeatherEndpoint endpoint = context.getEndpoint(URI, WeatherEndpoint.class);
         endpoint.start();
         CloseableHttpClient first = endpoint.getConfiguration().getHttpClient();

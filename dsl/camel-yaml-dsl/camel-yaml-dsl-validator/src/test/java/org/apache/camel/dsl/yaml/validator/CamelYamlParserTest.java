@@ -34,7 +34,7 @@ public class CamelYamlParserTest {
     private static CamelYamlParser parser;
 
     @BeforeAll
-    public static void setup() throws Exception {
+    public static void setup() {
         parser = new CamelYamlParser();
     }
 

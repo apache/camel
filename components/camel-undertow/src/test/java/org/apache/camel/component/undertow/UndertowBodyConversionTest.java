@@ -114,7 +114,7 @@ public class UndertowBodyConversionTest extends BaseUndertowTest {
     }
 
     @Test
-    public void testProducerGetIgnoresMap() throws Exception {
+    public void testProducerGetIgnoresMap() {
         // a GET sends no body it cannot convert, as before
         Exchange out = template.send("undertow:http://localhost:{{port}}/number", exchange -> {
             exchange.getIn().setBody(Map.of("id", 1));

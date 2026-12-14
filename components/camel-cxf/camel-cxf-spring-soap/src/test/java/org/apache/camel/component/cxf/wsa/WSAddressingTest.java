@@ -107,7 +107,7 @@ public class WSAddressingTest {
     }
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
 
         template = context.createProducerTemplate();
         JaxWsServerFactoryBean svrBean = new JaxWsServerFactoryBean();
@@ -126,14 +126,14 @@ public class WSAddressingTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         if (serviceEndpoint != null) {
             serviceEndpoint.stop();
         }
     }
 
     @Test
-    public void testWSAddressing() throws Exception {
+    public void testWSAddressing() {
         JaxWsProxyFactoryBean proxyFactory = new JaxWsProxyFactoryBean();
         ClientFactoryBean clientBean = proxyFactory.getClientFactoryBean();
         clientBean.setAddress(getClientAddress());

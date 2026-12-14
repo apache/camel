@@ -29,7 +29,7 @@ class XsdJsonUnsupportedTest extends XsdJsonTestSupport {
     private static final String SCHEMA = "classpath:xsdjson/unsupported.xsd";
 
     @Test
-    void mixedContent() throws Exception {
+    void mixedContent() {
         XsdJsonDataFormat df = dataFormat(SCHEMA, d -> {
         });
         assertThatThrownBy(() -> toJson(df, "<mixed xmlns=\"urn:unsupported\">Hello <b>World</b></mixed>"))
@@ -48,7 +48,7 @@ class XsdJsonUnsupportedTest extends XsdJsonTestSupport {
     }
 
     @Test
-    void anyType() throws Exception {
+    void anyType() {
         XsdJsonDataFormat df = dataFormat(SCHEMA, d -> {
         });
         assertThatThrownBy(() -> toJson(df, "<untyped xmlns=\"urn:unsupported\">x</untyped>"))
@@ -57,7 +57,7 @@ class XsdJsonUnsupportedTest extends XsdJsonTestSupport {
     }
 
     @Test
-    void substitutionGroup() throws Exception {
+    void substitutionGroup() {
         XsdJsonDataFormat df = dataFormat(SCHEMA, d -> d.setElement("holder"));
         String xml = "<holder xmlns=\"urn:unsupported\"><circle><size>2</size></circle></holder>";
         assertThatThrownBy(() -> toJson(df, xml))

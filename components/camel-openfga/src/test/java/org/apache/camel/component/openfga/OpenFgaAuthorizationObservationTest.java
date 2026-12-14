@@ -183,7 +183,7 @@ class OpenFgaAuthorizationObservationTest {
         final OpenFgaConfiguration configuration = new OpenFgaConfiguration();
         final List<AuthorizationDecisionEvent> events = new ArrayList<>();
 
-        Fixture() throws Exception {
+        Fixture() {
             configuration.setOpenFgaClient(client);
             configuration.setUser("user:secret");
             configuration.setRelation("reader");

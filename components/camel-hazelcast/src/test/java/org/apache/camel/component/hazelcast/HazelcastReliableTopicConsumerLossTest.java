@@ -119,7 +119,7 @@ class HazelcastReliableTopicConsumerLossTest extends CamelTestSupport {
     }
 
     @Test
-    void listenerCancelledByHazelcastIsReported() throws Exception {
+    void listenerCancelledByHazelcastIsReported() {
         // Hazelcast cancels the listener when the topic is destroyed: the consumer receives nothing more.
         // Only a read of the listener that waits on the ringbuffer is cancelled; a read that reaches the member after
         // the destroy waits on a new ringbuffer instead, so destroy the topic again until the consumer reports it
@@ -141,7 +141,7 @@ class HazelcastReliableTopicConsumerLossTest extends CamelTestSupport {
     }
 
     @Test
-    void listenerCancelledWhenTheMemberShutsDownIsNotReported() throws Exception {
+    void listenerCancelledWhenTheMemberShutsDownIsNotReported() {
         // an ordinary shutdown where the member stops before the route (Hazelcast's shutdown hook runs at the same time
         // as Camel's): the runner fails with HazelcastInstanceNotActiveException and Hazelcast cancels the listener
         member.shutdown();

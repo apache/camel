@@ -220,7 +220,7 @@ public class MainBootstrapEdgeCasesTest {
     }
 
     @Test
-    public void testDurationIdleWithStopActionTriggersOnce() throws Exception {
+    public void testDurationIdleWithStopActionTriggersOnce() {
         CountingRouteController rc = new CountingRouteController();
         CamelContext context = new DefaultCamelContext();
         context.setRouteController(rc);
@@ -238,7 +238,7 @@ public class MainBootstrapEdgeCasesTest {
     }
 
     @Test
-    public void testDurationActionIgnoresCase() throws Exception {
+    public void testDurationActionIgnoresCase() {
         CamelContext context = new DefaultCamelContext();
         MainDurationEventNotifier notifier = new MainDurationEventNotifier(
                 context, 10, 0, new SimpleMainShutdownStrategy(), false, false, "STOP");

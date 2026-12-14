@@ -40,7 +40,7 @@ class KeyValueAggregationRepositoryTest {
     private KeyValueAggregationRepository aggregationRepository;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.start();
 
@@ -53,7 +53,7 @@ class KeyValueAggregationRepositoryTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         aggregationRepository.stop();
         camelContext.stop();
     }
@@ -230,7 +230,7 @@ class KeyValueAggregationRepositoryTest {
     }
 
     @Test
-    void testRecoveryNameKeepsCompletedExchangesApart() throws Exception {
+    void testRecoveryNameKeepsCompletedExchangesApart() {
         KeyValueAggregationRepository orders = new KeyValueAggregationRepository(kvRepository, "orders/aggregate1");
         KeyValueAggregationRepository invoices = new KeyValueAggregationRepository(kvRepository, "invoices/aggregate2");
         orders.setCamelContext(camelContext);
@@ -325,7 +325,7 @@ class KeyValueAggregationRepositoryTest {
         assertThat(aggregationRepository.get(camelContext, "key1").getIn().getBody()).isEqualTo(new Order("A-1"));
     }
 
-    private KeyValueAggregationRepository newAdapter(KeyValueRepository repository) throws Exception {
+    private KeyValueAggregationRepository newAdapter(KeyValueRepository repository) {
         KeyValueAggregationRepository adapter = new KeyValueAggregationRepository(repository);
         adapter.setCamelContext(camelContext);
         adapter.start();

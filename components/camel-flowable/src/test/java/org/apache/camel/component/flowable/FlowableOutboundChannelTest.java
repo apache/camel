@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class FlowableOutboundChannelTest extends CamelFlowableTestCase {
 
     @BeforeEach
-    public void deployEventRegistryModels() throws Exception {
+    public void deployEventRegistryModels() {
         eventRegistryEngineConfiguration.getEventRepositoryService().createDeployment()
                 .addClasspathResource("channel/userOutboundChannel.channel")
                 .addClasspathResource("event/userEvent.event")

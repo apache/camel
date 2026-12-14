@@ -50,7 +50,7 @@ public class SpringFilterNoChildTest extends SpringTestSupport {
     }
 
     @Test
-    public void testFilterNoOutput() throws Exception {
+    public void testFilterNoOutput() {
         // No op test: we test that the context is setup properly.
         assertTrue(true);
     }

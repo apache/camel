@@ -87,7 +87,7 @@ class AggregateRecoverRedeliveryCountRouteRestartTest extends ContextTestSupport
      * the same id: its count starts again from 1 instead of going on from the old one.
      */
     @Test
-    void testRedeliveryCountDroppedWhenExchangeLeftRepository() throws Exception {
+    void testRedeliveryCountDroppedWhenExchangeLeftRepository() {
         completeGroup();
         recoverOnce(2);
 

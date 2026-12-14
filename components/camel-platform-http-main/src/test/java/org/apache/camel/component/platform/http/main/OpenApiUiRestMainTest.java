@@ -63,7 +63,7 @@ class OpenApiUiRestMainTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (main != null) {
             main.stop();
         }

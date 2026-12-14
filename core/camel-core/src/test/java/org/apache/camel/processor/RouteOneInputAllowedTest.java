@@ -31,7 +31,7 @@ public class RouteOneInputAllowedTest extends ContextTestSupport {
     }
 
     @Test
-    public void testOneInput() throws Exception {
+    public void testOneInput() {
         IllegalArgumentException exception
                 = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteBuilder() {
                     @Override

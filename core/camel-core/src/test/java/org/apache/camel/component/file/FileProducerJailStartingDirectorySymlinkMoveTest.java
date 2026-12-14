@@ -111,7 +111,7 @@ class FileProducerJailStartingDirectorySymlinkMoveTest extends ContextTestSuppor
     }
 
     @Test
-    void tempFileNameRenameThroughLinkToOutsideIsRefused() throws Exception {
+    void tempFileNameRenameThroughLinkToOutsideIsRefused() {
         createSymbolicLink(out.resolve("sub"), elsewhere);
 
         assertRefused(fileUri(out, TEMP_FILE_NAME), "sub/hello.txt");

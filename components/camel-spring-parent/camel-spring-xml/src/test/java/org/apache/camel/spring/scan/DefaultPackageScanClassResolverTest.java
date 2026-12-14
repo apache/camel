@@ -39,7 +39,7 @@ public class DefaultPackageScanClassResolverTest extends ScanTestSupport {
 
     @Override
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         super.setUp();
         resolver = new DefaultPackageScanClassResolver();
         annotations.add(ScannableOne.class);

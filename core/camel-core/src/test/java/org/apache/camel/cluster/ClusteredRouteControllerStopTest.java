@@ -68,7 +68,7 @@ public class ClusteredRouteControllerStopTest {
     }
 
     @Test
-    public void testControllerStoppedOnItsOwnStopsClusterService() throws Exception {
+    public void testControllerStoppedOnItsOwnStopsClusterService() {
         TestClusterService cs = new TestClusterService("cs");
         CamelContext context = new DefaultCamelContext();
         ClusteredRouteController controller = new ClusteredRouteController();
@@ -158,7 +158,7 @@ public class ClusteredRouteControllerStopTest {
     }
 
     @Test
-    public void testControllerShutdownOnItsOwnUnregistersListeners() throws Exception {
+    public void testControllerShutdownOnItsOwnUnregistersListeners() {
         TestClusterService cs = new TestClusterService("cs");
         CamelContext context = new DefaultCamelContext();
         ClusteredRouteController controller = new ClusteredRouteController();
@@ -235,7 +235,7 @@ public class ClusteredRouteControllerStopTest {
     }
 
     @Test
-    public void testClusterServiceStartedByOthersNotStoppedWhenControllerStops() throws Exception {
+    public void testClusterServiceStartedByOthersNotStoppedWhenControllerStops() {
         TestClusterService cs = new TestClusterService("cs");
         CamelContext context = new DefaultCamelContext();
         ClusteredRouteController controller = new ClusteredRouteController();

@@ -912,7 +912,7 @@ public class RestApiManualIT extends AbstractSalesforceTestBase {
     }
 
     @Override
-    protected RouteBuilder doCreateRouteBuilder() throws Exception {
+    protected RouteBuilder doCreateRouteBuilder() {
 
         // create test route
         return new RouteBuilder() {

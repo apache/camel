@@ -50,7 +50,7 @@ class TraceFileSizeTest {
     }
 
     @Test
-    void anEmptyFileTakesDataLargerThanTheMaximum() throws Exception {
+    void anEmptyFileTakesDataLargerThanTheMaximum() {
         // a single snapshot larger than the maximum is still written
         File file = dir.resolve("1-trace.json").toFile();
 

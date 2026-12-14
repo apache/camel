@@ -70,7 +70,7 @@ class A2AConsumerHttpIntegrationTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (context != null) {
             context.stop();
         }

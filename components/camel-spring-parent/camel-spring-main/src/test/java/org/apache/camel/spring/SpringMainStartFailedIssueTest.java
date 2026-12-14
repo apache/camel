@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class SpringMainStartFailedIssueTest extends CamelTestSupport {
 
     @Test
-    public void testStartupFailed() throws Exception {
+    public void testStartupFailed() {
         Main main = new Main();
 
         String[] args = new String[] { "-ac", "org/apache/camel/spring/SpringMainStartFailedIssueTest.xml" };

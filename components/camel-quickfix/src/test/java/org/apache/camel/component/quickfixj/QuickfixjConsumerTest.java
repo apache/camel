@@ -129,7 +129,7 @@ public class QuickfixjConsumerTest extends CamelTestSupport {
                 Mockito.isA(InvalidPayloadException.class));
     }
 
-    private QuickfixjConsumer startConsumer(Processor processor, Session requestSession) throws Exception {
+    private QuickfixjConsumer startConsumer(Processor processor, Session requestSession) {
         QuickfixjEndpoint endpoint = Mockito.mock(QuickfixjEndpoint.class);
         Mockito.when(endpoint.getCamelContext()).thenReturn(context);
 

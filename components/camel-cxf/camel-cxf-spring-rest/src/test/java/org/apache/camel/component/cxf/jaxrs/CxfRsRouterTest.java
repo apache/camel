@@ -83,7 +83,7 @@ public class CxfRsRouterTest extends CamelSpringTestSupport {
     }
 
     @Test
-    public void testEndpointUris() throws Exception {
+    public void testEndpointUris() {
         CxfRsEndpoint cxfRsEndpoint = context.getEndpoint("cxfrs://bean://rsServer", CxfRsEndpoint.class);
         assertEquals("cxfrs://bean://rsServer", cxfRsEndpoint.getEndpointUri(), "Get a wrong endpoint uri");
 

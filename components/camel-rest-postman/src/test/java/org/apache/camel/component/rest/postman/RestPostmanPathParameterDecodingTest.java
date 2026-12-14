@@ -62,7 +62,7 @@ class RestPostmanPathParameterDecodingTest {
             "/v3/pet/caf%C3%A9|café",
             "/v3/pet/X%20Y|X Y",
             "/v3/pet/a%2Fb|a/b" })
-    void testPathParameterIsDecoded(String path, String expected) throws Exception {
+    void testPathParameterIsDecoded(String path, String expected) {
         List<PostmanRequestBinding> bindings
                 = context.getEndpoint("rest-postman:" + COLLECTION, RestPostmanEndpoint.class).resolveBindings();
         DefaultRestPostmanProcessorStrategy strategy = new DefaultRestPostmanProcessorStrategy();

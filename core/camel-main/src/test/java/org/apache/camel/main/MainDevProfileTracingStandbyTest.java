@@ -42,7 +42,7 @@ public class MainDevProfileTracingStandbyTest {
     }
 
     @Test
-    public void testDevProfileTracingCanBeEnabledAtRuntime() throws Exception {
+    public void testDevProfileTracingCanBeEnabledAtRuntime() {
         Main main = new Main();
         main.configure().withProfile("dev");
         main.configure().addRoutesBuilder(new RouteBuilder() {

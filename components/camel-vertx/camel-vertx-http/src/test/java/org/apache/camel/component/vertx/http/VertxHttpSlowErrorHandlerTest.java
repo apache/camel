@@ -37,7 +37,7 @@ public class VertxHttpSlowErrorHandlerTest extends VertxHttpTestSupport {
     }
 
     @Test
-    void slowErrorHandlerDoesNotBlockEventLoop() throws Exception {
+    void slowErrorHandlerDoesNotBlockEventLoop() {
         Exchange result = template.request(getProducerUri() + "/test", null);
         assertFalse(result.isFailed());
         assertFalse(reporter.isEventLoopBlocked());

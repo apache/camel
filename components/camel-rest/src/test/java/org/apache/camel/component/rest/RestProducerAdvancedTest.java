@@ -43,7 +43,7 @@ class RestProducerAdvancedTest {
     private Producer mockProducer;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         component = new RestComponent();
         component.setCamelContext(camelContext);
@@ -52,7 +52,7 @@ class RestProducerAdvancedTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         camelContext.stop();
     }
 
@@ -231,7 +231,7 @@ class RestProducerAdvancedTest {
     }
 
     @Test
-    void testProcessWithExceptionDuringPrepare() throws Exception {
+    void testProcessWithExceptionDuringPrepare() {
         RestEndpoint endpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users?host=localhost");
         // Set query parameters that will cause an exception during parsing
         endpoint.setQueryParameters("invalid=%%");

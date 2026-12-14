@@ -102,7 +102,7 @@ public class CxfRsProducerHeaderTest {
     }
 
     @Test
-    public void testHeaderFilteringAndPropagation() throws Exception {
+    public void testHeaderFilteringAndPropagation() {
         Exchange exchange = camelContext.createProducerTemplate().send("direct://http2", new Processor() {
 
             public void process(Exchange exchange) throws Exception {

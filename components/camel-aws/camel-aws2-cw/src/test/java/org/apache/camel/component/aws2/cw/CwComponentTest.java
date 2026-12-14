@@ -70,7 +70,7 @@ public class CwComponentTest extends CamelTestSupport {
     }
 
     @Test
-    public void listMetrics() throws Exception {
+    public void listMetrics() {
         Exchange exchange = template.send("direct:listMetrics", ExchangePattern.InOut, new Processor() {
             public void process(Exchange exchange) {
                 exchange.getIn().setHeader(Cw2Constants.METRIC_NAMESPACE, "TestNamespace");
@@ -100,7 +100,7 @@ public class CwComponentTest extends CamelTestSupport {
     }
 
     @Test
-    public void describeAlarms() throws Exception {
+    public void describeAlarms() {
         Exchange exchange = template.send("direct:describeAlarms", ExchangePattern.InOut, new Processor() {
             public void process(Exchange exchange) {
                 // No headers needed for basic describe alarms
@@ -115,7 +115,7 @@ public class CwComponentTest extends CamelTestSupport {
     }
 
     @Test
-    public void describeAlarmsForMetric() throws Exception {
+    public void describeAlarmsForMetric() {
         Exchange exchange = template.send("direct:describeAlarmsForMetric", ExchangePattern.InOut, new Processor() {
             public void process(Exchange exchange) {
                 exchange.getIn().setHeader(Cw2Constants.METRIC_NAMESPACE, "TestNamespace");

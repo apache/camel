@@ -412,7 +412,7 @@ class A2ASubTaskTest extends CamelTestSupport {
         return endpoint;
     }
 
-    private A2AEndpoint createEndpointWithTaskStore(String taskId, A2ATaskStore store) throws Exception {
+    private A2AEndpoint createEndpointWithTaskStore(String taskId, A2ATaskStore store) {
         A2AConfiguration config = new A2AConfiguration();
         config.setName("Progress Agent");
         config.setVersion("1.0.0");

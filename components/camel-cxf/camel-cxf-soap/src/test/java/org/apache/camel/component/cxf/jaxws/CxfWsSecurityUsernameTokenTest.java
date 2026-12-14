@@ -300,7 +300,7 @@ class CxfWsSecurityUsernameTokenTest extends CamelTestSupport {
     }
 
     @Test
-    void serverWithoutPassword() throws Exception {
+    void serverWithoutPassword() {
         FailedToStartRouteException e = assertThrows(FailedToStartRouteException.class, () -> {
             context.addRoutes(new RouteBuilder() {
                 @Override

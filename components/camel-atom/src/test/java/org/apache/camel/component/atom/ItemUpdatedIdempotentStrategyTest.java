@@ -52,7 +52,7 @@ public class ItemUpdatedIdempotentStrategyTest {
     }
 
     @Test
-    void testValidEntryWithPubDateFallback() throws ParseException {
+    void testValidEntryWithPubDateFallback() {
         // Arrange
         ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
         Item item = Mockito.mock(Item.class);

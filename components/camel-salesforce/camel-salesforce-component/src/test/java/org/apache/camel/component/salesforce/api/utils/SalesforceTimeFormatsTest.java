@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.salesforce.api.utils;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -90,8 +89,7 @@ public class SalesforceTimeFormatsTest {
 
     @ParameterizedTest
     @MethodSource("cases")
-    public void shouldDeserializeJson(DateTransferObject<?> dto, String json, Class<?> parameterType)
-            throws IOException {
+    public void shouldDeserializeJson(DateTransferObject<?> dto, String json, Class<?> parameterType) {
         final JavaType javaType
                 = TypeFactory.createDefaultInstance().constructParametricType(DateTransferObject.class, parameterType);
 

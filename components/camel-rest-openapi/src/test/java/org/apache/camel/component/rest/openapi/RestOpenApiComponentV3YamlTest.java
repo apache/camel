@@ -18,7 +18,6 @@ package org.apache.camel.component.rest.openapi;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Arrays;
@@ -231,7 +230,7 @@ public class RestOpenApiComponentV3YamlTest extends ManagedCamelTestSupport {
     }
 
     @BeforeAll
-    public static void setupStubs() throws IOException, URISyntaxException {
+    public static void setupStubs() throws IOException {
         petstore.stubFor(get(urlEqualTo("/openapi-v3.yaml")).willReturn(aResponse().withBody(
                 Files.readAllBytes(
                         Paths.get(RestOpenApiComponentV3YamlTest.class.getResource("/openapi-v3.yaml").getPath())))));

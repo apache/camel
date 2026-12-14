@@ -50,7 +50,7 @@ public class JdbcAggregationRepositoryRecoverExistingTest extends AbstractJdbcAg
     }
 
     @Test
-    public void testExisting() throws Exception {
+    public void testExisting() {
         repo.start();
 
         // Store it..

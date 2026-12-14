@@ -35,7 +35,7 @@ class RestApiEndpointTest {
     private RestApiComponent component;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         component = new RestApiComponent();
         component.setCamelContext(camelContext);
@@ -44,30 +44,30 @@ class RestApiEndpointTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         camelContext.stop();
     }
 
     @Test
-    void testDefaultExchangePattern() throws Exception {
+    void testDefaultExchangePattern() {
         RestApiEndpoint endpoint = (RestApiEndpoint) camelContext.getEndpoint("rest-api:api-doc");
         assertThat(endpoint.getExchangePattern()).isEqualTo(ExchangePattern.InOut);
     }
 
     @Test
-    void testIsNotRemote() throws Exception {
+    void testIsNotRemote() {
         RestApiEndpoint endpoint = (RestApiEndpoint) camelContext.getEndpoint("rest-api:api-doc");
         assertThat(endpoint.isRemote()).isFalse();
     }
 
     @Test
-    void testIsLenientProperties() throws Exception {
+    void testIsLenientProperties() {
         RestApiEndpoint endpoint = (RestApiEndpoint) camelContext.getEndpoint("rest-api:api-doc");
         assertThat(endpoint.isLenientProperties()).isTrue();
     }
 
     @Test
-    void testCreateProducerWithoutFactory() throws Exception {
+    void testCreateProducerWithoutFactory() {
         RestApiEndpoint endpoint = (RestApiEndpoint) camelContext.getEndpoint("rest-api:api-doc");
 
         assertThatThrownBy(endpoint::createProducer)
@@ -76,7 +76,7 @@ class RestApiEndpointTest {
     }
 
     @Test
-    void testCreateConsumerWithoutFactory() throws Exception {
+    void testCreateConsumerWithoutFactory() {
         RestApiEndpoint endpoint = (RestApiEndpoint) camelContext.getEndpoint("rest-api:api-doc");
 
         assertThatThrownBy(() -> endpoint.createConsumer(exchange -> {
@@ -86,13 +86,13 @@ class RestApiEndpointTest {
     }
 
     @Test
-    void testPathWithLeadingSlash() throws Exception {
+    void testPathWithLeadingSlash() {
         RestApiEndpoint endpoint = (RestApiEndpoint) camelContext.getEndpoint("rest-api:/api-doc");
         assertThat(endpoint.getPath()).isEqualTo("/api-doc");
     }
 
     @Test
-    void testPathWithNestedPath() throws Exception {
+    void testPathWithNestedPath() {
         RestApiEndpoint endpoint = (RestApiEndpoint) camelContext.getEndpoint("rest-api:api/v2/doc");
         assertThat(endpoint.getPath()).isEqualTo("api/v2/doc");
     }

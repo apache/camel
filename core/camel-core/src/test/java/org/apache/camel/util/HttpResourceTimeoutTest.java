@@ -118,7 +118,7 @@ class HttpResourceTimeoutTest {
 
     @Test
     @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-    void existsGivesUpOnAServerThatNeverAnswers() throws Exception {
+    void existsGivesUpOnAServerThatNeverAnswers() {
         CamelContext context = contextWithReadTimeout("500");
         try {
             Resource resource = ResourceHelper.resolveResource(context, muteUrl());
@@ -133,7 +133,7 @@ class HttpResourceTimeoutTest {
 
     @Test
     @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-    void httpsResourcesAreBoundedToo() throws Exception {
+    void httpsResourcesAreBoundedToo() {
         CamelContext context = contextWithReadTimeout("500");
         try {
             // the https resolver hands back the same HttpResource, so it must inherit the same bound; the handshake
@@ -149,7 +149,7 @@ class HttpResourceTimeoutTest {
 
     @Test
     @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-    void aTimeoutThatIsNotANumberSaysWhichPropertyIsWrong() throws Exception {
+    void aTimeoutThatIsNotANumberSaysWhichPropertyIsWrong() {
         CamelContext context = new DefaultCamelContext();
         Properties properties = new Properties();
         properties.setProperty(DefaultResourceResolvers.HTTP_CONNECT_TIMEOUT_PROPERTY, "10s");

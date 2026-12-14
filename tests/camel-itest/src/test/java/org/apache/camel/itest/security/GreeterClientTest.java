@@ -62,7 +62,7 @@ public class GreeterClientTest {
     @Autowired
     protected CamelContext camelContext;
 
-    protected String sendMessageWithUsernameToken(String username, String password, String message) throws Exception {
+    protected String sendMessageWithUsernameToken(String username, String password, String message) {
         final Service svc = Service.create(WSDL_LOC, SERVICE_QNAME);
         final Greeter greeter = svc.getPort(PORT_QNAME, Greeter.class);
 

@@ -49,7 +49,7 @@ public class MainDurationAliasTest {
     }
 
     @Test
-    public void testDurationDoesNotRequestAiEventCreation() throws Exception {
+    public void testDurationDoesNotRequestAiEventCreation() {
         Main main = new Main();
         try {
             main.configure().withDurationMaxMessages(10);
@@ -69,7 +69,7 @@ public class MainDurationAliasTest {
     }
 
     @Test
-    public void testDurationAsProperty() throws Exception {
+    public void testDurationAsProperty() {
         Main main = new Main();
         main.addInitialProperty("camel.main.duration", "45s");
         main.configure().withDurationMaxMessages(0);

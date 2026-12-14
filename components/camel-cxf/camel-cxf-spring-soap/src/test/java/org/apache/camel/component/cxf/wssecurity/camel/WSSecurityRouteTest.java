@@ -76,7 +76,7 @@ public class WSSecurityRouteTest extends CamelSpringTestSupport {
     }
 
     @Test
-    public void testSignature() throws Exception {
+    public void testSignature() {
         SpringBusFactory bf = new SpringBusFactory();
         URL busFile = WSSecurityRouteTest.class.getResource("../client/wssec.xml");
 
@@ -96,7 +96,7 @@ public class WSSecurityRouteTest extends CamelSpringTestSupport {
     }
 
     @Test
-    public void testUsernameToken() throws Exception {
+    public void testUsernameToken() {
         SpringBusFactory bf = new SpringBusFactory();
         URL busFile = WSSecurityRouteTest.class.getResource("../client/wssec.xml");
 
@@ -116,7 +116,7 @@ public class WSSecurityRouteTest extends CamelSpringTestSupport {
     }
 
     @Test
-    public void testEncryption() throws Exception {
+    public void testEncryption() {
         SpringBusFactory bf = new SpringBusFactory();
         URL busFile = WSSecurityRouteTest.class.getResource("../client/wssec.xml");
 
@@ -136,7 +136,7 @@ public class WSSecurityRouteTest extends CamelSpringTestSupport {
     }
 
     @Test
-    public void testSecurityPolicy() throws Exception {
+    public void testSecurityPolicy() {
         SpringBusFactory bf = new SpringBusFactory();
         URL busFile = WSSecurityRouteTest.class.getResource("../client/wssec.xml");
 

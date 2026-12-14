@@ -39,7 +39,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RunTest extends CamelCommandBaseTestSupport {
 
     @Test
-    public void shouldDefaultToJBangRuntime() throws Exception {
+    public void shouldDefaultToJBangRuntime() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "route.yaml");
 
@@ -47,7 +47,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldParseRuntimeOption() throws Exception {
+    public void shouldParseRuntimeOption() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "--runtime=main", "route.yaml");
         assertThat(command.runtime).isEqualTo(RuntimeType.main);
@@ -66,7 +66,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldParseJavaVersionOption() throws Exception {
+    public void shouldParseJavaVersionOption() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "--java-version=17", "route.yaml");
 
@@ -74,7 +74,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldUseDefaultJavaVersion() throws Exception {
+    public void shouldUseDefaultJavaVersion() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "route.yaml");
 
@@ -82,7 +82,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldParseJavaVersion11() throws Exception {
+    public void shouldParseJavaVersion11() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "--java-version=11", "route.yaml");
 
@@ -90,7 +90,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldParseJavaVersion21() throws Exception {
+    public void shouldParseJavaVersion21() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "--java-version=21", "route.yaml");
 
@@ -161,7 +161,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldParseExampleOption() throws Exception {
+    public void shouldParseExampleOption() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "--example=circuit-breaker");
 
@@ -169,7 +169,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldParseExampleListOption() throws Exception {
+    public void shouldParseExampleListOption() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "--example");
 
@@ -197,7 +197,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void jfrIsDisabledByDefault() throws Exception {
+    void jfrIsDisabledByDefault() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "route.yaml");
 
@@ -205,7 +205,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void jfrFlagEnablesJfr() throws Exception {
+    void jfrFlagEnablesJfr() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "--jfr", "route.yaml");
 
@@ -213,7 +213,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void jfrProfileImpliesJfr() throws Exception {
+    void jfrProfileImpliesJfr() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "--jfr-profile=profile", "route.yaml");
 
@@ -221,7 +221,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void explicitStartFlightRecordingInJvmArgsKeepsJfrEnabled() throws Exception {
+    void explicitStartFlightRecordingInJvmArgsKeepsJfrEnabled() {
         // the explicit recording wins, but --jfr must still enable Camel runtime events in forked projects
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "--jfr",
@@ -231,7 +231,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void jfrFileNameUsesAppName() throws Exception {
+    void jfrFileNameUsesAppName() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "--jfr", "--name=my-app", "route.yaml");
 
@@ -357,7 +357,7 @@ class RunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldParseDataDirOption() throws Exception {
+    public void shouldParseDataDirOption() {
         Run command = new CamelJBangMain().command(new Run());
         CommandLineTestHelper.parse(command, "--source-dir=shop", "--data-dir=inbox,archive");
 

@@ -54,7 +54,7 @@ public class HazelcastIdempotentRepositoryTest extends CamelTestSupport {
     private String key02 = "456";
 
     @BeforeAll
-    void setupHazelcast() throws Exception {
+    void setupHazelcast() {
         Config config = new Config();
         config = hazelcastService.createConfiguration(null, 0, null, "idempotent");
         hazelcastInstance = Hazelcast.newHazelcastInstance(null);
@@ -73,7 +73,7 @@ public class HazelcastIdempotentRepositoryTest extends CamelTestSupport {
     }
 
     @Test
-    public void testAdd() throws Exception {
+    public void testAdd() {
         // ADD first key
         assertTrue(repo.add(key01));
         assertTrue(cache.containsKey(key01));
@@ -88,7 +88,7 @@ public class HazelcastIdempotentRepositoryTest extends CamelTestSupport {
     }
 
     @Test
-    public void testConfirm() throws Exception {
+    public void testConfirm() {
         // ADD first key and confirm
         assertTrue(repo.add(key01));
         assertTrue(repo.confirm(key01));
@@ -98,7 +98,7 @@ public class HazelcastIdempotentRepositoryTest extends CamelTestSupport {
     }
 
     @Test
-    public void testContains() throws Exception {
+    public void testContains() {
         assertFalse(repo.contains(key01));
 
         // ADD key and check again
@@ -108,7 +108,7 @@ public class HazelcastIdempotentRepositoryTest extends CamelTestSupport {
     }
 
     @Test
-    public void testRemove() throws Exception {
+    public void testRemove() {
         // ADD key to remove
         assertTrue(repo.add(key01));
         assertTrue(repo.add(key02));
@@ -120,7 +120,7 @@ public class HazelcastIdempotentRepositoryTest extends CamelTestSupport {
     }
 
     @Test
-    public void testClear() throws Exception {
+    public void testClear() {
         // ADD key to remove
         assertTrue(repo.add(key01));
         assertEquals(1, cache.size());

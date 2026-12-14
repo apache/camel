@@ -196,7 +196,7 @@ public class Ddb2JsonDataTypeTransformerTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void shouldMapEmptyJson() throws Exception {
+    void shouldMapEmptyJson() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setBody("{}");
@@ -213,7 +213,7 @@ public class Ddb2JsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldFailForWrongBodyType() throws Exception {
+    void shouldFailForWrongBodyType() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setBody("Hello");
@@ -364,7 +364,7 @@ public class Ddb2JsonDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataType() throws Exception {
+    public void shouldLookupDataType() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey(DataType.ANY, new DataType(AWS_2_DDB_APPLICATION_JSON_TRANSFORMER)));
         Assertions.assertNotNull(transformer);

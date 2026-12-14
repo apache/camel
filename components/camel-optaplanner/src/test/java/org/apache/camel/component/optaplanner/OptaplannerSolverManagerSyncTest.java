@@ -76,7 +76,7 @@ public class OptaplannerSolverManagerSyncTest extends CamelTestSupport {
         return planningProblem;
     }
 
-    private void assertResults(CloudBalance bestSolution) throws InterruptedException {
+    private void assertResults(CloudBalance bestSolution) {
         assertEquals(4, bestSolution.getComputerList().size());
         assertEquals(12, bestSolution.getProcessList().size());
         assertNotNull(bestSolution.getScore());

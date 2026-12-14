@@ -369,7 +369,7 @@ class OpenAIDecisionsSemanticAdapterTest {
     }
 
     @Test
-    void stoppedContextCannotRestartTheProviderClient() throws Exception {
+    void stoppedContextCannotRestartTheProviderClient() {
         context.stop();
         assertThatThrownBy(() -> adapter.evaluate(evaluation("boolean", Map.of()), "text"))
                 .isInstanceOf(OpenAIDecisionServiceException.class);

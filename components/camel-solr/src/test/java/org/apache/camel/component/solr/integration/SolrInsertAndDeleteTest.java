@@ -102,7 +102,7 @@ public class SolrInsertAndDeleteTest extends SolrTestSupport {
     }
 
     @Test
-    public void testInsertHeaderDoesNotDeleteTheIdsOfTheBody() throws Exception {
+    public void testInsertHeaderDoesNotDeleteTheIdsOfTheBody() {
         // the operation of the header wins over the type of the body: a List of ids does not turn an insert into a delete,
         // and as the ids are not documents, the insert fails
         solrInsertTestEntry(TEST_ID);
@@ -121,7 +121,7 @@ public class SolrInsertAndDeleteTest extends SolrTestSupport {
     }
 
     @Test
-    public void testInsertOptionDoesNotDeleteTheIdsOfTheBody() throws Exception {
+    public void testInsertOptionDoesNotDeleteTheIdsOfTheBody() {
         // the operation of the endpoint wins over the type of the body as well
         solrInsertTestEntry(TEST_ID);
         solrCommit();

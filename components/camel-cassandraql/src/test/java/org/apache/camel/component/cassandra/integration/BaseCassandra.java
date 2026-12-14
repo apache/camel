@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.cassandra.integration;
 
-import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.file.Paths;
 import java.time.Duration;
@@ -61,7 +60,7 @@ public abstract class BaseCassandra implements ConfigurableRoute, CamelTestSuppo
         executeScript("BasicDataSet.cql");
     }
 
-    public void executeScript(String pathToScript) throws IOException {
+    public void executeScript(String pathToScript) {
         String s = IOHelper.stripLineComments(Paths.get("src/test/resources/" + pathToScript), "--", true);
         String[] statements = s.split(";");
         for (int i = 0; i < statements.length; i++) {
@@ -76,7 +75,7 @@ public abstract class BaseCassandra implements ConfigurableRoute, CamelTestSuppo
     }
 
     @AfterEach
-    protected void doPostTearDown() throws Exception {
+    protected void doPostTearDown() {
         try {
             if (session != null) {
                 session.close();

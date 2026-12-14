@@ -188,7 +188,7 @@ class NatsConsumerJetStreamPushStopTest extends CamelTestSupport {
     }
 
     @Test
-    void stopWhileSubscribingIsNotReportedAsAnError() throws Exception {
+    void stopWhileSubscribingIsNotReportedAsAnError() {
         DefaultConsumer consumer = (DefaultConsumer) context.getRoute("orders").getConsumer();
         ServiceHelper.stopService(consumer);
         List<Throwable> reported = new CopyOnWriteArrayList<>();
@@ -222,7 +222,7 @@ class NatsConsumerJetStreamPushStopTest extends CamelTestSupport {
     }
 
     @Test
-    void stopBeforeTheRunSetsItsDispatcherClosesThatDispatcherBeforeItSubscribes() throws Exception {
+    void stopBeforeTheRunSetsItsDispatcherClosesThatDispatcherBeforeItSubscribes() {
         DefaultConsumer consumer = (DefaultConsumer) context.getRoute("orders").getConsumer();
         ServiceHelper.stopService(consumer);
         assertEquals(1, server.closedDispatchers(), "the stop closes the dispatcher of the first run");

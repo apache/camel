@@ -42,7 +42,7 @@ public class JdbcCachedMessageIdRepositoryFailedInsertTest {
     private JdbcCachedMessageIdRepository repository;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         dataSource = new EmbeddedDatabaseBuilder()
                 .setType(EmbeddedDatabaseType.H2)
                 .generateUniqueName(true)
@@ -53,7 +53,7 @@ public class JdbcCachedMessageIdRepositoryFailedInsertTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         if (repository != null) {
             repository.stop();
         }

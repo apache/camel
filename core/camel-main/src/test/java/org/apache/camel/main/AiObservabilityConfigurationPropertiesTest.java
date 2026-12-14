@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class AiObservabilityConfigurationPropertiesTest {
 
     @Test
-    void shouldDisableGenAiObservabilityViaMainConfiguration() throws Exception {
+    void shouldDisableGenAiObservabilityViaMainConfiguration() {
         Main main = new Main();
         main.configure().aiObservability().withEnabled(false);
 
@@ -75,7 +75,7 @@ class AiObservabilityConfigurationPropertiesTest {
     }
 
     @Test
-    void shouldDisableGenAiObservabilityViaApplicationProperties() throws Exception {
+    void shouldDisableGenAiObservabilityViaApplicationProperties() {
         Main main = new Main();
         main.setDefaultPropertyPlaceholderLocation("classpath:ai-observability.properties");
 
@@ -89,7 +89,7 @@ class AiObservabilityConfigurationPropertiesTest {
     }
 
     @Test
-    void shouldSetLevelAndContentMaxLengthViaMainConfiguration() throws Exception {
+    void shouldSetLevelAndContentMaxLengthViaMainConfiguration() {
         Main main = new Main();
         main.configure().aiObservability().withLevel("full").withContentMaxLength(512);
 
@@ -104,7 +104,7 @@ class AiObservabilityConfigurationPropertiesTest {
     }
 
     @Test
-    void shouldSetLevelViaProperties() throws Exception {
+    void shouldSetLevelViaProperties() {
         Main main = new Main();
         main.addInitialProperty("camel.aiObservability.level", "detailed");
 
@@ -119,7 +119,7 @@ class AiObservabilityConfigurationPropertiesTest {
     }
 
     @Test
-    void shouldDeferToFrameworkByDefaultAndAllowTurningItOff() throws Exception {
+    void shouldDeferToFrameworkByDefaultAndAllowTurningItOff() {
         Main main = new Main();
         main.start();
         try {
@@ -139,7 +139,7 @@ class AiObservabilityConfigurationPropertiesTest {
     }
 
     @Test
-    void shouldUseBasicLevelByDefault() throws Exception {
+    void shouldUseBasicLevelByDefault() {
         Main main = new Main();
         main.start();
 
@@ -151,7 +151,7 @@ class AiObservabilityConfigurationPropertiesTest {
     }
 
     @Test
-    void shouldEnableGenAiObservabilityByDefault() throws Exception {
+    void shouldEnableGenAiObservabilityByDefault() {
         Main main = new Main();
         main.start();
 
@@ -163,7 +163,7 @@ class AiObservabilityConfigurationPropertiesTest {
     }
 
     @Test
-    void shouldLeaveUnknownAiObservabilityPropertyWhenFailFastIsDisabled() throws Exception {
+    void shouldLeaveUnknownAiObservabilityPropertyWhenFailFastIsDisabled() {
         DefaultCamelContext context = new DefaultCamelContext();
         MainConfigurationProperties mainConfig = new MainConfigurationProperties();
         AiObservabilityConfigurationProperties config = mainConfig.aiObservability();
@@ -179,7 +179,7 @@ class AiObservabilityConfigurationPropertiesTest {
     }
 
     @Test
-    void shouldLeaveOnlyUnknownAiObservabilityPropertyWhenKnownPropertyIsPresent() throws Exception {
+    void shouldLeaveOnlyUnknownAiObservabilityPropertyWhenKnownPropertyIsPresent() {
         DefaultCamelContext context = new DefaultCamelContext();
         MainConfigurationProperties mainConfig = new MainConfigurationProperties();
         AiObservabilityConfigurationProperties config = mainConfig.aiObservability();
@@ -211,7 +211,7 @@ class AiObservabilityConfigurationPropertiesTest {
     }
 
     @Test
-    void shouldIgnoreUnknownAiObservabilityPropertyWhenFailFastIsDisabled() throws Exception {
+    void shouldIgnoreUnknownAiObservabilityPropertyWhenFailFastIsDisabled() {
         Main main = new Main();
         main.configure().withAutoConfigurationFailFast(false);
         main.addInitialProperty("camel.aiObservability.enabled", "false");
@@ -227,7 +227,7 @@ class AiObservabilityConfigurationPropertiesTest {
     }
 
     @Test
-    void shouldIgnoreUnknownAiObservabilityPropertyFromPropertiesFileWhenFailFastIsDisabled() throws Exception {
+    void shouldIgnoreUnknownAiObservabilityPropertyFromPropertiesFileWhenFailFastIsDisabled() {
         Main main = new Main();
         main.configure().withAutoConfigurationFailFast(false);
         main.setDefaultPropertyPlaceholderLocation("classpath:ai-observability-unknown.properties");
@@ -242,7 +242,7 @@ class AiObservabilityConfigurationPropertiesTest {
     }
 
     @Test
-    void shouldConsumeKnownAiObservabilityPropertyWithoutLeavingItForWarning() throws Exception {
+    void shouldConsumeKnownAiObservabilityPropertyWithoutLeavingItForWarning() {
         DefaultCamelContext context = new DefaultCamelContext();
         MainConfigurationProperties mainConfig = new MainConfigurationProperties();
         AiObservabilityConfigurationProperties config = mainConfig.aiObservability();

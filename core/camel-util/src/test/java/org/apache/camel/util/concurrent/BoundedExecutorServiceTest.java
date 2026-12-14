@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class BoundedExecutorServiceTest {
 
     @Test
-    public void testCallerRunsOnTimeout() throws Exception {
+    public void testCallerRunsOnTimeout() {
         var delegate = Executors.newCachedThreadPool();
         var sized = new BoundedExecutorService(
                 delegate, 1, 200, TimeUnit.MILLISECONDS, false, ThreadPoolRejectedPolicy.CallerRuns);
@@ -71,7 +71,7 @@ public class BoundedExecutorServiceTest {
     }
 
     @Test
-    public void testAbortOnTimeout() throws Exception {
+    public void testAbortOnTimeout() {
         var delegate = Executors.newCachedThreadPool();
         var sized = new BoundedExecutorService(
                 delegate, 1, 200, TimeUnit.MILLISECONDS, false, ThreadPoolRejectedPolicy.Abort);

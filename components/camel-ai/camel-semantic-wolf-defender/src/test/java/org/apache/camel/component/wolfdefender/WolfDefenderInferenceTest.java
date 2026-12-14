@@ -78,7 +78,7 @@ class WolfDefenderInferenceTest {
     }
 
     @Test
-    void invalidGraphAndTokenizerFailAtStartup(@TempDir Path directory) throws Exception {
+    void invalidGraphAndTokenizerFailAtStartup(@TempDir Path directory) {
         assertThatThrownBy(() -> new WolfDefenderInference(resource("cancellation.onnx.bin"), resource("tokenizer.json"), 1))
                 .hasMessageContaining("Expected input_ids");
         assertThatThrownBy(

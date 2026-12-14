@@ -49,7 +49,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSADD() throws Exception {
+    public void shouldExecuteSADD() {
         when(setOperations.add(anyString(), any())).thenReturn(null);
 
         Object result = sendHeaders(
@@ -63,7 +63,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSCARD() throws Exception {
+    public void shouldExecuteSCARD() {
         when(setOperations.size(anyString())).thenReturn(2L);
 
         Object result = sendHeaders(
@@ -75,7 +75,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSDIFF() throws Exception {
+    public void shouldExecuteSDIFF() {
         Set<String> difference = new HashSet<>();
         difference.add("a");
         difference.add("b");
@@ -94,7 +94,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSDIFFSTORE() throws Exception {
+    public void shouldExecuteSDIFFSTORE() {
         Set<String> keys = new HashSet<>();
         keys.add("key2");
         keys.add("key3");
@@ -108,7 +108,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSINTER() throws Exception {
+    public void shouldExecuteSINTER() {
         Set<String> difference = new HashSet<>();
         difference.add("a");
         difference.add("b");
@@ -127,7 +127,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSINTERSTORE() throws Exception {
+    public void shouldExecuteSINTERSTORE() {
         Set<String> keys = new HashSet<>();
         keys.add("key2");
         keys.add("key3");
@@ -141,7 +141,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSMEMBERS() throws Exception {
+    public void shouldExecuteSMEMBERS() {
         Set<String> keys = new HashSet<>();
         keys.add("key2");
         keys.add("key3");
@@ -157,7 +157,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSMOVE() throws Exception {
+    public void shouldExecuteSMOVE() {
         sendHeaders(
                 RedisConstants.COMMAND, "SMOVE",
                 RedisConstants.KEY, "key",
@@ -168,7 +168,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSPOP() throws Exception {
+    public void shouldExecuteSPOP() {
         String field = "value";
         when(setOperations.pop(anyString())).thenReturn(field);
 
@@ -181,7 +181,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSRANDMEMBER() throws Exception {
+    public void shouldExecuteSRANDMEMBER() {
         String field = "value";
         when(setOperations.randomMember(anyString())).thenReturn(field);
 
@@ -194,7 +194,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSREM() throws Exception {
+    public void shouldExecuteSREM() {
         when(setOperations.remove(anyString(), any())).thenReturn(Long.valueOf(1));
 
         Object result = sendHeaders(
@@ -207,7 +207,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSUNION() throws Exception {
+    public void shouldExecuteSUNION() {
         Set<String> resultKeys = new HashSet<>();
         resultKeys.add("key2");
         resultKeys.add("key3");
@@ -228,7 +228,7 @@ public class RedisSetTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteSUNIONSTORE() throws Exception {
+    public void shouldExecuteSUNIONSTORE() {
         Set<String> keys = new HashSet<>();
         keys.add("key2");
         keys.add("key4");

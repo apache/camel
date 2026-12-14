@@ -32,7 +32,7 @@ class OpenFgaEndpointConfigurationTest extends CamelTestSupport {
     @BindToRegistry("fgaClient")
     private final OpenFgaClient client = mock(OpenFgaClient.class);
 
-    private OpenFgaEndpoint endpoint(String uri) throws Exception {
+    private OpenFgaEndpoint endpoint(String uri) {
         OpenFgaEndpoint endpoint = context.getEndpoint(uri, OpenFgaEndpoint.class);
         endpoint.start();
         return endpoint;

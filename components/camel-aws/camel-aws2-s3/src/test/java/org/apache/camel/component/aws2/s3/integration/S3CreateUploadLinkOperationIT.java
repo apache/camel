@@ -38,7 +38,7 @@ public class S3CreateUploadLinkOperationIT extends Aws2S3Base {
     private MockEndpoint result;
 
     @Test
-    public void createUploadLink() throws Exception {
+    public void createUploadLink() {
         // First upload an object
         template.send("direct:addObject", exchange -> {
             exchange.getIn().setHeader(AWS2S3Constants.KEY, "test-upload-key");

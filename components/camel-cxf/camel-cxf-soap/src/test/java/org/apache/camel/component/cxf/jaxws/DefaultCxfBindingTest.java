@@ -83,7 +83,7 @@ public class DefaultCxfBindingTest {
     private DefaultCamelContext context;
 
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         context = new DefaultCamelContext();
         context.start();
     }

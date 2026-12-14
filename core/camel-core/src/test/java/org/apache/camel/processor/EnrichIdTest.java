@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 public class EnrichIdTest extends ContextTestSupport {
 
     @Test
-    public void testEnrichId() throws Exception {
+    public void testEnrichId() {
         Assertions.assertInstanceOf(Enricher.class, context.getProcessor("Enriching something"));
         Assertions.assertInstanceOf(LogProcessor.class, context.getProcessor("After enrich"));
         Assertions.assertInstanceOf(SetBodyProcessor.class, context.getProcessor("Setting body"));

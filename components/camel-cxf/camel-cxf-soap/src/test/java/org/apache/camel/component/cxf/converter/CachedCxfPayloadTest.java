@@ -74,7 +74,7 @@ public class CachedCxfPayloadTest extends ExchangeTestSupport {
 
     @Test
     public void testCachedCxfPayloadStaxSource()
-            throws TypeConversionException, NoTypeConversionAvailableException, IOException {
+            throws TypeConversionException, IOException {
         XMLStreamReader streamReader = StaxUtils.createXMLStreamReader(new StreamSource(new StringReader(PAYLOAD)));
         StaxSource source = new StaxSource(streamReader);
         doTest(source, PAYLOAD);

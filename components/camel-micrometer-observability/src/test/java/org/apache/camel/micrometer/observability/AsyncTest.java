@@ -16,7 +16,6 @@
  */
 package org.apache.camel.micrometer.observability;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -40,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class AsyncTest extends MicrometerObservabilityTracerPropagationTestSupport {
 
     @Test
-    void testRouteMultipleRequests() throws InterruptedException, IOException {
+    void testRouteMultipleRequests() throws InterruptedException {
         int j = 10;
         MockEndpoint mock = getMockEndpoint("mock:end");
         mock.expectedMessageCount(j);

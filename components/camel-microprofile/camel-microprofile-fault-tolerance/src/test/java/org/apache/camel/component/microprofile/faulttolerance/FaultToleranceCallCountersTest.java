@@ -99,7 +99,7 @@ public class FaultToleranceCallCountersTest extends CamelTestSupport {
     }
 
     @Test
-    public void testTimedOutWithoutFallbackCounter() throws Exception {
+    public void testTimedOutWithoutFallbackCounter() {
         // no onFallback: the timeout fails the exchange, and the counter is kept on that path too
         Exchange result = template.request("direct:slowNoFallback", e -> e.getMessage().setBody("Hello World"));
 

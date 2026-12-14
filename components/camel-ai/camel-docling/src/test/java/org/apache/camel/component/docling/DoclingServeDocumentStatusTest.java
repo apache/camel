@@ -368,7 +368,7 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
     }
 
     @Test
-    void checkConversionStatusReportsAFailedDocumentAsAFailedTask() throws Exception {
+    void checkConversionStatusReportsAFailedDocumentAsAFailedTask() {
         pendingAsyncTasks().put("task-failure", new AsyncTaskEntry("task-failure", completed("failure", null), "markdown"));
 
         Exchange exchange = template.send("docling:convert?operation=CHECK_CONVERSION_STATUS&useDoclingServe=true", e -> {
@@ -390,7 +390,7 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
     }
 
     @Test
-    void checkConversionStatusKeepsThePartialContentAndSetsTheDocumentHeaders() throws Exception {
+    void checkConversionStatusKeepsThePartialContentAndSetsTheDocumentHeaders() {
         pendingAsyncTasks().put("task-partial",
                 new AsyncTaskEntry("task-partial", completed("partial_success", "# Page 1 only"), "markdown"));
 
@@ -412,7 +412,7 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
     }
 
     @Test
-    void checkConversionStatusReportsAPartialDocumentAsAFailedTaskWithFailOnPartialSuccess() throws Exception {
+    void checkConversionStatusReportsAPartialDocumentAsAFailedTaskWithFailOnPartialSuccess() {
         pendingAsyncTasks().put("task-partial",
                 new AsyncTaskEntry("task-partial", completed("partial_success", "# Page 1 only"), "markdown"));
 

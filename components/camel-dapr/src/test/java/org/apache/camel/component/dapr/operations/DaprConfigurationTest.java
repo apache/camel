@@ -54,7 +54,7 @@ public class DaprConfigurationTest extends CamelTestSupport {
     private DaprEndpoint endpoint;
 
     @Test
-    void testInvokeBinding() throws Exception {
+    void testInvokeBinding() {
         final Map<String, ConfigurationItem> mockResponse = Map.of("myKey", new ConfigurationItem("myKey", "myVal", "myVer"));
         final Map<String, String> mockBody = Map.of("myKey", "myVal");
 

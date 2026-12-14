@@ -102,7 +102,7 @@ public class FileToCxfMessageDataFormatTest extends CamelSpringTestSupport {
         assertTrue(out.contains("echo Camel"), "Should invoke the echo operation");
     }
 
-    private String createBody() throws Exception {
+    private String createBody() {
         return """
                 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cxf="http://cxf.component.camel.apache.org/">
                    <soapenv:Header/>

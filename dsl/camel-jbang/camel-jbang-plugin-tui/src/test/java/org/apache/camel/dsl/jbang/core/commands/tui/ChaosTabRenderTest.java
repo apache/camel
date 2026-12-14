@@ -90,7 +90,7 @@ class ChaosTabRenderTest {
     private IntegrationInfo info;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         Theme.resetForTesting();
         info = new IntegrationInfo();
         info.pid = "1234";

@@ -36,7 +36,7 @@ public class MultiServletConsumerTest extends ServletCamelRouterTestSupport {
     }
 
     @Test
-    public void testMultiServletsConsumersCannotAccessEachOther() throws Exception {
+    public void testMultiServletsConsumersCannotAccessEachOther() {
         HttpNotFoundException e = assertThrows(HttpNotFoundException.class,
                 () -> getService("/services2/hello?name=Camel"));
         assertEquals(404, e.getResponseCode());

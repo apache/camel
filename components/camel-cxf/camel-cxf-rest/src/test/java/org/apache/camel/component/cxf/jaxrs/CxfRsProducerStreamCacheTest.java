@@ -130,7 +130,7 @@ public class CxfRsProducerStreamCacheTest extends CamelTestSupport {
     }
 
     @Test
-    public void testProducerStreamCacheWithCxfrs() throws InterruptedException {
+    public void testProducerStreamCacheWithCxfrs() {
         final String payload = "hello-cxfrs-producer-stream-cache";
         InputStream body = new ByteArrayInputStream(payload.getBytes(StandardCharsets.UTF_8));
 

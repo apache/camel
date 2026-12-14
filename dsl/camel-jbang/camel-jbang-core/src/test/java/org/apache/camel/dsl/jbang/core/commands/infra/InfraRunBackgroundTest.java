@@ -135,7 +135,7 @@ class InfraRunBackgroundTest extends InfraCommandTestSupport {
     }
 
     @Test
-    void aServiceStillStartingIsLeftRunning() throws Exception {
+    void aServiceStillStartingIsLeftRunning() {
         InfraRun infraRun = infraRun();
         infraRun.backgroundWait = 500;
 

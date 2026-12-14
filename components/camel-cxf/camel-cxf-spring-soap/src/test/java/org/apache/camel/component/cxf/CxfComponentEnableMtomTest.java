@@ -44,7 +44,7 @@ public class CxfComponentEnableMtomTest {
     private CamelContext context;
 
     @Test
-    public void testIsMtomEnabledEnabledThroughBeanSetter() throws InterruptedException {
+    public void testIsMtomEnabledEnabledThroughBeanSetter() {
         Endpoint endpoint = context.getEndpoint("cxf:bean:mtomByBeanSetter");
 
         assertTrue(endpoint instanceof CxfEndpoint, "CXF Endpoint not found");
@@ -53,7 +53,7 @@ public class CxfComponentEnableMtomTest {
     }
 
     @Test
-    public void testIsMtomEnabledEnabledThroughBeanProperties() throws InterruptedException {
+    public void testIsMtomEnabledEnabledThroughBeanProperties() {
         Endpoint endpoint = context.getEndpoint("cxf:bean:mtomByBeanProperties");
 
         assertTrue(endpoint instanceof CxfEndpoint, "CXF Endpoint not found");
@@ -62,7 +62,7 @@ public class CxfComponentEnableMtomTest {
     }
 
     @Test
-    public void testIsMtomEnabledEnabledThroughURIProperties() throws InterruptedException {
+    public void testIsMtomEnabledEnabledThroughURIProperties() {
         Endpoint endpoint = context.getEndpoint("cxf:bean:mtomByURIProperties?properties.mtom-enabled=true");
 
         assertTrue(endpoint instanceof CxfEndpoint, "CXF Endpoint not found");
@@ -71,7 +71,7 @@ public class CxfComponentEnableMtomTest {
     }
 
     @Test
-    public void testIsMtomEnabledEnabledThroughQueryParameters() throws InterruptedException {
+    public void testIsMtomEnabledEnabledThroughQueryParameters() {
         Endpoint endpoint = context.getEndpoint("cxf:bean:mtomByQueryParameters?mtomEnabled=true");
 
         assertTrue(endpoint instanceof CxfEndpoint, "CXF Endpoint not found");

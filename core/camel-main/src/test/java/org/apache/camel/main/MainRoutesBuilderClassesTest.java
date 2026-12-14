@@ -49,7 +49,7 @@ public class MainRoutesBuilderClassesTest {
     }
 
     @Test
-    public void testUnknownClassIsIgnoredWithRoutesCollectorIgnoreLoadingError() throws Exception {
+    public void testUnknownClassIsIgnoredWithRoutesCollectorIgnoreLoadingError() {
         Main main = new Main();
         try {
             main.configure().withRoutesBuilderClasses("com.example.MyRoutez," + MY_ROUTE);
@@ -62,7 +62,7 @@ public class MainRoutesBuilderClassesTest {
     }
 
     @Test
-    public void testClassNamesAreTrimmed() throws Exception {
+    public void testClassNamesAreTrimmed() {
         Main main = new Main();
         try {
             main.configure().withRoutesBuilderClasses(" " + MY_ROUTE + " , ");

@@ -69,7 +69,7 @@ public class Plc4XPollEnrichDoStartReproducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void directGetEndpointCachingProbe() throws Exception {
+    public void directGetEndpointCachingProbe() {
         String uri = "plc4x:mock:s7-probe?autoReconnect=true&tag.var1=RAW(%DB1.DBX0.0:BOOL)";
 
         Endpoint first = context.getEndpoint(uri);

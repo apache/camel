@@ -228,7 +228,7 @@ public class PatternRecipesYamlValidationTest {
         assertEquals(expectedRecipeIds, seenIds);
     }
 
-    private static List<JsonObject> loadRecipes() throws Exception {
+    private static List<JsonObject> loadRecipes() {
         CamelCatalog catalog = new DefaultCamelCatalog();
         String json = catalog.patternRecipesJSon();
         assertNotNull(json, "patternRecipesJSon() must expose the packaged recipes resource");

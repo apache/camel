@@ -61,7 +61,7 @@ public class PrinterProducerBodyTest {
     private PrinterProducer producer;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         context = new DefaultCamelContext();
         context.start();
 

@@ -337,7 +337,7 @@ class NettyTimeoutCorrelationManagerSharedTest extends CamelTestSupport {
     }
 
     @Test
-    void testStateCompletedByTheDrainWhilePuttingIsCompletedOnce() throws Exception {
+    void testStateCompletedByTheDrainWhilePuttingIsCompletedOnce() {
         // the manager stops right after the state is put: the drain of the stop completes it with a timeout, so
         // putState must not fail it as well, or the producer would complete the exchange a second time
         HookCorrelationManager manager = new HookCorrelationManager(context);

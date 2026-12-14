@@ -46,7 +46,7 @@ public class AWS2SQSCloudEventDataTypeTransformerTest {
     private final AWS2SQSCloudEventDataTypeTransformer transformer = new AWS2SQSCloudEventDataTypeTransformer();
 
     @Test
-    void shouldMapToCloudEvent() throws Exception {
+    void shouldMapToCloudEvent() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setHeader(Sqs2Constants.QUEUE_NAME, "myQueue");
@@ -64,7 +64,7 @@ public class AWS2SQSCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theSourceIsNotTheReceiptHandle() throws Exception {
+    void theSourceIsNotTheReceiptHandle() {
         // CAMEL-26300: the receipt handle changes each time a message is received, so it names no source
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader(Sqs2Constants.RECEIPT_HANDLE, "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0a");
@@ -76,7 +76,7 @@ public class AWS2SQSCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("aws2-sqs:application-cloudevents"));
         Assertions.assertNotNull(transformer);
@@ -85,7 +85,7 @@ public class AWS2SQSCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, and the same body after, as transformerOut says
         BodyTypes bodyTypes = AWS2SQSCloudEventDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

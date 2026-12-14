@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class SpringRabbitPollingConsumerTest extends CamelTestSupport {
 
     @Test
-    void multipleQueuesShouldBeRejected() throws Exception {
+    void multipleQueuesShouldBeRejected() {
         SpringRabbitMQEndpoint endpoint
                 = context.getEndpoint("spring-rabbitmq:default?queues=q1,q2", SpringRabbitMQEndpoint.class);
         CachingConnectionFactory cf = new CachingConnectionFactory("localhost");

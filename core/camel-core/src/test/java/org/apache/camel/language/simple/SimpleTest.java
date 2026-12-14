@@ -819,7 +819,7 @@ public class SimpleTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testOnglOnExchangePropertiesWithBracket() throws Exception {
+    public void testOnglOnExchangePropertiesWithBracket() {
         assertOnglOnExchangePropertiesWithBracket("order");
         assertOnglOnExchangePropertiesWithBracket("purchase.order");
         assertOnglOnExchangePropertiesWithBracket("foo.bar.qux");

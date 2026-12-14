@@ -191,7 +191,7 @@ class VertxMqttProducerTest {
     }
 
     @Test
-    void aFullInflightQueueFailsTheMessage() throws Exception {
+    void aFullInflightQueueFailsTheMessage() {
         broker.acknowledgePublications(false);
         final String uri = uri("a", "&maxInflightQueue=1&ackTimeout=30");
         final CompletableFuture<Exchange> first = template.asyncSend(uri, exchange -> exchange.getMessage().setBody("1"));

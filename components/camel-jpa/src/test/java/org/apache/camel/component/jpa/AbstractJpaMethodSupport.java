@@ -43,7 +43,7 @@ public class AbstractJpaMethodSupport extends CamelTestSupport {
         }
     }
 
-    protected void setUp(String endpointUri) throws Exception {
+    protected void setUp(String endpointUri) {
         endpoint = context.getEndpoint(endpointUri, JpaEndpoint.class);
 
         if (endpoint.getTransactionStrategy() instanceof DefaultTransactionStrategy strategy) {

@@ -55,7 +55,7 @@ class McpServerMainOAuthModernTest {
     private static Main main;
 
     @BeforeAll
-    static void startMain() throws Exception {
+    static void startMain() {
         portRef = AvailablePortFinder.find();
         int port = portRef.getPort();
         main = new Main();

@@ -51,7 +51,7 @@ public class CxfDispatchPayloadTest extends CxfDispatchTestSupport {
     }
 
     @Test
-    public void testDispatchPayload() throws Exception {
+    public void testDispatchPayload() {
         final String name = "Tila";
         Exchange exchange = sendJaxWsDispatchPayload(name, false);
         assertEquals(false, exchange.isFailed(), "The request should be handled sucessfully");
@@ -64,7 +64,7 @@ public class CxfDispatchPayloadTest extends CxfDispatchTestSupport {
     }
 
     @Test
-    public void testDispatchPayloadOneway() throws Exception {
+    public void testDispatchPayloadOneway() {
         final String name = "Tila";
         Exchange exchange = sendJaxWsDispatchPayload(name, true);
         assertEquals(false, exchange.isFailed(), "The request should be handled sucessfully");

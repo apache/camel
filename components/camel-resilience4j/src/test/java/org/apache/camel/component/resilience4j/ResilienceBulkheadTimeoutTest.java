@@ -57,7 +57,7 @@ public class ResilienceBulkheadTimeoutTest extends CamelTestSupport {
         doTestBulkheadWithTimeout("direct:async", "cbAsync");
     }
 
-    private void doTestBulkheadWithTimeout(String uri, String id) throws Exception {
+    private void doTestBulkheadWithTimeout(String uri, String id) {
         // the first call times out and gets the fallback, but it is still running against the slow service
         Exchange first = template.request(uri, e -> e.getMessage().setBody("Hello 1"));
         assertEquals("Fallback message", first.getMessage().getBody());

@@ -35,7 +35,7 @@ public class MllpSocketBufferReadFromTest extends SocketBufferTestSupport {
 
     @Override
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         super.setUp();
 
         socketStub = new SocketStub();

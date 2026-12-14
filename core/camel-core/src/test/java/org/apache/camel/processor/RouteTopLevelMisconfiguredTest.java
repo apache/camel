@@ -31,7 +31,7 @@ public class RouteTopLevelMisconfiguredTest extends ContextTestSupport {
     }
 
     @Test
-    public void testInvalidOnException() throws Exception {
+    public void testInvalidOnException() {
         IllegalArgumentException exception
                 = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteBuilder() {
                     @Override
@@ -44,7 +44,7 @@ public class RouteTopLevelMisconfiguredTest extends ContextTestSupport {
     }
 
     @Test
-    public void testInvalidOnCompletion() throws Exception {
+    public void testInvalidOnCompletion() {
         IllegalArgumentException exception
                 = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteBuilder() {
                     @Override
@@ -56,7 +56,7 @@ public class RouteTopLevelMisconfiguredTest extends ContextTestSupport {
     }
 
     @Test
-    public void testInvalidTransacted() throws Exception {
+    public void testInvalidTransacted() {
         IllegalArgumentException exception
                 = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteBuilder() {
                     @Override

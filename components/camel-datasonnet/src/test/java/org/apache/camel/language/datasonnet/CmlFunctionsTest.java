@@ -140,37 +140,37 @@ public class CmlFunctionsTest extends CamelTestSupport {
     // ---- Null handling tests ----
 
     @Test
-    public void testDefaultValNull() throws Exception {
+    public void testDefaultValNull() {
         Object result = sendAndGetResult("direct:defaultVal-null", "");
         assertEquals("fallback", result);
     }
 
     @Test
-    public void testDefaultValPresent() throws Exception {
+    public void testDefaultValPresent() {
         Object result = sendAndGetResult("direct:defaultVal-present", "");
         assertEquals("hello", result);
     }
 
     @Test
-    public void testIsEmptyNull() throws Exception {
+    public void testIsEmptyNull() {
         Object result = sendAndGetResult("direct:isEmpty-null", "");
         assertEquals(true, result);
     }
 
     @Test
-    public void testIsEmptyEmptyString() throws Exception {
+    public void testIsEmptyEmptyString() {
         Object result = sendAndGetResult("direct:isEmpty-emptyString", "");
         assertEquals(true, result);
     }
 
     @Test
-    public void testIsEmptyNonEmpty() throws Exception {
+    public void testIsEmptyNonEmpty() {
         Object result = sendAndGetResult("direct:isEmpty-nonEmpty", "");
         assertEquals(false, result);
     }
 
     @Test
-    public void testIsEmptyEmptyArray() throws Exception {
+    public void testIsEmptyEmptyArray() {
         Object result = sendAndGetResult("direct:isEmpty-emptyArray", "");
         assertEquals(true, result);
     }
@@ -178,55 +178,55 @@ public class CmlFunctionsTest extends CamelTestSupport {
     // ---- Type coercion tests ----
 
     @Test
-    public void testToIntegerString() throws Exception {
+    public void testToIntegerString() {
         Object result = sendAndGetResult("direct:toInteger-string", "");
         assertEquals(42, result);
     }
 
     @Test
-    public void testToIntegerNum() throws Exception {
+    public void testToIntegerNum() {
         Object result = sendAndGetResult("direct:toInteger-num", "");
         assertEquals(3, result);
     }
 
     @Test
-    public void testToIntegerNull() throws Exception {
+    public void testToIntegerNull() {
         Object result = sendAndGetResult("direct:toInteger-null", "");
         assertNull(result);
     }
 
     @Test
-    public void testToDecimalString() throws Exception {
+    public void testToDecimalString() {
         Object result = sendAndGetResult("direct:toDecimal-string", "");
         assertEquals(3.14, result);
     }
 
     @Test
-    public void testToBooleanTrue() throws Exception {
+    public void testToBooleanTrue() {
         Object result = sendAndGetResult("direct:toBoolean-true", "");
         assertEquals(true, result);
     }
 
     @Test
-    public void testToBooleanYes() throws Exception {
+    public void testToBooleanYes() {
         Object result = sendAndGetResult("direct:toBoolean-yes", "");
         assertEquals(true, result);
     }
 
     @Test
-    public void testToBooleanFalse() throws Exception {
+    public void testToBooleanFalse() {
         Object result = sendAndGetResult("direct:toBoolean-false", "");
         assertEquals(false, result);
     }
 
     @Test
-    public void testToBooleanZero() throws Exception {
+    public void testToBooleanZero() {
         Object result = sendAndGetResult("direct:toBoolean-zero", "");
         assertEquals(false, result);
     }
 
     @Test
-    public void testToBooleanNum() throws Exception {
+    public void testToBooleanNum() {
         Object result = sendAndGetResult("direct:toBoolean-num", "");
         assertEquals(true, result);
     }
@@ -234,7 +234,7 @@ public class CmlFunctionsTest extends CamelTestSupport {
     // ---- Date/time tests ----
 
     @Test
-    public void testNow() throws Exception {
+    public void testNow() {
         Object result = sendAndGetResult("direct:now", "");
         assertNotNull(result);
         String str = result.toString();
@@ -243,7 +243,7 @@ public class CmlFunctionsTest extends CamelTestSupport {
     }
 
     @Test
-    public void testNowFmt() throws Exception {
+    public void testNowFmt() {
         Object result = sendAndGetResult("direct:nowFmt", "");
         assertNotNull(result);
         String str = result.toString();
@@ -252,13 +252,13 @@ public class CmlFunctionsTest extends CamelTestSupport {
     }
 
     @Test
-    public void testFormatDate() throws Exception {
+    public void testFormatDate() {
         Object result = sendAndGetResult("direct:formatDate", "");
         assertEquals("20/03/2026", result);
     }
 
     @Test
-    public void testParseDate() throws Exception {
+    public void testParseDate() {
         Object result = sendAndGetResult("direct:parseDate", "");
         assertNotNull(result);
         // 2026-03-20 00:00:00 UTC in epoch millis
@@ -266,7 +266,7 @@ public class CmlFunctionsTest extends CamelTestSupport {
     }
 
     @Test
-    public void testFormatDateNull() throws Exception {
+    public void testFormatDateNull() {
         Object result = sendAndGetResult("direct:formatDate-null", "");
         assertNull(result);
     }
@@ -274,7 +274,7 @@ public class CmlFunctionsTest extends CamelTestSupport {
     // ---- Utility tests ----
 
     @Test
-    public void testUuid() throws Exception {
+    public void testUuid() {
         Object result = sendAndGetResult("direct:uuid", "");
         assertNotNull(result);
         String str = result.toString();
@@ -284,32 +284,32 @@ public class CmlFunctionsTest extends CamelTestSupport {
     }
 
     @Test
-    public void testTypeOfString() throws Exception {
+    public void testTypeOfString() {
         assertEquals("string", sendAndGetResult("direct:typeOf-string", ""));
     }
 
     @Test
-    public void testTypeOfNumber() throws Exception {
+    public void testTypeOfNumber() {
         assertEquals("number", sendAndGetResult("direct:typeOf-number", ""));
     }
 
     @Test
-    public void testTypeOfBoolean() throws Exception {
+    public void testTypeOfBoolean() {
         assertEquals("boolean", sendAndGetResult("direct:typeOf-boolean", ""));
     }
 
     @Test
-    public void testTypeOfNull() throws Exception {
+    public void testTypeOfNull() {
         assertEquals("null", sendAndGetResult("direct:typeOf-null", ""));
     }
 
     @Test
-    public void testTypeOfArray() throws Exception {
+    public void testTypeOfArray() {
         assertEquals("array", sendAndGetResult("direct:typeOf-array", ""));
     }
 
     @Test
-    public void testTypeOfObject() throws Exception {
+    public void testTypeOfObject() {
         assertEquals("object", sendAndGetResult("direct:typeOf-object", ""));
     }
 

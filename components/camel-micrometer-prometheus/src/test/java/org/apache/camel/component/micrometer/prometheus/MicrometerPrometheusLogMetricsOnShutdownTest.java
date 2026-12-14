@@ -34,13 +34,13 @@ class MicrometerPrometheusLogMetricsOnShutdownTest {
     private DefaultCamelContext camelContext;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.disableJMX();
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         camelContext.stop();
     }
 

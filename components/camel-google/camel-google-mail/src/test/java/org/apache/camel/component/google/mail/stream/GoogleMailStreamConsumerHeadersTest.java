@@ -42,7 +42,7 @@ public class GoogleMailStreamConsumerHeadersTest {
     private GoogleMailStreamConsumer consumer;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.start();
 
@@ -59,7 +59,7 @@ public class GoogleMailStreamConsumerHeadersTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (consumer != null) {
             consumer.stop();
         }

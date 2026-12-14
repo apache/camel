@@ -274,7 +274,7 @@ public class WatsonxAiTextExtractionIT extends WatsonxAiTestSupport {
     }
 
     @Test
-    public void testExtractAndFetchFileInCosWithParameters() throws Exception {
+    public void testExtractAndFetchFileInCosWithParameters() {
         // a document already in the document bucket, extracted as plain text, its output file removed once read
         String fileName = "camel-params-" + UUID.randomUUID() + ".pdf";
         Exchange upload = template.send(buildTextExtractionEndpointUri("textExtractionUploadFile"), exchange -> {
@@ -307,7 +307,7 @@ public class WatsonxAiTextExtractionIT extends WatsonxAiTestSupport {
     }
 
     @Test
-    public void testUploadExtractAndFetchRemovesTheUploadedFile() throws Exception {
+    public void testUploadExtractAndFetchRemovesTheUploadedFile() {
         String fileName = "camel-remove-" + UUID.randomUUID() + ".pdf";
         Exchange extraction = template.send(buildTextExtractionEndpointUri("textExtractionUploadAndFetch")
                                             + "&removeUploadedFile=true&removeOutputFile=true",

@@ -73,7 +73,7 @@ class ThreadPoolRejectedPolicyTest {
     }
 
     @Test
-    void testCallerRunsRunsTheTaskInTheCallerWhenThePoolIsFull() throws Exception {
+    void testCallerRunsRunsTheTaskInTheCallerWhenThePoolIsFull() {
         CountDownLatch release = new CountDownLatch(1);
         ThreadPoolExecutor pool = newPool(ThreadPoolRejectedPolicy.CallerRuns, 1);
         try {

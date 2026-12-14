@@ -279,7 +279,7 @@ class SmppConnectionFactoryHostnameVerificationTest {
         }
     }
 
-    private SmppConnectionFactory configuredFactory(boolean throughProxy) throws Exception {
+    private SmppConnectionFactory configuredFactory(boolean throughProxy) {
         if (camelContext == null) {
             camelContext = new DefaultCamelContext();
             camelContext.start();

@@ -74,25 +74,25 @@ public class HazelcastMapProducerTest extends HazelcastCamelTestSupport implemen
     }
 
     @Test
-    public void testPut() throws InterruptedException {
+    public void testPut() {
         template.sendBodyAndHeader("direct:put", "my-foo", HazelcastConstants.OBJECT_ID, "4711");
         verify(map).put("4711", "my-foo");
     }
 
     @Test
-    public void testPutWithOperationNumber() throws InterruptedException {
+    public void testPutWithOperationNumber() {
         template.sendBodyAndHeader("direct:putWithOperationNumber", "my-foo", HazelcastConstants.OBJECT_ID, "4711");
         verify(map).put("4711", "my-foo");
     }
 
     @Test
-    public void testPutWithOperationName() throws InterruptedException {
+    public void testPutWithOperationName() {
         template.sendBodyAndHeader("direct:putWithOperationName", "my-foo", HazelcastConstants.OBJECT_ID, "4711");
         verify(map).put("4711", "my-foo");
     }
 
     @Test
-    public void testPutWithTTL() throws InterruptedException {
+    public void testPutWithTTL() {
         Map<String, Object> headers = new HashMap<>();
         headers.put(HazelcastConstants.OBJECT_ID, "4711");
         headers.put(HazelcastConstants.TTL_VALUE, Long.valueOf(1));
@@ -182,7 +182,7 @@ public class HazelcastMapProducerTest extends HazelcastCamelTestSupport implemen
     }
 
     @Test
-    public void testUpdateOldValue() throws InterruptedException {
+    public void testUpdateOldValue() {
         Map<String, Object> headers = new HashMap<>();
         headers.put(HazelcastConstants.OBJECT_ID, "4711");
         headers.put(HazelcastConstants.OBJECT_VALUE, "my-foo");
@@ -193,7 +193,7 @@ public class HazelcastMapProducerTest extends HazelcastCamelTestSupport implemen
     }
 
     @Test
-    public void testPutIfAbsent() throws InterruptedException {
+    public void testPutIfAbsent() {
         Map<String, Object> headers = new HashMap<>();
         headers.put(HazelcastConstants.OBJECT_ID, "4711");
         template.sendBodyAndHeaders("direct:putIfAbsent", "replaced", headers);
@@ -201,7 +201,7 @@ public class HazelcastMapProducerTest extends HazelcastCamelTestSupport implemen
     }
 
     @Test
-    public void testPutIfAbsentWithTtl() throws InterruptedException {
+    public void testPutIfAbsentWithTtl() {
         Map<String, Object> headers = new HashMap<>();
         headers.put(HazelcastConstants.OBJECT_ID, "4711");
         headers.put(HazelcastConstants.TTL_VALUE, Long.valueOf(1));
@@ -211,7 +211,7 @@ public class HazelcastMapProducerTest extends HazelcastCamelTestSupport implemen
     }
 
     @Test
-    public void testEvict() throws InterruptedException {
+    public void testEvict() {
         Map<String, Object> headers = new HashMap<>();
         headers.put(HazelcastConstants.OBJECT_ID, "4711");
         template.sendBodyAndHeaders("direct:evict", "", headers);
@@ -219,14 +219,14 @@ public class HazelcastMapProducerTest extends HazelcastCamelTestSupport implemen
     }
 
     @Test
-    public void testEvictAll() throws InterruptedException {
+    public void testEvictAll() {
         Map<String, Object> headers = new HashMap<>();
         template.sendBodyAndHeaders("direct:evictAll", "", headers);
         verify(map).evictAll();
     }
 
     @Test
-    public void testClear() throws InterruptedException {
+    public void testClear() {
         template.sendBody("direct:clear", "test");
         verify(map).clear();
     }

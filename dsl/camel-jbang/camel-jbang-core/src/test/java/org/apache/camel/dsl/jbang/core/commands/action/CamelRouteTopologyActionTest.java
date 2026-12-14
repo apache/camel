@@ -59,7 +59,7 @@ class CamelRouteTopologyActionTest extends ActionCommandTestSupport {
     }
 
     @Test
-    void testReturnsErrorWhenNoRunningIntegrationAndNoFilesGiven() throws Exception {
+    void testReturnsErrorWhenNoRunningIntegrationAndNoFilesGiven() {
         // no status file written, so the mocked process does not match "*" and files stays empty (the default)
         CamelRouteTopologyAction command
                 = new CamelJBangMain().withPrinter(printer).command(new CamelRouteTopologyAction());

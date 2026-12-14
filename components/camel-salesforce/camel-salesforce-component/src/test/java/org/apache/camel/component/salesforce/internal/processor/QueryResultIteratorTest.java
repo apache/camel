@@ -118,7 +118,7 @@ class QueryResultIteratorTest {
     }
 
     @Test
-    void testQueryMoreExceptionFromSeparateThreadDoesNotHang() throws Exception {
+    void testQueryMoreExceptionFromSeparateThreadDoesNotHang() {
         QueryRecordsAccount page1 = new QueryRecordsAccount();
         page1.setDone(false);
         page1.setTotalSize(2);

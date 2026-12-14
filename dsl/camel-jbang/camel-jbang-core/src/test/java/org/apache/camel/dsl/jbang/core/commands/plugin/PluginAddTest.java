@@ -108,7 +108,7 @@ class PluginAddTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void aPluginThatCannotBeLoadedIsNotAdded() throws Exception {
+    public void aPluginThatCannotBeLoadedIsNotAdded() {
         // camel plugin add kubernets said added, and every camel run and camel export failed after (CAMEL-26931)
         TestPluginAdd command = newCommand();
         command.name = "kubernets";

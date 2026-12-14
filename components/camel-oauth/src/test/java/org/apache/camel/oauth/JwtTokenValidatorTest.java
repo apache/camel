@@ -817,7 +817,7 @@ class JwtTokenValidatorTest {
     }
 
     @Test
-    void algNoneTokenRejected() throws Exception {
+    void algNoneTokenRejected() {
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
                 .subject("attacker")
                 .issuer(ISSUER)

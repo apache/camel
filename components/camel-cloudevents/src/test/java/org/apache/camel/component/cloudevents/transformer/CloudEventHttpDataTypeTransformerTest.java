@@ -48,7 +48,7 @@ class CloudEventHttpDataTypeTransformerTest {
     private final CloudEventHttpDataTypeTransformer transformer = new CloudEventHttpDataTypeTransformer();
 
     @Test
-    void shouldMapToHttpCloudEvent() throws Exception {
+    void shouldMapToHttpCloudEvent() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setHeader(CloudEvent.CAMEL_CLOUD_EVENT_SUBJECT, "test1.txt");
@@ -82,7 +82,7 @@ class CloudEventHttpDataTypeTransformerTest {
     }
 
     @Test
-    void shouldSetDefaultCloudEventAttributes() throws Exception {
+    void shouldSetDefaultCloudEventAttributes() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setBody(new ByteArrayInputStream("{}".getBytes(StandardCharsets.UTF_8)));
@@ -107,7 +107,7 @@ class CloudEventHttpDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupTransformer() throws Exception {
+    public void shouldLookupTransformer() {
         Transformer transformer
                 = camelContext.getTransformerRegistry().resolveTransformer(new TransformerKey("http:application-cloudevents"));
         Assertions.assertNotNull(transformer);

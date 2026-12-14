@@ -229,7 +229,7 @@ public class RoutesConfigurationBuilderIdOrPatternTest extends ContextTestSuppor
     }
 
     @Test
-    public void testRoutesConfigurationIdClash() throws Exception {
+    public void testRoutesConfigurationIdClash() {
         RouteConfigurationBuilder rcb = new RouteConfigurationBuilder() {
             @Override
             public void configuration() {

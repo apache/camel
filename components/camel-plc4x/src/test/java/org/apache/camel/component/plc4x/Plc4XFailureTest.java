@@ -99,7 +99,7 @@ class Plc4XFailureTest {
     }
 
     @Test
-    void testProducerFailsForABodyThatIsNotAMap() throws Exception {
+    void testProducerFailsForABodyThatIsNotAMap() {
         Exchange exchange = new DefaultExchange(context);
         exchange.getIn().setBody("t1=42");
 

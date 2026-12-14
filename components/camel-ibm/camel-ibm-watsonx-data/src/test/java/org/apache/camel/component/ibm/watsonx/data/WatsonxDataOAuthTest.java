@@ -134,7 +134,7 @@ class WatsonxDataOAuthTest extends CamelTestSupport {
     }
 
     @Test
-    void clientCreatedBeforeStartupUsesTheProfile() throws Exception {
+    void clientCreatedBeforeStartupUsesTheProfile() {
         WatsonxDataConfiguration configuration = new WatsonxDataConfiguration();
         configuration.setApiKey("an-api-key");
         configuration.setOauthProfile("both");

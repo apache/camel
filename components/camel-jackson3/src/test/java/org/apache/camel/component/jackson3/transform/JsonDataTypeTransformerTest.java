@@ -101,7 +101,7 @@ class JsonDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("application-json"));
         Assertions.assertNotNull(transformer);
@@ -132,7 +132,7 @@ class JsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldHandleJsonAsBytesOrStream() throws Exception {
+    void shouldHandleJsonAsBytesOrStream() {
         // CAMEL-26300: Json as bytes, a stream, a reader or the stream cache is kept as it is
         String json = "{ \"name\": \"Goofy\", \"age\": 25 }";
         byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
@@ -183,7 +183,7 @@ class JsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldKeepAJsonValueWhenTheContentTypeIsJson() throws Exception {
+    void shouldKeepAJsonValueWhenTheContentTypeIsJson() {
         // CAMEL-27270: with the Content-Type application/json, text that is one Json value is Json already
         for (String json : List.of("\"Hello\"", "42", "true", "null", " \"Hello\" ")) {
             for (String contentType : List.of("application/json", "application/json; charset=UTF-8", "APPLICATION/JSON")) {
@@ -248,7 +248,7 @@ class JsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldReadBytesWithTheExchangeCharset() throws Exception {
+    void shouldReadBytesWithTheExchangeCharset() {
         // CAMEL-26300: bytes are read as text with the charset of the exchange, and the Json is written in UTF-8
         String json = "{\"name\":\"Jos\u00e9\"}";
         Exchange exchange = new DefaultExchange(camelContext);
@@ -268,7 +268,7 @@ class JsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldWriteBytesInBase64WithTheByteArrayContentClass() throws Exception {
+    void shouldWriteBytesInBase64WithTheByteArrayContentClass() {
         // CAMEL-26300: a payload that is not text can be given the content class byte[], which Jackson writes in Base64
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.setProperty(SchemaHelper.CONTENT_CLASS, "byte[]");

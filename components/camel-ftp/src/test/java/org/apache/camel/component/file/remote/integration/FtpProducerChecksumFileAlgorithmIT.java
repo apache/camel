@@ -132,7 +132,7 @@ class FtpProducerChecksumFileAlgorithmIT extends FtpServerTestSupport {
     }
 
     @Test
-    void testChecksumHeaderWithoutChecksumFile() throws Exception {
+    void testChecksumHeaderWithoutChecksumFile() {
         Exchange out = template.request(getFtpUrl() + "&checksumWriteFile=false", exchange -> {
             exchange.getIn().setHeader(Exchange.FILE_NAME, "header.txt");
             exchange.getIn().setBody("Hello World");
@@ -202,7 +202,7 @@ class FtpProducerChecksumFileAlgorithmIT extends FtpServerTestSupport {
     }
 
     @Test
-    void testNoChecksumOfNullBody() throws Exception {
+    void testNoChecksumOfNullBody() {
         // allowNullBody writes an empty file: no checksum, as with the file component
         Exchange out = template.request(getFtpUrl() + "&allowNullBody=true", exchange -> {
             exchange.getIn().setHeader(Exchange.FILE_NAME, "empty.txt");

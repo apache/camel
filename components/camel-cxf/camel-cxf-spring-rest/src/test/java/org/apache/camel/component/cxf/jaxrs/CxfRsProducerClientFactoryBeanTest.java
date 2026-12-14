@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class CxfRsProducerClientFactoryBeanTest extends CamelSpringTestSupport {
 
     @Test
-    public void testProducerInOutInterceptors() throws Exception {
+    public void testProducerInOutInterceptors() {
         CxfRsEndpoint e = this.context.getEndpoint(
                 "cxfrs://bean://rsClientHttpInterceptors", CxfRsEndpoint.class);
         CxfRsProducer p = new CxfRsProducer(e);

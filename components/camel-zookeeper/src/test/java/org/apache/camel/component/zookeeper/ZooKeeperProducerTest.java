@@ -188,7 +188,7 @@ class ZooKeeperProducerTest extends CamelTestSupport {
     }
 
     @Test
-    void listChildrenDoesNotHideAFailedWrite() throws Exception {
+    void listChildrenDoesNotHideAFailedWrite() {
         Exchange exchange = send(ExchangePattern.InOut, uri(PARENT) + "?listChildren=true", "two",
                 Map.of(ZooKeeperMessage.ZOOKEEPER_NODE, PARENT + "/missing"));
 

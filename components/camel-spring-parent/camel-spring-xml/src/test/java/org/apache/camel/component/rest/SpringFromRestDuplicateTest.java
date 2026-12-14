@@ -47,7 +47,7 @@ public class SpringFromRestDuplicateTest extends SpringTestSupport {
     }
 
     @Test
-    public void testDuplicate() throws Exception {
+    public void testDuplicate() {
         // noop: required to test the context creation
         assertTrue(true);
     }

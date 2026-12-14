@@ -53,7 +53,7 @@ public class LoopTest extends ContextTestSupport {
     }
 
     @Test
-    public void testLoopWithInvalidExpression() throws Exception {
+    public void testLoopWithInvalidExpression() {
         assertThrows(RuntimeCamelException.class,
                 () -> performLoopTest("direct:b", 4, "invalid"),
                 "Exception expected for invalid expression");

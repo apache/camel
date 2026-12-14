@@ -77,7 +77,7 @@ class MyBatisOnConsumeFailedTest extends MyBatisTestSupport {
     }
 
     @Test
-    void testTransactedRollbackOnlyExchangeBreaksOutOfBatch() throws Exception {
+    void testTransactedRollbackOnlyExchangeBreaksOutOfBatch() {
         insertAccounts(account(1, "ok"), account(2, "rollback"), account(3, "ok"));
 
         MyBatisConsumer consumer = (MyBatisConsumer) context.getRoute("transacted").getConsumer();
@@ -93,7 +93,7 @@ class MyBatisOnConsumeFailedTest extends MyBatisTestSupport {
     }
 
     @Test
-    void testTransactedRollbackOnlyLastExchangeBreaksOutOfBatch() throws Exception {
+    void testTransactedRollbackOnlyLastExchangeBreaksOutOfBatch() {
         insertAccounts(account(1, "ok"), account(2, "rollbackLast"), account(3, "ok"));
 
         MyBatisConsumer consumer = (MyBatisConsumer) context.getRoute("transacted").getConsumer();

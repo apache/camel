@@ -64,7 +64,7 @@ class IoTHubProducerProtocolOptionsTest extends CamelTestSupport {
     private DeviceClient client;
 
     @BeforeEach
-    void mockDeviceClient() throws Exception {
+    void mockDeviceClient() {
         IoTHubComponent component = context.getComponent("azure-iothub", IoTHubComponent.class);
         component.getOrCreateClientPool().setDeviceClientFactory((cs, protocol) -> {
             DeviceClient mock = mock(DeviceClient.class);

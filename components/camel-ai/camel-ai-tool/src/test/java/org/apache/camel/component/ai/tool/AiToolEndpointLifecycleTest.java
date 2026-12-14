@@ -80,7 +80,7 @@ public class AiToolEndpointLifecycleTest extends CamelTestSupport {
     }
 
     @Test
-    public void testToolDeregisteredOnStop() throws Exception {
+    public void testToolDeregisteredOnStop() {
         AiToolRegistry registry = AiToolRegistry.getOrCreate(context);
 
         assertThat(registry.getTools().get("weather"))

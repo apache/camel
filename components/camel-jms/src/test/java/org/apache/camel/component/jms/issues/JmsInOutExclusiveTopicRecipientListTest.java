@@ -42,7 +42,7 @@ public class JmsInOutExclusiveTopicRecipientListTest extends AbstractJMSTest {
     protected ConsumerTemplate consumer;
 
     @Test
-    public void testJmsInOutExclusiveTopicTest() throws Exception {
+    public void testJmsInOutExclusiveTopicTest() {
         getMockEndpoint("mock:result").expectedBodiesReceived("Bye Camel");
 
         // instantiate JmsInOutExclusiveTopicRecipientListTest.reply queue

@@ -16,8 +16,6 @@
  */
 package org.apache.camel.mdc;
 
-import java.io.IOException;
-
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.RoutesBuilder;
@@ -43,7 +41,7 @@ public class MDCAllHeadersTest extends ExchangeTestSupport {
     }
 
     @Test
-    void testRouteSingleRequest() throws IOException, InterruptedException {
+    void testRouteSingleRequest() throws InterruptedException {
         MockEndpoint mock = getMockEndpoint("mock:assertMdc");
         mock.expectedMessageCount(1);
         mock.whenAnyExchangeReceived(exchange -> {

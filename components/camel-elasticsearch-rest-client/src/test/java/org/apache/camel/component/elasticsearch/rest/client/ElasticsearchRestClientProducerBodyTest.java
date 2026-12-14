@@ -170,7 +170,7 @@ class ElasticsearchRestClientProducerBodyTest {
         return requests.get(0);
     }
 
-    private static JsonNode json(String text) throws IOException {
+    private static JsonNode json(String text) {
         return MAPPER.readTree(text);
     }
 

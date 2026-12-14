@@ -34,7 +34,7 @@ public class CamelContextFactoryBeanTest {
     private CamelContextFactoryBean factory;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         factory = new CamelContextFactoryBean();
         factory.setId("camelContext");
     }

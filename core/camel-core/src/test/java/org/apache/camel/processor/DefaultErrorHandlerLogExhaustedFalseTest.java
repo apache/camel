@@ -71,7 +71,7 @@ public class DefaultErrorHandlerLogExhaustedFalseTest extends ContextTestSupport
         Assertions.assertTrue(logger.getLines().get(0).startsWith("Failed delivery"));
     }
 
-    protected RoutesBuilder createRouteBuilder(boolean logExhausted) throws Exception {
+    protected RoutesBuilder createRouteBuilder(boolean logExhausted) {
         return new RouteBuilder() {
             @Override
             public void configure() throws Exception {

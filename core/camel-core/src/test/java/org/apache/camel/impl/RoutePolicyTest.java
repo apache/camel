@@ -45,7 +45,7 @@ public class RoutePolicyTest extends ContextTestSupport {
     }
 
     @Test
-    public void testStopCalledWhenCamelStops() throws Exception {
+    public void testStopCalledWhenCamelStops() {
         assertEquals(0, routePolicy.getStopCount());
         stopCamelContext();
         assertEquals(1, routePolicy.getStopCount());

@@ -144,7 +144,7 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
     }
 
     @Test
-    void testFailureToSuspendTheConsumerIsLogged() throws Exception {
+    void testFailureToSuspendTheConsumerIsLogged() {
         // the policy logs with the LoggingExceptionHandler that RoutePolicySupport.onInit creates
         String loggerName = FailingSuspendPolicy.class.getName();
         List<Throwable> logged = new CopyOnWriteArrayList<>();
@@ -167,7 +167,7 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
     }
 
     @Test
-    void testExceptionOfTheHalfOpenHandlerIsHandledAndTheCheckIsRetried() throws Exception {
+    void testExceptionOfTheHalfOpenHandlerIsHandledAndTheCheckIsRetried() {
         ServiceSupport consumer = (ServiceSupport) context.getRoute("handler").getConsumer();
 
         assertThrows(CamelExecutionException.class, () -> template.sendBody("direct:handler", "fail"));
@@ -181,7 +181,7 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
     }
 
     @Test
-    void testHalfOpenAfterMustBeGreaterThanZero() throws Exception {
+    void testHalfOpenAfterMustBeGreaterThanZero() {
         ThrottlingExceptionRoutePolicy configured = new ThrottlingExceptionRoutePolicy();
         assertThrows(IllegalArgumentException.class, () -> configured.setHalfOpenAfter(0));
         assertThrows(IllegalArgumentException.class, () -> configured.setHalfOpenAfter(-1));

@@ -52,7 +52,7 @@ class WeatherConsumerTest extends CamelTestSupport {
     private final CloseableHttpClient httpClient = createHttpClient();
 
     @Test
-    void queryIsInitializedBeforeSchedulerStarts() throws Exception {
+    void queryIsInitializedBeforeSchedulerStarts() {
         WeatherEndpoint endpoint = context.getEndpoint(
                 "weather:custom?location=London&appid=" + APPID + "&httpClient=#http", WeatherEndpoint.class);
         AtomicBoolean polledOnSchedulerStart = new AtomicBoolean();

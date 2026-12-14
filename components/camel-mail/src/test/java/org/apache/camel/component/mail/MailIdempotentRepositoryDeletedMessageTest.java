@@ -143,7 +143,7 @@ class MailIdempotentRepositoryDeletedMessageTest extends CamelTestSupport {
         return startConsumer(consumer);
     }
 
-    private MailConsumer startConsumer(MailConsumer consumer) throws Exception {
+    private MailConsumer startConsumer(MailConsumer consumer) {
         consumer.setStartScheduler(false);
         consumer.setExceptionHandler(new ExceptionHandler() {
             @Override

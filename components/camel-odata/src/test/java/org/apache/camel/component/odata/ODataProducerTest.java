@@ -99,7 +99,7 @@ public class ODataProducerTest extends CamelTestSupport {
     }
 
     @AfterEach
-    public void tearDownProducer() throws Exception {
+    public void tearDownProducer() {
         if (producer != null) {
             producer.stop();
         }

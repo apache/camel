@@ -47,7 +47,7 @@ public class SoapHeaderTest {
      * @throws Exception
      */
     @Test()
-    public void consumeStockQuoteWebserviceWithSoapHeader() throws Exception {
+    public void consumeStockQuoteWebserviceWithSoapHeader() {
         Exchange result = template.request("direct:stockQuoteWebservice", new Processor() {
 
             @Override

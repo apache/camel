@@ -30,13 +30,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class DefaultUnitOfWorkRouteStackLevelPredicateTest extends ContextTestSupport {
 
     @Test
-    public void testEmptyStackReturnsZero() throws Exception {
+    public void testEmptyStackReturnsZero() {
         UnitOfWork uow = new DefaultUnitOfWork(createExchangeWithBody("test"));
         assertThat(uow.routeStackLevel(r -> true)).isZero();
     }
 
     @Test
-    public void testSingleRouteMatchingGroup() throws Exception {
+    public void testSingleRouteMatchingGroup() {
         UnitOfWork uow = new DefaultUnitOfWork(createExchangeWithBody("test"));
         Route routeA = context.getRoute("a");
 
@@ -47,7 +47,7 @@ public class DefaultUnitOfWorkRouteStackLevelPredicateTest extends ContextTestSu
     }
 
     @Test
-    public void testNestedRoutesInSameGroup() throws Exception {
+    public void testNestedRoutesInSameGroup() {
         UnitOfWork uow = new DefaultUnitOfWork(createExchangeWithBody("test"));
         Route routeA = context.getRoute("a");
         Route routeB = context.getRoute("b");
@@ -59,7 +59,7 @@ public class DefaultUnitOfWorkRouteStackLevelPredicateTest extends ContextTestSu
     }
 
     @Test
-    public void testNestedRoutesDifferentGroups() throws Exception {
+    public void testNestedRoutesDifferentGroups() {
         UnitOfWork uow = new DefaultUnitOfWork(createExchangeWithBody("test"));
         Route routeA = context.getRoute("a");
         Route routeC = context.getRoute("c");
@@ -72,7 +72,7 @@ public class DefaultUnitOfWorkRouteStackLevelPredicateTest extends ContextTestSu
     }
 
     @Test
-    public void testPopReducesLevel() throws Exception {
+    public void testPopReducesLevel() {
         UnitOfWork uow = new DefaultUnitOfWork(createExchangeWithBody("test"));
         Route routeA = context.getRoute("a");
         Route routeB = context.getRoute("b");
@@ -89,7 +89,7 @@ public class DefaultUnitOfWorkRouteStackLevelPredicateTest extends ContextTestSu
     }
 
     @Test
-    public void testRouteWithNoGroupDoesNotMatch() throws Exception {
+    public void testRouteWithNoGroupDoesNotMatch() {
         UnitOfWork uow = new DefaultUnitOfWork(createExchangeWithBody("test"));
         Route routeD = context.getRoute("d");
 
@@ -100,7 +100,7 @@ public class DefaultUnitOfWorkRouteStackLevelPredicateTest extends ContextTestSu
     }
 
     @Test
-    public void testMixedGroupsAndNoGroup() throws Exception {
+    public void testMixedGroupsAndNoGroup() {
         UnitOfWork uow = new DefaultUnitOfWork(createExchangeWithBody("test"));
         Route routeA = context.getRoute("a");
         Route routeD = context.getRoute("d");

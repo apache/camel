@@ -17,7 +17,6 @@
 package org.apache.camel.dsl.jbang.core.commands;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
@@ -49,7 +48,7 @@ class DependencyListTest extends CamelCommandBaseTestSupport {
     }
 
     @AfterEach
-    public void end() throws IOException {
+    public void end() {
         // force removing, since deleteOnExit is not removing.
         FileUtil.removeDir(workingDir);
     }
@@ -78,7 +77,7 @@ class DependencyListTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldRejectUnknownOutput() throws Exception {
+    public void shouldRejectUnknownOutput() {
         DependencyList command = createCommand(RuntimeType.main, new String[] { "classpath:route.yaml" }, "--output=pom");
 
         CliException e = Assertions.assertThrows(CliException.class, command::doCall);

@@ -46,7 +46,7 @@ public class DynamicRoutersWithJMSMessageLostHeadersIssueIT extends AbstractJMST
     protected ConsumerTemplate consumer;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         deleteDirectory("target/inbox");
         deleteDirectory("target/outbox");
     }

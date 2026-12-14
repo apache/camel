@@ -56,12 +56,12 @@ public class BacklogTracerBreadcrumbUseOriginalMessageTest extends ContextTestSu
     }
 
     @Test
-    public void testLatestHistoryWhenTheRouteSetsItsOwnBreadcrumb() throws Exception {
+    public void testLatestHistoryWhenTheRouteSetsItsOwnBreadcrumb() {
         assertLatestHistoryIsOfEachExchange("direct:override");
     }
 
     @Test
-    public void testLatestHistoryWhenTheRouteSetsItsOwnBreadcrumbAndFails() throws Exception {
+    public void testLatestHistoryWhenTheRouteSetsItsOwnBreadcrumbAndFails() {
         assertLatestHistoryIsOfEachExchange("direct:overrideFail");
     }
 

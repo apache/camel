@@ -70,13 +70,13 @@ public abstract class TahuTestSupport implements ConfigurableContext, Configurab
 
     protected abstract void configureComponent(CamelContext context, TahuConfiguration tahuConfig);
 
-    void startContext() throws Exception {
+    void startContext() {
         CamelContext camelContext = camelContextExtension.getContext();
         camelContext.start();
         Awaitility.await().atMost(10L, TimeUnit.SECONDS).until(camelContext::isStarted);
     }
 
-    void stopContext() throws Exception {
+    void stopContext() {
         TahuEdgeProducer.descriptorFutures.forEach((end, future) -> {
             TahuEdgeClient client = TahuEdgeProducer.descriptorClients.remove(end);
             client.shutdown();
@@ -93,7 +93,7 @@ public abstract class TahuTestSupport implements ConfigurableContext, Configurab
     }
 
     @BeforeAll
-    public static void beforeAll() throws Exception {
+    public static void beforeAll() {
         Awaitility.await().atMost(10L, TimeUnit.SECONDS).until(spTckService::isConnected);
     }
 

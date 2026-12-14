@@ -50,7 +50,7 @@ public class DaprSecretTest extends CamelTestSupport {
     private DaprEndpoint endpoint;
 
     @Test
-    void testGetSecret() throws Exception {
+    void testGetSecret() {
         final Map<String, String> mockResponse = Map.of("myKey", "myVal");
 
         when(endpoint.getClient()).thenReturn(client);
@@ -72,7 +72,7 @@ public class DaprSecretTest extends CamelTestSupport {
     }
 
     @Test
-    void testGetBulkSecret() throws Exception {
+    void testGetBulkSecret() {
         final Map<String, Map<String, String>> mockResponse = Map.of("secretKey1", Map.of("myKey1", "myVal1"),
                 "secretKey2", Map.of("myKey2", "myVal2"));
 

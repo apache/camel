@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 public class IsMockEndpointsFileTest extends ContextTestSupport {
 
     @BeforeEach
-    public void cleanDirs() throws Exception {
+    public void cleanDirs() {
         deleteDirectory("target/input");
         deleteDirectory("target/messages");
     }

@@ -150,7 +150,7 @@ class SmppStopDuringReconnectTest extends CamelTestSupport {
                + "?password=password&initialReconnectDelay=100&reconnectDelay=100";
     }
 
-    private void reconnectsAfterRestartInPlace(Service service) throws Exception {
+    private void reconnectsAfterRestartInPlace(Service service) {
         try {
             // started, stopped and started again on the same instance (as suspendRoute and resumeRoute do for a
             // service that is not Suspendable)

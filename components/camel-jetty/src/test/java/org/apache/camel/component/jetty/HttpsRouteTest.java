@@ -166,7 +166,7 @@ public class HttpsRouteTest extends BaseJettyTest {
     }
 
     @Test
-    public void testHelloEndpointWithoutHttps() throws Exception {
+    public void testHelloEndpointWithoutHttps() {
         assertThrows(SocketException.class,
                 () -> new URL("http://localhost:" + port1 + "/hello").openStream(),
                 "expected SocketException on use of http");

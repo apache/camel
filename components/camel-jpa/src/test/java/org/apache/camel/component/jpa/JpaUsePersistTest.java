@@ -61,7 +61,7 @@ public class JpaUsePersistTest extends AbstractJpaMethodTest {
     }
 
     @Override
-    protected void setUp(String endpointUri) throws Exception {
+    protected void setUp(String endpointUri) {
         super.setUp(endpointUri);
         transactionTemplate.execute(new TransactionCallback<Object>() {
             public Object doInTransaction(TransactionStatus status) {

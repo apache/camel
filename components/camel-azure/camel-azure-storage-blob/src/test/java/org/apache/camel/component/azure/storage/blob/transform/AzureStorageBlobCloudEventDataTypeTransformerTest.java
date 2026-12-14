@@ -48,7 +48,7 @@ public class AzureStorageBlobCloudEventDataTypeTransformerTest {
             = new AzureStorageBlobCloudEventDataTypeTransformer();
 
     @Test
-    void shouldMapToCloudEvent() throws Exception {
+    void shouldMapToCloudEvent() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setHeader(BlobConstants.CONSUMED_CONTAINER_NAME, "myContainer");
@@ -66,7 +66,7 @@ public class AzureStorageBlobCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theSourceIsTheContainer() throws Exception {
+    void theSourceIsTheContainer() {
         // CAMEL-27101: the source was built from the ETag of the blob, so every event had a source of its own
         for (String blob : List.of("a.txt", "b.txt")) {
             Exchange exchange = new DefaultExchange(camelContext);
@@ -82,7 +82,7 @@ public class AzureStorageBlobCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theSourceIsNotTheETag() throws Exception {
+    void theSourceIsNotTheETag() {
         // a message without the container name of the consumer gets no source
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader(BlobConstants.BLOB_NAME, "myBlob");
@@ -93,7 +93,7 @@ public class AzureStorageBlobCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("azure-storage-blob:application-cloudevents"));
         Assertions.assertNotNull(transformer);
@@ -101,7 +101,7 @@ public class AzureStorageBlobCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, and the same body after, as transformerOut says
         BodyTypes bodyTypes = AzureStorageBlobCloudEventDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

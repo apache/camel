@@ -107,7 +107,7 @@ public class HttpProxyNonProxyHostsTest extends BaseHttpTest {
     }
 
     @Test
-    public void testHttpRequestUsesProxyWhenConfigured() throws Exception {
+    public void testHttpRequestUsesProxyWhenConfigured() {
         proxyRequestCount.set(0);
         targetRequestCount.set(0);
 
@@ -127,7 +127,7 @@ public class HttpProxyNonProxyHostsTest extends BaseHttpTest {
     }
 
     @Test
-    public void testNonProxyHostsBypassesProxyForLocalhost() throws Exception {
+    public void testNonProxyHostsBypassesProxyForLocalhost() {
         proxyRequestCount.set(0);
         targetRequestCount.set(0);
 
@@ -148,7 +148,7 @@ public class HttpProxyNonProxyHostsTest extends BaseHttpTest {
     }
 
     @Test
-    public void testNonProxyHostsWithCommaSeparatedList() throws Exception {
+    public void testNonProxyHostsWithCommaSeparatedList() {
         proxyRequestCount.set(0);
         targetRequestCount.set(0);
 

@@ -69,7 +69,7 @@ public class ServletChoiceBeanTest extends ServletCamelRouterTestSupport {
         };
     }
 
-    public static String findClient(String id) throws Exception {
+    public static String findClient(String id) {
         if ("123".equals(id)) {
             return "Donald Duck";
         }

@@ -16,7 +16,6 @@
  */
 package org.apache.camel.micrometer.observability;
 
-import java.io.IOException;
 import java.util.Map;
 
 import org.apache.camel.CamelContext;
@@ -39,7 +38,7 @@ public class HeadersTraceTest extends MicrometerObservabilityTracerPropagationTe
     }
 
     @Test
-    void testProcessorsTraceRequest() throws InterruptedException, IOException {
+    void testProcessorsTraceRequest() throws InterruptedException {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
         template.sendBody("direct:start", "my-body");

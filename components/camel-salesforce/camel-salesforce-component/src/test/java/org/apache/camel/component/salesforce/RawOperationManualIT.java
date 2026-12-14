@@ -72,7 +72,7 @@ public class RawOperationManualIT extends AbstractSalesforceTestBase {
     }
 
     @Override
-    protected RouteBuilder doCreateRouteBuilder() throws Exception {
+    protected RouteBuilder doCreateRouteBuilder() {
         return new RouteBuilder() {
             @Override
             public void configure() throws Exception {

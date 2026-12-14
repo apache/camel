@@ -28,7 +28,7 @@ class KeyValueIdempotentRepositoryTest {
     private KeyValueIdempotentRepository idempotentRepository;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         kvRepository = new MemoryKeyValueRepository();
         kvRepository.start();
         idempotentRepository = new KeyValueIdempotentRepository(kvRepository);
@@ -36,7 +36,7 @@ class KeyValueIdempotentRepositoryTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         idempotentRepository.stop();
     }
 

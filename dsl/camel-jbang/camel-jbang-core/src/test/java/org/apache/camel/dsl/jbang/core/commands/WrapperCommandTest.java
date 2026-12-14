@@ -43,7 +43,7 @@ class WrapperCommandTest {
     }
 
     @AfterEach
-    public void afterEach() throws IOException {
+    public void afterEach() {
         PathUtils.deleteDirectory(workingDir);
     }
 

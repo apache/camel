@@ -35,31 +35,31 @@ public class RedisTransactionTest extends RedisTestSupport {
     private RedisTemplate<String, ?> redisTemplate;
 
     @Test
-    public void shouldExecuteMULTI() throws Exception {
+    public void shouldExecuteMULTI() {
         sendHeaders(RedisConstants.COMMAND, "MULTI");
         verify(redisTemplate).multi();
     }
 
     @Test
-    public void shouldExecuteDISCARD() throws Exception {
+    public void shouldExecuteDISCARD() {
         sendHeaders(RedisConstants.COMMAND, "DISCARD");
         verify(redisTemplate).discard();
     }
 
     @Test
-    public void shouldExecuteEXEC() throws Exception {
+    public void shouldExecuteEXEC() {
         sendHeaders(RedisConstants.COMMAND, "EXEC");
         verify(redisTemplate).exec();
     }
 
     @Test
-    public void shouldExecuteUNWATCH() throws Exception {
+    public void shouldExecuteUNWATCH() {
         sendHeaders(RedisConstants.COMMAND, "UNWATCH");
         verify(redisTemplate).unwatch();
     }
 
     @Test
-    public void shouldExecuteWATCH() throws Exception {
+    public void shouldExecuteWATCH() {
         List<String> keys = new ArrayList<>();
         keys.add("key");
 

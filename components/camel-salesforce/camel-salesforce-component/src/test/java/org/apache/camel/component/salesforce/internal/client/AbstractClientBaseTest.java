@@ -58,7 +58,7 @@ import static org.mockito.Mockito.when;
 
 public class AbstractClientBaseTest {
     static class Client extends AbstractClientBase {
-        Client(final SalesforceSession session, final SalesforceLoginConfig loginConfig) throws SalesforceException {
+        Client(final SalesforceSession session, final SalesforceLoginConfig loginConfig) {
             super(null, session, mock(SalesforceHttpClient.class), loginConfig,
                   1 /* 1 second termination timeout */);
         }
@@ -87,7 +87,7 @@ public class AbstractClientBaseTest {
     }
 
     @BeforeEach
-    public void startClient() throws Exception {
+    public void startClient() {
         client.start();
     }
 
@@ -131,7 +131,7 @@ public class AbstractClientBaseTest {
     }
 
     @Test
-    public void shouldNotHangIfRequestsHaveFinished() throws Exception {
+    public void shouldNotHangIfRequestsHaveFinished() {
         final Request request = mock(Request.class);
         final ArgumentCaptor<Response.CompleteListener> listener = ArgumentCaptor.forClass(Response.CompleteListener.class);
 
@@ -169,7 +169,7 @@ public class AbstractClientBaseTest {
     }
 
     @Test
-    public void shouldTimeoutWhenRequestsAreStillOngoing() throws Exception {
+    public void shouldTimeoutWhenRequestsAreStillOngoing() {
         client.doHttpRequest(mock(Request.class), (response, headers, exception) -> {
         });
 
@@ -210,7 +210,7 @@ public class AbstractClientBaseTest {
     }
 
     @Test
-    public void shouldKeepResponseBodyWhenErrorResponseIsNotJson() throws SalesforceException {
+    public void shouldKeepResponseBodyWhenErrorResponseIsNotJson() {
         final AbstractClientBase defaultExceptions = new AbstractClientBase(
                 null, session, mock(SalesforceHttpClient.class), new SalesforceLoginConfig(), 1) {
             @Override

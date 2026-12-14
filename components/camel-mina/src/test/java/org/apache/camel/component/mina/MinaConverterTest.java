@@ -21,7 +21,6 @@ import java.io.InputStream;
 import java.io.InvalidClassException;
 import java.io.ObjectInput;
 import java.io.ObjectOutputStream;
-import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 
@@ -52,7 +51,7 @@ public class MinaConverterTest {
     }
 
     @Test
-    public void testToString() throws UnsupportedEncodingException {
+    public void testToString() {
         String in = "Hello World \u4f60\u597d";
         IoBuffer bb = IoBuffer.wrap(in.getBytes(StandardCharsets.UTF_8));
         Exchange exchange = new DefaultExchange(new DefaultCamelContext());
@@ -63,7 +62,7 @@ public class MinaConverterTest {
     }
 
     @Test
-    public void testToStringTwoTimes() throws UnsupportedEncodingException {
+    public void testToStringTwoTimes() {
         String in = "Hello World \u4f60\u597d";
         IoBuffer bb = IoBuffer.wrap(in.getBytes(StandardCharsets.UTF_8));
         Exchange exchange = new DefaultExchange(new DefaultCamelContext());

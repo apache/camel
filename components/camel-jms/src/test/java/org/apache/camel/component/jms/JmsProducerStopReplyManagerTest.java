@@ -53,7 +53,7 @@ class JmsProducerStopReplyManagerTest {
     private JmsProducer producer;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         context.addComponent("jms", JmsComponent.jmsComponent(new NoBrokerConnectionFactory()));
         context.start();

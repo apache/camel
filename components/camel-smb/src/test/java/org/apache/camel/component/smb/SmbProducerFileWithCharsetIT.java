@@ -55,7 +55,7 @@ public class SmbProducerFileWithCharsetIT extends SmbServerTestSupport {
     }
 
     @Test
-    public void testProducerWithCharset() throws Exception {
+    public void testProducerWithCharset() {
         sendFile(getSmbUrl(), payload, "iso.txt");
 
         await().atMost(15, TimeUnit.SECONDS)

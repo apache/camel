@@ -73,7 +73,7 @@ class McpServerMainOAuthTest {
     private static Main main;
 
     @BeforeAll
-    static void startMain() throws Exception {
+    static void startMain() {
         portRef = AvailablePortFinder.find();
         PORT = portRef.getPort();
         RESOURCE_URI = "https://localhost:" + PORT + "/mcp";

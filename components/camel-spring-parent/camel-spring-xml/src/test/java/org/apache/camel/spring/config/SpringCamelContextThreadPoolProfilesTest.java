@@ -40,7 +40,7 @@ public class SpringCamelContextThreadPoolProfilesTest extends SpringTestSupport 
     }
 
     @Test
-    public void testLowProfile() throws Exception {
+    public void testLowProfile() {
         CamelContext context = getMandatoryBean(CamelContext.class, "camel-C");
 
         ThreadPoolProfile profile = context.getExecutorServiceManager().getThreadPoolProfile("low");
@@ -61,7 +61,7 @@ public class SpringCamelContextThreadPoolProfilesTest extends SpringTestSupport 
     }
 
     @Test
-    public void testBigProfile() throws Exception {
+    public void testBigProfile() {
         CamelContext context = getMandatoryBean(CamelContext.class, "camel-C");
 
         ThreadPoolProfile profile = context.getExecutorServiceManager().getThreadPoolProfile("big");

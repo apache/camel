@@ -108,7 +108,7 @@ public class CxfMessageHelperTest {
     }
 
     @Test
-    public void testGetCxfInMessageWithPojoBody() throws Exception {
+    public void testGetCxfInMessageWithPojoBody() {
         HeaderFilterStrategy headerFilterStrategy = new CxfHeaderFilterStrategy();
         Exchange exchange = new DefaultExchange(context);
 
@@ -122,7 +122,7 @@ public class CxfMessageHelperTest {
     }
 
     @Test
-    public void testGetCxfInMessageWithNullBody() throws Exception {
+    public void testGetCxfInMessageWithNullBody() {
         HeaderFilterStrategy headerFilterStrategy = new CxfHeaderFilterStrategy();
         Exchange exchange = new DefaultExchange(context);
 

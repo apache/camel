@@ -171,7 +171,7 @@ class MailConsumerCommitAfterStopTest extends CamelTestSupport {
      * does: the exchange completes later, on the test thread. Its store opens its connections with the counting socket
      * factory. With stopWhenReady, the consumer stops itself once its first poll connected and opened the folder.
      */
-    private MailConsumer createConsumer(String uri, boolean stopWhenReady) throws Exception {
+    private MailConsumer createConsumer(String uri, boolean stopWhenReady) {
         MailEndpoint endpoint = context.getEndpoint(uri, MailEndpoint.class);
         JavaMailSender sender = endpoint.getConfiguration().createJavaMailSender(context);
         endpoint.getConfiguration().configureJavaMailSender(context, sender);

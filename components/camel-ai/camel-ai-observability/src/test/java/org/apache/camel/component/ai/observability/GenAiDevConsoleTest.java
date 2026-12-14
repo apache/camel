@@ -44,7 +44,7 @@ class GenAiDevConsoleTest extends ExchangeTestSupport {
     }
 
     @Test
-    void theConsoleIsFoundByName() throws Exception {
+    void theConsoleIsFoundByName() {
         DevConsole console = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("genai");
 
         assertThat(console).isInstanceOf(GenAiDevConsole.class);

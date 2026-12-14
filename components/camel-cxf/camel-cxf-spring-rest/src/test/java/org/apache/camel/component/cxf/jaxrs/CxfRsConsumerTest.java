@@ -157,7 +157,7 @@ public class CxfRsConsumerTest extends CamelTestSupport {
     }
 
     @Test
-    public void testEchoCustomerDefaultHandlerAndModel() throws Exception {
+    public void testEchoCustomerDefaultHandlerAndModel() {
         WebTarget target
                 = ClientBuilder.newClient().target("http://localhost:" + CXT + "/" + "rest4" + "/customerservice/customers");
         Customer c = target.request(MediaType.APPLICATION_JSON).post(Entity.json(new Customer(333, "Barry")), Customer.class);

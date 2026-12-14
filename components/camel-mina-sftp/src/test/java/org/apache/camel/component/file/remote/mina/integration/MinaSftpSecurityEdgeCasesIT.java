@@ -99,7 +99,7 @@ public class MinaSftpSecurityEdgeCasesIT extends MinaSftpServerTestSupport {
 
     @Test
     @Timeout(30)
-    public void testCorruptedPrivateKeyBytes() throws Exception {
+    public void testCorruptedPrivateKeyBytes() {
         // Create endpoint with corrupted key bytes
         MinaSftpEndpoint endpoint = context.getEndpoint(baseUri(), MinaSftpEndpoint.class);
         MinaSftpConfiguration config = (MinaSftpConfiguration) endpoint.getConfiguration();

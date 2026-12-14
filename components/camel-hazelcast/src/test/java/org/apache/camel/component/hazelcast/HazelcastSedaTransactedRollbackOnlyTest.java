@@ -106,7 +106,7 @@ public class HazelcastSedaTransactedRollbackOnlyTest extends HazelcastCamelTestS
     }
 
     @AfterEach
-    public final void stopContext() throws Exception {
+    public final void stopContext() {
         context.stop();
     }
 }

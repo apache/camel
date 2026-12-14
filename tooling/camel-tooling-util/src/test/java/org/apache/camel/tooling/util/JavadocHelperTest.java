@@ -159,7 +159,7 @@ public class JavadocHelperTest {
     }
 
     @Test
-    public void testSanitizeJavaDoc() throws Exception {
+    public void testSanitizeJavaDoc() {
         String s = "* more memory. The total size is provided in the {@link org.apache.camel.Exchange#SPLIT_SIZE} header.";
         String s2 = JavadocHelper.sanitizeDescription(s, false);
         Assertions.assertEquals("more memory. The total size is provided in the org.apache.camel.Exchange#SPLIT_SIZE header.",
@@ -173,7 +173,7 @@ public class JavadocHelperTest {
     }
 
     @Test
-    public void testSanitizeJavaDocLink() throws Exception {
+    public void testSanitizeJavaDocLink() {
         String s = " * Provides methods to create, delete, find, and update {@link Customer}\n"
                    + " * objects. This class does not need to be instantiated directly. Instead, use";
         String s2 = JavadocHelper.sanitizeDescription(s, false);

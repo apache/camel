@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class FtpRawParameterTest extends BaseEndpointDslTest {
 
     @Test
-    public void testRaw() throws Exception {
+    public void testRaw() {
         FtpEndpoint ftp = (FtpEndpoint) context.getEndpoints().stream().filter(e -> e.getEndpointUri().startsWith("ftp"))
                 .findFirst().get();
         assertNotNull(ftp);

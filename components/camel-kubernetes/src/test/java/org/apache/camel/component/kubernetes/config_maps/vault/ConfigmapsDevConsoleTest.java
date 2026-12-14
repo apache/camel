@@ -112,7 +112,7 @@ public class ConfigmapsDevConsoleTest extends CamelTestSupport {
         assertFalse(out.contains("Refresh Enabled:"));
     }
 
-    private DevConsole startConsole() throws Exception {
+    private DevConsole startConsole() {
         Properties properties = new Properties();
         properties.setProperty("camel.kubernetes-config.local-mode", "true");
         context.getPropertiesComponent().setInitialProperties(properties);

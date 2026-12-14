@@ -276,7 +276,7 @@ class FileCliConnectorTransportTest {
     }
 
     @Test
-    void invalidActionGetsAnErrorOnceItIsNotBeingWritten() throws Exception {
+    void invalidActionGetsAnErrorOnceItIsNotBeingWritten() {
         File action = writeText("{\"action\":\"res", "r1");
 
         // a fresh file may still be written, so the connector waits for it

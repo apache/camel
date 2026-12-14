@@ -32,14 +32,14 @@ public class SpelSpringTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testSpelBeanExpressions() throws Exception {
+    public void testSpelBeanExpressions() {
         assertExpression("#{@myDummy.foo == 'xyz'}", true);
         assertExpression("#{@myDummy.bar == 789}", true);
         assertExpression("#{@myDummy.bar.toString()}", "789");
     }
 
     @Test
-    public void testSpelBeanPredicates() throws Exception {
+    public void testSpelBeanPredicates() {
         assertPredicate("@myDummy.foo == 'xyz'");
         assertPredicate("@myDummy.bar == 789");
         assertPredicate("@myDummy.bar instanceof T(Integer)");

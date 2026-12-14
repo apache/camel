@@ -95,7 +95,7 @@ class BackgroundLogTest {
     }
 
     @Test
-    void consoleOfTheCliPrintsAllOfTheLoggingByDefault() throws Exception {
+    void consoleOfTheCliPrintsAllOfTheLoggingByDefault() {
         for (String name : List.of("log4j2-color.properties", "log4j2-no-color.properties")) {
             ConfigurationSource source = ConfigurationSource.fromResource(name, getClass().getClassLoader());
             AbstractConfiguration config = (AbstractConfiguration) new PropertiesConfigurationFactory()

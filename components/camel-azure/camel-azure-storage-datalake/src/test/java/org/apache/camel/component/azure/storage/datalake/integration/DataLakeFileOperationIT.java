@@ -49,7 +49,7 @@ public class DataLakeFileOperationIT extends Base {
     private String randomFileName;
 
     @BeforeAll
-    public void setup() throws Exception {
+    public void setup() {
         randomFileName = RandomStringUtils.secure().nextAlphabetic(10);
 
         fileSystemClientWrapper = new DataLakeServiceClientWrapper(serviceClient)

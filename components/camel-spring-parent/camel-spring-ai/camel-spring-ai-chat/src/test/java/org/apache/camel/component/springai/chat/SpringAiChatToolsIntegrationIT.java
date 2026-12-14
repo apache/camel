@@ -44,7 +44,7 @@ public class SpringAiChatToolsIntegrationIT extends OllamaTestSupport {
     private static final String CALCULATOR_RESULT = "The result is: 8";
 
     @Test
-    public void testToolsAreRegistered() throws Exception {
+    public void testToolsAreRegistered() {
         var registry = AiToolRegistry.getOrCreate(context);
 
         await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {

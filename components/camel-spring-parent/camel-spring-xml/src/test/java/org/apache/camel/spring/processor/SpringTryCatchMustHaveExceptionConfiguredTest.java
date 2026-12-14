@@ -34,7 +34,7 @@ class SpringTryCatchMustHaveExceptionConfiguredTest extends ContextTestSupport {
     }
 
     @Test
-    void testTryCatchMustHaveExceptionConfigured() throws Exception {
+    void testTryCatchMustHaveExceptionConfigured() {
         Exception e = assertThrows(Exception.class, () -> {
             createSpringCamelContext(this,
                     "org/apache/camel/spring/processor/SpringTryCatchMustHaveExceptionConfiguredTest.xml");

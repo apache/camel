@@ -55,7 +55,7 @@ class SplitParallelShareUnitOfWorkHandoverTest extends ContextTestSupport {
     private volatile boolean barrier;
 
     @Test
-    void testHandoverWhileAnotherPartAddsOnCompletion() throws Exception {
+    void testHandoverWhileAnotherPartAddsOnCompletion() {
         pausedHandovers.set(1);
         NotifyBuilder seda = new NotifyBuilder(context).from("seda:a").whenDone(1).create();
 
@@ -75,7 +75,7 @@ class SplitParallelShareUnitOfWorkHandoverTest extends ContextTestSupport {
     }
 
     @Test
-    void testTwoPartsHandoverAtTheSameTime() throws Exception {
+    void testTwoPartsHandoverAtTheSameTime() {
         barrier = true;
         pausedHandovers.set(2);
         NotifyBuilder seda = new NotifyBuilder(context).from("seda:a").whenDone(2).create();
@@ -92,7 +92,7 @@ class SplitParallelShareUnitOfWorkHandoverTest extends ContextTestSupport {
     }
 
     @Test
-    void testSequentialSplit() throws Exception {
+    void testSequentialSplit() {
         // control: one part at a time
         NotifyBuilder seda = new NotifyBuilder(context).from("seda:a").whenDone(2).create();
 

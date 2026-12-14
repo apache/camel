@@ -114,7 +114,7 @@ public class JMXEndpointTest {
     }
 
     @Test
-    public void noProducer() throws Exception {
+    public void noProducer() {
         JMXEndpoint ep = context.getEndpoint("jmx:platform?objectDomain=FooDomain&key.name=theObjectName", JMXEndpoint.class);
         assertThrows(UnsupportedOperationException.class,
                 () -> ep.createProducer(),
@@ -130,7 +130,7 @@ public class JMXEndpointTest {
     }
 
     @Test
-    public void noObservedAttribute() throws Exception {
+    public void noObservedAttribute() {
         JMXEndpoint ep = context.getEndpoint("jmx:platform?objectDomain=FooDomain&objectName=theObjectName&monitorType=string",
                 JMXEndpoint.class);
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
@@ -140,7 +140,7 @@ public class JMXEndpointTest {
     }
 
     @Test
-    public void noStringToCompare() throws Exception {
+    public void noStringToCompare() {
         JMXEndpoint ep = context.getEndpoint(
                 "jmx:platform?objectDomain=FooDomain&objectName=theObjectName&monitorType=string&observedAttribute=foo",
                 JMXEndpoint.class);
@@ -151,7 +151,7 @@ public class JMXEndpointTest {
     }
 
     @Test
-    public void noNotifyDifferOrNotifyMatch() throws Exception {
+    public void noNotifyDifferOrNotifyMatch() {
         JMXEndpoint ep = context.getEndpoint(
                 "jmx:platform?objectDomain=FooDomain&objectName=theObjectName&monitorType=string&observedAttribute=foo&stringToCompare=foo",
                 JMXEndpoint.class);
@@ -162,7 +162,7 @@ public class JMXEndpointTest {
     }
 
     @Test
-    public void noNotifyHighOrNotifyLow() throws Exception {
+    public void noNotifyHighOrNotifyLow() {
         JMXEndpoint ep = context.getEndpoint(
                 "jmx:platform?objectDomain=FooDomain&objectName=theObjectName&monitorType=gauge&observedAttribute=foo",
                 JMXEndpoint.class);
@@ -173,7 +173,7 @@ public class JMXEndpointTest {
     }
 
     @Test
-    public void noThresholdHigh() throws Exception {
+    public void noThresholdHigh() {
         JMXEndpoint ep = context.getEndpoint(
                 "jmx:platform?objectDomain=FooDomain&objectName=theObjectName&monitorType=gauge&observedAttribute=foo&thresholdLow=100&notifyHigh=true",
                 JMXEndpoint.class);
@@ -184,7 +184,7 @@ public class JMXEndpointTest {
     }
 
     @Test
-    public void noThresholdLow() throws Exception {
+    public void noThresholdLow() {
         JMXEndpoint ep = context.getEndpoint(
                 "jmx:platform?objectDomain=FooDomain&objectName=theObjectName&monitorType=gauge&observedAttribute=foo&thresholdHigh=100&notifyHigh=true",
                 JMXEndpoint.class);
@@ -195,7 +195,7 @@ public class JMXEndpointTest {
     }
 
     @Test
-    public void remoteServerWithMonitor() throws Exception {
+    public void remoteServerWithMonitor() {
         JMXEndpoint ep = context.getEndpoint(
                 "jmx:service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi?objectDomain=FooDomain&key.name=theObjectName&monitorType=gauge",
                 JMXEndpoint.class);

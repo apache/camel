@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class RouteWatcherReloadStrategyOnReloadTest extends ContextTestSupport {
 
     @Test
-    public void testOnReloadInvokesPlugins() throws Exception {
+    public void testOnReloadInvokesPlugins() {
         AtomicInteger reloadCount = new AtomicInteger();
 
         // Create a test plugin that tracks reload calls
@@ -66,7 +66,7 @@ public class RouteWatcherReloadStrategyOnReloadTest extends ContextTestSupport {
     }
 
     @Test
-    public void testOnReloadDefaultNoOp() throws Exception {
+    public void testOnReloadDefaultNoOp() {
         // Verify the default onReload is a no-op and does not throw
         ContextServicePlugin plugin = new ContextServicePlugin() {
             @Override

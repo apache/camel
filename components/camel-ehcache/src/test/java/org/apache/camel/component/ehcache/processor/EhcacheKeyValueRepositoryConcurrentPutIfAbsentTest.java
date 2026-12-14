@@ -55,7 +55,7 @@ class EhcacheKeyValueRepositoryConcurrentPutIfAbsentTest {
     private ExecutorService executor;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         cacheManager = CacheManagerBuilder.newCacheManagerBuilder()
                 .withCache(CACHE_NAME,
                         CacheConfigurationBuilder.newCacheConfigurationBuilder(
@@ -70,7 +70,7 @@ class EhcacheKeyValueRepositoryConcurrentPutIfAbsentTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         executor.shutdownNow();
         repository.stop();
         cacheManager.close();

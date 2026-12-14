@@ -37,7 +37,7 @@ public class NamespacePrefixTest extends SpringRunWithTestSupport {
     private MockEndpoint endpoint;
 
     @Test
-    public void testAssertThatInjectionWorks() throws Exception {
+    public void testAssertThatInjectionWorks() {
         assertNotNull(template, "Bean should be injected");
         assertNotNull(endpoint, "endpoint should be injected");
     }

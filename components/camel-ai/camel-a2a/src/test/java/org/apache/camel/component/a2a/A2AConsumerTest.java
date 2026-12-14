@@ -115,7 +115,7 @@ class A2AConsumerTest {
     }
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         NoopRestConsumerFactory.bindTo(context);
         context.getRestConfiguration().setComponent("noopRestConsumerFactory");
@@ -123,7 +123,7 @@ class A2AConsumerTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (context != null) {
             context.stop();
         }

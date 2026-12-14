@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.salesforce.api.dto.approval;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 public class ApprovalsTest {
 
     @Test
-    public void shouldDeserialize() throws IOException {
+    public void shouldDeserialize() {
         final ObjectMapper mapper = JsonUtils.createObjectMapper();
 
         final Object read = mapper.readerFor(Approvals.class).readValue("""

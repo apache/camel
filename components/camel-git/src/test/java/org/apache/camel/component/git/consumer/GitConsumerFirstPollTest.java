@@ -49,7 +49,7 @@ public class GitConsumerFirstPollTest extends GitTestSupport {
     }
 
     @Test
-    public void firstPollFindsTheRepository() throws Exception {
+    public void firstPollFindsTheRepository() {
         // the first polls ran while the consumers were started, one route after the other
         assertEquals(List.of(), exceptionHandler.getExceptions(), "the first polls do not fail");
         List<Object> bodies = getMockEndpoint("mock:done").getReceivedExchanges().stream()

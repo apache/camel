@@ -199,7 +199,7 @@ public class PubNubConsumerListenerTest extends PubNubTestBase {
     }
 
     @Test
-    public void testEndpointDestroysItsOwnClient() throws Exception {
+    public void testEndpointDestroysItsOwnClient() {
         PubNubEndpoint endpoint = context.getEndpoint(
                 "pubnub:gamma?subscribeKey=mySubscribeKey&publishKey=myPublishKey&secretKey=mySecretKey&authKey=myAuthKey"
                                                       + "&uuid=myUUID",

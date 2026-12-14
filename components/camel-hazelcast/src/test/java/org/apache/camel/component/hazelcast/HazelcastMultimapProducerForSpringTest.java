@@ -60,7 +60,7 @@ public class HazelcastMultimapProducerForSpringTest extends HazelcastCamelSpring
     }
 
     @Test
-    public void testPut() throws InterruptedException {
+    public void testPut() {
         template.sendBodyAndHeader("direct:put", "my-foo", HazelcastConstants.OBJECT_ID, "4711");
         verify(map).put("4711", "my-foo");
     }

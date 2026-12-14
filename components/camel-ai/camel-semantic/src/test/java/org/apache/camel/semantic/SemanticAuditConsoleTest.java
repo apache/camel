@@ -289,7 +289,7 @@ class SemanticAuditConsoleTest {
         final SemanticAuditConsole console = new SemanticAuditConsole();
         final MemorySemanticAuditStore store;
 
-        Fixture() throws Exception {
+        Fixture() {
             SemanticAuditService.get(context).configure("test",
                     new SemanticAuditConfiguration(true, Map.of(), List.of("memory"), "memory", 10, 10));
             context.start();

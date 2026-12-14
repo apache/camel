@@ -63,7 +63,7 @@ public class MailPostProcessActionTest extends CamelTestSupport {
         waitForActionCalled();
     }
 
-    private void waitForActionCalled() throws InterruptedException {
+    private void waitForActionCalled() {
         // Wait for a maximum of 500 ms for the action to be called
         Awaitility.await().atMost(500, TimeUnit.MILLISECONDS).untilAsserted(() -> assertEquals(true, action.hasBeenCalled()));
     }

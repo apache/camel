@@ -17,7 +17,6 @@
 package org.apache.camel.dataformat.zipfile;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -123,7 +122,7 @@ public class ZipSplitterRouteTest extends CamelTestSupport {
                 "Files in SpoolDirectory after test: " + testSpoolDirectory.getPath());
     }
 
-    private int testSplitterLargeFile(File testFile) throws IOException, FileNotFoundException, InterruptedException {
+    private int testSplitterLargeFile(File testFile) throws InterruptedException {
         MockEndpoint processZipEntry = getMockEndpoint("mock:processZipEntry");
         processZipEntry.expectedBodiesReceivedInAnyOrder(expectedLargeTestFileBody);
         MockEndpoint.assertIsSatisfied(context);

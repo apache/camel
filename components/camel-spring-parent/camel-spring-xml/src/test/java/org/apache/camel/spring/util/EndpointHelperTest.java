@@ -34,7 +34,7 @@ public class EndpointHelperTest extends SpringTestSupport {
     }
 
     @Test
-    public void testLookupEndpointRegistryId() throws Exception {
+    public void testLookupEndpointRegistryId() {
         Endpoint foo = context.getEndpoint("ref:foo");
         Endpoint bar = context.getEndpoint("ref:coolbar");
 

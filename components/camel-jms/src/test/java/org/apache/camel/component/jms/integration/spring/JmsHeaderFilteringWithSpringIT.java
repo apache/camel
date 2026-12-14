@@ -43,7 +43,7 @@ public class JmsHeaderFilteringWithSpringIT extends JmsHeaderFilteringTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         IOHelper.close(applicationContext);
     }
 

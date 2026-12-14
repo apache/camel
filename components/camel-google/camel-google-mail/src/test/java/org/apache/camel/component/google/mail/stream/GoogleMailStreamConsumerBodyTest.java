@@ -48,7 +48,7 @@ class GoogleMailStreamConsumerBodyTest {
         }
     }
 
-    private GoogleMailStreamConsumer consumer(boolean raw) throws Exception {
+    private GoogleMailStreamConsumer consumer(boolean raw) {
         if (context != null) {
             context.stop();
         }
@@ -120,7 +120,7 @@ class GoogleMailStreamConsumerBodyTest {
     }
 
     @Test
-    void aPayloadWithoutHeadersIsNotAFailure() throws Exception {
+    void aPayloadWithoutHeadersIsNotAFailure() {
         Message mail = new Message().setId("5").setPayload(new MessagePart().setBody(body("content")));
 
         assertThatCode(() -> consumer(false).createExchange(ExchangePattern.InOnly, mail)).doesNotThrowAnyException();

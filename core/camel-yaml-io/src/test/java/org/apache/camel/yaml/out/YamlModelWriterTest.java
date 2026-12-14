@@ -124,7 +124,7 @@ import static org.apache.camel.util.IOHelper.stripLineComments;
 public class YamlModelWriterTest {
 
     @Test
-    public void testSimpleRoute() throws Exception {
+    public void testSimpleRoute() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -140,7 +140,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testTwoRoutes() throws Exception {
+    public void testTwoRoutes() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route1 = new RouteDefinition();
@@ -163,7 +163,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testSwitch() throws Exception {
+    public void testSwitch() {
         RouteDefinition route = new RouteDefinition("direct:start").routeId("myRoute");
         SwitchDefinition sw = route.doSwitch().header("department");
         sw.doCase("billing", "direct:billing").doCase("001", "direct:numeric").otherwise("direct:review");
@@ -178,7 +178,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testChoice() throws Exception {
+    public void testChoice() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -211,7 +211,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testTransformExpression() throws Exception {
+    public void testTransformExpression() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -230,7 +230,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testMarshalUnmarshal() throws Exception {
+    public void testMarshalUnmarshal() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -256,7 +256,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testMulticast() throws Exception {
+    public void testMulticast() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -276,7 +276,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testWireTap() throws Exception {
+    public void testWireTap() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -295,7 +295,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testA2ASubTask() throws Exception {
+    public void testA2ASubTask() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -324,7 +324,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testSplit() throws Exception {
+    public void testSplit() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -345,7 +345,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testCircuitBreaker() throws Exception {
+    public void testCircuitBreaker() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -368,7 +368,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testRouteConfiguration() throws Exception {
+    public void testRouteConfiguration() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteConfigurationDefinition config = new RouteConfigurationDefinition();
@@ -391,7 +391,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testRouteTemplate() throws Exception {
+    public void testRouteTemplate() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteTemplateDefinition template = new RouteTemplateDefinition();
@@ -411,7 +411,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testRestDsl() throws Exception {
+    public void testRestDsl() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RestDefinition rest = new RestDefinition();
@@ -435,7 +435,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testFilter() throws Exception {
+    public void testFilter() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -455,7 +455,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testLoadBalanceRoundRobin() throws Exception {
+    public void testLoadBalanceRoundRobin() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -475,7 +475,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testLoadBalanceFailover() throws Exception {
+    public void testLoadBalanceFailover() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -498,7 +498,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testDynamicRouter() throws Exception {
+    public void testDynamicRouter() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -518,7 +518,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testRoutingSlip() throws Exception {
+    public void testRoutingSlip() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -538,7 +538,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testRecipientList() throws Exception {
+    public void testRecipientList() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -558,7 +558,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testEnrichPollEnrich() throws Exception {
+    public void testEnrichPollEnrich() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -583,7 +583,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testDelay() throws Exception {
+    public void testDelay() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -603,7 +603,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testThrottle() throws Exception {
+    public void testThrottle() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -624,7 +624,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testValidate() throws Exception {
+    public void testValidate() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -643,7 +643,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testIdempotentConsumer() throws Exception {
+    public void testIdempotentConsumer() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -665,7 +665,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testOnCompletion() throws Exception {
+    public void testOnCompletion() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -687,7 +687,7 @@ public class YamlModelWriterTest {
 
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
-    public void testTryCatchFinally(boolean propertyClauses) throws Exception {
+    public void testTryCatchFinally(boolean propertyClauses) {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -723,7 +723,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testSaga() throws Exception {
+    public void testSaga() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -745,7 +745,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testSetVariableRemoveHeader() throws Exception {
+    public void testSetVariableRemoveHeader() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -774,7 +774,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testConvertBodyHeader() throws Exception {
+    public void testConvertBodyHeader() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -799,7 +799,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testLoop() throws Exception {
+    public void testLoop() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -820,7 +820,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testStep() throws Exception {
+    public void testStep() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -841,7 +841,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testPipeline() throws Exception {
+    public void testPipeline() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -861,7 +861,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testToDynamic() throws Exception {
+    public void testToDynamic() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -881,7 +881,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testProcessBean() throws Exception {
+    public void testProcessBean() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -906,7 +906,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testResequence() throws Exception {
+    public void testResequence() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -929,7 +929,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testClaimCheck() throws Exception {
+    public void testClaimCheck() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -957,7 +957,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testSamplingThreadsSortScript() throws Exception {
+    public void testSamplingThreadsSortScript() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -990,7 +990,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testRollbackStopThrowException() throws Exception {
+    public void testRollbackStopThrowException() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -1015,7 +1015,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testOnExceptionStandalone() throws Exception {
+    public void testOnExceptionStandalone() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -1040,7 +1040,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testPoll() throws Exception {
+    public void testPoll() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -1060,7 +1060,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testErrorHandlerDeadLetterChannel() throws Exception {
+    public void testErrorHandlerDeadLetterChannel() {
         YamlModelWriter writer = new YamlModelWriter();
 
         ErrorHandlerDefinition ehDef = new ErrorHandlerDefinition();
@@ -1079,7 +1079,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testErrorHandlerDefault() throws Exception {
+    public void testErrorHandlerDefault() {
         YamlModelWriter writer = new YamlModelWriter();
 
         ErrorHandlerDefinition ehDef = new ErrorHandlerDefinition();
@@ -1097,7 +1097,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testRestConfiguration() throws Exception {
+    public void testRestConfiguration() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RestConfigurationDefinition rc = new RestConfigurationDefinition();
@@ -1114,7 +1114,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testRestSkipBindingOnErrorCodeFalse() throws Exception {
+    public void testRestSkipBindingOnErrorCodeFalse() {
         // skipBindingOnErrorCode defaults to true, so false set explicitly must be kept
         YamlModelWriter writer = new YamlModelWriter();
 
@@ -1136,7 +1136,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testRestVerbApiDocsTrueUnderRestApiDocsFalse() throws Exception {
+    public void testRestVerbApiDocsTrueUnderRestApiDocsFalse() {
         // a verb whose apiDocs is not set takes the value of its rest, so apiDocs=true set on the verb must be kept
         YamlModelWriter writer = new YamlModelWriter();
 
@@ -1154,7 +1154,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testTransformers() throws Exception {
+    public void testTransformers() {
         YamlModelWriter writer = new YamlModelWriter();
 
         TransformersDefinition transformers = new TransformersDefinition();
@@ -1173,7 +1173,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testValidators() throws Exception {
+    public void testValidators() {
         YamlModelWriter writer = new YamlModelWriter();
 
         ValidatorsDefinition validators = new ValidatorsDefinition();
@@ -1191,7 +1191,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testKamelet() throws Exception {
+    public void testKamelet() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -1211,7 +1211,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testTransacted() throws Exception {
+    public void testTransacted() {
         YamlModelWriter writer = new YamlModelWriter();
 
         RouteDefinition route = new RouteDefinition();
@@ -1231,7 +1231,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testBeans() throws Exception {
+    public void testBeans() {
         YamlModelWriter writer = new YamlModelWriter();
 
         BeanFactoryDefinition<?> bean1 = new BeanFactoryDefinition<>();
@@ -1258,7 +1258,7 @@ public class YamlModelWriterTest {
     }
 
     @Test
-    public void testBeansWithRoute() throws Exception {
+    public void testBeansWithRoute() {
         YamlModelWriter writer = new YamlModelWriter();
 
         BeansDefinition beansContainer = new BeansDefinition();

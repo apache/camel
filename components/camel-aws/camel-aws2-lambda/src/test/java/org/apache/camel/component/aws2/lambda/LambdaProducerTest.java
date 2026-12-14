@@ -103,7 +103,7 @@ public class LambdaProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void lambdaUpdateFunctionTest() throws Exception {
+    public void lambdaUpdateFunctionTest() {
 
         Exchange exchange = template.send("direct:updateFunction", ExchangePattern.InOut, new Processor() {
             @Override

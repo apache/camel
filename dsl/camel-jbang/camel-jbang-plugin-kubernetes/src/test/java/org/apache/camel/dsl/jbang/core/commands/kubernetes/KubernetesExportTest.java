@@ -269,7 +269,7 @@ class KubernetesExportTest extends KubernetesExportBaseTestSupport {
     }
 
     @Test
-    public void aCronjobWithoutScheduleIsAUsageError() throws Exception {
+    public void aCronjobWithoutScheduleIsAUsageError() {
         // CAMEL-26934: there was no workload at all, and the export exited with 0
         KubernetesExport command = createCommand(new String[] { "classpath:route.yaml" }, "--runtime=" + RuntimeType.main);
         command.traits = new String[] { "cronjob.enabled=true" };
@@ -1038,7 +1038,7 @@ class KubernetesExportTest extends KubernetesExportBaseTestSupport {
     }
 
     @Test
-    public void shouldRejectAPodMonitorLabelWithoutValue() throws Exception {
+    public void shouldRejectAPodMonitorLabelWithoutValue() {
         KubernetesExport command = createCommand(new String[] { "classpath:route-service.yaml" },
                 "--trait", "prometheus.enabled=true",
                 "--trait", "prometheus.pod-monitor-labels=release",

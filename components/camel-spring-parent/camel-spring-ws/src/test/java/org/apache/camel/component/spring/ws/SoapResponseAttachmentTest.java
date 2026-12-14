@@ -49,7 +49,7 @@ public class SoapResponseAttachmentTest {
      * @throws Exception
      */
     @Test()
-    public void consumeStockQuoteWebserviceWithSoapResponseAttachment() throws Exception {
+    public void consumeStockQuoteWebserviceWithSoapResponseAttachment() {
         Exchange result = template.request("direct:stockQuoteWebservice", new Processor() {
 
             @Override

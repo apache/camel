@@ -46,7 +46,7 @@ class ThriftConsumerClientAuthenticationTest extends CamelTestSupport {
     private static final int THRIFT_CLIENT_TIMEOUT = 2000;
 
     @Test
-    void clientWithoutCertificateIsRejected() throws Exception {
+    void clientWithoutCertificateIsRejected() {
         TSSLTransportFactory.TSSLTransportParameters params = new TSSLTransportFactory.TSSLTransportParameters();
         params.setTrustStore(TRUST_STORE_RESOURCE, SECURITY_STORE_PASSWORD);
 

@@ -79,7 +79,7 @@ public class SoapToSoapSingleDataFormatterTest extends CamelTestSupport {
                 "Expected headers");
     }
 
-    private InputStream createRequest() throws Exception {
+    private InputStream createRequest() {
         InputStream stream = this.getClass().getResourceAsStream("SoapMarshalHeadersTest.xml");
         return stream;
     }

@@ -101,7 +101,7 @@ public class ContextValueTest {
     }
 
     @Test
-    public void testThreadIsolation() throws Exception {
+    public void testThreadIsolation() {
         ContextValue<String> routeId = ContextValue.newInstance("routeId");
 
         // Set value in main thread

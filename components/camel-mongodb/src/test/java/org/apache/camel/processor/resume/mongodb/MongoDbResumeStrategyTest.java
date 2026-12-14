@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 public class MongoDbResumeStrategyTest {
 
     @Test
-    public void shouldStoreAndLoadOffsetsUsingStateRepository() throws Exception {
+    public void shouldStoreAndLoadOffsetsUsingStateRepository() {
         MemoryStateRepository repository = new MemoryStateRepository();
 
         MongoDbResumeStrategyConfiguration configuration = MongoDbResumeStrategyConfigurationBuilder.newBuilder()
@@ -48,7 +48,7 @@ public class MongoDbResumeStrategyTest {
     }
 
     @Test
-    public void shouldStoreAndLoadOffsetsUsingResumeCache() throws Exception {
+    public void shouldStoreAndLoadOffsetsUsingResumeCache() {
         InMemoryStringResumeCache resumeCache = new InMemoryStringResumeCache();
 
         MongoDbResumeStrategyConfiguration configuration = MongoDbResumeStrategyConfigurationBuilder.newBuilder()

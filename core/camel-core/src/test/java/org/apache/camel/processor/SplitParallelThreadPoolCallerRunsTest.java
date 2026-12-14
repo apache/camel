@@ -39,7 +39,7 @@ import org.junit.jupiter.api.parallel.Isolated;
 public class SplitParallelThreadPoolCallerRunsTest extends ContextTestSupport {
 
     @Test
-    public void testSplitParallel() throws Exception {
+    public void testSplitParallel() {
         AtomicInteger ok = new AtomicInteger();
         AtomicInteger fail = new AtomicInteger();
 

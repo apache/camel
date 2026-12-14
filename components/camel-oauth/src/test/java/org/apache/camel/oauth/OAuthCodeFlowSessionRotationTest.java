@@ -86,7 +86,7 @@ class OAuthCodeFlowSessionRotationTest {
     }
 
     @Test
-    void callbackRotatesSessionUponSuccessfulAuthentication() throws Exception {
+    void callbackRotatesSessionUponSuccessfulAuthentication() {
         // Step 1: Pre-login initial request creates a pre-login session
         Exchange preLoginExchange = new DefaultExchange(context);
         OAuthSession preLoginSession = oauth.createSession(preLoginExchange);

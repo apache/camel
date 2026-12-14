@@ -54,7 +54,7 @@ public class RedisStringIdempotentRepositoryTest {
     private SpringRedisStringIdempotentRepository idempotentRepositoryNoExpiry;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         when(redisTemplate.opsForValue()).thenReturn(valueOperations);
         idempotentRepository = new SpringRedisStringIdempotentRepository(redisTemplate, REPOSITORY);
         idempotentRepository.setExpiry(1000L);

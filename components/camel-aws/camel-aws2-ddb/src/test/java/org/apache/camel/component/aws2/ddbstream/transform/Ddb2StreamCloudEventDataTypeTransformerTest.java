@@ -40,7 +40,7 @@ class Ddb2StreamCloudEventDataTypeTransformerTest {
     private final Ddb2StreamCloudEventDataTypeTransformer transformer = new Ddb2StreamCloudEventDataTypeTransformer();
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, and the same body after, as transformerOut says
         BodyTypes bodyTypes = Ddb2StreamCloudEventDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

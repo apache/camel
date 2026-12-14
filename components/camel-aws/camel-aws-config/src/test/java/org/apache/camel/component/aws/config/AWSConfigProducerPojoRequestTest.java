@@ -41,7 +41,7 @@ class AWSConfigProducerPojoRequestTest {
             "putConformancePack,putConformancePack operation requires PutConformancePackRequest in POJO mode",
             "removeConformancePack,removeConformancePack operation requires DeleteConformancePackRequest in POJO mode",
     })
-    void pojoRequestWithWrongBodyTypeThrows(String operation, String expectedMessage) throws Exception {
+    void pojoRequestWithWrongBodyTypeThrows(String operation, String expectedMessage) {
         AWSConfigConfiguration configuration = new AWSConfigConfiguration();
         configuration.setPojoRequest(true);
         configuration.setOperation(AWSConfigOperations.valueOf(operation));

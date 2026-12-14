@@ -41,19 +41,19 @@ public final class XmlFixture {
         return Input.fromFile(aFile).build();
     }
 
-    public static void assertXMLIgnorePrefix(String aMessage, Source aExpected, Source aActual) throws Exception {
+    public static void assertXMLIgnorePrefix(String aMessage, Source aExpected, Source aActual) {
         XmlAssert.assertThat(aExpected).and(aActual)
                 .ignoreComments()
                 .ignoreWhitespace()
                 .areSimilar();
     }
 
-    public static Source stripTimestamp(Source aSource) throws Exception {
+    public static Source stripTimestamp(Source aSource) {
         String resourcePath = "/stripTimestamp.xsl";
         return transform(aSource, resourcePath);
     }
 
-    public static Source stripUUID(Source aSource) throws Exception {
+    public static Source stripUUID(Source aSource) {
         String resourcePath = "/stripUUID.xsl";
         return transform(aSource, resourcePath);
     }

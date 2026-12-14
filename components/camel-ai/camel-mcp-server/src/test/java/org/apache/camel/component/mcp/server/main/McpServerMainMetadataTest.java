@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class McpServerMainMetadataTest {
 
     @Test
-    void testMcpServerMetadataFromProperties() throws Exception {
+    void testMcpServerMetadataFromProperties() {
         try (Port portHolder = AvailablePortFinder.find()) {
             int port = portHolder.getPort();
 

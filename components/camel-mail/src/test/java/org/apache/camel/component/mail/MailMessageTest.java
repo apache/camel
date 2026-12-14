@@ -84,7 +84,7 @@ public class MailMessageTest extends CamelTestSupport {
     }
 
     @Test
-    public void testBodySetToNullStaysNull() throws Exception {
+    public void testBodySetToNullStaysNull() {
         Exchange exchange = endpoint.createExchange(mimeMessage);
         MailMessage in = (MailMessage) exchange.getIn();
         assertEquals(body, in.getBody());
@@ -97,7 +97,7 @@ public class MailMessageTest extends CamelTestSupport {
     }
 
     @Test
-    public void testBodySetToNullBeforeReadStaysNull() throws Exception {
+    public void testBodySetToNullBeforeReadStaysNull() {
         Exchange exchange = endpoint.createExchange(mimeMessage);
         MailMessage in = (MailMessage) exchange.getIn();
 
@@ -106,7 +106,7 @@ public class MailMessageTest extends CamelTestSupport {
     }
 
     @Test
-    public void testBodySetOnRawMessageIsCopied() throws Exception {
+    public void testBodySetOnRawMessageIsCopied() {
         MailEndpoint raw = checkEndpoint("pop3://someone@myhost:30/subject?mapMailMessage=false");
         Exchange exchange = raw.createExchange(mimeMessage);
         MailMessage in = (MailMessage) exchange.getIn();

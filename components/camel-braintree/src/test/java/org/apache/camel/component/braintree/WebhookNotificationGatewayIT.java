@@ -47,7 +47,7 @@ public class WebhookNotificationGatewayIT extends AbstractBraintreeTestSupport {
     }
 
     @Test
-    public void testParseSubscription() throws Exception {
+    public void testParseSubscription() {
         runParseSubscriptionTest(WebhookNotification.Kind.SUBSCRIPTION_CANCELED);
         runParseSubscriptionTest(WebhookNotification.Kind.SUBSCRIPTION_CHARGED_SUCCESSFULLY);
         runParseSubscriptionTest(WebhookNotification.Kind.SUBSCRIPTION_CHARGED_UNSUCCESSFULLY);
@@ -64,7 +64,7 @@ public class WebhookNotificationGatewayIT extends AbstractBraintreeTestSupport {
     }
 
     @Test
-    public void testParseMerchantAccount() throws Exception {
+    public void testParseMerchantAccount() {
         runParseMerchantAccountTest(WebhookNotification.Kind.SUB_MERCHANT_ACCOUNT_APPROVED);
         runParseMerchantAccountTest(WebhookNotification.Kind.SUB_MERCHANT_ACCOUNT_DECLINED);
     }
@@ -77,7 +77,7 @@ public class WebhookNotificationGatewayIT extends AbstractBraintreeTestSupport {
     }
 
     @Test
-    public void testParseTransaction() throws Exception {
+    public void testParseTransaction() {
         runParseTransactionTest(WebhookNotification.Kind.TRANSACTION_DISBURSED);
         runParseTransactionTest(WebhookNotification.Kind.TRANSACTION_SETTLED);
         runParseTransactionTest(WebhookNotification.Kind.TRANSACTION_SETTLEMENT_DECLINED);
@@ -91,7 +91,7 @@ public class WebhookNotificationGatewayIT extends AbstractBraintreeTestSupport {
     }
 
     @Test
-    public void testParseDisbursement() throws Exception {
+    public void testParseDisbursement() {
         runParseDisbursementTest(WebhookNotification.Kind.DISBURSEMENT);
     }
 
@@ -103,7 +103,7 @@ public class WebhookNotificationGatewayIT extends AbstractBraintreeTestSupport {
     }
 
     @Test
-    public void testParseDispute() throws Exception {
+    public void testParseDispute() {
         runParseDisputeTest(WebhookNotification.Kind.DISPUTE_OPENED);
         runParseDisputeTest(WebhookNotification.Kind.DISPUTE_LOST);
         runParseDisputeTest(WebhookNotification.Kind.DISPUTE_WON);
@@ -117,7 +117,7 @@ public class WebhookNotificationGatewayIT extends AbstractBraintreeTestSupport {
     }
 
     @Test
-    public void testParsePartnerMerchant() throws Exception {
+    public void testParsePartnerMerchant() {
         runParsePartnerMerchantTest(WebhookNotification.Kind.PARTNER_MERCHANT_CONNECTED);
         runParsePartnerMerchantTest(WebhookNotification.Kind.PARTNER_MERCHANT_DISCONNECTED);
         runParsePartnerMerchantTest(WebhookNotification.Kind.PARTNER_MERCHANT_DECLINED);
@@ -163,7 +163,7 @@ public class WebhookNotificationGatewayIT extends AbstractBraintreeTestSupport {
     }
 
     @Test
-    public void testParseAccountUpdater() throws Exception {
+    public void testParseAccountUpdater() {
         runParsePAccountUpdaterTest(WebhookNotification.Kind.ACCOUNT_UPDATER_DAILY_REPORT);
     }
 

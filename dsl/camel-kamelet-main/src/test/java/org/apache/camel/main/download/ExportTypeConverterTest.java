@@ -34,7 +34,7 @@ class ExportTypeConverterTest {
     private SimpleCamelContext context;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new SimpleCamelContext();
         TypeConverterRegistry registry = context.getTypeConverterRegistry();
         registry.setTypeConverterExists(TypeConverterExists.Override);
@@ -43,7 +43,7 @@ class ExportTypeConverterTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (context != null) {
             context.stop();
         }

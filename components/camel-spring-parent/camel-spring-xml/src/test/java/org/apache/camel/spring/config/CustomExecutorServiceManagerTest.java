@@ -29,7 +29,7 @@ public class CustomExecutorServiceManagerTest extends SpringRunWithTestSupport {
     protected CamelContext context;
 
     @Test
-    public void testCustomExecutorService() throws Exception {
+    public void testCustomExecutorService() {
         assertIsInstanceOf(CustomExecutorServiceManager.class, context.getExecutorServiceManager());
     }
 

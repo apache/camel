@@ -98,8 +98,7 @@ class RestUnmatchedRequestHandlerTest extends ManagedCamelTestSupport {
         return createProcessor("unmatched-request-handler.yaml", unmatchedRequestHandling);
     }
 
-    private RestOpenApiProcessor createProcessor(String specificationResource, String unmatchedRequestHandling)
-            throws Exception {
+    private RestOpenApiProcessor createProcessor(String specificationResource, String unmatchedRequestHandling) {
         OpenAPI openApi = RestOpenApiEndpoint.loadSpecificationFrom(camelContext, specificationResource);
         String basePath = RestOpenApiHelper.determineBasePath(camelContext, null, null, openApi);
 
@@ -137,8 +136,7 @@ class RestUnmatchedRequestHandlerTest extends ManagedCamelTestSupport {
 
     private Exchange send(
             RestOpenApiProcessor processor, String path, String verb, String contentType,
-            String accept)
-            throws Exception {
+            String accept) {
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader(Exchange.HTTP_PATH, path);
         exchange.getMessage().setHeader(Exchange.HTTP_METHOD, verb);
@@ -373,7 +371,7 @@ class RestUnmatchedRequestHandlerTest extends ManagedCamelTestSupport {
     }
 
     @AfterEach
-    void stopProcessor() throws Exception {
+    void stopProcessor() {
         if (openApiProcessor != null) {
             ServiceHelper.stopService(openApiProcessor);
             openApiProcessor = null;

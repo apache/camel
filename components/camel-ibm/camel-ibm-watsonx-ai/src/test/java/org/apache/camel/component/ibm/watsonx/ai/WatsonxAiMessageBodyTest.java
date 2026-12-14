@@ -666,7 +666,7 @@ class WatsonxAiMessageBodyTest extends CamelTestSupport {
         });
     }
 
-    private static JsonNode request(String path) throws IOException {
+    private static JsonNode request(String path) {
         String body = REQUESTS.get(path);
         assertNotNull(body, "no request to " + path + " in " + REQUESTS.keySet());
         return MAPPER.readTree(body);

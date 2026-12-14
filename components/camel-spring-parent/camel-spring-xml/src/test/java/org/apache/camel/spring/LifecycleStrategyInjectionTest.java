@@ -33,7 +33,7 @@ public class LifecycleStrategyInjectionTest extends SpringTestSupport {
     }
 
     @Test
-    public void testInjectedStrategy() throws Exception {
+    public void testInjectedStrategy() {
         assertTrue(context.getLifecycleStrategies().stream().anyMatch(s -> s instanceof DummyLifecycleStrategy));
     }
 

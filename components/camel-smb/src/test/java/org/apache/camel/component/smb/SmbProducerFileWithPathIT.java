@@ -33,7 +33,7 @@ public class SmbProducerFileWithPathIT extends SmbServerTestSupport {
     }
 
     @Test
-    public void testProducerFileWithPath() throws Exception {
+    public void testProducerFileWithPath() {
         sendFile(getSmbUrl(), "Hello World", "hello/jono.txt");
 
         await().atMost(15, TimeUnit.SECONDS)

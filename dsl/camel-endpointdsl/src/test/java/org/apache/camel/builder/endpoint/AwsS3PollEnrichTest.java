@@ -27,7 +27,7 @@ public class AwsS3PollEnrichTest extends BaseEndpointDslTest {
     }
 
     @Test
-    public void test() throws Exception {
+    public void test() {
         Assertions.assertDoesNotThrow(() -> doRun());
     }
 

@@ -61,7 +61,7 @@ public class JolokiaITCase extends JBangTestSupport {
     }
 
     @Test
-    public void testRunHawtio() throws IOException, InterruptedException {
+    public void testRunHawtio() throws IOException {
         copyResourceInDataFolder(TestResources.DIR_ROUTE);
         executeBackground(String.format("run %s/FromDirectoryRoute.java", mountPoint()));
         checkLogContains("(FromDirectoryRoute) started");

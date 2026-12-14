@@ -172,7 +172,7 @@ class StopProcessTest extends ProcessCommandTestSupport {
     }
 
     @Test
-    void testStopWithNoMatchingProcessDoesNothing() throws Exception {
+    void testStopWithNoMatchingProcessDoesNothing() {
         StopProcess command = new CamelJBangMain().withPrinter(printer).command(new StopProcess());
         command.name = "nonExistentApp";
 
@@ -270,7 +270,7 @@ class StopProcessTest extends ProcessCommandTestSupport {
     }
 
     @Test
-    void testStopByThePidOfAProcessThatLaunchedNoIntegrationFails() throws Exception {
+    void testStopByThePidOfAProcessThatLaunchedNoIntegrationFails() {
         StopProcess command = new CamelJBangMain().withPrinter(printer).command(new StopProcess());
         command.name = Long.toString(TEST_PID);
 

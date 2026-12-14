@@ -102,7 +102,7 @@ public class MultipleConsumerSynchronizedExchangeTest {
     }
 
     @Test
-    void testFailureThenSuccessCompletesOnceWhenAllAreDone() throws Exception {
+    void testFailureThenSuccessCompletesOnceWhenAllAreDone() {
         Exchange published = new DefaultExchange(context);
         published.getMessage().setBody("Hello");
         published.getExchangeExtension().addOnCompletion(new SynchronizationAdapter() {

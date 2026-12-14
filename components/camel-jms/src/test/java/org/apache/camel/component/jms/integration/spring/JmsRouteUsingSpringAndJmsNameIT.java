@@ -33,7 +33,7 @@ public class JmsRouteUsingSpringAndJmsNameIT extends JmsRouteUsingSpringIT {
     }
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         componentName = "jms";
     }
 }

@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 public class DefaultListenerContainerFactoryTest extends CamelTestSupport {
 
     @Test
-    void queueNamesShouldBeTrimmedAfterSplit() throws Exception {
+    void queueNamesShouldBeTrimmedAfterSplit() {
         SpringRabbitMQEndpoint endpoint
                 = context.getEndpoint("spring-rabbitmq:default?queues=myqueue, myotherqueue", SpringRabbitMQEndpoint.class);
         endpoint.setConnectionFactory(new CachingConnectionFactory("localhost"));

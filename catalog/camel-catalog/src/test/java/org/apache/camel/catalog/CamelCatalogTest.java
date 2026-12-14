@@ -2538,7 +2538,7 @@ public class CamelCatalogTest {
     }
 
     @Test
-    public void patternRecipesResource() throws Exception {
+    public void patternRecipesResource() {
         String json = catalog.patternRecipesJSon();
         assertNotNull(json, "Pattern recipes must be available through CamelCatalog");
 

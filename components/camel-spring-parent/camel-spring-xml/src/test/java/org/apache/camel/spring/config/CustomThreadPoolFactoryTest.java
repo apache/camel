@@ -37,7 +37,7 @@ public class CustomThreadPoolFactoryTest extends SpringRunWithTestSupport {
     protected CamelContext context;
 
     @Test
-    public void testCustomThreadPoolFactory() throws Exception {
+    public void testCustomThreadPoolFactory() {
         context.getExecutorServiceManager().newSingleThreadExecutor(this, "foo");
 
         MyCustomThreadPoolFactory factory = assertIsInstanceOf(MyCustomThreadPoolFactory.class,

@@ -69,7 +69,7 @@ public class ConsumerReplyBodyTest extends CamelTestSupport {
     }
 
     @Test
-    public void nullBodyGivesEmptyResponse() throws Exception {
+    public void nullBodyGivesEmptyResponse() {
         mockClient.sendRequest(withPayload(request("NullReply")))
                 .andExpect(noFault())
                 .andExpect((request, response) -> assertNull(response.getPayloadSource(),
@@ -77,7 +77,7 @@ public class ConsumerReplyBodyTest extends CamelTestSupport {
     }
 
     @Test
-    public void nullBodyFromSetBodyGivesEmptyResponse() throws Exception {
+    public void nullBodyFromSetBodyGivesEmptyResponse() {
         mockClient.sendRequest(withPayload(request("SetBodyNullReply")))
                 .andExpect(noFault())
                 .andExpect((request, response) -> assertNull(response.getPayloadSource(),
@@ -85,7 +85,7 @@ public class ConsumerReplyBodyTest extends CamelTestSupport {
     }
 
     @Test
-    public void outMessageWithoutBodyGivesEmptyResponse() throws Exception {
+    public void outMessageWithoutBodyGivesEmptyResponse() {
         mockClient.sendRequest(withPayload(request("OutNoBodyReply")))
                 .andExpect(noFault())
                 .andExpect((request, response) -> assertNull(response.getPayloadSource(),
@@ -93,13 +93,13 @@ public class ConsumerReplyBodyTest extends CamelTestSupport {
     }
 
     @Test
-    public void bodyNotConvertibleToSourceGivesFault() throws Exception {
+    public void bodyNotConvertibleToSourceGivesFault() {
         mockClient.sendRequest(withPayload(request("MapReply")))
                 .andExpect(serverOrReceiverFault());
     }
 
     @Test
-    public void inputStreamBodyIsSentAsReply() throws Exception {
+    public void inputStreamBodyIsSentAsReply() {
         mockClient.sendRequest(withPayload(request("StreamReply")))
                 .andExpect(noFault())
                 .andExpect(payload(new StreamSource(new StringReader(REPLY))));

@@ -351,7 +351,7 @@ final class WebsiteInstallerFixture implements AutoCloseable {
         return launcherEntries(version, 0);
     }
 
-    private static List<ArchiveEntrySpec> launcherEntries(String version, int versionExitCode) throws Exception {
+    private static List<ArchiveEntrySpec> launcherEntries(String version, int versionExitCode) {
         String root = "camel-launcher-" + version;
         byte[] sh = shScript(version, versionExitCode).getBytes(StandardCharsets.UTF_8);
         byte[] bat = batScript(version, versionExitCode).getBytes(StandardCharsets.UTF_8);

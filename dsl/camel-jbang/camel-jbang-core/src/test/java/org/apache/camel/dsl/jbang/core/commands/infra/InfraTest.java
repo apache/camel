@@ -36,7 +36,7 @@ public class InfraTest extends CamelCommandBaseTestSupport {
      */
     @UsesFixedPort
     @Test
-    public void runService() throws Exception {
+    public void runService() {
         // infraRun.doCall() is blocking, run on a new thread.
         Thread thread = new Thread(() -> {
             InfraRun infraRun = new CamelJBangMain().withPrinter(printer).command(new InfraRun());

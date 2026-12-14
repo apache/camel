@@ -73,14 +73,14 @@ class SpringLdapProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void testEmptyExchange() throws Exception {
+    public void testEmptyExchange() {
         Exchange exchange = new DefaultExchange(context);
         assertThrows(UnsupportedOperationException.class,
                 () -> ldapProducer.process(exchange));
     }
 
     @Test
-    public void testWrongBodyType() throws Exception {
+    public void testWrongBodyType() {
         Exchange exchange = new DefaultExchange(context);
         Message in = new DefaultMessage(context);
         in.setBody("");
@@ -129,7 +129,7 @@ class SpringLdapProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void testNoDN() throws Exception {
+    public void testNoDN() {
         Exchange exchange = new DefaultExchange(context);
         Message in = new DefaultMessage(context);
 
@@ -163,7 +163,7 @@ class SpringLdapProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void testEmptyDN() throws Exception {
+    public void testEmptyDN() {
         Exchange exchange = new DefaultExchange(context);
         Message in = new DefaultMessage(context);
 
@@ -175,7 +175,7 @@ class SpringLdapProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void testNullDN() throws Exception {
+    public void testNullDN() {
         Exchange exchange = new DefaultExchange(context);
         Message in = new DefaultMessage(context);
 
@@ -187,7 +187,7 @@ class SpringLdapProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void testNullOperation() throws Exception {
+    public void testNullOperation() {
         Exchange exchange = new DefaultExchange(context);
         Message in = new DefaultMessage(context);
 

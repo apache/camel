@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 public class ManagePluginsITCase extends JBangTestSupport {
 
     @Test
-    public void testPluginInstallation() throws InterruptedException {
+    public void testPluginInstallation() {
         checkCommandOutputs("plugin get --all", "Bundled plugins:");
         execute("plugin add generate");
         checkCommandOutputs("plugin get", "generate");

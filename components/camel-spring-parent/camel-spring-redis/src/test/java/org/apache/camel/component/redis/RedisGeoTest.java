@@ -49,7 +49,7 @@ public class RedisGeoTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteGEOADD() throws Exception {
+    public void shouldExecuteGEOADD() {
         sendHeaders(RedisConstants.COMMAND, Command.GEOADD, RedisConstants.KEY, "Sicily", RedisConstants.LONGITUDE, 13.361389,
                 RedisConstants.LATITUDE, 38.115556,
                 RedisConstants.VALUE, "Palermo");
@@ -58,7 +58,7 @@ public class RedisGeoTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteGEODIST() throws Exception {
+    public void shouldExecuteGEODIST() {
         Object[] members = new String[] { "Palermo", "Catania" };
         sendHeaders(RedisConstants.COMMAND, Command.GEODIST, RedisConstants.KEY, "Sicily", RedisConstants.VALUES, members);
         verify(redisTemplate).opsForGeo();
@@ -66,21 +66,21 @@ public class RedisGeoTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteGEOHASH() throws Exception {
+    public void shouldExecuteGEOHASH() {
         sendHeaders(RedisConstants.COMMAND, Command.GEOHASH, RedisConstants.KEY, "Sicily", RedisConstants.VALUE, "Palermo");
         verify(redisTemplate).opsForGeo();
         verify(geoOperations).hash("Sicily", "Palermo");
     }
 
     @Test
-    public void shouldExecuteGEOPOS() throws Exception {
+    public void shouldExecuteGEOPOS() {
         sendHeaders(RedisConstants.COMMAND, Command.GEOPOS, RedisConstants.KEY, "Sicily", RedisConstants.VALUE, "Palermo");
         verify(redisTemplate).opsForGeo();
         verify(geoOperations).position("Sicily", "Palermo");
     }
 
     @Test
-    public void shouldExecuteGEORADIUS() throws Exception {
+    public void shouldExecuteGEORADIUS() {
         sendHeaders(RedisConstants.COMMAND, Command.GEORADIUS, RedisConstants.KEY, "Sicily", RedisConstants.LONGITUDE,
                 13.361389, RedisConstants.LATITUDE, 38.115556,
                 RedisConstants.RADIUS, 200000, RedisConstants.COUNT, 10);
@@ -90,7 +90,7 @@ public class RedisGeoTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteGEORADIUSBYMEMBER() throws Exception {
+    public void shouldExecuteGEORADIUSBYMEMBER() {
         sendHeaders(RedisConstants.COMMAND, Command.GEORADIUSBYMEMBER, RedisConstants.KEY, "Sicily", RedisConstants.VALUE,
                 "Palermo", RedisConstants.RADIUS, 200000);
         verify(redisTemplate).opsForGeo();

@@ -54,7 +54,7 @@ public class Textract2DetectTextIT extends CamelTestSupport {
     }
 
     @Test
-    public void testDetectText() throws InterruptedException {
+    public void testDetectText() {
         result.expectedMessageCount(1);
 
         DetectDocumentTextResponse s = (DetectDocumentTextResponse) template.requestBody("direct:start", "peppe");

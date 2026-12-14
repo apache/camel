@@ -360,7 +360,7 @@ public class JavaDslCompileTest {
     }
 
     @Test
-    void transformerJavaDslCompiles() throws Exception {
+    void transformerJavaDslCompiles() {
         JavaDslModelWriter writer = new JavaDslModelWriter();
         List<TransformerDefinition> transformers = new ArrayList<>();
 
@@ -398,7 +398,7 @@ public class JavaDslCompileTest {
     }
 
     @Test
-    void validatorJavaDslCompiles() throws Exception {
+    void validatorJavaDslCompiles() {
         JavaDslModelWriter writer = new JavaDslModelWriter();
         List<ValidatorDefinition> validators = new ArrayList<>();
 

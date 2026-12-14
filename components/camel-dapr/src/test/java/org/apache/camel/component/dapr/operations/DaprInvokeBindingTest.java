@@ -46,7 +46,7 @@ public class DaprInvokeBindingTest extends CamelTestSupport {
     private DaprEndpoint endpoint;
 
     @Test
-    void testInvokeBinding() throws Exception {
+    void testInvokeBinding() {
         final byte[] mockResponse = "hello".getBytes();
 
         when(endpoint.getClient()).thenReturn(client);

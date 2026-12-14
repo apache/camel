@@ -180,7 +180,7 @@ class JpaConsumerSkipLockedEntityTest extends CamelTestSupport {
     }
 
     @Test
-    void optimisticLockModeLocksWithNowait() throws Exception {
+    void optimisticLockModeLocksWithNowait() {
         // an optimistic lock mode locks no row, so there is no row to skip
         SkipLockedItem item = new SkipLockedItem(1L);
         EntityManager em = entityManager(mock(Session.class));
@@ -193,7 +193,7 @@ class JpaConsumerSkipLockedEntityTest extends CamelTestSupport {
     }
 
     @Test
-    void otherJpaProvidersLockWithNowait() throws Exception {
+    void otherJpaProvidersLockWithNowait() {
         // the JPA specification has no SKIP LOCKED: other providers reject the lock timeout of Hibernate for it (OpenJPA),
         // or would wait for the lock
         SkipLockedItem item = new SkipLockedItem(1L);
@@ -205,7 +205,7 @@ class JpaConsumerSkipLockedEntityTest extends CamelTestSupport {
     }
 
     @Test
-    void providerCheckThatFailsIsCheckedAgain() throws Exception {
+    void providerCheckThatFailsIsCheckedAgain() {
         // the check of the JPA provider can fail, such as on a closed EntityManager: the lock is NOWAIT that time, and
         // the next lock checks again, instead of keeping NOWAIT for the life of the consumer
         insertItems(1L);

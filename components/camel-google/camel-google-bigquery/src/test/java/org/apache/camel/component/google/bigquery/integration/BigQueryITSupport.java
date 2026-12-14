@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.google.bigquery.integration;
 
-import java.io.IOException;
 import java.util.Map;
 import java.util.Properties;
 import java.util.UUID;
@@ -170,7 +169,7 @@ public class BigQueryITSupport extends CamelTestSupport {
     }
 
     @BindToRegistry("prop")
-    public Properties loadRegProperties() throws IOException {
+    public Properties loadRegProperties() {
         return loadProperties();
     }
 

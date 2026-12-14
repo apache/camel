@@ -43,7 +43,7 @@ class KinesisCloudEventDataTypeTransformerTest {
     private final KinesisCloudEventDataTypeTransformer transformer = new KinesisCloudEventDataTypeTransformer();
 
     @Test
-    void theSourceIsTheStream() throws Exception {
+    void theSourceIsTheStream() {
         // CAMEL-27101: the source was built from the partition key that the sender sets on each record
         for (String partitionKey : List.of("pk1", "pk2")) {
             Exchange exchange = new DefaultExchange(camelContext);
@@ -58,7 +58,7 @@ class KinesisCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theSourceIsNotThePartitionKey() throws Exception {
+    void theSourceIsNotThePartitionKey() {
         // a message without the stream name of the consumer gets no source
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader(Kinesis2Constants.PARTITION_KEY, "pk1");
@@ -68,7 +68,7 @@ class KinesisCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, and the same body after, as transformerOut says
         BodyTypes bodyTypes = KinesisCloudEventDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

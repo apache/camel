@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 class EventhubsReloadTriggerTaskCheckpointTest {
 
     @Test
-    void testUpdateCheckpointIsCalledAfterProcessing() throws Exception {
+    void testUpdateCheckpointIsCalledAfterProcessing() {
         // A JSON array that does not match the SECRET_VERSION_ADD event type —
         // simplest payload that makes the loop execute without triggering reload
         String payload = "[{\"subject\":\"irrelevant\",\"eventType\":\"Other.Event\"}]";

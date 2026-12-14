@@ -314,7 +314,7 @@ class OfficialMcpConformanceIT extends CamelTestSupport {
         return Paths.get(expectedFailuresResource());
     }
 
-    private List<String> buildConformanceCommand(String serverUrl, Path expectedFailures) throws Exception {
+    private List<String> buildConformanceCommand(String serverUrl, Path expectedFailures) {
         if (!Files.exists(expectedFailures)) {
             fail(expectedFailuresResource() + " not found at " + expectedFailures.toAbsolutePath()
                  + " — cannot run the conformance suite without a baseline");

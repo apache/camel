@@ -87,7 +87,7 @@ class KeycloakSecurityProcessorTest {
     }
 
     @Test
-    void testInactiveTokenRejectedWithoutRolesOrPermissionsIntrospection() throws Exception {
+    void testInactiveTokenRejectedWithoutRolesOrPermissionsIntrospection() {
         // An introspector that reports the token as inactive, evaluated offline.
         KeycloakTokenIntrospector introspector = new KeycloakTokenIntrospector(
                 "http://localhost:8080", "test-realm", "test-client", "test-secret", (TokenCache) null) {
@@ -128,7 +128,7 @@ class KeycloakSecurityProcessorTest {
      * token came from the expected one.
      */
     @Test
-    void testActiveIntrospectionWithoutIssuerClaimRejected() throws Exception {
+    void testActiveIntrospectionWithoutIssuerClaimRejected() {
         KeycloakTokenIntrospector introspector = introspectorReturning(Map.of("active", true));
 
         KeycloakSecurityPolicy policy = introspectionPolicy(introspector);
@@ -253,7 +253,7 @@ class KeycloakSecurityProcessorTest {
     }
 
     @Test
-    void testTokenMissingExpectedAudienceRejectedIntrospection() throws Exception {
+    void testTokenMissingExpectedAudienceRejectedIntrospection() {
         KeycloakTokenIntrospector introspector = new KeycloakTokenIntrospector(
                 "http://localhost:8080", "test-realm", "test-client", "test-secret", (TokenCache) null) {
             @Override
@@ -325,7 +325,7 @@ class KeycloakSecurityProcessorTest {
     }
 
     @Test
-    void testTokenMissingOneOfMultipleExpectedAudiencesRejectedIntrospection() throws Exception {
+    void testTokenMissingOneOfMultipleExpectedAudiencesRejectedIntrospection() {
         KeycloakTokenIntrospector introspector = new KeycloakTokenIntrospector(
                 "http://localhost:8080", "test-realm", "test-client", "test-secret", (TokenCache) null) {
             @Override
@@ -362,7 +362,7 @@ class KeycloakSecurityProcessorTest {
     }
 
     @Test
-    void testTokenMissingExpectedAudienceRejectedWithRequiredRolesIntrospection() throws Exception {
+    void testTokenMissingExpectedAudienceRejectedWithRequiredRolesIntrospection() {
         // Token would satisfy the required role, but is missing the expected audience: the audience check
         // inside validateRoles() must still reject it before the role check ever runs.
         KeycloakTokenIntrospector introspector = new KeycloakTokenIntrospector(
@@ -402,7 +402,7 @@ class KeycloakSecurityProcessorTest {
     }
 
     @Test
-    void testTokenMissingExpectedAudienceRejectedWithRequiredPermissionsIntrospection() throws Exception {
+    void testTokenMissingExpectedAudienceRejectedWithRequiredPermissionsIntrospection() {
         // Token would satisfy the required permission, but is missing the expected audience: the audience check
         // inside validatePermissions() must still reject it before the permission check ever runs.
         KeycloakTokenIntrospector introspector = new KeycloakTokenIntrospector(
@@ -441,7 +441,7 @@ class KeycloakSecurityProcessorTest {
     }
 
     @Test
-    void testTokenWrongTokenTypeRejectedWithRequiredPermissionsIntrospection() throws Exception {
+    void testTokenWrongTokenTypeRejectedWithRequiredPermissionsIntrospection() {
         // Token satisfies the required permission but carries the wrong token type: validatePermissions() must
         // still run the token-type check on the introspection path, otherwise it could be bypassed with a
         // permissions-only configuration.
@@ -481,7 +481,7 @@ class KeycloakSecurityProcessorTest {
     }
 
     @Test
-    void testTokenWrongAuthorizedPartyRejectedWithRequiredPermissionsIntrospection() throws Exception {
+    void testTokenWrongAuthorizedPartyRejectedWithRequiredPermissionsIntrospection() {
         // Token satisfies the required permission but carries the wrong authorized party (azp): validatePermissions()
         // must still run the azp check on the introspection path.
         KeycloakTokenIntrospector introspector = new KeycloakTokenIntrospector(
@@ -520,7 +520,7 @@ class KeycloakSecurityProcessorTest {
     }
 
     @Test
-    void testActiveButExpiredIntrospectionResultRejected() throws Exception {
+    void testActiveButExpiredIntrospectionResultRejected() {
         // Simulates a cached introspection result that was active when stored but whose token exp has since passed:
         // the introspection path must reject it, consistent with expiry enforcement on the local JWT path, instead of
         // admitting the request until the cache TTL elapses.
@@ -541,7 +541,7 @@ class KeycloakSecurityProcessorTest {
     }
 
     @Test
-    void testActiveButExpiredIntrospectionResultRejectedOnRolesPath() throws Exception {
+    void testActiveButExpiredIntrospectionResultRejectedOnRolesPath() {
         // With required roles configured, authentication runs through validateRoles(); the expiry check there
         // must reject an active-but-expired result before the role check, so removing it from that path is caught.
         long expiredSecondsAgo = System.currentTimeMillis() / 1000 - 60;
@@ -562,7 +562,7 @@ class KeycloakSecurityProcessorTest {
     }
 
     @Test
-    void testActiveButExpiredIntrospectionResultRejectedOnPermissionsPath() throws Exception {
+    void testActiveButExpiredIntrospectionResultRejectedOnPermissionsPath() {
         // With required permissions configured, authentication runs through validatePermissions(); the expiry
         // check there must reject an active-but-expired result before the permission check.
         long expiredSecondsAgo = System.currentTimeMillis() / 1000 - 60;

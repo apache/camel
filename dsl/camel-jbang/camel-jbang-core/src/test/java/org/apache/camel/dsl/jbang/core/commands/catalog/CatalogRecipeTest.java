@@ -75,7 +75,7 @@ class CatalogRecipeTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void idAndQueryCannotBeCombined() throws Exception {
+    void idAndQueryCannotBeCombined() {
         assertThatThrownBy(() -> command("kafka", "--id=idempotent-consumer").doCall())
                 .isInstanceOfSatisfying(CliException.class,
                         e -> assertThat(e.getExitCode()).isEqualTo(CliExitCode.USAGE))

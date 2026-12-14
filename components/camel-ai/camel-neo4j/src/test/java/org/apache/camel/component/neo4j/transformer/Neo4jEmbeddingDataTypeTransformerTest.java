@@ -70,7 +70,7 @@ class Neo4jEmbeddingDataTypeTransformerTest {
         }
     }
 
-    private Object transform(DefaultCamelContext context, Object body, boolean embedding) throws Exception {
+    private Object transform(DefaultCamelContext context, Object body, boolean embedding) {
         Exchange exchange = new DefaultExchange(context);
         if (embedding) {
             exchange.getMessage().setHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR,

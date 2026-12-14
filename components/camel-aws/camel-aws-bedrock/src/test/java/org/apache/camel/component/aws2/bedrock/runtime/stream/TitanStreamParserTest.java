@@ -25,32 +25,32 @@ class TitanStreamParserTest {
     private final TitanStreamParser parser = new TitanStreamParser();
 
     @Test
-    void testExtractText() throws Exception {
+    void testExtractText() {
         String chunk
                 = "{\"outputText\":\"Hello world\",\"index\":0,\"totalOutputTextTokenCount\":null,\"completionReason\":null}";
         assertEquals("Hello world", parser.extractText(chunk));
     }
 
     @Test
-    void testExtractTextEmpty() throws Exception {
+    void testExtractTextEmpty() {
         String chunk = "{\"outputText\":\"\",\"index\":2,\"totalOutputTextTokenCount\":150,\"completionReason\":\"FINISH\"}";
         assertEquals("", parser.extractText(chunk));
     }
 
     @Test
-    void testExtractCompletionReason() throws Exception {
+    void testExtractCompletionReason() {
         String chunk = "{\"outputText\":\"\",\"index\":2,\"totalOutputTextTokenCount\":150,\"completionReason\":\"FINISH\"}";
         assertEquals("FINISH", parser.extractCompletionReason(chunk));
     }
 
     @Test
-    void testExtractTokenCount() throws Exception {
+    void testExtractTokenCount() {
         String chunk = "{\"outputText\":\"\",\"index\":2,\"totalOutputTextTokenCount\":150,\"completionReason\":\"FINISH\"}";
         assertEquals(150, parser.extractTokenCount(chunk));
     }
 
     @Test
-    void testIsFinalChunk() throws Exception {
+    void testIsFinalChunk() {
         String finalChunk
                 = "{\"outputText\":\"\",\"index\":2,\"totalOutputTextTokenCount\":150,\"completionReason\":\"FINISH\"}";
         assertTrue(parser.isFinalChunk(finalChunk));

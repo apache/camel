@@ -116,7 +116,7 @@ class XsdJsonSamplesTest extends XsdJsonTestSupport {
     }
 
     @Test
-    void theDocumentsAreReadByTheReader() throws Exception {
+    void theDocumentsAreReadByTheReader() {
         List<String> read = new ArrayList<>();
         XsdJsonSamples.DocumentReader reader = uri -> {
             read.add(uri);
@@ -141,7 +141,7 @@ class XsdJsonSamplesTest extends XsdJsonTestSupport {
     }
 
     @Test
-    void theSamplesAreClosed() throws Exception {
+    void theSamplesAreClosed() {
         XsdJsonSamples samples;
         try (XsdJsonSamples s = new XsdJsonSamples(context, SAMPLES)) {
             samples = s;

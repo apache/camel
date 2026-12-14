@@ -186,7 +186,7 @@ class KnativeHttpOidcConsumerTest {
         startRoute();
     }
 
-    private KnativeComponent configureKnativeComponent() throws Exception {
+    private KnativeComponent configureKnativeComponent() {
         return KnativeHttpTestSupport.configureKnativeComponent(context, CE,
                 sourceEndpoint("from", Map.of(
                         Knative.KNATIVE_CLOUD_EVENT_TYPE, "org.apache.camel.event",

@@ -107,7 +107,7 @@ public class DefaultAsyncProcessorAwaitManagerTest {
         thread.join(1000);
     }
 
-    private void startAsyncProcess() throws InterruptedException {
+    private void startAsyncProcess() {
         defaultAsyncProcessorAwaitManager = new DefaultAsyncProcessorAwaitManager();
         latch = new CountDownLatch(1);
         BackgroundAwait backgroundAwait = new BackgroundAwait();

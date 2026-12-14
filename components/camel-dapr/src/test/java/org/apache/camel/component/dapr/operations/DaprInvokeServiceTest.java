@@ -48,7 +48,7 @@ public class DaprInvokeServiceTest extends CamelTestSupport {
     private DaprEndpoint endpoint;
 
     @Test
-    void testInvokeService() throws Exception {
+    void testInvokeService() {
         final byte[] mockResponse = "hello".getBytes();
 
         when(endpoint.getClient()).thenReturn(client);

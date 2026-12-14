@@ -37,13 +37,13 @@ class HttpSendDynamicAwareTest {
     private CamelContext camelContext;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.start();
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (camelContext != null) {
             camelContext.stop();
         }

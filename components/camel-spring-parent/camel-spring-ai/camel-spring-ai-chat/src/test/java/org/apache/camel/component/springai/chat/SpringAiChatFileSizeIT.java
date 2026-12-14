@@ -62,7 +62,7 @@ public class SpringAiChatFileSizeIT extends OllamaTestSupport {
     }
 
     @Test
-    public void testFileSizeExceedsConfiguredLimit() throws IOException {
+    public void testFileSizeExceedsConfiguredLimit() {
         // large-file.bin is 150 bytes - exceeds 100 byte limit configured on endpoint
         String testFilesPath = getTestResourcePath("test-files");
 
@@ -76,7 +76,7 @@ public class SpringAiChatFileSizeIT extends OllamaTestSupport {
     }
 
     @Test
-    public void testFileSizeHeaderOverridesConfiguration() throws IOException {
+    public void testFileSizeHeaderOverridesConfiguration() {
         // medium-file.bin is 50 bytes - exceeds endpoint config (40 bytes) but within header override (60 bytes)
         String testFilesPath = getTestResourcePath("test-files");
 
@@ -92,7 +92,7 @@ public class SpringAiChatFileSizeIT extends OllamaTestSupport {
     }
 
     @Test
-    public void testFileSizeZeroMeansNoLimit() throws IOException {
+    public void testFileSizeZeroMeansNoLimit() {
         // large-file.bin is 150 bytes - would exceed normal limits but maxFileSize=0 disables checking
         String testFilesPath = getTestResourcePath("test-files");
 
@@ -106,7 +106,7 @@ public class SpringAiChatFileSizeIT extends OllamaTestSupport {
     }
 
     @Test
-    public void testFileSizeValidationWithWrappedFile() throws IOException {
+    public void testFileSizeValidationWithWrappedFile() {
         // large-file.bin is 150 bytes - exceeds 100 byte limit
         String testFilesPath = getTestResourcePath("test-files");
 

@@ -61,7 +61,7 @@ public class IggyConfigurationTest {
     }
 
     @Test
-    public void testTlsEndpointUri() throws Exception {
+    public void testTlsEndpointUri() {
         DefaultCamelContext context = new DefaultCamelContext();
         context.start();
         try {

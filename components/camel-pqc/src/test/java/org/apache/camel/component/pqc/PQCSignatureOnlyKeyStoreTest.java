@@ -78,7 +78,7 @@ public class PQCSignatureOnlyKeyStoreTest extends CamelTestSupport {
     }
 
     @BeforeAll
-    public static void startup() throws Exception {
+    public static void startup() {
         Security.addProvider(new BouncyCastleProvider());
     }
 
@@ -100,7 +100,7 @@ public class PQCSignatureOnlyKeyStoreTest extends CamelTestSupport {
     @BindToRegistry("Keystore")
     public KeyStore setKeyStore()
             throws NoSuchAlgorithmException, NoSuchProviderException, InvalidAlgorithmParameterException, KeyStoreException,
-            CertificateException, IOException, OperatorCreationException, UnrecoverableKeyException {
+            CertificateException, IOException, OperatorCreationException {
         KeyPairGenerator kpGen = KeyPairGenerator.getInstance(PQCSignatureAlgorithms.MLDSA.getAlgorithm(),
                 PQCSignatureAlgorithms.MLDSA.getBcProvider("KeyPairGenerator"));
         kpGen.initialize(MLDSAParameterSpec.ml_dsa_65);

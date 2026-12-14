@@ -85,25 +85,25 @@ public class HazelcastSetProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void addValue() throws InterruptedException {
+    public void addValue() {
         template.sendBody("direct:add", "one");
         assertTrue(set.contains("one"));
     }
 
     @Test
-    public void addValueWithOperationNumber() throws InterruptedException {
+    public void addValueWithOperationNumber() {
         template.sendBody("direct:addWithOperationNumber", "two");
         assertTrue(set.contains("two"));
     }
 
     @Test
-    public void addValueWithOperationName() throws InterruptedException {
+    public void addValueWithOperationName() {
         template.sendBody("direct:addWithOperationName", "three");
         assertTrue(set.contains("three"));
     }
 
     @Test
-    public void removeValue() throws InterruptedException {
+    public void removeValue() {
         set.add("foo2");
         template.sendBody("direct:removeValue", "foo2");
         assertFalse(set.contains("foo2"));
@@ -116,7 +116,7 @@ public class HazelcastSetProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void addAll() throws InterruptedException {
+    public void addAll() {
         List<String> t = new ArrayList<>();
         t.add("test2");
         t.add("test3");
@@ -125,7 +125,7 @@ public class HazelcastSetProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void removeAll() throws InterruptedException {
+    public void removeAll() {
         List<String> t = new ArrayList<>();
         t.add("test1");
         t.add("test2");
@@ -134,7 +134,7 @@ public class HazelcastSetProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void retainAll() throws InterruptedException {
+    public void retainAll() {
         List<String> t = new ArrayList<>();
         t.add("test3");
         t.add("test4");
@@ -143,7 +143,7 @@ public class HazelcastSetProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void getAll() throws InterruptedException {
+    public void getAll() {
         Set<String> t = new HashSet<>();
         t.add("test1");
         set.addAll(t);

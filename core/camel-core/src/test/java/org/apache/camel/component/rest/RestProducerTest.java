@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.rest;
 
-import java.io.UnsupportedEncodingException;
 import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -34,7 +33,7 @@ public class RestProducerTest {
     private final CamelContext camelContext = new DefaultCamelContext();
 
     @Test
-    public void shouldCreateMultipleQueryParameters() throws UnsupportedEncodingException, URISyntaxException {
+    public void shouldCreateMultipleQueryParameters() throws URISyntaxException {
         DefaultExchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader("multiple", Arrays.asList("value1", "value2", "value3"));
 
@@ -43,7 +42,7 @@ public class RestProducerTest {
     }
 
     @Test
-    public void shouldCreateMultipleOptionalQueryParameters() throws UnsupportedEncodingException, URISyntaxException {
+    public void shouldCreateMultipleOptionalQueryParameters() throws URISyntaxException {
         DefaultExchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader("multiple", Collections.EMPTY_LIST);
 
@@ -51,13 +50,13 @@ public class RestProducerTest {
     }
 
     @Test
-    public void shouldCreateDefinedQueryParameters() throws UnsupportedEncodingException, URISyntaxException {
+    public void shouldCreateDefinedQueryParameters() throws URISyntaxException {
         assertEquals("param=value", RestProducer.createQueryParameters("param=value", null));
     }
 
     @Test
     public void shouldCreateOptionalPlaceholderQueryParametersForPresentValues()
-            throws UnsupportedEncodingException, URISyntaxException {
+            throws URISyntaxException {
         DefaultExchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader("paramPlaceholderName", "paramValue");
 
@@ -65,7 +64,7 @@ public class RestProducerTest {
     }
 
     @Test
-    public void shouldCreatePlaceholderQueryParameters() throws UnsupportedEncodingException, URISyntaxException {
+    public void shouldCreatePlaceholderQueryParameters() throws URISyntaxException {
         DefaultExchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader("paramPlaceholderName", "paramValue");
 
@@ -73,20 +72,20 @@ public class RestProducerTest {
     }
 
     @Test
-    public void shouldCreateQueryNoParameters() throws UnsupportedEncodingException, URISyntaxException {
+    public void shouldCreateQueryNoParameters() throws URISyntaxException {
         assertNull(RestProducer.createQueryParameters(null, null));
     }
 
     @Test
     public void shouldNotCreateOptionalPlaceholderQueryParametersForMissingValues()
-            throws UnsupportedEncodingException, URISyntaxException {
+            throws URISyntaxException {
         DefaultExchange exchange = new DefaultExchange(camelContext);
 
         assertEquals("", RestProducer.createQueryParameters("param={paramPlaceholderName?}", exchange));
     }
 
     @Test
-    public void shouldSupportAllCombinations() throws UnsupportedEncodingException, URISyntaxException {
+    public void shouldSupportAllCombinations() throws URISyntaxException {
         DefaultExchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader("requiredParamPlaceholder", "header_required_value");
         exchange.getMessage().setHeader("optionalPresentParamPlaceholder", "header_optional_present_value");

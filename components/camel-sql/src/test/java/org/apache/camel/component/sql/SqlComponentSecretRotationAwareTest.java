@@ -45,7 +45,7 @@ class SqlComponentSecretRotationAwareTest {
     }
 
     @Test
-    void evictDataSourceConnections_hikariCpPool_callsSoftEvict() throws Exception {
+    void evictDataSourceConnections_hikariCpPool_callsSoftEvict() {
         // Arrange: a DataSource that simulates HikariDataSource by exposing getHikariPoolMXBean(),
         // which returns a mock MXBean with softEvictConnections(). This matches the real HikariCP API
         // where softEvictConnections() lives on HikariPoolMXBean, not on HikariDataSource itself.

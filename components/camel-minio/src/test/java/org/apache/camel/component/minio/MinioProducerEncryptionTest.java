@@ -56,7 +56,7 @@ class MinioProducerEncryptionTest extends CamelTestSupport {
         secretKey = generator.generateKey();
     }
 
-    private MinioProducer createProducer(MinioEndpoint endpoint) throws Exception {
+    private MinioProducer createProducer(MinioEndpoint endpoint) {
         endpoint.start();
         MinioProducer producer = new MinioProducer(endpoint);
         producer.start();

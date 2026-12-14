@@ -94,7 +94,7 @@ abstract class MTConnectTestSupport extends CamelTestSupport {
     }
 
     @AfterEach
-    void stopRoutesThenAgents() throws Exception {
+    void stopRoutesThenAgents() {
         context.stop();
         agents.forEach(StubAgent::close);
     }

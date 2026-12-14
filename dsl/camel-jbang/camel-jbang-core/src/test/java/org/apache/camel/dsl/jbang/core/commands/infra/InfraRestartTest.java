@@ -36,7 +36,7 @@ public class InfraRestartTest extends CamelCommandBaseTestSupport {
      * {@link InfraTest}.
      */
     @Test
-    public void restartService() throws Exception {
+    public void restartService() {
         // doCall() delegates to the blocking infra run, so execute it on a new thread.
         Thread thread = new Thread(() -> {
             InfraRestart infraRestart = new CamelJBangMain().withPrinter(printer).command(new InfraRestart());

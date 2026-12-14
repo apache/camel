@@ -75,49 +75,49 @@ public class SimpleInitBlockFunctionTest extends LanguageTestSupport {
             """;
 
     @Test
-    public void testInitBlockChain1() throws Exception {
+    public void testInitBlockChain1() {
         exchange.getMessage().setBody("   Hello  big   World      ");
 
         assertExpression(exchange, INIT1, "You said: HELLO BIG WORLD\n");
     }
 
     @Test
-    public void testInitBlockChain2() throws Exception {
+    public void testInitBlockChain2() {
         exchange.getMessage().setBody("   Hello  big   World      ");
 
         assertExpression(exchange, INIT2, "You said: HELLO BIG WORLD in 3 words\n");
     }
 
     @Test
-    public void testInitBlockChain3() throws Exception {
+    public void testInitBlockChain3() {
         exchange.getMessage().setBody("Hello World");
 
         assertExpression(exchange, INIT3, "You said: CLEAN THIS TEXT PLEASE ... and then do something else\n");
     }
 
     @Test
-    public void testInitBlockChain4() throws Exception {
+    public void testInitBlockChain4() {
         exchange.getMessage().setBody("   Hello  big   World      ");
 
         assertExpression(exchange, INIT4, "You said: HELLO BIG WORLD in 3 words\n");
     }
 
     @Test
-    public void testInitBlockChain5() throws Exception {
+    public void testInitBlockChain5() {
         exchange.getMessage().setBody("   Hello  big   World      ");
 
         assertExpression(exchange, INIT5, "You said: HELLO BIG WORLD in 3 words\n");
     }
 
     @Test
-    public void testInitBlockChain6() throws Exception {
+    public void testInitBlockChain6() {
         exchange.getMessage().setBody("   Hello  big   World      ");
 
         assertExpression(exchange, INIT6, "You said: HELLO BIG WORLD in 3 words\n");
     }
 
     @Test
-    public void testInitBlockChain7() throws Exception {
+    public void testInitBlockChain7() {
         exchange.getMessage().setBody("   Hello  big   World      ");
 
         assertExpression(exchange, INIT7, "You said: HELLO BIG WORLD\n");

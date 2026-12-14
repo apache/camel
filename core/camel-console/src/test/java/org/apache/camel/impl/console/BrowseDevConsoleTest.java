@@ -276,7 +276,7 @@ public class BrowseDevConsoleTest extends ContextTestSupport {
     }
 
     @Test
-    public void testBrowseConsoleEmptyQueue() throws Exception {
+    public void testBrowseConsoleEmptyQueue() {
         // Don't send any messages, queue should be empty
 
         DevConsole console = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("browse");

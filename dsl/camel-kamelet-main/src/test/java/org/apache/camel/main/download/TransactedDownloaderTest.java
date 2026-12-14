@@ -167,7 +167,7 @@ public class TransactedDownloaderTest {
     }
 
     @Test
-    public void kameletMainExportAllowsPropagationRefWhileSubsequentRunStillFails() throws Exception {
+    public void kameletMainExportAllowsPropagationRefWhileSubsequentRunStillFails() {
         // Because ProcessorReifier registers TransactedDefinition statically for the JVM, verify that exporting in
         // one KameletMain does not leak the export behavior into a subsequent non-export KameletMain
         KameletMain exportMain = new KameletMain("camel.jbang");

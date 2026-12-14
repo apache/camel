@@ -108,7 +108,7 @@ class DstTimedWaitTest {
     }
 
     @Test
-    void awaitTerminationHonoursTheTimeout() throws Exception {
+    void awaitTerminationHonoursTheTimeout() {
         Dst dst = new Dst(1);
         try {
             DstExecutor ex = dst.executor("ex", 1);
@@ -126,7 +126,7 @@ class DstTimedWaitTest {
     }
 
     @Test
-    void awaitTerminationWithoutShutdownWaitsTheWholeTimeout() throws Exception {
+    void awaitTerminationWithoutShutdownWaitsTheWholeTimeout() {
         Dst dst = new Dst(1);
         try {
             DstExecutor ex = dst.executor("ex", 1);
@@ -138,7 +138,7 @@ class DstTimedWaitTest {
     }
 
     @Test
-    void shutdownDropsPeriodicTasks() throws Exception {
+    void shutdownDropsPeriodicTasks() {
         Dst dst = new Dst(1);
         try {
             DstExecutor ex = dst.executor("ex", 1);

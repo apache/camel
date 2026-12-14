@@ -39,7 +39,7 @@ public class CxfRsProducerClientFactoryCacheTest extends CamelSpringTestSupport 
     private AvailablePortFinder.Port port1;
 
     @Test
-    public void testGetCostumerWithHttpCentralClientAPI() throws Exception {
+    public void testGetCostumerWithHttpCentralClientAPI() {
         doRunTest(template, getPort1());
     }
 

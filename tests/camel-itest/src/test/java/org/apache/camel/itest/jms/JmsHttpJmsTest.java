@@ -60,7 +60,7 @@ public class JmsHttpJmsTest extends CamelTestSupport {
     }
 
     @Test
-    void testResultReplyJms() throws Exception {
+    void testResultReplyJms() {
         Exchange exchange = template.request("jms:reply?replyTo=bar", exchange1 -> exchange1.getIn().setBody("Hello World"));
         assertEquals("Bye World", exchange.getMessage().getBody(String.class));
         assertTrue(exchange.getMessage().hasHeaders(), "Should have headers");

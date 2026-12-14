@@ -123,7 +123,7 @@ public class CxfTimeoutTest extends CamelSpringTestSupport {
                         "Caused by: java.net.http.HttpTimeoutException: request timed out"));
     }
 
-    protected Exchange sendJaxWsMessage(String endpointUri) throws InterruptedException {
+    protected Exchange sendJaxWsMessage(String endpointUri) {
         Exchange exchange = template.send(endpointUri, new Processor() {
             public void process(final Exchange exchange) {
                 final List<String> params = new ArrayList<>();

@@ -215,7 +215,7 @@ class InfluxDb2EndpointStartupTest extends CamelTestSupport {
     }
 
     @Test
-    void pingEndpointNeedsNoOrganizationOrBucket() throws Exception {
+    void pingEndpointNeedsNoOrganizationOrBucket() {
         orgExists.set(false);
         bucketExists.set(false);
 

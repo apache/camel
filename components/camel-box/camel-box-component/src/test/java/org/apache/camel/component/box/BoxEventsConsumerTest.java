@@ -80,7 +80,7 @@ class BoxEventsConsumerTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         try {
             if (context != null) {
                 context.stop();

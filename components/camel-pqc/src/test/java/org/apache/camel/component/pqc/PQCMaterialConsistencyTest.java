@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.pqc;
 
-import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,7 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class PQCMaterialConsistencyTest {
 
-    private static Path materialSourceRoot() throws URISyntaxException {
+    private static Path materialSourceRoot() {
         // the tests run from the module directory, so the sources sit at a fixed relative path
         Path root = Paths.get("src/main/java/org/apache/camel/component/pqc/crypto");
         assertTrue(Files.isDirectory(root), "cannot locate the key material sources at " + root.toAbsolutePath());

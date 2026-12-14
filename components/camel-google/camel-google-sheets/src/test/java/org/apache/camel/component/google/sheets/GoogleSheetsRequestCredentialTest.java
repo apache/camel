@@ -110,7 +110,7 @@ class GoogleSheetsRequestCredentialTest {
         assertEquals("Bearer atoken", request.getFirstHeaderValue("Authorization"));
     }
 
-    private CamelContext createContext() throws Exception {
+    private CamelContext createContext() {
         CamelContext context = new DefaultCamelContext();
         context.getComponent("google-sheets", GoogleSheetsComponent.class)
                 .setClientFactory(new BatchGoogleSheetsClientFactory(transport));

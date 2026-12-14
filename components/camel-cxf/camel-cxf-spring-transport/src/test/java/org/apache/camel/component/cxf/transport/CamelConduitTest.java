@@ -67,7 +67,7 @@ public class CamelConduitTest extends CamelTransportTestSupport {
     }
 
     @Test
-    public void testCamelConduitConfiguration() throws Exception {
+    public void testCamelConduitConfiguration() {
         QName testEndpointQNameA = new QName("http://camel.apache.org/camel-test", "portA");
         QName testEndpointQNameB = new QName("http://camel.apache.org/camel-test", "portB");
         QName testEndpointQNameC = new QName("http://camel.apache.org/camel-test", "portC");

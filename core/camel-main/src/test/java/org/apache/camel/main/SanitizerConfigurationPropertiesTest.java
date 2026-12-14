@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SanitizerConfigurationPropertiesTest {
 
     @Test
-    void optionsFromPropertiesAreBoundAndPublished() throws Exception {
+    void optionsFromPropertiesAreBoundAndPublished() {
         Main main = new Main();
         main.addInitialProperty("camel.sanitizer.enabled", "true");
         main.addInitialProperty("camel.sanitizer.checks", "commit");
@@ -65,7 +65,7 @@ class SanitizerConfigurationPropertiesTest {
     }
 
     @Test
-    void optionsFromJavaArePublished() throws Exception {
+    void optionsFromJavaArePublished() {
         Main main = new Main();
         main.configure().sanitizerConfig().withEnabled(false).withStackDepth(8).withReportOnShutdown(false)
                 .withPendingTimeout("0");
@@ -88,7 +88,7 @@ class SanitizerConfigurationPropertiesTest {
     }
 
     @Test
-    void enabledIsNotPublishedWhenNotSet() throws Exception {
+    void enabledIsNotPublishedWhenNotSet() {
         // camel-sanitizer decides by the profile and the JUnit extension when camel.sanitizer.enabled is not set
         Main main = new Main();
         main.addInitialProperty("camel.sanitizer.stackDepth", "4");

@@ -45,13 +45,13 @@ class A2ASimpleExpressionBuilderTest {
     private CamelContext context;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         context.start();
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (context != null) {
             context.stop();
         }
@@ -229,7 +229,7 @@ class A2ASimpleExpressionBuilderTest {
     // ---- extractCardField ----
 
     @Test
-    void extractCardFieldNameFromEndpoint() throws Exception {
+    void extractCardFieldNameFromEndpoint() {
         A2AComponent component = new A2AComponent();
         component.setCamelContext(context);
         A2AConfiguration config = new A2AConfiguration();
@@ -252,7 +252,7 @@ class A2ASimpleExpressionBuilderTest {
     }
 
     @Test
-    void extractCardFieldVersionFromEndpoint() throws Exception {
+    void extractCardFieldVersionFromEndpoint() {
         A2AComponent component = new A2AComponent();
         component.setCamelContext(context);
         A2AConfiguration config = new A2AConfiguration();
@@ -274,7 +274,7 @@ class A2ASimpleExpressionBuilderTest {
     }
 
     @Test
-    void extractCardFieldDescriptionFromEndpoint() throws Exception {
+    void extractCardFieldDescriptionFromEndpoint() {
         A2AComponent component = new A2AComponent();
         component.setCamelContext(context);
         A2AConfiguration config = new A2AConfiguration();
@@ -296,7 +296,7 @@ class A2ASimpleExpressionBuilderTest {
     }
 
     @Test
-    void extractCardFieldFullCardReturnsJson() throws Exception {
+    void extractCardFieldFullCardReturnsJson() {
         A2AComponent component = new A2AComponent();
         component.setCamelContext(context);
         A2AConfiguration config = new A2AConfiguration();
@@ -321,7 +321,7 @@ class A2ASimpleExpressionBuilderTest {
     }
 
     @Test
-    void extractCardFieldUnknownReturnsEmpty() throws Exception {
+    void extractCardFieldUnknownReturnsEmpty() {
         A2AComponent component = new A2AComponent();
         component.setCamelContext(context);
         A2AConfiguration config = new A2AConfiguration();
@@ -376,7 +376,7 @@ class A2ASimpleExpressionBuilderTest {
     }
 
     @Test
-    void extractCardFieldSkillsReturnsFormattedText() throws Exception {
+    void extractCardFieldSkillsReturnsFormattedText() {
         A2AComponent component = new A2AComponent();
         component.setCamelContext(context);
         A2AConfiguration config = new A2AConfiguration();

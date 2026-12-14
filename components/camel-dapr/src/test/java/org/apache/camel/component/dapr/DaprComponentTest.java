@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class DaprComponentTest extends CamelTestSupport {
 
     @Test
-    public void testCreateEndpoint() throws Exception {
+    public void testCreateEndpoint() {
         String uri = "dapr:invokeService?serviceToInvoke=myService&methodToInvoke=myMethod&verb=GET";
 
         final DaprEndpoint endpoint = (DaprEndpoint) context.getEndpoint(uri);

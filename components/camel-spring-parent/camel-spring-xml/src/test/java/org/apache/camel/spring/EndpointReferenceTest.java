@@ -35,7 +35,7 @@ public class EndpointReferenceTest extends SpringTestSupport {
     protected static Object body = "<hello>world!</hello>";
 
     @Test
-    public void testContextToString() throws Exception {
+    public void testContextToString() {
         assertNotNull(context.toString());
     }
 

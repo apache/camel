@@ -31,7 +31,7 @@ public class DoubleLoadBalancerMisconfigurationTest extends ContextTestSupport {
     }
 
     @Test
-    public void testMisconfiguration() throws Exception {
+    public void testMisconfiguration() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
             context.addRoutes(new RouteBuilder() {
                 @Override
@@ -45,7 +45,7 @@ public class DoubleLoadBalancerMisconfigurationTest extends ContextTestSupport {
     }
 
     @Test
-    public void testMisconfiguration2() throws Exception {
+    public void testMisconfiguration2() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
             context.addRoutes(new RouteBuilder() {
                 @Override
@@ -59,7 +59,7 @@ public class DoubleLoadBalancerMisconfigurationTest extends ContextTestSupport {
     }
 
     @Test
-    public void testMisconfiguration3() throws Exception {
+    public void testMisconfiguration3() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
             context.addRoutes(new RouteBuilder() {
                 @Override

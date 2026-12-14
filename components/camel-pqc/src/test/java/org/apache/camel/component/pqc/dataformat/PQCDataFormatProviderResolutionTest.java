@@ -45,8 +45,7 @@ class PQCDataFormatProviderResolutionTest {
     }
 
     private static void assertCustomProviderStarts(
-            String providerName, String camelAlgorithm, String serviceType, String serviceAlgorithm)
-            throws Exception {
+            String providerName, String camelAlgorithm, String serviceType, String serviceAlgorithm) {
         Provider provider = new MetadataProvider(providerName, serviceType, serviceAlgorithm);
         int position = Security.addProvider(provider);
         assertTrue(position > 0, "Test provider should be registered: " + providerName);

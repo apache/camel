@@ -77,7 +77,7 @@ public class SslGlobalTest extends CamelSpringTestSupport {
         assertEquals("javax.net.ssl.SSLHandshakeException", e.getClass().getCanonicalName());
     }
 
-    protected Exchange sendJaxWsMessage(String endpointUri) throws InterruptedException {
+    protected Exchange sendJaxWsMessage(String endpointUri) {
         Exchange exchange = template.send(endpointUri, new Processor() {
             public void process(final Exchange exchange) {
                 final List<String> params = new ArrayList<>();

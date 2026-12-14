@@ -89,7 +89,7 @@ class EventDrivenPollingConsumerStopTest extends ContextTestSupport {
     }
 
     @Test
-    void testStopContextWhilePollEnrichWaits() throws Exception {
+    void testStopContextWhilePollEnrichWaits() {
         // pollEnrich with the default timeout waits in receive() for a message that never comes
         Future<?> future = executor.submit(() -> template.sendBody("direct:start", "Hello"));
         awaitReceiveWaiting();

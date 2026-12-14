@@ -75,7 +75,7 @@ public class JmsRequestReplySharedReplyToTest extends AbstractJMSTest {
     String replyCorrelationProperty = "CustomCorrelationID";
 
     @Test
-    public void testCustomCorrelation() throws Exception {
+    public void testCustomCorrelation() {
 
         Exchange out = template.request(
                 "activemq:queue:JmsRequestReplySharedReplyToWithCustomCorrelationTest" +

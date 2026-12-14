@@ -16,7 +16,6 @@
  */
 package org.apache.camel.dsl.jbang.core.commands;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -44,7 +43,7 @@ class TransformTest extends CamelCommandBaseTestSupport {
     }
 
     @AfterEach
-    public void end() throws IOException {
+    public void end() {
         // force removing, since deleteOnExit is not removing.
         PathUtils.deleteDirectory(workingDir);
     }

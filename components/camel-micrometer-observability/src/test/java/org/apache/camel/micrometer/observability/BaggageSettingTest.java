@@ -16,7 +16,6 @@
  */
 package org.apache.camel.micrometer.observability;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -44,7 +43,7 @@ public class BaggageSettingTest extends MicrometerObservabilityTracerPropagation
     }
 
     @Test
-    void testRouteProgrammaticBaggage() throws IOException {
+    void testRouteProgrammaticBaggage() {
         template.sendBody("direct:start", "my-body");
         Map<String, OtelTrace> traces = otelExtension.getTraces();
         assertEquals(1, traces.size());

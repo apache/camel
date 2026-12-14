@@ -49,7 +49,7 @@ public class CxfRsProducerHttpMethodHeaderTest extends CamelTestSupport {
     }
 
     @Test
-    public void testHttpMethodHeader() throws Exception {
+    public void testHttpMethodHeader() {
         getMockEndpoint("mock:result").expectedMessageCount(1);
         // should not leak internal cxf headers
         getMockEndpoint("mock:result").message(0).header("org.apache.cxf.request.uri").isNull();

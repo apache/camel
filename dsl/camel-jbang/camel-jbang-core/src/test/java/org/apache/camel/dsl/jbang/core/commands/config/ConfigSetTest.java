@@ -88,7 +88,7 @@ class ConfigSetTest extends BaseConfigTestSupport {
     }
 
     @Test
-    public void shouldRejectConfigWithoutValue() throws Exception {
+    public void shouldRejectConfigWithoutValue() {
         ConfigSet command = new CamelJBangMain().withPrinter(printer).command(new ConfigSet());
         command.configuration = "foo";
         command.global = false;

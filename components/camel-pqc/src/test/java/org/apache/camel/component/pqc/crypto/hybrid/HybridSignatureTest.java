@@ -167,7 +167,7 @@ class HybridSignatureTest {
     }
 
     @Test
-    void testParseHybridSignature() throws Exception {
+    void testParseHybridSignature() {
         // Create a simple hybrid signature manually using the public API
         byte[] classicalSig = new byte[] { 1, 2, 3, 4, 5 };
         byte[] pqcSig = new byte[] { 10, 20, 30, 40, 50, 60 };

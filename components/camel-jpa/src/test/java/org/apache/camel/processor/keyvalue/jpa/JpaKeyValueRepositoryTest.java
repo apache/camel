@@ -49,7 +49,7 @@ class JpaKeyValueRepositoryTest {
     private JpaKeyValueRepository repository;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         entityManagerFactory = Persistence.createEntityManagerFactory("keyvalueDb");
 
         // Create the repository with a Spring-managed transaction strategy
@@ -65,7 +65,7 @@ class JpaKeyValueRepositoryTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (repository != null) {
             repository.stop();
         }
@@ -86,7 +86,7 @@ class JpaKeyValueRepositoryTest {
     }
 
     @Test
-    void testDefaultTransactionStrategy() throws Exception {
+    void testDefaultTransactionStrategy() {
         JpaKeyValueRepository repo = new JpaKeyValueRepository(entityManagerFactory);
         repo.init();
         assertInstanceOf(DefaultTransactionStrategy.class, repo.getTransactionStrategy());

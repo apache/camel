@@ -48,7 +48,7 @@ class DataSetTestTimeoutDurationTest extends ContextTestSupport {
      * time because the raw string was coerced directly to {@code Long}.
      */
     @Test
-    void testTimeoutAcceptsDurationString() throws Exception {
+    void testTimeoutAcceptsDurationString() {
         // dataset-test:my:foo?timeout=2s — "2s" must be accepted (2000 ms)
         DataSetTestEndpoint endpoint
                 = context.getEndpoint("dataset-test:my:foo?timeout=2s", DataSetTestEndpoint.class);
@@ -59,7 +59,7 @@ class DataSetTestTimeoutDurationTest extends ContextTestSupport {
      * Verifies that a plain millisecond value still works after the fix.
      */
     @Test
-    void testTimeoutAcceptsMilliseconds() throws Exception {
+    void testTimeoutAcceptsMilliseconds() {
         DataSetTestEndpoint endpoint
                 = context.getEndpoint("dataset-test:my:foo?timeout=1500", DataSetTestEndpoint.class);
         assertEquals(1500L, endpoint.getTimeout(), "timeout=1500 should resolve to 1500 ms");

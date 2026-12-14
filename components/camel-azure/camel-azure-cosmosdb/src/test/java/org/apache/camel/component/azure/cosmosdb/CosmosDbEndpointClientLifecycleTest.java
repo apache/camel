@@ -72,7 +72,7 @@ class CosmosDbEndpointClientLifecycleTest extends CamelTestSupport {
     }
 
     @Test
-    void anEndpointClosesTheClientItCreated() throws Exception {
+    void anEndpointClosesTheClientItCreated() {
         CosmosDbConfiguration configuration = new CosmosDbConfiguration();
         configuration.setDatabaseName("myDb");
         configuration.setContainerName("own");

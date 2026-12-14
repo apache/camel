@@ -34,7 +34,7 @@ import static org.awaitility.Awaitility.await;
 public class SpringAiChatToolsDiscoveryTest extends CamelTestSupport {
 
     @Test
-    public void testToolsAreRegisteredWithRegistry() throws Exception {
+    public void testToolsAreRegisteredWithRegistry() {
         var registry = AiToolRegistry.getOrCreate(context);
 
         await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
@@ -57,7 +57,7 @@ public class SpringAiChatToolsDiscoveryTest extends CamelTestSupport {
     }
 
     @Test
-    public void testToolExecutionWithParameters() throws Exception {
+    public void testToolExecutionWithParameters() {
         await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
             var registry = AiToolRegistry.getOrCreate(context);
             assertThat(registry.getTools()).isNotEmpty();
@@ -73,7 +73,7 @@ public class SpringAiChatToolsDiscoveryTest extends CamelTestSupport {
     }
 
     @Test
-    public void testToolExecutionWithDifferentInput() throws Exception {
+    public void testToolExecutionWithDifferentInput() {
         var registry = AiToolRegistry.getOrCreate(context);
 
         await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {

@@ -165,7 +165,7 @@ class ProtobufPojoDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("protobuf-x-java-object"));
         Assertions.assertNotNull(transformer);

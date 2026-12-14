@@ -62,7 +62,7 @@ class AuthoringToolsLoopTest {
     }
 
     @Test
-    void theSameRefusedContentAgainIsSaidToBeTheSame(@TempDir Path dir) throws IOException {
+    void theSameRefusedContentAgainIsSaidToBeTheSame(@TempDir Path dir) {
         // a misspelled option: a write repairs steps: next to split: (CAMEL-25532), not this
         String refused = STEPS_NEXT_TO_SPLIT.replace("message:", "mesage:")
                 .replace("      steps:\n            - log:\n                mesage: \"pick ${body}\"",

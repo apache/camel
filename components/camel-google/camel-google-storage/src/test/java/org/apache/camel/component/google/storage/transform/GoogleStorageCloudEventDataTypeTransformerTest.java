@@ -43,7 +43,7 @@ class GoogleStorageCloudEventDataTypeTransformerTest {
     private final GoogleStorageCloudEventDataTypeTransformer transformer = new GoogleStorageCloudEventDataTypeTransformer();
 
     @Test
-    void shouldMapToCloudEvent() throws Exception {
+    void shouldMapToCloudEvent() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setHeader(GoogleCloudStorageConstants.OBJECT_NAME, "test1");
@@ -60,7 +60,7 @@ class GoogleStorageCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("google-storage:application-cloudevents"));
         Assertions.assertNotNull(transformer);
@@ -68,7 +68,7 @@ class GoogleStorageCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, which transformerOut says is left as it was
         BodyTypes bodyTypes = GoogleStorageCloudEventDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

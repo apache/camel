@@ -17,7 +17,6 @@
 package org.apache.camel.component.jira.producer;
 
 import java.io.File;
-import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -135,7 +134,7 @@ public class AttachFileProducerFromFileRouteTest extends CamelTestSupport {
     }
 
     @Test
-    public void verifyAttachment() throws InterruptedException, IOException {
+    public void verifyAttachment() throws InterruptedException {
         mockResult.expectedMessageCount(1);
 
         String text = "A random text to use on the AttachFileProducerTest.java of camel-jira component.";

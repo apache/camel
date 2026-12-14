@@ -54,7 +54,7 @@ public class ConsumerEndpointMappingResponseHandlingRouteTest extends CamelSprin
     }
 
     @Test
-    public void testRootQName() throws Exception {
+    public void testRootQName() {
         StreamSource source = new StreamSource(new StringReader(xmlRequestForGoogleStockQuote));
         StringWriter sw = new StringWriter();
         StreamResult result = new StreamResult(sw);
@@ -64,7 +64,7 @@ public class ConsumerEndpointMappingResponseHandlingRouteTest extends CamelSprin
     }
 
     @Test
-    public void testSoapAction() throws Exception {
+    public void testSoapAction() {
         StringWriter sw = new StringWriter();
         StreamResult result = new StreamResult(sw);
         webServiceTemplate.sendSourceAndReceiveToResult(getDefaultRequestSource(),
@@ -74,7 +74,7 @@ public class ConsumerEndpointMappingResponseHandlingRouteTest extends CamelSprin
     }
 
     @Test
-    public void testUri() throws Exception {
+    public void testUri() {
         StringWriter sw = new StringWriter();
         StreamResult result = new StreamResult(sw);
         webServiceTemplate.sendSourceAndReceiveToResult("http://localhost/stockquote2", getDefaultRequestSource(), result);
@@ -83,7 +83,7 @@ public class ConsumerEndpointMappingResponseHandlingRouteTest extends CamelSprin
     }
 
     @Test
-    public void testUriPath() throws Exception {
+    public void testUriPath() {
         StringWriter sw = new StringWriter();
         StreamResult result = new StreamResult(sw);
         webServiceTemplate.sendSourceAndReceiveToResult("http://localhost/stockquote3/service", getDefaultRequestSource(),
@@ -100,7 +100,7 @@ public class ConsumerEndpointMappingResponseHandlingRouteTest extends CamelSprin
     }
 
     @Test
-    public void testUriPathWildcard() throws Exception {
+    public void testUriPathWildcard() {
         StringWriter sw = new StringWriter();
         StreamResult result = new StreamResult(sw);
         webServiceTemplate.sendSourceAndReceiveToResult("http://localhost/stockquote4/service/test", getDefaultRequestSource(),
@@ -117,7 +117,7 @@ public class ConsumerEndpointMappingResponseHandlingRouteTest extends CamelSprin
     }
 
     @Test
-    public void testXPath() throws Exception {
+    public void testXPath() {
         StreamSource source = new StreamSource(new StringReader(xmlRequestForGoogleStockQuoteNoNamespaceDifferentBody));
         StringWriter sw = new StringWriter();
         StreamResult result = new StreamResult(sw);

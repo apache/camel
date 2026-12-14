@@ -60,7 +60,7 @@ public class KafkaKeyValueRepositoryIT {
     }
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.start();
 
@@ -71,7 +71,7 @@ public class KafkaKeyValueRepositoryIT {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (repository != null) {
             try {
                 repository.clear();
@@ -239,7 +239,7 @@ public class KafkaKeyValueRepositoryIT {
     }
 
     @Test
-    public void testValuesKeepTheirTypeWhenReadFromTheTopic() throws Exception {
+    public void testValuesKeepTheirTypeWhenReadFromTheTopic() {
         repository.put("text", "{\"name\":\"Zo\u00eb\"}", null);
         repository.put("binary", new byte[] { 0, (byte) 0xAC, (byte) 0xED }, null);
         repository.put("null", null, null);

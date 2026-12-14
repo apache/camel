@@ -96,7 +96,7 @@ public class KinesisConsumerGetRecordsLimitTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         if (consumer != null) {
             consumer.stop();
         }

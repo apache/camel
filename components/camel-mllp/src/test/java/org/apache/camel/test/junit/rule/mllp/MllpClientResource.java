@@ -363,7 +363,7 @@ public class MllpClientResource implements BeforeEachCallback, AfterEachCallback
         }
     }
 
-    public String receiveFramedData() throws SocketException, SocketTimeoutException {
+    public String receiveFramedData() throws SocketException {
         return receiveFramedData(soTimeout);
     }
 
@@ -432,7 +432,7 @@ public class MllpClientResource implements BeforeEachCallback, AfterEachCallback
         return acknowledgement.toString();
     }
 
-    public String receiveData() throws SocketException, SocketTimeoutException {
+    public String receiveData() throws SocketException {
         return receiveData(soTimeout);
     }
 
@@ -481,7 +481,7 @@ public class MllpClientResource implements BeforeEachCallback, AfterEachCallback
     }
 
     public String sendMessageAndWaitForAcknowledgement(String hl7Data, int acknwoledgementTimeout)
-            throws SocketException, SocketTimeoutException {
+            throws SocketException {
         sendFramedData(hl7Data);
         return receiveFramedData(acknwoledgementTimeout);
     }

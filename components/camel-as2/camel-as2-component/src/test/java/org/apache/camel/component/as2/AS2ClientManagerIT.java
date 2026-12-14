@@ -217,7 +217,7 @@ public class AS2ClientManagerIT extends AbstractAS2ITSupport {
     }
 
     @Test
-    public void plainMessageSendTestWhenDispositionNotificationToNotSet() throws Exception {
+    public void plainMessageSendTestWhenDispositionNotificationToNotSet() {
         final Map<String, Object> headers = new HashMap<>();
         headers.put("CamelAs2.requestUri", REQUEST_URI);
         headers.put("CamelAs2.subject", SUBJECT);

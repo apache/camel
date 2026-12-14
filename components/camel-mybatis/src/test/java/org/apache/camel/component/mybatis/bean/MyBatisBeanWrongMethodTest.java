@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 public class MyBatisBeanWrongMethodTest extends CamelTestSupport {
 
     @Test
-    public void testSelectList() throws Exception {
+    public void testSelectList() {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
 

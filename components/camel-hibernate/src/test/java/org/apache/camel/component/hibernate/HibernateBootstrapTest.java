@@ -61,7 +61,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HibernateBootstrapTest extends CamelTestSupport {
 
     @Test
-    void testExplicitSessionFactoryReuseAndNoClose() throws Exception {
+    void testExplicitSessionFactoryReuseAndNoClose() {
         SessionFactory mockSf = Mockito.mock(SessionFactory.class);
 
         HibernateComponent comp = new HibernateComponent();

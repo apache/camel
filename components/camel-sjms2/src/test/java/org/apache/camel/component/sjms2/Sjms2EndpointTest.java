@@ -97,21 +97,21 @@ public class Sjms2EndpointTest extends CamelTestSupport {
     }
 
     @Test
-    public void testDefaultExchangePattern() throws Exception {
+    public void testDefaultExchangePattern() {
         Sjms2Endpoint sjms = (Sjms2Endpoint) context.getEndpoint("sjms2:queue:test");
         assertNotNull(sjms);
         assertEquals(ExchangePattern.InOnly, sjms.getExchangePattern());
     }
 
     @Test
-    public void testInOnlyExchangePattern() throws Exception {
+    public void testInOnlyExchangePattern() {
         Endpoint sjms = context.getEndpoint("sjms2:queue:test?exchangePattern=" + ExchangePattern.InOnly);
         assertNotNull(sjms);
         assertEquals(ExchangePattern.InOnly, sjms.createExchange().getPattern());
     }
 
     @Test
-    public void testInOutExchangePattern() throws Exception {
+    public void testInOutExchangePattern() {
         Endpoint sjms = context.getEndpoint("sjms2:queue:test?exchangePattern=" + ExchangePattern.InOut);
         assertNotNull(sjms);
         assertEquals(ExchangePattern.InOut, sjms.createExchange().getPattern());

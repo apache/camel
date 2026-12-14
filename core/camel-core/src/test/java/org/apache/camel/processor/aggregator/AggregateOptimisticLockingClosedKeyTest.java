@@ -527,8 +527,7 @@ class AggregateOptimisticLockingClosedKeyTest extends ContextTestSupport {
         }
     }
 
-    private AggregateProcessor createProcessor(MemoryAggregationRepository repository, boolean completeOnB)
-            throws Exception {
+    private AggregateProcessor createProcessor(MemoryAggregationRepository repository, boolean completeOnB) {
         AsyncProcessor done = new SendProcessor(context.getEndpoint("mock:result"));
         AggregationStrategy strategy = (oldExchange, newExchange) -> {
             if (oldExchange == null) {

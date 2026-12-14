@@ -41,7 +41,7 @@ class ErrorHandlerRouteContextRefNotFoundTest extends SpringTestSupport {
     }
 
     @Test
-    void testErrorHandlerRouteContextRefNotFound() throws Exception {
+    void testErrorHandlerRouteContextRefNotFound() {
         Exception e = assertThrows(Exception.class, () -> {
             super.setUp();
         });

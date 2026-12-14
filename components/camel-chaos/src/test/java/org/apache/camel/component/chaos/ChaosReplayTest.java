@@ -43,7 +43,7 @@ class ChaosReplayTest extends ChaosTestSupport {
     private static final File BASE = new File("target/chaos-replay");
 
     @BeforeEach
-    void files() throws Exception {
+    void files() {
         FileUtil.removeDir(BASE);
         new File(BASE, "orders").mkdirs();
     }

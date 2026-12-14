@@ -79,7 +79,7 @@ public class CxfMtomPOJOProducerTest {
     private Endpoint endpoint;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         endpoint = Endpoint.publish("http://localhost:" + port + "/CxfMtomPOJOProducerTest/jaxws-mtom/hello", getImpl());
         SOAPBinding binding = (SOAPBinding) endpoint.getBinding();
         binding.setMTOMEnabled(true);
@@ -87,7 +87,7 @@ public class CxfMtomPOJOProducerTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         if (endpoint != null) {
             endpoint.stop();
         }

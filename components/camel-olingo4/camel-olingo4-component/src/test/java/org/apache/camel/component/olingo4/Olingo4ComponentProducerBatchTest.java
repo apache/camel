@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.olingo4;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -54,7 +53,7 @@ public class Olingo4ComponentProducerBatchTest extends AbstractOlingo4TestSuppor
     private static final String TEST_UPDATE_RESOURCE_CONTENT_ID = "2";
 
     @Test
-    public void testBatch() throws IOException {
+    public void testBatch() {
         final List<Olingo4BatchRequest> batchParts = new ArrayList<>();
         String resourceUri = ODATA_API_BASE_URL;
         // 1. Edm query
