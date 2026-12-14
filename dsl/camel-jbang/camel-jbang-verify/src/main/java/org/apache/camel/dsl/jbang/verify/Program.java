@@ -132,10 +132,16 @@ final class Program {
                 limitations.add(seda.text() + ": two routes consume the queue, which the seda model does not have");
             }
         }
+        Set<Step> aggregators = new HashSet<>();
         for (Route route : routes) {
             for (Instr instr : route.instrs()) {
-                if (instr.step() instanceof AggregatorModel) {
+                if (instr.step() instanceof AggregatorModel aggregator) {
                     aggregatorThreads.put(instr.id(), thread++);
+                    if (!aggregators.add(aggregator)) {
+                        // the steps of a direct route are copied to each call, but Camel has one AggregateProcessor
+                        limitations.add(aggregator.text() + ": in a direct route that is called from more than one"
+                                        + " place, which shares one group in Camel and is not in the model");
+                    }
                 }
                 if (instr.step() instanceof SedaProducerModel seda) {
                     if (!sedaRoutes.containsKey(seda.endpoint())) {
@@ -241,6 +247,10 @@ final class Program {
             }
             if (outer instanceof AggregatorModel && step instanceof SplitModel) {
                 limitations.add(step.text() + ": a split of a completed group is not in the model");
+            }
+            if (outer instanceof AggregatorModel && step instanceof AggregatorModel) {
+                limitations.add(step.text() + ": an aggregator of completed groups, which counts each group as one"
+                                + " exchange, is not in the model");
             }
             if (step instanceof SplitModel && !routeInput.readsBounds()) {
                 limitations.add(step.text() + ": a split in a route that takes its messages from another route is not"
@@ -353,6 +363,18 @@ final class Program {
 
     int aggregatorThread(int id) {
         return aggregatorThreads.get(id);
+    }
+
+    /**
+     * The aggregator whose thread this is, or null for the thread of a route.
+     */
+    AggregatorModel aggregatorOf(int thread) {
+        for (Map.Entry<Integer, Integer> e : aggregatorThreads.entrySet()) {
+            if (e.getValue() == thread) {
+                return aggregator(e.getKey());
+            }
+        }
+        return null;
     }
 
     /**

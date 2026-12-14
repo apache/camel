@@ -219,8 +219,16 @@ final class Change {
         return program.id(completion.route(), completion.owner());
     }
 
+    /**
+     * Moves the exchange to the instruction. When the end of a route stands in for the effects, reaching it counts the
+     * effect, and so does the exchange of a completed group when it reaches the end of the block of its aggregator, as
+     * that exchange does not go on after the block.
+     */
     private Exchange moveTo(Exchange x, int pc) {
-        if (pc == program.size(x.route()) && program.endIsEffect()) {
+        boolean end = pc == program.size(x.route())
+                || x.origin() >= 0 && program.instr(x.route(), pc).step() == null
+                        && program.instr(x.route(), pc).enter() == x.origin();
+        if (end && program.endIsEffect()) {
             int id = program.id(x.route(), pc);
             x.units().forEach(u -> effects.merge(new EffectKey(id, u, x.via()), 1, Change::twice));
         }
@@ -533,13 +541,15 @@ final class Change {
     /**
      * The group goes to the thread of the aggregator as a new exchange, which carries the completion of the aggregator
      * ({@code AggregateOnCompletion}, which a stop waits for): with the key that it confirms in a recoverable
-     * repository, or with none when the group was not stored there.
+     * repository, or with none when the group was not stored there. The exchange waits at the aggregator until its
+     * thread takes it, a step of its own, so a crash or a stop can come before any step of the block runs, even a local
+     * one ({@code onSubmitCompletion} submits it to the executor of the aggregator).
      */
     private void sendGroup(int id, List<String> units, String key) {
         int[] at = program.at(id);
         int thread = program.aggregatorThread(id);
         add(new Exchange(
-                thread, at[0], at[1] + 1, List.copyOf(units), false, false, Collections.emptySortedSet(),
+                thread, at[0], at[1], List.copyOf(units), false, false, Collections.emptySortedSet(),
                 List.of(new Completion(at[0], at[1], key, false)), null, at[1], 0, null, program.via(at[0])));
     }
 

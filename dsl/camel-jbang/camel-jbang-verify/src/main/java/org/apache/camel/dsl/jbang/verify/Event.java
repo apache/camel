@@ -123,6 +123,12 @@ sealed interface Event {
     }
 
     /**
+     * The thread of an aggregator takes the exchange of a completed group and runs its block.
+     */
+    record GroupTaken(VerifyMessage group, AggregatorModel aggregator) implements Event {
+    }
+
+    /**
      * The recover task of an aggregator sends again a group that it completed and has not confirmed.
      */
     record GroupRecovered(VerifyMessage group, AggregatorModel aggregator) implements Event {

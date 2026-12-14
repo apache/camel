@@ -253,6 +253,8 @@ class SedaModelTest {
                 VerifyRoute.of(new FileConsumerModel("in"), new SedaProducerModel("a")));
         assertThat(Verifier.check(noConsumer, ONE).limitations())
                 .containsExactly("seda:a: no route consumes the queue, which the seda model does not have");
+        assertThat(new SedaConsumerModel("a").option("purgeWhenStopping", "{{purge}}").limitations()).singleElement()
+                .asString().startsWith("purgeWhenStopping={{purge}}: not true or false");
         VerifyIntegration multiple = fileToSeda(new SedaProducerModel("a"),
                 new SedaConsumerModel("a").option("multipleConsumers", "true"));
         assertThat(Verifier.check(multiple, ONE).verdict(Property.NO_LOSS)).isEqualTo(Verdict.NOT_CHECKED);

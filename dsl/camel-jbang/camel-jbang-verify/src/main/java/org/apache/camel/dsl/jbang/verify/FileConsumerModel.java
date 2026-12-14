@@ -132,7 +132,10 @@ public final class FileConsumerModel extends ConsumerModel {
 
     @Override
     List<String> limitations() {
-        List<String> rules = new ArrayList<>();
+        List<String> rules = new ArrayList<>(
+                options.unreadFlags(List.of(
+                        "noop", "delete", "idempotent", "idempotentEager", "readLockMarkerFile",
+                        "readLockDeleteOrphanLockFiles")));
         if (options.isSet("preMove")) {
             rules.add("preMove: the file is moved before the route runs, so where a crash leaves it depends on the"
                       + " target; this is not in the file model");

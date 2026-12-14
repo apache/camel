@@ -94,6 +94,7 @@ public final class SedaConsumerModel extends ConsumerModel {
     @Override
     List<String> limitations() {
         List<String> rules = new ArrayList<>(options.unread(List.of("concurrentConsumers", "size"), List.of()));
+        rules.addAll(options.unreadFlags(List.of("purgeWhenStopping", "multipleConsumers", "virtualThreadPerTask")));
         if (options.bool("multipleConsumers", false)) {
             rules.add("multipleConsumers: every consumer gets a copy of each message, which the seda model does not"
                       + " have");

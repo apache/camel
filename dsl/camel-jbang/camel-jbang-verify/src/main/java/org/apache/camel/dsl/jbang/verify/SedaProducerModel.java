@@ -137,6 +137,8 @@ public final class SedaProducerModel extends Step {
     @Override
     List<String> limitations() {
         List<String> rules = new ArrayList<>(options.unread(List.of("size"), List.of("timeout", "offerTimeout")));
+        rules.addAll(options.unreadFlags(List.of(
+                "blockWhenFull", "discardWhenFull", "failIfNoConsumers", "discardIfNoConsumers")));
         for (String option : List.of("failIfNoConsumers", "discardIfNoConsumers")) {
             if (options.bool(option, false)) {
                 rules.add(option + ": acts only when no consumer takes from the queue, which the seda model does not"

@@ -125,11 +125,13 @@ public final class IdempotentConsumerModel extends Step {
 
     @Override
     List<String> limitations() {
+        List<String> rules = new ArrayList<>(
+                options.unreadFlags(List.of("eager", "removeOnFailure", "completionEager", "skipDuplicate")));
         if (key(new VerifyMessage("", "")) == null) {
-            return List.of("the key " + expression + " is not one the model can evaluate (${body} or"
-                           + " ${header.CamelFileName})");
+            rules.add("the key " + expression + " is not one the model can evaluate (${body} or"
+                      + " ${header.CamelFileName})");
         }
-        return List.of();
+        return rules;
     }
 
     @Override

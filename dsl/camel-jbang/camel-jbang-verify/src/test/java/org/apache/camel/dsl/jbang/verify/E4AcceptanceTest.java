@@ -50,7 +50,7 @@ class E4AcceptanceTest {
         Result result = Verifier.check(E4, BOUNDS);
 
         assertThat(result.verdict(Property.GROUP_COMPLETES)).isEqualTo(Verdict.FAILED);
-        assertThat(result.states()).isEqualTo(54);
+        assertThat(result.states()).isEqualTo(61);
     }
 
     @Test
@@ -62,6 +62,7 @@ class E4AcceptanceTest {
                         Models   aggregate (Camel 4.25.0); stream:out is a remote send
                         Assumed  stream:in?promptMessage=Enter a number to be added (STOP to end):&promptDelay=1000 gives each message once,
                                  in order and one at a time, and not again after a restart (a consumer without a model)
+                                 the aggregation strategy of aggregate(constant(true)) does not pre-complete
                                  aggregate completeAllOnStop=false (default), forceCompletionOnStop=false (default)
                         Bounds   3 messages, at most 1 graceful stop
 
@@ -69,17 +70,17 @@ class E4AcceptanceTest {
                         NoDuplicateEffect   ok       no counterexample within these bounds
                         GroupCompletes      FAILED   counterexample below
 
-                        Guarantee: at most once. A graceful stop drops the aggregation group in memory.
+                        Guarantee: at most once. A graceful stop loses what is in flight.
 
                         How NoLoss fails:
                           1. m1 (body 1) is read. m1 is added to the group of the aggregator.
                           2. m2 (body 2) is read. m2 is added to the group of the aggregator.
-                          3. The application is stopped gracefully, and no new message is read. The group of the aggregator is not completed,
-                             as completeAllOnStop and forceCompletionOnStop are off.
-                          4. The stop is done waiting and the JVM exits. The group of m1 and m2 in memory is gone.
-                          5. The application starts again. m3 (body STOP) is read.
-                          6. m3 is added to the group of the aggregator. The completion predicate is true, so the group of m3 is completed.
-                             The console is called with STOP.
+                          3. m3 (body STOP) is read. m3 is added to the group of the aggregator. The completion predicate is true, so the
+                             group of m1, m2 and m3 is completed. The thread of the aggregator takes the group of m1, m2 and m3.
+                          4. The application is stopped gracefully, and no new message is read.
+                          5. The stop is done waiting, as it does not wait for the thread of the aggregator, and the JVM exits before the
+                             console call. The group of m1, m2 and m3 is gone.
+                          6. The application starts again.
                           The console never got 1, and no step meant to drop it. No error was logged.
 
                         How GroupCompletes fails:
@@ -91,8 +92,8 @@ class E4AcceptanceTest {
 
                         Other settings, same bounds:
                           completeAllOnStop      at most once: a stop that times out loses what is in flight
-                          persistent repository  none: a stop that times out loses what is in flight, and a stop that times out after the call
-                                                 and before the exchange completes calls the console twice
+                          persistent repository  none: a stop that times out loses what is in flight, and a graceful stop after the call and
+                                                 before the exchange completes calls the console twice
                         """);
     }
 }

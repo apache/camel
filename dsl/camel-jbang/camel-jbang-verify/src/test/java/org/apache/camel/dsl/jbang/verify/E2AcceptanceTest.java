@@ -64,7 +64,7 @@ class E2AcceptanceTest {
 
         assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
         assertThat(result.verdict(Property.GROUP_COMPLETES)).isEqualTo(Verdict.FAILED);
-        assertThat(result.states()).isEqualTo(204);
+        assertThat(result.states()).isEqualTo(232);
     }
 
     @Test
@@ -74,7 +74,7 @@ class E2AcceptanceTest {
 
         Result memory = Verifier.check(E2, crash);
         assertThat(memory.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
-        assertThat(memory.states()).isEqualTo(157);
+        assertThat(memory.states()).isEqualTo(181);
         assertThat(Verifier.check(E2, crash, Map.of(AGGREGATOR, AGGREGATOR.option("completeAllOnStop", "true")))
                 .verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
         // the spike found a loss here too, but the copy that seda queues carries the completion of the group: the
@@ -82,7 +82,7 @@ class E2AcceptanceTest {
         Result result = Verifier.check(E2, crash, Map.of(AGGREGATOR, persistent));
         assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
         assertThat(result.verdict(Property.GROUP_COMPLETES)).isEqualTo(Verdict.OK);
-        assertThat(result.states()).isEqualTo(840);
+        assertThat(result.states()).isEqualTo(1006);
     }
 
     @Test
@@ -91,14 +91,14 @@ class E2AcceptanceTest {
         // the bounds of the test with a crash and a failed call too
         Result all = Verifier.check(E2, BOUNDS.withCrashes(1).withFailedCalls(1), Map.of(AGGREGATOR, persistent));
         assertThat(all.verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
-        assertThat(all.states()).isEqualTo(54598);
+        assertThat(all.states()).isEqualTo(66714);
         // the default bounds of the design: three files, one crash and one failed call
         Bounds defaults = Bounds.of(new VerifyMessage("f1", "A"), new VerifyMessage("f2", "B"), new VerifyMessage("f3", "C"));
         Result result = Verifier.check(E2, defaults, Map.of(AGGREGATOR, persistent));
         assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
         assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.FAILED);
         assertThat(result.verdict(Property.GROUP_COMPLETES)).isEqualTo(Verdict.OK);
-        assertThat(result.states()).isEqualTo(50957);
+        assertThat(result.states()).isEqualTo(60871);
     }
 
     @Test
@@ -114,6 +114,7 @@ class E2AcceptanceTest {
                         Assumed  the repository of aggregate(${body.genre}) is in memory (a MemoryAggregationRepository, which the aggregator
                                  creates when no aggregationRepository is set and the project binds no KeyValueRepository bean)
                                  aggregate(${body.genre}): every message is taken to have the same correlation key, so there is one group
+                                 the aggregation strategy of aggregate(${body.genre}) does not pre-complete
                                  aggregate completeAllOnStop=false (default), forceCompletionOnStop=false (default)
                         Bounds   1 file of 2 records, at most 1 graceful stop
 
@@ -135,14 +136,16 @@ class E2AcceptanceTest {
 
                         How NoDuplicateEffect fails:
                           1. f1 (body A) is read. f1 is split into 2 records, f1#1 and f1#2. f1#1 is added to the group of the aggregator.
-                          2. The completion interval completes the group of f1#1. f1#1 is put in the queue of seda:processed. A consumer
-                             thread of seda:processed takes f1#1. The SFTP server is called with A#1.
+                          2. The completion interval completes the group of f1#1. The thread of the aggregator takes the group of f1#1. f1#1
+                             is put in the queue of seda:processed. A consumer thread of seda:processed takes f1#1. The SFTP server is called
+                             with A#1.
                           3. The application is stopped gracefully, and no new file is read.
                           4. The shutdown timeout runs out and the JVM exits. f1 stays in the inbox.
                           5. The application starts again. f1 is read again.
                           6. f1 is split into 2 records, f1#1 and f1#2. f1#1 is added to the group of the aggregator.
-                          7. The completion interval completes the group of f1#1. f1#1 is put in the queue of seda:processed. A consumer
-                             thread of seda:processed takes f1#1. The SFTP server is called with A#1.
+                          7. The completion interval completes the group of f1#1. The thread of the aggregator takes the group of f1#1. f1#1
+                             is put in the queue of seda:processed. A consumer thread of seda:processed takes f1#1. The SFTP server is called
+                             with A#1.
                           So f1#1 calls the SFTP server twice.
 
                         How GroupCompletes fails:
