@@ -20,6 +20,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -559,6 +560,41 @@ public class CaseInsensitiveMapTest {
         refilled.put("Second", 2);
         assertEquals(1, refilled.get("refilled"));
         assertFalse(dense.containsKey("second"));
+    }
+
+    @Test
+    void copyAtResizeThresholdLeavesRoomForAnotherEntry() throws Exception {
+        CaseInsensitiveMap source = new CaseInsensitiveMap();
+        for (int i = 0; i < 12; i++) {
+            source.put("Key-" + i, i);
+        }
+
+        assertEquals(16, arrayLength(source, "table"));
+        CaseInsensitiveMap copy = new CaseInsensitiveMap(source);
+        assertEquals(32, arrayLength(copy, "table"));
+    }
+
+    @Test
+    void copyAfterClearDiscardsOversizedEntryArrays() throws Exception {
+        CaseInsensitiveMap source = new CaseInsensitiveMap();
+        // Removed entries leave holes, growing the entry arrays while the bucket count stays the same.
+        for (int i = 0; i < 100; i++) {
+            source.put("Key", i);
+            source.remove("Key");
+        }
+        source.clear();
+        source.put("Refilled", 1);
+
+        assertEquals(16, arrayLength(source, "table"));
+        assertTrue(arrayLength(source, "keys") > 13);
+        CaseInsensitiveMap copy = new CaseInsensitiveMap(source);
+        assertEquals(13, arrayLength(copy, "keys"));
+        assertEquals(13, arrayLength(copy, "values"));
+        assertEquals(13, arrayLength(copy, "chainNext"));
+    }
+
+    private static int arrayLength(CaseInsensitiveMap map, String field) throws NoSuchFieldException {
+        return Array.getLength(ReflectionHelper.getField(CaseInsensitiveMap.class.getDeclaredField(field), map));
     }
 
     @Test
