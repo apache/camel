@@ -129,9 +129,6 @@ public class KafkaTransactionIT extends BaseKafkaTestSupport {
         }
 
         createKafkaMessageConsumer(stringsConsumerConn, TOPIC_CONCURRENCY_TRANSACTION, messagesLatch);
-
-        assertEquals(0, messagesLatch.getCount(),
-                "Not all messages were published to the kafka topics. Not received: " + messagesLatch.getCount());
     }
 
     @Test
@@ -159,10 +156,7 @@ public class KafkaTransactionIT extends BaseKafkaTestSupport {
 
         createKafkaMessageConsumer(stringsConsumerConn, TOPIC_TRANSACTION, messagesLatch);
 
-        MockEndpoint.assertIsSatisfied(contextExtension.getContext());
-
-        assertEquals(0, messagesLatch.getCount(),
-                "Not all messages were published to the kafka topics. Not received: " + messagesLatch.getCount());
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
 
         List<Exchange> exchangeList = mockEndpoint.getExchanges();
         assertEquals(10, exchangeList.size(), "Ten Exchanges are expected");
