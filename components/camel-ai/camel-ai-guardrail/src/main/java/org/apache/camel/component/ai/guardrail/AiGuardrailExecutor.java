@@ -54,7 +54,8 @@ import org.slf4j.LoggerFactory;
  * calls the model again. On an input route, or a reprompt without its text, it is fatal.
  * <p>
  * Each call is counted on its consumer, and a {@code failure}, {@code fatal}, {@code retry} or {@code reprompt} result
- * fires an {@link AiGuardrailEvent}, which never carries the text.
+ * fires an {@link AiGuardrailEvent}, which never carries the text. A retry or reprompt after a rewrite is counted and
+ * reported as the fatal it ends as.
  *
  * @since 4.25
  */
@@ -90,20 +91,23 @@ public final class AiGuardrailExecutor {
         boolean rewritten = false;
         List<AiGuardrailResult.Failure.Rejection> rejections = new ArrayList<>();
         for (AiGuardrailSpec spec : specs) {
-            AiGuardrailResult result = execute(spec, current);
+            Call call = call(spec, current);
+            if (rewritten && call.result() instanceof AiGuardrailResult.Retry retry) {
+                // counted and reported as the fatal it ends as, with the reason the route returned
+                call = new Call(
+                        new AiGuardrailResult.Fatal(
+                                retry.guardrail(), "Retry or reprompt is not allowed after a rewritten output", null),
+                        call.reason());
+            }
+            AiGuardrailResult result = record(spec, call);
             if (result instanceof AiGuardrailResult.Rewrite rewrite) {
                 current = current.withText(rewrite.text());
                 rewritten = true;
             } else if (result instanceof AiGuardrailResult.Failure failure) {
                 rejections.addAll(failure.rejections());
-            } else if (result instanceof AiGuardrailResult.Fatal) {
+            } else if (result instanceof AiGuardrailResult.Fatal || result instanceof AiGuardrailResult.Retry) {
+                // the failures collected before are dropped on a retry, as in LangChain4j
                 return result;
-            } else if (result instanceof AiGuardrailResult.Retry retry) {
-                // the failures collected before are dropped, as in LangChain4j
-                return rewritten
-                        ? new AiGuardrailResult.Fatal(
-                                retry.guardrail(), "Retry or reprompt is not allowed after a rewritten output", null)
-                        : retry;
             }
         }
         if (!rejections.isEmpty()) {
@@ -116,22 +120,30 @@ public final class AiGuardrailExecutor {
      * Runs one guardrail route.
      */
     public static AiGuardrailResult execute(AiGuardrailSpec spec, AiGuardrailRequest request) {
-        AiGuardrailConsumer consumer = spec.getConsumer();
-        Call call;
+        return record(spec, call(spec, request));
+    }
+
+    private static Call call(AiGuardrailSpec spec, AiGuardrailRequest request) {
         try {
-            call = run(spec, request);
+            return run(spec, request);
         } catch (RuntimeException e) {
             // never skip the counters and the event, whatever fails
-            call = fatal(spec.getName(), Reason.ROUTE_ERROR, "failed", e);
+            return fatal(spec.getName(), Reason.ROUTE_ERROR, "failed", e);
         }
+    }
+
+    // counts the final result of the call and fires its event
+    private static AiGuardrailResult record(AiGuardrailSpec spec, Call call) {
+        AiGuardrailConsumer consumer = spec.getConsumer();
         consumer.count(call.result(), call.reason());
         if (call.reason() != null) {
-            String outcome = switch (call.reason()) {
-                case FAILURE -> AiGuardrailConstants.OUTCOME_FAILURE;
-                case RETRY -> AiGuardrailConstants.OUTCOME_RETRY;
-                case REPROMPT -> AiGuardrailConstants.OUTCOME_REPROMPT;
-                default -> AiGuardrailConstants.OUTCOME_FATAL;
-            };
+            String outcome = call.result() instanceof AiGuardrailResult.Fatal
+                    ? AiGuardrailConstants.OUTCOME_FATAL : switch (call.reason()) {
+                        case FAILURE -> AiGuardrailConstants.OUTCOME_FAILURE;
+                        case RETRY -> AiGuardrailConstants.OUTCOME_RETRY;
+                        case REPROMPT -> AiGuardrailConstants.OUTCOME_REPROMPT;
+                        default -> AiGuardrailConstants.OUTCOME_FATAL;
+                    };
             fireEvent(consumer.getEndpoint().getCamelContext(), spec.getName(), spec.getTags(), spec.getType(), outcome,
                     call.reason());
         }

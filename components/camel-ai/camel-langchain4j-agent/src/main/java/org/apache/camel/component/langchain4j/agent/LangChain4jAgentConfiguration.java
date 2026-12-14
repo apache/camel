@@ -103,8 +103,8 @@ public class LangChain4jAgentConfiguration implements Cloneable {
                             + " (aiServicesCustomizer) apply, else the default of the AI framework: 2 (one retry) in"
                             + " LangChain4j, quarkus.langchain4j.guardrails.max-retries (3) on Quarkus. When set, it wins"
                             + " over both. Only works when Camel creates the agent, from agentConfiguration or provider:"
-                            + " with agent, agentFactory or an Agent bean from the registry, the producer fails to start."
-                            + " A negative value is rejected.")
+                            + " with agent, agentFactory or an Agent bean from the registry, the producer fails to start,"
+                            + " also when the option is set on the component. A negative value is rejected.")
     private Integer guardrailMaxRetries;
 
     @UriParam(description = "The MCP (Model Context Protocol) clients, of type dev.langchain4j.mcp.client.McpClient, whose"
