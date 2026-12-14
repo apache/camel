@@ -50,7 +50,7 @@ class FileLockClusterTaskExecutorTest {
     void runTaskWithMaxAttemptsExceeded() {
         int maxAttempts = 3;
         int timeoutMs = 100;
-        // never released: a blocked attempt only ends when the executor cancels it (interrupt) after the timeout
+        // CompletableFuture.cancel(true) does not interrupt the running task, so the test releases it itself
         CountDownLatch blocker = new CountDownLatch(1);
 
         FileLockClusterService service = new FileLockClusterService();
@@ -63,29 +63,35 @@ class FileLockClusterTaskExecutorTest {
         AtomicInteger count = new AtomicInteger();
         String message = "Hello World";
 
-        Assertions.assertThrows(TimeoutException.class, () -> {
-            executor.run(new Supplier<String>() {
-                @Override
-                public String get() {
-                    count.incrementAndGet();
-                    try {
-                        blocker.await();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
+        try {
+            Assertions.assertThrows(TimeoutException.class, () -> {
+                executor.run(new Supplier<String>() {
+                    @Override
+                    public String get() {
+                        count.incrementAndGet();
+                        try {
+                            blocker.await();
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                        return message;
                     }
-                    return message;
-                }
+                });
             });
-        });
 
-        Assertions.assertEquals(3, count.get());
+            Assertions.assertEquals(3, count.get());
+        } finally {
+            blocker.countDown();
+            service.getClusterDataTaskExecutor().shutdownNow();
+        }
     }
 
     @Test
     void runTaskWithMaxAttemptsNotExceeded() throws ExecutionException, TimeoutException {
         int maxAttempts = 3;
-        int timeoutMs = 100;
-        // never released: a blocked attempt only ends when the executor cancels it (interrupt) after the timeout
+        // generous: the third attempt, run on a pool thread, must complete within the timeout
+        int timeoutMs = 1000;
+        // CompletableFuture.cancel(true) does not interrupt the running task, so the test releases it itself
         CountDownLatch blocker = new CountDownLatch(1);
 
         FileLockClusterService service = new FileLockClusterService();
@@ -98,21 +104,26 @@ class FileLockClusterTaskExecutorTest {
         AtomicInteger count = new AtomicInteger();
         String message = "Hello World";
 
-        String result = executor.run(new Supplier<String>() {
-            @Override
-            public String get() {
-                if (count.incrementAndGet() < 3) {
-                    try {
-                        blocker.await();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
+        try {
+            String result = executor.run(new Supplier<String>() {
+                @Override
+                public String get() {
+                    if (count.incrementAndGet() < 3) {
+                        try {
+                            blocker.await();
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
                     }
+                    return message;
                 }
-                return message;
-            }
-        });
+            });
 
-        Assertions.assertEquals(3, count.get());
-        Assertions.assertEquals(message, result);
+            Assertions.assertEquals(3, count.get());
+            Assertions.assertEquals(message, result);
+        } finally {
+            blocker.countDown();
+            service.getClusterDataTaskExecutor().shutdownNow();
+        }
     }
 }
