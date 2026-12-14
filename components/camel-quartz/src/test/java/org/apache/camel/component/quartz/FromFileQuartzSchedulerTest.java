@@ -27,7 +27,7 @@ public class FromFileQuartzSchedulerTest extends BaseQuartzTest {
     protected MockEndpoint resultEndpoint;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         FileUtil.removeDir(new File("target/inbox"));
     }
 

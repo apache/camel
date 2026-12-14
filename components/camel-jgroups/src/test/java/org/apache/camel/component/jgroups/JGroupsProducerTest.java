@@ -56,8 +56,8 @@ public class JGroupsProducerTest extends CamelTestSupport {
     // Fixture setup
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         channel = new JChannel();
         channel.setReceiver(new Receiver() {
             @Override
@@ -69,7 +69,7 @@ public class JGroupsProducerTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         channel.close();
     }
 

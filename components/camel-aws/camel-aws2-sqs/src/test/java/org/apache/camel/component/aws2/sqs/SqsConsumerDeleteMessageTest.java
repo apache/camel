@@ -43,7 +43,7 @@ class SqsConsumerDeleteMessageTest extends CamelTestSupport {
     private final AmazonSQSClientMock client = new AmazonSQSClientMock();
 
     @Override
-    protected void doPreSetup() {
+    protected void setupResources() {
         client.addMessage(Message.builder().messageId("m-1").receiptHandle("handle-1").body("hello").build());
     }
 

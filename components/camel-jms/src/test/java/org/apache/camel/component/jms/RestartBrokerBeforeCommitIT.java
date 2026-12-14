@@ -78,7 +78,7 @@ public class RestartBrokerBeforeCommitIT extends CamelTestSupport {
     protected RestartAwareArtemisContainer broker;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         broker = new RestartAwareArtemisContainer();
         broker.start();
         assertThat(broker.isRunning()).isTrue();

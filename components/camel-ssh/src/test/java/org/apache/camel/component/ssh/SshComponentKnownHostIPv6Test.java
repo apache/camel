@@ -49,8 +49,8 @@ class SshComponentKnownHostIPv6Test extends SshComponentTestSupport {
     private String knownHostsOtherKey;
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         assumeTrue(isIPv6LoopbackAvailable(), "The IPv6 loopback address is not available");
         knownHostsServerKey = writeKnownHosts("known_hosts_server_key", "[::1]:" + port + " " + serverPublicKey());
         KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");

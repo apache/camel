@@ -62,8 +62,8 @@ public class JGroupsComponentTest extends CamelTestSupport {
     // Fixture setup
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         clientChannel = new JChannel();
         clientChannel.connect(CLUSTER_NAME);
 
@@ -71,7 +71,7 @@ public class JGroupsComponentTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         clientChannel.close();
     }
 

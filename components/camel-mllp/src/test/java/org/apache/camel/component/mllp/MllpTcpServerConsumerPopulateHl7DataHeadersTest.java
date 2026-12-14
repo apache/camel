@@ -35,7 +35,7 @@ public class MllpTcpServerConsumerPopulateHl7DataHeadersTest extends CamelTestSu
     }
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         MllpComponent mllpComponent = createCamelContext().getComponent("mllp", MllpComponent.class);
         MllpEndpoint endpoint = (MllpEndpoint) mllpComponent.createEndpoint("mllp://localhost:0");
         consumer = new MllpTcpServerConsumer(endpoint, exchange -> {

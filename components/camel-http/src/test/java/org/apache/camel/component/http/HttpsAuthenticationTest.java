@@ -61,7 +61,8 @@ public class HttpsAuthenticationTest extends BaseHttpsTest {
     private HttpContext basicAuthContexts = basicAuthContext();
 
     @Override
-    public final void doPreSetup() throws Exception {
+    public final void setupResources() throws Exception {
+        super.setupResources();
         localServer = ServerBootstrap.bootstrap()
                 .setCanonicalHostName("localhost").setHttpProcessor(getBasicHttpProcessor())
                 .setConnectionReuseStrategy(getConnectionReuseStrategy()).setResponseFactory(getHttpResponseFactory())

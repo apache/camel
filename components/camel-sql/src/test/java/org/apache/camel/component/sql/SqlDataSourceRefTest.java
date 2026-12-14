@@ -75,7 +75,7 @@ public class SqlDataSourceRefTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
 
         if (db != null) {
             db.shutdown();

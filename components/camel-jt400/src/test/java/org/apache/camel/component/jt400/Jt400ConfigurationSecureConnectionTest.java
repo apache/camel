@@ -37,7 +37,7 @@ public class Jt400ConfigurationSecureConnectionTest extends Jt400SecureTestSuppo
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (connection != null) {
             jt400Configuration.releaseConnection(connection);
         }

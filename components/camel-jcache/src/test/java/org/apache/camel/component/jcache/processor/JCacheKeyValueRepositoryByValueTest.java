@@ -60,7 +60,7 @@ class JCacheKeyValueRepositoryByValueTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (repository != null) {
             repository.stop();
         }

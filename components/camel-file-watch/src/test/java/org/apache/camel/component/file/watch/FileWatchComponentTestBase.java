@@ -55,7 +55,7 @@ public class FileWatchComponentTestBase extends CamelTestSupport {
     }
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         cleanTestDir(new File(testPath()));
         Files.createDirectories(Path.of(testPath()));
         for (int i = 0; i < 10; i++) {

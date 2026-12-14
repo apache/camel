@@ -55,8 +55,8 @@ class SpringAiChatToolNamesTest extends CamelTestSupport {
     private ChatModel mockChatModel;
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
 
         mockChatModel = mock(ChatModel.class);
 

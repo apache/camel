@@ -72,7 +72,7 @@ public class AddressGatewayIT extends AbstractBraintreeTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (this.gateway != null && customer != null) {
             for (String id : this.addressIds) {
                 if (this.gateway.address().delete(customer.getId(), id).isSuccess()) {

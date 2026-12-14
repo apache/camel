@@ -36,7 +36,7 @@ public class SqlConsumerTemplateMaxRowsTest extends CamelTestSupport {
     private EmbeddedDatabase db;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         // 3 projects, none of them processed
         db = new EmbeddedDatabaseBuilder()
                 .setName(getClass().getSimpleName())
@@ -46,7 +46,7 @@ public class SqlConsumerTemplateMaxRowsTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (db != null) {
             db.shutdown();
         }

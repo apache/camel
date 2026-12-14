@@ -68,7 +68,7 @@ class ThriftProducerHostnameVerificationTest extends CamelTestSupport {
 
     @Override
     @SuppressWarnings({ "unchecked", "rawtypes" })
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         char[] password = SECURITY_STORE_PASSWORD.toCharArray();
 
         KeyStore keyStore = KeyStore.getInstance("JKS");

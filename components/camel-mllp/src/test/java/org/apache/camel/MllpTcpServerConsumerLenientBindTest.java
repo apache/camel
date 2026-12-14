@@ -48,7 +48,7 @@ public class MllpTcpServerConsumerLenientBindTest extends CamelTestSupport {
     ServerSocket portBlocker;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         mllpClient.setMllpHost("localhost");
 
         // Bind to port 0 to get an OS-assigned port atomically, then close and reuse that port

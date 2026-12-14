@@ -72,8 +72,8 @@ class SpringAiChatSessionMemoryTest extends CamelTestSupport {
     private VectorStore memoryVectorStore;
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
 
         mockChatModel = mock(ChatModel.class);
         when(mockChatModel.getOptions()).thenReturn(ToolCallingChatOptions.builder().build());
