@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.file.cluster;
 
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -49,8 +50,8 @@ class FileLockClusterTaskExecutorTest {
     void runTaskWithMaxAttemptsExceeded() {
         int maxAttempts = 3;
         int timeoutMs = 100;
-        // much longer than the timeout, so that a delayed test thread cannot see the task completed
-        long blockMs = 2_000;
+        // never released: a blocked attempt only ends when the executor cancels it (interrupt) after the timeout
+        CountDownLatch blocker = new CountDownLatch(1);
 
         FileLockClusterService service = new FileLockClusterService();
         service.setCamelContext(new DefaultCamelContext());
@@ -68,7 +69,7 @@ class FileLockClusterTaskExecutorTest {
                 public String get() {
                     count.incrementAndGet();
                     try {
-                        Thread.sleep(blockMs);
+                        blocker.await();
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                     }
@@ -84,8 +85,8 @@ class FileLockClusterTaskExecutorTest {
     void runTaskWithMaxAttemptsNotExceeded() throws ExecutionException, TimeoutException {
         int maxAttempts = 3;
         int timeoutMs = 100;
-        // much longer than the timeout, so that a delayed test thread cannot see the task completed
-        long blockMs = 2_000;
+        // never released: a blocked attempt only ends when the executor cancels it (interrupt) after the timeout
+        CountDownLatch blocker = new CountDownLatch(1);
 
         FileLockClusterService service = new FileLockClusterService();
         service.setCamelContext(new DefaultCamelContext());
@@ -102,7 +103,7 @@ class FileLockClusterTaskExecutorTest {
             public String get() {
                 if (count.incrementAndGet() < 3) {
                     try {
-                        Thread.sleep(blockMs);
+                        blocker.await();
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                     }
