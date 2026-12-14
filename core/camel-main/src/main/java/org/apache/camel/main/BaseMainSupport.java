@@ -811,14 +811,19 @@ public abstract class BaseMainSupport extends BaseService {
                     // keep the java flight recorder that is already set up (such as by the Camel CLI to record from
                     // the very start, e.g. by KameletMain); re-apply configuration from mainConfigurationProperties
                     // which is now fully populated at this point (the Camel CLI sets camel.main.startupRecorder* as
-                    // initial properties so they are picked up above by loadProperties)
+                    // initial properties so they are picked up above by loadProperties); note that
+                    // startupRecorderDir is not in mainConfigurationProperties, so KameletMain sets it directly
+                    // on the recorder in its createCamelContext() method
                     fr = ecc.getStartupStepRecorder();
+                    LOG.debug("Keeping pre-installed startup recorder: {}", fr);
                 } else {
                     fr = ResolverHelper.resolveService(camelContext, ecc.getBootstrapFactoryFinder(),
                             StartupStepRecorder.FACTORY, StartupStepRecorder.class).orElse(null);
+                    if (fr != null) {
+                        LOG.debug("Discovered startup recorder: {} from classpath", fr);
+                    }
                 }
                 if (fr != null) {
-                    LOG.debug("Discovered startup recorder: {} from classpath", fr);
                     fr.setRecording(mainConfigurationProperties.isStartupRecorderRecording());
                     fr.setRuntimeEnabled(mainConfigurationProperties.isStartupRecorderRuntimeEnabled());
                     fr.setStartupRecorderDuration(mainConfigurationProperties.getStartupRecorderDuration());

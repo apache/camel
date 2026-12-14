@@ -45,6 +45,9 @@ public class KameletMainInitialPropertyTest {
         main.addInitialProperty("camel.jbang.jfr", "true");
         // the recording is saved in this directory
         main.addInitialProperty("camel.main.startupRecorderDir", dir.toString());
+        // duration=-1: recording stops on main.stop(), which also verifies that
+        // BaseMainSupport propagates startupRecorderDuration to the installed recorder
+        main.addInitialProperty("camel.main.startupRecorderDuration", "-1");
         main.start();
         try {
             // the dev profile defaults to the backlog recorder, which must not replace the flight recorder
@@ -53,10 +56,11 @@ public class KameletMainInitialPropertyTest {
             assertTrue(recorder.isStarted(), "the flight recorder should be started");
             assertTrue(recorder.isRecording());
             assertEquals("default", recorder.getRecordingProfile());
-            assertTrue(hasRecordingFile(), "the flight recorder should record to a file in " + dir);
+            assertEquals(-1, recorder.getStartupRecorderDuration());
         } finally {
             main.stop();
         }
+        assertTrue(hasRecordingFile(), "the flight recorder should record to a file in " + dir);
     }
 
     @Test
@@ -64,6 +68,9 @@ public class KameletMainInitialPropertyTest {
         KameletMain main = new KameletMain();
         main.addInitialProperty("camel.jbang.jfr-profile", "profile");
         main.addInitialProperty("camel.main.startupRecorderDir", dir.toString());
+        // duration=-1: recording stops on main.stop(), which also verifies that
+        // BaseMainSupport propagates startupRecorderDuration to the installed recorder
+        main.addInitialProperty("camel.main.startupRecorderDuration", "-1");
         main.start();
         try {
             FlightRecorderStartupStepRecorder recorder = assertInstanceOf(FlightRecorderStartupStepRecorder.class,
@@ -71,10 +78,11 @@ public class KameletMainInitialPropertyTest {
             assertTrue(recorder.isStarted(), "the flight recorder should be started");
             assertTrue(recorder.isRecording());
             assertEquals("profile", recorder.getRecordingProfile());
-            assertTrue(hasRecordingFile(), "the flight recorder should record to a file in " + dir);
+            assertEquals(-1, recorder.getStartupRecorderDuration());
         } finally {
             main.stop();
         }
+        assertTrue(hasRecordingFile(), "the flight recorder should record to a file in " + dir);
     }
 
     @Test

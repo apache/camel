@@ -13,7 +13,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
-=== camel-jbang - configuration keys auto-applied from application.properties
+=== Camel CLI - configuration keys auto-applied from application.properties
 
 Several options that could be set via `camel run --option` are now also read from `application.properties`
 (or the active profile file) and applied to the run request.
