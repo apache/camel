@@ -96,6 +96,8 @@
                          && std.all([std.member('0123456789', ch) for ch in std.stringChars(k[1:])]);
     if std.isArray(x) then std.map($.xmlValue, x)
     else if !std.isObject(x) then x
+    // without '~' it is not an XML element (the document, or JSON): all its keys are fields
+    else if !std.objectHas(x, '~') then { [k]: $.xmlValue(x[k]) for k in std.objectFields(x) }
     else
       local fields = std.objectFields(x);
       local attrs = [k for k in fields if std.startsWith(k, '@') && k != '@xmlns'];
@@ -108,8 +110,7 @@
       local text = if std.objectHas(x, '$') then x['$']
                    else if std.length(segments) > 0 then std.join('', [x[k] for k in segments])
                    else null;
-      local isElement = std.objectHas(x, '~') || text != null;
-      if isElement && std.length(attrs) == 0 && std.length(children) == 0 then (if text == '' then null else text)
+      if std.length(attrs) == 0 && std.length(children) == 0 then (if text == '' then null else text)
       else { [k]: x[k] for k in attrs }
            + { [k]: $.xmlValue(x[k]) for k in children }
            + (if text == null || text == '' then {} else { '$': text }),

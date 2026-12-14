@@ -379,6 +379,13 @@ public class CamelLibsonnetTest extends CamelTestSupport {
     }
 
     @Test
+    public void testXmlValueTextAndCdata() throws Exception {
+        // text mixed with CDATA gives numbered keys without child elements; '$' already has all the text
+        String result = sendAndGetString("direct:xmlValue", "<Order><P>x<![CDATA[y]]></P></Order>");
+        JSONAssert.assertEquals("{\"P\":\"xy\"}", result, true);
+    }
+
+    @Test
     public void testXmlValueAttributesWithoutText() throws Exception {
         // an element with attributes and no text has no '$'; repeated text-only elements are an array of their texts
         String result = sendAndGetString("direct:xmlValue",
@@ -390,6 +397,14 @@ public class CamelLibsonnetTest extends CamelTestSupport {
     public void testXmlValueKeepsJson() throws Exception {
         // keys that only look like the ones of the XML reader ('$ref', '#comment') are fields of a JSON object
         String json = "{\"$ref\":\"#/x\",\"#comment\":\"hi\",\"a\":[{\"b\":1},2,null],\"e\":{}}";
+        String result = sendAndGetString("direct:xmlValueJson", json);
+        JSONAssert.assertEquals(json, result, true);
+    }
+
+    @Test
+    public void testXmlValueKeepsJsonWithTextKeys() throws Exception {
+        // '$' and '$1' are the text keys of an XML element only, which has a '~' key
+        String json = "{\"a\":{\"$\":\"x\"},\"b\":{\"$1\":\"y\"},\"c\":{\"$\":\"\",\"@xmlns\":\"z\"}}";
         String result = sendAndGetString("direct:xmlValueJson", json);
         JSONAssert.assertEquals(json, result, true);
     }

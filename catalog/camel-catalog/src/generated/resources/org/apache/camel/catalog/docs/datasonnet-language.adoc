@@ -288,6 +288,19 @@ local c = import 'camel.libsonnet';
 |`c.fromEntries(arr)` |Converts `[{key, value}]` array back to object.
 |===
 
+==== XML Helpers
+
+See <<Reading XML>> for when to use them.
+
+[width="100%",cols="30%,70%",options="header",]
+|===
+|Function |Description
+
+|`c.asArray(x)` |Always an array: `[]` for `null`, `[x]` for an object or a value, `x` itself for an array.
+|`c.xmlValue(x)` |The value of something read from XML without the keys the XML reader adds (`~`, `@xmlns`,
+`$1`, `#2`, ...). An element without attributes and child elements becomes its text (`null` when empty).
+|===
+
 Here's an example showing some of these functions in use:
 
 [tabs]
@@ -332,19 +345,6 @@ YAML::
 ----
 ====
 
-==== XML Helpers
-
-See <<Reading XML>> for when to use them.
-
-[width="100%",cols="30%,70%",options="header",]
-|===
-|Function |Description
-
-|`c.asArray(x)` |Always an array: `[]` for `null`, `[x]` for an object or a value, `x` itself for an array.
-|`c.xmlValue(x)` |The value of something read from XML without the keys the XML reader adds (`~`, `@xmlns`,
-`$1`, `#2`, ...). An element without attributes and child elements becomes its text (`null` when empty).
-|===
-
 === Reading XML
 
 With the body media type `application/xml`, the XML reader of DataSonnet gives an element as an object with:
@@ -353,7 +353,7 @@ With the body media type `application/xml`, the XML reader of DataSonnet gives a
 * its text in `$`: `body.Order.Customer['$']` (an empty string for an empty element),
 * its child elements by name, with the prefix of their namespace (such as `body['soapenv:Envelope']['soapenv:Body']`),
 * its position among the nodes of its parent in `~`, and the namespaces it declares in `@xmlns`,
-* the text of mixed content (text and child elements) in numbered keys, `$n` for text and `#n` for CDATA, where `n`
+* the text of mixed content (text with child elements or CDATA) in numbered keys, `$n` for text and `#n` for CDATA, where `n`
   is the position among the nodes of the element (such as `$1`, `#4`).
 
 For example, this message:
