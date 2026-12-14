@@ -40,7 +40,7 @@ public class MllpComponent extends DefaultComponent implements SSLContextParamet
               description = "The default of the charsetName option of the endpoints: the charset of an HL7 message that has"
                             + " no MSH-18, or whose MSH-18 names a charset that is not supported.")
     private String defaultCharset = "ISO_8859_1";
-    @Metadata
+    @Metadata(description = "Sets the default configuration to use when creating MLLP endpoints.")
     private MllpConfiguration configuration;
     @Metadata(label = "security", defaultValue = "false",
               description = "Whether to use the global SSLContextParameters of the CamelContext for the endpoints that have"

@@ -156,7 +156,7 @@ two: check the module itself.
 | camel-milo | `components/camel-milo` | 9 | 2 | |
 | camel-mina | `components/camel-mina` | 4 | 0 | |
 | camel-mina-sftp | `components/camel-mina-sftp` | 0 | 4 | |
-| camel-mllp | `components/camel-mllp` | 5 | 0 | |
+| camel-mllp | `components/camel-mllp` | 5 | 0 | yes |
 | camel-mock | `components/camel-mock` | 0 | 11 | |
 | camel-mongodb | `components/camel-mongodb` | 9 | 2 | |
 | camel-mustache | `components/camel-mustache` | 3 | 1 | |
@@ -209,7 +209,7 @@ two: check the module itself.
 
 | Area | Where | Javadoc only | Both | Done |
 |---|---|---|---|---|
-| Common endpoint options | `core/camel-support` | 0 | 47 | |
+| Common endpoint options | `core/camel-support` | 0 | 47 | yes |
 | EIPs | `core/camel-core-model` | 9 | 249 | yes |
 | Data formats | `core/camel-core-model` (`model/dataformat`) | 1 | 316 | yes |
 | Languages | `core/camel-core-model` (`model/language`) | 0 | 46 | yes |
@@ -217,6 +217,9 @@ two: check the module itself.
 | Camel Main options | `core/camel-main` | 433 | 1 | |
 | Camel Main options in camel-api (rest and vault configurations) | `core/camel-api` | 128 | 0 | |
 
+- `camel-support` is done and builds with `camel.option.docs.strict=true`. Its options (`DefaultEndpoint`,
+  `ScheduledPollEndpoint`, `ResourceEndpoint`, ...) are inherited by the components, so a change of their text changes
+  the JSON of every component that has them: regenerate those components, the catalog and the DSLs as well.
 - `camel-core-model` is done and builds with `camel.option.docs.strict=true`: the Javadoc of the fluent builder methods
   of the Java DSL, and of the nested builders of the data formats and languages (such as `JsonDataFormat.Builder`), is
   generated from `@Metadata(description)`. A text change in the model also changes the catalog, the XML and YAML DSL
