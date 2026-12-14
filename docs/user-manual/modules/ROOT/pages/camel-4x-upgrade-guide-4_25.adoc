@@ -1285,6 +1285,23 @@ These tools of the Camel CLI MCP server (`camel mcp`) are removed:
   a Java version that is too old is reported as `compatible=false`, with the reason in `javaUpgradeSuggestions`.
   `compatible` is absent when the Java version was not checked, and `warnings` says why.
 
+The following tools are removed as well, their work now part of another tool:
+
+* `camel_catalog_kamelets`: call `camel_catalog_find` with `kind=kamelet`. The `filter` argument is now `term`
+  (omit it to list), and `type`, `limit` and `kameletsVersion` are unchanged. The Kamelets are in `matches`, not
+  `kamelets`, and there is no `count` field.
+* `camel_catalog_kamelet_doc`: call `camel_catalog_doc` with the Kamelet as `name` (before `kamelet`). The options
+  are in `properties`, not `options`, and `enumValues` is now `enum`. The answer also has `yaml`, how to write the
+  Kamelet.
+* `camel_configuration_validate`: call `camel_validate_source` with `file=application.properties` and the lines as
+  `content` (before `properties`). The answer has `valid`, `errors` (one message per wrong line, with its line
+  number), `notChecked` and `summary`, and no object per line. `runtime=spring-boot` is read from the `pom.xml` of
+  `directory` when not given. The `platformBom` argument is not available.
+* `camel_route_context`: call `camel_project_overview` with the route as `content` (before `route`) and `file`
+  naming its DSL, such as `route.xml` (before `format`). The answer has `routes` with their steps, `components` and
+  `eips`, each with its `name`, `title` and `description`. The `runtime` and `platformBom` arguments are not
+  available.
+
 `camel_migration_wildfly_karaf` has new arguments. The `pomContent` and `sanitizePom` arguments are replaced by the
 required `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`). The answer no longer has `sourceCamelVersion`
 and `detectedDependencies`: get them from `camel_dependency_check`.
