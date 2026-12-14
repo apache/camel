@@ -1194,6 +1194,15 @@ and `detectedDependencies`: get them from `camel_dependency_check`.
 `camel_runtime_eip_stats` and `camel_runtime_config_drift`, which are `get_route_analysis`, `get_eip_stats` and
 `detect_config_drift`.
 
+=== Camel CLI - camel mcp runs the MCP server without JBang
+
+`camel mcp` no longer starts the MCP server with JBang. It downloads the runner JAR of the server
+(`org.apache.camel:camel-jbang-mcp:jar:runner`, of the version of the CLI, or of `--version`) the first time, with the
+Maven settings of the Camel CLI, and runs it with `java -jar`, with the Java that the Camel CLI runs on. JBang is no
+longer needed for `camel mcp`, and JBang settings (such as its Java version or `JBANG_REPO`) no longer apply to it. The
+first start needs network access to Maven Central, or to the Maven repositories configured for the Camel CLI. See
+xref:camel-jbang-mcp.adoc[Camel CLI MCP Server].
+
 === camel-alibaba-eventbridge - the producer checks the values that it reads, and names the host of a network error
 
 For a `putEvents` request, the SDK can throw a `TeaUnretryableException` without a message and without a cause. The

@@ -24,7 +24,7 @@ camel mcp [options]
 | `--http` | Enable HTTP transport (Streamable HTTP and SSE). Default uses STDIO transport. | false | boolean
 | `--log-level` | Log level (ERROR, WARN, INFO, DEBUG, TRACE) | WARN | String
 | `--port` | HTTP server port (only used with --http) | 8080 | int
-| `--version` | Camel MCP server version to use (default: current Camel version) |  | String
+| `--version` | Camel MCP server version to use (default: current Camel version). It is downloaded from Maven the first time. |  | String
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 

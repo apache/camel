@@ -24,8 +24,9 @@ xref:components:others:mcp-server.adoc[MCP Server component] (`camel-mcp-server`
 
 The quickest way to get started:
 
-1. Install https://www.jbang.dev/[JBang] (one-time)
-2. Run `camel mcp` (or `jbang org.apache.camel:camel-jbang-mcp:LATEST:runner`)
+1. Install the Camel CLI (one-time, see xref:camel-jbang-installation.adoc[Installation]), which needs only Java:
+`curl -fsSL https://camel.apache.org/install.sh | sh`
+2. Run `camel mcp`
 3. Connect your AI assistant (see <<Setup>> below)
 
 That's it — the MCP server starts with STDIO transport and your AI assistant can immediately
@@ -37,7 +38,7 @@ There are three ways to run the MCP server.
 
 === Using the Camel CLI (recommended)
 
-The `camel mcp` command launches the MCP server as a first-class CLI command:
+The `camel mcp` command launches the MCP server as a first-class CLI command. It needs only the Camel CLI and Java:
 
 [source,bash]
 ----
@@ -52,11 +53,18 @@ camel mcp --http
 camel mcp --http --port 9090
 ----
 
+The MCP server is a JAR of its own (`org.apache.camel:camel-jbang-mcp`, classifier `runner`) of the same version as
+the Camel CLI. The first time, `camel mcp` downloads it from Maven Central into the local Maven repository
+(`~/.m2/repository`, about 70 MB), with the Maven settings of the Camel CLI (repositories, mirrors, proxy). Later runs
+use the downloaded JAR and need no network access. `camel mcp` runs the server with the Java of the Camel CLI.
+
+NOTE: Before Camel 4.25, `camel mcp` ran the server with JBang, which had to be installed as well.
+
 See <<Options>> for all available flags.
 
 === Using JBang directly
 
-If you have https://www.jbang.dev/[JBang] installed:
+If you have https://www.jbang.dev/[JBang] installed, it can run the server without the Camel CLI:
 
 [source,bash]
 ----
@@ -67,9 +75,9 @@ jbang org.apache.camel:camel-jbang-mcp:LATEST:runner
 jbang -Dquarkus.http.host-enabled=true -Dquarkus.http.port=8080 org.apache.camel:camel-jbang-mcp:LATEST:runner
 ----
 
-=== Using java -jar (no JBang needed)
+=== Using java -jar
 
-Download the MCP server uber-JAR from Maven Central and run it directly:
+Download the MCP server uber-JAR from Maven Central and run it directly, without the Camel CLI:
 
 [source,bash]
 ----
@@ -150,10 +158,9 @@ Add the server to your MCP configuration file. The JSON is the same for all tool
 {
   "mcpServers": {
     "camel": {
-      "command": "jbang",
+      "command": "camel",
       "args": [
-        "-Dquarkus.log.level=WARN",
-        "org.apache.camel:camel-jbang-mcp:LATEST:runner"
+        "mcp"
       ]
     }
   }
@@ -161,6 +168,9 @@ Add the server to your MCP configuration file. The JSON is the same for all tool
 ----
 
 NOTE: For VS Code, the top-level key is `"servers"` instead of `"mcpServers"`.
+
+Without the Camel CLI, run the server with JBang (`"command": "jbang"`, `"args": ["-Dquarkus.log.level=WARN",
+"org.apache.camel:camel-jbang-mcp:LATEST:runner"]`) or with `java -jar` (see Using java -jar above).
 
 === Inspecting with MCP Inspector
 
@@ -194,7 +204,8 @@ Open http://localhost:6274/, set Transport Type to `SSE`, URL to `http://localho
 
 | `--version`
 | _(current Camel version)_
-| Camel CLI MCP server version to use. Defaults to the version of the Camel CLI.
+| Camel CLI MCP server version to use. Defaults to the version of the Camel CLI. A version that is not in the local
+Maven repository yet is downloaded the first time.
 |===
 
 == Examples
