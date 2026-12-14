@@ -209,13 +209,16 @@ two: check the module itself.
 
 | Area | Where | Javadoc only | Both | Done |
 |---|---|---|---|---|
-| Common endpoint options | `core/camel-support` | 0 | 47 | |
+| Common endpoint options | `core/camel-support` | 0 | 47 | yes |
 | EIPs | `core/camel-core-model` | 9 | 249 | |
 | Data formats | `core/camel-core-model` (`model/dataformat`) | 1 | 316 | |
 | Languages | `core/camel-core-model` (`model/language`) | 0 | 46 | |
 | Other model classes (rest, error handlers, configuration) | `core/camel-core-model` | 0 | 80 | |
 | Camel Main options | `core/camel-main` | 435 | 6 | blocked: needs the tooling first (see below) |
 
+- `camel-support` is done and builds with `camel.option.docs.strict=true`. Its options (`DefaultEndpoint`,
+  `ScheduledPollEndpoint`, `ResourceEndpoint`, ...) are inherited by the components, so a change of their text changes
+  the JSON of every component that has them: regenerate those components, the catalog and the DSLs as well.
 - In `camel-core-model` the options are described with `@Metadata(description)`, and the Javadoc of the "Both" column
   is on the fluent builder methods of the Java DSL and of the data format builders. Put the text in
   `@Metadata(description)` in the same way, and leave the builder Javadoc: the build step generates it later.

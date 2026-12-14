@@ -69,7 +69,7 @@ public abstract class DefaultEndpoint extends ServiceSupport implements Endpoint
                             + " then creating and starting the producer may take a little time and prolong the total processing time of the processing.")
     private boolean lazyStartProducer;
     @UriParam(label = "consumer,advanced",
-              description = "Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while"
+              description = "Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while"
                             + " the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler."
                             + " Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only,"
                             + " and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component"
@@ -252,7 +252,7 @@ public abstract class DefaultEndpoint extends ServiceSupport implements Endpoint
     }
 
     /**
-     * Sets the default exchange pattern when creating an exchange.
+     * Sets the exchange pattern when the consumer creates an exchange.
      */
     public void setExchangePattern(ExchangePattern exchangePattern) {
         this.exchangePattern = exchangePattern;
@@ -301,10 +301,9 @@ public abstract class DefaultEndpoint extends ServiceSupport implements Endpoint
      * message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component
      * allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore
      * bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd
-     * party component and make this possible for future releases.
-     * <p>
-     * By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be
-     * logged at WARN/ERROR level and ignored.
+     * party component and make this possible for future releases. By default the consumer will use the
+     * org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and
+     * ignored.
      */
     public void setBridgeErrorHandler(boolean bridgeErrorHandler) {
         this.bridgeErrorHandler = bridgeErrorHandler;
@@ -316,8 +315,8 @@ public abstract class DefaultEndpoint extends ServiceSupport implements Endpoint
 
     /**
      * To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this
-     * options is not in use. By default the consumer will deal with exceptions, that will be logged at WARN/ERROR level
-     * and ignored.
+     * option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR
+     * level and ignored.
      */
     public void setExceptionHandler(ExceptionHandler exceptionHandler) {
         this.exceptionHandler = exceptionHandler;
