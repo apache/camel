@@ -91,9 +91,9 @@ class E4AcceptanceTest {
                           So the group of m1 was dropped before it was completed.
 
                         Other settings, same bounds:
-                          completeAllOnStop      at most once: a stop that times out loses what is in flight
-                          persistent repository  none: a stop that times out loses what is in flight, and a graceful stop after the call and
-                                                 before the exchange completes calls the console twice
+                          completeAllOnStop     at most once: a stop that times out loses what is in flight
+                          persistent repository none: a stop that times out loses what is in flight, and a graceful stop after the call and
+                                                before the exchange completes calls the console twice
                         """);
     }
 }

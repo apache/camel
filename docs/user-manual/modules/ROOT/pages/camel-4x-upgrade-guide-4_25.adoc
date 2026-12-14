@@ -76,6 +76,22 @@ If a route relied on such a header on the message to authenticate to the remote 
 credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are
 not added to the request.
 
+=== camel-a2a - the producer does not send bearerToken in place of the token of oauthProfile
+
+For a security scheme of type `http` in the agent card of the remote agent, the producer sends the token of
+`oauthProfile` when that option is set, and the static `bearerToken` only when `oauthProfile` is not set. Before, when
+both options were set and the token of the profile could not be obtained (the authorization server could not be
+reached or refused the client, a property of the profile was missing, or `camel-oauth` was not on the classpath), the
+producer logged the error at `DEBUG` level and sent the `bearerToken` instead. Now the scheme is not satisfied, as for
+the `oauth2` and `openIdConnect` schemes, and when no alternative requirement of the card can be satisfied, the call
+fails.
+
+The exception of a call that fails because no security requirement of the card can be satisfied now names the reason
+for each alternative requirement, not only for the last one, so the error of the token request is in the message.
+
+If a route relied on `bearerToken` as a fallback for `oauthProfile`, remove `oauthProfile` from the endpoint to send
+the static token, or handle the exception in the route.
+
 === camel-a2a - historyLength option, streaming with returnImmediately, push config id and task list paging
 
 The `historyLength` endpoint option was not used. The producer now sends it as the history length of `TASK_GET` and
@@ -292,6 +308,24 @@ the `camel.vault.sql.*` options (see xref:security.adoc[Configuration Security u
 classpath, a placeholder that starts with `sql:`, such as `{{sql:timeout}}` for a property named `sql` with a default
 value, is now resolved by this function, which fails when the `camel.vault.sql.*` options are not set. Rename such a
 property.
+
+=== camel-attachments - setAttachment uses the value of its expression as the content
+
+The `setAttachment` function of the Simple language now always stores the value of its expression as the content of
+the attachment. Before, a `String` value that started with `resource:`, `file:`, `classpath:`, `http:`, `https:`,
+`ref:` or `bean:` was not stored as text: the attachment held the content that this location resolved to. Such a
+value is now stored as its text, like any other `String`.
+
+Loading the content from a file or the classpath by writing `resource:` in the function works as before, with a fixed
+location such as `+${setAttachment(mydata.xml,resource:file:/inbox/mydata.xml)}+` or with one built from a variable
+such as `+${setAttachment(mydata.xml,resource:file:${variable.fileName})}+`. A route that wrote a location without
+the `resource:` prefix, such as `+${setAttachment(mydata.xml,file:/inbox/mydata.xml)}+`, now stores that text.
+
+Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the
+removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without
+`${...}` in it: a binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${...}` in the file is
+evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value
+instead, for example `+${setAttachment(mydata.pdf,${variable.myFile})}+`.
 
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
@@ -535,6 +569,17 @@ values of the first route:
 Set these options to the same values on all routes that use the same port. Routes that use the deprecated `nettySharedHttpServer` option
 are not checked.
 
+=== camel-netty-http - securityConfiguration.securityAuthenticator and securityConfiguration.securityConstraint only accept a whole object
+
+The `SecurityAuthenticator` and `SecurityConstraint` of a `securityConfiguration` are shared between the component and
+all of the endpoints created from it. A nested endpoint option that reaches into one of them, for example
+`securityConfiguration.securityAuthenticator.name` or `securityConfiguration.securityConstraint.inclusions`, now fails
+when the endpoint is resolved, because it would change the object that the other endpoints use. Configure a complete
+object by reference instead, for example `securityConfiguration.securityAuthenticator=#myAuthenticator` or
+`securityConfiguration.securityConstraint=#myConstraint`, which applies only to the endpoint that is resolved. The
+single-valued `securityConfiguration` options (`authenticate`, `constraint`, `realm` and `loginDeniedLoggingLevel`) are
+not affected.
+
 === camel-netty-http - securityConstraint below a context path that ends with a slash, and the path that selects the route
 
 The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the
@@ -599,6 +644,14 @@ The `CamelLangChain4jAgentResponseModel` header is now deprecated because the La
 
 The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServers` headers now correctly handle whitespace around comma-separated names.
 
+=== camel-langchain4j-embeddingstore - upgrade to LangChain4j 1.25.0
+
+LangChain4j is upgraded from 1.24.1 to 1.25.0 (and the beta and community artifacts from 1.24.1-beta34 to
+1.25.0-beta35). `WeaviateEmbeddingStore` now throws an `UnsupportedFeatureException` when a search request carries a
+metadata filter. Before, the filter was silently ignored. A `camel-langchain4j-embeddingstore` route that sets the
+`CamelLangchain4jEmbeddingStoreFilter` header on a `SEARCH` against a Weaviate store now fails, so remove the header
+for Weaviate, or use an embedding store that supports filtering by metadata.
+
 === camel-ai-tool - enum values are written in the type of the parameter
 
 The JSON Schema that `ai-tool` generates from `parameter.NAME.enum` and `outputParameter.NAME.enum` now lists the
@@ -646,6 +699,20 @@ developer console, the Camel CLI and endpoint error messages. The `customerKeyMD
 `customerAlgorithm` name are not key material and are still shown as they are. No route configuration changes;
 tooling that read the `customerKeyId` value from one of these surfaces no longer finds it there.
 
+=== camel-aws2-s3 - a stream of unknown length is uploaded part by part with multiPartUpload
+
+With `multiPartUpload=true`, the producer no longer copies a stream whose length is not known (not a file or a
+stream cache, and no `CamelAwsS3ContentLength` header) before it uploads it. It reads the stream into a buffer of
+`partSize` bytes and uploads each part as soon as it is read. Before, the whole stream was copied first with stream
+caching, which is a temporary file when spooling is enabled. Each such upload now holds one part of up to `partSize`
+bytes (25 MiB by default) in memory, also when spooling is enabled; while the first part is read, its buffer grows to
+`partSize`, which briefly needs up to 1.5 times `partSize`. Lower `partSize` (at least 5 MiB) if many uploads run at
+the same time. As S3 accepts at most 10,000 parts, a stream larger than 10,000 times `partSize` fails, and its
+multipart upload is aborted. With a `partSize` of 2 GiB or more, the stream is still copied first. As the stream is
+now read while the parts are uploaded, a stream that holds a connection of the same S3 client (an object read with
+`includeBody=false`, without its `CamelAwsS3ContentLength` header) keeps that connection during the upload, so the
+client needs another free connection for the upload.
+
 === camel-micrometer - counter decrement is deprecated
 
 The `decrement` option and the `CamelMetricsCounterDecrement` header of the counter type are deprecated. Micrometer
@@ -669,6 +736,18 @@ exchange failed.
 
 Failed spans from `camel-opentelemetry2` and `camel-micrometer-observability` have the attribute `error.type` with the
 same value, and the `error` span event has the attributes `exception.type` and `exception.message`.
+
+=== camel-telemetry, camel-opentelemetry2, camel-micrometer-observability, camel-telemetry-dev, camel-mdc - the trace ids stay in the MDC when the message loses its headers
+
+With `traceHeadersInclusion=true`, the tracer now also keeps the trace and span id of the current span on the exchange,
+as the exchange properties `CamelTelemetryTraceId` and `CamelTelemetrySpanId`. When `camel.mdc.customExchangeHeaders`
+selects `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` and the message has no `CAMEL_TRACE_ID` header, camel-mdc now puts the
+kept ids into the MDC. Before, the steps after `removeHeaders("*")`, or in an `onException` that uses
+`useOriginalMessage()`, logged without trace id until the next endpoint was called. A `CAMEL_TRACE_ID` header that is
+present still takes precedence, and the message is not changed.
+
+The two exchange properties are new: they show up where all the properties of an exchange are listed, for example with
+`camel.mdc.customExchangeProperties=*`. Nothing changes when `traceHeadersInclusion` is `false` (the default).
 
 === camel-metrics - a counter header wins over both counter options
 
@@ -874,6 +953,19 @@ A class in `camel.main.routesBuilderClasses` that cannot be found (such as a typ
 route loading errors do. With `camel.main.routesCollectorIgnoreLoadingError=true` it is logged as a WARN, and Camel
 starts with the other routes. Spaces around the class names are now allowed.
 
+=== camel-api - KeyManagersParameters uses the keystore password as the keyPassword fallback
+
+When `KeyManagersParameters.keyPassword` is not configured, Camel now uses
+`KeyStoreParameters.password` to initialize the `KeyManagerFactory`. Previously,
+the `KeyManagerFactory` was initialized with a `null` password.
+
+This change also applies to existing JKS and PKCS12 keystores, not only PEM
+keystores. If a private-key entry uses a password different from the keystore
+password, configure `KeyManagersParameters.keyPassword` explicitly. This
+includes entries protected with an empty password; set `keyPassword` to an
+empty string in that case. An explicitly configured `keyPassword` continues
+to take precedence.
+
 === camel-iggy - sslContextParameters fails the endpoint
 
 The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an
@@ -1002,6 +1094,27 @@ not found error. The
 xref:camel-4x-upgrade-guide-4_24.adoc#_kamelets_removed_kamelets[Kamelets entries of the 4.24 upgrade guide] list the
 removed Kamelets and what to use instead. To keep the old catalog, run with `--kamelets-version=4.23.0`, or set
 `camel.jbang.kameletsVersion=4.23.0` in `application.properties`.
+
+=== camel-jbang-mcp - tools removed
+
+These tools of the Camel CLI MCP server (`camel mcp`) are removed:
+
+* `camel_catalog_docs`: it listed the names of the documentation pages of the catalog. `camel_catalog_find` finds
+  the components, EIPs, languages and data formats by name, alias or title, and the Kamelets also by description.
+  `camel_catalog_doc` returns the documentation of a component, EIP, language or data format, with the AsciiDoc page
+  when `includeDoc=true`, and also takes a page name such as `kafka-component` or `split-eip`. The two names the
+  list added that are not pages of the catalog are `camel_catalog_doc` names as well: `rest-dsl` for the Rest DSL
+  pages of the user manual, and `citrus-test` for the Citrus YAML test DSL.
+* `camel_runtime_receive`: it took messages from an endpoint of the running application, away from the routes that
+  consume it. `camel cmd receive` does this from the command line, and `camel_runtime_browse` shows the queued
+  messages without taking them.
+* `camel_runtime_route_analysis`, `camel_runtime_eip_stats` and `camel_runtime_config_drift`: each returned the
+  answers of two other tools together (two of them with fixed hint texts) and did no analysis of its own. Call those tools
+  instead: `camel_runtime_route_structure` and `camel_runtime_route_dump` for the routes, `camel_runtime_top` for
+  the processor statistics, and `camel_runtime_route_source` for the source files.
+
+`camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind the last three, which are
+`get_route_analysis`, `get_eip_stats` and `detect_config_drift`.
 
 === camel-alibaba-eventbridge - the producer checks the values that it reads, and names the host of a network error
 

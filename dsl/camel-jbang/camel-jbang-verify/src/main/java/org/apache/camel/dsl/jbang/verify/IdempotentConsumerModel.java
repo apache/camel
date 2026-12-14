@@ -79,6 +79,13 @@ public final class IdempotentConsumerModel extends Step {
         return new IdempotentConsumerModel(expression, repository, options, block);
     }
 
+    /**
+     * The repository of this idempotent consumer.
+     */
+    Repository repository() {
+        return repository;
+    }
+
     private boolean eager() {
         return options.bool("eager", true);
     }
@@ -148,11 +155,19 @@ public final class IdempotentConsumerModel extends Step {
         return lines;
     }
 
+    /**
+     * The other value of {@code eager}, and the other kind of the repository. A repository that may be either has its
+     * two answers checked by {@link Verifier} already, so it has no variant here.
+     */
     @Override
     List<Variant> variants() {
+        Variant eager = new Variant("eager=" + !eager(), option("eager", String.valueOf(!eager())));
+        if (repository.either()) {
+            return List.of(eager);
+        }
         Repository other = new Repository(repository.name(), !repository.persistent(), null);
         return List.of(
-                new Variant("eager=" + !eager(), option("eager", String.valueOf(!eager()))),
+                eager,
                 new Variant(other.persistent() ? "persistent repository" : "memory repository", repository(other)));
     }
 

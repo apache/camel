@@ -390,8 +390,16 @@ classes once, in the route model, and looking the class up in a list of the repo
 answer (kept with the models, and checked against `InMemoryStrategy` by a test of the verify module, which runs after
 merge), would serve the hints and `verify` alike. `verify` does not load or create the beans of the project. A class
 that is not in the list, or whose answer depends on its configuration (`KeyValueAggregationRepository` asks the
-repository it wraps), stays an assumption. So does an aggregator without a repository when the project may bind a
-`KeyValueRepository` bean, which the aggregator then wraps: whether a crash empties its groups depends on that bean.
+repository it wraps), stays an assumption and is checked both ways, by the same rule as a bean or a processor: the
+verdict lines, the guarantee and the exit code follow the worse of the two answers, and each answer is printed with the
+other settings. `verify` does so for the repository of the idempotent consumer and for the `idempotentRepository` of
+the file consumer; the aggregator model is to do the same for its repository. With several such repositories, each
+combination of their answers is a search of its own, so a route with more than four is not checked, and says so on
+its "Limits" line. A `#type:X` reference is a lookup of the
+one bean of type X: when exactly one bean the route files declare is of type X (as far as the list tells), it is that
+bean, by its name, so it shares its keys with a step that names the bean. An aggregator without a repository
+is an assumption too when the project may bind a `KeyValueRepository` bean, which the aggregator then wraps: whether a
+crash empties its groups depends on that bean.
 
 Property placeholders are resolved from the properties `camel run` reads (`application.properties`, `--properties`,
 `--prop`); one that does not resolve is an assumption. Until the command reads them, an option that a model reads as a
@@ -647,9 +655,12 @@ Each phase is its own pull requests after this document.
 . *Phase 1.* The shape, the search, four models (file, idempotent consumer, aggregator, seda) with their limitation
   rules and their conformance tests (in `camel-file`, `camel-seda`, `camel-core` and `camel-support`), and
   `camel verify` on the route files `RouteModel` reads (Java and XML DSL), with the text and JSON output. A bean class
-  is read where the route files declare the bean, which `RouteModel` does not do today: a method with
-  `@BindToRegistry`, `@Produces` or `@Bean` in a Java source (a small reader of its own in the verify module;
-  `LwJavaParser` is not changed), or a `bean` of the XML DSL with its `type` (parsed today, not kept by `RouteModel`).
+  is read where the route files declare the bean, which `RouteModel` does not do for Java: a method with
+  `@BindToRegistry`, `@Produces`, `@Named`, `@Inject` or `@Bean`, or a field with `@BindToRegistry`, or with
+  `@Produces` and `@Named`, in a Java source, with each name `camel run`, Quarkus or Spring binds it by (a small reader
+  of its own in the verify module; `LwJavaParser` is not changed), or a `bean` of the XML DSL with its `type` (kept by
+  `RouteModel` since CAMEL-28293). The class is read from `new X(...)`, or from a static factory that always returns
+  an instance of its class (`MemoryIdempotentRepository.memoryIdempotentRepository(200)`), in a short list.
   Acceptance: E1, E2, E4 and E7, with E4 written in the XML DSL. The conformance tests of the four models come first,
   in pull requests of their own, as they need no verify module. The first pull request of the verify module is then
   the search, the file and idempotent consumer models and the text output, accepted on E1; the Java bean reader, the

@@ -334,6 +334,23 @@ public interface Exchange extends VariableAware {
     @Metadata(label = "step", description = "The id of the Step EIP", javaType = "String")
     String STEP_ID = "CamelStepId";
 
+    /**
+     * The exchange property that keeps the trace id of the telemetry span that is current on the exchange, when the
+     * tracer is configured to include the trace headers. The {@code CAMEL_TRACE_ID} header is lost when the headers are
+     * removed or the message is replaced; this property follows the current span instead, and is removed when no span
+     * is current.
+     *
+     * @since 4.25
+     */
+    String TELEMETRY_TRACE_ID = "CamelTelemetryTraceId";
+    /**
+     * The exchange property that keeps the span id of the telemetry span that is current on the exchange, when the
+     * tracer is configured to include the trace headers. It is set together with {@link #TELEMETRY_TRACE_ID}.
+     *
+     * @since 4.25
+     */
+    String TELEMETRY_SPAN_ID = "CamelTelemetrySpanId";
+
     @Metadata(important = true)
     String TIMER_COUNTER = "CamelTimerCounter";
     String TIMER_FIRED_TIME = "CamelTimerFiredTime";

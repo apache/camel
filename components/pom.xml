@@ -232,6 +232,7 @@
         <module>camel-micrometer-observability</module>
         <module>camel-micrometer-prometheus</module>
         <module>camel-microprofile</module>
+        <module>camel-microsoft-teams</module>
         <module>camel-milo</module>
         <module>camel-mina</module>
         <module>camel-minio</module>

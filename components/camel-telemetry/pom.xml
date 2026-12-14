@@ -49,6 +49,12 @@
       <artifactId>camel-test-spring-junit6</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- the trace ids in the MDC, with camel-mdc wrapping the steps before or after the tracer -->
+    <dependency>
+      <groupId>org.apache.camel</groupId>
+      <artifactId>camel-mdc</artifactId>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-core</artifactId>

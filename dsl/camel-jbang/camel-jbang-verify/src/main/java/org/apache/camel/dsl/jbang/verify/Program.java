@@ -73,6 +73,9 @@ final class Program {
     private final Set<String> limitations = new LinkedHashSet<>();
     private final List<Model> models = new ArrayList<>();
     private final List<ConsumerModel> routeInputs = new ArrayList<>();
+    private final Set<String> inMemory;
+    // a step whose repository is taken in memory for one answer, once per step, so a step stays one model
+    private final Map<Step, Step> memorySteps = new HashMap<>();
     private int inputRoute = -1;
 
     /**
@@ -86,6 +89,15 @@ final class Program {
      * Compiles the routes, with each step that is a key of {@code replace} replaced by its value.
      */
     Program(VerifyIntegration integration, Bounds bounds, Map<Step, Step> replace) {
+        this(integration, bounds, replace, Set.of());
+    }
+
+    /**
+     * Compiles the routes, with each step that is a key of {@code replace} replaced by its value, and each repository
+     * named in {@code inMemory} in memory: one answer for the repositories that may be either.
+     */
+    Program(VerifyIntegration integration, Bounds bounds, Map<Step, Step> replace, Set<String> inMemory) {
+        this.inMemory = Set.copyOf(inMemory);
         for (VerifyMessage m : bounds.messages()) {
             messages.put(m.name(), m);
             units.put(m.name(), m);
@@ -105,15 +117,20 @@ final class Program {
                 continue;
             }
             int index = routes.size();
-            models.add(route.input());
-            routeInputs.add(route.input());
+            ConsumerModel input = route.input();
+            if (input instanceof FileConsumerModel file && file.idempotentRepository() != null
+                    && this.inMemory.contains(file.idempotentRepository().name())) {
+                input = file.idempotentRepository(Repository.memory(file.idempotentRepository().name()));
+            }
+            models.add(input);
+            routeInputs.add(input);
             List<Instr> instrs = new ArrayList<>();
             compile(route.steps(), replace, index, instrs, new ArrayList<>(), null);
             ids.add(new int[] { index, instrs.size() });
-            routes.add(new Route(route.input(), List.copyOf(instrs), ids.size() - 1, List.of(thread++)));
-            if (route.input().readsBounds()) {
+            routes.add(new Route(input, List.copyOf(instrs), ids.size() - 1, List.of(thread++)));
+            if (input.readsBounds()) {
                 if (inputRoute >= 0) {
-                    limitations.add(route.input().text() + ": a second route reads the messages of the bounds, which"
+                    limitations.add(input.text() + ": a second route reads the messages of the bounds, which"
                                     + " the search does not have");
                 }
                 inputRoute = index;
@@ -141,7 +158,7 @@ final class Program {
             List<Step> steps, Map<Step, Step> replace, int route, List<Instr> instrs, List<String> calls, Step outer) {
         ConsumerModel routeInput = routeInputs.get(route);
         for (Step original : steps) {
-            Step step = replace.getOrDefault(original, original);
+            Step step = inMemory(replace.getOrDefault(original, original));
             if (step instanceof DirectCallModel call) {
                 VerifyRoute target = directs.get(call.endpoint());
                 if (target == null) {
@@ -186,6 +203,17 @@ final class Program {
             }
             instrs.set(index, new Instr(step, -1, end, id));
         }
+    }
+
+    /**
+     * The step with its repository in memory, when this answer takes it in memory, else the step.
+     */
+    private Step inMemory(Step step) {
+        if (step instanceof IdempotentConsumerModel consumer && inMemory.contains(consumer.repository().name())) {
+            return memorySteps.computeIfAbsent(step,
+                    s -> consumer.repository(Repository.memory(consumer.repository().name())));
+        }
+        return step;
     }
 
     /**
@@ -326,6 +354,23 @@ final class Program {
      */
     List<Model> models() {
         return List.copyOf(models);
+    }
+
+    /**
+     * The names of the repositories that may be persistent or in memory, in the order of the routes: those of the file
+     * consumers and of the idempotent consumers of every route.
+     */
+    List<String> eitherRepositories() {
+        Set<String> names = new LinkedHashSet<>();
+        for (Model model : models) {
+            Repository repository = model instanceof FileConsumerModel file
+                    ? file.idempotentRepository()
+                    : model instanceof IdempotentConsumerModel consumer ? consumer.repository() : null;
+            if (repository != null && repository.either()) {
+                names.add(repository.name());
+            }
+        }
+        return List.copyOf(names);
     }
 
     /**

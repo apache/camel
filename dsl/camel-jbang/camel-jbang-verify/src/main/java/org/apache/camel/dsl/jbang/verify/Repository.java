@@ -26,11 +26,19 @@ package org.apache.camel.dsl.jbang.verify;
  * the file consumer.
  *
  * @param name       the name of the repository, such as the name of its bean
- * @param persistent whether the repository survives a crash (file, JDBC, JPA, Kafka) or not (memory)
+ * @param persistent whether the repository survives a crash (file, JDBC, JPA, Kafka) or not (memory); true when it may
+ *                   be either
  * @param assumption why it is taken as persistent or in memory, when that is not known from the route files (printed on
  *                   the Assumed line), or null when it is known
+ * @param either     whether the route files leave open which of the two it is (a class the model does not know, or one
+ *                   whose answer depends on its configuration): {@link Verifier} then checks both answers, and each
+ *                   verdict is the worse of the two
  */
-public record Repository(String name, boolean persistent, String assumption) {
+public record Repository(String name, boolean persistent, String assumption, boolean either) {
+
+    public Repository(String name, boolean persistent, String assumption) {
+        this(name, persistent, assumption, false);
+    }
 
     public static Repository persistent(String name) {
         return new Repository(name, true, null);
@@ -41,14 +49,22 @@ public record Repository(String name, boolean persistent, String assumption) {
     }
 
     /**
+     * A repository that may be persistent or in memory, for the reason given: both answers are checked.
+     */
+    public static Repository either(String name, String why) {
+        return new Repository(name, true, why, true);
+    }
+
+    /**
      * This repository, with the reason why it is taken as persistent or in memory.
      */
     public Repository assumed(String why) {
-        return new Repository(name, persistent, why);
+        return new Repository(name, persistent, why, either);
     }
 
     String describe() {
-        String kind = persistent ? " is persistent" : " is in memory";
+        String kind
+                = either ? " is persistent or in memory, both are checked" : persistent ? " is persistent" : " is in memory";
         return name + kind + (assumption != null ? " (" + assumption + ")" : "");
     }
 }
