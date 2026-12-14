@@ -203,6 +203,38 @@ class OptionJavadocWriterTest {
     }
 
     @Test
+    void javadocWithCommentStartInItsText() {
+        // a Javadoc that has /* in its text is still found, and not added again on the next run
+        String source = """
+                package org.foo;
+
+                public class FooConfiguration {
+
+                    private String files;
+
+                    /**
+                     * Old text of the files, such as /var/app/secret/*.properties.
+                     */
+                    public void setFiles(String files) {
+                        this.files = files;
+                    }
+                }
+                """;
+        writer.add("org.foo.FooConfiguration", Kind.SETTER, "setFiles", "The files, such as /var/app/secret/*.properties.",
+                true);
+
+        String once = writer.update(source);
+        assertThat(once).contains("""
+                    /**
+                     * The files, such as /var/app/secret/*.properties.
+                     */
+                    public void setFiles(String files) {
+                """).doesNotContain("Old text");
+        assertThat(once.split("/\\*\\*", -1)).hasSize(2);
+        assertThat(writer.update(once)).isEqualTo(once);
+    }
+
+    @Test
     void nothingToDo() {
         assertThat(writer.update(SOURCE)).isEqualTo(SOURCE);
     }

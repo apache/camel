@@ -343,7 +343,7 @@ public final class OptionJavadocWriter {
         boolean hasJavadoc = false;
         int commentStart = -1;
         if (end >= 2 && sb.charAt(end - 1) == '/' && sb.charAt(end - 2) == '*') {
-            commentStart = sb.lastIndexOf("/*", end - 3);
+            commentStart = commentStart(sb, end);
             hasJavadoc = commentStart >= 0 && sb.indexOf("/**", commentStart) == commentStart && commentStart + 3 < end - 1;
         }
 
@@ -359,6 +359,26 @@ public final class OptionJavadocWriter {
             String indent = before;
             sb.insert(lineStart, javadoc(indent, description, List.of()) + "\n");
         }
+    }
+
+    /**
+     * The start of the comment that ends at the position, or -1. The text of the comment can have {@code /*} too, such
+     * as in a file pattern, but only the start of the comment has nothing but white space before it on its line.
+     */
+    private static int commentStart(StringBuilder sb, int end) {
+        int pos = sb.lastIndexOf("/*", end - 3);
+        while (pos >= 0) {
+            if (sb.indexOf("*/", pos + 2) != end - 2) {
+                // the end of another comment in between: not the start of this one
+                return -1;
+            }
+            int lineStart = sb.lastIndexOf("\n", pos - 1) + 1;
+            if (sb.substring(lineStart, pos).isBlank()) {
+                return pos;
+            }
+            pos = sb.lastIndexOf("/*", pos - 1);
+        }
+        return -1;
     }
 
     /**
