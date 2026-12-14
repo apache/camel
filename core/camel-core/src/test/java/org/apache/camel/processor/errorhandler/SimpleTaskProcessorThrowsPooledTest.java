@@ -16,6 +16,9 @@
  */
 package org.apache.camel.processor.errorhandler;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -25,11 +28,13 @@ import org.apache.camel.impl.engine.PooledProcessorExchangeFactory;
 import org.apache.camel.sanitizer.Violation;
 import org.apache.camel.sanitizer.junit.ExpectSanitizerViolation;
 import org.apache.camel.support.AsyncProcessorSupport;
+import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * The tests of {@link SimpleTaskProcessorThrowsTestSupport} with pooled exchanges, so the error handler uses pooled
@@ -66,5 +71,46 @@ class SimpleTaskProcessorThrowsPooledTest extends SimpleTaskProcessorThrowsTestS
         assertNull(send().getException());
         assertEquals(4, calls.get());
         assertEquals(3, getMockEndpoint("mock:result").getReceivedCounter());
+    }
+
+    @Test
+    void queuedTakeoverCannotClaimTheNextCallOfTheSameTask() throws Exception {
+        context.start();
+        Exchange first = new DefaultExchange(context);
+        Exchange second = new DefaultExchange(context);
+        List<AsyncCallback> callbacks = new ArrayList<>();
+        List<Exchange> completed = new ArrayList<>();
+        var output = new AsyncProcessorSupport() {
+            Runnable startSecond;
+
+            @Override
+            public boolean process(Exchange exchange, AsyncCallback callback) {
+                callbacks.add(callback);
+                if (exchange == first) {
+                    context.getCamelContextExtension().getReactiveExecutor().schedule(() -> {
+                        callback.done(false);
+                        // The callback released the task. Reuse it before the queued takeover gets its turn.
+                        startSecond.run();
+                    });
+                    throw new IllegalStateException("after queuing the callback");
+                }
+                return false;
+            }
+        };
+        try (var handler
+                = new DefaultErrorHandler(context, output, null, null, new RedeliveryPolicy(), null, null, null, null)) {
+            handler.start();
+            output.startSecond = () -> handler.process(second, sync -> completed.add(second));
+            // The reactive executor drains all queued work on this thread, including the takeover of the first call.
+            handler.process(first, sync -> completed.add(first));
+
+            assertEquals(2, callbacks.size());
+            assertSame(callbacks.getFirst(), callbacks.getLast());
+            assertNull(first.getException());
+            assertEquals(List.of(first), completed);
+            callbacks.getLast().done(false);
+            assertNull(second.getException());
+            assertEquals(List.of(first, second), completed);
+        }
     }
 }
