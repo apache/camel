@@ -2567,3 +2567,16 @@ source, use `org.apache.camel.java.in.LwJavaParser`: it reads them into the Came
 
 The XML parsers (`XmlRouteParser`, `XmlRestDslParser`), their helpers and the `org.apache.camel.parser.model` classes
 are not deprecated.
+
+=== camel-milo - client reads always wait for the result and anonymous server authentication
+
+The `milo-client` producer now always waits for the read result when the `CamelMiloNodeIds` header is set, and sets the
+body to the returned `List<DataValue>` before continuing the route, even when `defaultAwaitWrites` is `false` (its
+default) or `CamelMiloAwait` is not set. Previously, the exchange continued immediately with its previous body while the
+read updated the message asynchronously in the background. A failed read now sets the exception on the exchange instead
+of silently losing the failure, so error handlers may fire where they did not before. `defaultAwaitWrites` and
+`CamelMiloAwait` continue to control whether writes and method calls wait.
+
+On the `milo-server` component, setting `enableAnonymousAuthentication=true` now accepts anonymous OPC UA clients as
+configured (both alone and alongside `userAuthenticationCredentials`), whereas previously a standalone username
+validator was installed and rejected anonymous connections.

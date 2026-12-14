@@ -37,6 +37,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -56,18 +58,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MiloClientProducerWriteFailureTest {
 
     /**
-     * Stub connection that returns a pre-arranged future from {@code writeValue()} and {@code call()}, allowing tests
-     * to simulate service failures without a real OPC UA server.
+     * Stub connection that returns a pre-arranged future from {@code writeValue()}, {@code call()}, and
+     * {@code readValues()}, allowing tests to simulate service behaviors without a real OPC UA server.
      */
     static class StubMiloClientConnection extends MiloClientConnection {
 
         private final CompletableFuture<?> writeResult;
         private final CompletableFuture<CallMethodResult> callResult;
+        private final CompletableFuture<?> readResult;
 
         StubMiloClientConnection(CompletableFuture<?> writeResult, CompletableFuture<CallMethodResult> callResult) {
+            this(writeResult, callResult, CompletableFuture.completedFuture(null));
+        }
+
+        StubMiloClientConnection(CompletableFuture<?> writeResult, CompletableFuture<CallMethodResult> callResult,
+                                 CompletableFuture<?> readResult) {
             super(new MiloClientConfiguration());
             this.writeResult = writeResult;
             this.callResult = callResult;
+            this.readResult = readResult;
         }
 
         @Override
@@ -82,7 +91,7 @@ class MiloClientProducerWriteFailureTest {
 
         @Override
         public CompletableFuture<?> readValues(List<ExpandedNodeId> nodeIds) {
-            return CompletableFuture.completedFuture(null);
+            return readResult;
         }
 
         @Override
@@ -173,6 +182,87 @@ class MiloClientProducerWriteFailureTest {
     }
 
     /**
+     * Verifies that a read operation (CamelMiloNodeIds header) waits for the async readValues future even when
+     * {@code defaultAwaitWrites} is false and {@code CamelMiloAwait} is not set.
+     */
+    @Test
+    void testReadAwaitsResultWithoutAwaitHeaderOrOption() throws Exception {
+        CompletableFuture<List<String>> delayedRead = new CompletableFuture<>();
+        StubMiloClientConnection stub = new StubMiloClientConnection(
+                CompletableFuture.completedFuture(null), CompletableFuture.completedFuture(null), delayedRead);
+        MiloClientProducer producer = createProducerWithStubConnection(stub, null, false);
+
+        DefaultExchange exchange = new DefaultExchange(camelContext);
+        exchange.getIn().setBody("initialBody");
+        exchange.getIn().setHeader(MiloConstants.HEADER_NODE_IDS, List.of("ns=1;s=myNode"));
+
+        CountDownLatch latch = new CountDownLatch(1);
+        boolean syncDone = producer.process(exchange, done -> latch.countDown());
+
+        assertFalse(syncDone, "Read operation must complete asynchronously instead of returning the old body");
+        assertEquals(1, latch.getCount(), "Callback must not complete before the read future completes");
+        assertEquals("initialBody", exchange.getIn().getBody());
+
+        delayedRead.complete(List.of("readValue"));
+
+        assertTrue(latch.await(5, TimeUnit.SECONDS), "Producer callback must complete within 5 seconds");
+        assertNull(exchange.getException());
+        assertEquals(List.of("readValue"), exchange.getIn().getBody());
+    }
+
+    /**
+     * Verifies that a failed read operation propagates the exception to the exchange even without CamelMiloAwait.
+     */
+    @Test
+    void testReadFailurePropagatesExceptionWithoutAwaitHeaderOrOption() throws Exception {
+        RuntimeException readError = new RuntimeException("Bad_NodeIdUnknown");
+        CompletableFuture<List<String>> failingRead = new CompletableFuture<>();
+        failingRead.completeExceptionally(readError);
+
+        StubMiloClientConnection stub = new StubMiloClientConnection(
+                CompletableFuture.completedFuture(null), CompletableFuture.completedFuture(null), failingRead);
+        MiloClientProducer producer = createProducerWithStubConnection(stub, null, false);
+
+        DefaultExchange exchange = new DefaultExchange(camelContext);
+        exchange.getIn().setBody("initialBody");
+        exchange.getIn().setHeader(MiloConstants.HEADER_NODE_IDS, List.of("ns=1;s=myNode"));
+
+        CountDownLatch latch = new CountDownLatch(1);
+        boolean syncDone = producer.process(exchange, done -> latch.countDown());
+
+        assertFalse(syncDone, "Failed read must still complete through the async callback");
+        assertTrue(latch.await(5, TimeUnit.SECONDS), "Producer callback must complete within 5 seconds");
+        assertNotNull(exchange.getException(), "Exchange must carry the exception from a failed read");
+    }
+
+    /**
+     * Creates a {@link MiloClientProducer} backed by the given stub connection.
+     */
+    private MiloClientProducer createProducerWithStubConnection(
+            StubMiloClientConnection stubConnection,
+            String methodIdStr,
+            boolean defaultAwaitWrites)
+            throws Exception {
+
+        MiloClientEndpoint endpoint = new MiloClientEndpoint(
+                "milo-client:opc.tcp://localhost:4840", new MiloClientComponent(), "opc.tcp://localhost:4840",
+                new MiloClientCachingConnectionManager());
+        endpoint.setCamelContext(camelContext);
+        endpoint.setNode("ns=1;s=myNode");
+        if (methodIdStr != null) {
+            endpoint.setMethod(methodIdStr);
+        }
+
+        MiloClientProducer producer = new MiloClientProducer(endpoint, defaultAwaitWrites);
+
+        // Inject the stub connection via reflection to bypass doStart() which requires a real server
+        Field connectionField = MiloClientProducer.class.getDeclaredField("connection");
+        connectionField.setAccessible(true);
+        connectionField.set(producer, stubConnection);
+        return producer;
+    }
+
+    /**
      * Creates a {@link MiloClientProducer} backed by the given stub connection, runs process() synchronously, and
      * returns the resulting exchange.
      *
@@ -186,21 +276,7 @@ class MiloClientProducerWriteFailureTest {
             boolean await)
             throws Exception {
 
-        MiloClientEndpoint endpoint = new MiloClientEndpoint(
-                "milo-client:opc.tcp://localhost:4840", new MiloClientComponent(), "opc.tcp://localhost:4840",
-                new MiloClientCachingConnectionManager());
-        endpoint.setCamelContext(camelContext);
-        endpoint.setNode("ns=1;s=myNode");
-        if (methodIdStr != null) {
-            endpoint.setMethod(methodIdStr);
-        }
-
-        MiloClientProducer producer = new MiloClientProducer(endpoint, await);
-
-        // Inject the stub connection via reflection to bypass doStart() which requires a real server
-        Field connectionField = MiloClientProducer.class.getDeclaredField("connection");
-        connectionField.setAccessible(true);
-        connectionField.set(producer, stubConnection);
+        MiloClientProducer producer = createProducerWithStubConnection(stubConnection, methodIdStr, await);
 
         DefaultExchange exchange = new DefaultExchange(camelContext);
         exchange.getIn().setBody("testValue");
@@ -215,7 +291,7 @@ class MiloClientProducerWriteFailureTest {
         });
 
         latch.await(5, TimeUnit.SECONDS);
-        assertTrue(latch.getCount() == 0, "Producer callback must complete within 5 seconds");
+        assertEquals(0, latch.getCount(), "Producer callback must complete within 5 seconds");
         return resultRef.get();
     }
 }
