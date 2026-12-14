@@ -156,7 +156,7 @@ two: check the module itself.
 | camel-milo | `components/camel-milo` | 9 | 2 | |
 | camel-mina | `components/camel-mina` | 4 | 0 | |
 | camel-mina-sftp | `components/camel-mina-sftp` | 0 | 4 | |
-| camel-mllp | `components/camel-mllp` | 5 | 0 | |
+| camel-mllp | `components/camel-mllp` | 5 | 0 | yes |
 | camel-mock | `components/camel-mock` | 0 | 11 | |
 | camel-mongodb | `components/camel-mongodb` | 9 | 2 | |
 | camel-mustache | `components/camel-mustache` | 3 | 1 | |
