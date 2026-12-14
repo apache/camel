@@ -82,7 +82,7 @@ public class PromptDefinitions {
                 If validation fails, fix the issues and re-validate.
 
                 ### Step 6: Security review
-                Call `camel_route_harden_context` with the generated route and format="yaml" \
+                Call `camel_security_scan` with the generated route, format="yaml" and `includeContext=true` \
                 to identify security concerns. Address any critical or high-severity findings.
 
                 ### Step 7: Present result
@@ -100,7 +100,7 @@ public class PromptDefinitions {
      */
     @Prompt(name = "camel_migrate_project",
             description = "Guided workflow to migrate a Camel project: "
-                          + "analyze the pom.xml, check compatibility, "
+                          + "analyze the pom.xml, check the Java version, "
                           + "get OpenRewrite recipes, search migration guides, "
                           + "and produce a migration summary.")
     public List<PromptMessage> migrateProject(
@@ -127,16 +127,15 @@ public class PromptDefinitions {
 
                         ## Workflow
 
-                        1. **Analyze**: call `camel_migration_analyze` with the pom.xml to detect runtime, \
-                        Camel version, Java version, and component dependencies.
+                        1. **Analyze**: call `camel_dependency_check` with the pom.xml; `projectInfo` reports \
+                        the runtime, Camel version, Java version, and Camel components.
                         2. **Target version**: if not specified, call `camel_version_list` with the detected runtime \
                         (use `lts=true` for LTS releases).
-                        3. **Compatibility** (based on detected runtime):
-                           - **wildfly** or **karaf**: call `camel_migration_wildfly_karaf` with the pom, target runtime, and target version.
-                           - **main**, **spring-boot**, or **quarkus**: call `camel_migration_compatibility` \
-                        with `currentVersion`, `targetVersion`, `runtime`, and `javaVersion`.
-                        4. **Recipes**: call `camel_migration_recipes` with `runtime`, `currentVersion`, `targetVersion`, \
-                        `javaVersion`, and `dryRun=true` to get the OpenRewrite Maven commands. For **quarkus**, also pass \
+                        3. **WildFly and Karaf only**: call `camel_migration_wildfly_karaf` with `sourceRuntime`, \
+                        the target runtime, and the target version, then skip step 4.
+                        4. **Recipes** (**main**, **spring-boot**, or **quarkus**): call `camel_migration_recipes` with \
+                        `runtime`, `currentVersion`, `targetVersion`, `javaVersion`, and `dryRun=true` to check the \
+                        Java version and get the OpenRewrite Maven commands. For **quarkus**, also pass \
                         `quarkusPlatformVersion`: the Quarkus version `camel_version_list` with `runtime=quarkus` reports \
                         for the target version (otherwise the update goes to the latest Quarkus platform).
                         5. **Breaking changes**: for each detected component, call `camel_migration_guide_search` \
@@ -177,8 +176,8 @@ public class PromptDefinitions {
                 Follow these steps in order:
 
                 ### Step 1: Analyze security
-                Call `camel_route_harden_context` with the route above and format="%s".
-                This returns security-sensitive components, vulnerabilities, and risk levels.
+                Call `camel_security_scan` with the route above, format="%s" and `includeContext=true`.
+                This returns findings with severities, the security-sensitive components, and their CVE advisories.
 
                 ### Step 2: Understand route structure
                 Call `camel_route_context` with the route and format="%s".
@@ -196,7 +195,8 @@ public class PromptDefinitions {
                 - For each: describe the risk and the recommended mitigation
 
                 **Positive Findings** (already secured):
-                - List all positive security findings (TLS enabled, property placeholders used, etc.)
+                - List what the route already does well, judged from the route itself \
+                (TLS enabled, property placeholders used, etc.)
 
                 **Recommendations**:
                 - Provide actionable, prioritized recommendations based on the specific components used

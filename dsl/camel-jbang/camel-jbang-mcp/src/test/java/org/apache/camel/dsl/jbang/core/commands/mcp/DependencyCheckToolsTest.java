@@ -470,6 +470,126 @@ class DependencyCheckToolsTest {
         assertThat(DependencyCheckTools.compareVersions("1.5.0-SNAPSHOT", "1.5.0")).isZero();
     }
 
+    // ---- Project analysis ----
+
+    // a Spring Boot application packaged as a WAR for Tomcat: the BOM and a managed-only component declare nothing,
+    // the plugin dependency is not a project dependency
+    private static final String SPRING_BOOT_WAR_POM = """
+            <project>
+                <packaging>war</packaging>
+                <parent>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-parent</artifactId>
+                    <version>3.5.0</version>
+                </parent>
+                <dependencyManagement>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.apache.camel.springboot</groupId>
+                            <artifactId>camel-spring-boot-bom</artifactId>
+                            <version>4.18.0</version>
+                            <type>pom</type>
+                            <scope>import</scope>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.camel.springboot</groupId>
+                            <artifactId>camel-jms-starter</artifactId>
+                            <version>4.18.0</version>
+                        </dependency>
+                    </dependencies>
+                </dependencyManagement>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.apache.camel.springboot</groupId>
+                        <artifactId>camel-kafka-starter</artifactId>
+                    </dependency>
+                </dependencies>
+                <build>
+                    <plugins>
+                        <plugin>
+                            <artifactId>maven-war-plugin</artifactId>
+                        </plugin>
+                        <plugin>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-maven-plugin</artifactId>
+                            <dependencies>
+                                <dependency>
+                                    <groupId>org.apache.camel</groupId>
+                                    <artifactId>camel-xml-io</artifactId>
+                                </dependency>
+                            </dependencies>
+                        </plugin>
+                    </plugins>
+                </build>
+            </project>
+            """;
+
+    @Test
+    void springBootWarIsSpringBootAndOnlyDeclaredDependenciesCount() {
+        DependencyCheckTools.ProjectInfo info = projectInfo(SPRING_BOOT_WAR_POM);
+
+        assertThat(info.runtimeType()).isEqualTo("spring-boot");
+        assertThat(info.camelVersion()).isEqualTo("4.18.0");
+        assertThat(info.camelComponents()).containsExactly("camel-kafka-starter");
+    }
+
+    @Test
+    void pluginsAreRuntimeMarkers() {
+        String plainWar = """
+                <project>
+                    <properties><camel.version>3.20.0</camel.version></properties>
+                    <build><plugins><plugin><artifactId>maven-war-plugin</artifactId></plugin></plugins></build>
+                </project>
+                """;
+        String bundle = """
+                <project>
+                    <properties><camel.version>3.20.0</camel.version></properties>
+                    <build><plugins><plugin>
+                        <groupId>org.apache.felix</groupId><artifactId>maven-bundle-plugin</artifactId>
+                    </plugin></plugins></build>
+                </project>
+                """;
+
+        assertThat(projectInfo(plainWar).runtimeType()).isEqualTo("wildfly");
+        assertThat(projectInfo(bundle).runtimeType()).isEqualTo("karaf");
+    }
+
+    @Test
+    void quarkusSpringBootPropertiesIsNotSpringBoot() {
+        // a Camel Quarkus project with the Quarkus extension for Spring Boot properties: Spring Boot is told by the group
+        String pom = """
+                <project>
+                    <dependencyManagement>
+                        <dependencies>
+                            <dependency>
+                                <groupId>io.quarkus.platform</groupId>
+                                <artifactId>quarkus-camel-bom</artifactId>
+                                <version>3.27.1</version>
+                                <type>pom</type>
+                                <scope>import</scope>
+                            </dependency>
+                        </dependencies>
+                    </dependencyManagement>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.apache.camel.quarkus</groupId>
+                            <artifactId>camel-quarkus-kafka</artifactId>
+                        </dependency>
+                        <dependency>
+                            <groupId>io.quarkus</groupId>
+                            <artifactId>quarkus-spring-boot-properties</artifactId>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """;
+
+        assertThat(projectInfo(pom).runtimeType()).isEqualTo("quarkus");
+    }
+
+    private DependencyCheckTools.ProjectInfo projectInfo(String pom) {
+        return tools.camel_dependency_check(pom, null, null, null, null, null).projectInfo();
+    }
+
     // ---- POM sanitization ----
 
     private static final String POM_WITH_SENSITIVE_DATA = """

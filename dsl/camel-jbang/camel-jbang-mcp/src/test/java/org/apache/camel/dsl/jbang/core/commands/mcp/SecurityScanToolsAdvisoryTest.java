@@ -24,11 +24,11 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests the known-CVE advisory integration of the {@code camel_route_harden_context} tool: matched advisories are
- * embedded in the hardening context, unaffected versions report nothing, and advisory lookup failures degrade to a note
- * without breaking the hardening analysis.
+ * Tests the known-CVE advisory integration of the {@code camel_security_scan} tool with {@code includeContext}: matched
+ * advisories are embedded in the context, unaffected versions report nothing, and advisory lookup failures degrade to a
+ * note without breaking the scan.
  */
-class HardenToolsAdvisoryTest {
+class SecurityScanToolsAdvisoryTest {
 
     private static final String KAFKA_ROUTE = """
             - route:
@@ -38,8 +38,8 @@ class HardenToolsAdvisoryTest {
                     - to: log:done
             """;
 
-    private HardenTools hardenTools(AdvisoryService advisoryService) {
-        HardenTools tools = new HardenTools();
+    private SecurityScanTools scanTools(AdvisoryService advisoryService) {
+        SecurityScanTools tools = new SecurityScanTools();
         tools.catalogService = new CatalogService();
         tools.securityData = new SecurityData();
         tools.advisoryService = advisoryService;
@@ -56,14 +56,14 @@ class HardenToolsAdvisoryTest {
     }
 
     @Test
-    void matchedAdvisoriesAreEmbeddedInHardenContext() {
+    void matchedAdvisoriesAreEmbeddedInTheContext() {
         // an advisory naming camel-kafka whose affected range cannot be parsed is kept for the LLM to judge
         AdvisoryService stub = stubService(
                 AdvisoryServiceTest.advisory("CVE-2099-11111", "MEDIUM", "All versions", "camel-kafka"),
                 AdvisoryServiceTest.advisory("CVE-2099-22222", "HIGH", "All versions", "camel-ftp"));
 
-        HardenTools.HardenContextResult result = hardenTools(stub)
-                .camel_route_harden_context(KAFKA_ROUTE, "yaml", null, null, null);
+        SecurityScanTools.SecurityScanResult result = scanTools(stub)
+                .camel_security_scan(KAFKA_ROUTE, "yaml", true, null, null, null);
 
         assertThat(result.knownSecurityAdvisories()).hasSize(1);
         assertThat(result.knownSecurityAdvisories().get(0).cve()).isEqualTo("CVE-2099-11111");
@@ -78,8 +78,8 @@ class HardenToolsAdvisoryTest {
                 AdvisoryServiceTest.advisory("CVE-2025-27636", "MEDIUM",
                         "Apache Camel 4.10.0 before 4.10.2.", "camel-kafka"));
 
-        HardenTools.HardenContextResult result = hardenTools(stub)
-                .camel_route_harden_context(KAFKA_ROUTE, "yaml", null, null, null);
+        SecurityScanTools.SecurityScanResult result = scanTools(stub)
+                .camel_security_scan(KAFKA_ROUTE, "yaml", true, null, null, null);
 
         assertThat(result.knownSecurityAdvisories()).isNull();
         assertThat(result.advisoriesNote()).isNull();
@@ -87,14 +87,14 @@ class HardenToolsAdvisoryTest {
 
     @Test
     void advisoryLookupFailureDegradesToNote() {
-        HardenTools.HardenContextResult result = hardenTools(AdvisoryServiceTest.unavailableService())
-                .camel_route_harden_context(KAFKA_ROUTE, "yaml", null, null, null);
+        SecurityScanTools.SecurityScanResult result = scanTools(AdvisoryServiceTest.unavailableService())
+                .camel_security_scan(KAFKA_ROUTE, "yaml", true, null, null, null);
 
         assertThat(result).isNotNull();
         assertThat(result.knownSecurityAdvisories()).isNull();
         assertThat(result.advisoriesNote()).contains("Known-CVE advisory check skipped");
-        // the hardening analysis itself is unaffected by the advisory failure
-        assertThat(result.securitySensitiveComponents()).extracting(HardenTools.SecurityComponent::name)
+        // the component context is unaffected by the advisory failure
+        assertThat(result.securitySensitiveComponents()).extracting(SecurityScanTools.SecurityComponent::name)
                 .contains("kafka");
     }
 }

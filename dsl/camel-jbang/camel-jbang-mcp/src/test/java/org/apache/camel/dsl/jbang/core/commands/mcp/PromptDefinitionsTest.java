@@ -64,7 +64,8 @@ class PromptDefinitionsTest {
                 .doesNotContain("camel_catalog_eips")
                 .doesNotContain("camel_catalog_component_doc")
                 .doesNotContain("camel_validate_yaml_dsl");
-        assertThat(text).contains("camel_route_harden_context");
+        assertThat(text).contains("`camel_security_scan`").contains("`includeContext=true`")
+                .doesNotContain("camel_route_harden_context");
     }
 
     @Test
@@ -142,14 +143,12 @@ class PromptDefinitionsTest {
         List<PromptMessage> result = prompts.migrateProject("<project/>", "4.18.0");
 
         String text = extractText(result);
-        assertThat(text).contains("camel_migration_analyze");
-        assertThat(text).contains("camel_migration_compatibility");
-        assertThat(text).contains("camel_migration_wildfly_karaf");
+        assertThat(text).contains("camel_dependency_check");
+        assertThat(text).contains("camel_migration_wildfly_karaf").contains("`sourceRuntime`");
         assertThat(text).contains("camel_migration_recipes");
         assertThat(text).contains("camel_migration_guide_search");
-        // the arguments the tools take: camel_migration_compatibility has no components argument
-        assertThat(text).contains(
-                "`camel_migration_compatibility` with `currentVersion`, `targetVersion`, `runtime`, and `javaVersion`.");
+        // the folded tools are gone
+        assertThat(text).doesNotContain("camel_migration_analyze").doesNotContain("camel_migration_compatibility");
         assertThat(text).contains("`quarkusPlatformVersion`").contains("`runtime=quarkus`");
     }
 
@@ -200,8 +199,9 @@ class PromptDefinitionsTest {
         List<PromptMessage> result = prompts.securityReview("from: timer:tick", null);
 
         String text = extractText(result);
-        assertThat(text).contains("camel_route_harden_context");
+        assertThat(text).contains("camel_security_scan").contains("`includeContext=true`");
         assertThat(text).contains("camel_route_context");
+        assertThat(text).doesNotContain("camel_route_harden_context");
     }
 
     @Test

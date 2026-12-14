@@ -123,24 +123,6 @@ public class MigrationData {
         return KARAF_MARKERS;
     }
 
-    /**
-     * Get relevant migration guides based on the detected Camel major version.
-     */
-    public List<MigrationGuide> getGuidesForVersion(int majorVersion) {
-        List<MigrationGuide> guides = new ArrayList<>();
-        guides.add(getMigrationGuide("migration-and-upgrade"));
-        if (majorVersion <= 2) {
-            guides.add(getMigrationGuide("camel-3-migration"));
-            guides.add(getMigrationGuide("camel-4-migration"));
-        } else if (majorVersion == 3) {
-            guides.add(getMigrationGuide("camel-3x-upgrade"));
-            guides.add(getMigrationGuide("camel-4-migration"));
-        } else {
-            guides.add(getMigrationGuide("camel-4x-upgrade"));
-        }
-        return guides;
-    }
-
     // POM parsing
 
     /**

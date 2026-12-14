@@ -17,18 +17,26 @@
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
 import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.ToolGuardrails;
+import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.core.commands.ai.RouteComponents;
+import org.apache.camel.tooling.model.ComponentModel;
+import org.apache.camel.tooling.model.SecurityAdvisoryModel;
 import org.apache.camel.util.SecurityUtils;
 
 /**
@@ -37,12 +45,15 @@ import org.apache.camel.util.SecurityUtils;
  * Scans route content (YAML, XML, or Java DSL) for security anti-patterns defined in the Camel security model
  * ({@code design/security.adoc}). Produces actionable findings with severity, line location, and remediation guidance.
  * <p>
- * Distinct from {@link HardenTools} which provides general security context and CVE advisories — this tool performs
- * line-by-line static analysis to find specific violations.
+ * With {@code includeContext} it also returns the catalog data of the security-sensitive components of the route and
+ * the published CVE advisories that affect them.
  */
 @McpSecured
 @ApplicationScoped
 public class SecurityScanTools {
+
+    /** Upper bound of known-CVE advisories embedded in the context to keep the response focused. */
+    private static final int MAX_ADVISORIES = 20;
 
     private static final Pattern SECRET_IN_URI = Pattern.compile(
             "(?i)(password|passwd|pwd|secret|token|apikey|api[_-]?key|access[_-]?key)\\s*[=:]\\s*(?!\\{\\{)(?!\\$\\{)([^\\s,;}'\"\\]&]+)");
@@ -55,6 +66,15 @@ public class SecurityScanTools {
             "cxf", "cxfrs", "rest", "coap", "grpc"
     };
 
+    @Inject
+    CatalogService catalogService;
+
+    @Inject
+    SecurityData securityData;
+
+    @Inject
+    AdvisoryService advisoryService;
+
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "Scan a Camel route for security anti-patterns. "
@@ -63,11 +83,20 @@ public class SecurityScanTools {
                         + "missing Camel* header filters on consumers, unencrypted protocols, "
                         + "and other violations from the Camel security model. "
                         + "Returns findings with severity, line number, and remediation guidance. "
-                        + "Distinct from camel_route_harden_context which provides general security context "
-                        + "and CVE advisories.")
+                        + "With includeContext=true also returns the security-sensitive components of the route "
+                        + "(risk level and considerations) and the published CVE advisories that affect them at the "
+                        + "given Camel version (advisory data from https://camel.apache.org/security/ shipped with the "
+                        + "Camel catalog).")
     public SecurityScanResult camel_security_scan(
             @ToolArg(description = "The Camel route content (YAML, XML, or Java DSL)") String route,
-            @ToolArg(description = "Route format: yaml, xml, or java (default: yaml)", required = false) String format) {
+            @ToolArg(description = "Route format: yaml, xml, or java (default: yaml)", required = false) String format,
+            @ToolArg(description = "If true, add the security-sensitive components and their CVE advisories (default: false)",
+                     required = false) Boolean includeContext,
+            @ToolArg(description = ToolArgDocs.RUNTIME + " Only with includeContext.", required = false) String runtime,
+            @ToolArg(description = ToolArgDocs.CAMEL_VERSION + " Only with includeContext.",
+                     required = false) String camelVersion,
+            @ToolArg(description = ToolArgDocs.PLATFORM_BOM + " Only with includeContext.",
+                     required = false) String platformBom) {
 
         if (route == null || route.isBlank()) {
             throw new ToolCallException("Route content is required", null);
@@ -87,6 +116,7 @@ public class SecurityScanTools {
             scanExecComponent(lines, findings);
             scanSqlInjection(lines, findings);
             scanFilePathTraversal(lines, findings);
+            scanDisabledSsl(lines, findings);
 
             findings.sort((a, b) -> severityRank(a.severity()) - severityRank(b.severity()));
 
@@ -95,14 +125,99 @@ public class SecurityScanTools {
             int medium = (int) findings.stream().filter(f -> "medium".equals(f.severity())).count();
             int low = (int) findings.stream().filter(f -> "low".equals(f.severity())).count();
 
+            List<SecurityComponent> securityComponents = null;
+            List<AdvisoryService.AdvisoryView> knownAdvisories = null;
+            String advisoriesNote = null;
+            if (Boolean.TRUE.equals(includeContext)) {
+                CamelCatalog catalog = catalogService.loadCatalog(runtime, camelVersion, platformBom);
+
+                List<String> componentNames = RouteComponents.of(
+                        route, format, catalog, List.copyOf(securityData.getSecuritySensitiveComponents()));
+                securityComponents = securityComponents(catalog, componentNames);
+
+                // Failures here must degrade to a note, never break the scan.
+                try {
+                    String effectiveVersion = camelVersion != null && !camelVersion.isBlank()
+                            ? camelVersion : catalog.getCatalogVersion();
+                    knownAdvisories = matchAdvisories(
+                            advisoryService.advisories(), catalog, componentNames, effectiveVersion);
+                    if (knownAdvisories.size() > MAX_ADVISORIES) {
+                        advisoriesNote = "Showing " + MAX_ADVISORIES + " of " + knownAdvisories.size()
+                                         + " matched advisories; use the camel_security_advisories tool for the full list.";
+                        knownAdvisories = knownAdvisories.subList(0, MAX_ADVISORIES);
+                    }
+                    if (knownAdvisories.isEmpty()) {
+                        knownAdvisories = null;
+                    }
+                } catch (Exception e) {
+                    advisoriesNote = "Known-CVE advisory check skipped: " + e.getMessage();
+                }
+            }
+
             return new SecurityScanResult(
                     resolvedFormat, findings, findings.size(),
-                    new SeverityCounts(critical, high, medium, low));
+                    new SeverityCounts(critical, high, medium, low),
+                    securityComponents, knownAdvisories, advisoriesNote);
         } catch (ToolCallException e) {
             throw e;
         } catch (Throwable e) {
             throw new ToolCallException(
                     "Failed to scan route (" + e.getClass().getName() + "): " + e.getMessage(), null);
+        }
+    }
+
+    private List<SecurityComponent> securityComponents(CamelCatalog catalog, List<String> componentNames) {
+        List<SecurityComponent> answer = new ArrayList<>();
+        for (String comp : componentNames) {
+            ComponentModel model = catalog.componentModel(comp);
+            if (model != null) {
+                answer.add(new SecurityComponent(
+                        comp, model.getTitle(), model.getDescription(), model.getLabel(),
+                        securityData.getSecurityConsiderations(comp), securityData.getRiskLevel(comp)));
+            }
+        }
+        return answer;
+    }
+
+    /**
+     * Match published CVE advisories against the components used by the route, keeping only advisories that affect the
+     * given Camel version (advisories whose affected ranges cannot be parsed are kept for the LLM to judge). Components
+     * are matched by Maven artifact id where the catalog knows it (e.g. scheme {@code https} maps to
+     * {@code camel-http}), with the scheme-derived {@code camel-<name>} as fallback.
+     */
+    private List<AdvisoryService.AdvisoryView> matchAdvisories(
+            List<SecurityAdvisoryModel> advisories, CamelCatalog catalog,
+            List<String> componentNames, String camelVersion) {
+
+        Set<String> artifacts = new LinkedHashSet<>();
+        for (String name : componentNames) {
+            ComponentModel model = catalog.componentModel(name);
+            if (model != null && model.getArtifactId() != null) {
+                artifacts.add(model.getArtifactId());
+            }
+            artifacts.add("camel-" + name);
+        }
+
+        Map<String, AdvisoryService.AdvisoryView> byCve = new LinkedHashMap<>();
+        for (String artifact : artifacts) {
+            for (AdvisoryService.AdvisoryView view : AdvisoryService.query(advisories, camelVersion, artifact, null)) {
+                byCve.putIfAbsent(view.cve(), view);
+            }
+        }
+        return new ArrayList<>(byCve.values());
+    }
+
+    private void scanDisabledSsl(String[] lines, List<Finding> findings) {
+        for (int i = 0; i < lines.length; i++) {
+            String lower = lines[i].toLowerCase(Locale.ROOT);
+            if (lower.contains("sslcontextparameters") && lower.contains("false")) {
+                findings.add(new Finding(
+                        "critical",
+                        "insecure:ssl",
+                        "SSL/TLS may be disabled or misconfigured",
+                        i + 1,
+                        "Ensure SSL/TLS is properly enabled and configured"));
+            }
         }
     }
 
@@ -375,7 +490,13 @@ public class SecurityScanTools {
 
     public record SecurityScanResult(
             String format, List<Finding> findings, int totalFindings,
-            SeverityCounts severityCounts) {
+            SeverityCounts severityCounts, List<SecurityComponent> securitySensitiveComponents,
+            List<AdvisoryService.AdvisoryView> knownSecurityAdvisories, String advisoriesNote) {
+    }
+
+    public record SecurityComponent(
+            String name, String title, String description, String label,
+            String securityConsiderations, String riskLevel) {
     }
 
     public record Finding(

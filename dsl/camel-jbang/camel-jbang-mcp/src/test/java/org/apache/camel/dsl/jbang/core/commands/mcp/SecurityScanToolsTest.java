@@ -28,14 +28,14 @@ class SecurityScanToolsTest {
 
     @Test
     void nullRouteThrowsException() {
-        assertThatThrownBy(() -> tools.camel_security_scan(null, null))
+        assertThatThrownBy(() -> tools.camel_security_scan(null, null, null, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("required");
     }
 
     @Test
     void blankRouteThrowsException() {
-        assertThatThrownBy(() -> tools.camel_security_scan("  ", null))
+        assertThatThrownBy(() -> tools.camel_security_scan("  ", null, null, null, null, null))
                 .isInstanceOf(ToolCallException.class);
     }
 
@@ -49,7 +49,7 @@ class SecurityScanToolsTest {
                       - log: "Hello"
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.totalFindings()).isZero();
         assertThat(result.format()).isEqualTo("yaml");
@@ -63,7 +63,7 @@ class SecurityScanToolsTest {
                       uri: https://api.example.com?trustAllCertificates=true
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.issue().contains("trustallcertificates")
                 && f.category().equals("insecure:ssl"));
@@ -77,7 +77,7 @@ class SecurityScanToolsTest {
                 - route:
                     from:
                       uri: smtp://mail.example.com?startTls=false
-                """, "yaml");
+                """, "yaml", null, null, null, null);
         assertThat(falsePositive.findings()).noneMatch(f -> f.issue().contains("tls="));
 
         // a boundary-delimited tls=false is still detected
@@ -85,7 +85,7 @@ class SecurityScanToolsTest {
                 - route:
                     from:
                       uri: netty://host:9999?tls=false
-                """, "yaml");
+                """, "yaml", null, null, null, null);
         assertThat(real.findings())
                 .anyMatch(f -> f.issue().contains("tls=false") && f.category().equals("insecure:ssl"));
     }
@@ -102,7 +102,7 @@ class SecurityScanToolsTest {
                             simple:
                               expression: "${header.template}"
                               nested: true
-                """, "yaml");
+                """, "yaml", null, null, null, null);
         assertThat(nested.findings())
                 .anyMatch(f -> f.issue().contains("nested=true") && f.category().equals("insecure:dev"));
 
@@ -118,7 +118,7 @@ class SecurityScanToolsTest {
                         - setHeader:
                             name: isNested
                             constant: "unnested: true"
-                """, "yaml");
+                """, "yaml", null, null, null, null);
         assertThat(notNested.findings()).noneMatch(f -> f.issue().contains("nested="));
     }
 
@@ -130,7 +130,7 @@ class SecurityScanToolsTest {
                       uri: jms:queue:orders?allowJavaSerializedObject=true
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.issue().contains("allowjavaserializedobject")
                 && f.category().equals("insecure:serialization")
@@ -145,7 +145,7 @@ class SecurityScanToolsTest {
                       uri: netty-http:0.0.0.0:8080?transferException=true
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.issue().contains("transferexception"));
     }
@@ -158,7 +158,7 @@ class SecurityScanToolsTest {
                       uri: kafka:topic?password=mysecret123&brokers=localhost
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.category().equals("secret")
                 && f.severity().equals("critical")
@@ -173,7 +173,7 @@ class SecurityScanToolsTest {
                       uri: kafka:topic?password={{kafka.password}}&brokers=localhost
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).noneMatch(f -> f.category().equals("secret")
                 && f.issue().contains("password"));
@@ -190,7 +190,7 @@ class SecurityScanToolsTest {
                           constant: "mongodb://admin:secret@host:27017/db"
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.issue().contains("Connection string with embedded credentials"));
     }
@@ -203,7 +203,7 @@ class SecurityScanToolsTest {
                       uri: http://api.example.com/data
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.issue().contains("HTTP instead of HTTPS")
                 && f.severity().equals("high"));
@@ -217,7 +217,7 @@ class SecurityScanToolsTest {
                       uri: https://api.example.com/data
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).noneMatch(f -> f.issue().contains("HTTP instead of HTTPS"));
     }
@@ -230,7 +230,7 @@ class SecurityScanToolsTest {
                       uri: ftp://server/files
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.issue().contains("plain FTP"));
     }
@@ -243,7 +243,7 @@ class SecurityScanToolsTest {
                       uri: sftp://server/files
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).noneMatch(f -> f.issue().contains("plain FTP"));
     }
@@ -258,7 +258,7 @@ class SecurityScanToolsTest {
                       - log: "received"
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.category().equals("header-injection")
                 && f.issue().contains("platform-http"));
@@ -275,7 +275,7 @@ class SecurityScanToolsTest {
                       - log: "received"
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).noneMatch(f -> f.category().equals("header-injection"));
     }
@@ -290,7 +290,7 @@ class SecurityScanToolsTest {
                       - to: exec:ls
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.category().equals("command-injection")
                 && f.severity().equals("critical"));
@@ -304,7 +304,7 @@ class SecurityScanToolsTest {
                       uri: "sql:SELECT * FROM users WHERE name = ${body}"
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.category().equals("sql-injection"));
     }
@@ -317,7 +317,7 @@ class SecurityScanToolsTest {
                       uri: "file:/data/${header.dir}"
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.category().equals("path-traversal"));
     }
@@ -330,7 +330,7 @@ class SecurityScanToolsTest {
                       uri: http://api.example.com?password=secret&allowJavaSerializedObject=true
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).isNotEmpty();
         for (int i = 1; i < result.findings().size(); i++) {
@@ -352,7 +352,7 @@ class SecurityScanToolsTest {
                       - to: exec:cmd
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.severityCounts().critical()).isGreaterThan(0);
         assertThat(result.totalFindings())
@@ -363,7 +363,7 @@ class SecurityScanToolsTest {
     @Test
     void defaultFormatIsYaml() {
         String route = "from: timer:tick";
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, null);
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, null, null, null, null, null);
         assertThat(result.format()).isEqualTo("yaml");
     }
 
@@ -375,7 +375,7 @@ class SecurityScanToolsTest {
                       uri: smtp://mail.example.com
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.issue().contains("SMTP instead of SMTPS"));
     }
@@ -388,7 +388,7 @@ class SecurityScanToolsTest {
                       uri: timer:tick?devConsoleEnabled=true
                 """;
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings()).anyMatch(f -> f.category().equals("insecure:dev"));
     }
@@ -397,7 +397,7 @@ class SecurityScanToolsTest {
     void lineNumbersAreCorrect() {
         String route = "line1\nline2\npassword=mysecret\nline4";
 
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings())
                 .filteredOn(f -> f.category().equals("secret"))
@@ -408,7 +408,7 @@ class SecurityScanToolsTest {
     @Test
     void detectsRawWrappedPasswordAsPlainTextSecret() {
         String route = "- route:\n    from:\n      uri: \"kafka:topic?password=RAW(mysecret123)\"";
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings())
                 .anyMatch(f -> "secret".equals(f.category()) && f.issue().contains("password"));
@@ -417,7 +417,7 @@ class SecurityScanToolsTest {
     @Test
     void doesNotFlagSecureOptionValuesAsInsecure() {
         String route = "- route:\n    from:\n      uri: \"https:endpoint?sslEndpointAlgorithm=HTTPS\"";
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings())
                 .noneMatch(f -> f.issue().contains("sslendpointalgorithm"));
@@ -428,7 +428,7 @@ class SecurityScanToolsTest {
         // sslEndpointAlgorithm is the option with an empty insecureValue: the insecure case is the empty/none/false
         // value (no hostname verification), which SecurityUtils.isInsecureValue models. The scanner must flag it.
         String route = "- route:\n    from:\n      uri: \"https:endpoint?sslEndpointAlgorithm=none\"";
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings())
                 .anyMatch(f -> f.issue().contains("sslendpointalgorithm") && "insecure:ssl".equals(f.category()));
@@ -437,7 +437,7 @@ class SecurityScanToolsTest {
     @Test
     void doesNotFlagCompositeSchemeAsSql() {
         String route = "- route:\n    from:\n      uri: \"google-bigquery-sql:project:dataset.table\"";
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings())
                 .noneMatch(f -> "sql-injection".equals(f.category()));
@@ -459,7 +459,7 @@ class SecurityScanToolsTest {
                     steps:
                       - to: "direct:b"
                 """;
-        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml");
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
 
         assertThat(result.findings())
                 .anyMatch(f -> "header-injection".equals(f.category())
@@ -475,4 +475,32 @@ class SecurityScanToolsTest {
             default -> 4;
         };
     }
+
+    @Test
+    void disabledSslContextIsCritical() {
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan("""
+                - route:
+                    from:
+                      uri: netty:tcp://localhost:9000?sslContextParameters=#ssl&ssl=false
+                """, "yaml", null, null, null, null);
+
+        assertThat(result.findings()).anySatisfy(f -> {
+            assertThat(f.severity()).isEqualTo("critical");
+            assertThat(f.issue()).contains("SSL/TLS may be disabled");
+        });
+    }
+
+    @Test
+    void theScanAloneHasNoComponentContext() {
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan("""
+                - route:
+                    from:
+                      uri: kafka:orders
+                """, "yaml", null, null, null, null);
+
+        assertThat(result.securitySensitiveComponents()).isNull();
+        assertThat(result.knownSecurityAdvisories()).isNull();
+        assertThat(result.advisoriesNote()).isNull();
+    }
+
 }

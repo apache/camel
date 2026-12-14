@@ -230,7 +230,7 @@ The assistant discovers components, looks up documentation, builds a YAML route,
 === Understanding and security
 
 * _"Explain what this route does"_ — uses `camel_route_context` for catalog-enriched analysis
-* _"Analyze this route for security concerns"_ — uses `camel_route_harden_context` to detect hardcoded credentials, plain-text protocols, known CVE advisories, etc.
+* _"Analyze this route for security concerns"_ — uses `camel_security_scan` with `includeContext=true` to detect hardcoded credentials, plain-text protocols, known CVE advisories, etc.
 * _"Is my Camel 4.10.1 project affected by known CVEs?"_ — uses `camel_security_advisories` to match the published Apache Camel security advisories against a Camel version or component
 
 === Errors
@@ -247,7 +247,7 @@ The assistant discovers components, looks up documentation, builds a YAML route,
 
 === Migration
 
-* _"Migrate my project to the latest version (here's my pom.xml)"_ — uses `camel_migration_analyze` → `camel_migration_compatibility` → `camel_migration_recipes`
+* _"Migrate my project to the latest version (here's my pom.xml)"_ — uses `camel_dependency_check` → `camel_migration_recipes`
 * _"What changed with direct-vm in Camel 4?"_ — uses `camel_migration_guide_search`
 * _"Migrate from WildFly to Quarkus"_ — uses `camel_migration_wildfly_karaf` for archetype commands and steps
 * Use the `camel_migrate_project` prompt for an orchestrated multi-step workflow
@@ -282,7 +282,7 @@ Start a route with `camel run my-route.yaml`, then ask:
 MCP clients that support prompts expose these as selectable workflows:
 
 * `camel_build_integration` — 7-step guided workflow: discover components → select EIPs → build → validate → security review
-* `camel_migrate_project` — 6-step migration: analyze → compatibility → recipes → guide search → summary
+* `camel_migrate_project` — 6-step migration: analyze → target version → recipes → guide search → summary
 * `camel_security_review` — 3-step audit: analyze vulnerabilities → understand data flow → produce checklist
 
 == Available Tools
@@ -681,12 +681,6 @@ only root. A Kamelet that the release does not have is reported with the version
 |===
 | Tool | Description
 
-| `camel_route_harden_context`
-| Analyzes a route for security concerns. Identifies security-sensitive components, assigns risk levels, detects
-  issues like hardcoded credentials or plain-text protocols, and returns structured security findings alongside
-  best practices and the known published CVE advisories affecting the components used by the route at the given
-  Camel version.
-
 | `camel_security_advisories`
 | Lists the published Apache Camel CVE security advisories (the data behind
   link:/security/[camel.apache.org/security]), optionally filtered by Camel version, component
@@ -699,8 +693,9 @@ only root. A Kamelet that the release does not have is reported with the version
 | Scans a route for security anti-patterns by static analysis: secrets exposed in URIs, insecure configuration
   options (`trustAllCertificates`, `allowJavaSerializedObject` and the like), missing `Camel*` header filters on
   consumers, unencrypted protocols and other violations of the Camel security model. Each finding carries a
-  severity, a line number and remediation guidance. Distinct from `camel_route_harden_context`, which gives
-  general security context and the CVE advisories.
+  severity, a line number and remediation guidance. With `includeContext=true` it also returns the
+  security-sensitive components of the route, with their risk level and considerations, and the published CVE
+  advisories that affect them at the given Camel version.
 
 |===
 
@@ -723,7 +718,11 @@ The advisories are also browseable as MCP resources: `camel://security/advisorie
 | Tool | Description
 
 | `camel_dependency_check`
-| Checks Camel project dependency hygiene given a `pom.xml` and optional route definitions. Detects outdated
+| Checks Camel project dependency hygiene given a `pom.xml` and optional route definitions. Its `projectInfo`
+  reports the runtime type (`main`, `spring-boot`, `quarkus`, `wildfly`, `karaf`), Camel version, Java version and
+  Camel dependencies (`camelComponents`), so it is also the first step of a migration. A WAR is `wildfly` only
+  without Spring Boot or Quarkus, and the dependencies are the declared ones, not those in `dependencyManagement`
+  or of a plugin. Detects outdated
   Camel versions compared to the latest Camel release, identifies missing Maven dependencies for components
   used in routes (a Spring Boot starter or Camel Quarkus extension counts as its component, and the snippet uses
   the project's runtime artifact; a component only in `dependencyManagement` is not declared), and flags version
@@ -835,18 +834,6 @@ followed but listed as a warning, and the samples of the elements in a schema th
 |===
 | Tool | Description
 
-| `camel_migration_analyze`
-| Analyzes a Camel project's `pom.xml` to detect the runtime type (`main`, `spring-boot`, `quarkus`, `wildfly`,
-  `karaf`), Camel version, Java version, and Camel component dependencies. This is the first step in a migration
-  workflow. A WAR is `wildfly` only without Spring Boot or Quarkus, and the dependencies are the declared ones,
-  not those in `dependencyManagement` or of a plugin.
-
-| `camel_migration_compatibility`
-| Checks whether a migration between two Camel versions is possible on the project's Java version, from the JDK
-  versions each release supports in the catalog (as `camel_version_list` reports them), and returns the relevant
-  migration guide URLs. The LLM consults the migration guides for detailed component rename mappings and API
-  changes.
-
 | `camel_migration_recipes`
 | Returns Maven commands to run Camel OpenRewrite migration recipes for upgrading between versions: the
   `CamelMigrationRecipe` of `camel-upgrade-recipes` for Camel Main, the `CamelSpringBootMigrationRecipe` of
@@ -854,6 +841,9 @@ followed but listed as a warning, and the samples of the elements in a schema th
   Quarkus, at the Quarkus platform version given as `quarkusPlatformVersion` (the one `camel_version_list` reports
   for the target Camel version), else at the latest recommended platform. The project must compile successfully
   before running the recipes, as OpenRewrite requires a compilable project to parse and transform the code.
+  It also checks the target version against the project's `javaVersion`, from the JDK versions each release supports
+  in the catalog (as `camel_version_list` reports them): see `compatible` and `javaCompatibility`. The answer has the
+  relevant migration guide URLs.
 
 | `camel_migration_guide_search`
 | Searches Camel migration and upgrade guides for a specific term or component name. Each result is one topic
@@ -866,8 +856,8 @@ followed but listed as a warning, and the samples of the elements in a schema th
 
 | `camel_migration_wildfly_karaf`
 | Provides migration guidance for Camel projects running on WildFly, Karaf, or WAR-based application servers.
-  Returns the Maven archetype command to create a new target project, migration steps, and relevant migration
-  guide URLs.
+  Takes the `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`), and returns the Maven archetype command
+  to create a new target project, migration steps, and relevant migration guide URLs.
 |===
 
 === Version Management
