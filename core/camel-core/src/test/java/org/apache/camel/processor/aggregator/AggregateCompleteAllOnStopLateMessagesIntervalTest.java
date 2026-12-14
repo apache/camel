@@ -112,7 +112,7 @@ public class AggregateCompleteAllOnStopLateMessagesIntervalTest {
     @ParameterizedTest
     @EnumSource(Completion.class)
     void groupFormedDuringTheStopIsCompletedByIntervalOrTimeout(Completion completion) throws Exception {
-        StopStarted stopStarted = new StopStarted(e -> {
+        Processor blocker = e -> {
             String body = e.getMessage().getBody(String.class);
             if ("X".equals(body)) {
                 entered.countDown();
@@ -121,15 +121,20 @@ public class AggregateCompleteAllOnStopLateMessagesIntervalTest {
                 }
             }
             routed.add(body);
+        };
+        // after the aggregator: the shutdown strategy prepares the services in the order of the route, so this is
+        // prepared once the aggregator was prepared (it completes the groups it holds by force). The test must not
+        // release X before that, or X reaches the aggregator first and its group is completed by force
+        StopStarted stopStarted = new StopStarted(e -> {
         });
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                AggregateDefinition aggregate = from("seda:in").routeId("aggRoute").process(stopStarted)
+                AggregateDefinition aggregate = from("seda:in").routeId("aggRoute").process(blocker)
                         .aggregate(header("id"), new BodyInAggregatingStrategy()).id("agg")
                         .completionSize(10).completeAllOnStop();
                 completion.applyTo(aggregate);
-                aggregate.to("seda:out");
+                aggregate.process(stopStarted).to("seda:out");
 
                 from("seda:out").routeId("outRoute").to("mock:out");
             }
@@ -170,9 +175,9 @@ public class AggregateCompleteAllOnStopLateMessagesIntervalTest {
     }
 
     /**
-     * A step of the route that the shutdown strategy prepares for the stop once it has stopped, suspended or deferred
-     * the consumers of the routes, and before it waits for the exchanges: its latch tells the test that the stop has
-     * reached that point.
+     * A step of the route, after the aggregator, that the shutdown strategy prepares for the stop once it has stopped,
+     * suspended or deferred the consumers of the routes, and before it waits for the exchanges: its latch tells the
+     * test that the stop has reached that point, and that the aggregator was prepared before.
      */
     private static final class StopStarted implements Processor, Service, ShutdownPrepared {
 
