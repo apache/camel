@@ -303,26 +303,35 @@ public class AWS2S3Producer extends DefaultProducer {
                     "partSize must be greater than 0 to upload a stream of unknown length, but it is " + partSize);
         }
 
-        // resolve the key and the bucket before the stream is read. An expression of keyName or bucketName can read the
-        // body, which is the stream to upload: it reads a stream that keeps the bytes, so that they are uploaded too
-        final RecordingInputStream recording = new RecordingInputStream(body);
+        // resolve the key and the bucket before the stream is read
         final Message in = exchange.getIn();
         final Object originalBody = in.getBody();
-        final boolean dataTypeAware = in.hasTrait(MessageTrait.DATA_AWARE);
-        final Object dataType = dataTypeAware ? in.getPayloadForTrait(MessageTrait.DATA_AWARE) : null;
         final String keyName;
         final String bucketName;
-        in.setBody(recording);
-        try {
+        final InputStream inputStream;
+        if (originalBody == body) {
+            // the body is the stream to upload, and an expression of keyName or bucketName can read it: it reads a
+            // stream that keeps the bytes, so that they are uploaded too
+            final RecordingInputStream recording = new RecordingInputStream(body);
+            final boolean dataTypeAware = in.hasTrait(MessageTrait.DATA_AWARE);
+            final Object dataType = dataTypeAware ? in.getPayloadForTrait(MessageTrait.DATA_AWARE) : null;
+            in.setBody(recording);
+            try {
+                keyName = AWS2S3Utils.determineKey(exchange, getConfiguration());
+                bucketName = AWS2S3Utils.determineBucketName(exchange, getConfiguration());
+            } finally {
+                in.setBody(originalBody);
+                if (dataTypeAware) {
+                    in.setPayloadForTrait(MessageTrait.DATA_AWARE, dataType);
+                }
+            }
+            inputStream = recording.replay();
+        } else {
+            // the stream was converted from another body (such as a URL): the expressions see that body, as before
             keyName = AWS2S3Utils.determineKey(exchange, getConfiguration());
             bucketName = AWS2S3Utils.determineBucketName(exchange, getConfiguration());
-        } finally {
-            in.setBody(originalBody);
-            if (dataTypeAware) {
-                in.setPayloadForTrait(MessageTrait.DATA_AWARE, dataType);
-            }
+            inputStream = body;
         }
-        final InputStream inputStream = recording.replay();
         Map<String, String> objectMetadata = determineMetadata(exchange);
 
         // read the first part: the buffer doubles up to partSize, so that a small body does not allocate a whole part.

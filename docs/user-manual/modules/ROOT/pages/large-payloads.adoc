@@ -87,7 +87,7 @@ object stream, and `autocloseBody=true` to close it when the exchange is done.
 | A file, or a stream whose length is known (a stream cache, or the `CamelAwsS3ContentLength` header), is uploaded
 as a stream. Otherwise the body is copied first to find its length: with stream caching and spooling enabled the
 copy is a temporary file, otherwise it is in memory. Use `multiPartUpload=true` to upload large objects in parts.
-With AWS S3 and a `partSize` below 2 GiB, a stream of unknown length is then not copied first, but uploaded part by
+With a `partSize` below 2 GiB, a stream of unknown length is then not copied first, but uploaded part by
 part as it is read, holding one part (`partSize` bytes) in memory.
 
 | xref:components::azure-storage-blob-component.adoc[Azure Storage Blob],

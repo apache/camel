@@ -22,8 +22,11 @@ import java.io.FilterInputStream;
 import java.io.IOError;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
 import java.nio.channels.ClosedByInterruptException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -36,6 +39,7 @@ import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -163,7 +167,7 @@ class AWS2S3ProducerMultipartUnknownLengthTest {
             }
             uploadedParts.add(new UploadedPart(
                     request.partNumber(), body.optionalContentLength().orElse(-1L), content, contentReadAgain,
-                    stream.bytesRead));
+                    stream != null ? stream.bytesRead : -1));
             return UploadPartResponse.builder().eTag("etag-" + request.partNumber()).build();
         });
     }
@@ -486,6 +490,30 @@ class AWS2S3ProducerMultipartUnknownLengthTest {
         verify(s3Client).putObject(put.capture(), any(RequestBody.class));
         assertEquals("uploads/HelloWorld", put.getValue().key());
         assertArrayEquals(payload, putContent);
+    }
+
+    @Test
+    void keyNameExpressionSeesABodyThatIsNotTheStream(@TempDir Path tempDir) throws Exception {
+        // a URL body is converted to a stream of unknown length: the expression sees the URL, not the stream
+        byte[] payload = payload(2 * PART_SIZE + 10);
+        URL url = Files.write(tempDir.resolve("source.bin"), payload).toUri().toURL();
+        when(configuration.getKeyName()).thenReturn("uploads/${body.file}");
+        recordParts(null);
+        Exchange exchange = new DefaultExchange(camelContext);
+        exchange.getIn().setBody(url);
+
+        producer.process(exchange);
+
+        ArgumentCaptor<CreateMultipartUploadRequest> create = ArgumentCaptor.forClass(CreateMultipartUploadRequest.class);
+        verify(s3Client).createMultipartUpload(create.capture());
+        assertEquals("uploads/" + url.getFile(), create.getValue().key());
+        ByteArrayOutputStream uploaded = new ByteArrayOutputStream();
+        for (UploadedPart part : uploadedParts) {
+            uploaded.write(part.content());
+        }
+        assertEquals(3, uploadedParts.size());
+        assertArrayEquals(payload, uploaded.toByteArray());
+        assertSame(url, exchange.getIn().getBody());
     }
 
     @Test
