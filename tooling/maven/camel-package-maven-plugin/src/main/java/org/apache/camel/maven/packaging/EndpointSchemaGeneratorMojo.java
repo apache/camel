@@ -119,6 +119,18 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
     protected File sourcesOutputDir;
     @Parameter(defaultValue = "${project.basedir}/src/generated/resources")
     protected File resourcesOutputDir;
+    /**
+     * Whether the build fails when an option or header takes its description from Javadoc instead of the description of
+     * its annotation (CAMEL-28308). A module turns this on once all its descriptions are in the annotations.
+     */
+    @Parameter(property = OptionDocsReport.STRICT_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsStrict;
+    /**
+     * Whether to list each option and header that takes its description from Javadoc, and those whose annotation and
+     * Javadoc have different texts (CAMEL-28308).
+     */
+    @Parameter(property = OptionDocsReport.REPORT_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsReport;
 
     protected IndexView indexView;
     protected Map<String, String> resources = new HashMap<>();
@@ -129,6 +141,8 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
     // the fake worlds of the DST tests of the module by component scheme, and the schemes written (CAMEL-26438)
     private Map<String, List<DstWorldModel>> dstWorlds;
     private final Set<String> writtenSchemes = new HashSet<>();
+    // where the descriptions of the options and headers come from (CAMEL-28308)
+    protected final OptionDocsReport optionDocs = new OptionDocsReport();
 
     @Inject
     public EndpointSchemaGeneratorMojo(MavenProjectHelper projectHelper, BuildContext buildContext) {
@@ -156,6 +170,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         }
 
         executeUriEndpoint();
+        optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
     }
 
     private void executeUriEndpoint() throws MojoExecutionException {
@@ -511,8 +526,14 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         }
         final EndpointHeaderModel header = new EndpointHeaderModel();
         String description = metadata.description().trim();
+        String owner = field.getDeclaringClass().getName();
         if (description.isEmpty()) {
             description = getHeaderFieldJavadoc(field);
+            if (!description.isEmpty()) {
+                optionDocs.javadocOnly(owner, "header " + field.getName(), owner + "#" + field.getName());
+            }
+        } else if (optionDocsReport) {
+            optionDocs.both(owner, "header " + field.getName(), description, getHeaderFieldJavadoc(field));
         }
         header.setDescription(description);
         header.setKind("header");
@@ -1161,10 +1182,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                 // an Expression or Predicate option is evaluated for each message by definition (CAMEL-24918)
                 supportSimpleExpression = supportSimpleExpression || evaluatedType(fieldType);
 
-                String docComment = findJavaDoc(method, fieldName, name, classElement, false);
-                if (Strings.isNullOrEmpty(docComment)) {
-                    docComment = metadata != null ? metadata.description() : null;
-                }
+                String docComment = findDescription(null, method, fieldName, name, classElement);
                 if (Strings.isNullOrEmpty(docComment)) {
                     // apt cannot grab javadoc from camel-core, only from
                     // annotations
@@ -1488,10 +1506,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
             boolean endpointIdentity, Object defaultValue, String defaultValueNote, boolean required, String label,
             String displayName,
             Class<?> fieldTypeElement, String fieldTypeName) {
-        String docComment = param.description();
-        if (Strings.isNullOrEmpty(docComment)) {
-            docComment = findJavaDoc(fieldElement, fieldName, name, classElement, false);
-        }
+        String docComment = findDescription(param.description(), fieldElement, fieldName, name, classElement);
         if (Strings.isNullOrEmpty(docComment)) {
             docComment = "";
         }
@@ -1700,10 +1715,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
             Class<?> fieldTypeElement = fieldElement.getType();
             String fieldTypeName = getTypeName(GenericsUtil.resolveType(orgClassElement, fieldElement));
 
-            String docComment = path.description();
-            if (Strings.isNullOrEmpty(docComment)) {
-                docComment = findJavaDoc(fieldElement, fieldName, name, classElement, false);
-            }
+            String docComment = findDescription(path.description(), fieldElement, fieldName, name, classElement);
 
             // gather enums
             List<String> enums = gatherEnums(path, fieldTypeElement);
@@ -1924,8 +1936,38 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         return indexView;
     }
 
-    private String findJavaDoc(
-            AnnotatedElement member, String fieldName, String name, Class<?> classElement, boolean builderPattern) {
+    /**
+     * Finds the description of an option: the description of its annotation, else its Javadoc. Records in
+     * {@link #optionDocs} which of the two the description comes from (CAMEL-28308).
+     *
+     * @param annotationDescription the description of the {@code @UriParam} or {@code @UriPath}, or {@code null}
+     * @param member                the field or setter of the option
+     * @param fieldName             the name of the field of the option
+     * @param name                  the name of the option, with its prefix
+     * @param classElement          the class that declares the option
+     */
+    private String findDescription(
+            String annotationDescription, AnnotatedElement member, String fieldName, String name, Class<?> classElement) {
+        String doc = annotationDescription;
+        if (Strings.isNullOrEmpty(doc)) {
+            doc = findMetadataDescription(member, fieldName, classElement);
+        }
+        String option = name != null ? name : fieldName;
+        if (!Strings.isNullOrEmpty(doc)) {
+            if (optionDocsReport) {
+                optionDocs.both(classElement.getName(), option, doc, findJavaDoc(fieldName, classElement, null));
+            }
+            return doc;
+        }
+        String[] where = new String[1];
+        doc = findJavaDoc(fieldName, classElement, where);
+        if (!Strings.isNullOrEmpty(doc)) {
+            optionDocs.javadocOnly(classElement.getName(), option, where[0]);
+        }
+        return doc;
+    }
+
+    private static String findMetadataDescription(AnnotatedElement member, String fieldName, Class<?> classElement) {
         if (member instanceof Method) {
             try {
                 Field field = classElement.getDeclaredField(fieldName);
@@ -1949,7 +1991,15 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                 }
             }
         }
+        return null;
+    }
 
+    /**
+     * Finds the Javadoc of the field of an option, else of its setter, else of its getter.
+     *
+     * @param where if not {@code null}, its first element is set to where the Javadoc was found
+     */
+    private String findJavaDoc(String fieldName, Class<?> classElement, String[] where) {
         JavaClassSource source;
         try {
             source = javaSource(classElement.getName(), JavaClassSource.class);
@@ -1963,7 +2013,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         if (field != null) {
             String doc = getJavaDocText(loadJavaSource(classElement.getName()), field);
             if (!Strings.isNullOrEmpty(doc)) {
-                return doc;
+                return found(doc, where, classElement, fieldName);
             }
         }
 
@@ -1973,7 +2023,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                     && setter.getName().equals(setterName)) {
                 String doc = getJavaDocText(loadJavaSource(classElement.getName()), setter);
                 if (!Strings.isNullOrEmpty(doc)) {
-                    return doc;
+                    return found(doc, where, classElement, setterName);
                 }
             }
         }
@@ -1984,45 +2034,19 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                     && (getter.getName().equals("get" + propName) || getter.getName().equals("is" + propName))) {
                 String doc = getJavaDocText(loadJavaSource(classElement.getName()), getter);
                 if (!Strings.isNullOrEmpty(doc)) {
-                    return doc;
+                    return found(doc, where, classElement, getter.getName());
                 }
-            }
-        }
-
-        if (builderPattern) {
-            if (name != null && !name.equals(fieldName)) {
-                String doc = getJavaDoc(source, name, classElement.getName());
-                if (doc != null) {
-                    return doc;
-                }
-            }
-            String doc = getJavaDoc(source, fieldName, classElement.getName());
-            if (doc != null) {
-                return doc;
             }
         }
 
         return "";
     }
 
-    private String getJavaDoc(JavaClassSource source, String fieldName, String classElement) {
-        for (MethodSource<JavaClassSource> builder : source.getMethods()) {
-            if (builder.getParameters().size() == 1 && builder.getName().equals(fieldName)) {
-                String doc = getJavaDocText(loadJavaSource(classElement), builder);
-                if (!Strings.isNullOrEmpty(doc)) {
-                    return doc;
-                }
-            }
+    private static String found(String doc, String[] where, Class<?> classElement, String member) {
+        if (where != null) {
+            where[0] = classElement.getName() + "#" + member;
         }
-        for (MethodSource<JavaClassSource> builder : source.getMethods()) {
-            if (builder.getParameters().isEmpty() && builder.getName().equals(fieldName)) {
-                String doc = getJavaDocText(loadJavaSource(classElement), builder);
-                if (!Strings.isNullOrEmpty(doc)) {
-                    return doc;
-                }
-            }
-        }
-        return null;
+        return doc;
     }
 
     static String getJavaDocText(String source, JavaDocCapable<?> member) {

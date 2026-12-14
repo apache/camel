@@ -42,8 +42,6 @@ import org.apache.maven.project.MavenProjectHelper;
 import org.codehaus.plexus.build.BuildContext;
 
 public abstract class AbstractGenerateMojo extends AbstractMojo {
-    private static final String INCREMENTAL_DATA = "";
-
     private final MavenProjectHelper projectHelper;
     private final BuildContext buildContext;
     @Parameter(property = "project", required = true, readonly = true)
@@ -66,16 +64,32 @@ public abstract class AbstractGenerateMojo extends AbstractMojo {
         }
 
         try {
-            if (!isUpToDate(project)) {
+            if (alwaysExecute() || !isUpToDate(project)) {
                 doExecute();
                 writeIncrementalInfo(project);
             }
+        } catch (MojoFailureException e) {
+            throw e;
         } catch (Exception e) {
             throw new MojoFailureException("Error generating data " + e, e);
         }
     }
 
     protected abstract void doExecute() throws MojoFailureException, MojoExecutionException;
+
+    /**
+     * The settings of the last run: when they change, the files are generated again, also when no file changed.
+     */
+    protected String incrementalData() {
+        return "";
+    }
+
+    /**
+     * Whether to generate also when nothing changed since the last run.
+     */
+    protected boolean alwaysExecute() {
+        return false;
+    }
 
     protected void invoke(Class<? extends AbstractGeneratorMojo> mojoClass)
             throws MojoExecutionException, MojoFailureException {
@@ -115,7 +129,7 @@ public abstract class AbstractGenerateMojo extends AbstractMojo {
             Path cacheData = getIncrementalDataPath(project);
             Files.createDirectories(cacheData.getParent());
             try (Writer w = Files.newBufferedWriter(cacheData)) {
-                w.append(INCREMENTAL_DATA);
+                w.append(incrementalData());
             }
         } catch (IOException e) {
             throw new MojoExecutionException("Error checking manifest uptodate status", e);
@@ -126,7 +140,7 @@ public abstract class AbstractGenerateMojo extends AbstractMojo {
         try {
             Path cacheData = getIncrementalDataPath(project);
             final String prvdata = getPreviousRunData(cacheData);
-            if (INCREMENTAL_DATA.equals(prvdata)) {
+            if (incrementalData().equals(prvdata)) {
                 long lastmod = Files.getLastModifiedTime(cacheData).toMillis();
                 // the test sources too: the @DstWorld classes there go into the component JSON (CAMEL-26438)
                 Set<String> stale = Stream.of(
