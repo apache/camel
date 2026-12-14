@@ -85,6 +85,10 @@ public class McpCommand extends CamelCommand {
         Runtime.getRuntime().addShutdownHook(stopServer);
         try {
             return process.waitFor();
+        } catch (InterruptedException e) {
+            // the hook is removed below, so stop the server here, or it outlives the CLI
+            process.destroy();
+            throw e;
         } finally {
             try {
                 Runtime.getRuntime().removeShutdownHook(stopServer);
