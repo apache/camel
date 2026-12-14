@@ -30,6 +30,7 @@ public class HttpHeaderFilterStrategy extends org.apache.camel.http.base.HttpHea
         initialize();
     }
 
+    @Override
     protected void initialize() {
         final Set<String> outFilter = getOutFilter();
         HttpUtil.addCommonFilters(outFilter);

@@ -57,6 +57,24 @@ public class MainSecurityPolicyTest {
     }
 
     @Test
+    public void testInlineKeystoreMaterialIsSensitiveButResourcePathsAreNot() throws Exception {
+        Main main = new Main();
+        main.start();
+        try {
+            var camelContext = main.getCamelContext();
+
+            assertFalse(MainHelper.containsSensitive(camelContext, "camel.ssl.keyStore", "server.jks"));
+            assertFalse(MainHelper.containsSensitive(camelContext, "camel.ssl.keyStore", "classpath:keystore.p12"));
+
+            assertTrue(MainHelper.containsSensitive(camelContext, "camel.ssl.keyStore", "pem:private-key-material"));
+            assertTrue(MainHelper.containsSensitive(camelContext, "camel.ssl.keyStore", "base64:encoded-material"));
+            assertTrue(MainHelper.containsSensitive(camelContext, "camel.ssl.keyStore", "pem-base64:encoded-pem"));
+        } finally {
+            main.stop();
+        }
+    }
+
+    @Test
     public void testPlainTextSecretFailPolicy() {
         Main main = new Main();
         main.addInitialProperty("camel.security.secretPolicy", "fail");

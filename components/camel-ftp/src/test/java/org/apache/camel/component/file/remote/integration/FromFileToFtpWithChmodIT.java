@@ -29,7 +29,7 @@ public class FromFileToFtpWithChmodIT extends FtpServerTestSupport {
     @Test
     public void testFromFileToFtp() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:result");
-        mock.expectedMessageCount(1);
+        mock.expectedMessageCount(2);
 
         MockEndpoint.assertIsSatisfied(context);
     }

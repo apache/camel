@@ -17,7 +17,7 @@ public class ExchangeConstantProvider {
 
     private static final Map<String, String> MAP;
     static {
-        Map<String, String> map = new HashMap<>(160);
+        Map<String, String> map = new HashMap<>(162);
         map.put("AGGREGATED_COLLECTION_GUARD", "CamelAggregatedCollectionGuard");
         map.put("AGGREGATED_COMPLETED_BY", "CamelAggregatedCompletedBy");
         map.put("AGGREGATED_CORRELATION_KEY", "CamelAggregatedCorrelationKey");
@@ -160,6 +160,8 @@ public class ExchangeConstantProvider {
         map.put("SPLIT_WATERMARK", "CamelSplitWatermark");
         map.put("STEP_ID", "CamelStepId");
         map.put("STREAM_CACHE_UNIT_OF_WORK", "CamelStreamCacheUnitOfWork");
+        map.put("TELEMETRY_SPAN_ID", "CamelTelemetrySpanId");
+        map.put("TELEMETRY_TRACE_ID", "CamelTelemetryTraceId");
         map.put("TIMER_COUNTER", "CamelTimerCounter");
         map.put("TIMER_FIRED_TIME", "CamelTimerFiredTime");
         map.put("TIMER_NAME", "CamelTimerName");

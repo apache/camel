@@ -32,6 +32,7 @@ public class ListBucketsFunctionalTest extends CamelTestSupport {
     private static final String SECRET_KEY = "replace_this_with_secret_key";
     private static final String REGION = "replace_this_with_region";
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

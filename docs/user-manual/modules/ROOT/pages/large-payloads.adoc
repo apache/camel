@@ -79,7 +79,10 @@ xref:components::smb-component.adoc[SMB]
 
 | xref:components::scp-component.adoc[SCP]
 | Not supported.
-| The whole body is loaded into memory.
+| The scp protocol sends the size of the file before its content. A file, or a stream whose length is known (a stream
+cache), is streamed. Text is converted to bytes in memory. Otherwise the body is copied first to find its length: with
+stream caching and spooling enabled the copy is a temporary file, otherwise it is in memory. This includes a file that
+the file consumer reads with `charset`, as the length of the converted content is not known.
 
 | xref:components::aws2-s3-component.adoc[AWS S3]
 | By default (`includeBody=true`) the whole object is loaded into memory. Set `includeBody=false` to receive the
@@ -87,6 +90,8 @@ object stream, and `autocloseBody=true` to close it when the exchange is done.
 | A file, or a stream whose length is known (a stream cache, or the `CamelAwsS3ContentLength` header), is uploaded
 as a stream. Otherwise the body is copied first to find its length: with stream caching and spooling enabled the
 copy is a temporary file, otherwise it is in memory. Use `multiPartUpload=true` to upload large objects in parts.
+With a `partSize` below 2 GiB, a stream of unknown length is then not copied first, but uploaded part by
+part as it is read, holding one part (`partSize` bytes) in memory.
 
 | xref:components::azure-storage-blob-component.adoc[Azure Storage Blob],
 xref:components::azure-storage-datalake-component.adoc[Azure Storage Data Lake]

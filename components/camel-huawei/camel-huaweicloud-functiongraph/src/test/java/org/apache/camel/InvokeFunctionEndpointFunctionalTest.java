@@ -38,6 +38,7 @@ public class InvokeFunctionEndpointFunctionalTest extends CamelTestSupport {
     private static final String PROJECT_ID = "replace_this_with_project_id";
     private static final String ENDPOINT = "replace_this_with_endpoint";
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

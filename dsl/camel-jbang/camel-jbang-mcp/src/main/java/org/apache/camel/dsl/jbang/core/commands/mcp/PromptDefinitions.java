@@ -107,7 +107,7 @@ public class PromptDefinitions {
             @PromptArg(name = "pomContent",
                        description = "Optional: project's pom.xml content. If omitted, the LLM uses the pom.xml already in its conversation context.",
                        required = false) String pomContent,
-            @PromptArg(name = "targetVersion", description = "Target Camel version to migrate to (e.g., 4.18.0)",
+            @PromptArg(name = "targetVersion", description = "Target Camel version to migrate to (<major>.<minor>.<patch>)",
                        required = false) String targetVersion) {
 
         String versionNote = targetVersion != null && !targetVersion.isBlank()
@@ -333,8 +333,8 @@ public class PromptDefinitions {
                 Call `camel_runtime_endpoints` to review endpoint usage patterns.
 
                 ### Step 3: Route structure analysis
-                Call `camel_runtime_route_analysis` with routeId="%s" to get route structure and anti-pattern hints.
-                Call `camel_runtime_eip_stats` to understand EIP usage and processor performance distribution.
+                Call `camel_runtime_route_structure` with routeId="%s" to see the processors of the route(s) and how \
+                they nest; the processor statistics of `camel_runtime_top` (step 1) show which of them take the time.
 
                 ### Step 4: Infrastructure checks
                 Call `camel_runtime_metrics` for detailed Micrometer metrics (if available).

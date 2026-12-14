@@ -35,6 +35,14 @@ public class SpanStorageManagerExchange implements SpanStorageManager {
         return wrap.current;
     }
 
+    /**
+     * The entry on top of the exchange's span stack, or null when the stack is empty. The tracer keeps the ids of the
+     * span with it.
+     */
+    SpanWrapper peekWrapper(Exchange exchange) {
+        return exchange.getProperty(ACTIVE_SPAN, SpanWrapper.class);
+    }
+
     @Override
     public Span pull(Exchange exchange) {
         final SpanWrapper wrap = exchange.getProperty(ACTIVE_SPAN, SpanWrapper.class);
@@ -57,13 +65,28 @@ public class SpanStorageManagerExchange implements SpanStorageManager {
         exchange.setProperty(ACTIVE_SPAN, currentWrap);
     }
 
-    class SpanWrapper {
+    static class SpanWrapper {
         private Span current;
         private SpanWrapper parent;
+        // the trace and span id of the current span, computed once by the tracer: the stack is shared with the copies
+        // of the exchange, and a second computation gives the same values, so a race between them is harmless
+        private volatile String[] traceIds;
 
         public SpanWrapper(Span current, SpanWrapper parent) {
             this.current = current;
             this.parent = parent;
+        }
+
+        Span current() {
+            return current;
+        }
+
+        String[] traceIds() {
+            return traceIds;
+        }
+
+        void traceIds(String[] traceIds) {
+            this.traceIds = traceIds;
         }
     }
 

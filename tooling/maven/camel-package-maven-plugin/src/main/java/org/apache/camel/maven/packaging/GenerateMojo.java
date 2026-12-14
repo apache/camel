@@ -16,12 +16,15 @@
  */
 package org.apache.camel.maven.packaging;
 
+import java.util.Map;
+
 import javax.inject.Inject;
 
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProjectHelper;
 import org.codehaus.plexus.build.BuildContext;
@@ -33,6 +36,26 @@ import org.codehaus.plexus.build.BuildContext;
       defaultPhase = LifecyclePhase.PROCESS_CLASSES)
 public class GenerateMojo extends AbstractGenerateMojo {
 
+    /**
+     * Whether the build fails when an option or header takes its description from Javadoc instead of the description of
+     * its annotation (CAMEL-28308). A module turns this on, as a property in its pom.xml, once all its descriptions are
+     * in the annotations.
+     */
+    @Parameter(property = OptionDocsReport.STRICT_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsStrict;
+    /**
+     * Whether to list each option and header that takes its description from Javadoc, and those whose annotation and
+     * Javadoc have different texts (CAMEL-28308). The files are then generated also when nothing changed.
+     */
+    @Parameter(property = OptionDocsReport.REPORT_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsReport;
+    /**
+     * Whether to write the description of each option, as its annotation has it, into the Javadoc of its setter, fluent
+     * builder method or header constant (CAMEL-28308). Strict mode turns this on too.
+     */
+    @Parameter(property = OptionDocsReport.JAVADOC_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsJavadoc;
+
     @Inject
     public GenerateMojo(MavenProjectHelper projectHelper, BuildContext buildContext) {
         super(projectHelper, buildContext);
@@ -41,8 +64,10 @@ public class GenerateMojo extends AbstractGenerateMojo {
     protected void doExecute() throws MojoFailureException, MojoExecutionException {
         // jandex
         invoke(PackageJandexMojo.class);
+        Map<String, Object> optionDocs = Map.of("optionDocsStrict", optionDocsStrict, "optionDocsReport", optionDocsReport,
+                "optionDocsJavadoc", optionDocsJavadoc);
         // generate model json schema
-        invoke(SchemaGeneratorMojo.class);
+        invoke(SchemaGeneratorMojo.class, optionDocs);
         // generate-type-converter-loader
         invoke(TypeConverterLoaderGeneratorMojo.class);
         // generate-spi
@@ -52,7 +77,7 @@ public class GenerateMojo extends AbstractGenerateMojo {
         // generate-eips-list
         invoke(PackageModelMojo.class);
         // generate-endpoint-schema
-        invoke(EndpointSchemaGeneratorMojo.class);
+        invoke(EndpointSchemaGeneratorMojo.class, optionDocs);
         // generate endpoint-uri-factory
         invoke(GenerateEndpointUriFactoryMojo.class);
         // generate configurer
@@ -83,6 +108,24 @@ public class GenerateMojo extends AbstractGenerateMojo {
         invoke(UpdateReadmeMojo.class);
         // santity-check
         invoke(SanityCheckGeneratedClassesMojo.class);
+    }
+
+    @Override
+    protected String incrementalData() {
+        // a module that turns on strict or the Javadoc is checked at once, not at the next change of a file
+        StringBuilder sb = new StringBuilder();
+        if (optionDocsStrict) {
+            sb.append(OptionDocsReport.STRICT_PROPERTY).append("=true\n");
+        }
+        if (optionDocsJavadoc) {
+            sb.append(OptionDocsReport.JAVADOC_PROPERTY).append("=true\n");
+        }
+        return sb.toString();
+    }
+
+    @Override
+    protected boolean alwaysExecute() {
+        return optionDocsReport;
     }
 
 }

@@ -306,6 +306,7 @@ public final class ArtifactUtils {
             Map.<String, String> entry("master", "camel-master"),
             Map.<String, String> entry("metrics", "camel-metrics"),
             Map.<String, String> entry("micrometer", "camel-micrometer"),
+            Map.<String, String> entry("microsoft-teams", "camel-microsoft-teams"),
             Map.<String, String> entry("milo-browse", "camel-milo"),
             Map.<String, String> entry("milo-client", "camel-milo"),
             Map.<String, String> entry("milo-server", "camel-milo"),

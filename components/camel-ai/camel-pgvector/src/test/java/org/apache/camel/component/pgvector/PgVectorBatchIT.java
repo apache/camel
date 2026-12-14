@@ -50,7 +50,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * CAMEL-28229: a batch UPSERT writes all its rows in one transaction, or none, and DELETE_BY_FILTER deletes the old
- * chunks of a document before it is ingested again. Each test has a table of its own, with vectors of 3 dimensions.
+ * chunks of a document before it is ingested again. CAMEL-28342: the pgvector:batch-embeddings transformer turns the
+ * output of openai embeddings into a batch. Each test has a table of its own, with vectors of 3 dimensions.
  */
 class PgVectorBatchIT extends CamelTestSupport {
 
@@ -124,12 +125,8 @@ class PgVectorBatchIT extends CamelTestSupport {
                         .to("pgvector:" + table + "?" + BY_SOURCE)
                         .setBody().variable("chunks")
                         .process(PgVectorBatchIT::embed)
-                        .choice()
-                            .when(simple("${header.CamelOpenAIEmbeddingCount} == 1"))
-                                .setBody().simple("${list(${body})}")
-                        .end()
+                        .transformDataType(new DataType("pgvector:batch-embeddings"))
                         .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
-                        .setHeader(PgVectorHeaders.TEXT_CONTENTS).variable("chunks")
                         .setHeader(PgVectorHeaders.METADATA)
                         .simple("{\"source\":\"${escape(json,${header.CamelFileName})}\"}")
                         .to("pgvector:" + table);
@@ -295,11 +292,15 @@ class PgVectorBatchIT extends CamelTestSupport {
 
         assertThat(ingest(name, List.of("one", "two", "three")).getException()).isNull();
         assertThat(ingest("other.pdf", List.of("other")).getException()).isNull();
-        assertThat(count("metadata::jsonb->>'source' = 'report \"Q1\".pdf'")).isEqualTo(3);
+        // the texts come from the CamelOpenAIOriginalText header, and the metadata of every chunk is the source
+        assertThat(rows("metadata::jsonb->>'source' = 'report \"Q1\".pdf'")).extracting(row -> row.split("\\|")[1])
+                .containsExactlyInAnyOrder("one", "two", "three");
 
         // a shorter version of one chunk, which the stub returns as a single vector, as OpenAI does, from a caller that
-        // left an action header: the route sets the action of each step
-        Exchange again = ingest(name, List.of("only"), Map.of(PgVectorHeaders.ACTION, PgVectorAction.SIMILARITY_SEARCH));
+        // left an action header and the metadata of an earlier batch: the route sets the action of each step, and the
+        // transformer removes the metadata of the earlier batch, so the source is the metadata of the chunk
+        Exchange again = ingest(name, List.of("only"), Map.of(PgVectorHeaders.ACTION, PgVectorAction.SIMILARITY_SEARCH,
+                PgVectorHeaders.METADATAS, List.of("{\"source\":\"earlier.pdf\"}")));
         assertThat(again.getException()).isNull();
         assertThat(again.getMessage().getBody(List.class)).hasSize(1);
         assertThat(rows("metadata::jsonb->>'source' = 'report \"Q1\".pdf'")).singleElement().asString()
@@ -320,17 +321,21 @@ class PgVectorBatchIT extends CamelTestSupport {
     }
 
     /**
-     * In place of openai:embeddings: a vector of 3 dimensions per text, and a single vector, not a List of one, for a
-     * single text, as OpenAI returns.
+     * In place of openai:embeddings: a vector of 3 dimensions per text, and, as OpenAI returns, the texts in the
+     * CamelOpenAIOriginalText header, and a single vector, not a List of one, with the text, not a List of one, for a
+     * single text.
      */
     private static void embed(Exchange exchange) {
-        List<?> texts = exchange.getMessage().getBody(List.class);
+        List<String> texts = new ArrayList<>();
+        for (Object text : exchange.getMessage().getBody(List.class)) {
+            texts.add(text.toString());
+        }
         List<List<Float>> vectors = new ArrayList<>();
-        for (Object text : texts) {
-            vectors.add(List.of((float) text.toString().length(), 1f, 0.5f));
+        for (String text : texts) {
+            vectors.add(List.of((float) text.length(), 1f, 0.5f));
         }
         exchange.getMessage().setBody(vectors.size() == 1 ? vectors.get(0) : vectors);
-        exchange.getMessage().setHeader("CamelOpenAIEmbeddingCount", vectors.size());
+        exchange.getMessage().setHeader("CamelOpenAIOriginalText", texts.size() == 1 ? texts.get(0) : texts);
     }
 
     private void createTable() {

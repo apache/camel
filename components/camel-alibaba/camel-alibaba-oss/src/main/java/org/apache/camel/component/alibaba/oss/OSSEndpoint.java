@@ -55,10 +55,13 @@ import org.apache.camel.util.ObjectHelper;
                                                             carriers = {
                                                                     Carrier.TEXT, Carrier.BYTES, Carrier.STREAM,
                                                                     Carrier.FILE }),
-                                  description = "The content to upload for putObject: text, bytes, a stream or a file (a"
-                                                + " file without objectName is stored under its file name). A Map, a List"
-                                                + " or a POJO fails: marshal it first. The other operations do not read"
-                                                + " the body, they take their input from options and headers"),
+                                  description = "The content to upload for putObject: text, bytes, a stream or a file."
+                                                + " Without objectName, putObject stores a java.io.File or a"
+                                                + " GenericFile of the file component under its file name. For that"
+                                                + " GenericFile, the CamelFileName header can add its folders in front"
+                                                + " of that name. A Map, a List or a POJO fails: marshal it first. The"
+                                                + " other operations do not read the body, they take their input from"
+                                                + " options and headers"),
            producerOut = @BodyType(value = Carrier.MAP,
                                    byOption = {
                                            @BodyType.When(option = "operation", value = "getObject", carriers = Carrier.BYTES,

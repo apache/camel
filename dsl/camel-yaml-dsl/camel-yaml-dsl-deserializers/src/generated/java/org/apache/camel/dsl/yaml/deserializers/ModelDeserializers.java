@@ -16176,7 +16176,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             properties = {
                     @YamlProperty(name = "compensation", type = "string", description = "The compensation endpoint URI that must be called to compensate all changes done in the route. The route corresponding to the compensation URI must perform compensation and complete without error.", displayName = "Compensation"),
                     @YamlProperty(name = "completion", type = "string", description = "The completion endpoint URI that will be called when the Saga is completed successfully. The route corresponding to the completion URI must perform completion tasks and terminate without error.", displayName = "Completion"),
-                    @YamlProperty(name = "completionMode", type = "enum:AUTO,MANUAL", defaultValue = "AUTO", description = "Determine how the saga should be considered complete. When set to AUTO, the saga is completed when the exchange is processed successfully, or compensated when it completes exceptionally. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.", displayName = "Completion Mode"),
+                    @YamlProperty(name = "completionMode", type = "enum:AUTO,MANUAL", defaultValue = "AUTO", description = "Determine how the saga should be considered complete. When set to AUTO, a saga started by this block is completed when the block ends successfully, or compensated when a step of the block fails. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.", displayName = "Completion Mode"),
                     @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
                     @YamlProperty(name = "disabled", type = "boolean", defaultValue = "false", description = "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.", displayName = "Disabled"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
@@ -21955,9 +21955,13 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             description = "Compression and decompress streams using java.util.zip.Zip*Stream",
             deprecated = false,
             properties = {
+                    @YamlProperty(name = "aesKeyStrength", type = "enum:128,256", defaultValue = "256", description = "The AES key strength in bits, used when encrypting with the AES method (marshal only). When decrypting, the key strength is detected from the zip file. An unsupported value fails at startup.", displayName = "Aes Key Strength"),
                     @YamlProperty(name = "allowEmptyDirectory", type = "boolean", defaultValue = "false", description = "If the zip file has more than one entry, setting this option to true, allows to get the iterator even if the directory is empty.", displayName = "Allow Empty Directory"),
+                    @YamlProperty(name = "allowUnencrypted", type = "boolean", defaultValue = "false", description = "When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry fails, so that the password makes sure the content was encrypted with it.", displayName = "Allow Unencrypted"),
+                    @YamlProperty(name = "encryptionMethod", type = "enum:AES,ZIP_STANDARD", defaultValue = "AES", description = "The encryption method used to encrypt the zip file when a password is set (marshal only). ZIP_STANDARD (ZipCrypto) is a legacy method with known weaknesses; prefer AES. When decrypting, the method is detected from the zip file. An unsupported value fails at startup.", displayName = "Encryption Method"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxDecompressedSize", type = "number", defaultValue = "1073741824", description = "Set the maximum decompressed size of a zip file (in bytes). The default value if not specified corresponds to 1 gigabyte. Set to -1 to disable setting a maximum decompressed size.", displayName = "Max Decompressed Size"),
+                    @YamlProperty(name = "password", type = "string", format = "password", description = "Password used to encrypt the zip file (marshal) or to decrypt it (unmarshal). The CamelZipFilePassword header, when present, takes precedence over this option. When neither is set, the zip file is not encrypted, and an encrypted zip file cannot be read. An empty password fails.", displayName = "Password"),
                     @YamlProperty(name = "preservePathElements", type = "boolean", defaultValue = "false", description = "If the file name contains path elements, setting this option to true, allows the path to be maintained in the zip file.", displayName = "Preserve Path Elements"),
                     @YamlProperty(name = "usingIterator", type = "boolean", defaultValue = "false", description = "If the zip file has more than one entry, the setting this option to true, allows working with the splitter EIP, to split the data using an iterator in a streaming mode.", displayName = "Using Iterator")
             }
@@ -21977,9 +21981,24 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 String propertyName, Node node) {
             propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
             switch(propertyKey) {
+                case "aesKeyStrength": {
+                    String val = asText(node);
+                    target.setAesKeyStrength(val);
+                    break;
+                }
                 case "allowEmptyDirectory": {
                     String val = asText(node);
                     target.setAllowEmptyDirectory(val);
+                    break;
+                }
+                case "allowUnencrypted": {
+                    String val = asText(node);
+                    target.setAllowUnencrypted(val);
+                    break;
+                }
+                case "encryptionMethod": {
+                    String val = asText(node);
+                    target.setEncryptionMethod(val);
                     break;
                 }
                 case "id": {
@@ -21990,6 +22009,11 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 case "maxDecompressedSize": {
                     String val = asText(node);
                     target.setMaxDecompressedSize(val);
+                    break;
+                }
+                case "password": {
+                    String val = asText(node);
+                    target.setPassword(val);
                     break;
                 }
                 case "preservePathElements": {

@@ -49,6 +49,7 @@ public class FaultToleranceConfigurationDefinition extends FaultToleranceConfigu
         this.parent = parent;
     }
 
+    @Override
     public FaultToleranceConfigurationDefinition copyDefinition() {
         return new FaultToleranceConfigurationDefinition(this);
     }

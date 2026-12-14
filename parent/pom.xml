@@ -106,7 +106,7 @@
         <box-java-sdk-version>5.21.0</box-java-sdk-version>
         <braintree-gateway-version>3.55.1</braintree-gateway-version>
         <build-helper-maven-plugin-version>3.7.0</build-helper-maven-plugin-version>
-        <bytebuddy-version>1.18.16</bytebuddy-version>
+        <bytebuddy-version>1.18.17</bytebuddy-version>
         <c3p0-version>0.14.2</c3p0-version>
         <caffeine-version>3.3.1</caffeine-version>
         <californium-version>3.14.0</californium-version>
@@ -181,7 +181,7 @@
         <fastjson-version>2.0.66</fastjson-version>
         <google-maps-services-version>2.2.0</google-maps-services-version>
         <flatpack-version>4.0.18</flatpack-version>
-        <flink-version>1.20.5</flink-version>
+        <flink-version>1.20.6</flink-version>
         <flowable-version>7.2.0</flowable-version>
         <fop-version>2.12</fop-version>
         <formatter-maven-plugin-version>2.29.0</formatter-maven-plugin-version>
@@ -361,10 +361,10 @@
         <keycloak-version>26.8.1</keycloak-version>
         <kubernetes-client-version>8.0.0</kubernetes-client-version>
         <kudu-version>1.18.1</kudu-version>
-        <langchain4j-version>1.24.1</langchain4j-version>
+        <langchain4j-version>1.25.0</langchain4j-version>
         <!-- remove this one when all langchain4j artifacts are made final -->
-        <langchain4j-beta-version>1.24.1-beta34</langchain4j-beta-version> <!-- dependencies in beta version are still in tech preview mode in the Langchain4j project -->
-        <langchain4j-community-version>1.24.1-beta34</langchain4j-community-version> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community--> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community-->
+        <langchain4j-beta-version>1.25.0-beta35</langchain4j-beta-version> <!-- dependencies in beta version are still in tech preview mode in the Langchain4j project -->
+        <langchain4j-community-version>1.25.0-beta35</langchain4j-community-version> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community--> <!-- version for Langchain4j community dependencies : https://github.com/langchain4j/langchain4j-community-->
         <leveldbjni-version>1.8</leveldbjni-version>
         <leveldb-api-version>0.12</leveldb-api-version>
         <leveldb-version>0.12</leveldb-version>
@@ -574,6 +574,7 @@
         <yasson-version>3.0.5</yasson-version>
         <yetus-audience-annotations-version>0.15.1</yetus-audience-annotations-version>
         <zendesk-client-version>1.7.0</zendesk-client-version>
+        <zip4j-version>2.12.0</zip4j-version>
         <zookeeper-version>3.10.0</zookeeper-version>
         <zxing-version>3.5.4</zxing-version>
     </properties>
@@ -2328,6 +2329,11 @@
             <dependency>
                 <groupId>org.apache.camel</groupId>
                 <artifactId>camel-microprofile-health</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.camel</groupId>
+                <artifactId>camel-microsoft-teams</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

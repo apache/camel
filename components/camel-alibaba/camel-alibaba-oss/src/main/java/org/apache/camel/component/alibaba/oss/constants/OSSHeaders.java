@@ -90,7 +90,8 @@ public final class OSSHeaders {
     @Metadata(label = "common", description = "The type of content stored in the object", javaType = "String")
     public static final String CONTENT_TYPE = "CamelAlibabaOssContentType";
     @Metadata(label = "common", description = "The name of the object. The consumer sets it for a consumed object, and the"
-                                              + " producer for getObject.",
+                                              + " producer for getObject. Without an object name, putObject can take"
+                                              + " the folders of a file of the file component from it.",
               javaType = "String")
     public static final String FILE_NAME = Exchange.FILE_NAME;
 

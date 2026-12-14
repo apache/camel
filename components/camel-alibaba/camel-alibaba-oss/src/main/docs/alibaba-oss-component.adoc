@@ -48,11 +48,23 @@ include::partial$component-endpoint-headers.adoc[]
 
 - listBuckets
 - listObjects - `bucketName` parameter is *required*
-- putObject - `bucketName` and `objectName` parameters are *required* (unless uploading a `File`)
+- putObject - `bucketName` and `objectName` parameters are *required* (a file can go without `objectName`, see below)
 - getObject - `bucketName` and `objectName` parameters are *required*
 - deleteObject - `bucketName` and `objectName` parameters are *required*
 - copyObject - source and destination bucket/object names are *required*
 - headObject - `bucketName` and `objectName` parameters are *required*
+
+=== A file without an object name
+
+Without an object name, `putObject` stores a `java.io.File` under its file name.
+It does the same for a file of the `file` component.
+For such a file, the `CamelFileName` header can add its folders in front of that name.
+For that, the header must be a relative path whose last part is the name of the file.
+A header with an empty part, or with a part `.` or `..`, does not count.
+So a route from `file:inbox?recursive=true` stores the file `one/report.csv` of that folder under `one/report.csv`.
+To store such a file under its name only, set the `CamelAlibabaOssObjectName` header to the value of the `CamelFileNameOnly` header.
+With the `preMove` option of the `file` component, the body is a `java.io.File`, which keeps its file name.
+Each other body needs an object name.
 
 === Listing buckets and objects
 

@@ -295,6 +295,7 @@
 ** xref:master-component.adoc[Master]
 ** xref:metrics-component.adoc[Metrics]
 ** xref:micrometer-component.adoc[Micrometer]
+** xref:microsoft-teams-component.adoc[Microsoft Teams]
 ** xref:mina-component.adoc[Mina]
 ** xref:mina-sftp-component.adoc[MINA SFTP]
 ** xref:minio-component.adoc[Minio]

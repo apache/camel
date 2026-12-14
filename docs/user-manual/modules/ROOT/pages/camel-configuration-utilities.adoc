@@ -177,10 +177,10 @@ KeyManagersParameters contain the following elements:
 
 keyPassword::
 The optional password for recovering/accessing the private key in the
-key store.  This is typically the password for the private key in the
-configured key store; however, in some cases, such as when using
-PKCS#11, the key password may be provided through other means and is
-omitted entirely in this configuration.
+key store. For PEM keystores, this password decrypts encrypted PKCS#8
+material and protects the private-key entry. If it is not set, Camel
+uses `KeyStoreParameters.password` as the fallback. When configured,
+`keyPassword` takes precedence over the keystore password.
 provider::
 The optional provider identifier for the KeyManagerFactory used to
 create the KeyManagers represented by this object's configuration. If
@@ -257,9 +257,51 @@ The optional provider identifier for the provider used to create the
 KeyStores represented by this object's configuration. If omitted, the
 default look-up behavior is used.
 resource::
-Optional property to load the key store resource from a uri. By default the class path is used, otherwise 
-the uri needs to be specified. For example to use file path as a resource, the prefix file is needed (file:/path/to/keystore). 
-In some cases, the resource is omitted as the key store is provided by other means. 
+Optional property to load the key store resource from a uri. By default the class path is used, otherwise
+the uri needs to be specified. For example to use file path as a resource, the prefix file is needed (file:/path/to/keystore).
+In some cases, the resource is omitted as the key store is provided by other means.
+A resource beginning with `base64:` is decoded and loaded directly from memory. This is useful when a binary JKS or
+PKCS12 keystore/truststore is stored in an external secret provider and exposed through a Camel property placeholder.
+The placeholder must resolve to the Base64-encoded bytes of the keystore. For example:
+
+[source,java]
+----
+KeyStoreParameters keyStore = new KeyStoreParameters();
+keyStore.setType("PKCS12");
+keyStore.setResource("base64:{{aws:tls-client-keystore}}");
+keyStore.setPassword("{{aws:tls-client-keystore-password}}");
+----
+
+The same placeholder syntax can be used with the other Camel Vault providers (`gcp:`, `azure:`, `hashicorp:`,
+`ibm:` and `cyberark:`). The Base64 content is decoded in memory; Camel does not create a temporary file.
+
+A resource beginning with `pem:` is parsed as PEM material and converted to an in-memory keystore. A resource
+beginning with `pem-base64:` first decodes a Base64-encoded PEM document and then parses it in memory. These formats
+are useful when certificates and private keys are stored as text in an external secret provider. For an identity
+keystore, provide one PKCS#8 private key (`BEGIN PRIVATE KEY`), encrypted PKCS#8 private key (`BEGIN ENCRYPTED
+PRIVATE KEY`), RSA PKCS#1 private key (`BEGIN RSA PRIVATE KEY`), or EC SEC1 private key (`BEGIN EC PRIVATE KEY`),
+followed by its X.509 certificate chain (`BEGIN CERTIFICATE`) with the leaf certificate first. The password from
+`KeyManagersParameters.keyPassword` is used to decrypt an encrypted PKCS#8 key and protect the key entry; when it
+is not set, `KeyStoreParameters.password` is used as a fallback. The PEM private-key entry uses the alias `camel`;
+set `SSLContextParameters.certAlias` to `camel` when selecting that entry explicitly. SEC1 EC keys must include
+named-curve parameters. For a trust store, provide one or more X.509 certificate blocks without a private key.
+Traditional encrypted PKCS#1/SEC1 PEM blocks (the legacy OpenSSL `Proc-Type: 4,ENCRYPTED` format) are not supported.
+Certificate validity is evaluated by the TLS implementation during the handshake, not while loading the keystore.
+All private-key and certificate material is parsed in memory; Camel does not create temporary files.
+
+For example, a JSON secret can contain a `pem` field with the combined private key and certificate chain:
+
+[source,java]
+----
+KeyStoreParameters keyStore = new KeyStoreParameters();
+keyStore.setType("PKCS12");
+keyStore.setResource("pem:{{aws:tls-client#pem}}");
+keyStore.setPassword("{{aws:tls-client#password}}");
+----
+
+The same provider-neutral placeholder syntax works with `gcp:`, `azure:`, `hashicorp:`, `ibm:` and `cyberark:`.
+The PEM content is parsed in memory; Camel does not create temporary files. Use a Vault placeholder for inline
+private-key material rather than placing a literal PEM document in configuration.
 
 === FilterParameters
 
@@ -743,4 +785,3 @@ scp.setKeyManagers(kmp);
 SSLContext context = scp.createSSLContext(camelContext);
 SSLEngine engine = scp.createSSLEngine();
 -------------------------------------------------------------------
-

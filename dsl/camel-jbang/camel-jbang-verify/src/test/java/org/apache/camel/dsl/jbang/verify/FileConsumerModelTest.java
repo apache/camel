@@ -157,6 +157,29 @@ class FileConsumerModelTest {
     }
 
     @Test
+    void checksARepositoryThatMayBeEitherBothWays() {
+        // noop=true with idempotent names: persistent names lose the file of a crash, names in memory read it again
+        FileConsumerModel consumer = new FileConsumerModel("in").option("noop", "true");
+        Result persistent
+                = Verifier.check(VerifyRoute.of(consumer.idempotentRepository(Repository.persistent("names")), API), ONE);
+        Result memory = Verifier.check(VerifyRoute.of(consumer.idempotentRepository(Repository.memory("names")), API), ONE);
+        Result either = Verifier.check(VerifyRoute.of(consumer.idempotentRepository(
+                Repository.either("names", "its bean is not declared in the route files")), API), ONE);
+
+        assertThat(persistent.guarantee()).isEqualTo("at most once");
+        assertThat(memory.guarantee()).isEqualTo("at least once");
+        // each verdict is the worse of the two answers
+        assertThat(either.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        assertThat(either.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.FAILED);
+        assertThat(either.guarantee()).isEqualTo("none");
+        assertThat(either.condition(Property.NO_LOSS)).isEqualTo("with names persistent");
+        assertThat(either.condition(Property.NO_DUPLICATE_EFFECT)).isEqualTo("with names in memory");
+        assertThat(either.story(Property.NO_LOSS)).isEqualTo(persistent.story(Property.NO_LOSS));
+        assertThat(either.story(Property.NO_DUPLICATE_EFFECT)).isEqualTo(memory.story(Property.NO_DUPLICATE_EFFECT));
+        assertThat(either.answers()).containsOnlyKeys("persistent repository", "memory repository");
+    }
+
+    @Test
     void removesTheNameOfAFailedFile() {
         FileConsumerModel consumer = new FileConsumerModel("in").option("idempotent", "true")
                 .idempotentRepository(Repository.persistent("names"));
