@@ -3791,6 +3791,20 @@ public interface ComponentsBuilderFactory {
         return MicrometerComponentBuilderFactory.micrometer();
     }
     /**
+     * Microsoft Teams (camel-microsoft-teams)
+     * Receive the new messages of a Microsoft Teams channel and post messages
+     * to it.
+     * 
+     * Category: chat
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-microsoft-teams
+     * 
+     * @return the dsl builder
+     */
+    static MicrosoftTeamsComponentBuilderFactory.MicrosoftTeamsComponentBuilder microsoftTeams() {
+        return MicrosoftTeamsComponentBuilderFactory.microsoftTeams();
+    }
+    /**
      * OPC UA Browser (camel-milo)
      * Browse the nodes of an OPC UA server and the references between them.
      * 
