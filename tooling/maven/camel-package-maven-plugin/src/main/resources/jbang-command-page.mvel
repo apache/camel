@@ -19,7 +19,7 @@
 
 @if{command.description != null}@{command.description}@end{}@if{command.plugin != null}
 
-NOTE: This command is provided by the `@{command.plugin}` plugin. Install it with `camel plugin add @{command.plugin}`.@end{}
+NOTE: This command is provided by the `@{command.plugin}` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add @{command.plugin}` adds it ahead of time.@end{}
 @if{command.deprecated}
 
 CAUTION: This command is deprecated.@if{command.deprecationNote != null} @{command.deprecationNote}@end{}

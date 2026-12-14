@@ -273,11 +273,11 @@ actions:
 ----
 
 The `resources` are the files the route needs next to it, relative to the route file. The integration is named after
-the route file, without `.yaml`. Run the test from the directory of the route:
+the route file, without `.yaml`. Run the test from the directory of the route (the Camel CLI adds the `test` plugin
+the first time you run `camel test`, if it does not have it yet):
 
 [source,bash]
 ----
-camel plugin add test
 camel test run test/orders.citrus.it.yaml
 ----
 
