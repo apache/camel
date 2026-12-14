@@ -1,0 +1,23 @@
+{
+  "model": {
+    "kind": "model",
+    "name": "recursive",
+    "title": "Recursive Splitter",
+    "description": "Splits text by paragraphs first and fits as many as possible into a segment; a paragraph that is too long is split by lines, then sentences, words and characters, as LangChain4j's recommended splitter for generic text does",
+    "deprecated": false,
+    "firstVersion": "4.25.0",
+    "label": "eip,transformation,ai",
+    "javaType": "org.apache.camel.model.chunker.RecursiveSplitterDefinition",
+    "abstract": false,
+    "input": false,
+    "output": false
+  },
+  "properties": {
+    "maxSegmentSize": { "index": 0, "kind": "attribute", "displayName": "Max Segment Size", "group": "common", "required": true, "type": "integer", "javaType": "java.lang.Integer", "deprecated": false, "autowired": false, "secret": false, "description": "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set. Must be greater than 0." },
+    "maxOverlap": { "index": 1, "kind": "attribute", "displayName": "Max Overlap", "group": "common", "required": false, "type": "integer", "javaType": "java.lang.Integer", "deprecated": false, "autowired": false, "secret": false, "defaultValue": 0, "description": "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. Only whole sentences are repeated, as many of the last ones as fit, so the overlap can be smaller, or empty. Must be 0 or more, and smaller than maxSegmentSize." },
+    "tokenCountEstimator": { "index": 2, "kind": "attribute", "displayName": "Token Count Estimator", "group": "advanced", "label": "advanced", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split." },
+    "modelName": { "index": 3, "kind": "attribute", "displayName": "Model Name", "group": "advanced", "label": "advanced", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai." },
+    "parser": { "index": 4, "kind": "attribute", "displayName": "Parser", "group": "common", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text." },
+    "textSegments": { "index": 5, "kind": "attribute", "displayName": "Text Segments", "group": "common", "required": false, "type": "boolean", "javaType": "java.lang.Boolean", "deprecated": false, "autowired": false, "secret": false, "defaultValue": false, "description": "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String." }
+  }
+}

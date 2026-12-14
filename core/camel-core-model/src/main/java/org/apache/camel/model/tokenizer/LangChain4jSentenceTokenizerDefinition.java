@@ -25,11 +25,14 @@ import org.apache.camel.spi.Metadata;
 
 /**
  * Camel AI: Tokenizer for splitting by sentences.
+ *
+ * @deprecated use the Chunk EIP: {@code chunk(chunker()...)} of camel-langchain4j-chunker
  */
 @Metadata(firstVersion = "4.8.0", label = "eip,transformation,ai", title = "LangChain4J Tokenizer with sentence splitter",
           description = "Splits text into chunks by sentence boundaries, using LangChain4j's sentence tokenizer for AI text processing")
 @XmlRootElement(name = "langChain4jSentenceTokenizer")
 @XmlAccessorType(XmlAccessType.FIELD)
+@Deprecated(since = "4.25.0")
 public class LangChain4jSentenceTokenizerDefinition extends LangChain4jTokenizerDefinition {
 
     public LangChain4jSentenceTokenizerDefinition() {

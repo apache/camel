@@ -50,6 +50,7 @@ import org.apache.camel.builder.EndpointProducerBuilder;
 import org.apache.camel.builder.EnrichClause;
 import org.apache.camel.builder.ExpressionClause;
 import org.apache.camel.builder.ProcessClause;
+import org.apache.camel.model.chunker.DocumentSplitterDefinition;
 import org.apache.camel.model.dataformat.CustomDataFormat;
 import org.apache.camel.model.language.ConstantExpression;
 import org.apache.camel.model.language.ExpressionDefinition;
@@ -4485,11 +4486,27 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
      * This enables tokenization/chunking of blocks of text so that the elements of a message are separated in text
      * segments as a composite message
      *
-     * @param  tokenizerDefinition The tokenizer
-     * @return                     the builder
+     * @param      tokenizerDefinition The tokenizer
+     * @return                         the builder
+     * @deprecated                     use {@link #chunk(DocumentSplitterDefinition)} (the Chunk EIP of
+     *                                 camel-langchain4j-chunker)
      */
+    @Deprecated(since = "4.25.0")
     public Type tokenize(TokenizerImplementationDefinition tokenizerDefinition) {
         addOutput(new TokenizerDefinition(tokenizerDefinition));
+        return asType();
+    }
+
+    /**
+     * Chunk EIP: chunks the text or the document of the body into a List of segments of bounded size, in order, for
+     * embedding and retrieval-augmented generation (RAG). It has no nested steps: split the List with the Split EIP to
+     * process each segment, or send it to an endpoint that takes a batch. Needs camel-langchain4j-chunker.
+     *
+     * @param  splitter the document splitter, such as {@code chunker().recursive().maxSegmentSize(1000).end()}
+     * @return          the builder
+     */
+    public Type chunk(DocumentSplitterDefinition splitter) {
+        addOutput(new ChunkDefinition(splitter));
         return asType();
     }
 

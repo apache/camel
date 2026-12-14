@@ -2001,8 +2001,8 @@ public abstract class AbstractCamelContext extends BaseService
         // the eip json schema may be in some of the sub-packages so look until
         // we find it
         String[] subPackages = new String[] {
-                "", "cloud/", "config/", "dataformat/", "errorhandler/", "language/", "loadbalancer/", "rest/", "transformer/",
-                "validator/" };
+                "", "chunker/", "cloud/", "config/", "dataformat/", "errorhandler/", "language/", "loadbalancer/", "rest/",
+                "transformer/", "validator/" };
         for (String sub : subPackages) {
             String path = CamelContextHelper.MODEL_DOCUMENTATION_PREFIX + sub + eipName + ".json";
             String inputStream = doLoadResource(eipName, path, "eip");
