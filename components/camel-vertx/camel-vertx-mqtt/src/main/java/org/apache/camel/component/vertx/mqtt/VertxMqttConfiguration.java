@@ -63,46 +63,38 @@ public class VertxMqttConfiguration implements Cloneable {
                             + " the topic for subscribers that arrive later. The CamelVertxMqttOverrideRetained header"
                             + " replaces this option.")
     private boolean retained;
-    /**
-     * The keep alive interval in seconds. 0 switches keep alive off.
-     */
-    @UriParam(defaultValue = "30")
+    @UriParam(defaultValue = "30",
+              description = "The keep alive interval in seconds. 0 switches keep alive off.")
     private int keepAliveInterval = 30;
     @UriParam(label = "advanced", defaultValue = "30000", javaType = "java.time.Duration",
               description = "How long to wait for a connection to the broker, in milliseconds. It bounds every connection"
                             + " attempt, and how long the producer waits for the connection before the exchange fails.")
     private long connectTimeout = 30_000;
-    /**
-     * MQTT 5 only. How long the broker keeps the session after the connection closed, in seconds. 0 ends it with the
-     * connection.
-     */
-    @UriParam(defaultValue = "0")
+    @UriParam(defaultValue = "0",
+              description = "MQTT 5 only. How long the broker keeps the session after the connection closed, in"
+                            + " seconds. 0 ends it with the connection.")
     private long sessionExpiryInterval;
     @UriParam(label = "consumer", defaultValue = "0",
               description = "MQTT 5 only. The most messages of quality of service 1 and 2 that the broker sends to the"
                             + " client without an acknowledgement. 0 does not send the Receive Maximum property, and MQTT 5"
                             + " then allows 65535.")
     private int receiveMaximum;
-    /**
-     * The largest message in bytes the client receives, the protocol maximum by default. Every message is read into
-     * memory as a whole, so lower it for a broker whose publishers are not trusted.
-     */
-    @UriParam(label = "advanced", defaultValue = "268435455")
+    @UriParam(label = "advanced", defaultValue = "268435455",
+              description = "The largest message in bytes the client receives, the protocol maximum by default. Every"
+                            + " message is read into memory as a whole, so lower it for a broker whose publishers are not"
+                            + " trusted.")
     private int maxMessageSize = VertxMqttConstants.MAX_MESSAGE_SIZE;
     @UriParam(label = "producer", defaultValue = "10",
               description = "The most messages of quality of service 1 and 2 that the producer has sent without an"
                             + " acknowledgement from the broker. The exchange of a message beyond it fails at once.")
     private int maxInflightQueue = 10;
-    /**
-     * How long a message of quality of service 1 or 2 waits for its acknowledgement, in seconds. The exchange fails
-     * when the time is up. 0 or less waits without a limit.
-     */
-    @UriParam(label = "producer", defaultValue = "30")
+    @UriParam(label = "producer", defaultValue = "30",
+              description = "How long a message of quality of service 1 or 2 waits for its acknowledgement, in seconds."
+                            + " The exchange fails when the time is up. 0 or less waits without a limit.")
     private int ackTimeout = 30;
-    /**
-     * The topic of the will message the broker publishes when the client goes away without disconnecting.
-     */
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "The topic of the will message the broker publishes when the client goes away without"
+                            + " disconnecting.")
     private String willTopic;
     @UriParam(label = "advanced",
               description = "The payload of the will message, sent as UTF-8 bytes. Only used when willTopic is set.")
@@ -140,22 +132,17 @@ public class VertxMqttConfiguration implements Cloneable {
                             + " consumer stops reading from the connection until half of them completed, which holds back"
                             + " the broker for every quality of service.")
     private int maxPendingMessages = 1000;
-    /**
-     * The user name to authenticate with.
-     */
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The user name to authenticate with.")
     private String username;
-    /**
-     * The password to authenticate with.
-     */
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password to authenticate with.")
     private String password;
-    /**
-     * The TLS configuration of a connection to an ssl:// or mqtts:// broker: key managers for a client certificate,
-     * trust managers, protocols and cipher suites. Without it the trust store of the JVM is used. The host name of the
-     * broker is always verified against its certificate: there is intentionally no option to switch the check off.
-     */
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The TLS configuration of a connection to an ssl:// or mqtts:// broker: key managers for a"
+                            + " client certificate, trust managers, protocols and cipher suites. Without it the trust"
+                            + " store of the JVM is used. The host name of the broker is always verified against its"
+                            + " certificate: there is intentionally no option to switch the check off.")
     @Metadata(javaType = "org.apache.camel.support.jsse.SSLContextParameters")
     private SSLContextParameters sslContextParameters;
 

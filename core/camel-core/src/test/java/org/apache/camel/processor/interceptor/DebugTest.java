@@ -50,11 +50,13 @@ public class DebugTest extends ContextTestSupport {
         super.setUp();
 
         breakpoint = new BreakpointSupport() {
+            @Override
             public void beforeProcess(Exchange exchange, Processor processor, NamedNode definition) {
                 String body = exchange.getIn().getBody(String.class);
                 logs.add("Breakpoint at " + definition + " with body: " + body);
             }
 
+            @Override
             public void onEvent(Exchange exchange, ExchangeEvent event, NamedNode definition) {
                 String body = exchange.getIn().getBody(String.class);
                 logs.add("Breakpoint event " + event.getClass().getSimpleName() + " with body: " + body);
@@ -62,12 +64,14 @@ public class DebugTest extends ContextTestSupport {
         };
 
         camelCondition = new ConditionSupport() {
+            @Override
             public boolean matchProcess(Exchange exchange, Processor processor, NamedNode definition, boolean before) {
                 return body().contains("Camel").matches(exchange);
             }
         };
 
         mockCondition = new ConditionSupport() {
+            @Override
             public boolean matchProcess(Exchange exchange, Processor processor, NamedNode definition, boolean before) {
                 // match when sending to mocks
                 if (definition instanceof ToDefinition to) {

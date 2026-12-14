@@ -29,6 +29,7 @@ public class FaceRecognitionInvalidParamsTest extends CamelTestSupport {
 
     private final String testFilePath = "test_file";
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

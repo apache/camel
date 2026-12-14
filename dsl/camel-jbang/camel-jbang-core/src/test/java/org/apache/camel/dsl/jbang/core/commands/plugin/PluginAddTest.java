@@ -41,6 +41,7 @@ class PluginAddTest extends CamelCommandBaseTestSupport {
     private FakePluginDownloader downloader;
 
     @BeforeEach
+    @Override
     public void setup() throws Exception {
         super.setup();
 

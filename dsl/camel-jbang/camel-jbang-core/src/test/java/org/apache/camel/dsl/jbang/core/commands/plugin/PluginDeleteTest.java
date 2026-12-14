@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 class PluginDeleteTest extends CamelCommandBaseTestSupport {
 
     @BeforeEach
+    @Override
     public void setup() throws Exception {
         super.setup();
 

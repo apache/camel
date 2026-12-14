@@ -62,7 +62,7 @@ public class WeaviateLocalContainerInfraService implements WeaviateInfraService,
                 withStartupTimeout(Duration.ofMinutes(3L));
 
                 ContainerEnvironmentUtil.configurePorts(this, fixedPort,
-                        ContainerEnvironmentUtil.PortConfig.primary(8080),
+                        ContainerEnvironmentUtil.PortConfig.primary(8080, WeaviateProperties.DEFAULT_HOST_PORT),
                         ContainerEnvironmentUtil.PortConfig.secondary(50051));
             }
         }

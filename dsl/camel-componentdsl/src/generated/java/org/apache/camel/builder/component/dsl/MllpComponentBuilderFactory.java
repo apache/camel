@@ -275,11 +275,12 @@ public interface MllpComponentBuilderFactory {
         
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions occurred while the consumer is trying to
+         * which means any exceptions occurred while the consumer is trying to
          * receive incoming messages, or the likes, will now be processed as a
          * message and handled by the routing Error Handler. If disabled, the
          * consumer will use the org.apache.camel.spi.ExceptionHandler to deal
-         * with exceptions by logging them at WARN or ERROR level and ignored.
+         * with exceptions by logging them at WARN or ERROR level and ignoring
+         * them.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

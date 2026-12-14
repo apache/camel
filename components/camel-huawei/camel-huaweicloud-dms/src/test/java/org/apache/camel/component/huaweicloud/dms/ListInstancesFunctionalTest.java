@@ -33,6 +33,7 @@ public class ListInstancesFunctionalTest extends CamelTestSupport {
     private static final String REGION = "replace_this_with_region";
     private static final String ENGINE = "replace_this_with_engine";
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

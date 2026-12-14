@@ -42,6 +42,7 @@ public class MicrometerExchangeEventNotifierStaticTest extends MicrometerExchang
     }
 
     @Test
+    @Override
     public void testEventNotifier() throws Exception {
         int count = 10;
         MockEndpoint mock = getMockEndpoint(MOCK_OUT);

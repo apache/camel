@@ -41,6 +41,7 @@ public class SpringJettyNoConnectionRedeliveryTest extends CamelSpringTestSuppor
         return newAppContext("jetty-noconnection-redelivery.xml");
     }
 
+    @Override
     protected Map<String, String> getTranslationProperties() {
         Map<String, String> map = super.getTranslationProperties();
         map.put("port", port.toString());

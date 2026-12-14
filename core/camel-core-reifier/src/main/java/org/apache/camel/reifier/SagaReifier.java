@@ -29,6 +29,7 @@ import org.apache.camel.model.ProcessorDefinitionHelper;
 import org.apache.camel.model.PropertyExpressionDefinition;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.SagaDefinition;
+import org.apache.camel.model.TransactedDefinition;
 import org.apache.camel.processor.saga.SagaCompletionMode;
 import org.apache.camel.processor.saga.SagaProcessor;
 import org.apache.camel.processor.saga.SagaProcessorBuilder;
@@ -49,6 +50,13 @@ public class SagaReifier extends ProcessorReifier<SagaDefinition> {
 
     @Override
     public Processor createProcessor() throws Exception {
+        if (definition.getOutputs() == null || definition.getOutputs().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "The saga in route " + route.getRouteId() + " has no steps. Since Camel 4.25 a saga only covers the"
+                                               + " steps nested in it, so add the steps inside the saga block:"
+                                               + " .saga()...end() in Java, <saga>...</saga> in XML, or the steps of the"
+                                               + " saga in YAML. See the 4.25 upgrade guide.");
+        }
 
         // compensation
         String uri;
@@ -115,6 +123,15 @@ public class SagaReifier extends ProcessorReifier<SagaDefinition> {
                     route.getRouteId());
         }
 
+        if (completionMode == SagaCompletionMode.AUTO
+                && (propagation == SagaPropagation.REQUIRED || propagation == SagaPropagation.REQUIRES_NEW)
+                && hasSiblingSteps()) {
+            LOG.info("Saga in route '{}' has steps before or after the saga block. Since Camel 4.25 a saga only covers"
+                     + " the steps nested in it, so these steps are not part of the saga and are not compensated."
+                     + " Move them inside the saga block if they must be. See the 4.25 upgrade guide.",
+                    route.getRouteId());
+        }
+
         Processor childProcessor = this.createChildProcessor(true);
         CamelSagaService camelSagaService = resolveSagaService();
         CamelContextAware.trySetCamelContext(camelSagaService, getCamelContext());
@@ -126,6 +143,25 @@ public class SagaReifier extends ProcessorReifier<SagaDefinition> {
                 .propagation(propagation).completionMode(completionMode).build();
         answer.setDisabled(isDisabled(camelContext, definition));
         return answer;
+    }
+
+    /**
+     * Whether the saga is a step of the route (also inside the transacted that wraps the route) next to other regular
+     * steps. Before Camel 4.25 these steps were part of the saga.
+     */
+    private boolean hasSiblingSteps() {
+        ProcessorDefinition<?> parent = definition.getParent();
+        boolean routeLevel = parent instanceof RouteDefinition
+                || (parent instanceof TransactedDefinition && parent.getParent() instanceof RouteDefinition);
+        if (!routeLevel) {
+            return false;
+        }
+        for (ProcessorDefinition<?> output : parent.getOutputs()) {
+            if (output != definition && !output.isAbstract()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     protected CamelSagaService resolveSagaService() {

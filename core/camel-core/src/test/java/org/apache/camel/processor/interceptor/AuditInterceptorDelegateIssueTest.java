@@ -93,6 +93,7 @@ public class AuditInterceptorDelegateIssueTest extends ContextTestSupport {
         public Processor wrapProcessorInInterceptors(
                 CamelContext context, NamedNode definition, Processor target, Processor nextTarget) {
             return new DelegateProcessor(target) {
+                @Override
                 protected void processNext(Exchange exchange) throws Exception {
                     invoked = true;
                     super.processNext(exchange);

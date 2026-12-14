@@ -1059,6 +1059,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
         this.group = group;
     }
 
+    @Override
     public String getNodePrefixId() {
         return nodePrefixId;
     }

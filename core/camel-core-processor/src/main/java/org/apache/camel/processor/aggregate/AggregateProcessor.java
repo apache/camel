@@ -2686,11 +2686,13 @@ public class AggregateProcessor extends BaseProcessorSupport
         }
 
         // the arg is passed through from acquireSharedInterruptibly, but not used
+        @Override
         protected int tryAcquireShared(int unused) {
             return (getState() == 0) ? 1 : -1;
         }
 
         // called from releaseShared, i.e. from increment() and decrement()
+        @Override
         protected boolean tryReleaseShared(int releases) {
             for (;;) {
                 int c = getState();

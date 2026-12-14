@@ -33,7 +33,12 @@ public class MllpConfiguration implements Cloneable {
     static final Logger LOG = LoggerFactory.getLogger(MllpConfiguration.class);
 
     // URI Parameters overridden from DefaultEndpoint
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions occurred"
+                            + " while the consumer is trying to receive incoming messages, or the likes, will now be processed as a"
+                            + " message and handled by the routing Error Handler. If disabled, the consumer will use the"
+                            + " org.apache.camel.spi.ExceptionHandler to deal with exceptions by logging them at WARN or ERROR level"
+                            + " and ignoring them.")
     boolean bridgeErrorHandler = true;
 
     @UriParam(label = "consumer,advanced", defaultValue = "InOut",
@@ -168,7 +173,10 @@ public class MllpConfiguration implements Cloneable {
                             + " segment.")
     boolean validatePayload;
 
-    @UriParam
+    @UriParam(description = "The charset of an HL7 message that has no MSH-18. The consumer decodes, and the producer encodes, a"
+                            + " message in the charset named in MSH-18 of the message, and in this charset when the message has no"
+                            + " MSH-18, or MSH-18 names a charset that is not supported. The CamelCharsetName header and exchange"
+                            + " property are not used. The default is the defaultCharset of the component (ISO-8859-1).")
     String charsetName;
 
     @UriParam(label = "advanced,producer", defaultValue = "RESET",
@@ -184,10 +192,17 @@ public class MllpConfiguration implements Cloneable {
               description = "Maximum size, in bytes, of the buffer used when receiving or sending data over the wire.")
     int maxBufferSize = 0x40000000;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Sets the SSLContextParameters for securing TCP connections. If set, the MLLP component will use SSL/TLS"
+                            + " for securing both producer and consumer TCP connections. This allows the configuration of trust stores,"
+                            + " key stores, protocols, and other SSL/TLS settings. If not set, the MLLP component will use plain TCP"
+                            + " communication.")
     private SSLContextParameters sslContextParameters;
 
-    @UriParam(label = "producer,security", defaultValue = "true", security = "insecure:ssl", insecureValue = "false")
+    @UriParam(label = "producer,security", defaultValue = "true", security = "insecure:ssl", insecureValue = "false",
+              description = "Whether the producer checks that the certificate of the server matches the host it connects to, when"
+                            + " SSL/TLS is used. When disabled, any certificate accepted by the trust store is accepted, whatever host"
+                            + " it was issued for.")
     boolean hostnameVerification = true;
 
     public MllpConfiguration() {

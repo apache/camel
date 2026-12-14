@@ -43,6 +43,7 @@ public class DebugSingleStepTest extends ContextTestSupport {
         super.setUp();
 
         breakpoint = new BreakpointSupport() {
+            @Override
             public void beforeProcess(Exchange exchange, Processor processor, NamedNode definition) {
                 String body = exchange.getIn().getBody(String.class);
                 logs.add("Single stepping at " + definition.getLabel() + " with body: " + body);

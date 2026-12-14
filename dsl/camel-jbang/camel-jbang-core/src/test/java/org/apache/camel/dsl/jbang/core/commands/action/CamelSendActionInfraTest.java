@@ -56,6 +56,7 @@ public class CamelSendActionInfraTest extends CamelCommandBaseTestSupport {
             "ollama");
 
     @BeforeEach
+    @Override
     public void setup() throws Exception {
         super.setup();
         sendAction = new CamelJBangMain().withPrinter(printer).command(new CamelSendAction());
