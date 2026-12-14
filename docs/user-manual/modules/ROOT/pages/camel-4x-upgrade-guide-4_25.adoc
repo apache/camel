@@ -923,6 +923,19 @@ A class in `camel.main.routesBuilderClasses` that cannot be found (such as a typ
 route loading errors do. With `camel.main.routesCollectorIgnoreLoadingError=true` it is logged as a WARN, and Camel
 starts with the other routes. Spaces around the class names are now allowed.
 
+=== camel-api - KeyManagersParameters uses the keystore password as the keyPassword fallback
+
+When `KeyManagersParameters.keyPassword` is not configured, Camel now uses
+`KeyStoreParameters.password` to initialize the `KeyManagerFactory`. Previously,
+the `KeyManagerFactory` was initialized with a `null` password.
+
+This change also applies to existing JKS and PKCS12 keystores, not only PEM
+keystores. If a private-key entry uses a password different from the keystore
+password, configure `KeyManagersParameters.keyPassword` explicitly. This
+includes entries protected with an empty password; set `keyPassword` to an
+empty string in that case. An explicitly configured `keyPassword` continues
+to take precedence.
+
 === camel-iggy - sslContextParameters fails the endpoint
 
 The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an

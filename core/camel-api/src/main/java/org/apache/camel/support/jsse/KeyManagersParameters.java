@@ -90,9 +90,16 @@ public class KeyManagersParameters extends JsseParameters {
         if (this.getKeyPassword() != null) {
             String resolvedPassword = this.parsePropertyValue(this.getKeyPassword());
             kmfPassword = resolvedPassword != null ? resolvedPassword.toCharArray() : this.getKeyPassword().toCharArray();
+        } else if (this.getKeyStore() != null && this.getKeyStore().getPassword() != null) {
+            // Backwards-compatible fallback: when keyPassword is omitted, use the keystore password for
+            // private-key entries. An explicit keyPassword always wins and may be different.
+            String storePassword = this.parsePropertyValue(this.getKeyStore().getPassword());
+            kmfPassword = storePassword != null
+                    ? storePassword.toCharArray()
+                    : this.getKeyStore().getPassword().toCharArray();
         }
 
-        KeyStore ks = this.getKeyStore() == null ? null : this.getKeyStore().createKeyStore();
+        KeyStore ks = this.getKeyStore() == null ? null : this.getKeyStore().createKeyStore(kmfPassword);
 
         kmf.init(ks, kmfPassword);
         keyManagers = kmf.getKeyManagers();
@@ -121,8 +128,9 @@ public class KeyManagersParameters extends JsseParameters {
     }
 
     /**
-     * The password for recovering keys in the key store. Used by the {@link KeyManagerFactory} that creates the
-     * {@link KeyManager}s represented by this object's configuration.
+     * The password for recovering private keys in the key store. For PEM material this password is also used to decrypt
+     * an encrypted PKCS#8 private key. It is independent of {@link KeyStoreParameters#getPassword()}; when omitted, the
+     * keystore password is used as a compatibility fallback.
      *
      * @param value the value to use
      */
