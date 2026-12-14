@@ -450,6 +450,7 @@ class OAuthTokenExchangeTest {
         assertThrows(IllegalArgumentException.class, () -> OAuthHelper.resolveOAuthToken(context, "typo"));
 
         assertTrue(typo.getMessage().contains("grant-type=token_exchange"), typo.getMessage());
+        assertTrue(typo.getMessage().contains(TOKEN_EXCHANGE_GRANT), typo.getMessage());
         assertTrue(requests.isEmpty());
     }
 
@@ -472,7 +473,7 @@ class OAuthTokenExchangeTest {
             "client-secret", "scope", "audience", "resource", "subject-token-type", "requested-token-type",
             "allow-insecure-http", "cache-tokens", "cached-tokens-expiration-margin-seconds" })
     void unresolvedPropertyIsRefusedWithoutTokenRequest(String property) {
-        profile("unresolved", Map.of("grant-type", "token-exchange", property, "{{not.set}}"));
+        profile("unresolved", Map.of("grant-type", "token-exchange", property, "literal-part-{{not.set}}"));
 
         assertUnresolved("unresolved", property);
     }
@@ -626,6 +627,8 @@ class OAuthTokenExchangeTest {
 
         assertTrue(e.getMessage().contains("camel.oauth." + profile + "." + property + " has a property placeholder"),
                 e.getMessage());
+        // the parser message that quotes the value is not attached
+        assertNull(e.getCause());
         assertTrue(requests.isEmpty());
     }
 

@@ -146,7 +146,8 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
         }
         throw new IllegalArgumentException(
                 "Unsupported OAuth property " + prefix + "grant-type=" + grantType + ", expected " + CLIENT_CREDENTIALS
-                                           + " or " + TOKEN_EXCHANGE);
+                                           + ", " + TOKEN_EXCHANGE + ", " + CLIENT_CREDENTIALS_RFC_NAME + " or "
+                                           + TOKEN_EXCHANGE_RFC_NAME);
     }
 
     private Optional<String> resolveNonBlankProperty(CamelContext context, String key) {
@@ -193,14 +194,15 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
                     PropertiesComponent.PREFIX_OPTIONAL_TOKEN + key + PropertiesComponent.SUFFIX_TOKEN);
             return Optional.ofNullable(value);
         } catch (IllegalArgumentException e) {
-            throw unresolvedProperty(key, e);
+            throw unresolvedProperty(key);
         }
     }
 
-    private static IllegalArgumentException unresolvedProperty(String key, Exception cause) {
-        // names the key of the profile; the cause is the message of Camel's placeholder parser, which can quote the value
+    private static IllegalArgumentException unresolvedProperty(String key) {
+        // names the key of the profile only, without the cause: the message of Camel's placeholder parser quotes the
+        // value, which can be a secret
         return new IllegalArgumentException(
-                "OAuth property " + key + " has a property placeholder that cannot be resolved", cause);
+                "OAuth property " + key + " has a property placeholder that cannot be resolved");
     }
 
     private void validateConfig(OAuthClientConfig config) {
