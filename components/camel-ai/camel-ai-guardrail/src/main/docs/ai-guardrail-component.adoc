@@ -166,17 +166,23 @@ The rules are the ones of LangChain4j:
 * A `retry` or `reprompt` stops the chain; the later guardrails do not run. The `failure` results of the chain before
   it are dropped: the next answer is checked by all guardrails again.
 * After a `rewrite` earlier in the chain, a `retry` or `reprompt` is fatal ("Retry or reprompt is not allowed after a
-  rewritten output"), counted and reported as `fatal`, with the reason `RETRY` or `REPROMPT`.
+  rewritten output"). After a `rewrite` by an earlier route, it is counted and reported as `fatal`, with the reason
+  `RETRY` or `REPROMPT`. In an `AiServices` chain built by hand, where a rewriting `OutputGuardrail` runs before the
+  `CamelRouteOutputGuardrail`, the route does not know of the rewrite: the call is still counted and reported as
+  `retry` or `reprompt`. This cannot happen with the `OutputGuardrail` classes of
+  `AgentConfiguration#withOutputGuardrailClasses` in the LangChain4j Agent component, as the routes run first.
 * The number of attempts is the `maxRetries` of the LangChain4j output guardrails config: the checks of an answer,
   the first one included (default `2`, one retry; `0` or `1` disables retries). Set it with
   `AiServices#outputGuardrailsConfig(...)`, `@OutputGuardrails(maxRetries = ...)`, in Quarkus with
   `quarkus.langchain4j.guardrails.max-retries` (default `3`), or with the `guardrailMaxRetries` option of the
   xref:langchain4j-agent-component.adoc[LangChain4j Agent] component.
-* `CamelAiGuardrailUserMessage` stays the user message of the first attempt, also after a `reprompt` asked by a
-  Camel route. After a `reprompt` asked by a class of `AgentConfiguration#withOutputGuardrailClasses`, the next route
-  sees the reprompt text.
+* `CamelAiGuardrailUserMessage` stays the user message of the first attempt, also after a `reprompt` from a
+  Camel route. After a `reprompt` from an `OutputGuardrail` class registered via
+  `AgentConfiguration#withOutputGuardrailClasses`, the next route sees the reprompt text.
 * When the attempts are exhausted, the call fails with an `OutputGuardrailException` ("The guardrails have reached the
-  maximum number of retries"), with the `CamelAiGuardrailMessage` of the last attempt.
+  maximum number of retries"), with the `CamelAiGuardrailMessage` of the last attempt. The `retry` or `reprompt` of
+  the last attempt is still counted and reported as such, not as `fatal`: watch for `OutputGuardrailException` on the
+  agent call to see the exhausted calls.
 
 Each attempt runs the guardrail routes again, so keep them idempotent. A call takes up to `maxRetries` times a model
 call plus the timeouts of the routes. The reprompt text is sent to the model: never put secrets in it. A route error

@@ -101,6 +101,12 @@ class AiGuardrailEventTest extends CamelTestSupport {
                 from("ai-guardrail:retry-after-rewrite?type=output&tags=rewritten-retry&order=2")
                         .routeId("retry-after-rewrite")
                         .setHeader(OUTCOME, constant("retry"));
+                from("ai-guardrail:mask-reprompt?type=output&tags=rewritten-reprompt&order=1").routeId("mask-reprompt")
+                        .setHeader(OUTCOME, constant("rewrite")).setBody(constant("masked"));
+                from("ai-guardrail:reprompt-after-rewrite?type=output&tags=rewritten-reprompt&order=2")
+                        .routeId("reprompt-after-rewrite")
+                        .setHeader(OUTCOME, constant("reprompt"))
+                        .setHeader(REPROMPT, constant("Be short"));
                 from("ai-guardrail:slow?type=input&tags=slow&timeout=100").routeId("slow")
                         .process(e -> release.await(10, TimeUnit.SECONDS));
                 from("ai-guardrail:busy?type=input&tags=busy&concurrency=1&queueCapacity=1").routeId("busy")
@@ -202,6 +208,20 @@ class AiGuardrailEventTest extends CamelTestSupport {
         assertRetryCounters("retry-after-rewrite", 0, 0);
         assertCounters("retry-after-rewrite", 1, 0, 0, 0, 1, 0, 0);
         assertCounters("mask", 1, 0, 1, 0, 0, 0, 0);
+    }
+
+    @Test
+    void repromptAfterARewriteIsCountedAndReportedAsFatal() throws Exception {
+        assertThat(run("rewritten-reprompt", AiGuardrailType.output)).isInstanceOf(AiGuardrailResult.Fatal.class);
+
+        assertThat(events).singleElement().satisfies(e -> {
+            assertThat(e.getGuardrailName()).isEqualTo("reprompt-after-rewrite");
+            assertThat(e.getOutcome()).isEqualTo("fatal");
+            assertThat(e.getReason()).isEqualTo(Reason.REPROMPT);
+        });
+        assertRetryCounters("reprompt-after-rewrite", 0, 0);
+        assertCounters("reprompt-after-rewrite", 1, 0, 0, 0, 1, 0, 0);
+        assertCounters("mask-reprompt", 1, 0, 1, 0, 0, 0, 0);
     }
 
     @Test
