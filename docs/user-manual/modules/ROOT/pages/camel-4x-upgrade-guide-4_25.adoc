@@ -76,6 +76,22 @@ If a route relied on such a header on the message to authenticate to the remote 
 credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are
 not added to the request.
 
+=== camel-a2a - the producer does not send bearerToken in place of the token of oauthProfile
+
+For a security scheme of type `http` in the agent card of the remote agent, the producer sends the token of
+`oauthProfile` when that option is set, and the static `bearerToken` only when `oauthProfile` is not set. Before, when
+both options were set and the token of the profile could not be obtained (the authorization server could not be
+reached or refused the client, a property of the profile was missing, or `camel-oauth` was not on the classpath), the
+producer logged the error at `DEBUG` level and sent the `bearerToken` instead. Now the scheme is not satisfied, as for
+the `oauth2` and `openIdConnect` schemes, and when no alternative requirement of the card can be satisfied, the call
+fails.
+
+The exception of a call that fails because no security requirement of the card can be satisfied now names the reason
+for each alternative requirement, not only for the last one, so the error of the token request is in the message.
+
+If a route relied on `bearerToken` as a fallback for `oauthProfile`, remove `oauthProfile` from the endpoint to send
+the static token, or handle the exception in the route.
+
 === camel-a2a - historyLength option, streaming with returnImmediately, push config id and task list paging
 
 The `historyLength` endpoint option was not used. The producer now sends it as the history length of `TASK_GET` and

@@ -424,7 +424,7 @@ authentication on the underlying HTTP server.
 
 === Security Scheme Priority
 
-When the agent card declares multiple security schemes, selection is based on configuration hints:
+When the agent card declares multiple security schemes, selection is based on the first configuration hint that is set, in this order:
 
 * `oauthProfile` configured → OAuth2 / OpenID Connect schemes tried first
 * `bearerToken` configured → HTTP bearer schemes tried first

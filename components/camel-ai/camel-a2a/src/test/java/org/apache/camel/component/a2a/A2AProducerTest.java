@@ -363,6 +363,12 @@ class A2AProducerTest extends CamelTestSupport {
                         .toF("a2a:http://localhost:%d/bearer?bearerToken=agent-token&dataFormat=POJO", port);
                 fromF("direct:send-bearer-no-credentials")
                         .toF("a2a:http://localhost:%d/bearer?dataFormat=POJO", port);
+                fromF("direct:send-bearer-oauth-profile")
+                        .toF("a2a:http://localhost:%d/bearer?oauthProfile=agent&bearerToken=agent-token&dataFormat=POJO",
+                                port);
+                fromF("direct:send-bearer-failing-oauth-profile")
+                        .toF("a2a:http://localhost:%d/bearer?oauthProfile=%s&bearerToken=agent-token&dataFormat=POJO",
+                                port, StubOAuthClientAuthenticationFactory.FAILING_PROFILE);
                 fromF("direct:send-auth-query")
                         .toF("a2a:http://localhost:%d/query-auth?apiKey=query-secret&dataFormat=POJO", port);
                 // Error routes — use host+basePath override to target error endpoints
@@ -636,6 +642,31 @@ class A2AProducerTest extends CamelTestSupport {
         assertThat(exchange.getException()).isNull();
         assertThat(lastBearerAuthorization).isEqualTo("Bearer agent-token");
         assertThat(exchange.getMessage().getHeader("Authorization")).isEqualTo("Bearer caller-token");
+    }
+
+    @Test
+    void producerSendsTheTokenOfTheOauthProfileToTheAgent() {
+        lastBearerAuthorization = null;
+
+        Exchange exchange
+                = template.request("direct:send-bearer-oauth-profile", e -> e.getMessage().setBody("Hello bearer"));
+
+        assertThat(exchange.getException()).isNull();
+        assertThat(lastBearerAuthorization)
+                .isEqualTo("Bearer " + StubOAuthClientAuthenticationFactory.tokenFor("agent"));
+    }
+
+    @Test
+    void producerDoesNotSendTheBearerTokenWhenTheTokenOfTheOauthProfileCannotBeResolved() {
+        lastBearerAuthorization = null;
+
+        Exchange exchange = template.request("direct:send-bearer-failing-oauth-profile",
+                e -> e.getMessage().setBody("Hello bearer"));
+
+        assertThat(exchange.getException())
+                .hasMessageContaining("No A2A security requirement could be satisfied")
+                .hasMessageContaining(StubOAuthClientAuthenticationFactory.FAILURE);
+        assertThat(lastBearerAuthorization).isNull();
     }
 
     @Test
