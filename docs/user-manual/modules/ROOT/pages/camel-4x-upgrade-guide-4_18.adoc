@@ -71,8 +71,8 @@ looked up a parameter named after the value of the header.
 
 With `outputClass`, the `jdbc` and `spring-jdbc` producers now set the value of each column on the bean as the JDBC
 driver returns it, converted to the type of the property, with every `outputType`. Before, the row was bound onto the
-bean like endpoint options. A text value with `{{` `}}` or a value that starts with `#` was resolved as a property
-placeholder or a bean reference: for example, `#bean:name` or `#name` was replaced by the bean of that name in the
+bean like endpoint options. A text value with `{{` `}}` or a value that starts with `+#+` was resolved as a property
+placeholder or a bean reference: for example, `+#bean:name+` or `+#name+` was replaced by the bean of that name in the
 registry, and a value with a placeholder of a property that does not exist failed the exchange. A route that needs
 such a value resolved does it after the `jdbc` endpoint, for example in a processor.
 
@@ -82,6 +82,10 @@ dotted name now fails the exchange with `Cannot map all properties`. Use a colum
 onto the nested bean after the `jdbc` endpoint, for example in a processor. With the default `beanRowMapper`, which
 lower-cases every letter that does not follow a `_` or `-`, the alias `address_street` sets the property
 `addressStreet` (`SELECT street AS address_street ...`).
+
+An `outputClass` that is a `Map` type, such as `java.util.LinkedHashMap`, no longer gets the columns as entries, and
+the exchange fails with `Cannot map all properties`. Leave `outputClass` out to get each row as a `Map` of the column
+names (with `outputType=SelectOne`, a row with a single column gives the value of that column).
 
 === camel-ftp, camel-mina-sftp, camel-jsch, camel-azure-files - the starting directory check resolves a name as a server does
 
