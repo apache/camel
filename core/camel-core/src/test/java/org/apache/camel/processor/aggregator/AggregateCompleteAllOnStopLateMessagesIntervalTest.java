@@ -30,13 +30,14 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.Service;
+import org.apache.camel.ShutdownRunningTask;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.component.seda.SedaComponent;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.model.AggregateDefinition;
 import org.apache.camel.processor.BodyInAggregatingStrategy;
-import org.apache.camel.spi.ShutdownPrepared;
+import org.apache.camel.spi.ShutdownAware;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -122,9 +123,9 @@ public class AggregateCompleteAllOnStopLateMessagesIntervalTest {
             }
             routed.add(body);
         };
-        // after the aggregator: the shutdown strategy prepares the services in the order of the route, so this is
-        // prepared once the aggregator was prepared (it completes the groups it holds by force). The test must not
-        // release X before that, or X reaches the aggregator first and its group is completed by force
+        // its latch is counted down in the wait loop of the shutdown strategy, after all the services of the routes
+        // were prepared: the test must not release X before that, or X reaches the aggregator while a prepare of it
+        // is still to come, and its group is completed by force
         StopStarted stopStarted = new StopStarted(e -> {
         });
         context.addRoutes(new RouteBuilder() {
@@ -175,11 +176,12 @@ public class AggregateCompleteAllOnStopLateMessagesIntervalTest {
     }
 
     /**
-     * A step of the route, after the aggregator, that the shutdown strategy prepares for the stop once it has stopped,
-     * suspended or deferred the consumers of the routes, and before it waits for the exchanges: its latch tells the
-     * test that the stop has reached that point, and that the aggregator was prepared before.
+     * A step of the route that tells the test that the stop has reached the wait loop of the shutdown strategy. The
+     * strategy calls {@link ShutdownAware#getPendingExchangesSize()} only in that loop, after it has prepared all the
+     * services of the routes (and each of them more than once), so from then on the aggregator no longer completes the
+     * groups by force when it is prepared, and the test can release X.
      */
-    private static final class StopStarted implements Processor, Service, ShutdownPrepared {
+    private static final class StopStarted implements Processor, Service, ShutdownAware {
 
         private final Processor processor;
         private final CountDownLatch latch = new CountDownLatch(1);
@@ -195,7 +197,18 @@ public class AggregateCompleteAllOnStopLateMessagesIntervalTest {
 
         @Override
         public void prepareShutdown(boolean suspendOnly, boolean forced) {
+        }
+
+        @Override
+        public boolean deferShutdown(ShutdownRunningTask shutdownRunningTask) {
+            return false;
+        }
+
+        @Override
+        public int getPendingExchangesSize() {
+            // called in the wait loop, after all services of the routes were prepared: only then may X reach the aggregator
             latch.countDown();
+            return 0;
         }
 
         @Override
