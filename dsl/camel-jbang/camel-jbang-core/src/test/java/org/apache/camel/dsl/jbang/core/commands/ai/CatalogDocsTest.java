@@ -1209,4 +1209,18 @@ class CatalogDocsTest {
             KameletDefinitions.setTestCatalog("9.9.9-test", null);
         }
     }
+
+    @Test
+    void aNameThatIsNotFoundSaysTheKameletsWereNotSearched() {
+        KameletDefinitions.setTestCatalog("9.9.8-test", Map.of());
+        try {
+            // without a kind the answer is about any artifact, but a Kamelet cannot be ruled out
+            CamelCatalog catalog = new DefaultCamelCatalog();
+            String json = CatalogDocs.catalogDoc(catalog, "aws-s3-source", null, null, null, null, false, false, null, -1,
+                    "9.9.8-test").toJson();
+            assertTrue(json.contains("Kamelet catalog 9.9.8-test could not be loaded"), json);
+        } finally {
+            KameletDefinitions.setTestCatalog("9.9.8-test", null);
+        }
+    }
 }

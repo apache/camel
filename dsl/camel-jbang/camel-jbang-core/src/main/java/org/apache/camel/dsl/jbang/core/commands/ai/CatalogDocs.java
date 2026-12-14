@@ -653,6 +653,10 @@ public final class CatalogDocs {
         names.addAll(catalog.findModelNames());
         suggestions = withNearSpelling(name, suggestions, names);
         JsonObject answer = withErrorHandling(notFound("Artifact", name, suggestions), name);
+        if (kind == null && KameletDefinitions.catalog(kameletsVersion).isEmpty()) {
+            // the name may be a Kamelet that could not be looked up
+            answer.put("note", kameletCatalogNotLoaded(kameletsVersion).getString("error"));
+        }
         if (name.toLowerCase(Locale.ROOT).contains("kamelet")) {
             // kamelet-custom, custom-kamelet: how to write one
             answer.put("guide", AuthoringTools.KAMELET_GUIDE);
