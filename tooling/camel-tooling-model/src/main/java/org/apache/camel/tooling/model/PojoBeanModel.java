@@ -37,6 +37,7 @@ public class PojoBeanModel extends ArtifactModel<PojoBeanModel.PojoBeanOptionMod
     public PojoBeanModel() {
     }
 
+    @Override
     public void addOption(PojoBeanModel.PojoBeanOptionModel option) {
         options.add(option);
     }

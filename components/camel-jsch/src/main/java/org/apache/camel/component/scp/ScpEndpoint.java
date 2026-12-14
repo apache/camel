@@ -48,8 +48,9 @@ import org.apache.camel.spi.UriParam;
                                                             carriers = {
                                                                     Carrier.NULL, Carrier.TEXT, Carrier.BYTES,
                                                                     Carrier.STREAM, Carrier.FILE }),
-                                  description = "The content of the file: text, bytes, a stream or a file, which is read into"
-                                                + " memory first to send its size. A Map or a List fails: marshal it first"),
+                                  description = "The content of the file: text, bytes, a stream or a file. The scp protocol"
+                                                + " sends the size of the file first: a stream whose length is not known is"
+                                                + " copied with stream caching first. A Map or a List fails: marshal it first"),
            producerOut = @BodyType(value = Carrier.UNCHANGED,
                                    description = "Unchanged, with the name of the remote file in the CamelFileNameProduced"
                                                  + " header"))

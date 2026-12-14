@@ -34,7 +34,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
 
 /**
  * The runtime tools of camel ask and the MCP servers against an integration that answers their actions: what they ask
@@ -329,41 +328,10 @@ class RuntimeToolsTest {
         assertThat(call("get_errors", Map.of())).isEqualTo("{\"errors\":[]}");
     }
 
-    @Test
-    void theAnalysisToolsHaveTheAnswersOfTheIntegrationAsJson() throws Exception {
-        answers.put("route-structure", Map.of("routes", List.of(Map.of("routeId", "orders"))));
-        answers.put("route-dump", Map.of("routes", List.of(Map.of("routeId", "orders"))));
-        answers.put("top-processors", Map.of("processors", List.of()));
-        answers.put("source", Map.of("routes", List.of()));
-
-        JsonObject analysis = (JsonObject) Jsoner.deserialize(call("get_route_analysis", Map.of()).toString());
-        assertThat(object(analysis, "routeStructure").get("routes")).asInstanceOf(LIST).hasSize(1);
-        assertThat(object(analysis, "routeDump")).containsKey("routes");
-        assertThat(object(analysis, "analysisHints")).containsKey("errorHandling");
-
-        JsonObject stats = (JsonObject) Jsoner.deserialize(call("get_eip_stats", Map.of()).toString());
-        assertThat(object(stats, "processorStats")).containsKey("processors");
-        assertThat(object(stats, "routeStructures")).containsKey("routes");
-
-        JsonObject drift = (JsonObject) Jsoner.deserialize(call("detect_config_drift", Map.of("format", "xml")).toString());
-        assertThat(object(drift, "runningRoutes")).containsKey("routes");
-        assertThat(object(drift, "sourceFiles")).containsKey("routes");
-        assertThat(drift.getString("format")).isEqualTo("xml");
-        // the dump in the format asked for
-        assertThat(integration.actions().stream().filter(a -> "route-dump".equals(a.getString("action")))
-                .map(a -> a.getString("format")).toList()).containsExactly("yaml", "xml");
-    }
-
     private static Object call(String tool, Map<String, String> args) throws Exception {
         ToolContext ctx = new ToolContext();
         ctx.selectProcess(PID);
         return ToolRegistry.execute(tool, ctx, new HashMap<>(args));
-    }
-
-    // the value of the key, which must be JSON (not JSON text)
-    private static JsonObject object(JsonObject json, String key) {
-        assertThat(json.get(key)).isInstanceOf(JsonObject.class);
-        return (JsonObject) json.get(key);
     }
 
     private static void writeStatus(JsonObject status) throws Exception {

@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class PahoMqtt5SendDynamicAwareTest extends CamelTestSupport {
     PahoMqtt5SendDynamicAware pahoMqtt5SendDynamicAware;
 
+    @Override
     public void doPostSetup() {
         this.pahoMqtt5SendDynamicAware = new PahoMqtt5SendDynamicAware();
     }

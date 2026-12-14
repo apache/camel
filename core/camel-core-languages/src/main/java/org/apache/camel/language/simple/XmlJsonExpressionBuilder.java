@@ -22,7 +22,7 @@ import org.apache.camel.Expression;
 import org.apache.camel.ExpressionEvaluationException;
 import org.apache.camel.support.ExpressionAdapter;
 import org.apache.camel.util.json.JsonStringHelper;
-import org.apache.camel.util.xml.XmlStringHelper;
+import org.apache.camel.util.xml.helper.XmlStringHelper;
 
 /**
  * Expression builder for the XML and JSON functions of the simple language: compact, strip, canonicalize and check that

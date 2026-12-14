@@ -375,6 +375,32 @@ The route guardrails run before the guardrail classes of the `AgentConfiguration
 `withOutputGuardrailClasses`), which get the rewritten text. They replace the guardrail instances that an
 `aiServicesCustomizer` sets, only for the types (input, output) that the tags have routes of.
 
+An `output` route can also return `retry` or `reprompt` (text in `CamelAiGuardrailReprompt`): the agent then calls
+the model again (see the xref:ai-guardrail-component.adoc[AI Guardrail] component). The `guardrailMaxRetries` option
+sets how many times the output guardrails check an answer, the first one included: `3` allows two retries, `0` or `1`
+disables them. When it is not set, the value of an `aiServicesCustomizer` (`outputGuardrailsConfig`) applies, else
+the LangChain4j default (`2`, one retry), or on Quarkus `quarkus.langchain4j.guardrails.max-retries` (default `3`).
+On Quarkus, a customizer that uses `OutputGuardrailsConfig.builder()` can be overridden by
+`quarkus.langchain4j.guardrails.max-retries`.
+When it is set, it wins over both. When the retries are exhausted, the call fails with an `OutputGuardrailException`.
+The option also applies to the guardrail classes of the `AgentConfiguration`. It only works when Camel creates the
+agent (`agentConfiguration` or `provider`): with `agent`, `agentFactory` or an `Agent` bean from the registry, the
+producer fails to start. A negative value fails the startup.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:support
+      steps:
+        - to:
+            uri: langchain4j-agent:support
+            parameters:
+              agentConfiguration: "#supportAgentConfig"
+              guardrailTags: support
+              guardrailMaxRetries: 3
+----
+
 ==== Concurrent tool execution
 
 When the LLM requests multiple tools in a single turn, LangChain4j can invoke them in parallel via `AgentConfiguration.withExecuteToolsConcurrently()`. Camel route tools (`ai-tool:` consumers discovered through `tags`) run each invocation on an isolated exchange copy, so concurrent execution does not corrupt the producer exchange.

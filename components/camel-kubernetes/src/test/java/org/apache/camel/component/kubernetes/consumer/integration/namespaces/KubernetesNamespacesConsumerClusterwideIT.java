@@ -50,6 +50,7 @@ public class KubernetesNamespacesConsumerClusterwideIT extends KubernetesConsume
     }
 
     @AfterEach
+    @Override
     public void cleanup() {
         List.of("ns1", "ns2").forEach(ns -> {
             CLIENT.namespaces().withName(ns).delete();

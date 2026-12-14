@@ -26,6 +26,7 @@ import java.util.function.Supplier;
 import dev.tamboui.style.Style;
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.text.Span;
+import org.apache.camel.dsl.jbang.assist.DocEntry;
 import org.apache.camel.dsl.jbang.core.commands.ai.KameletInput;
 
 /**
@@ -256,24 +257,24 @@ class SourceLiveColumn {
      * kinds needs attention; null when the line has none, or the editor does not have the version of the file that
      * runs.
      */
-    SourceViewer.DocEntry bodyTypesDoc(int row) {
+    DocEntry bodyTypesDoc(int row) {
         LiveLine live = current() ? liveLines().get(row) : null;
         if (live == null || live.bodyTypes().isEmpty()) {
             return null;
         }
         String names = BodyTypes.names(live.bodyTypes(), live.bodyFormats());
         if (BodyTypes.mixed(live.bodyKinds()) && live.mixed()) {
-            return SourceViewer.DocEntry.withTitle("Body types", names + "   " + BodyTypes.MARK
-                                                                 + " " + BodyTypes.kinds(live.bodyKinds())
-                                                                 + ": the body here depends on the path a message takes");
+            return DocEntry.withTitle("Body types", names + "   " + BodyTypes.MARK
+                                                    + " " + BodyTypes.kinds(live.bodyKinds())
+                                                    + ": the body here depends on the path a message takes");
         }
         if (live.mixed()) {
             // one kind, but payloads of more than one format (CAMEL-27468)
-            return SourceViewer.DocEntry.withTitle(title(live), names + "   " + BodyTypes.MARK
-                                                                + " " + BodyTypes.and(live.bodyFormats())
-                                                                + ": the format here depends on the message");
+            return DocEntry.withTitle(title(live), names + "   " + BodyTypes.MARK
+                                                   + " " + BodyTypes.and(live.bodyFormats())
+                                                   + ": the format here depends on the message");
         }
-        return SourceViewer.DocEntry.withTitle(title(live), names);
+        return DocEntry.withTitle(title(live), names);
     }
 
     private static String title(LiveLine live) {
@@ -281,13 +282,13 @@ class SourceLiveColumn {
     }
 
     /** The quick documentation of the live run data of a line: its body types, and the Kamelet it calls. */
-    List<SourceViewer.DocEntry> docs(int row) {
-        List<SourceViewer.DocEntry> answer = new ArrayList<>(2);
-        SourceViewer.DocEntry types = bodyTypesDoc(row);
+    List<DocEntry> docs(int row) {
+        List<DocEntry> answer = new ArrayList<>(2);
+        DocEntry types = bodyTypesDoc(row);
         if (types != null) {
             answer.add(types);
         }
-        SourceViewer.DocEntry kamelet = kameletDoc(row);
+        DocEntry kamelet = kameletDoc(row);
         if (kamelet != null) {
             answer.add(kamelet);
         }
@@ -299,12 +300,12 @@ class SourceLiveColumn {
      * POJO is fine, and whether it takes the bodies the line was reached with; null when the line calls no Kamelet
      * whose data type is known.
      */
-    SourceViewer.DocEntry kameletDoc(int row) {
+    DocEntry kameletDoc(int row) {
         LiveLine live = current() ? liveLines().get(row) : null;
         if (live == null || live.kameletInput() == null) {
             return null;
         }
-        return SourceViewer.DocEntry.withTitle("Kamelet data type",
+        return DocEntry.withTitle("Kamelet data type",
                 KameletInputs.doc(live.kameletInput(), live.bodyTypes(), live.bodyKinds()));
     }
 

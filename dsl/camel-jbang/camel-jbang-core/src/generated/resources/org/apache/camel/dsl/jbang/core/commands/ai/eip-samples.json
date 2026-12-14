@@ -68,6 +68,10 @@
     },
     {
       "source": "yaml-dsl.adoc",
+      "yaml": "- beans:\n  - name: kvStore\n    type: org.apache.camel.support.MemoryKeyValueRepository\n  - name: myRepo\n    type: org.apache.camel.support.KeyValueIdempotentRepository\n    constructors:\n      0: \"#bean:kvStore\"\n"
+    },
+    {
+      "source": "yaml-dsl.adoc",
       "yaml": "- beans:\n  - name: myBean\n    type: com.acme.MyBean\n    factoryMethod: createMyBean\n    constructors:\n      0: true\n      1: \"Hello World\"\n"
     },
     {
@@ -606,6 +610,10 @@
     },
     {
       "source": "keyValueRepository.adoc",
+      "yaml": "- beans:\n    - name: mongoKvr\n      type: org.apache.camel.component.mongodb.processor.keyvalue.MongoDbKeyValueRepository\n      properties:\n        mongoClient: \"#bean:mongoClient\"\n        dbName: myapp\n        collectionName: product_cache\n"
+    },
+    {
+      "source": "keyValueRepository.adoc",
       "yaml": "- beans:\n    - name: kafkaKvr\n      type: org.apache.camel.processor.keyvalue.kafka.KafkaKeyValueRepository\n      properties:\n        topic: camel-kvr-products\n        bootstrapServers: \"kafka1:9092,kafka2:9092\"\n        maxCacheSize: 50000\n        groupId: camel-kvr-consumer\n"
     },
     {
@@ -1076,7 +1084,7 @@
   "rest": [
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"\/say\"\n    get:\n      - path: \"\/hello\"\n        to: \"direct:hello\"\n      - path: \"\/bye\"\n        consumes: \"application\/json\"\n        to: \"direct:bye\"\n    post:\n      - path: \"\/bye\"\n        to: \"direct:update\"\n- route:\n    from:\n      uri: direct:hello\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Hello World\n- route:\n    from:\n      uri: direct:bye\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Bye World\n"
+      "yaml": "- rest:\n    path: \"\/say\"\n    get:\n      - path: \"\/hello\"\n        to:\n          uri: \"direct:hello\"\n      - path: \"\/bye\"\n        consumes: \"application\/json\"\n        to:\n          uri: \"direct:bye\"\n    post:\n      - path: \"\/bye\"\n        to:\n          uri: \"direct:update\"\n- route:\n    from:\n      uri: direct:hello\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Hello World\n- route:\n    from:\n      uri: direct:bye\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Bye World\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1084,7 +1092,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \/stock\n    get:\n      - path: \"\/{sku}\"\n        to: direct:one-sku\n- route:\n    from:\n      uri: direct:one-sku\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${header.sku} == 'CAMEL-MUG'\"\n                steps:\n                  - setBody:\n                      expression:\n                        constant:\n                          expression: '{\"sku\": \"CAMEL-MUG\", \"qty\": 42}'\n            otherwise:\n              steps:\n                - setHeader:\n                    name: CamelHttpResponseCode\n                    expression:\n                      constant:\n                        expression: \"404\"\n                - setBody:\n                    expression:\n                      simple:\n                        expression: '{\"error\": \"unknown SKU ${header.sku}\"}'\n"
+      "yaml": "- rest:\n    path: \/stock\n    get:\n      - path: \"\/{sku}\"\n        to:\n          uri: direct:one-sku\n- route:\n    from:\n      uri: direct:one-sku\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${header.sku} == 'CAMEL-MUG'\"\n                steps:\n                  - setBody:\n                      expression:\n                        constant:\n                          expression: '{\"sku\": \"CAMEL-MUG\", \"qty\": 42}'\n            otherwise:\n              steps:\n                - setHeader:\n                    name: CamelHttpResponseCode\n                    expression:\n                      constant:\n                        expression: \"404\"\n                - setBody:\n                    expression:\n                      simple:\n                        expression: '{\"error\": \"unknown SKU ${header.sku}\"}'\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1092,7 +1100,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to: \"direct:customerNewOrder\"\n"
+      "yaml": "- rest:\n    path: \/orders\n    get:\n      - path: \"\/{id}\"\n        outType: com.example.Order\n        responseMessage:\n          - code: \"200\"\n            message: The order\n            responseModel: com.example.Order\n          - code: \"404\"\n            message: No order with that id\n        to:\n          uri: \"direct:get-order\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1100,7 +1108,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to: \"direct:customerNewOrder\"\n"
+      "yaml": "- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1108,7 +1116,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"items\/\"\n    get:\n      - path: \"{id}\/{filename}.{content-type}\"\n        to: \"direct:item\"\n"
+      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1116,7 +1124,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to: \"direct:customerNewOrder\"\n"
+      "yaml": "- rest:\n    path: \"items\/\"\n    get:\n      - path: \"{id}\/{filename}.{content-type}\"\n        to:\n          uri: \"direct:item\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1124,25 +1132,29 @@
     },
     {
       "source": "rest-dsl.adoc",
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
+    },
+    {
+      "source": "rest-dsl.adoc",
       "yaml": "- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:customerNewOrder\n"
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n        disabled: \"{{ordersEnabled}}\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to: \"direct:customerNewOrder\"\n        disabled: true\n"
+      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n        disabled: \"{{ordersEnabled}}\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n        disabled: true\n"
     }
   ],
   "restConfiguration": [
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to: \"direct:customerNewOrder\"\n"
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
     }
   ],
   "resumable": [
@@ -1237,6 +1249,10 @@
     {
       "source": "route-configuration.adoc",
       "yaml": "- route:\n    id: cheese\n    from:\n      uri: file:cheese\n      steps:\n        - to:\n            uri: kafka:cheese\n\n- route:\n    id: beer\n    routeConfigurationId: retryError\n    from:\n      uri: file:beer\n      steps:\n        - to:\n            uri: jms:beer\n"
+    },
+    {
+      "source": "route-configuration.adoc",
+      "yaml": "- routeConfiguration:\n    id: tx\n    transacted:\n      ref: PROPAGATION_REQUIRED\n"
     },
     {
       "source": "route-configuration.adoc",

@@ -506,6 +506,9 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
         private Exchange exchange;
         private AsyncCallback callback;
         private boolean first;
+        // whether the exchange was already failed when this task first ran: the processor did not run, so the failure
+        // happened before this node (such as in the rest binding, or a consumer failure bridged to the error handler)
+        private boolean failedBeforeNode;
         // the number of the call of the processor whose callback is still to come, or 0 when none. The callback (done)
         // and the takeover of a processor that throws before it calls the callback compete for it (compareAndSet), so
         // the exchange is continued exactly once. A field, not an object per call, as this task runs nearly every step
@@ -522,6 +525,7 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
             this.exchange = exchange;
             this.callback = callback;
             this.first = true;
+            this.failedBeforeNode = false;
         }
 
         @Override
@@ -535,6 +539,7 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
             // not first: a callback that a processor calls again after the task was released must not start the task
             // (prepare sets it back when the task is used again)
             this.first = false;
+            this.failedBeforeNode = false;
         }
 
         @Override
@@ -584,7 +589,8 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
             }
 
             if (isFailedOrBridged(exchange)) {
-                // previous processing cause an exception
+                // previous processing cause an exception (before the processor of this node, when this is the first run)
+                failedBeforeNode = first;
                 handlePreviousFailure();
             } else if (first) {
                 // first time call the target processor
@@ -817,6 +823,8 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
                     Message original = ExchangeHelper.getOriginalInMessage(exchange);
                     if (useOriginalInMessage) {
                         LOG.trace("Using the original IN message instead of current");
+                        // the exchange remembers the current breadcrumb, which the original message may not have
+                        ExchangeHelper.rememberBreadcrumbId(exchange);
                         exchange.setIn(original);
                     } else {
                         LOG.trace("Using the original IN message body instead of current");
@@ -1119,7 +1127,7 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
 
             // store the route, node and location where the exception happened, before any failure processor
             // (onException, dead letter channel, ...) runs and adds its own entries to the message history
-            ExchangeHelper.captureFailureOrigin(exchange);
+            ExchangeHelper.captureFailureOrigin(exchange, failedBeforeNode);
         }
 
         /**
@@ -1281,6 +1289,10 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
         // numbers the first deliveries of this task (it is reused when tasks are pooled), so a callback of an earlier
         // exchange never matches
         private int deliveries;
+        private boolean started;
+        // whether the exchange was already failed when this task first ran: the processor did not run, so the failure
+        // happened before this node (such as in the rest binding, or a consumer failure bridged to the error handler)
+        private boolean failedBeforeNode;
 
         // default behavior which can be overloaded on a per exception basis
         private Predicate retryWhilePredicate;
@@ -1346,6 +1358,8 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
             this.redeliveryDelay = 0;
             this.fatal = null;
             this.fatalCaught = false;
+            this.started = false;
+            this.failedBeforeNode = false;
         }
 
         /**
@@ -1377,6 +1391,9 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
         }
 
         private void doRun() throws Exception {
+            // an exception on the first run is from before the processor of this node, which has not run yet
+            failedBeforeNode = !started && exchange.getException() != null;
+            started = true;
             // did previous processing cause an exception?
             if (exchange.getException() != null) {
                 handleException();
@@ -1919,7 +1936,7 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
             // store the route, node and location where the exception happened, before any failure processor
             // (onException, dead letter channel, ...) runs and adds its own entries to the message history,
             // and before the message below is built so that it can say where the failure is (CAMEL-24974)
-            ExchangeHelper.captureFailureOrigin(exchange);
+            ExchangeHelper.captureFailureOrigin(exchange, failedBeforeNode);
 
             // only log if not failure handled or not an exhausted unit of work
             if (!ExchangeHelper.isFailureHandled(exchange) && !ExchangeHelper.isUnitOfWorkExhausted(exchange)) {
@@ -2036,6 +2053,8 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
                     Message original = ExchangeHelper.getOriginalInMessage(exchange);
                     if (useOriginalInMessage) {
                         LOG.trace("Using the original IN message instead of current");
+                        // the exchange remembers the current breadcrumb, which the original message may not have
+                        ExchangeHelper.rememberBreadcrumbId(exchange);
                         exchange.setIn(original);
                     } else {
                         LOG.trace("Using the original IN message body instead of current");

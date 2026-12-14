@@ -113,6 +113,17 @@ public final class WasiCommand {
      *                                  first argument)
      */
     public WasiCommand(WasmModule module, List<String> arguments, int maxMemoryPages, boolean compile) {
+        this(module, arguments, maxMemoryPages, compile, null);
+    }
+
+    /**
+     * As {@link #WasiCommand(WasmModule, List, int, boolean)}, with the compiler given, for tests: a compiler that
+     * fails as Endive does, without depending on what the Endive compiler cannot compile yet.
+     *
+     * @param compiler compiles the module when compile is set, or null for the Endive runtime compiler
+     */
+    WasiCommand(WasmModule module, List<String> arguments, int maxMemoryPages, boolean compile,
+                ModuleCompiler compiler) {
         this.module = Objects.requireNonNull(module);
         this.arguments = List.copyOf(arguments);
         validate(module);
@@ -124,7 +135,7 @@ public final class WasiCommand {
             String name = this.arguments.isEmpty() ? "(no name)" : this.arguments.get(0);
             try {
                 try {
-                    factory = RuntimeCompiler.compile(module, false);
+                    factory = compile(compiler, module, false);
                 } catch (WasmEngineException e) {
                     // Endive could not compile every function. When the reason is a function that is too large for a
                     // JVM method, the module still works with that function interpreted, so compile again with the
@@ -132,7 +143,7 @@ public final class WasiCommand {
                     if (!RuntimeCompiler.isFunctionTooLarge(e)) {
                         throw e;
                     }
-                    factory = RuntimeCompiler.compile(module, true);
+                    factory = compile(compiler, module, true);
                     fallback = true;
                     LOG.warn("The Wasm module {} is compiled in part only: it has functions that are too large for a"
                              + " JVM method, which are interpreted",
@@ -234,6 +245,23 @@ public final class WasiCommand {
             builder.withMachineFactory(machineFactory);
         }
         return builder.build();
+    }
+
+    /**
+     * Compiles a module to JVM bytecode, as {@link RuntimeCompiler#compile} does.
+     */
+    @FunctionalInterface
+    interface ModuleCompiler {
+        Function<Instance, Machine> compile(WasmModule module, boolean interpretTooLargeFunctions);
+    }
+
+    private static Function<Instance, Machine> compile(
+            ModuleCompiler compiler, WasmModule module, boolean interpretTooLargeFunctions) {
+        // a direct call, not a method reference: RuntimeCompiler is loaded only when a module is compiled, so a command
+        // that interprets its module works without the Endive runtime compiler on the classpath
+        return compiler != null
+                ? compiler.compile(module, interpretTooLargeFunctions)
+                : RuntimeCompiler.compile(module, interpretTooLargeFunctions);
     }
 
     /**

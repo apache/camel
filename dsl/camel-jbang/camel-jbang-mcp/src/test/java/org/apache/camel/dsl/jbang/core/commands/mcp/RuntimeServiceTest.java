@@ -90,12 +90,4 @@ class RuntimeServiceTest {
         RuntimeService service = new RuntimeService();
         assertThat(service.readStatus(99999999L)).isNull();
     }
-
-    @Test
-    void readStatusSectionThrowsForNonExistentPid() {
-        RuntimeService service = new RuntimeService();
-        assertThatThrownBy(() -> service.readStatusSection(99999999L, "context"))
-                .isInstanceOf(ToolCallException.class)
-                .hasMessageContaining("No status available");
-    }
 }

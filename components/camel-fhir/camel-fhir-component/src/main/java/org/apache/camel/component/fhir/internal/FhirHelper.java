@@ -52,15 +52,29 @@ public final class FhirHelper {
             return config.getClient();
         }
         FhirContext fhirContext = getFhirContext(config);
-        if (config.isDeferModelScanning()) {
+        boolean userProvidedContext = config.getFhirContext() != null;
+
+        // deferModelScanning modifies the FhirContext itself — only apply when Camel owns the context.
+        // When the user supplies a FhirContext they control its performance options.
+        if (!userProvidedContext && config.isDeferModelScanning()) {
             fhirContext.setPerformanceOptions(PerformanceOptionsEnum.DEFERRED_MODEL_SCANNING);
         }
+        // Install a custom client factory when one is provided.  Requests go through
+        // fhirContext.getRestfulClientFactory(), so the factory must be installed before
+        // configureClientFactory reads it back.
         if (config.getClientFactory() != null) {
             fhirContext.setRestfulClientFactory(config.getClientFactory());
         }
 
+        // Always configure timeouts, proxy and validationMode on the context's factory.
+        // HAPI routes all requests through fhirContext.getRestfulClientFactory(), so settings
+        // placed on any other factory object have no effect.  When the user supplies a
+        // FhirContext, endpoints sharing that context also share these settings.
         IRestfulClientFactory restfulClientFactory = fhirContext.getRestfulClientFactory();
         configureClientFactory(config, restfulClientFactory, camelContext);
+
+        // newRestfulGenericClient delegates to the context's restful client factory,
+        // so the installed factory (default or custom) is used to create the client.
         IGenericClient genericClient = fhirContext.newRestfulGenericClient(config.getServerUrl());
         genericClient.setPrettyPrint(config.isPrettyPrint());
         EncodingEnum encoding = config.getEncoding();
@@ -129,11 +143,15 @@ public final class FhirHelper {
         String password = config.getPassword();
         String accessToken = config.getAccessToken();
         String sessionCookie = config.getSessionCookie();
-        if (ObjectHelper.isNotEmpty(username)) {
-            genericClient.registerInterceptor(new BasicAuthInterceptor(username, password));
-        }
+        // Prefer accessToken over username/password to avoid duplicate Authorization headers
         if (ObjectHelper.isNotEmpty(accessToken)) {
+            if (ObjectHelper.isNotEmpty(username)) {
+                LOG.warn("Both username and accessToken are configured; username/password will be ignored"
+                         + " — only the bearer token will be sent");
+            }
             genericClient.registerInterceptor(new BearerTokenAuthInterceptor(accessToken));
+        } else if (ObjectHelper.isNotEmpty(username)) {
+            genericClient.registerInterceptor(new BasicAuthInterceptor(username, password));
         }
         if (config.isLog()) {
             genericClient.registerInterceptor(new LoggingInterceptor(true));

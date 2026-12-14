@@ -1622,6 +1622,20 @@ public class JmsConfiguration implements Cloneable {
     // Implementation methods
     // -------------------------------------------------------------------------
 
+    /**
+     * The note that the log of a failed message adds when the message is lost: the DefaultMessageListenerContainer with
+     * AUTO_ACKNOWLEDGE (and no transacted session) acknowledges a message when it receives it, before the listener
+     * processes it, so a failed message is not redelivered. Null when the message is redelivered.
+     */
+    static String lostMessageNote(AbstractMessageListenerContainer container) {
+        if (container instanceof DefaultMessageListenerContainer && !container.isSessionTransacted()
+                && container.getSessionAcknowledgeMode() == Session.AUTO_ACKNOWLEDGE) {
+            return "The message was acknowledged when it was received and is not redelivered (use transacted=true or"
+                   + " acknowledgementModeName=CLIENT_ACKNOWLEDGE to have it redelivered)";
+        }
+        return null;
+    }
+
     public static DestinationResolver createDestinationResolver(final DestinationEndpoint destinationEndpoint) {
         return (session, destinationName, pubSubDomain) -> destinationEndpoint.getJmsDestination(session);
     }
@@ -1649,15 +1663,6 @@ public class JmsConfiguration implements Cloneable {
             container.setExceptionListener(exceptionListener);
         }
 
-        if (errorHandler != null) {
-            container.setErrorHandler(errorHandler);
-        } else {
-            ErrorHandler handler = new DefaultSpringErrorHandler(
-                    endpoint.getCamelContext(), EndpointMessageListener.class, getErrorHandlerLoggingLevel(),
-                    isErrorHandlerLogStackTrace());
-            container.setErrorHandler(handler);
-        }
-
         container.setAcceptMessagesWhileStopping(acceptMessagesWhileStopping);
         container.setExposeListenerSession(exposeListenerSession);
         container.setSessionTransacted(transacted);
@@ -1669,6 +1674,15 @@ public class JmsConfiguration implements Cloneable {
             } else if (acknowledgementModeName != null) {
                 container.setSessionAcknowledgeModeName(acknowledgementModeName);
             }
+        }
+
+        if (errorHandler != null) {
+            container.setErrorHandler(errorHandler);
+        } else {
+            ErrorHandler handler = new DefaultSpringErrorHandler(
+                    endpoint.getCamelContext(), EndpointMessageListener.class, getErrorHandlerLoggingLevel(),
+                    isErrorHandlerLogStackTrace(), lostMessageNote(container));
+            container.setErrorHandler(handler);
         }
 
         if (endpoint.getSelector() != null && !endpoint.getSelector().isEmpty()) {

@@ -34,6 +34,7 @@ import java.util.stream.Collectors;
 
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.agent.tool.ToolSpecification;
+import dev.langchain4j.guardrail.config.OutputGuardrailsConfig;
 import dev.langchain4j.mcp.McpToolProvider;
 import dev.langchain4j.mcp.client.McpClient;
 import dev.langchain4j.model.chat.request.ResponseFormat;
@@ -182,6 +183,16 @@ public class LangChain4jAgentProducer extends DefaultProducer {
                     endpoint.getAgentId());
         }
 
+        if (endpoint.getConfiguration().getGuardrailMaxRetries() != null
+                && (endpoint.getConfiguration().getAgentConfiguration() == null
+                        || endpoint.getConfiguration().getAgent() != null
+                        || endpoint.getConfiguration().getAgentFactory() != null)) {
+            throw new IllegalArgumentException(
+                    "guardrailMaxRetries of langchain4j-agent:" + endpoint.getAgentId()
+                                               + " needs an agent that Camel creates inline (agentConfiguration or"
+                                               + " provider): set the max retries in that agent instead");
+        }
+
         if (endpoint.getConfiguration().getAgent() != null) {
             agent = endpoint.getConfiguration().getAgent();
         } else if (endpoint.getConfiguration().getAgentConfiguration() != null) {
@@ -190,6 +201,7 @@ public class LangChain4jAgentProducer extends DefaultProducer {
             if (guardrailTags != null) {
                 RouteGuardrailsSupport.attach(agentConfiguration, this::guardrailAttachment);
             }
+            applyGuardrailMaxRetries(agentConfiguration, endpoint.getConfiguration().getGuardrailMaxRetries());
             rejectReservedToolName(endpoint.getConfiguration());
             resolveExecuteToolsConcurrentlyExecutor(agentConfiguration);
             agent = agentConfiguration.getChatMemoryProvider() != null
@@ -420,6 +432,26 @@ public class LangChain4jAgentProducer extends DefaultProducer {
             // Keep the API configuration independent of LangChain4j's experimental strategy type.
             agentConfiguration.withToolSearchEnabled(false);
         }
+    }
+
+    /**
+     * Sets the max retries of the output guardrails, after the aiServicesCustomizer so the option wins. The config is
+     * not built with {@code OutputGuardrailsConfig.builder()}: on Quarkus that builder returns a config where
+     * {@code quarkus.langchain4j.guardrails.max-retries} wins over the given value.
+     */
+    static void applyGuardrailMaxRetries(AgentConfiguration agentConfiguration, Integer maxRetries) {
+        if (maxRetries == null) {
+            return;
+        }
+        int value = maxRetries;
+        OutputGuardrailsConfig config = () -> value;
+        Consumer<AiServices<?>> customizer = agentConfiguration.getAiServicesCustomizer();
+        agentConfiguration.withAiServicesCustomizer(builder -> {
+            if (customizer != null) {
+                customizer.accept(builder);
+            }
+            builder.outputGuardrailsConfig(config);
+        });
     }
 
     private void rejectReservedToolName(LangChain4jAgentConfiguration configuration) {

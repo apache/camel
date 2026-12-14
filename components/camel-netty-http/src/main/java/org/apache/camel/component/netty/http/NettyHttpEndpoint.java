@@ -288,10 +288,12 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
         this.nettySharedHttpServer = nettySharedHttpServer;
     }
 
+    @Override
     public NettyServerBootstrapConfiguration getBootstrapConfiguration() {
         return bootstrapConfiguration;
     }
 
+    @Override
     public void setBootstrapConfiguration(NettyServerBootstrapConfiguration bootstrapConfiguration) {
         this.bootstrapConfiguration = bootstrapConfiguration;
     }

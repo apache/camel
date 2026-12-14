@@ -21,6 +21,7 @@ import java.util.List;
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.KeyModifiers;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,14 +34,14 @@ class AutocompletePopupTest {
     @Test
     void theAdvancedOptionsComeAfterTheCommonOnes() {
         var items = List.of(
-                new AutocompletePopup.CompletionItem(
+                new CompletionItem(
                         "bridgeErrorHandler", "", "boolean", null, false, null,
                         "consumer (advanced)", false),
-                new AutocompletePopup.CompletionItem("delay", "", "integer", null, false, null, "consumer", false),
-                new AutocompletePopup.CompletionItem(
+                new CompletionItem("delay", "", "integer", null, false, null, "consumer", false),
+                new CompletionItem(
                         "exchangePattern", "", "object", null, false, null,
                         "consumer (advanced)", false),
-                new AutocompletePopup.CompletionItem("period", "", "integer", null, false, null, "consumer", false));
+                new CompletionItem("period", "", "integer", null, false, null, "consumer", false));
         var popup = new AutocompletePopup(items, "", "");
 
         // the first two are the common options, delay and period, in their order; the advanced ones follow
@@ -96,7 +97,7 @@ class AutocompletePopupTest {
     @Test
     void typingNonMatchingKeepsExistingItems() {
         var items = List.of(
-                new AutocompletePopup.CompletionItem("alpha", "desc", "string", null, false, null, null));
+                new CompletionItem("alpha", "desc", "string", null, false, null, null));
         var popup = new AutocompletePopup(items, "", "");
 
         // typing 'z' should be rejected — no items start with 'z'
@@ -143,7 +144,7 @@ class AutocompletePopupTest {
     @Test
     void hasItemsReflectsFilterState() {
         var items = List.of(
-                new AutocompletePopup.CompletionItem("one", null, null, null, false, null, null));
+                new CompletionItem("one", null, null, null, false, null, null));
         var popup = new AutocompletePopup(items, "", "");
         assertThat(popup.hasItems()).isTrue();
 
@@ -159,7 +160,7 @@ class AutocompletePopupTest {
 
     @Test
     void completionItemRecordFields() {
-        var item = new AutocompletePopup.CompletionItem(
+        var item = new CompletionItem(
                 "myKey", "my description", "string", "default", true, "use other", "advanced");
 
         assertThat(item.key()).isEqualTo("myKey");
@@ -202,11 +203,11 @@ class AutocompletePopupTest {
         assertThat(popup.consumeSelectedItem().key()).isEqualTo("gamma");
     }
 
-    private static List<AutocompletePopup.CompletionItem> sampleItems() {
+    private static List<CompletionItem> sampleItems() {
         return List.of(
-                new AutocompletePopup.CompletionItem("alpha", "First item", "string", null, false, null, null),
-                new AutocompletePopup.CompletionItem("beta", "Second item", "integer", 42, false, null, "common"),
-                new AutocompletePopup.CompletionItem("gamma", "Third item", "boolean", true, true, "use delta", "advanced"));
+                new CompletionItem("alpha", "First item", "string", null, false, null, null),
+                new CompletionItem("beta", "Second item", "integer", 42, false, null, "common"),
+                new CompletionItem("gamma", "Third item", "boolean", true, true, "use delta", "advanced"));
     }
 
     @Test

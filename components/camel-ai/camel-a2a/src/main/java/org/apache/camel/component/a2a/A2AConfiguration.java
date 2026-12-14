@@ -21,6 +21,7 @@ import org.apache.camel.component.a2a.operation.A2AOperations;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
+import org.apache.camel.support.jsse.SSLContextParameters;
 
 /**
  * Configuration for the A2A component.
@@ -88,6 +89,13 @@ public class A2AConfiguration {
     private AgentCard agentCard;
 
     @UriParam(label = "security")
+    @Metadata(description = "SSL configuration for HTTPS card discovery on producers and consumers, and for producer calls."
+                            + " Configure key managers with a client key for mutual TLS. Any configured TLS key managers restrict"
+                            + " the initial producer destination to host or the HTTP(S) agentCardSource origin."
+                            + " Enabling followRedirects allows subsequent requests to other HTTPS origins.")
+    private SSLContextParameters sslContextParameters;
+
+    @UriParam(label = "security")
     @Metadata(description = "The name of a camel-oauth profile, for the security schemes of type oauth2, openIdConnect"
                             + " and http in the agent card. The producer gets an access token with the OAuth 2.0 client"
                             + " credentials grant, from the client-id, client-secret and token-endpoint properties of"
@@ -112,9 +120,10 @@ public class A2AConfiguration {
 
     @UriParam(label = "security", security = "secret")
     @Metadata(description = "The bearer token, for the security schemes of type http in the agent card. The producer"
-                            + " sends it in the Authorization header when oauthProfile is not set or gives no token. The"
-                            + " consumer compares the bearer token of each request with it, also for the oauth2 and"
-                            + " openIdConnect schemes, when validateAuth is true and oauthProfile is not set.",
+                            + " sends it in the Authorization header when oauthProfile is not set: it does not replace"
+                            + " the token of oauthProfile when that token cannot be obtained. The consumer compares the"
+                            + " bearer token of each request with it, also for the oauth2 and openIdConnect schemes, when"
+                            + " validateAuth is true and oauthProfile is not set.",
               security = "secret")
     private String bearerToken;
 
@@ -389,6 +398,14 @@ public class A2AConfiguration {
 
     public void setApiKeyHeader(String apiKeyHeader) {
         this.apiKeyHeader = apiKeyHeader;
+    }
+
+    public SSLContextParameters getSslContextParameters() {
+        return sslContextParameters;
+    }
+
+    public void setSslContextParameters(SSLContextParameters sslContextParameters) {
+        this.sslContextParameters = sslContextParameters;
     }
 
     public String getBearerToken() {

@@ -45,8 +45,11 @@ public final class DockerConstants {
     /**
      * Connectivity *
      */
-    @Metadata(description = "The timeout in milliseconds to connect to the Docker daemon, and with JerseyDockerCmdExecFactory"
-                            + " also to wait for data of a response, as the requestTimeout option",
+    @Metadata(description = "The timeout in milliseconds to connect to the Docker daemon and to wait for data of a response,"
+                            + " as the requestTimeout option. With NettyDockerCmdExecFactory (the default), this also applies"
+                            + " as a read timeout to long-running streaming commands such as the events stream, waitcontainer,"
+                            + " log follow, attach and stats. This header is ignored unless the endpoint enables"
+                            + " allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
               javaType = "Integer")
     public static final String DOCKER_API_REQUEST_TIMEOUT = "CamelDockerRequestTimeout";
     @Metadata(description = "The directory with the certificates and the key of the client, used when secure or tlsVerify is enabled."
@@ -62,9 +65,15 @@ public final class DockerConstants {
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
               javaType = "Integer")
     public static final String DOCKER_PORT = "CamelDockerPort";
-    @Metadata(description = "Not used, as the maxPerRouteConnections option", javaType = "Integer")
+    @Metadata(description = "The maximum number of connections per route when using JerseyDockerCmdExecFactory,"
+                            + " as the maxPerRouteConnections option. This header is ignored unless the endpoint"
+                            + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
+              javaType = "Integer")
     public static final String DOCKER_MAX_PER_ROUTE_CONNECTIONS = "CamelDockerMaxPerRouteConnections";
-    @Metadata(description = "Not used, as the maxTotalConnections option", javaType = "Integer")
+    @Metadata(description = "The maximum number of connections across all routes when using JerseyDockerCmdExecFactory,"
+                            + " as the maxTotalConnections option. This header is ignored unless the endpoint"
+                            + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
+              javaType = "Integer")
     public static final String DOCKER_MAX_TOTAL_CONNECTIONS = "CamelDockerMaxTotalConnections";
     @Metadata(description = "Whether to connect to the Docker daemon with HTTPS. This header is ignored unless the endpoint"
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
@@ -120,7 +129,9 @@ public final class DockerConstants {
     /**
      * Auth *
      */
-    @Metadata(description = "The email address associated with the user", javaType = "String")
+    @Metadata(description = "The email address associated with the user. This header is ignored unless the endpoint"
+                            + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
+              javaType = "String")
     public static final String DOCKER_EMAIL = "CamelDockerEmail";
     @Metadata(description = "The password to authenticate with. This header is ignored unless the endpoint"
                             + " enables allowConnectionAndCredentialsFromHeaders=true (disabled by default).",
@@ -365,8 +376,12 @@ public final class DockerConstants {
     public static final String DOCKER_DNS = "CamelDockerDns";
     @Metadata(description = "For containercreate: the entrypoint, as a String[] or a String", javaType = "String or String[]")
     public static final String DOCKER_ENTRYPOINT = "CamelDockerEntryPoint";
-    @Metadata(description = "For containercreate: the host configuration of the container. It replaces the one that"
-                            + " CamelDockerCapAdd, CamelDockerCapDrop, CamelDockerCpuShares and CamelDockerDns configure",
+    @Metadata(description = "For containercreate: the host configuration of the container. When set, it is applied first,"
+                            + " then the individual host-config headers (CamelDockerCapAdd, CamelDockerCapDrop,"
+                            + " CamelDockerCpuShares, CamelDockerDns, CamelDockerMemoryLimit, CamelDockerMemorySwap,"
+                            + " CamelDockerBinds and CamelDockerVolumesFrom) apply their values on top of it."
+                            + " Note that these headers modify the HostConfig object in-place; if the same object is"
+                            + " shared across exchanges, changes from one exchange carry over to the next.",
               javaType = "com.github.dockerjava.api.model.HostConfig")
     public static final String DOCKER_HOST_CONFIG = "CamelDockerHostConfig";
     @Metadata(description = "For containercreate: the image to create the container from", javaType = "String")

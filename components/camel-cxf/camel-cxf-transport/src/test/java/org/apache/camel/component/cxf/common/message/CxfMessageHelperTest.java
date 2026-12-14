@@ -134,6 +134,62 @@ public class CxfMessageHelperTest {
         assertNull(message.getContent(Object.class), "Null body should produce no Object content");
     }
 
+    @Test
+    public void testGetCxfInMessageDoesNotCopyHeadersIntoMessageProperties() {
+        HeaderFilterStrategy headerFilterStrategy = new CxfHeaderFilterStrategy();
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setBody("hello world");
+        exchange.getIn().setHeader("MyHeader", "myValue");
+        exchange.getIn().setHeader("CamelMyHeader", "camelValue");
+
+        Message message = CxfMessageHelper.getCxfInMessage(headerFilterStrategy, exchange, false);
+
+        verifyHeadersAreNotMessageProperties(message);
+    }
+
+    @Test
+    public void testGetCxfInMessageForClientDoesNotCopyHeadersIntoMessageProperties() {
+        HeaderFilterStrategy headerFilterStrategy = new CxfHeaderFilterStrategy();
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody("hello world");
+        exchange.getMessage().setHeader("MyHeader", "myValue");
+        exchange.getMessage().setHeader("CamelMyHeader", "camelValue");
+
+        Message message = CxfMessageHelper.getCxfInMessage(headerFilterStrategy, exchange, true);
+
+        verifyHeadersAreNotMessageProperties(message);
+    }
+
+    private void verifyHeadersAreNotMessageProperties(Message message) {
+        Map<String, List<String>> headers = CastUtils.cast((Map<?, ?>) message.get(Message.PROTOCOL_HEADERS));
+        assertNotNull(headers, "The protocol headers must be present");
+        // the header filter strategy passes this header to CXF as a protocol header
+        verifyHeader(headers, "MyHeader", "myValue");
+        // and filters the Camel headers
+        assertNull(headers.get("CamelMyHeader"), "A filtered header must not be a protocol header");
+
+        assertNull(message.get("MyHeader"), "A Camel header must not be a property of the CXF message");
+        assertNull(message.getContextualProperty("MyHeader"),
+                "A Camel header must not be a contextual property of the CXF message");
+        assertNull(message.get("CamelMyHeader"), "A Camel header must not be a property of the CXF message");
+    }
+
+    @Test
+    public void testGetCxfInMessageKeepsContentTypeAndResponseCode() {
+        HeaderFilterStrategy headerFilterStrategy = new CxfHeaderFilterStrategy();
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody("hello world");
+        exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "text/xml; charset=UTF-8");
+        exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 500);
+
+        Message message = CxfMessageHelper.getCxfInMessage(headerFilterStrategy, exchange, true);
+
+        assertEquals("text/xml; charset=UTF-8", message.get(Message.CONTENT_TYPE),
+                "The Content-Type header must be the content type of the CXF message");
+        assertEquals(500, message.get(Message.RESPONSE_CODE),
+                "The CamelHttpResponseCode header must be the response code of the CXF message");
+    }
+
     private String toString(InputStream is) throws IOException {
         StringBuilder out = new StringBuilder();
         CachedOutputStream os = new CachedOutputStream();

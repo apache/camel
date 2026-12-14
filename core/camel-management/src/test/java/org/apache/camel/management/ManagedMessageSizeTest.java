@@ -48,10 +48,10 @@ public class ManagedMessageSizeTest extends ManagementTestSupport {
         getMockEndpoint("mock:result").expectedMessageCount(2);
 
         String body1 = "Hello World";
-        template.sendBodyAndHeader("seda:start", body1, "myHeader", "myValue");
+        template.sendBodyAndHeader("direct:start", body1, "myHeader", "myValue");
 
         String body2 = "Bye World";
-        template.sendBodyAndHeader("seda:start", body2, "myHeader", "myValue");
+        template.sendBodyAndHeader("direct:start", body2, "myHeader", "myValue");
 
         assertMockEndpointsSatisfied();
 
@@ -60,9 +60,9 @@ public class ManagedMessageSizeTest extends ManagementTestSupport {
 
         List<RuntimeEndpointRegistry.Statistic> stats = context.getRuntimeEndpointRegistry().getEndpointStatistics();
 
-        // find the input endpoint (seda:start, direction "in")
+        // find the input endpoint (direct:start, direction "in")
         RuntimeEndpointRegistry.Statistic inputStat = stats.stream()
-                .filter(s -> "in".equals(s.getDirection()) && s.getUri().contains("seda://start"))
+                .filter(s -> "in".equals(s.getDirection()) && s.getUri().contains("direct://start"))
                 .findFirst()
                 .orElse(null);
 
@@ -92,7 +92,7 @@ public class ManagedMessageSizeTest extends ManagementTestSupport {
         getMockEndpoint("mock:result").expectedMessageCount(1);
 
         String body = "Hello World";
-        template.sendBody("seda:start", body);
+        template.sendBody("direct:start", body);
 
         assertMockEndpointsSatisfied();
 
@@ -112,7 +112,7 @@ public class ManagedMessageSizeTest extends ManagementTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                from("seda:start").routeId("route1")
+                from("direct:start").routeId("route1")
                         .to("mock:result");
             }
         };

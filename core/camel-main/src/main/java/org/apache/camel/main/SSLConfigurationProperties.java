@@ -594,7 +594,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The key store with the private key and certificate of this application, as a resource: classpath:name (the
-     * default when there is no prefix), file:name, http:url, or ref:name to use a KeyStore bean from the registry.
+     * default when there is no prefix), file:name, http:url, or ref:name to use a KeyStore bean from the registry. Use
+     * a Vault placeholder for inline PEM or Base64 key material rather than embedding private-key material.
      */
     public SSLConfigurationProperties withKeyStore(String keyStore) {
         this.keyStore = keyStore;

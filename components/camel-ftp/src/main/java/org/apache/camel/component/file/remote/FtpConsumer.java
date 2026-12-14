@@ -68,6 +68,14 @@ public class FtpConsumer extends RemoteFileConsumer<FTPFile> {
 
     @Override
     protected void doStart() throws Exception {
+        // the file is downloaded as a stream only without a localWorkDirectory: fail at start rather than at each poll
+        RemoteFileConfiguration config = (RemoteFileConfiguration) endpoint.getConfiguration();
+        if (config.isStreamDownload() && config.isStepwise()
+                && ObjectHelper.isEmpty(endpoint.getLocalWorkDirectory())) {
+            throw new IllegalArgumentException(
+                    "The options streamDownload and stepwise cannot both be enabled for ftp and ftps: set stepwise=false to"
+                                               + " use streamDownload");
+        }
         // turn off scheduler first, so autoCreate is handled before scheduler
         // starts
         boolean startScheduler = isStartScheduler();

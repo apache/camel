@@ -26,6 +26,7 @@ import java.util.Set;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -329,7 +330,7 @@ class YamlCompletionTest {
 
     @Test
     void keyCompletionReturnsKafkaEndpointOptions() {
-        List<AutocompletePopup.CompletionItem> items = provideKeyCompletions("kafka", "producer");
+        List<CompletionItem> items = provideKeyCompletions("kafka", "producer");
 
         assertThat(items).isNotEmpty();
         assertThat(items).anyMatch(i -> i.key().equals("brokers"));
@@ -342,7 +343,7 @@ class YamlCompletionTest {
 
     @Test
     void keyCompletionIncludesPathOptions() {
-        List<AutocompletePopup.CompletionItem> items = provideKeyCompletions("kafka", "producer");
+        List<CompletionItem> items = provideKeyCompletions("kafka", "producer");
 
         // "topic" is a path option in kafka, should appear in completion
         assertThat(items).anyMatch(i -> i.key().equals("topic"));
@@ -350,7 +351,7 @@ class YamlCompletionTest {
 
     @Test
     void keyCompletionFiltersConsumerOnlyOptions() {
-        List<AutocompletePopup.CompletionItem> items = provideKeyCompletions("kafka", "producer");
+        List<CompletionItem> items = provideKeyCompletions("kafka", "producer");
 
         // consumer-only options should not appear for a producer
         ComponentModel model = catalog.componentModel("kafka");
@@ -370,7 +371,7 @@ class YamlCompletionTest {
 
     @Test
     void keyCompletionShowsConsumerOptionsForConsumer() {
-        List<AutocompletePopup.CompletionItem> items = provideKeyCompletions("kafka", "consumer");
+        List<CompletionItem> items = provideKeyCompletions("kafka", "consumer");
 
         // should include consumer options
         ComponentModel model = catalog.componentModel("kafka");
@@ -390,7 +391,7 @@ class YamlCompletionTest {
 
     @Test
     void keyCompletionSortedNonDeprecatedFirst() {
-        List<AutocompletePopup.CompletionItem> items = provideKeyCompletions("kafka", "producer");
+        List<CompletionItem> items = provideKeyCompletions("kafka", "producer");
 
         int lastNonDeprecatedIdx = -1;
         int firstDeprecatedIdx = items.size();
@@ -410,7 +411,7 @@ class YamlCompletionTest {
 
     @Test
     void valueCompletionReturnsBooleanValues() {
-        List<AutocompletePopup.CompletionItem> items = provideValueCompletions("kafka", "autoCommitEnable");
+        List<CompletionItem> items = provideValueCompletions("kafka", "autoCommitEnable");
 
         assertThat(items).anyMatch(i -> i.key().equals("true"));
         assertThat(items).anyMatch(i -> i.key().equals("false"));
@@ -418,7 +419,7 @@ class YamlCompletionTest {
 
     @Test
     void valueCompletionReturnsEnumValues() {
-        List<AutocompletePopup.CompletionItem> items = provideValueCompletions("kafka", "compressionCodec");
+        List<CompletionItem> items = provideValueCompletions("kafka", "compressionCodec");
 
         assertThat(items).anyMatch(i -> i.key().equals("none"));
         assertThat(items).anyMatch(i -> i.key().equals("gzip"));
@@ -428,7 +429,7 @@ class YamlCompletionTest {
     void autoOffsetResetIsStringOptionWithNoEnumCompletions() {
         // autoOffsetReset is intentionally a free-form string (no fixed enum) because Kafka 4.0
         // introduced by_duration:<ISO-8601 duration> which cannot be expressed as a fixed enum value
-        List<AutocompletePopup.CompletionItem> items = provideValueCompletions("kafka", "autoOffsetReset");
+        List<CompletionItem> items = provideValueCompletions("kafka", "autoOffsetReset");
         assertThat(items).isEmpty();
     }
 
@@ -446,7 +447,7 @@ class YamlCompletionTest {
                 "myapp.timeout=30000",
                 ""));
 
-        List<AutocompletePopup.CompletionItem> items = loadPlaceholders(tempDir);
+        List<CompletionItem> items = loadPlaceholders(tempDir);
 
         assertThat(items).hasSize(3);
         assertThat(items).anyMatch(i -> i.key().equals("{{kafka.brokers}}"));
@@ -469,7 +470,7 @@ class YamlCompletionTest {
                 "valid.key=value",
                 ""));
 
-        List<AutocompletePopup.CompletionItem> items = loadPlaceholders(tempDir);
+        List<CompletionItem> items = loadPlaceholders(tempDir);
 
         assertThat(items).hasSize(1);
         assertThat(items.get(0).key()).isEqualTo("{{valid.key}}");
@@ -477,7 +478,7 @@ class YamlCompletionTest {
 
     @Test
     void loadPlaceholdersReturnsEmptyForNoPropertiesFiles() {
-        List<AutocompletePopup.CompletionItem> items = loadPlaceholders(tempDir);
+        List<CompletionItem> items = loadPlaceholders(tempDir);
         assertThat(items).isEmpty();
     }
 
@@ -612,7 +613,7 @@ class YamlCompletionTest {
 
     @Test
     void componentCompletionForFromExcludesProducerOnly() {
-        List<AutocompletePopup.CompletionItem> items = provideComponentCompletions("consumer");
+        List<CompletionItem> items = provideComponentCompletions("consumer");
 
         // timer is consumer-only — should be in the list
         assertThat(items).anyMatch(i -> i.key().equals("timer"));
@@ -622,7 +623,7 @@ class YamlCompletionTest {
 
     @Test
     void componentCompletionForToExcludesConsumerOnly() {
-        List<AutocompletePopup.CompletionItem> items = provideComponentCompletions("producer");
+        List<CompletionItem> items = provideComponentCompletions("producer");
 
         // log is producer-only — should be in the list
         assertThat(items).anyMatch(i -> i.key().equals("log"));
@@ -632,8 +633,8 @@ class YamlCompletionTest {
 
     @Test
     void componentCompletionIncludesBothRoles() {
-        List<AutocompletePopup.CompletionItem> consumerItems = provideComponentCompletions("consumer");
-        List<AutocompletePopup.CompletionItem> producerItems = provideComponentCompletions("producer");
+        List<CompletionItem> consumerItems = provideComponentCompletions("consumer");
+        List<CompletionItem> producerItems = provideComponentCompletions("producer");
 
         // kafka supports both — should be in both lists
         assertThat(consumerItems).anyMatch(i -> i.key().equals("kafka"));
@@ -642,7 +643,7 @@ class YamlCompletionTest {
 
     @Test
     void componentCompletionHasDescriptions() {
-        List<AutocompletePopup.CompletionItem> items = provideComponentCompletions("producer");
+        List<CompletionItem> items = provideComponentCompletions("producer");
 
         var kafka = items.stream().filter(i -> i.key().equals("kafka")).findFirst();
         assertThat(kafka).isPresent();
@@ -653,7 +654,7 @@ class YamlCompletionTest {
 
     @Test
     void componentCompletionFilterMatchesLabels() {
-        List<AutocompletePopup.CompletionItem> items = provideComponentCompletions("producer");
+        List<CompletionItem> items = provideComponentCompletions("producer");
 
         // simulate typing "cloud" — should match components labeled "cloud"
         var popup = new AutocompletePopup(items, "", "");
@@ -667,7 +668,7 @@ class YamlCompletionTest {
 
     @Test
     void requiredOptionsAreSortedFirst() {
-        List<AutocompletePopup.CompletionItem> items = provideKeyCompletions("jms", "producer");
+        List<CompletionItem> items = provideKeyCompletions("jms", "producer");
 
         // find first required and first non-required
         int firstRequired = -1;
@@ -692,7 +693,7 @@ class YamlCompletionTest {
 
     @Test
     void jmsDestinationNameIncluded() {
-        List<AutocompletePopup.CompletionItem> items = provideKeyCompletions("jms", "producer");
+        List<CompletionItem> items = provideKeyCompletions("jms", "producer");
 
         // destinationName is a path option — should be included
         assertThat(items).anyMatch(i -> i.key().equals("destinationName"));
@@ -748,7 +749,7 @@ class YamlCompletionTest {
     @Test
     void existingParametersFilteredFromCompletions() {
         Set<String> existing = Set.of("brokers", "topic");
-        List<AutocompletePopup.CompletionItem> items = provideKeyCompletions("kafka", "producer", existing);
+        List<CompletionItem> items = provideKeyCompletions("kafka", "producer", existing);
 
         assertThat(items).noneMatch(i -> i.key().equals("brokers"));
         assertThat(items).noneMatch(i -> i.key().equals("topic"));
@@ -1325,7 +1326,7 @@ class YamlCompletionTest {
             viewer.editState().moveCursorDown();
         }
 
-        AutocompletePopup.CompletionItem item = new AutocompletePopup.CompletionItem(
+        CompletionItem item = new CompletionItem(
                 "expression", "The expression", "object", null, false, null, "common", true);
         viewer.completion().insertYamlCompletion(item, false, "          ");
 
@@ -1354,7 +1355,7 @@ class YamlCompletionTest {
             viewer.editState().moveCursorDown();
         }
 
-        AutocompletePopup.CompletionItem item = new AutocompletePopup.CompletionItem(
+        CompletionItem item = new CompletionItem(
                 "streaming", "Enable streaming", "boolean", "false", false, null, "common");
         viewer.completion().insertYamlCompletion(item, false, "          ");
 
@@ -1388,7 +1389,7 @@ class YamlCompletionTest {
             viewer.editState().moveCursorDown();
         }
 
-        AutocompletePopup.CompletionItem item = new AutocompletePopup.CompletionItem(
+        CompletionItem item = new CompletionItem(
                 "steps", "Steps", "array", null, false, null, "common");
         viewer.completion().insertYamlCompletion(item, false, "            ");
 
@@ -1456,13 +1457,13 @@ class YamlCompletionTest {
             viewer.editState().moveCursorDown();
         }
 
-        AutocompletePopup.CompletionItem expressionItem = new AutocompletePopup.CompletionItem(
+        CompletionItem expressionItem = new CompletionItem(
                 "expression", "The expression", "object", null, false, null, "common", true);
         viewer.completion().insertYamlCompletion(expressionItem, false, "          ");
 
         // cursor now sits on the auto-inserted (whitespace-only, but real) child line
         String childLine = viewer.editState().getLine(viewer.editState().cursorRow());
-        AutocompletePopup.CompletionItem constantItem = new AutocompletePopup.CompletionItem(
+        CompletionItem constantItem = new CompletionItem(
                 "constant", "A fixed value", "object", null, false, null, "language,core");
         viewer.completion().insertYamlCompletion(constantItem, false, childLine);
 
@@ -1548,7 +1549,7 @@ class YamlCompletionTest {
         String currentLine = viewer.editState().getLine(viewer.editState().cursorRow());
         assertThat(currentLine.length()).isEqualTo(12);
 
-        AutocompletePopup.CompletionItem beanItem = new AutocompletePopup.CompletionItem(
+        CompletionItem beanItem = new CompletionItem(
                 "bean", "Invokes a method on a bean", "object", null, false, null, "eip,endpoint");
         viewer.completion().insertYamlCompletion(beanItem, false, currentLine, true, viewer.editState().cursorCol());
 
@@ -1626,37 +1627,37 @@ class YamlCompletionTest {
 
     // --- Helpers that replicate SourceTab logic for testing ---
 
-    private List<AutocompletePopup.CompletionItem> provideKeyCompletions(String componentName, String role) {
+    private List<CompletionItem> provideKeyCompletions(String componentName, String role) {
         return provideKeyCompletions(componentName, role, Set.of());
     }
 
-    private List<AutocompletePopup.CompletionItem> provideKeyCompletions(
+    private List<CompletionItem> provideKeyCompletions(
             String componentName, String role, Set<String> existingKeys) {
         ComponentModel model = catalog.componentModel(componentName);
         if (model == null) {
             return List.of();
         }
         boolean isConsumer = "consumer".equals(role);
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         for (ComponentModel.EndpointOptionModel opt : model.getEndpointOptions()) {
             if (includeEndpointOption(opt, isConsumer)) {
                 if (!existingKeys.contains(opt.getName()) || opt.isMultiValue()) {
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             opt.getName(), opt.getDescription(), opt.getType(),
                             opt.getDefaultValue(), opt.isDeprecated(), opt.getDeprecationNote(),
                             opt.getGroup(), opt.isRequired()));
                 }
             }
         }
-        items.sort(Comparator.comparing(AutocompletePopup.CompletionItem::deprecated)
+        items.sort(Comparator.comparing(CompletionItem::deprecated)
                 .thenComparing(ci -> !ci.required())
-                .thenComparing(AutocompletePopup.CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
+                .thenComparing(CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
         return items;
     }
 
-    private List<AutocompletePopup.CompletionItem> provideComponentCompletions(String role) {
+    private List<CompletionItem> provideComponentCompletions(String role) {
         boolean isConsumer = "consumer".equals(role);
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         for (String name : catalog.findComponentNames()) {
             ComponentModel model = catalog.componentModel(name);
             if (model == null) {
@@ -1672,12 +1673,12 @@ class YamlCompletionTest {
             String firstLabel = labels != null && !labels.isEmpty()
                     ? labels.split(",")[0].trim()
                     : "component";
-            items.add(new AutocompletePopup.CompletionItem(
+            items.add(new CompletionItem(
                     model.getScheme(), model.getDescription(), firstLabel,
                     null, model.isDeprecated(), model.getDeprecationNote(),
                     labels));
         }
-        items.sort(Comparator.comparing(AutocompletePopup.CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
+        items.sort(Comparator.comparing(CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
         return items;
     }
 
@@ -1696,7 +1697,7 @@ class YamlCompletionTest {
         }
     }
 
-    private List<AutocompletePopup.CompletionItem> provideValueCompletions(String componentName, String optionName) {
+    private List<CompletionItem> provideValueCompletions(String componentName, String optionName) {
         ComponentModel model = catalog.componentModel(componentName);
         if (model == null) {
             return List.of();
@@ -1710,23 +1711,23 @@ class YamlCompletionTest {
             }
         }
 
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+        List<CompletionItem> items = new ArrayList<>();
         if (opt != null) {
             List<String> enums = opt.getEnums();
             if (enums != null && !enums.isEmpty()) {
                 for (String value : enums) {
                     boolean isDefault = value.equals(String.valueOf(opt.getDefaultValue()));
-                    items.add(new AutocompletePopup.CompletionItem(
+                    items.add(new CompletionItem(
                             value, opt.getDescription(), opt.getType(),
                             isDefault ? value : opt.getDefaultValue(),
                             false, null, opt.getGroup()));
                 }
             } else if ("boolean".equalsIgnoreCase(opt.getType())
                     || "java.lang.Boolean".equals(opt.getJavaType())) {
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "true", opt.getDescription(), "boolean", opt.getDefaultValue(),
                         false, null, opt.getGroup()));
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         "false", opt.getDescription(), "boolean", opt.getDefaultValue(),
                         false, null, opt.getGroup()));
             }
@@ -1734,8 +1735,8 @@ class YamlCompletionTest {
         return items;
     }
 
-    private List<AutocompletePopup.CompletionItem> loadPlaceholders(Path dir) {
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
+    private List<CompletionItem> loadPlaceholders(Path dir) {
+        List<CompletionItem> items = new ArrayList<>();
         try (var stream = Files.list(dir)) {
             stream.filter(p -> p.getFileName().toString().endsWith(".properties"))
                     .forEach(p -> {
@@ -1749,7 +1750,7 @@ class YamlCompletionTest {
                                 if (eq > 0) {
                                     String key = trimmed.substring(0, eq).trim();
                                     String value = trimmed.substring(eq + 1).trim();
-                                    items.add(new AutocompletePopup.CompletionItem(
+                                    items.add(new CompletionItem(
                                             "{{" + key + "}}", value, "placeholder",
                                             null, false, null, p.getFileName().toString()));
                                 }
@@ -1761,7 +1762,7 @@ class YamlCompletionTest {
         } catch (IOException e) {
             return List.of();
         }
-        items.sort(Comparator.comparing(AutocompletePopup.CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
+        items.sort(Comparator.comparing(CompletionItem::key, String.CASE_INSENSITIVE_ORDER));
         return items;
     }
 }

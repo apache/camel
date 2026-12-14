@@ -18,9 +18,18 @@ package org.apache.camel.component.mail;
 
 import java.util.concurrent.TimeUnit;
 
+import jakarta.mail.Folder;
+import jakarta.mail.Message;
+import jakarta.mail.Store;
+import jakarta.mail.internet.MimeMessage;
+
+import org.apache.camel.BindToRegistry;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.mail.Mailbox.MailboxUser;
 import org.apache.camel.component.mail.Mailbox.Protocol;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository;
+import org.apache.camel.test.junit6.CamelTestSupport;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 
@@ -29,9 +38,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Unit test for idempotent repository.
  */
-public class MailIdempotentRepositoryDuplicateNotRemoveTest extends MailIdempotentRepositoryDuplicateTest {
+public class MailIdempotentRepositoryDuplicateNotRemoveTest extends CamelTestSupport {
+    private static final MailboxUser jones
+            = Mailbox.getOrCreateUser("MailIdempotentRepositoryDuplicateNotRemoveTest-jones", "secret");
+
+    @BindToRegistry("myRepo")
+    MemoryIdempotentRepository myRepo = new MemoryIdempotentRepository();
 
     @Override
+    public void setupResources() throws Exception {
+        myRepo.start();
+        prepareMailbox();
+    }
+
     @Test
     public void testIdempotent() throws Exception {
         assertEquals(1, myRepo.getCacheSize());
@@ -42,7 +61,7 @@ public class MailIdempotentRepositoryDuplicateNotRemoveTest extends MailIdempote
 
         context.getRouteController().startRoute("foo");
 
-        MockEndpoint.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context, 5, TimeUnit.SECONDS);
 
         // windows need a little slack
         Awaitility.await().atMost(500, TimeUnit.MILLISECONDS)
@@ -50,6 +69,30 @@ public class MailIdempotentRepositoryDuplicateNotRemoveTest extends MailIdempote
 
         // they are not removed so we should have all 5 in the repo now
         assertEquals(5, myRepo.getCacheSize());
+    }
+
+    private void prepareMailbox() throws Exception {
+        // connect to mailbox
+        Mailbox.clearAll(jones);
+        JavaMailSender sender = new DefaultJavaMailSender();
+        Store store = sender.getSession().getStore("imap");
+        store.connect("localhost", Mailbox.getPort(Protocol.imap), jones.getLogin(), jones.getPassword());
+        Folder folder = store.getFolder("INBOX");
+        folder.open(Folder.READ_WRITE);
+        folder.expunge();
+
+        // inserts 5 new messages
+        Message[] messages = new Message[5];
+        for (int i = 0; i < 5; i++) {
+            messages[i] = new MimeMessage(sender.getSession());
+            messages[i].setText("Message " + i);
+            messages[i].setHeader("Message-ID", "myuid-" + i);
+        }
+        folder.appendMessages(messages);
+
+        // mark the message #3 as known
+        myRepo.add(folder.getMessages()[3].getHeader("Message-ID")[0]);
+        folder.close(true);
     }
 
     @Override

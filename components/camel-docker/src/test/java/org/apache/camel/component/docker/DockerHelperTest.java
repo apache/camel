@@ -16,6 +16,12 @@
  */
 package org.apache.camel.component.docker;
 
+import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
+import org.apache.camel.Message;
+import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.support.DefaultExchange;
+import org.apache.camel.support.DefaultMessage;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -60,6 +66,70 @@ public class DockerHelperTest {
         assertEquals("localhost:5000", DockerHelper.getServerAddressRegistryHost("localhost:5000"));
         assertNull(DockerHelper.getServerAddressRegistryHost(null));
         assertNull(DockerHelper.getServerAddressRegistryHost(" "));
+    }
+
+    @Test
+    void getPropertyWithTypeConversion() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.start();
+            Exchange exchange = new DefaultExchange(context);
+            Message message = new DefaultMessage(exchange);
+
+            DockerConfiguration configuration = new DockerConfiguration();
+            configuration.getParameters().put("initialRange", "60000");
+
+            // Test Long conversion from String
+            Long result = DockerHelper.getProperty(DockerConstants.DOCKER_INITIAL_RANGE, configuration, message, Long.class);
+            assertEquals(60000L, result);
+
+            // Test Integer conversion from String
+            configuration.getParameters().put("port", "2376");
+            Integer portResult = DockerHelper.getProperty(DockerConstants.DOCKER_PORT, configuration, message, Integer.class);
+            assertEquals(2376, portResult);
+
+            // Test Boolean conversion from String
+            configuration.getParameters().put("secure", "true");
+            Boolean secureResult
+                    = DockerHelper.getProperty(DockerConstants.DOCKER_SECURE, configuration, message, Boolean.class);
+            assertEquals(Boolean.TRUE, secureResult);
+        }
+    }
+
+    @Test
+    void getPropertyWithTypeConversionViaCamelContext() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.start();
+
+            DockerConfiguration configuration = new DockerConfiguration();
+            configuration.getParameters().put("initialRange", "60000");
+
+            // Test Long conversion from String via CamelContext overload
+            Long result
+                    = DockerHelper.getProperty(DockerConstants.DOCKER_INITIAL_RANGE, configuration, context, Long.class, null);
+            assertEquals(60000L, result);
+
+            // Test Integer conversion from String via CamelContext overload
+            configuration.getParameters().put("port", "2376");
+            Integer portResult
+                    = DockerHelper.getProperty(DockerConstants.DOCKER_PORT, configuration, context, Integer.class, null);
+            assertEquals(2376, portResult);
+
+            // Test Boolean conversion from String via CamelContext overload
+            configuration.getParameters().put("secure", "true");
+            Boolean secureResult
+                    = DockerHelper.getProperty(DockerConstants.DOCKER_SECURE, configuration, context, Boolean.class, null);
+            assertEquals(Boolean.TRUE, secureResult);
+
+            // Test default value when property is not set
+            Long defaultResult = DockerHelper.getProperty(DockerConstants.DOCKER_INITIAL_RANGE + "Missing", configuration,
+                    context, Long.class, 42L);
+            assertEquals(42L, defaultResult);
+
+            // Test null when property is not set and no default
+            Long nullResult = DockerHelper.getProperty(DockerConstants.DOCKER_INITIAL_RANGE + "Missing", configuration, context,
+                    Long.class, null);
+            assertNull(nullResult);
+        }
     }
 
 }

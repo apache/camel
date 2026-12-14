@@ -48,12 +48,20 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
     static String MDC_CAMEL_THREAD_ID = "camel.threadId";
     static String MDC_CAMEL_CONTEXT_ID = "camel.contextId";
 
+    // the headers of the trace ids that camel-telemetry writes with traceHeadersInclusion=true: they mirror
+    // Tracer.TRACE_HEADER and Tracer.SPAN_HEADER of camel-telemetry (camel-mdc does not depend on it), keep them in sync
+    static final String TRACE_ID_HEADER = "CAMEL_TRACE_ID";
+    static final String SPAN_ID_HEADER = "CAMEL_SPAN_ID";
+
     private static final Logger LOG = LoggerFactory.getLogger(MDCService.class);
 
     private CamelContext camelContext;
 
     private String customHeaders;
     private String customProperties;
+    // whether the custom headers select the trace id and span id headers, worked out when they are set
+    private boolean traceIdHeaderSelected;
+    private boolean spanIdHeaderSelected;
 
     @Override
     public CamelContext getCamelContext() {
@@ -71,6 +79,8 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
 
     public void setCustomHeaders(String customHeaders) {
         this.customHeaders = customHeaders;
+        this.traceIdHeaderSelected = isSelectedHeader(TRACE_ID_HEADER);
+        this.spanIdHeaderSelected = isSelectedHeader(SPAN_ID_HEADER);
     }
 
     public String getCustomProperties() {
@@ -90,7 +100,7 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
      * {@code camel.mdc.customExchangeHeaders} option.
      */
     public void setCustomExchangeHeaders(String customExchangeHeaders) {
-        this.customHeaders = customExchangeHeaders;
+        setCustomHeaders(customExchangeHeaders);
     }
 
     public String getCustomExchangeProperties() {
@@ -143,6 +153,7 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
                 } else {
                     userSelectedHeadersMDC(exchange, push);
                 }
+                traceIdsMDC(exchange, push);
             }
             if (getCustomProperties() != null) {
                 if (getCustomProperties().equals("*")) {
@@ -199,7 +210,7 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
                 MDC.put(MDC_CORRELATION_ID, corrId);
             }
             // Backward compatibility: this info may not be longer widely used
-            String breadcrumbId = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID, String.class);
+            String breadcrumbId = ExchangeHelper.getBreadcrumbId(exchange);
             if (breadcrumbId != null) {
                 MDC.put(MDC_BREADCRUMB_ID, breadcrumbId);
             }
@@ -218,7 +229,7 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
                 MDC.remove(MDC_CORRELATION_ID);
             }
             // Backward compatibility: this info may not be longer widely used
-            String breadcrumbId = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID, String.class);
+            String breadcrumbId = ExchangeHelper.getBreadcrumbId(exchange);
             if (breadcrumbId != null) {
                 MDC.remove(MDC_BREADCRUMB_ID);
             }
@@ -242,6 +253,59 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
                 mdcAction(exchange, customHeader, value, push);
             }
         }
+    }
+
+    // The tracer keeps the ids of its current span on the exchange. They are used for the selected CAMEL_TRACE_ID and
+    // CAMEL_SPAN_ID headers when the message has no CAMEL_TRACE_ID header (for example after removeHeaders or
+    // useOriginalMessage). A CAMEL_TRACE_ID header that is present wins, and then no kept id is used, not even for
+    // CAMEL_SPAN_ID, so the two ids in the MDC always come from the same place: a CAMEL_SPAN_ID key that an enclosing
+    // step took from the kept ids is removed when the message has a CAMEL_TRACE_ID header but no CAMEL_SPAN_ID header.
+    private void traceIdsMDC(Exchange exchange, boolean push) {
+        if (!push) {
+            // the step may have changed the header or the kept ids since they were set: remove the keys regardless
+            if (traceIdHeaderSelected) {
+                MDC.remove(TRACE_ID_HEADER);
+            }
+            if (spanIdHeaderSelected) {
+                MDC.remove(SPAN_ID_HEADER);
+            }
+            return;
+        }
+        if (exchange.getIn().getHeader(TRACE_ID_HEADER) != null) {
+            if (spanIdHeaderSelected && exchange.getIn().getHeader(SPAN_ID_HEADER) == null) {
+                MDC.remove(SPAN_ID_HEADER);
+            }
+            return;
+        }
+        String traceId = exchange.getProperty(ExchangePropertyKey.TELEMETRY_TRACE_ID, String.class);
+        if (traceId == null) {
+            return;
+        }
+        if (traceIdHeaderSelected) {
+            MDC.put(TRACE_ID_HEADER, traceId);
+        }
+        if (spanIdHeaderSelected) {
+            String spanId = exchange.getProperty(ExchangePropertyKey.TELEMETRY_SPAN_ID, String.class);
+            if (spanId != null) {
+                MDC.put(SPAN_ID_HEADER, spanId);
+            }
+        }
+    }
+
+    // whether the header is selected by the custom headers, by name, by a pattern or with "*"
+    private boolean isSelectedHeader(String header) {
+        if (customHeaders == null) {
+            return false;
+        }
+        if (customHeaders.equals("*")) {
+            return true;
+        }
+        for (String customHeader : customHeaders.split(",")) {
+            if (customHeader.contains("*") ? matches(customHeader, header) : customHeader.equals(header)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // filter returns a list of values matching the condition expressed in the filter.

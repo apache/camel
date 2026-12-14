@@ -51,6 +51,7 @@ public class XQueryExpressionReifier extends SingleInputTypedExpressionReifier<X
         return null;
     }
 
+    @Override
     protected Object[] createProperties() {
         Object[] properties = new Object[3];
         properties[0] = asResultType();

@@ -137,8 +137,23 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
     protected File sourcesOutputDir;
     @Parameter(defaultValue = "${project.basedir}/src/generated/resources")
     protected File resourcesOutputDir;
+    /**
+     * Whether the build fails when an option takes its description from Javadoc instead of the description of its
+     * {@code @Metadata} annotation (CAMEL-28308). A module turns this on once all its descriptions are in the
+     * annotations.
+     */
+    @Parameter(property = OptionDocsReport.STRICT_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsStrict;
+    /**
+     * Whether to list each option that takes its description from Javadoc, and those whose annotation and Javadoc have
+     * different texts (CAMEL-28308).
+     */
+    @Parameter(property = OptionDocsReport.REPORT_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsReport;
 
     private IndexView indexView;
+    // where the descriptions of the options come from (CAMEL-28308)
+    private final OptionDocsReport optionDocs = new OptionDocsReport();
     private final Map<String, JavaClassSource> sources = new HashMap<>();
 
     @Inject
@@ -216,6 +231,8 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
         for (ClassInfo element : springElements) {
             processModelClass(element);
         }
+
+        optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
     }
 
     private void processModelClass(ClassInfo element) throws MojoExecutionException {
@@ -1550,8 +1567,34 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
         return loadClass(superClassName).isAssignableFrom(classElement);
     }
 
+    /**
+     * Finds the description of an option: the description of its {@code @Metadata} annotation, else the Javadoc of its
+     * fluent builder method. Records in {@link #optionDocs} which of the two the description comes from (CAMEL-28308).
+     */
     private String findJavaDoc(
             Field fieldElement, String fieldName, String name, Class<?> classElement, boolean builderPattern) {
+        String doc = findMetadataDescription(fieldElement, fieldName, classElement);
+        if (!Strings.isNullOrEmpty(doc)) {
+            if (optionDocsReport && builderPattern && hasJavaSource(classElement)) {
+                optionDocs.both(classElement.getName(), fieldName, doc, findBuilderJavaDoc(fieldName, name, classElement));
+            }
+            return doc;
+        }
+
+        // fallback to fluent builder javadoc
+        if (builderPattern) {
+            doc = findBuilderJavaDoc(fieldName, name, classElement);
+            if (doc != null) {
+                optionDocs.javadocOnly(classElement.getName(), fieldName,
+                        "fluent builder " + classElement.getName() + "#" + fieldName);
+                return doc;
+            }
+        }
+
+        return "";
+    }
+
+    private static String findMetadataDescription(Field fieldElement, String fieldName, Class<?> classElement) {
         // prefer @Metadata(description) on setter method as subclasses can override with specific descriptions
         String setterName = "set" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
         for (Method method : classElement.getMethods()) {
@@ -1576,23 +1619,22 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
                 }
             }
         }
+        return null;
+    }
 
-        // fallback to fluent builder javadoc
-        if (builderPattern) {
-            JavaClassSource source = javaClassSource(classElement.getName());
-            if (name != null && !name.equals(fieldName)) {
-                String doc = getDoc(source, name);
-                if (doc != null) {
-                    return doc;
-                }
-            }
-            String doc = getDoc(source, fieldName);
+    private String findBuilderJavaDoc(String fieldName, String name, Class<?> classElement) {
+        JavaClassSource source = javaClassSource(classElement.getName());
+        if (name != null && !name.equals(fieldName)) {
+            String doc = getDoc(source, name);
             if (doc != null) {
                 return doc;
             }
         }
+        return getDoc(source, fieldName);
+    }
 
-        return "";
+    private boolean hasJavaSource(Class<?> classElement) {
+        return sources.containsKey(classElement.getName()) || Files.isRegularFile(javaSourceFile(classElement.getName()));
     }
 
     private String getDoc(JavaClassSource source, String name) {
@@ -1626,8 +1668,7 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
 
     private JavaClassSource doParseJavaClassSource(String className) {
         try {
-            Path srcDir = project.getBasedir().toPath().resolve("src/main/java");
-            Path file = srcDir.resolve(className.replace('.', '/') + ".java");
+            Path file = javaSourceFile(className);
 
             String fileContent = new String(Files.readAllBytes(file));
 
@@ -1635,6 +1676,10 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
         } catch (IOException e) {
             throw new RuntimeException("Unable to parse java class " + className, e);
         }
+    }
+
+    private Path javaSourceFile(String className) {
+        return project.getBasedir().toPath().resolve("src/main/java").resolve(className.replace('.', '/') + ".java");
     }
 
     private static String getTypeName(Type fieldType) {

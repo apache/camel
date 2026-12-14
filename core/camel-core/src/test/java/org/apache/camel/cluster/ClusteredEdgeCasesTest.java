@@ -69,15 +69,18 @@ public class ClusteredEdgeCasesTest {
                 from("seda:foo").routeId("foo").routePolicy(policy).to("mock:foo");
             }
         });
+        // the policy schedules the initial delay when the CamelContext has started, so the time is taken before that
+        long started = System.nanoTime();
         context.start();
         try {
             cs.getView().setLeader(true);
 
-            // the route must not start before the initial delay has elapsed
-            await().during(1, TimeUnit.SECONDS).atMost(2, TimeUnit.SECONDS).untilAsserted(
-                    () -> assertEquals(ServiceStatus.Stopped, context.getRouteController().getRouteStatus("foo")));
-            await().atMost(10, TimeUnit.SECONDS).untilAsserted(
+            await().atMost(30, TimeUnit.SECONDS).untilAsserted(
                     () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo")));
+            // the route must not start before the initial delay has elapsed (checked afterwards, as a slow machine can
+            // delay the check of the status for longer than the initial delay)
+            long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+            assertTrue(elapsed >= 3000, "The route started after " + elapsed + " ms, before the initial delay of 3000 ms");
         } finally {
             context.stop();
         }
@@ -185,7 +188,7 @@ public class ClusteredEdgeCasesTest {
             cs.getView().setLeader(false);
             await().atMost(10, TimeUnit.SECONDS).untilAsserted(
                     () -> assertEquals(ServiceStatus.Stopped, context.getRouteController().getRouteStatus("bar")));
-            await().during(1, TimeUnit.SECONDS).atMost(2, TimeUnit.SECONDS).untilAsserted(
+            await().during(1, TimeUnit.SECONDS).atMost(10, TimeUnit.SECONDS).untilAsserted(
                     () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo")));
         } finally {
             context.stop();
@@ -375,7 +378,7 @@ public class ClusteredEdgeCasesTest {
             cs.getView().setLeader(false);
             await().atMost(10, TimeUnit.SECONDS).untilAsserted(
                     () -> assertEquals(ServiceStatus.Stopped, context.getRouteController().getRouteStatus("bar")));
-            await().during(1, TimeUnit.SECONDS).atMost(2, TimeUnit.SECONDS).untilAsserted(
+            await().during(1, TimeUnit.SECONDS).atMost(10, TimeUnit.SECONDS).untilAsserted(
                     () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo")));
         } finally {
             context.stop();

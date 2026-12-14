@@ -30,6 +30,8 @@ import com.azure.resourcemanager.appservice.models.AppSetting;
 import com.azure.resourcemanager.appservice.models.FunctionApp;
 import com.azure.resourcemanager.appservice.models.FunctionAppBasic;
 import com.azure.resourcemanager.appservice.models.FunctionEnvelope;
+import com.azure.resourcemanager.appservice.models.WebAppBase;
+import com.azure.resourcemanager.storage.models.StorageAccount;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
@@ -311,6 +313,7 @@ public class FunctionsProducer extends DefaultProducer {
         String resourceGroup = configProxy.getResourceGroup(exchange);
         String location = configProxy.getLocation(exchange);
         String runtime = configProxy.getRuntime(exchange);
+        String runtimeVersion = configProxy.getRuntimeVersion(exchange);
         String storageConnectionString = configProxy.getStorageConnectionString(exchange);
 
         if (ObjectHelper.isEmpty(location)) {
@@ -320,45 +323,43 @@ public class FunctionsProducer extends DefaultProducer {
             throw new IllegalArgumentException("Storage connection string is required for createFunctionApp operation");
         }
 
-        // Build the function app - create base then update with settings
-        FunctionApp app = appServiceManager.functionApps()
+        // Build the function app using withExistingStorageAccount to avoid SDK creating a new STANDARD_LRS account.
+        // Parse the account name from the connection string to look up the existing storage account.
+        // The connection string format is: DefaultEndpointsProtocol=...;AccountName=NAME;AccountKey=...
+        String accountName = parseAccountNameFromConnectionString(storageConnectionString);
+        StorageAccount storageAccount = appServiceManager.storageManager()
+                .storageAccounts()
+                .getByResourceGroup(resourceGroup, accountName);
+        if (storageAccount == null) {
+            throw new IllegalArgumentException(
+                    String.format("Storage account '%s' not found in resource group '%s'", accountName, resourceGroup));
+        }
+
+        // withAppSetting() returns WebAppBase.DefinitionStages.WithCreate<FunctionApp> (supertype of
+        // FunctionApp.DefinitionStages.WithCreate), so declare definition with the broader type.
+        WebAppBase.DefinitionStages.WithCreate<FunctionApp> definition = appServiceManager.functionApps()
                 .define(functionAppName)
                 .withRegion(location)
                 .withExistingResourceGroup(resourceGroup)
                 .withNewConsumptionPlan()
-                .withRuntimeVersion("~4")
-                .create();
+                .withRuntimeVersion(runtimeVersion)
+                .withExistingStorageAccount(storageAccount)
+                // Set AzureWebJobsStorage so the app uses the given connection string directly;
+                // the SDK would otherwise derive its own connection string from the storage account keys.
+                .withAppSetting("AzureWebJobsStorage", storageConnectionString);
 
-        // Update with app settings after creation
+        // Set FUNCTIONS_WORKER_RUNTIME when a language runtime is configured
         if ("java".equalsIgnoreCase(runtime)) {
-            app.update()
-                    .withAppSetting("AzureWebJobsStorage", storageConnectionString)
-                    .withAppSetting("FUNCTIONS_WORKER_RUNTIME", "java")
-                    .apply();
+            definition = definition.withAppSetting("FUNCTIONS_WORKER_RUNTIME", "java");
         } else if ("node".equalsIgnoreCase(runtime)) {
-            app.update()
-                    .withAppSetting("AzureWebJobsStorage", storageConnectionString)
-                    .withAppSetting("FUNCTIONS_WORKER_RUNTIME", "node")
-                    .apply();
+            definition = definition.withAppSetting("FUNCTIONS_WORKER_RUNTIME", "node");
         } else if ("python".equalsIgnoreCase(runtime)) {
-            app.update()
-                    .withAppSetting("AzureWebJobsStorage", storageConnectionString)
-                    .withAppSetting("FUNCTIONS_WORKER_RUNTIME", "python")
-                    .apply();
+            definition = definition.withAppSetting("FUNCTIONS_WORKER_RUNTIME", "python");
         } else if ("dotnet".equalsIgnoreCase(runtime)) {
-            app.update()
-                    .withAppSetting("AzureWebJobsStorage", storageConnectionString)
-                    .withAppSetting("FUNCTIONS_WORKER_RUNTIME", "dotnet")
-                    .apply();
-        } else {
-            // Default
-            app.update()
-                    .withAppSetting("AzureWebJobsStorage", storageConnectionString)
-                    .apply();
+            definition = definition.withAppSetting("FUNCTIONS_WORKER_RUNTIME", "dotnet");
         }
 
-        // Refresh the app to get updated state
-        app = appServiceManager.functionApps().getByResourceGroup(resourceGroup, functionAppName);
+        FunctionApp app = definition.create();
 
         Message message = exchange.getMessage();
         message.setBody(functionAppToMap(app));
@@ -713,5 +714,25 @@ public class FunctionsProducer extends DefaultProducer {
 
     private FunctionsConfiguration getConfiguration() {
         return getEndpoint().getConfiguration();
+    }
+
+    /**
+     * Parses the storage account name from an Azure storage connection string.
+     * <p>
+     * The expected format is: {@code DefaultEndpointsProtocol=...;AccountName=NAME;AccountKey=...}
+     *
+     * @param  connectionString         the Azure storage connection string
+     * @return                          the account name
+     * @throws IllegalArgumentException if the connection string does not contain an {@code AccountName} segment
+     */
+    static String parseAccountNameFromConnectionString(String connectionString) {
+        for (String segment : connectionString.split(";")) {
+            String trimmed = segment.trim();
+            if (trimmed.regionMatches(true, 0, "AccountName=", 0, "AccountName=".length())) {
+                return trimmed.substring("AccountName=".length());
+            }
+        }
+        throw new IllegalArgumentException(
+                "The storage connection string of createFunctionApp has no AccountName segment");
     }
 }

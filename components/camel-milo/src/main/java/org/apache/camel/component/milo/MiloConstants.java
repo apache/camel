@@ -32,8 +32,8 @@ public final class MiloConstants {
               javaType = "List")
     public static final String HEADER_NODE_IDS = "CamelMiloNodeIds";
     @Metadata(label = "producer",
-              description = "Whether the producer waits for the outcome of the write, method call or read, and sets it as"
-                            + " the body. It replaces the defaultAwaitWrites option.",
+              description = "Whether the producer waits for the outcome of a write or method call, and sets it as"
+                            + " the body. It replaces the defaultAwaitWrites option. Reads always wait.",
               javaType = "Boolean",
               applicableFor = SCHEME_CLIENT)
     public static final String HEADER_AWAIT = "CamelMiloAwait";

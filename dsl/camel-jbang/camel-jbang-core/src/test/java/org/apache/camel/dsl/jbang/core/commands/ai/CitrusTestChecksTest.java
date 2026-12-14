@@ -868,4 +868,176 @@ class CitrusTestChecksTest {
                     .as(endpoint).isEmpty();
         }
     }
+
+    @Test
+    void theBeansOfAJmsEndpoint() {
+        // qwen4's write (the local-model benchmark, Dec 2026): the connection factory set up in the endpoint
+        String model = """
+                name: stock-service-test
+                endpoints:
+                  - jms:
+                      name: stockQueue
+                      connectionFactory: "#class:org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory"
+                      connectionFactory.brokerURL: tcp://localhost:61616
+                      connectionFactory.user: artemis
+                      connectionFactory.password: artemis
+                      destination: stock
+                actions:
+                  - send:
+                      endpoint: stockQueue
+                      message:
+                        body:
+                          data: hello
+                """;
+        List<String> problems = CitrusTestChecks.validate(model);
+        assertThat(problems).hasSize(2);
+        assertThat(problems.get(0)).startsWith("Line 5: connectionFactory: #class:")
+                .contains("is not a bean of the test", "configuration: beans:", "docPage=configuration",
+                        "# deps: org.apache.artemis:artemis-jakarta-client:");
+        assertThat(problems.get(1)).startsWith("Line 6: connectionFactory.brokerURL, connectionFactory.user and"
+                                               + " connectionFactory.password are not keys of")
+                .contains("connectionFactory is the name of a bean of the test");
+
+        // the test the docs show passes, the bean and its client included
+        assertThat(CitrusTestChecks.validate(CitrusTestDocs.CONFIGURATION_EXAMPLE)).isEmpty();
+
+        // a bean of the Artemis client without the client: camel test run fails with a ClassNotFoundException
+        String noDeps = CitrusTestDocs.CONFIGURATION_EXAMPLE.substring(
+                CitrusTestDocs.CONFIGURATION_EXAMPLE.indexOf('\n') + 1);
+        assertThat(CitrusTestChecks.validate(noDeps)).singleElement().asString()
+                .startsWith("Line 5: Citrus has no JMS client of its own: camel test run cannot make the bean"
+                            + " artemisCF")
+                .endsWith("# deps: " + CitrusTestDocs.clientOf("org.apache.activemq.artemis.jms.client.X"));
+        // any version, and with other artifacts on the line
+        assertThat(CitrusTestChecks.validate("# deps: com.acme:x:1, org.apache.artemis:artemis-jakarta-client:2.50.0\n"
+                                             + noDeps))
+                .isEmpty();
+
+        // a connection factory that names no bean of the test
+        assertThat(CitrusTestChecks.validate(CitrusTestDocs.CONFIGURATION_EXAMPLE.replace(
+                "connectionFactory: artemisCF", "connectionFactory: myFactory")))
+                .singleElement().asString()
+                .startsWith("Line 16: connectionFactory: myFactory is not a bean of the test");
+    }
+
+    @Test
+    void theSelectOfAKafkaReceive() {
+        // qwen4's receive (the local-model benchmark, Dec 2026): an XPath expression, and Citrus failed at run time
+        String test = """
+                name: kafka-emails-test
+                endpoints:
+                  - kafka:
+                      name: emailsTopic
+                      topic: emails
+                      server: localhost:9092
+                actions:
+                  - receive:
+                      endpoint: emailsTopic
+                      select: //*[local-name()='orderId' and text()='ORD-2002']
+                      message:
+                        body:
+                          data: '{"orderId": "ORD-2002", "total": 42.5}'
+                """;
+        assertThat(CitrusTestChecks.validate(test)).singleElement().asString()
+                .startsWith("Line 10: select: //*[local-name()='orderId' and text()='ORD-2002'] is not a selector of a"
+                            + " Kafka record")
+                .contains("citrus_kafka_messageKey = 'ORD-1001' AND event-lookback-window = 'PT1M'");
+        // a key without the window Citrus needs
+        assertThat(CitrusTestChecks.validate(test.replace("//*[local-name()='orderId' and text()='ORD-2002']",
+                "\"citrus_kafka_messageKey = 'ORD-2002'\""))).hasSize(1);
+        // as the reference test selects: by key, and by a header
+        assertThat(CitrusTestChecks.validate(test.replace("//*[local-name()='orderId' and text()='ORD-2002']",
+                "\"citrus_kafka_messageKey = 'ORD-2002' AND event-lookback-window = 'PT1M'\""))).isEmpty();
+        assertThat(CitrusTestChecks.validate(test.replace("//*[local-name()='orderId' and text()='ORD-2002']",
+                "\"header-filter-key = 'id' AND header-filter-value = 'x' AND event-lookback-window = 'PT1M'\"")))
+                .isEmpty();
+        // selector: value: takes the same text (qwen4 wrote a JSONPath there)
+        String selector = test.replace("select: //*[local-name()='orderId' and text()='ORD-2002']",
+                "selector:\n        value: \"$.orderId == 'ORD-2002'\"");
+        assertThat(CitrusTestChecks.validate(selector)).singleElement().asString()
+                .startsWith("Line 11: selector: value: $.orderId == 'ORD-2002' is not a selector of a Kafka record");
+        assertThat(CitrusTestChecks.validate(selector.replace("\"$.orderId == 'ORD-2002'\"",
+                "\"citrus_kafka_messageKey = 'ORD-2002' AND event-lookback-window = 'PT1M'\""))).isEmpty();
+        // the select of another endpoint is its own business (a JMS message selector)
+        assertThat(CitrusTestChecks.validate(test.replace("  - kafka:", "  - jms:").replace("      topic: emails\n", "")
+                .replace("      server: localhost:9092\n", "      destination: emails\n")
+                .replace("//*[local-name()='orderId' and text()='ORD-2002']", "\"orderId = 'ORD-2002'\"")))
+                .isEmpty();
+    }
+
+    @Test
+    void theResourcesOfCamelCliRun(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("rest-code-first.camel.yaml"), "- from: {uri: timer:x}\n");
+        Files.writeString(dir.resolve("Order.java"), "record Order() {}\n");
+        String test = """
+                name: orders-api-test
+                actions:
+                  - camel:
+                      cli:
+                        run:
+                          integration:
+                            name: "rest-code-first"
+                            file: "../rest-code-first.camel.yaml"
+                          resources:
+                            - "../Order.java"
+                """;
+        assertThat(CitrusTestChecks.validate(test, dir, "test/orders-api.citrus.it.yaml")).singleElement().asString()
+                .startsWith("Line 10: resources: ../Order.java is not a file of the folder of the integration")
+                .endsWith("Write Order.java.");
+        assertThat(CitrusTestChecks.validate(test.replace("../Order.java", "Order.java"), dir,
+                "test/orders-api.citrus.it.yaml")).isEmpty();
+        // without the folder of the test, nothing is said
+        assertThat(CitrusTestChecks.validate(test)).isEmpty();
+    }
+
+    @Test
+    void theClientOfAnOpenapiAction() {
+        // qwen4's test (the local-model benchmark, Dec 2026): the receiveResponse without client did not load
+        String test = """
+                name: orders-api-test
+                variables:
+                  - name: id
+                    value: "ORD-1002"
+                actions:
+                  - openapi:
+                      specification: "http://localhost:8080/openapi"
+                      client: "http://localhost:8080"
+                      sendRequest:
+                        operation: "getOrder"
+                  - openapi:
+                      specification: "http://localhost:8080/openapi"
+                      receiveResponse:
+                        operation: "getOrder"
+                        status: "200"
+                """;
+        assertThat(CitrusTestChecks.validate(test)).singleElement().asString()
+                .isEqualTo("Line 13: an openapi action with receiveResponse needs client: next to specification, as"
+                           + " each openapi action names its own; Citrus cannot load the test without it");
+        String right = test.replace("      receiveResponse:",
+                "      client: \"http://localhost:8080\"\n      receiveResponse:");
+        assertThat(CitrusTestChecks.validate(right)).isEmpty();
+        // qwen4's next test (cctest4): the request and the response in one openapi action did not load either
+        String oneAction = """
+                name: orders-api-test
+                variables:
+                  - name: id
+                    value: ORD-1002
+                actions:
+                  - openapi:
+                      specification: "http://localhost:8080/openapi"
+                      client: "http://localhost:8080"
+                      sendRequest:
+                        operation: getOrder
+                      receiveResponse:
+                        operation: getOrder
+                        status: "200"
+                        schemaValidation: true
+                """;
+        assertThat(CitrusTestChecks.validate(oneAction)).singleElement().asString()
+                .isEqualTo("Line 11: an openapi action does one thing: sendRequest and receiveResponse are each an"
+                           + " openapi action of its own, with its own specification and client, such as - openapi:"
+                           + " {specification: ..., client: ..., sendRequest: {operation: getOrder}} and then -"
+                           + " openapi: {specification: ..., client: ..., receiveResponse: {operation: getOrder, status:"
+                           + " 200}}");
+    }
 }

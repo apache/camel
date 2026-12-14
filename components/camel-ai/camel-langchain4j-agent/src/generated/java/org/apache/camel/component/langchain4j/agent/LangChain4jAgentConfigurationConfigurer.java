@@ -39,6 +39,8 @@ public class LangChain4jAgentConfigurationConfigurer extends org.apache.camel.su
         case "customProvider": target.setCustomProvider(property(camelContext, java.lang.String.class, value)); return true;
         case "executetoolsconcurrently":
         case "executeToolsConcurrently": target.setExecuteToolsConcurrently(property(camelContext, java.lang.Boolean.class, value)); return true;
+        case "guardrailmaxretries":
+        case "guardrailMaxRetries": target.setGuardrailMaxRetries(property(camelContext, java.lang.Integer.class, value)); return true;
         case "guardrailtags":
         case "guardrailTags": target.setGuardrailTags(property(camelContext, java.lang.String.class, value)); return true;
         case "jsonschema":
@@ -89,6 +91,8 @@ public class LangChain4jAgentConfigurationConfigurer extends org.apache.camel.su
         case "customProvider": return java.lang.String.class;
         case "executetoolsconcurrently":
         case "executeToolsConcurrently": return java.lang.Boolean.class;
+        case "guardrailmaxretries":
+        case "guardrailMaxRetries": return java.lang.Integer.class;
         case "guardrailtags":
         case "guardrailTags": return java.lang.String.class;
         case "jsonschema":
@@ -140,6 +144,8 @@ public class LangChain4jAgentConfigurationConfigurer extends org.apache.camel.su
         case "customProvider": return target.getCustomProvider();
         case "executetoolsconcurrently":
         case "executeToolsConcurrently": return target.getExecuteToolsConcurrently();
+        case "guardrailmaxretries":
+        case "guardrailMaxRetries": return target.getGuardrailMaxRetries();
         case "guardrailtags":
         case "guardrailTags": return target.getGuardrailTags();
         case "jsonschema":

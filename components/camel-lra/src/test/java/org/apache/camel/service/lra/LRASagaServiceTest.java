@@ -168,6 +168,7 @@ public class LRASagaServiceTest extends CamelTestSupport {
     }
 
     private class AlternativeLRASagaService extends LRASagaService {
+        @Override
         protected LRAClient createLRAClient() {
             return new AlternativeLRAClient(this);
         }
@@ -187,6 +188,7 @@ public class LRASagaServiceTest extends CamelTestSupport {
             this.client = client;
         }
 
+        @Override
         protected LRAClient createLRAClient() {
             return client;
         }

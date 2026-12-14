@@ -31,7 +31,7 @@ The configuration properties for the Telemetry component are:
 |`traceCustomIdOnly`| false | When enabled, only trace routes and processors where the author explicitly assigned a custom ID. Routes without a custom `.routeId()` are excluded entirely — no route span, no processor spans, and no endpoint send spans are created within them. Within traced routes, only processors with a custom `.id()` produce spans (requires `traceProcessors=true`). This provides intent-based filtering: name the routes and steps you care about, and only those appear in your observability tool.
 | `excludePatterns` | | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to exclude from tracing. Spans matching these patterns will be disabled. If nothing is specified, no processors are excluded by default.
 | `includePatterns` | | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to explicitly include in a trace. Spans matching these patterns will be enabled. If nothing is specified, all processors are included by default.
-|`traceHeadersInclusion`| false | Add the generated telemetry `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` Exchange headers.
+|`traceHeadersInclusion`| false | Add the generated telemetry `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` Exchange headers. The ids of the current span are also kept on the exchange, so camel-mdc still has them when the message has lost the headers.
 |=======================================================================
 
 == Tracing structure
@@ -91,6 +91,8 @@ The component provide the possibility to exclude the trace of any component when
 === Exchange headers inclusion
 
 The component provide the possibility to include the generated `trace` and `span` into the Exchange header. These headers can be then used for any observability purposes, eg, included in MDC via `camel-mdc` component.
+
+The tracer writes the headers when the span of a route or an endpoint begins, and the message can lose them, for example after `removeHeaders("*")` or in an `onException` that uses `useOriginalMessage()`. The tracer therefore also keeps the ids of the current span on the exchange, and camel-mdc uses them for `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` when the message has no `CAMEL_TRACE_ID` header. The kept ids are not written back into the message. A header that is present takes precedence, so `CAMEL_SPAN_ID` is the id of the span that was current when the headers were last written: after a call to an endpoint, that is the span of the endpoint call. When processors are traced (`traceProcessors=true`), the `log` EIP logs the id of its own span. Logging inside other processors (such as `process` or `bean`) gets the id of the step's own span when the tracer was registered before camel-mdc (as Camel Main does), and the id of the enclosing span otherwise.
 
 === Component Span decoration
 

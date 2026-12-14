@@ -1,0 +1,8 @@
+{
+    "name": "Camel user outbound channel for reuse test",
+    "key": "userOutboundReuseChannel",
+    "channelType": "outbound",
+    "type": "camel",
+    "destination": "mock:reuseTestQueue",
+    "serializerType": "json"
+}

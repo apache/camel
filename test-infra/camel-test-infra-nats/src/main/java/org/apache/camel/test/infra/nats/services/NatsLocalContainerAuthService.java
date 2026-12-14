@@ -26,6 +26,7 @@ public class NatsLocalContainerAuthService extends NatsLocalContainerService imp
     private static final String USERNAME = "admin";
     private static final String PASSWORD = "password";
 
+    @Override
     protected GenericContainer initContainer(String imageName, String containerName) {
         GenericContainer container = super.initContainer(imageName, containerName);
 

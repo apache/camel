@@ -16,9 +16,11 @@
  */
 package org.apache.camel.processor.throttle;
 
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.ContextTestSupport;
+import org.apache.camel.Route;
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -37,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ThrottlingExceptionRoutePolicySuspendRouteTest extends ContextTestSupport {
 
-    private ThrottlingExceptionRoutePolicy policy;
+    private GatedPolicy policy;
 
     @Test
     void testSuspendedRouteStaysSuspendedWhenHalfOpen() throws Exception {
@@ -45,16 +47,17 @@ class ThrottlingExceptionRoutePolicySuspendRouteTest extends ContextTestSupport 
 
         // a failure opens the circuit, which suspends the consumer
         assertThrows(Exception.class, () -> template.sendBody("direct:start", "Kaboom"));
-        await().atMost(10, TimeUnit.SECONDS).until(consumer::isSuspended);
+        await().atMost(30, TimeUnit.SECONDS).until(consumer::isSuspended);
         assertEquals("opened", policy.getStateAsString());
 
         // the route is suspended (such as by an operator) while the circuit is open
         context.getRouteController().suspendRoute("foo");
         assertEquals(ServiceStatus.Suspended, context.getRouteController().getRouteStatus("foo"));
-        assertEquals("opened", policy.getStateAsString(), "The half open timer should not have fired yet");
+        assertEquals("opened", policy.getStateAsString(), "The half open check is held back until the test lets it go");
 
         // the half open timer fires, but the route must stay suspended
-        await().atMost(10, TimeUnit.SECONDS).until(() -> "half opened".equals(policy.getStateAsString()));
+        policy.gate.countDown();
+        await().atMost(30, TimeUnit.SECONDS).until(() -> "half opened".equals(policy.getStateAsString()));
         assertTrue(consumer.isSuspended(), "The consumer of the suspended route should not be resumed");
         assertEquals(ServiceStatus.Suspended, context.getRouteController().getRouteStatus("foo"));
 
@@ -73,9 +76,9 @@ class ThrottlingExceptionRoutePolicySuspendRouteTest extends ContextTestSupport 
             @Override
             public void configure() {
                 // open on the first failure, and only count failures in the last 100 millis, so the circuit closes on
-                // the first success after it has been half opened. Half open after 3 seconds, so the timer does not
-                // fire before the test has checked that the circuit is open, also on a slow machine
-                policy = new ThrottlingExceptionRoutePolicy(1, 100, 3000, null);
+                // the first success after it has been half opened. The half open check is held back by the gate of the
+                // policy, so that the test has checked that the circuit is open, also on a slow machine
+                policy = new GatedPolicy(1, 100, 100);
 
                 from("direct:start?block=false").routeId("foo").routePolicy(policy)
                         .filter(body().isEqualTo("Kaboom"))
@@ -84,5 +87,26 @@ class ThrottlingExceptionRoutePolicySuspendRouteTest extends ContextTestSupport 
                         .to("mock:result");
             }
         };
+    }
+
+    /**
+     * The policy, whose half open check waits until the test lets it go.
+     */
+    private static final class GatedPolicy extends ThrottlingExceptionRoutePolicy {
+        private final CountDownLatch gate = new CountDownLatch(1);
+
+        GatedPolicy(int threshold, long failureWindow, long halfOpenAfter) {
+            super(threshold, failureWindow, halfOpenAfter, null);
+        }
+
+        @Override
+        protected void halfOpenCircuit(Route route) {
+            try {
+                gate.await(30, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            super.halfOpenCircuit(route);
+        }
     }
 }

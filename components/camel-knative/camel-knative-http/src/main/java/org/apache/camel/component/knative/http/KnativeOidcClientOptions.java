@@ -57,6 +57,7 @@ public class KnativeOidcClientOptions extends KnativeSslClientOptions {
      * Configures this web client options instance based on properties and environment variables resolved with the given
      * Camel context.
      */
+    @Override
     public void configureOptions(CamelContext camelContext) {
         super.configureOptions(camelContext);
 

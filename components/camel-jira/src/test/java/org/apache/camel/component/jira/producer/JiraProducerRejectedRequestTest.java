@@ -73,7 +73,6 @@ import static org.apache.camel.component.jira.Utils.createIssue;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
@@ -123,7 +122,7 @@ class JiraProducerRejectedRequestTest extends CamelTestSupport {
         lenient().when(issueRestClient.addWorklog(any(), any(WorklogInput.class))).thenReturn(rejected);
         lenient().when(issueRestClient.addAttachments(any(), any(File.class))).thenReturn(rejected);
         lenient().when(issueRestClient.addAttachment(any(), any(InputStream.class), anyString())).thenReturn(rejected);
-        lenient().when(issueRestClient.transition(any(Issue.class), any(TransitionInput.class))).thenReturn(rejected);
+        lenient().when(issueRestClient.transition(any(URI.class), any(TransitionInput.class))).thenReturn(rejected);
         lenient().when(issueRestClient.addWatcher(any(), anyString())).thenReturn(rejected);
         lenient().when(issueRestClient.removeWatcher(any(), anyString())).thenReturn(rejected);
 
@@ -171,13 +170,13 @@ class JiraProducerRejectedRequestTest extends CamelTestSupport {
     @Test
     void transitionIssueFailsWhenItsCommentIsRejected() {
         // partial failure: Jira makes the transition and then rejects the comment (the message body)
-        when(issueRestClient.transition(any(Issue.class), any(TransitionInput.class))).thenReturn(Promises.promise(null));
+        when(issueRestClient.transition(any(URI.class), any(TransitionInput.class))).thenReturn(Promises.promise(null));
 
         assertRejected("transitionIssue", "A comment", Map.of(ISSUE_KEY, ISSUE, ISSUE_TRANSITION_ID, 3));
 
         // the transition was requested before the comment
         InOrder inOrder = inOrder(issueRestClient);
-        inOrder.verify(issueRestClient).transition(same(issue), any(TransitionInput.class));
+        inOrder.verify(issueRestClient).transition(any(URI.class), any(TransitionInput.class));
         inOrder.verify(issueRestClient).addComment(any(), any(Comment.class));
     }
 

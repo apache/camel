@@ -40,6 +40,7 @@ public class PublishTextMessageOperationViaPropertyTest extends CamelTestSupport
     @BindToRegistry("smnClient")
     SmnClientMock smnClientMock = new SmnClientMock(null);
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

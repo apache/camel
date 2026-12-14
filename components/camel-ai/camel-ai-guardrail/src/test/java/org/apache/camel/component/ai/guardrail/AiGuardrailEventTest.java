@@ -42,6 +42,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.MESSAGE;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME;
+import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.REPROMPT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
@@ -88,6 +89,24 @@ class AiGuardrailEventTest extends CamelTestSupport {
                                 throw new IllegalStateException("unreadable outcome");
                             }
                         }));
+                from("ai-guardrail:again?type=output&tags=again").routeId("again")
+                        .setHeader(OUTCOME, constant("retry"))
+                        .setHeader(MESSAGE, simple("again ${body}"));
+                from("ai-guardrail:reprompt?type=output&tags=reprompt").routeId("reprompt")
+                        .setHeader(OUTCOME, constant("reprompt"))
+                        .setHeader(REPROMPT, constant("Be short"));
+                // a retry after a rewrite of the chain ends as fatal
+                from("ai-guardrail:mask?type=output&tags=rewritten-retry&order=1").routeId("mask")
+                        .setHeader(OUTCOME, constant("rewrite")).setBody(constant("masked"));
+                from("ai-guardrail:retry-after-rewrite?type=output&tags=rewritten-retry&order=2")
+                        .routeId("retry-after-rewrite")
+                        .setHeader(OUTCOME, constant("retry"));
+                from("ai-guardrail:mask-reprompt?type=output&tags=rewritten-reprompt&order=1").routeId("mask-reprompt")
+                        .setHeader(OUTCOME, constant("rewrite")).setBody(constant("masked"));
+                from("ai-guardrail:reprompt-after-rewrite?type=output&tags=rewritten-reprompt&order=2")
+                        .routeId("reprompt-after-rewrite")
+                        .setHeader(OUTCOME, constant("reprompt"))
+                        .setHeader(REPROMPT, constant("Be short"));
                 from("ai-guardrail:slow?type=input&tags=slow&timeout=100").routeId("slow")
                         .process(e -> release.await(10, TimeUnit.SECONDS));
                 from("ai-guardrail:busy?type=input&tags=busy&concurrency=1&queueCapacity=1").routeId("busy")
@@ -157,6 +176,52 @@ class AiGuardrailEventTest extends CamelTestSupport {
             assertThat(e.getReason()).isEqualTo(Reason.FATAL);
         });
         assertNoText(events.get(0));
+    }
+
+    @Test
+    void retryAndRepromptFireAnEventAndAreCounted() throws Exception {
+        assertThat(run("again", AiGuardrailType.output)).isInstanceOf(AiGuardrailResult.Retry.class);
+        assertThat(run("reprompt", AiGuardrailType.output)).isInstanceOf(AiGuardrailResult.Retry.class);
+        assertThat(run("reprompt", AiGuardrailType.output)).isInstanceOf(AiGuardrailResult.Retry.class);
+
+        assertThat(events).extracting(AiGuardrailEvent::getOutcome).containsExactly("retry", "reprompt", "reprompt");
+        assertThat(events).extracting(AiGuardrailEvent::getReason)
+                .containsExactly(Reason.RETRY, Reason.REPROMPT, Reason.REPROMPT);
+        assertNoText(events.get(0));
+        assertRetryCounters("again", 1, 0);
+        assertRetryCounters("reprompt", 0, 2);
+        assertCounters("reprompt", 2, 0, 0, 0, 0, 0, 0);
+
+        guardrailConsumer("reprompt").resetCounters();
+        assertRetryCounters("reprompt", 0, 0);
+    }
+
+    @Test
+    void retryAfterARewriteIsCountedAndReportedAsFatal() throws Exception {
+        assertThat(run("rewritten-retry", AiGuardrailType.output)).isInstanceOf(AiGuardrailResult.Fatal.class);
+
+        assertThat(events).singleElement().satisfies(e -> {
+            assertThat(e.getGuardrailName()).isEqualTo("retry-after-rewrite");
+            assertThat(e.getOutcome()).isEqualTo("fatal");
+            assertThat(e.getReason()).isEqualTo(Reason.RETRY);
+        });
+        assertRetryCounters("retry-after-rewrite", 0, 0);
+        assertCounters("retry-after-rewrite", 1, 0, 0, 0, 1, 0, 0);
+        assertCounters("mask", 1, 0, 1, 0, 0, 0, 0);
+    }
+
+    @Test
+    void repromptAfterARewriteIsCountedAndReportedAsFatal() throws Exception {
+        assertThat(run("rewritten-reprompt", AiGuardrailType.output)).isInstanceOf(AiGuardrailResult.Fatal.class);
+
+        assertThat(events).singleElement().satisfies(e -> {
+            assertThat(e.getGuardrailName()).isEqualTo("reprompt-after-rewrite");
+            assertThat(e.getOutcome()).isEqualTo("fatal");
+            assertThat(e.getReason()).isEqualTo(Reason.REPROMPT);
+        });
+        assertRetryCounters("reprompt-after-rewrite", 0, 0);
+        assertCounters("reprompt-after-rewrite", 1, 0, 0, 0, 1, 0, 0);
+        assertCounters("mask-reprompt", 1, 0, 1, 0, 0, 0, 0);
     }
 
     @Test
@@ -312,6 +377,25 @@ class AiGuardrailEventTest extends CamelTestSupport {
         assertThat(mbeanServer.getAttribute(name, "FatalCount")).as(routeId).isEqualTo(fatal);
         assertThat(mbeanServer.getAttribute(name, "TimeoutCount")).as(routeId).isEqualTo(timeout);
         assertThat(mbeanServer.getAttribute(name, "RejectedCount")).as(routeId).isEqualTo(rejected);
+    }
+
+    private void assertRetryCounters(String routeId, long retry, long reprompt) throws Exception {
+        AiGuardrailConsumer consumer = guardrailConsumer(routeId);
+        assertThat(consumer.getRetryCount()).as(routeId).isEqualTo(retry);
+        assertThat(consumer.getRepromptCount()).as(routeId).isEqualTo(reprompt);
+        MBeanServer mbeanServer = context.getManagementStrategy().getManagementAgent().getMBeanServer();
+        ObjectName name = mbeanServer.queryNames(new ObjectName(
+                "org.apache.camel:context=" + context.getManagementName() + ",type=consumers,*"), null).stream()
+                .filter(n -> {
+                    try {
+                        return routeId.equals(mbeanServer.getAttribute(n, "RouteId"));
+                    } catch (Exception e) {
+                        return false;
+                    }
+                })
+                .findFirst().orElseThrow();
+        assertThat(mbeanServer.getAttribute(name, "RetryCount")).as(routeId).isEqualTo(retry);
+        assertThat(mbeanServer.getAttribute(name, "RepromptCount")).as(routeId).isEqualTo(reprompt);
     }
 
     // no field, nor the source, of the event holds the checked text
