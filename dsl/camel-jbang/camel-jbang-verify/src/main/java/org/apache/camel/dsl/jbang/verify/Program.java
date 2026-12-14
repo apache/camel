@@ -213,6 +213,10 @@ final class Program {
             return memorySteps.computeIfAbsent(step,
                     s -> consumer.repository(Repository.memory(consumer.repository().name())));
         }
+        if (step instanceof AggregatorModel aggregator && inMemory.contains(aggregator.repo().name())) {
+            return memorySteps.computeIfAbsent(step,
+                    s -> aggregator.repository(Repository.memory(aggregator.repo().name())));
+        }
         return step;
     }
 
@@ -358,14 +362,17 @@ final class Program {
 
     /**
      * The names of the repositories that may be persistent or in memory, in the order of the routes: those of the file
-     * consumers and of the idempotent consumers of every route.
+     * consumers, the idempotent consumers and the aggregators of every route.
      */
     List<String> eitherRepositories() {
         Set<String> names = new LinkedHashSet<>();
         for (Model model : models) {
-            Repository repository = model instanceof FileConsumerModel file
-                    ? file.idempotentRepository()
-                    : model instanceof IdempotentConsumerModel consumer ? consumer.repository() : null;
+            Repository repository = switch (model) {
+                case FileConsumerModel file -> file.idempotentRepository();
+                case IdempotentConsumerModel consumer -> consumer.repository();
+                case AggregatorModel aggregator -> aggregator.repo();
+                default -> null;
+            };
             if (repository != null && repository.either()) {
                 names.add(repository.name());
             }

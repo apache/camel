@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.verify;
 
+import java.util.List;
+
 import org.apache.camel.dsl.jbang.verify.Result.Verdict;
 import org.junit.jupiter.api.Test;
 
@@ -95,5 +97,51 @@ class E4AcceptanceTest {
                           persistent repository none: a stop that times out loses what is in flight, and a graceful stop after the call and
                                                 before the exchange completes calls the console twice
                         """);
+    }
+
+    @Test
+    void checksAnAggregationRepositoryThatMayBeEitherBothWays() {
+        // a Hazelcast repository without a map store is emptied by a crash, with one it is not, and a class the model
+        // does not know may be either: the route files do not say which, so each verdict is the worse of the two
+        String source = """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.processor.aggregate.hazelcast.HazelcastAggregationRepository;
+
+                public class Repositories {
+
+                    @BindToRegistry
+                    public HazelcastAggregationRepository myRepo(HazelcastInstance hazelcast) {
+                        return new HazelcastAggregationRepository("myRepo", hazelcast);
+                    }
+                }
+                """;
+        Result persistent = Verifier.check(e4(Repository.persistent("myRepo")), BOUNDS);
+        Result memory = Verifier.check(e4(Repository.memory("myRepo")), BOUNDS);
+        for (Repository either : List.of(
+                RepositoryClasses.repository("myRepo", BeanReader.readJava(source)),
+                RepositoryClasses.repository("#class:com.example.GroupStore", List.of()))) {
+            assertThat(either.either()).isTrue();
+            VerifyIntegration routes = e4(either);
+            Result result = Verifier.check(routes, BOUNDS);
+
+            for (Property property : result.properties()) {
+                Verdict worse = persistent.verdict(property) == Verdict.FAILED ? Verdict.FAILED : memory.verdict(property);
+                assertThat(result.verdict(property)).as(either.name() + " " + property).isEqualTo(worse);
+            }
+            assertThat(result.guarantee()).isEqualTo("none");
+            assertThat(result.condition(Property.NO_DUPLICATE_EFFECT)).isEqualTo("with " + either.name() + " persistent");
+            assertThat(result.condition(Property.GROUP_COMPLETES)).isEqualTo("with " + either.name() + " in memory");
+            assertThat(result.answers()).containsOnlyKeys("persistent repository", "memory repository");
+            String report = TextReport.render(routes, BOUNDS);
+            assertThat(report).contains(either.name() + " is persistent or in memory, both are checked")
+                    .contains(either.name() + ", when it is persistent, recovers the completed groups")
+                    .contains("How GroupCompletes fails (with " + either.name() + " in memory):");
+        }
+    }
+
+    private static VerifyIntegration e4(Repository repository) {
+        VerifyRoute route = E4.routes().get(0);
+        AggregatorModel aggregator = (AggregatorModel) route.steps().get(0);
+        return VerifyIntegration.of(VerifyRoute.of(route.input(), aggregator.repository(repository)));
     }
 }

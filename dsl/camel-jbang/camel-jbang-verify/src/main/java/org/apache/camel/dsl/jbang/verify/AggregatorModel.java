@@ -113,7 +113,8 @@ public final class AggregatorModel extends Step {
 
     /**
      * This aggregator, with its {@code aggregationRepository}. A persistent one is taken to recover the groups it
-     * completed and did not confirm, as the persistent repositories of Camel do by default.
+     * completed and did not confirm, as the persistent repositories of Camel do by default. One that may be persistent
+     * or in memory ({@link Repository#either()}) is checked both ways by {@link Verifier}.
      */
     public AggregatorModel repository(Repository repository) {
         return new AggregatorModel(correlation, repository, recovery, options, block);
@@ -247,7 +248,8 @@ public final class AggregatorModel extends Step {
             lines.add(repo().describe());
         }
         if (recoverable()) {
-            lines.add(repo().name() + " recovers the completed groups it has not confirmed (useRecovery=true)");
+            lines.add(repo().name() + (repo().either() ? ", when it is persistent," : "")
+                      + " recovers the completed groups it has not confirmed (useRecovery=true)");
         }
         if (!correlation.startsWith("constant(")) {
             lines.add(text() + ": every message is taken to have the same correlation key, so there is one group");
@@ -264,15 +266,23 @@ public final class AggregatorModel extends Step {
         return lines;
     }
 
+    /**
+     * The other value of {@code completeAllOnStop}, and the other kind of the repository. A repository that may be
+     * either has its two answers checked by {@link Verifier} already, so it has no variant here.
+     */
     @Override
     List<Variant> variants() {
         Repository r = repo();
-        Repository other = new Repository(r.name(), !r.persistent(), null);
         List<Variant> variants = new ArrayList<>();
         if (!completeAllOnStop()) {
             variants.add(new Variant("completeAllOnStop", option("completeAllOnStop", "true")));
         }
-        variants.add(new Variant(other.persistent() ? "persistent repository" : "memory repository", repository(other)));
+        if (!r.either()) {
+            Repository other = new Repository(r.name(), !r.persistent(), null);
+            variants.add(new Variant(
+                    other.persistent() ? "persistent repository" : "memory repository",
+                    repository(other)));
+        }
         return variants;
     }
 
