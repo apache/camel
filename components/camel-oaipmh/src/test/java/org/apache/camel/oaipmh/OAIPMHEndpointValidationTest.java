@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Tests that the OAI-PMH endpoint validates its parameters during initialization and rejects invalid values with a
@@ -121,8 +121,7 @@ class OAIPMHEndpointValidationTest {
             chain.append(current.getClass().getName()).append(": ").append(current.getMessage()).append("\n");
             current = current.getCause();
         }
-        assertTrue(false,
-                "Expected an IllegalArgumentException containing '" + expectedSubstring
-                          + "' in the cause chain, but got:\n" + chain);
+        fail("Expected an IllegalArgumentException containing '" + expectedSubstring
+             + "' in the cause chain, but got:\n" + chain);
     }
 }

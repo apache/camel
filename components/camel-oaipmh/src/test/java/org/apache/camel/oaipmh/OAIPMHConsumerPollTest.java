@@ -21,11 +21,9 @@ import java.util.concurrent.TimeUnit;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
-import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
@@ -85,27 +83,15 @@ class OAIPMHConsumerPollTest extends CamelTestSupport {
 
     @BeforeAll
     static void startServer() {
-        AvailablePortFinder.Port reserved = AvailablePortFinder.find();
-        port = reserved.getPort();
-        reserved.close();
-        wireMockServer = new WireMockServer(wireMockConfig().port(port));
+        // Use dynamicPort() so WireMock binds the OS-assigned port atomically — no race between
+        // AvailablePortFinder.find() and wireMockServer.start() on a loaded CI machine.
+        wireMockServer = new WireMockServer(wireMockConfig().dynamicPort());
         wireMockServer.start();
-    }
+        port = wireMockServer.port();
 
-    @AfterAll
-    static void stopServer() {
-        if (wireMockServer != null) {
-            wireMockServer.stop();
-        }
-    }
-
-    @BeforeEach
-    void setupStubs() {
-        // Register WireMock stubs BEFORE the first poll fires. The route uses initialDelay=2000
-        // (2 seconds) to ensure the stubs registered here are visible when the consumer first polls.
-        // CamelTestSupport's setUp() (a @BeforeEach in the superclass) starts the Camel context
-        // before this method runs; with initialDelay=2000 the first poll fires well after this
-        // @BeforeEach completes.
+        // Register stubs before the Camel context (and its consumer) start. CamelTestSupport
+        // creates the context in @BeforeEach, which runs after @BeforeAll, so stubs are always
+        // visible on the very first poll — no initialDelay workaround needed.
         wireMockServer.stubFor(any(urlPathEqualTo(OAI_PATH))
                 .inScenario("poll-reset")
                 .whenScenarioStateIs("Started")
@@ -130,6 +116,13 @@ class OAIPMHConsumerPollTest extends CamelTestSupport {
                 .willReturn(aResponse().withStatus(200).withBody(LIST_RECORDS_PAGE2)));
     }
 
+    @AfterAll
+    static void stopServer() {
+        if (wireMockServer != null) {
+            wireMockServer.stop();
+        }
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         /*
@@ -140,7 +133,7 @@ class OAIPMHConsumerPollTest extends CamelTestSupport {
             @Override
             public void configure() {
                 from("oaipmh://localhost:" + port + OAI_PATH
-                     + "?verb=ListRecords&metadataPrefix=oai_dc&delay=500&initialDelay=2000")
+                     + "?verb=ListRecords&metadataPrefix=oai_dc&delay=500")
                         .to("mock:result");
             }
         };

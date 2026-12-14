@@ -21,7 +21,6 @@ import java.util.List;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.oaipmh.component.model.OAIPMHConstants;
-import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -133,11 +132,11 @@ class OAIPMHVerbArgumentMatrixTest extends CamelTestSupport {
 
     @BeforeAll
     static void startServer() {
-        AvailablePortFinder.Port reserved = AvailablePortFinder.find();
-        port = reserved.getPort();
-        reserved.close();
-        wireMockServer = new WireMockServer(wireMockConfig().port(port));
+        // Use dynamicPort() so WireMock binds the OS-assigned port atomically — no race between
+        // AvailablePortFinder.find() and wireMockServer.start() on a loaded CI machine.
+        wireMockServer = new WireMockServer(wireMockConfig().dynamicPort());
         wireMockServer.start();
+        port = wireMockServer.port();
     }
 
     @AfterAll
