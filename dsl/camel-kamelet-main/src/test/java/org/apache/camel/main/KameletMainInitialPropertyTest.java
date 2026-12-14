@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -45,15 +46,16 @@ public class KameletMainInitialPropertyTest {
         main.addInitialProperty("camel.jbang.jfr", "true");
         // the recording is saved in this directory
         main.addInitialProperty("camel.main.startupRecorderDir", dir.toString());
-        // duration=-1: recording stops on main.stop(), which also verifies that
-        // BaseMainSupport propagates startupRecorderDuration to the installed recorder
+        // duration=-1: recording stops right after Camel starts (AbstractCamelContext stops the recorder
+        // when duration < 0), which also verifies that BaseMainSupport propagates startupRecorderDuration
         main.addInitialProperty("camel.main.startupRecorderDuration", "-1");
         main.start();
         try {
             // the dev profile defaults to the backlog recorder, which must not replace the flight recorder
             FlightRecorderStartupStepRecorder recorder = assertInstanceOf(FlightRecorderStartupStepRecorder.class,
                     main.getCamelContext().getCamelContextExtension().getStartupStepRecorder());
-            assertTrue(recorder.isStarted(), "the flight recorder should be started");
+            // duration=-1: recording stops right after Camel starts, so the recorder is no longer running
+            assertFalse(recorder.isStarted(), "the flight recorder should have stopped after startup (duration=-1)");
             assertTrue(recorder.isRecording());
             assertEquals("default", recorder.getRecordingProfile());
             assertEquals(-1, recorder.getStartupRecorderDuration());
@@ -68,14 +70,15 @@ public class KameletMainInitialPropertyTest {
         KameletMain main = new KameletMain();
         main.addInitialProperty("camel.jbang.jfr-profile", "profile");
         main.addInitialProperty("camel.main.startupRecorderDir", dir.toString());
-        // duration=-1: recording stops on main.stop(), which also verifies that
-        // BaseMainSupport propagates startupRecorderDuration to the installed recorder
+        // duration=-1: recording stops right after Camel starts (AbstractCamelContext stops the recorder
+        // when duration < 0), which also verifies that BaseMainSupport propagates startupRecorderDuration
         main.addInitialProperty("camel.main.startupRecorderDuration", "-1");
         main.start();
         try {
             FlightRecorderStartupStepRecorder recorder = assertInstanceOf(FlightRecorderStartupStepRecorder.class,
                     main.getCamelContext().getCamelContextExtension().getStartupStepRecorder());
-            assertTrue(recorder.isStarted(), "the flight recorder should be started");
+            // duration=-1: recording stops right after Camel starts, so the recorder is no longer running
+            assertFalse(recorder.isStarted(), "the flight recorder should have stopped after startup (duration=-1)");
             assertTrue(recorder.isRecording());
             assertEquals("profile", recorder.getRecordingProfile());
             assertEquals(-1, recorder.getStartupRecorderDuration());
