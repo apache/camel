@@ -42,12 +42,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * CAMEL-28229: the pgvector:batch-embeddings transformer turns the embeddings and text segments of a List body of
- * camel-langchain4j-embeddings into the message of a batch UPSERT.
+ * camel-langchain4j-embeddings into the message of a batch UPSERT. CAMEL-28342: it also turns the vectors and texts of
+ * camel-openai embeddings into one.
  */
 class PgVectorBatchEmbeddingsDataTypeTransformerTest {
 
     private static final float[] V1 = { 0.1f, 0.2f, 0.3f };
     private static final float[] V2 = { 0.4f, 0.5f, 0.6f };
+    private static final List<Float> L1 = List.of(0.1f, 0.2f, 0.3f);
+    private static final List<Float> L2 = List.of(0.4f, 0.5f, 0.6f);
+
+    // the header of camel-openai by its name, not the constant of the transformer: a typo there fails the tests
+    private static final String OPENAI_ORIGINAL_TEXT = "CamelOpenAIOriginalText";
 
     private final DefaultCamelContext context = new DefaultCamelContext();
     private final PgVectorBatchEmbeddingsDataTypeTransformer transformer = new PgVectorBatchEmbeddingsDataTypeTransformer();
@@ -169,6 +175,174 @@ class PgVectorBatchEmbeddingsDataTypeTransformerTest {
                 List.of(TextSegment.from("one", new Metadata().put("score", 0.5d).put("rank", 2.5f))));
         assertThat(exchange.getMessage().getHeader(PgVectorHeaders.METADATAS, List.class)).singleElement()
                 .satisfies(json -> assertThat(Jsoner.deserialize((String) json)).isInstanceOf(JsonObject.class));
+    }
+
+    @Test
+    void theVectorsAndTextsOfOpenAiBecomeTheRowsOfABatch() throws Exception {
+        Exchange exchange = openAiExchange(List.of(L1, L2), List.of("one", "two"));
+        exchange.getMessage().setHeader(PgVectorHeaders.METADATA, "{\"source\":\"doc.txt\"}");
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, DataType.ANY);
+
+        List<?> body = exchange.getMessage().getBody(List.class);
+        assertThat(body).hasSize(2);
+        assertThat((float[]) body.get(0)).containsExactly(V1);
+        assertThat((float[]) body.get(1)).containsExactly(V2);
+        assertThat(exchange.getMessage().getHeader(PgVectorHeaders.TEXT_CONTENTS)).isEqualTo(List.of("one", "two"));
+        // OpenAI gives no metadata per text: the CamelPgVectorMetadata header is the metadata of every row
+        assertThat(exchange.getMessage().getHeaders()).doesNotContainKey(PgVectorHeaders.METADATAS);
+        assertThat(exchange.getMessage().getHeader(PgVectorHeaders.METADATA)).isEqualTo("{\"source\":\"doc.txt\"}");
+        // the producer generates the ids that are not set
+        assertThat(exchange.getMessage().getHeader(PgVectorHeaders.RECORD_IDS)).isNull();
+    }
+
+    @Test
+    void theVectorOfASingleTextOfOpenAiIsABatchOfOne() throws Exception {
+        // what openai embeddings returns for a List of one text, and for a String body
+        Exchange exchange = transformOpenAi(L1, "only");
+
+        assertThat(exchange.getMessage().getBody(List.class)).singleElement()
+                .satisfies(vector -> assertThat((float[]) vector).containsExactly(V1));
+        assertThat(exchange.getMessage().getHeader(PgVectorHeaders.TEXT_CONTENTS)).isEqualTo(List.of("only"));
+
+        // another number, such as the Double of a JSON array, is converted
+        assertThat(transformOpenAi(List.of(0.1d, 0.2d, 0.3d), "only").getMessage().getBody(List.class)).singleElement()
+                .satisfies(vector -> assertThat((float[]) vector).containsExactly(V1));
+
+        // the shape of the body and of the header are read apart: a List of one is one as well
+        assertThat(transformOpenAi(L1, List.of("only")).getMessage().getBody(List.class)).singleElement()
+                .satisfies(vector -> assertThat((float[]) vector).containsExactly(V1));
+        assertThat(transformOpenAi(List.of(L1), "only").getMessage().getBody(List.class)).singleElement()
+                .satisfies(vector -> assertThat((float[]) vector).containsExactly(V1));
+    }
+
+    @Test
+    void theIdsOfTheRouteAreKeptAndTheMetadatasOfAnEarlierBatchRemovedForOpenAi() throws Exception {
+        Exchange exchange = openAiExchange(List.of(L1, L2), List.of("one", "two"));
+        exchange.getMessage().setHeader(PgVectorHeaders.RECORD_IDS, List.of("doc-1#0", "doc-1#1"));
+        exchange.getMessage().setHeader(PgVectorHeaders.METADATAS, List.of("{\"chunk\":0}", "{\"chunk\":1}"));
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, DataType.ANY);
+
+        assertThat(exchange.getMessage().getHeader(PgVectorHeaders.RECORD_IDS)).isEqualTo(List.of("doc-1#0", "doc-1#1"));
+        assertThat(exchange.getMessage().getHeaders()).doesNotContainKey(PgVectorHeaders.METADATAS);
+    }
+
+    @Test
+    void theTextsOfOpenAiMustMatchTheVectors() {
+        assertThatThrownBy(() -> transformOpenAi(List.of(L1, L2), List.of("one")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The body has 2 vectors, but the CamelOpenAIOriginalText header has 1 texts");
+        assertThatThrownBy(() -> transformOpenAi(List.of(L1, L2), "one"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The body has 2 vectors, but the CamelOpenAIOriginalText header has 1 texts");
+        // a response with one embedding for two texts, which openai embeddings keeps as a List of one vector
+        assertThatThrownBy(() -> transformOpenAi(List.of(L1), List.of("one", "two")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The body has 1 vectors, but the CamelOpenAIOriginalText header has 2 texts");
+        assertThatThrownBy(() -> transformOpenAi(L1, List.of("one", "two")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The body has 1 vectors, but the CamelOpenAIOriginalText header has 2 texts");
+        assertThatThrownBy(() -> transformOpenAi(List.of(L1), List.of()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The body has 1 vectors, but the CamelOpenAIOriginalText header has 0 texts");
+    }
+
+    @Test
+    void anOutputThatIsNotTheOneOfOpenAiFails() {
+        // a single text with no embedding in the response
+        assertThatThrownBy(() -> transformOpenAi(List.of(), "one"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The body is an empty List: there is no embedding to store");
+        assertThatThrownBy(() -> transformOpenAi("one", "one"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The body is a java.lang.String, but after the openai component it must be the vectors of"
+                            + " the texts, a List of List of Float, or the vector of a single text, a List of Float");
+        assertThatThrownBy(() -> transformOpenAi(V1, "one"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageStartingWith("The body is a [F, but after the openai component");
+        assertThatThrownBy(() -> transformOpenAi(List.of(List.of(), L1), List.of("one", "two")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The vector at index 0 of the body is empty");
+        assertThatThrownBy(() -> transformOpenAi(List.of(L1, 0.5f), List.of("one", "two")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The element at index 1 of the body is a java.lang.Float, but each element of a List of"
+                            + " vectors must be a List of numbers");
+        assertThatThrownBy(() -> transformOpenAi(List.of(L1, Arrays.asList(0.4f, null)), List.of("one", "two")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The element at index 1 of the vector at index 1 of the body is null, not a number");
+        assertThatThrownBy(() -> transformOpenAi(List.of(0.1f, "0.2"), "one"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The element at index 1 of the vector in the body is a java.lang.String, not a number");
+
+        // the texts and the vectors are paired by their index, which a Set does not have
+        assertThatThrownBy(() -> transformOpenAi(List.of(L1), Set.of("one")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageStartingWith("The CamelOpenAIOriginalText header is a java.util.")
+                .hasMessageEndingWith(", but it must be the text, or the List of the texts, that were embedded");
+        assertThatThrownBy(() -> transformOpenAi(List.of(L1, L2), List.of("one", 2)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("The element at index 1 of the CamelOpenAIOriginalText header is a java.lang.Integer, not a"
+                            + " java.lang.String");
+    }
+
+    @Test
+    void withoutTheHeadersOfLangChain4jOrOpenAiItFails() {
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody(List.of(L1, L2));
+
+        assertThatThrownBy(() -> transformer.transform(exchange.getMessage(), DataType.ANY, DataType.ANY))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Missing the headers of the embeddings: this transformer reads the"
+                            + " CamelLangChain4jEmbeddingsEmbeddings and CamelLangChain4jEmbeddingsTextSegments headers"
+                            + " that the langchain4j-embeddings component sets for a List body, or the"
+                            + " CamelOpenAIOriginalText header of the embeddings operation of the openai component."
+                            + " Ensure one of these components is called before this transformer.");
+        // a header set to null is not set
+        Exchange nulls = exchange(null, null);
+        nulls.getMessage().setHeader(OPENAI_ORIGINAL_TEXT, null);
+        assertThatThrownBy(() -> transformer.transform(nulls.getMessage(), DataType.ANY, DataType.ANY))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageStartingWith("Missing the headers of the embeddings");
+    }
+
+    @Test
+    void theHeadersOfLangChain4jComeBeforeTheOnesOfOpenAi() throws Exception {
+        Exchange exchange = exchange(List.of(new Embedding(V1)), List.of(TextSegment.from("langchain4j")));
+        exchange.getMessage().setBody(L2);
+        exchange.getMessage().setHeader(OPENAI_ORIGINAL_TEXT, "openai");
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, DataType.ANY);
+
+        assertThat(exchange.getMessage().getBody(List.class)).singleElement()
+                .satisfies(vector -> assertThat((float[]) vector).containsExactly(V1));
+        assertThat(exchange.getMessage().getHeader(PgVectorHeaders.TEXT_CONTENTS)).isEqualTo(List.of("langchain4j"));
+
+        // one LangChain4j header is enough: its missing counterpart fails, rather than the output of OpenAI being stored
+        Exchange noSegments = openAiExchange(List.of(L1), List.of("openai"));
+        noSegments.getMessage().setHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDINGS, List.of(new Embedding(V1)));
+        assertThatThrownBy(() -> transformer.transform(noSegments.getMessage(), DataType.ANY, DataType.ANY))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Missing text segments header 'CamelLangChain4jEmbeddingsTextSegments'");
+        Exchange noEmbeddings = openAiExchange(List.of(L1), List.of("openai"));
+        noEmbeddings.getMessage().setHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_TEXT_SEGMENTS,
+                List.of(TextSegment.from("langchain4j")));
+        assertThatThrownBy(() -> transformer.transform(noEmbeddings.getMessage(), DataType.ANY, DataType.ANY))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Missing embeddings header 'CamelLangChain4jEmbeddingsEmbeddings'");
+    }
+
+    private Exchange transformOpenAi(Object body, Object texts) throws Exception {
+        Exchange exchange = openAiExchange(body, texts);
+        transformer.transform(exchange.getMessage(), DataType.ANY, DataType.ANY);
+        return exchange;
+    }
+
+    private Exchange openAiExchange(Object body, Object texts) {
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody(body);
+        exchange.getMessage().setHeader(OPENAI_ORIGINAL_TEXT, texts);
+        return exchange;
     }
 
     private Exchange transform(List<?> embeddings, List<?> segments) throws Exception {
