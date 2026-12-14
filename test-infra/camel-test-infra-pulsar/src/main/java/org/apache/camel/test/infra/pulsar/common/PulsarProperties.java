@@ -23,8 +23,8 @@ public final class PulsarProperties {
     public static final String PULSAR_CONTAINER = "pulsar.container";
 
     /**
-     * The host port of the admin (HTTP) port of the container in fixed port mode (camel infra run), so that it does
-     * not clash with the other services that listen on 8080
+     * The host port of the admin (HTTP) port of the container in fixed port mode (camel infra run), so that it does not
+     * clash with the other services that listen on 8080
      */
     public static final int DEFAULT_ADMIN_HOST_PORT = 8089;
 
