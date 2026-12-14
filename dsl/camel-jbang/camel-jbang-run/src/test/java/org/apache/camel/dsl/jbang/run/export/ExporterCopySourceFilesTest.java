@@ -19,6 +19,9 @@ package org.apache.camel.dsl.jbang.run.export;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.List;
+import java.util.stream.Stream;
 
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
 import org.apache.camel.util.FileUtil;
@@ -29,12 +32,11 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Unit tests for {@link Exporter#copySourceFiles} focusing on the multi-directory {@code --local-kamelet-dir} handling
- * (CAMEL-26371), a directory given as {@code --local-kamelet-dir} that is copied file by file into the kamelets
- * resource directory, and the JKube fragments (CAMEL-26409).
+ * (CAMEL-26371), a directory given as {@code --local-kamelet-dir} whose name has a dot (CAMEL-28288, CAMEL-28290), and
+ * the JKube fragments (CAMEL-26409).
  *
  * <p>
  * Each test constructs a minimal settings file and calls {@code copySourceFiles} directly, bypassing the full Maven
@@ -188,20 +190,19 @@ class ExporterCopySourceFilesTest {
     }
 
     /**
-     * A directory whose name has a dot is copied file by file into the kamelets resource directory. In dev mode each of
-     * those files becomes a symbolic link to its source, and the kamelets directory stays a directory: it used to be
-     * registered as one link, and creating it failed with a DirectoryNotEmptyException (regression of CAMEL-23293).
+     * A directory whose name has a dot is a directory to search the Kamelets in, as one without a dot: in dev mode the
+     * Kamelet that the routes use becomes a symbolic link to its source, and the kamelets directory stays a directory
+     * (CAMEL-28288). The other files of the directory are not exported.
      */
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void shouldLinkEachFileOfDottedLocalKameletDirInDevMode() throws Exception {
+    void shouldLinkKameletOfDottedLocalKameletDirInDevMode() throws Exception {
         Path dir = Files.createDirectories(tempDir.resolve("sources/demo-1.0"));
-        Path route = dir.resolve("hello.camel.yaml");
-        Files.writeString(route, "- from:\n    uri: timer:tick\n");
+        Files.writeString(dir.resolve("hello.camel.yaml"), "- from:\n    uri: timer:tick\n");
         Path kamelet = dir.resolve("my-source.kamelet.yaml");
         Files.writeString(kamelet, "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
 
-        Path settings = writeLocalKameletDirSettings(dir);
+        Path settings = writeLocalKameletDirSettings(List.of(dir), "my-source");
         Path build = tempDir.resolve("build");
         Path export = tempDir.resolve("export");
         TestableExport cmd = new TestableExport(true);
@@ -212,56 +213,101 @@ class ExporterCopySourceFilesTest {
         Path kamelets = export.resolve("src/main/resources/kamelets");
         assertThat(kamelets).isDirectory();
         assertThat(Files.isSymbolicLink(kamelets)).isFalse();
-        for (Path source : new Path[] { route, kamelet }) {
-            Path link = kamelets.resolve(source.getFileName());
-            assertThat(Files.isSymbolicLink(link)).as("%s should be a symbolic link", link).isTrue();
-            assertThat(Files.readSymbolicLink(link)).isEqualTo(source.toAbsolutePath());
+        Path link = kamelets.resolve("my-source.kamelet.yaml");
+        assertThat(Files.isSymbolicLink(link)).as("%s should be a symbolic link", link).isTrue();
+        assertThat(Files.readSymbolicLink(link)).isEqualTo(kamelet.toAbsolutePath());
+        assertThat(kamelets.resolve("hello.camel.yaml")).doesNotExist();
+    }
+
+    /**
+     * The Kamelets that the routes use are exported each from the directory that has it, when the directories have a
+     * dot in their names.
+     */
+    @Test
+    void shouldExportKameletsOfTwoDottedLocalKameletDirs() throws Exception {
+        Path dir1 = Files.createDirectories(tempDir.resolve("sources/a-1.0"));
+        Files.writeString(dir1.resolve("x.kamelet.yaml"), "from a-1.0");
+        Path dir2 = Files.createDirectories(tempDir.resolve("sources/b-2.0"));
+        Files.writeString(dir2.resolve("y.kamelet.yaml"), "from b-2.0");
+
+        Path build = tempDir.resolve("build");
+        runCopySourceFiles(new TestableExport(), writeLocalKameletDirSettings(List.of(dir1, dir2), "x", "y"), build);
+
+        Path kamelets = build.resolve("src/main/resources/kamelets");
+        assertThat(kamelets.resolve("x.kamelet.yaml")).hasContent("from a-1.0");
+        assertThat(kamelets.resolve("y.kamelet.yaml")).hasContent("from b-2.0");
+    }
+
+    /**
+     * CAMEL-28290: a Kamelet in two directories is exported from the first one, as it is resolved from there, when the
+     * later directory has a dot in its name: it used to be exported from both, and the export failed.
+     */
+    @Test
+    void shouldExportShadowedKameletFromFirstLocalKameletDir() throws Exception {
+        Path overrides = Files.createDirectories(tempDir.resolve("sources/overrides"));
+        Files.writeString(overrides.resolve("x.kamelet.yaml"), "from overrides");
+        Path base = Files.createDirectories(tempDir.resolve("sources/base-1.0"));
+        Files.writeString(base.resolve("x.kamelet.yaml"), "from base-1.0");
+
+        Path build = tempDir.resolve("build");
+        runCopySourceFiles(new TestableExport(), writeLocalKameletDirSettings(List.of(overrides, base), "x"), build);
+
+        Path kamelets = build.resolve("src/main/resources/kamelets");
+        assertThat(kamelets.resolve("x.kamelet.yaml")).hasContent("from overrides");
+    }
+
+    /**
+     * A directory whose name has a dot exports only the Kamelets that the routes use, as one without a dot: not its
+     * other Kamelets, nor its other files.
+     */
+    @Test
+    void shouldNotExportUnusedFilesOfDottedLocalKameletDir() throws Exception {
+        Path dir = Files.createDirectories(tempDir.resolve("sources/demo-1.0"));
+        Files.writeString(dir.resolve("used.kamelet.yaml"), "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
+        Files.writeString(dir.resolve("unused.kamelet.yaml"), "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
+        Files.writeString(dir.resolve("README.md"), "# Kamelets\n");
+
+        Path build = tempDir.resolve("build");
+        runCopySourceFiles(new TestableExport(), writeLocalKameletDirSettings(List.of(dir), "used"), build);
+
+        Path kamelets = build.resolve("src/main/resources/kamelets");
+        try (Stream<Path> files = Files.list(kamelets)) {
+            assertThat(files).containsExactly(kamelets.resolve("used.kamelet.yaml"));
         }
     }
 
     /**
-     * Two directories whose names have a dot are copied file by file into the kamelets resource directory: each claims
-     * its files, not the kamelets directory, so they do not conflict.
+     * CAMEL-28290: the local Kamelet directories also start {@code camel.component.kamelet.location}, written to the
+     * settings with a Kamelet file given to run. They are not copied from there either, so a shadowed Kamelet is still
+     * exported from the first directory that has it.
      */
     @Test
-    void shouldExportFilesOfTwoDottedLocalKameletDirs() throws Exception {
-        Path dir1 = Files.createDirectories(tempDir.resolve("sources/a-1.0"));
-        Files.writeString(dir1.resolve("x.kamelet.yaml"), "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
-        Path dir2 = Files.createDirectories(tempDir.resolve("sources/b-2.0"));
-        Files.writeString(dir2.resolve("y.kamelet.yaml"), "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
+    void shouldExportShadowedKameletFromFirstLocalKameletDirNextToKameletFile() throws Exception {
+        Path overrides = Files.createDirectories(tempDir.resolve("sources/overrides"));
+        Files.writeString(overrides.resolve("x.kamelet.yaml"), "from overrides");
+        Path base = Files.createDirectories(tempDir.resolve("sources/base-1.0"));
+        Files.writeString(base.resolve("x.kamelet.yaml"), "from base-1.0");
+        Files.writeString(base.resolve("unused.kamelet.yaml"), "unused");
+        Path my = Files.writeString(tempDir.resolve("sources/my.kamelet.yaml"), "my kamelet");
+
+        Path settings = writeLocalKameletDirSettings(List.of(overrides, base), "x");
+        Files.writeString(settings, "camel.component.kamelet.location=file:" + overrides.toAbsolutePath() + ",file:"
+                                    + base.toAbsolutePath() + ",classpath:kamelets,file:" + my.toAbsolutePath() + "\n",
+                StandardOpenOption.APPEND);
 
         Path build = tempDir.resolve("build");
-        runCopySourceFiles(new TestableExport(), writeLocalKameletDirSettings(dir1, dir2), build);
+        runCopySourceFiles(new TestableExport(), settings, build);
 
         Path kamelets = build.resolve("src/main/resources/kamelets");
-        assertThat(kamelets.resolve("x.kamelet.yaml")).isRegularFile();
-        assertThat(kamelets.resolve("y.kamelet.yaml")).isRegularFile();
+        try (Stream<Path> files = Files.list(kamelets)) {
+            assertThat(files).containsExactlyInAnyOrder(kamelets.resolve("my.kamelet.yaml"),
+                    kamelets.resolve("x.kamelet.yaml"));
+        }
+        assertThat(kamelets.resolve("x.kamelet.yaml")).hasContent("from overrides");
+        assertThat(kamelets.resolve("my.kamelet.yaml")).hasContent("my kamelet");
     }
 
-    /**
-     * A file with the same name in two directories would be the same file of the project: the export fails instead of
-     * losing one of them (CAMEL-26912).
-     */
-    @Test
-    void shouldFailForSameFileInTwoDottedLocalKameletDirs() throws Exception {
-        Path dir1 = Files.createDirectories(tempDir.resolve("sources/a-1.0"));
-        Path file1 = dir1.resolve("same.kamelet.yaml");
-        Files.writeString(file1, "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
-        Path dir2 = Files.createDirectories(tempDir.resolve("sources/b-2.0"));
-        Path file2 = dir2.resolve("same.kamelet.yaml");
-        Files.writeString(file2, "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
-
-        Path settings = writeLocalKameletDirSettings(dir1, dir2);
-        Path build = tempDir.resolve("build");
-
-        assertThatThrownBy(() -> runCopySourceFiles(new TestableExport(), settings, build))
-                .isInstanceOf(ExportException.class)
-                .hasMessageContaining(file1.toAbsolutePath().toString())
-                .hasMessageContaining(file2.toAbsolutePath().toString())
-                .hasMessageContaining("kamelets/same.kamelet.yaml");
-    }
-
-    private Path writeLocalKameletDirSettings(Path... dirs) throws IOException {
+    private Path writeLocalKameletDirSettings(List<Path> dirs, String... kamelets) throws IOException {
         StringBuilder value = new StringBuilder();
         for (Path dir : dirs) {
             if (!value.isEmpty()) {
@@ -269,8 +315,12 @@ class ExporterCopySourceFilesTest {
             }
             value.append("file:").append(dir.toAbsolutePath());
         }
+        StringBuilder content = new StringBuilder("camel.jbang.localKameletDir=" + value + "\n");
+        for (String kamelet : kamelets) {
+            content.append("kamelet=").append(kamelet).append('\n');
+        }
         Path settings = tempDir.resolve(".camel-jbang-run.properties");
-        Files.writeString(settings, "camel.jbang.localKameletDir=" + value + "\n");
+        Files.writeString(settings, content);
         return settings;
     }
 
