@@ -1649,7 +1649,7 @@ public interface OAIPMHEndpointBuilderFactory {
         /**
          * The upper bound (until argument) for datestamp-based selective
          * harvesting, as a UTC date and time such as 2020-12-31T23:59:59Z or a
-         * date such as 2020-12-31.
+         * date such as 2020-12-31. Timezone offsets are not accepted.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1663,7 +1663,7 @@ public interface OAIPMHEndpointBuilderFactory {
         /**
          * The lower bound (from argument) for datestamp-based selective
          * harvesting, as a UTC date and time such as 2020-01-31T00:00:00Z or a
-         * date such as 2020-01-31.
+         * date such as 2020-01-31. Timezone offsets are not accepted.
          * 
          * The option is a: {@code String} type.
          * 
