@@ -476,6 +476,17 @@ values of the first route:
 Set these options to the same values on all routes that use the same port. Routes that use the `nettySharedHttpServer`
 option are not checked.
 
+=== camel-netty-http - securityConfiguration.securityAuthenticator and securityConfiguration.securityConstraint only accept a whole object
+
+The `SecurityAuthenticator` and `SecurityConstraint` of a `securityConfiguration` are shared between the component and
+all of the endpoints created from it. A nested endpoint option that reaches into one of them, for example
+`securityConfiguration.securityAuthenticator.name` or `securityConfiguration.securityConstraint.inclusions`, now fails
+when the endpoint is resolved, because it would change the object that the other endpoints use. Configure a complete
+object by reference instead, for example `securityConfiguration.securityAuthenticator=#myAuthenticator` or
+`securityConfiguration.securityConstraint=#myConstraint`, which applies only to the endpoint that is resolved. The
+single-valued `securityConfiguration` options (`authenticate`, `constraint`, `realm` and `loginDeniedLoggingLevel`) are
+not affected.
+
 === camel-netty-http - securityConstraint below a context path that ends with a slash, and the path that selects the route
 
 The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the
