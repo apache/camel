@@ -2745,3 +2745,14 @@ of silently losing the failure, so error handlers may fire where they did not be
 On the `milo-server` component, setting `enableAnonymousAuthentication=true` now accepts anonymous OPC UA clients as
 configured (both alone and alongside `userAuthenticationCredentials`), whereas previously a standalone username
 validator was installed and rejected anonymous connections.
+
+=== camel-test-infra - weaviate, fhir and pulsar use other host ports in fixed port mode
+
+When they run with fixed ports, for example with `camel infra run`, these services no longer bind their HTTP port
+on host port `8080`. This means they can run at the same time as each other and as other services that use `8080`:
+
+* weaviate: host port `8084` (was `8080`)
+* fhir: host port `8087` (was `8080`)
+* pulsar: the admin (HTTP) port is on host port `8089` (was `8080`)
+
+The port inside the container is still `8080`. Use the new host port to connect to these services from the host.
