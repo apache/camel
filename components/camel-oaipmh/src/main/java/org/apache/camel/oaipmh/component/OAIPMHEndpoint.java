@@ -17,6 +17,10 @@
 package org.apache.camel.oaipmh.component;
 
 import java.net.URI;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -57,6 +61,8 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
     // OAI-PMH date formats: YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ
     private static final Pattern OAI_PMH_DATE_PATTERN
             = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$");
+    private static final DateTimeFormatter OAI_PMH_DATETIME_FORMATTER
+            = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'");
 
     private transient URI url;
 
@@ -211,7 +217,22 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
      * @return      true if the date is valid, false otherwise
      */
     public static boolean isValidOaiPmhDate(String date) {
-        return date == null || OAI_PMH_DATE_PATTERN.matcher(date).matches();
+        if (date == null) {
+            return true;
+        }
+        if (!OAI_PMH_DATE_PATTERN.matcher(date).matches()) {
+            return false;
+        }
+        try {
+            if (date.length() == 10) {
+                LocalDate.parse(date);
+            } else {
+                LocalDateTime.parse(date, OAI_PMH_DATETIME_FORMATTER);
+            }
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
+        }
     }
 
     public Map<String, Object> getQueryParameters() {
