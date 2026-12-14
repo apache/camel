@@ -56,7 +56,10 @@ public final class PlatformHttpConstants {
     @Metadata(label = "consumer", description = "The charset that the Content-Type of the request declares, if any.",
               javaType = "String")
     public static final String HTTP_CHARACTER_ENCODING = Exchange.HTTP_CHARACTER_ENCODING;
-    @Metadata(description = "The Content-Type of the request body, and of the response body that the consumer sends.",
+    @Metadata(description = "The Content-Type of the request body, and of the response body that the consumer sends. On a"
+                            + " part of a streamed multipart/form-data request (useStreaming), the content type that the"
+                            + " client sent for the part (application/octet-stream when the part has none), with its"
+                            + " charset when it declares another one than the request.",
               javaType = "String")
     public static final String CONTENT_TYPE = Exchange.CONTENT_TYPE;
     @Metadata(label = "consumer",
@@ -94,6 +97,19 @@ public final class PlatformHttpConstants {
                             + " uploads one file.",
               javaType = "String")
     public static final String FILE_PATH = Exchange.FILE_PATH;
+    @Metadata(label = "consumer",
+              description = "On a part of a streamed multipart/form-data request (useStreaming): the name of the form"
+                            + " field of the uploaded file.",
+              javaType = "String")
+    public static final String PART_NAME = "CamelPlatformHttpPartName";
+    @Metadata(label = "consumer",
+              description = "On a part of a streamed multipart/form-data request (useStreaming): the file name that the"
+                            + " client sent for the uploaded file, as the multipart decoder gives it (it turns some"
+                            + " characters, such as a comma, into spaces). It is untrusted input, which can be empty or"
+                            + " contain a path such as ../../etc/passwd, so it is not set as CamelFileName: check it before"
+                            + " using it in a file name or an object key.",
+              javaType = "String")
+    public static final String PART_FILE_NAME = "CamelPlatformHttpPartFileName";
 
     private PlatformHttpConstants() {
     }

@@ -56,12 +56,19 @@ import org.apache.camel.util.ObjectHelper;
              category = { Category.HTTP }, consumerOnly = true, headersClass = PlatformHttpConstants.class)
 @Metadata(annotations = { "protocol=http" })
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.STREAM, Carrier.BYTES, Carrier.NULL, Carrier.MAP, Carrier.FILE },
-                                   byOption = @BodyType.When(option = "useBodyHandler", value = "false",
-                                                             carriers = Carrier.POJO),
+                                   byOption = {
+                                           @BodyType.When(option = "useBodyHandler", value = "false",
+                                                          carriers = Carrier.POJO),
+                                           @BodyType.When(option = "useStreaming", value = "true",
+                                                          carriers = {
+                                                                  Carrier.STREAM, Carrier.NULL, Carrier.MAP,
+                                                                  Carrier.ITERATOR }) },
                                    description = "The request body: the stream cache with the Vert.x engine, a byte array"
                                                  + " with Spring Boot; null for a request without a body, such as a GET; a"
                                                  + " Map of the fields of a form (populateBodyWithForm); a File for an"
-                                                 + " upload"),
+                                                 + " upload; with useStreaming on the Vert.x engine, an iterator of the"
+                                                 + " uploaded files of a multipart/form-data request, each a message whose"
+                                                 + " body is an InputStream"),
            consumerReply = @BodyType(value = { Carrier.NULL, Carrier.TEXT, Carrier.BYTES, Carrier.STREAM },
                                      description = "The response body: text, bytes, a stream or no body. A Map or a List"
                                                    + " fails: marshal it first"))
@@ -165,7 +172,8 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
     @UriParam(label = "consumer,advanced",
               description = "A comma separated list of the file extensions (compared without regard to case) of the"
                             + " multipart/form-data file uploads that become attachments of the message (and the message"
-                            + " body for a single upload); an upload with another extension is left out. The extension is"
+                            + " body for a single upload), or with useStreaming the parts of the message body; an upload"
+                            + " with another extension is left out. The extension is"
                             + " the part of the file name after its first dot, such as tar.gz. When not set, or set to *, all"
                             + " uploads are accepted.")
     private String fileNameExtWhitelist;
@@ -180,8 +188,11 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
               description = "Whether to read the request body as a stream, so a large body is not held in memory as one"
                             + " buffer: the body is copied into a stream cache as it arrives (spooled to disk when stream"
                             + " caching spooling is enabled), and the message body is an InputStream. A"
-                            + " multipart/form-data request then fails, unless consumes accepts no form content type: a form"
-                            + " body is then streamed as it is, not decoded. A response body that is an InputStream is"
+                            + " multipart/form-data request is instead read part by part while it arrives, and the route"
+                            + " starts before the request is received: the message body is an iterator of the uploaded"
+                            + " files in the order of the request, each a message whose body is an InputStream, to process"
+                            + " one at a time with split(body()).streaming(). When consumes accepts no form content type, a"
+                            + " form body is streamed as it is, not decoded. A response body that is an InputStream is"
                             + " streamed whether or not this is set. (currently only supported by"
                             + " camel-platform-http-vertx)")
     private boolean useStreaming;

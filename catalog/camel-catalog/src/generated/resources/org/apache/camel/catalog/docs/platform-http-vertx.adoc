@@ -209,7 +209,9 @@ YAML::
 ----
 ====
 
-NOTE: This requires to upload the content as `application/octet-stream` to leverage streaming mode. You cannot upload using `multipart`.
+NOTE: This requires to upload the content as `application/octet-stream` to leverage streaming mode. A
+`multipart/form-data` upload is instead read part by part while it arrives, and the message body is an iterator of the
+uploaded files: see xref:ROOT:platform-http-component.adoc#_streaming_multipart_uploads[Streaming multipart uploads].
 
 == Setting up http authentication
 

@@ -2498,6 +2498,16 @@ when `consumes` names only the other form content type than the one of the reque
 accepts no form with 415 before the body is read, as before; a contract-first API with
 `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
 
+=== camel-platform-http-vertx - a multipart request is streamed part by part with useStreaming
+
+A `multipart/form-data` request to a platform-http consumer with `useStreaming=true` on the Vert.x engine (Camel Main,
+the Camel CLI and Quarkus), whose `consumes` accepts a form, used to fail with status `500`. It is now read part by
+part while it arrives: the route starts before the request has been received, and the message body is an iterator of
+the uploaded files, each a message whose body is an `InputStream`, to process with `split(body()).streaming()`. Nothing
+is written to the uploads directory, and the other form fields are not given to the route. A request that a body
+handler has read before the consumer still fails with status `500`. See "Streaming multipart uploads" in the
+platform-http component documentation.
+
 === camel-rss - the feed is read with timeouts, and the data format writes in the encoding of the feed
 
 The `rss` consumer now reads the feed with a connect timeout and a read timeout, set with the new `connectTimeout` and

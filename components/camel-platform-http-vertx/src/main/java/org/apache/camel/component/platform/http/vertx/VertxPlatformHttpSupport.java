@@ -200,21 +200,21 @@ public final class VertxPlatformHttpSupport {
             final Object body = asText(toHttpResponse(ctx, camelExchange.getMessage(), headerFilterStrategy, muteExceptions));
             if (body == null) {
                 LOGGER.trace("No payload to send as reply for exchange: {}", camelExchange);
-                ctx.end();
+                StreamingMultipartBody.responseWriting(ctx, ctx.end());
                 promise.complete();
             } else if (body instanceof String string) {
                 // write the text in the charset declared by the response Content-Type (vert.x writes a String as UTF-8)
                 String charset = responseCharset(ctx);
                 if (charset != null) {
-                    ctx.end(Buffer.buffer(string, charset));
+                    StreamingMultipartBody.responseWriting(ctx, ctx.end(Buffer.buffer(string, charset)));
                 } else {
-                    ctx.end(string);
+                    StreamingMultipartBody.responseWriting(ctx, ctx.end(string));
                 }
                 promise.complete();
             } else if (body instanceof InputStream inputstream) {
                 writeResponseAs(promise, ctx, inputstream);
             } else if (body instanceof Buffer buffer) {
-                ctx.end(buffer);
+                StreamingMultipartBody.responseWriting(ctx, ctx.end(buffer));
                 promise.complete();
             } else if (body instanceof ByteBuffer bb) {
                 writeResponseAs(promise, ctx, bb);
@@ -305,11 +305,13 @@ public final class VertxPlatformHttpSupport {
     private static void writeResponseAs(Promise<Void> promise, RoutingContext ctx, ByteBuffer bb) {
         final Buffer b = Buffer.buffer(bb.capacity());
         b.setBytes(0, bb);
-        ctx.end(b);
+        StreamingMultipartBody.responseWriting(ctx, ctx.end(b));
         promise.complete();
     }
 
     private static void writeResponseAs(Promise<Void> promise, RoutingContext ctx, InputStream is) {
+        // the promise completes once the response has been written
+        StreamingMultipartBody.responseWriting(ctx, promise.future());
         HttpServerResponse response = ctx.response();
         Vertx vertx = ctx.vertx();
         Context context = vertx.getOrCreateContext();

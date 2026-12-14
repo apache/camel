@@ -27,9 +27,11 @@ import io.restassured.http.ContentType;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
+import org.apache.camel.builder.AggregationStrategies;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.util.IOHelper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.emptyOrNullString;
@@ -148,26 +150,23 @@ public class VertxPlatformHttpStreamingTest {
     }
 
     @Test
-    void testStreamingWithMultiPartRequestRejected() throws Exception {
+    void testStreamingWithMultiPartRequestStreamsTheParts(@TempDir Path dir) throws Exception {
         String content = "Hello World";
-        Path testFile = Files.createTempFile("platform-http-testing", "txt");
+        Path testFile = dir.resolve("upload.txt");
         Files.writeString(testFile, content);
 
-        final CamelContext context = VertxPlatformHttpEngineTest.createCamelContext(0, configuration -> {
-            VertxPlatformHttpServerConfiguration.BodyHandler bodyHandler
-                    = new VertxPlatformHttpServerConfiguration.BodyHandler();
-            // turn on file uploads
-            bodyHandler.setHandleFileUploads(true);
-            bodyHandler.setUploadsDirectory(testFile.toFile().getParent());
-            configuration.setBodyHandler(bodyHandler);
-        });
+        final CamelContext context = VertxPlatformHttpEngineTest.createCamelContext();
 
         try {
             context.addRoutes(new RouteBuilder() {
                 @Override
                 public void configure() {
+                    // the parts are read while the request arrives, instead of the request being rejected
                     from("platform-http:/streaming?useStreaming=true")
-                            .setBody().constant("multipart request should have been rejected");
+                            .split(body(), AggregationStrategies.groupedBody()).streaming()
+                                .convertBodyTo(String.class)
+                            .end()
+                            .setBody(simple("${body[0]}"));
                 }
             });
 
@@ -177,10 +176,10 @@ public class VertxPlatformHttpStreamingTest {
                     .multiPart(testFile.toFile())
                     .post("/streaming")
                     .then()
-                    .statusCode(500);
+                    .statusCode(200)
+                    .body(is(content));
         } finally {
             context.stop();
-            Files.deleteIfExists(testFile);
         }
     }
 

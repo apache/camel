@@ -32,13 +32,23 @@ import static org.apache.camel.component.platform.http.vertx.VertxPlatformHttpSu
 import static org.apache.camel.component.platform.http.vertx.VertxPlatformHttpSupport.isMultiPartFormData;
 
 /**
- * A {@link HttpRequestBodyHandler} that can handle large request bodies via {@link CachedOutputStream}.
+ * A {@link HttpRequestBodyHandler} that can handle large request bodies via {@link CachedOutputStream}, and that reads
+ * the parts of a multipart/form-data request while it arrives ({@link StreamingMultipartBody}).
  */
 class StreamingHttpRequestBodyHandler extends HttpRequestBodyHandler {
     private static final String FORM_NOT_CONSUMED = StreamingHttpRequestBodyHandler.class.getName() + ".formNotConsumed";
 
-    StreamingHttpRequestBodyHandler(Handler<RoutingContext> delegate) {
+    private final long maxBodySize;
+    private final String fileNameExtWhitelist;
+
+    /**
+     * @param maxBodySize          the maximum size in bytes of a multipart/form-data request, or -1 for no limit
+     * @param fileNameExtWhitelist the file name extensions of the uploads that are given to the route, or null for all
+     */
+    StreamingHttpRequestBodyHandler(Handler<RoutingContext> delegate, long maxBodySize, String fileNameExtWhitelist) {
         super(delegate);
+        this.maxBodySize = maxBodySize;
+        this.fileNameExtWhitelist = fileNameExtWhitelist;
     }
 
     @Override
@@ -57,11 +67,10 @@ class StreamingHttpRequestBodyHandler extends HttpRequestBodyHandler {
     @Override
     Future<Void> handle(RoutingContext routingContext, Message message) {
         boolean decodeForm = !Boolean.TRUE.equals(routingContext.get(FORM_NOT_CONSUMED));
-        // Reject multipart requests if streaming enabled as we can't be sure when Vert.x has
-        // fully written the attachments to disk after invoking the default body handler.
         if (decodeForm && isMultiPartFormData(routingContext)) {
-            return Future.failedFuture(
-                    new IllegalStateException("Cannot process multipart/form-data requests when useStreaming=true"));
+            // the parts are given to the route while they arrive, without the body handler, which would write the
+            // uploads to disk and call the route only at the end of the request
+            return StreamingMultipartBody.start(routingContext, message, maxBodySize, fileNameExtWhitelist);
         }
 
         Promise<Void> promise = Promise.promise();
