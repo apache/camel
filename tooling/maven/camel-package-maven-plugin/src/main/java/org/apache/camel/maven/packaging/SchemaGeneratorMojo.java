@@ -155,16 +155,10 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
     protected boolean optionDocsReport;
     /**
      * Whether to write the description of each option, as its annotation has it, into the Javadoc of its setter, fluent
-     * builder method or header constant (CAMEL-28308).
+     * builder method or header constant (CAMEL-28308). Strict mode turns this on too.
      */
     @Parameter(property = OptionDocsReport.JAVADOC_PROPERTY, defaultValue = "false")
     protected boolean optionDocsJavadoc;
-    /**
-     * Whether a setter, fluent builder method or header constant without Javadoc gets one, when
-     * {@code optionDocsJavadoc} is enabled.
-     */
-    @Parameter(property = OptionDocsReport.JAVADOC_ADD_PROPERTY, defaultValue = "false")
-    protected boolean optionDocsJavadocAdd;
 
     private IndexView indexView;
     // where the descriptions of the options come from (CAMEL-28308)
@@ -250,8 +244,8 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
         }
 
         optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
-        if (optionDocsJavadoc) {
-            writeJavadoc(optionJavadoc, this::javaSourceFile, optionDocsJavadocAdd);
+        if (optionDocsJavadoc || optionDocsStrict) {
+            writeJavadoc(optionJavadoc, this::javaSourceFile);
         }
     }
 

@@ -134,16 +134,10 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
     protected boolean optionDocsReport;
     /**
      * Whether to write the description of each option, as its annotation has it, into the Javadoc of its setter, fluent
-     * builder method or header constant (CAMEL-28308).
+     * builder method or header constant (CAMEL-28308). Strict mode turns this on too.
      */
     @Parameter(property = OptionDocsReport.JAVADOC_PROPERTY, defaultValue = "false")
     protected boolean optionDocsJavadoc;
-    /**
-     * Whether a setter, fluent builder method or header constant without Javadoc gets one, when
-     * {@code optionDocsJavadoc} is enabled.
-     */
-    @Parameter(property = OptionDocsReport.JAVADOC_ADD_PROPERTY, defaultValue = "false")
-    protected boolean optionDocsJavadocAdd;
 
     protected IndexView indexView;
     protected Map<String, String> resources = new HashMap<>();
@@ -186,9 +180,9 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
 
         executeUriEndpoint();
         optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
-        if (optionDocsJavadoc) {
+        if (optionDocsJavadoc || optionDocsStrict) {
             addUriParamJavadoc();
-            writeJavadoc(optionJavadoc, this::findJavaSourceFile, optionDocsJavadocAdd);
+            writeJavadoc(optionJavadoc, this::findJavaSourceFile);
         }
     }
 
@@ -552,7 +546,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                 optionDocs.javadocOnly(owner, "header " + field.getName(), owner + "#" + field.getName());
             }
         } else {
-            optionJavadoc.add(owner, OptionJavadocWriter.Kind.FIELD, field.getName(), description);
+            optionJavadoc.add(owner, OptionJavadocWriter.Kind.FIELD, field.getName(), description, true);
             if (optionDocsReport) {
                 optionDocs.both(owner, "header " + field.getName(), description, getHeaderFieldJavadoc(field));
             }
@@ -1977,7 +1971,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         String option = name != null ? name : fieldName;
         if (!Strings.isNullOrEmpty(doc)) {
             optionJavadoc.add(classElement.getName(), OptionJavadocWriter.Kind.SETTER,
-                    "set" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1), doc);
+                    "set" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1), doc, true);
             if (optionDocsReport) {
                 optionDocs.both(classElement.getName(), option, doc, findJavaDoc(fieldName, classElement, null));
             }
@@ -2122,7 +2116,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                     }
                 }
                 optionJavadoc.add(className, OptionJavadocWriter.Kind.SETTER,
-                        "set" + Character.toUpperCase(fi.name().charAt(0)) + fi.name().substring(1), description);
+                        "set" + Character.toUpperCase(fi.name().charAt(0)) + fi.name().substring(1), description, true);
             }
         }
     }

@@ -51,16 +51,10 @@ public class GenerateMojo extends AbstractGenerateMojo {
     protected boolean optionDocsReport;
     /**
      * Whether to write the description of each option, as its annotation has it, into the Javadoc of its setter, fluent
-     * builder method or header constant (CAMEL-28308).
+     * builder method or header constant (CAMEL-28308). Strict mode turns this on too.
      */
     @Parameter(property = OptionDocsReport.JAVADOC_PROPERTY, defaultValue = "false")
     protected boolean optionDocsJavadoc;
-    /**
-     * Whether a setter, fluent builder method or header constant without Javadoc gets one, when
-     * {@code optionDocsJavadoc} is enabled.
-     */
-    @Parameter(property = OptionDocsReport.JAVADOC_ADD_PROPERTY, defaultValue = "false")
-    protected boolean optionDocsJavadocAdd;
 
     @Inject
     public GenerateMojo(MavenProjectHelper projectHelper, BuildContext buildContext) {
@@ -71,7 +65,7 @@ public class GenerateMojo extends AbstractGenerateMojo {
         // jandex
         invoke(PackageJandexMojo.class);
         Map<String, Object> optionDocs = Map.of("optionDocsStrict", optionDocsStrict, "optionDocsReport", optionDocsReport,
-                "optionDocsJavadoc", optionDocsJavadoc, "optionDocsJavadocAdd", optionDocsJavadocAdd);
+                "optionDocsJavadoc", optionDocsJavadoc);
         // generate model json schema
         invoke(SchemaGeneratorMojo.class, optionDocs);
         // generate-type-converter-loader
@@ -125,9 +119,6 @@ public class GenerateMojo extends AbstractGenerateMojo {
         }
         if (optionDocsJavadoc) {
             sb.append(OptionDocsReport.JAVADOC_PROPERTY).append("=true\n");
-        }
-        if (optionDocsJavadocAdd) {
-            sb.append(OptionDocsReport.JAVADOC_ADD_PROPERTY).append("=true\n");
         }
         return sb.toString();
     }

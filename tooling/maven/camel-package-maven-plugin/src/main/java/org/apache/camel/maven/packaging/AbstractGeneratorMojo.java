@@ -117,11 +117,10 @@ public abstract class AbstractGeneratorMojo extends AbstractMojo {
     /**
      * Writes the descriptions of the options into the Javadoc of their members (CAMEL-28308).
      */
-    protected void writeJavadoc(
-            OptionJavadocWriter writer, Function<String, Path> sourceFile, boolean addMissing)
+    protected void writeJavadoc(OptionJavadocWriter writer, Function<String, Path> sourceFile)
             throws MojoExecutionException {
         try {
-            List<Path> changed = writer.write(sourceFile, addMissing);
+            List<Path> changed = writer.write(sourceFile);
             for (Path file : changed) {
                 refresh(file);
             }

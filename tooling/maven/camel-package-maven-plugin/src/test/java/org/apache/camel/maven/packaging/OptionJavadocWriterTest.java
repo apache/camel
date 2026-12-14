@@ -132,7 +132,7 @@ class OptionJavadocWriterTest {
         writer.add("org.foo.FooDefinition", Kind.SETTER, "setSize", "The size of the foo.");
         writer.add("org.foo.FooDefinition", Kind.FIELD, "HEADER", "The name of the foo.");
 
-        String out = writer.update(SOURCE, false);
+        String out = writer.update(SOURCE);
 
         assertThat(out).contains("""
                     /**
@@ -178,7 +178,7 @@ class OptionJavadocWriterTest {
         writer.addBuilder("org.foo.FooDefinition", "aggregationStrategy", "Reference to the AggregationStrategy to use.",
                 Set.of("String"));
 
-        String out = writer.update(SOURCE, false);
+        String out = writer.update(SOURCE);
 
         assertThat(out).contains("Old text of the builder that takes the strategy itself.")
                 .contains("Old text of the builder that takes a list.")
@@ -198,21 +198,23 @@ class OptionJavadocWriterTest {
                 "If enabled then processing each split message occurs concurrently.", Set.of("String", "boolean"));
         writer.add("org.foo.FooDefinition", Kind.SETTER, "setSize", "The size of the foo.");
 
-        String once = writer.update(SOURCE, true);
-        assertThat(writer.update(once, true)).isEqualTo(once);
+        String once = writer.update(SOURCE);
+        assertThat(writer.update(once)).isEqualTo(once);
     }
 
     @Test
     void nothingToDo() {
-        assertThat(writer.update(SOURCE, true)).isEqualTo(SOURCE);
+        assertThat(writer.update(SOURCE)).isEqualTo(SOURCE);
     }
 
     @Test
     void addsMissingJavadocOnlyWhenAsked() {
         writer.add("org.foo.FooDefinition$Nested", Kind.SETTER, "setName", "The name.");
+        assertThat(writer.update(SOURCE)).isEqualTo(SOURCE);
 
-        assertThat(writer.update(SOURCE, false)).isEqualTo(SOURCE);
-        assertThat(writer.update(SOURCE, true)).contains("""
+        OptionJavadocWriter adding = new OptionJavadocWriter();
+        adding.add("org.foo.FooDefinition$Nested", Kind.SETTER, "setName", "The name.", true);
+        assertThat(adding.update(SOURCE)).contains("""
                     public static class Nested {
 
                         /**
@@ -224,10 +226,10 @@ class OptionJavadocWriterTest {
 
     @Test
     void enumConstant() {
-        writer.add("org.foo.FooDefinition$Headers", Kind.FIELD, "FIRST", "The first header.");
-        writer.add("org.foo.FooDefinition$Headers", Kind.FIELD, "SECOND", "The second header.");
+        writer.add("org.foo.FooDefinition$Headers", Kind.FIELD, "FIRST", "The first header.", true);
+        writer.add("org.foo.FooDefinition$Headers", Kind.FIELD, "SECOND", "The second header.", true);
 
-        assertThat(writer.update(SOURCE, true)).contains("""
+        assertThat(writer.update(SOURCE)).contains("""
                         /**
                          * The first header.
                          */
@@ -244,7 +246,7 @@ class OptionJavadocWriterTest {
         writer.add("org.foo.FooDefinition", Kind.SETTER, "setSize", "The size of the foo.");
         writer.add("org.foo.FooDefinition", Kind.SETTER, "setSize", "The size of the bar.");
 
-        assertThat(writer.update(SOURCE, true)).isEqualTo(SOURCE);
+        assertThat(writer.update(SOURCE)).isEqualTo(SOURCE);
         assertThat(writer.conflicts()).containsExactly("org.foo.FooDefinition#setSize");
     }
 
@@ -277,7 +279,7 @@ class OptionJavadocWriterTest {
                 """;
         writer.add("org.foo.FooDefinition", Kind.SETTER, "setHeader", "The name of the header.");
 
-        String out = writer.update(source, false);
+        String out = writer.update(source);
 
         assertThat(out).doesNotContain("import org.apache.camel.Message;")
                 .contains("import org.apache.camel.Exchange;\nimport org.apache.camel.Processor;\n")
@@ -313,6 +315,12 @@ class OptionJavadocWriterTest {
     }
 
     @Test
+    void codeSpans() {
+        assertThat(OptionJavadocWriter.escape("A `Long` or a `java.util.Date<T>`, see `two words` and `{x}`"))
+                .isEqualTo("A {@code Long} or a {@code java.util.Date<T>}, see `two words` and `{x}`");
+    }
+
+    @Test
     void blockTags() {
         assertThat(OptionJavadocWriter.blockTags("""
                  * Description.
@@ -333,10 +341,10 @@ class OptionJavadocWriterTest {
         writer.add("org.foo.FooDefinition$Nested", Kind.SETTER, "setName", "The name.");
         writer.add("org.foo.Missing", Kind.SETTER, "setName", "The name.");
 
-        List<Path> changed = writer.write(c -> dir.resolve(c.replace('.', '/') + ".java"), false);
+        List<Path> changed = writer.write(c -> dir.resolve(c.replace('.', '/') + ".java"));
 
         assertThat(changed).containsExactly(file);
         assertThat(Files.readString(file)).contains(" * The size of the foo.");
-        assertThat(writer.write(c -> dir.resolve(c.replace('.', '/') + ".java"), false)).isEmpty();
+        assertThat(writer.write(c -> dir.resolve(c.replace('.', '/') + ".java"))).isEmpty();
     }
 }

@@ -82,14 +82,21 @@ public final class OptionJavadocWriter {
 
     static final int LINE_LENGTH = 120;
 
+    // a code span of one word, without braces or the end of a comment
+    private static final Pattern CODE_SPAN = Pattern.compile("`([^`\\s{}*]+)`");
     // a single-type import, which is not static, with its line break
     private static final Pattern IMPORT = Pattern.compile("(?m)^import ([\\w.]+\\.)(\\w+);\\R");
 
     private record Key(String className, Kind kind, String member) {
     }
 
+    private record Edit(String text, boolean addWhenMissing) {
+    }
+
     private final Map<Key, String> targets = new LinkedHashMap<>();
     private final Set<Key> conflicts = new HashSet<>();
+    // the members that get a Javadoc when they have none
+    private final Set<Key> addWhenMissing = new HashSet<>();
     // the simple names of the parameter types of the builder methods that take the value of the option
     private final Map<Key, Set<String>> builderParameterTypes = new HashMap<>();
 
@@ -102,10 +109,27 @@ public final class OptionJavadocWriter {
      * @param description the description from the annotation
      */
     public void add(String className, Kind kind, String member, String description) {
+        add(className, kind, member, description, false);
+    }
+
+    /**
+     * Adds the description of an option for a member of a class.
+     *
+     * @param className      the name of the class that declares the member, such as {@code org.foo.Outer$Inner}
+     * @param kind           the kind of member
+     * @param member         the name of the field or method
+     * @param description    the description from the annotation
+     * @param addWhenMissing whether the member gets a Javadoc when it has none, such as the setters of a component and
+     *                       the header constants, but not the setters of the model
+     */
+    public void add(String className, Kind kind, String member, String description, boolean addWhenMissing) {
         if (Strings.isNullOrEmpty(description) || Strings.isNullOrEmpty(member)) {
             return;
         }
         Key key = new Key(className, kind, member);
+        if (addWhenMissing) {
+            this.addWhenMissing.add(key);
+        }
         String text = description.trim();
         String existing = targets.putIfAbsent(key, text);
         if (existing != null && !existing.equals(text)) {
@@ -147,11 +171,10 @@ public final class OptionJavadocWriter {
      * Writes the Javadoc into the source files.
      *
      * @param  sourceFile  finds the source file of a top-level class, or returns {@code null}
-     * @param  addMissing  whether a member without Javadoc gets one
      * @return             the source files that changed
      * @throws IOException if a source file cannot be read or written
      */
-    public List<Path> write(Function<String, Path> sourceFile, boolean addMissing) throws IOException {
+    public List<Path> write(Function<String, Path> sourceFile) throws IOException {
         Set<String> topLevelClasses = new TreeSet<>();
         for (Key key : targets.keySet()) {
             int pos = key.className.indexOf('$');
@@ -165,7 +188,7 @@ public final class OptionJavadocWriter {
                 continue;
             }
             String source = Files.readString(file, StandardCharsets.UTF_8);
-            String updated = update(source, addMissing);
+            String updated = update(source);
             if (!updated.equals(source)) {
                 Files.writeString(file, updated, StandardCharsets.UTF_8);
                 changed.add(file);
@@ -177,7 +200,7 @@ public final class OptionJavadocWriter {
     /**
      * Updates the Javadoc of the members of the classes in one source file.
      */
-    String update(String source, boolean addMissing) {
+    String update(String source) {
         Map<Key, String> targets = new LinkedHashMap<>(this.targets);
         conflicts.forEach(targets::remove);
         Map<Key, Set<String>> builderTypes = this.builderParameterTypes;
@@ -202,16 +225,16 @@ public final class OptionJavadocWriter {
 
         String pkg = unit.getPackageName() != null ? unit.getPackageName().toString() + "." : "";
         // the start of each member that gets a description, in the order of the source
-        Map<Integer, String> edits = new TreeMap<>(Comparator.reverseOrder());
+        Map<Integer, Edit> edits = new TreeMap<>(Comparator.reverseOrder());
         for (Tree type : unit.getTypeDecls()) {
             if (type instanceof ClassTree ct) {
-                collect(ct, pkg + ct.getSimpleName(), targets, builderTypes, unit, positions, edits);
+                collect(ct, pkg + ct.getSimpleName(), targets, builderTypes, addWhenMissing, unit, positions, edits);
             }
         }
 
         StringBuilder sb = new StringBuilder(source);
-        for (Map.Entry<Integer, String> edit : edits.entrySet()) {
-            apply(sb, edit.getKey(), edit.getValue(), addMissing);
+        for (Map.Entry<Integer, Edit> edit : edits.entrySet()) {
+            apply(sb, edit.getKey(), edit.getValue().text(), edit.getValue().addWhenMissing());
         }
         return removeImportsNoLongerUsed(source, sb.toString());
     }
@@ -242,40 +265,51 @@ public final class OptionJavadocWriter {
 
     private static void collect(
             ClassTree type, String className, Map<Key, String> targets, Map<Key, Set<String>> builderTypes,
-            CompilationUnitTree unit, SourcePositions positions, Map<Integer, String> edits) {
+            Set<Key> addWhenMissing, CompilationUnitTree unit, SourcePositions positions, Map<Integer, Edit> edits) {
         // what a fluent builder method of the class returns: the class, or a type variable such as Type
         Set<String> fluentTypes = new HashSet<>();
         fluentTypes.add(type.getSimpleName().toString());
         type.getTypeParameters().forEach(tp -> fluentTypes.add(tp.getName().toString()));
         for (Tree member : type.getMembers()) {
-            String text = null;
+            Key key = null;
             if (member instanceof ClassTree nested) {
-                collect(nested, className + "$" + nested.getSimpleName(), targets, builderTypes, unit, positions, edits);
+                collect(nested, className + "$" + nested.getSimpleName(), targets, builderTypes, addWhenMissing, unit,
+                        positions, edits);
             } else if (member instanceof VariableTree field) {
-                text = targets.get(new Key(className, Kind.FIELD, field.getName().toString()));
+                key = new Key(className, Kind.FIELD, field.getName().toString());
             } else if (member instanceof MethodTree method && method.getReturnType() != null) {
-                String name = method.getName().toString();
-                int params = method.getParameters().size();
-                boolean fluent = fluentTypes.contains(simpleTypeName(method.getReturnType()));
-                if (params == 1) {
-                    text = targets.get(new Key(className, Kind.SETTER, name));
-                }
-                if (text == null && params <= 1 && fluent) {
-                    Key key = new Key(className, Kind.BUILDER, name);
-                    String parameterType = params == 0 ? null : simpleTypeName(method.getParameters().get(0).getType());
-                    if (params == 0
-                            || parameterType != null && builderTypes.getOrDefault(key, Set.of()).contains(parameterType)) {
-                        text = targets.get(key);
-                    }
-                }
+                key = methodKey(className, method, fluentTypes, targets, builderTypes);
             }
+            String text = key != null ? targets.get(key) : null;
             if (text != null) {
                 long start = positions.getStartPosition(unit, member);
                 if (start >= 0) {
-                    edits.put((int) start, text);
+                    edits.put((int) start, new Edit(text, addWhenMissing.contains(key)));
                 }
             }
         }
+    }
+
+    private static Key methodKey(
+            String className, MethodTree method, Set<String> fluentTypes, Map<Key, String> targets,
+            Map<Key, Set<String>> builderTypes) {
+        String name = method.getName().toString();
+        int params = method.getParameters().size();
+        if (params == 1) {
+            Key setter = new Key(className, Kind.SETTER, name);
+            if (targets.containsKey(setter)) {
+                return setter;
+            }
+        }
+        if (params <= 1 && fluentTypes.contains(simpleTypeName(method.getReturnType()))) {
+            Key builder = new Key(className, Kind.BUILDER, name);
+            String parameterType = params == 0 ? null : simpleTypeName(method.getParameters().get(0).getType());
+            if (params == 0
+                    || parameterType != null && builderTypes.getOrDefault(builder, Set.of()).contains(parameterType)) {
+                return builder;
+            }
+        }
+        return null;
     }
 
     private static String simpleTypeName(Tree type) {
@@ -413,9 +447,24 @@ public final class OptionJavadocWriter {
     }
 
     /**
-     * The description is plain text: escapes what Javadoc would read as HTML, the end of the comment, or a block tag.
+     * The description is plain text: escapes what Javadoc would read as HTML, the end of the comment, or a block tag. A
+     * code span in backticks, such as {@code `CamelFileName`}, becomes {@code {@code CamelFileName}}, when it is one
+     * word without braces, so that the wrapping cannot split it.
      */
     static String escape(String text) {
+        StringBuilder sb = new StringBuilder();
+        Matcher m = CODE_SPAN.matcher(text);
+        int last = 0;
+        while (m.find()) {
+            sb.append(escapePlain(text.substring(last, m.start())));
+            sb.append("{@code ").append(m.group(1)).append('}');
+            last = m.end();
+        }
+        sb.append(escapePlain(text.substring(last)));
+        return sb.toString();
+    }
+
+    private static String escapePlain(String text) {
         String s = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("*/", "*&#47;");
         // a word that starts with @ would be a block tag when it starts a line
         return s.replaceAll("(^|\\s)@", "$1&#64;");

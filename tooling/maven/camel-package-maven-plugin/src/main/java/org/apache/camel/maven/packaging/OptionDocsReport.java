@@ -46,7 +46,6 @@ public final class OptionDocsReport {
     public static final String STRICT_PROPERTY = "camel.option.docs.strict";
     public static final String REPORT_PROPERTY = "camel.option.docs.report";
     public static final String JAVADOC_PROPERTY = "camel.option.docs.javadoc";
-    public static final String JAVADOC_ADD_PROPERTY = "camel.option.docs.javadoc.add";
 
     // the block tags of Javadoc, which end its description
     private static final Pattern BLOCK_TAG

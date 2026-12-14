@@ -251,7 +251,7 @@ class EndpointSchemaGeneratorMojoTest {
     void testSettersGetTheJavadocOfTheAnnotation() throws Exception {
         mojo.findClassProperties(model, SomeEndpointWithOptionDocs.class, Set.of(), "", null, null, false);
         Path file = mojo.sourceRoots.get(0).resolve(SomeEndpointWithOptionDocs.class.getName().replace('.', '/') + ".java");
-        String out = mojo.optionJavadoc.update(Files.readString(file), false);
+        String out = mojo.optionJavadoc.update(Files.readString(file));
         assertTrue(out.contains("     * Short text.\n     */\n    public void setDifferentText("), out);
         assertFalse(out.contains("A longer and more complete text than the annotation has."), out);
         // the description of this option is the Javadoc itself
@@ -259,8 +259,8 @@ class EndpointSchemaGeneratorMojoTest {
                 out.contains(
                         "     * An option described in the Javadoc of the setter.\n     */\n    public void setJavadocSetter("),
                 out);
-        // no Javadoc is added unless asked
-        assertTrue(out.contains("    }\n\n    public void setAnnotationOnly("), out);
+        // a setter of a component without Javadoc gets one
+        assertTrue(out.contains("    /**\n     * Only in the annotation.\n     */\n    public void setAnnotationOnly("), out);
     }
 
     @Test
