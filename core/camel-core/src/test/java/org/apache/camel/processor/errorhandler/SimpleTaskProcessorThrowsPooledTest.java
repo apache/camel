@@ -16,10 +16,20 @@
  */
 package org.apache.camel.processor.errorhandler;
 
+import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
 import org.apache.camel.ExtendedCamelContext;
 import org.apache.camel.impl.engine.PooledExchangeFactory;
 import org.apache.camel.impl.engine.PooledProcessorExchangeFactory;
+import org.apache.camel.sanitizer.Violation;
+import org.apache.camel.sanitizer.junit.ExpectSanitizerViolation;
+import org.apache.camel.support.AsyncProcessorSupport;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * The tests of {@link SimpleTaskProcessorThrowsTestSupport} with pooled exchanges, so the error handler uses pooled
@@ -34,5 +44,27 @@ class SimpleTaskProcessorThrowsPooledTest extends SimpleTaskProcessorThrowsTestS
         ecc.setExchangeFactory(new PooledExchangeFactory());
         ecc.setProcessorExchangeFactory(new PooledProcessorExchangeFactory());
         return camelContext;
+    }
+
+    @Test
+    @ExpectSanitizerViolation(Violation.THREW_BEFORE_CALLBACK)
+    void takeOverAfterSuccessfulCallsOnReusedTask() throws Exception {
+        start(new AsyncProcessorSupport() {
+            @Override
+            public boolean process(Exchange exchange, AsyncCallback callback) {
+                if (calls.incrementAndGet() == 3) {
+                    throw new IllegalStateException("third call");
+                }
+                callback.done(true);
+                return true;
+            }
+        });
+
+        assertNull(send().getException());
+        assertNull(send().getException());
+        assertEquals("third call", assertInstanceOf(IllegalStateException.class, send().getException()).getMessage());
+        assertNull(send().getException());
+        assertEquals(4, calls.get());
+        assertEquals(3, getMockEndpoint("mock:result").getReceivedCounter());
     }
 }

@@ -509,12 +509,10 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
         // whether the exchange was already failed when this task first ran: the processor did not run, so the failure
         // happened before this node (such as in the rest binding, or a consumer failure bridged to the error handler)
         private boolean failedBeforeNode;
-        // the number of the call of the processor whose callback is still to come, or 0 when none. The callback (done)
-        // and the takeover of a processor that throws before it calls the callback compete for it (compareAndSet), so
-        // the exchange is continued exactly once. A field, not an object per call, as this task runs nearly every step
+        // Zero before the first call, n while awaiting the callback of call n, -n once settled. The callback and
+        // takeover compete to change n to -n. Keep the call number across pool reuse so an old, queued takeover
+        // cannot claim a later call of the same task.
         private volatile int awaited;
-        // numbers the calls of the processor by this task (it is reused when tasks are pooled)
-        private int calls;
         // the exchange whose failure this task took over (it is then not used again), for the log of a late callback
         private volatile String takenOverExchangeId;
 
@@ -557,7 +555,7 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
                 // this task is the callback of the processor: called by done, or by run when the callback is scheduled on
                 // the reactive executor
                 final int call = awaited;
-                if (call == 0 || !AWAITED.compareAndSet(this, call, 0)) {
+                if (call <= 0 || !AWAITED.compareAndSet(this, call, -call)) {
                     final String takenOver = takenOverExchangeId;
                     if (takenOver != null) {
                         // the processor threw before it called this callback, and the error handler took over that failure
@@ -621,9 +619,10 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
             // read while this task still owns them: once the callback is called, the task may be released and reused
             final Exchange processed = exchange;
             final AsyncCallback cb = callback;
-            int call = ++calls;
-            if (call == 0) {
-                call = ++calls;
+            int call = Math.abs(awaited) + 1;
+            if (call <= 0) {
+                // wrap after Integer.MAX_VALUE calls, keeping zero reserved for a new task
+                call = 1;
             }
             // an ordered write is enough: the callback reaches another thread only through a hand-off that publishes it
             AWAITED.lazySet(this, call);
@@ -654,7 +653,7 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
 
         private void takeOverThrownFailure(
                 int call, Exchange processed, String exchangeId, AsyncCallback cb, Throwable cause) {
-            if (AWAITED.compareAndSet(this, call, 0)) {
+            if (AWAITED.compareAndSet(this, call, -call)) {
                 // a failure of the processor, so continue as when the processor sets the exception on the exchange and
                 // calls the callback. Continue in a new task and do not release this one: the processor may still call
                 // its callback (this task), which must find it with no call awaited and ignore it, instead of
