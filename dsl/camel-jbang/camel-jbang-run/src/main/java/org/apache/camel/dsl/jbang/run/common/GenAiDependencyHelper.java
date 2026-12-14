@@ -113,7 +113,7 @@ public final class GenAiDependencyHelper {
             return false;
         }
         try {
-            MavenGav gav = MavenGav.parseGav(dep.substring(4));
+            MavenGav gav = ExportHelper.parseGav(dep.substring(4));
             String artifactId = gav.getArtifactId();
             if (artifactId == null || AI_OBSERVABILITY_ARTIFACT.equals(artifactId)) {
                 return false;

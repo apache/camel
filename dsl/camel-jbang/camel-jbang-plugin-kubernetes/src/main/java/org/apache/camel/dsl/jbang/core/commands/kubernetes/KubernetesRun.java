@@ -196,7 +196,8 @@ public class KubernetesRun extends KubernetesBaseCommand {
     @Mixin
     MavenResolverMixin mavenResolver;
 
-    @OptionList(name = "dep", aliases = { "dependency" }, valueSeparator = ',', description = "Add additional dependencies")
+    @OptionList(name = "dep", aliases = { "dependency" }, valueSeparator = ',',
+                description = "Add additional dependencies. A Maven scope can be given after @, such as camel:observability-services@runtime")
     List<String> dependencies = new ArrayList<>();
 
     @Option(name = "runtime", description = "Runtime (${COMPLETION-CANDIDATES})", defaultValue = "quarkus",

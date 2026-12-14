@@ -33,8 +33,21 @@ final class CatalogDependencyResolver {
     private CatalogDependencyResolver() {
     }
 
+    /**
+     * Resolves a dependency, which can end with {@code @scope} to give the Maven scope of the dependency, such as
+     * {@code camel:observability-services@runtime}.
+     */
     static MavenGav resolve(String dependency, String defaultVersion) {
+        String scope = null;
+        int pos = dependency.lastIndexOf('@');
+        if (pos != -1) {
+            scope = dependency.substring(pos + 1).trim();
+            dependency = dependency.substring(0, pos);
+        }
         MavenGav gav = MavenGav.parseGav(dependency, defaultVersion);
+        if (scope != null && !scope.isEmpty()) {
+            gav.setScope(scope);
+        }
         if (isCamelShorthand(dependency)) {
             COORDINATES.computeIfAbsent(gav.getArtifactId(), CatalogDependencyResolver::lookup)
                     .ifPresent(coordinates -> {

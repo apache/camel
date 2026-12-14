@@ -322,7 +322,10 @@ class QuarkusExporter extends Exporter {
                 gav.setGroupId(to.getGroupId());
                 gav.setArtifactId(to.getArtifactId());
                 gav.setVersion(to.getVersion());
-                gav.setScope(to.getScope());
+                if (to.getScope() != null) {
+                    // a scope the user gave is kept when the mapping has none
+                    gav.setScope(to.getScope());
+                }
             });
         }
     }
@@ -480,7 +483,7 @@ class QuarkusExporter extends Exporter {
 
         Set<String> answer = new HashSet<>();
         for (String dep : given) {
-            MavenGav gav = MavenGav.parseGav(dep);
+            MavenGav gav = ExportHelper.parseGav(dep);
             if ("io.quarkus".equals(gav.getGroupId()) && gav.getVersion() != null && !gav.getVersion().isBlank()) {
                 answer.add(gav.getArtifactId() + ":" + gav.getVersion());
             }

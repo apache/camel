@@ -338,6 +338,28 @@ public final class ExportHelper {
     }
 
     /**
+     * Parses a dependency, which can end with {@code @scope} to give the Maven scope of the dependency, such as
+     * {@code camel:observability-services@runtime}. A local JAR ({@code lib:}) and an agent ({@code agent:}) are parsed
+     * as they are, as the {@code @} can be part of a file name.
+     */
+    public static MavenGav parseGav(String dependency) {
+        if (dependency.startsWith("lib:") || dependency.startsWith("agent:")) {
+            return MavenGav.parseGav(dependency);
+        }
+        String scope = null;
+        int pos = dependency.lastIndexOf('@');
+        if (pos != -1) {
+            scope = dependency.substring(pos + 1).trim();
+            dependency = dependency.substring(0, pos);
+        }
+        MavenGav gav = MavenGav.parseGav(dependency);
+        if (scope != null && !scope.isEmpty()) {
+            gav.setScope(scope);
+        }
+        return gav;
+    }
+
+    /**
      * Keeps a single dependency per groupId:artifactId in the dependencies of a pom.xml, which may name an artifact
      * only once (Maven 3.10 onwards fails the build of a project that names one twice). Two dependencies with other
      * coordinates become the same artifact through the mapping of a runtime: {@code org.apache.camel:camel-console} and
@@ -352,6 +374,9 @@ public final class ExportHelper {
             MavenGav existing = kept.get(ga);
             if (existing == null || (!hasVersion(existing) && hasVersion(gav))) {
                 kept.put(ga, gav);
+            } else if (existing.getScope() == null && gav.getScope() != null) {
+                // the scope the user gave is kept, whichever notation of the artifact comes first
+                existing.setScope(gav.getScope());
             }
         }
         gavs.clear();

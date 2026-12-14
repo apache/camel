@@ -335,7 +335,7 @@ abstract class Exporter {
         }
         if (!toBeRemoved.isEmpty()) {
             answer.removeIf(d -> {
-                MavenGav gav = MavenGav.parseGav(d);
+                MavenGav gav = ExportHelper.parseGav(d);
                 boolean remove = toBeRemoved.contains(gav.getGroupId() + ":" + gav.getArtifactId());
                 if (remove) {
                     printer().printf("Removing dependency %s (asked by an export plugin)%n", d);
@@ -573,15 +573,17 @@ abstract class Exporter {
         Set<String> preferred = new HashSet<>();
         for (String d : request.dependencies) {
             String line = normalizeDependency(d);
-            MavenGav gav = MavenGav.parseGav(line);
-            if (gav.getVersion() != null && !gav.getVersion().isBlank()) {
+            MavenGav gav = ExportHelper.parseGav(line);
+            // a version or a scope the user gave
+            if ((gav.getVersion() != null && !gav.getVersion().isBlank())
+                    || (gav.getScope() != null && !gav.getScope().isBlank())) {
                 preferred.add(line);
             }
         }
         Map<String, String> kept = new HashMap<>();
         Set<String> toBeRemoved = new HashSet<>();
         for (String line : answer) {
-            MavenGav gav = MavenGav.parseGav(line);
+            MavenGav gav = ExportHelper.parseGav(line);
             String ga = gav.getGroupId() + ":" + gav.getArtifactId();
             String existing = kept.get(ga);
             if (existing == null) {
@@ -613,7 +615,7 @@ abstract class Exporter {
     }
 
     private static boolean isCamelArtifact(String dep, String artifactId) {
-        MavenGav gav = MavenGav.parseGav(dep);
+        MavenGav gav = ExportHelper.parseGav(dep);
         return "org.apache.camel".equals(gav.getGroupId()) && artifactId.equals(gav.getArtifactId());
     }
 
@@ -1431,7 +1433,7 @@ abstract class Exporter {
                 gav.setPackaging("lib");
             }
         } else {
-            gav = MavenGav.parseGav(dep);
+            gav = ExportHelper.parseGav(dep);
         }
         return gav;
     }
