@@ -289,9 +289,19 @@ the stream is closed, not read to its end. With the AWS S3 consumer, `includeBod
 the stream of the object to the chunker, which closes it (turn off stream caching on the route, which would otherwise
 read the stream first).
 
-A stream cache (see xref:manual::stream-caching.adoc[Stream caching]) is not consumed: the chunker copies its content
-from its start and resets it afterwards, so the error handler or a redelivery can read the same body again after a
-failure. The chunker does not close it: the unit of work deletes its spool file as usual.
+A stream cache (see xref:manual::stream-caching.adoc[Stream caching]) is not consumed, and the chunker does not close
+it: the unit of work deletes its spool file as usual. When stream caching has cached a stream body, in memory or in a
+spool file for a large body, the chunker reads a copy of the cache that shares its content but has a position of its
+own:
+
+* the content is not copied in memory before parsing, though a parser such as PDFBox may still load the whole document
+  in memory;
+* the position of the body does not move, so the error handler, a redelivery, or the other recipients of a parallel
+  recipient list read the same body as before.
+
+Any other stream cache is copied in memory with `writeTo`, from its start, and reset afterwards. This applies, for
+example, to the cache that stream caching keeps of a `ByteArrayInputStream`, the cache of an XML `Source`, and the
+caches of components such as Netty HTTP.
 
 A file of the File consumer is read from its resume offset, if any, as Camel's converters read it.
 

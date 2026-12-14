@@ -124,12 +124,12 @@ class ChunkerS3RouteTest extends CamelTestSupport {
 
                 // the route owns the stream: no stream caching, which would read it first
                 from("aws2-s3://stream?amazonS3Client=#s3&includeBody=false&autocloseBody=false&initialDelay=0&delay=10")
-                        .noStreamCaching()
+                        .streamCache(false)
                         .chunk(chunker().recursive().maxSegmentSize(32).maxOverlap(14).parser("#textParser").end())
                         .to("mock:stream");
 
                 from("aws2-s3://failing?amazonS3Client=#s3&includeBody=false&autocloseBody=false&initialDelay=0&delay=10")
-                        .noStreamCaching()
+                        .streamCache(false)
                         .onException(IllegalStateException.class).handled(true).to("mock:failed").end()
                         .chunk(chunker().recursive().maxSegmentSize(32).parser("#failingParser").end());
             }

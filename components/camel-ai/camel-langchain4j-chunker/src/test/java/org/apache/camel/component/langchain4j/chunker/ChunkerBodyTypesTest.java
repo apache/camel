@@ -36,6 +36,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.document.DocumentParser;
 import dev.langchain4j.data.document.Metadata;
+import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.segment.TextSegment;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
@@ -44,6 +45,7 @@ import org.apache.camel.RoutesBuilder;
 import org.apache.camel.StreamCache;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.file.GenericFile;
+import org.apache.camel.converter.stream.ByteArrayInputStreamCache;
 import org.apache.camel.converter.stream.FileInputStreamCache;
 import org.apache.camel.converter.stream.InputStreamCache;
 import org.apache.camel.converter.stream.ReaderCache;
@@ -51,11 +53,13 @@ import org.apache.camel.model.ChunkDefinition;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.Registry;
+import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * The bodies the chunker reads, and who closes a stream.
@@ -118,19 +122,20 @@ class ChunkerBodyTypesTest extends CamelTestSupport {
 
     @Test
     void anInputStreamIsReadAndClosed() {
+        // without stream caching, which would make a stream cache of the stream first
         TrackingStream stream = new TrackingStream(TEXT);
-        assertThat(template.requestBody("direct:text", stream)).isEqualTo(SEGMENTS);
+        assertThat(template.requestBody("direct:streamText", stream)).isEqualTo(SEGMENTS);
         assertThat(stream.closed).isTrue();
 
         TrackingStream parsed = new TrackingStream(TEXT);
-        assertThat(template.requestBody("direct:parsed", parsed)).isEqualTo(SEGMENTS);
+        assertThat(template.requestBody("direct:streamParsed", parsed)).isEqualTo(SEGMENTS);
         assertThat(parsed.closed).isTrue();
     }
 
     @Test
     void anInputStreamIsClosedWhenTheParserFails() {
         TrackingStream stream = new TrackingStream(TEXT);
-        Exchange exchange = template.send("direct:failing", e -> e.getMessage().setBody(stream));
+        Exchange exchange = template.send("direct:streamFailing", e -> e.getMessage().setBody(stream));
         assertThat(exchange.getException()).hasMessage("cannot parse");
         assertThat(stream.closed).isTrue();
     }
@@ -143,14 +148,24 @@ class ChunkerBodyTypesTest extends CamelTestSupport {
         assertThat(template.requestBody("direct:text", memory)).isEqualTo(SEGMENTS);
         assertThat(template.requestBody("direct:parsed", memory)).isEqualTo(SEGMENTS);
         assertThat(template.requestBody("direct:text", new ReaderCache(TEXT))).isEqualTo(SEGMENTS);
+
+        // what stream caching makes of a ByteArrayInputStream: its reset goes back to the mark of the stream
+        ByteArrayInputStreamCache wrapper
+                = new ByteArrayInputStreamCache(new ByteArrayInputStream(TEXT.getBytes(StandardCharsets.UTF_8)));
+        failingOnce.reset();
+        Exchange failed = template.send("direct:failingOnce", e -> e.getMessage().setBody(wrapper));
+        assertThat(failed.getException()).hasMessage("failed once");
+        assertThat(template.requestBody("direct:failingOnce", wrapper)).isEqualTo(SEGMENTS);
+        assertThat(template.requestBody("direct:text", wrapper)).isEqualTo(SEGMENTS);
     }
 
     @Test
     void aFileStreamCacheCanBeReadAgainAfterAFailure() throws Exception {
         failingOnce.reset();
-        // a stream cache spooled to disk, as stream caching makes of a large body
+        // a stream cache spooled to disk, as stream caching makes of a large body, and owned by an exchange that is not
+        // done yet, which keeps the spool file
         Path spooled = Files.writeString(dir.resolve("spooled.tmp"), TEXT);
-        FileInputStreamCache cache = new FileInputStreamCache(spooled.toFile());
+        StreamCache cache = new FileInputStreamCache(spooled.toFile()).copy(new DefaultExchange(context));
         assertThat(cache.inMemory()).isFalse();
 
         // the parser reads part of the stream and fails: the cache is reset for the error handler or a redelivery
@@ -196,6 +211,58 @@ class ChunkerBodyTypesTest extends CamelTestSupport {
         Exchange failed = template.send("direct:failingOnce", e -> e.getMessage().setBody(cache));
         assertThat(failed.getException()).hasMessage("failed once");
         assertThat(template.requestBody("direct:failingOnce", cache)).isEqualTo(SEGMENTS);
+    }
+
+    @Test
+    void theChunkerReadsACopyOfAStreamCacheAndDoesNotMoveTheBody() throws Exception {
+        // the processor called directly, without the resets of the stream cache that Camel does around a route and
+        // before a redelivery
+        ChunkerProcessor text = new ChunkerProcessor("recursive", DocumentSplitters.recursive(32, 14), null, false);
+        ChunkerProcessor rewinding
+                = new ChunkerProcessor("recursive", DocumentSplitters.recursive(32, 14), new RewindingParser(), false);
+        Path spooled = Files.writeString(dir.resolve("position.tmp"), TEXT);
+        for (StreamCache cache : List.of(new InputStreamCache(TEXT.getBytes(StandardCharsets.UTF_8)),
+                new FileInputStreamCache(spooled.toFile()))) {
+            InputStream body = (InputStream) cache;
+            try {
+                assertThat(read(body, 4)).isEqualTo("One ");
+                Exchange exchange = new DefaultExchange(context);
+                exchange.getMessage().setBody(cache);
+
+                // the whole content, from its start, and the body is still where it was
+                assertThat(text.readDocument(exchange).text()).as(cache.getClass().getSimpleName()).isEqualTo(TEXT);
+                assertThat(read(body, 4)).isEqualTo("red ");
+
+                // a parser that reads, rewinds and closes its stream, and fails, does not move the body either
+                assertThatThrownBy(() -> rewinding.readDocument(exchange)).hasMessage("rewound and failed");
+                assertThat(read(body, 5)).isEqualTo("fox. ");
+            } finally {
+                body.close();
+            }
+        }
+    }
+
+    @Test
+    void anyOtherStreamCacheIsReadWithWriteToFromItsStart() throws Exception {
+        ChunkerProcessor text = new ChunkerProcessor("recursive", DocumentSplitters.recursive(32, 14), null, false);
+        // what stream caching makes of a ByteArrayInputStream, whose first copy would start at its position, and a cache
+        // whose copy would hold resources of its own: neither is copied, both are read whole
+        ByteArrayInputStreamCache wrapper
+                = new ByteArrayInputStreamCache(new ByteArrayInputStream(TEXT.getBytes(StandardCharsets.UTF_8)));
+        NotToCopyCache notToCopy = new NotToCopyCache(TEXT);
+        for (StreamCache cache : List.<StreamCache> of(wrapper, notToCopy)) {
+            assertThat(read((InputStream) cache, 4)).isEqualTo("One ");
+            Exchange exchange = new DefaultExchange(context);
+            exchange.getMessage().setBody(cache);
+            assertThat(text.readDocument(exchange).text()).as(cache.getClass().getSimpleName()).isEqualTo(TEXT);
+            // reset afterwards, for the error handler or a redelivery
+            assertThat(read((InputStream) cache, 4)).isEqualTo("One ");
+        }
+        assertThat(notToCopy.copied).isFalse();
+    }
+
+    private static String read(InputStream stream, int length) throws IOException {
+        return new String(stream.readNBytes(length), StandardCharsets.UTF_8);
     }
 
     @Test
@@ -309,6 +376,12 @@ class ChunkerBodyTypesTest extends CamelTestSupport {
                         .chunk(chunker().recursive().maxSegmentSize(32).maxOverlap(14).parser("#textParser").end());
                 from("direct:failing")
                         .chunk(chunker().recursive().maxSegmentSize(32).maxOverlap(14).parser("#failingParser").end());
+                from("direct:streamText").streamCache(false)
+                        .chunk(chunker().recursive().maxSegmentSize(32).maxOverlap(14).end());
+                from("direct:streamParsed").streamCache(false)
+                        .chunk(chunker().recursive().maxSegmentSize(32).maxOverlap(14).parser("#textParser").end());
+                from("direct:streamFailing").streamCache(false)
+                        .chunk(chunker().recursive().maxSegmentSize(32).maxOverlap(14).parser("#failingParser").end());
                 from("direct:failingOnce")
                         .chunk(chunker().recursive().maxSegmentSize(32).maxOverlap(14).parser("#failingOnce").end());
             }
@@ -352,6 +425,61 @@ class ChunkerBodyTypesTest extends CamelTestSupport {
             } catch (IOException e) {
                 throw new IllegalStateException(e);
             }
+        }
+    }
+
+    /** Reads a little of its stream, rewinds it, closes it and fails. */
+    private static final class RewindingParser implements DocumentParser {
+        @Override
+        public Document parse(InputStream stream) {
+            try {
+                stream.readNBytes(8);
+                stream.reset();
+                stream.close();
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+            throw new IllegalStateException("rewound and failed");
+        }
+    }
+
+    /** A stream cache whose copy the chunker must not use. */
+    private static final class NotToCopyCache extends ByteArrayInputStream implements StreamCache {
+        private volatile boolean copied;
+
+        NotToCopyCache(String text) {
+            super(text.getBytes(StandardCharsets.UTF_8));
+        }
+
+        @Override
+        public synchronized void reset() {
+            super.reset();
+        }
+
+        @Override
+        public void writeTo(OutputStream os) throws IOException {
+            os.write(buf, 0, count);
+        }
+
+        @Override
+        public StreamCache copy(Exchange exchange) {
+            copied = true;
+            return new NotToCopyCache("not the content");
+        }
+
+        @Override
+        public boolean inMemory() {
+            return true;
+        }
+
+        @Override
+        public long length() {
+            return count;
+        }
+
+        @Override
+        public long position() {
+            return pos;
         }
     }
 

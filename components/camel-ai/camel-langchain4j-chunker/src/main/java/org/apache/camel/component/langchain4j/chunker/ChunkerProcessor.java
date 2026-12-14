@@ -42,6 +42,8 @@ import org.apache.camel.StreamCache;
 import org.apache.camel.Traceable;
 import org.apache.camel.WrappedFile;
 import org.apache.camel.component.file.GenericFile;
+import org.apache.camel.converter.stream.FileInputStreamCache;
+import org.apache.camel.converter.stream.InputStreamCache;
 import org.apache.camel.processor.BaseProcessorSupport;
 import org.apache.camel.spi.IdAware;
 import org.apache.camel.spi.RouteIdAware;
@@ -60,9 +62,14 @@ import org.slf4j.LoggerFactory;
  * one. Any other body fails with an {@link InvalidPayloadException}, rather than its toString() being split.
  * <p>
  * The chunker closes an InputStream body after reading it, on success and on failure, as Camel's type converters do,
- * and a stream it opens itself on a file. A {@link StreamCache} body is not consumed: its content is copied with
- * {@link StreamCache#writeTo}, and it is reset before and after, so the error handler or a redelivery reads it again
- * from its start; it is never closed, and the unit of work deletes its spool file as usual.
+ * and a stream it opens itself on a file. A {@link StreamCache} body is not consumed, and never closed, as the unit of
+ * work deletes its spool file as usual. The chunker reads a {@link StreamCache#copy copy} of an
+ * {@link InputStreamCache} or of a {@link FileInputStreamCache}, the caches of stream caching, which shares their
+ * content (the byte array, or the spool file of a large body) with a position of its own: the content is not copied in
+ * memory before parsing, and the position of the body does not move, so the error handler, a redelivery, or the other
+ * exchanges that share the body (the recipients of a parallel recipient list) read it as before. Any other cache is
+ * copied with {@link StreamCache#writeTo}, and reset before and after, as its copy may hold resources of its own, or
+ * start at its position.
  */
 public class ChunkerProcessor extends BaseProcessorSupport implements Traceable, IdAware, RouteIdAware {
 
@@ -123,6 +130,12 @@ public class ChunkerProcessor extends BaseProcessorSupport implements Traceable,
         if (body instanceof CharSequence || body instanceof Reader) {
             return document(readText(exchange, body), metadataOf(exchange, body));
         }
+        if (body instanceof StreamCache cache) {
+            InputStream copy = copyOf(exchange, cache);
+            if (copy != null) {
+                return readCopy(exchange, copy, metadataOf(exchange, body));
+            }
+        }
         byte[] bytes = bytesOf(body);
         if (bytes != null) {
             Metadata metadata = metadataOf(exchange, body);
@@ -142,8 +155,43 @@ public class ChunkerProcessor extends BaseProcessorSupport implements Traceable,
     }
 
     /**
-     * The content of a body that is bytes in memory, or of a stream cache, without changing the body; null for any
-     * other body.
+     * A copy of a stream cache that shares its content and reads it from its start, as a stream that the chunker owns;
+     * null for a cache that the chunker reads with writeTo. The copy of an {@link InputStreamCache} shares its byte
+     * array, and the copy of a {@link FileInputStreamCache} its spool file, counting the exchange once more, so that
+     * the spool file is deleted when the exchange is done. Other caches may copy their content, hold a resource that
+     * closing the copy does not release (the buffer of a Netty cache), or start at their position (a
+     * ByteArrayInputStreamCache).
+     */
+    private static InputStream copyOf(Exchange exchange, StreamCache cache) {
+        if (!(cache instanceof InputStreamCache || cache instanceof FileInputStreamCache)) {
+            return null;
+        }
+        try {
+            return cache.copy(exchange) instanceof InputStream copy && copy != cache ? copy : null;
+        } catch (Exception e) {
+            // such as a spool file that is deleted already: reading the body itself reports it
+            LOG.debug("Cannot copy the stream cache: {}", e.getMessage(), e);
+            return null;
+        }
+    }
+
+    /**
+     * Reads the copy of a stream cache, which the parser, or the type converter for text, may close.
+     */
+    private Document readCopy(Exchange exchange, InputStream copy, Metadata metadata) throws Exception {
+        try {
+            return parser != null
+                    ? parse(copy, metadata)
+                    : document(exchange.getContext().getTypeConverter().mandatoryConvertTo(String.class, exchange, copy),
+                            metadata);
+        } finally {
+            IOHelper.close(copy);
+        }
+    }
+
+    /**
+     * The content of a body that is bytes in memory, or of a stream cache that cannot be copied as a stream, without
+     * changing the body; null for any other body.
      */
     private static byte[] bytesOf(Object body) throws Exception {
         if (body instanceof byte[] bytes) {
