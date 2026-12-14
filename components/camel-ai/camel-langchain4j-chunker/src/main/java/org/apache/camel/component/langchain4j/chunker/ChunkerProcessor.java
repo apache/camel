@@ -273,23 +273,29 @@ public class ChunkerProcessor extends BaseProcessorSupport implements Traceable,
             name = file.getName();
         } else if (body instanceof Path path && path.getFileName() != null) {
             name = path.getFileName().toString();
+        } else if (body instanceof WrappedFile<?> wrapped) {
+            name = fileNameOf(wrapped);
         } else {
-            WrappedFile<?> wrapped = body instanceof WrappedFile<?> bodyFile
-                    ? bodyFile : exchange.getProperty(ExchangePropertyKey.FILE_EXCHANGE_FILE, WrappedFile.class);
-            if (wrapped != null) {
-                name = exchange.getMessage().getHeader(Exchange.FILE_NAME_ONLY, String.class);
-                if (name == null && wrapped instanceof GenericFile<?> genericFile) {
-                    name = genericFile.getFileNameOnly();
-                }
-                if (name == null && wrapped.getFile() instanceof File file) {
-                    name = file.getName();
-                }
+            // the file of the exchange names the body only while the message still carries the name of that file: an
+            // enricher can leave the file of another exchange behind, such as pollEnrich with variableReceive, which
+            // keeps the original body and headers
+            WrappedFile<?> wrapped = exchange.getProperty(ExchangePropertyKey.FILE_EXCHANGE_FILE, WrappedFile.class);
+            String header = exchange.getMessage().getHeader(Exchange.FILE_NAME_ONLY, String.class);
+            if (wrapped != null && header != null && header.equals(fileNameOf(wrapped))) {
+                name = header;
             }
         }
         if (name != null && !name.isBlank()) {
             metadata.put(Document.FILE_NAME, name);
         }
         return metadata;
+    }
+
+    private static String fileNameOf(WrappedFile<?> wrapped) {
+        if (wrapped instanceof GenericFile<?> genericFile && genericFile.getFileNameOnly() != null) {
+            return genericFile.getFileNameOnly();
+        }
+        return wrapped.getFile() instanceof File file ? file.getName() : null;
     }
 
     private static void resetQuietly(StreamCache cache) {

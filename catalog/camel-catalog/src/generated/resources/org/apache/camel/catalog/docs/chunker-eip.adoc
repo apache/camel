@@ -131,10 +131,10 @@ By default, the body becomes a `List<String>` of the segments, in the order of t
 
 With `textSegments` set to `true`, the body becomes a `List` of LangChain4j `TextSegment` objects. Each segment has the
 metadata of the document, such as what the parser extracted and the name of the file (`file_name`), and an `index`
-metadata key with its position in the list, from `"0"`. The name of the file is set when the body is a file, or the
-content of the file of a File, FTP, SFTP or SMB consumer, also once stream caching has turned a downloaded stream into a
-stream cache; the parser can set its own. LangChain4j sets `index`: it replaces an `index` key that the document already
-has.
+metadata key with its position in the list, from `"0"`. The name of the file is set when the body is a file. It is also
+set when the body is the content of the file of a File, FTP, SFTP or SMB consumer, also once stream caching has turned a
+downloaded stream into a stream cache, as long as the `CamelFileNameOnly` header still names that file. The parser can
+set its own. LangChain4j sets `index`: it replaces an `index` key that the document already has.
 
 An empty text, a text of whitespace only, a `null` body and a document in which the parser finds no text (such as a
 scanned PDF without a text layer) give an empty `List`. A document that the parser cannot read, such as a damaged PDF,
@@ -426,11 +426,14 @@ XML::
 ----
 ====
 
-The splitters add up the sizes that the estimator gives for each part and for the separator between two parts. Tokens
-do not add up exactly: the text of a whole segment can count a few tokens more than the sum, and so more than
-`maxSegmentSize`. Keep `maxSegmentSize` a little below the limit of the embedding model. The splitters ask the
-estimator for the size of each part, also of a part that is larger than `maxSegmentSize`, and can ask for the same
-text more than once.
+To decide whether the next part fits, a splitter adds the size of the segment so far, the size of the part, and the
+size of the separator between them. The separator is a space or a line break, and it is counted in characters, not by
+the estimator. Tokens do not add up exactly: once joined, the text of a segment can count a few tokens more than the
+sum, and so more than `maxSegmentSize`. Keep `maxSegmentSize` a little below the limit of the embedding model.
+
+The estimator counts each part, even a part that is larger than `maxSegmentSize`. After each part is appended, it also
+counts the whole segment again. It therefore counts the same text many times, and a larger `maxSegmentSize` means more
+text for each count.
 
 IMPORTANT: An estimator that calls a service sends the text to it. The Qwen estimator of LangChain4j
 (`QwenTokenCountEstimator` of `dev.langchain4j:langchain4j-community-dashscope`) sends each part of the text to Alibaba

@@ -23,8 +23,11 @@ import java.util.concurrent.TimeUnit;
 
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.segment.TextSegment;
+import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.file.GenericFile;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
@@ -73,16 +76,38 @@ class ChunkerFileRouteTest extends CamelTestSupport {
         await().atMost(20, TimeUnit.SECONDS).until(() -> Files.exists(dir.resolve("pdf/.camel/foxes.pdf")));
     }
 
+    @Test
+    void aBodyThatAnEnricherKeptIsNotNamedAfterThePolledFile() throws Exception {
+        // pollEnrich with variableReceive leaves the file of the polled exchange on this exchange, but restores the
+        // original body and headers: the body is not the content of that file
+        Path polled = Files.writeString(dir.resolve("polled.txt"), "The polled file.");
+        Files.move(polled, dir.resolve("poll/polled.txt"));
+
+        Exchange exchange = template.request("direct:poll", e -> e.getMessage().setBody(ChunkerSplittersTest.FOXES));
+        assertThat(exchange.getException()).isNull();
+        assertThat(exchange.getVariable("polled", GenericFile.class).getFileNameOnly()).isEqualTo("polled.txt");
+        assertThat(exchange.getProperty(ExchangePropertyKey.FILE_EXCHANGE_FILE)).isNotNull();
+        List<?> segments = exchange.getMessage().getBody(List.class);
+        assertThat(segments).hasSize(3).allSatisfy(
+                s -> assertThat(((TextSegment) s).metadata().containsKey(Document.FILE_NAME)).isFalse());
+    }
+
     @Override
     protected RoutesBuilder createRouteBuilder() throws Exception {
         Files.createDirectories(dir.resolve("text"));
         Files.createDirectories(dir.resolve("pdf"));
+        Files.createDirectories(dir.resolve("poll"));
         return new RouteBuilder() {
             @Override
             public void configure() {
                 fromF("file:%s?initialDelay=0&delay=10", dir.resolve("text"))
                         .chunk(chunker().recursive().maxSegmentSize(32).maxOverlap(14).textSegments().end())
                         .to("mock:text");
+
+                from("direct:poll")
+                        .pollEnrich().simple("file:" + dir.resolve("poll") + "?fileName=polled.txt")
+                        .timeout(20000).variableReceive("polled")
+                        .chunk(chunker().recursive().maxSegmentSize(32).maxOverlap(14).textSegments().end());
 
                 fromF("file:%s?initialDelay=0&delay=10&charset=UTF-8", dir.resolve("pdf"))
                         .chunk(chunker().line().maxSegmentSize(40).parser("apache-pdfbox").end())

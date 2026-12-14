@@ -28,6 +28,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -250,6 +251,29 @@ class ChunkerBodyTypesTest extends CamelTestSupport {
         // not from a file consumer, such as the bytes of the AWS S3 consumer: no file name
         List<?> segments = template.requestBody("direct:segments", TEXT.getBytes(StandardCharsets.UTF_8), List.class);
         assertThat(((TextSegment) segments.get(0)).metadata().containsKey(Document.FILE_NAME)).isFalse();
+    }
+
+    @Test
+    void theFileOfTheExchangeDoesNotNameAMessageThatLostItsName() throws IOException {
+        // the file of the exchange names the body only while the message carries the name of that file
+        GenericFile<File> file = genericFile(Files.writeString(dir.resolve("other.txt"), TEXT).toFile());
+        for (String header : Arrays.asList(null, "manual.txt")) {
+            List<?> segments = template.send("direct:segments", e -> {
+                e.setProperty(ExchangePropertyKey.FILE_EXCHANGE_FILE, file);
+                e.getMessage().setHeader(Exchange.FILE_NAME_ONLY, header);
+                e.getMessage().setBody(TEXT);
+            }).getMessage().getBody(List.class);
+            assertThat(segments).as("header %s", header).isNotEmpty().allSatisfy(
+                    s -> assertThat(((TextSegment) s).metadata().containsKey(Document.FILE_NAME)).isFalse());
+        }
+
+        // the file itself as the body is named after the file, whatever the header says
+        List<?> segments = template.send("direct:segments", e -> {
+            e.getMessage().setHeader(Exchange.FILE_NAME_ONLY, "manual.txt");
+            e.getMessage().setBody(file);
+        }).getMessage().getBody(List.class);
+        assertThat(segments).isNotEmpty().allSatisfy(
+                s -> assertThat(((TextSegment) s).metadata().getString(Document.FILE_NAME)).isEqualTo("other.txt"));
     }
 
     private static GenericFile<File> genericFile(File file) {
