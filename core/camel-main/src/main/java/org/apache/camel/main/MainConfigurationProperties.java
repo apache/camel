@@ -26,6 +26,7 @@ import org.apache.camel.builder.LambdaRouteBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.spi.BootstrapCloseable;
 import org.apache.camel.spi.Configurer;
+import org.apache.camel.spi.Metadata;
 
 /**
  * Global configuration for Camel Main to configure context name, stream caching and other global configurations.
@@ -34,23 +35,83 @@ import org.apache.camel.spi.Configurer;
 public class MainConfigurationProperties extends DefaultConfigurationProperties<MainConfigurationProperties>
         implements BootstrapCloseable {
 
+    @Metadata(description = "Whether auto configuration of components, dataformats, languages is enabled or not. When"
+                            + " enabled the configuration parameters are loaded from the properties component. You can prefix"
+                            + " the parameters in the properties file with: - camel.component.name.option1=value1 -"
+                            + " camel.component.name.option2=value2 - camel.dataformat.name.option1=value1 -"
+                            + " camel.dataformat.name.option2=value2 - camel.language.name.option1=value1 -"
+                            + " camel.language.name.option2=value2, where name is the name of the component, dataformat or"
+                            + " language such as seda,direct,jaxb. The auto configuration also works for any options on"
+                            + " components that are a complex type (not standard Java type) and there has been an explicit"
+                            + " single bean instance registered to the Camel registry via the"
+                            + " org.apache.camel.spi.Registry#bind(String,Object) method or by using the"
+                            + " org.apache.camel.BindToRegistry annotation style. This option is default enabled.")
     private boolean autoConfigurationEnabled = true;
+
+    @Metadata(description = "Whether auto configuration should include OS environment variables as well. When enabled this"
+                            + " allows to overrule any configuration using an OS environment variable. For example to set a"
+                            + " shutdown timeout of 5 seconds: CAMEL_MAIN_SHUTDOWNTIMEOUT=5. This option is default enabled.")
     private boolean autoConfigurationEnvironmentVariablesEnabled = true;
+
+    @Metadata(description = "Whether auto configuration should include JVM system properties as well. When enabled this"
+                            + " allows to overrule any configuration using a JVM system property. For example to set a"
+                            + " shutdown timeout of 5 seconds: -D camel.main.shutdown-timeout=5. Note that JVM system"
+                            + " properties take precedence over OS environment variables. This option is default enabled.")
     private boolean autoConfigurationSystemPropertiesEnabled = true;
+
+    @Metadata(description = "Whether auto configuration should fail fast when configuring one or more properties fails for"
+                            + " whatever reason such as an invalid property name, etc. This option is default enabled.")
     private boolean autoConfigurationFailFast = true;
+
+    @Metadata(description = "Whether auto configuration should log a summary with the configured properties. This option is"
+                            + " default enabled.")
     private boolean autoConfigurationLogSummary = true;
+
+    @Metadata(description = "The exit code of the JVM when Camel stops because durationMaxSeconds, durationMaxIdleSeconds or"
+                            + " durationMaxMessages was reached. The default is 0.")
     private int durationHitExitCode;
+
+    @Metadata(description = "Extra time, in seconds, that Camel Main waits on top of shutdownTimeout for CamelContext to"
+                            + " stop, when the JVM is shutting down (such as on SIGTERM). shutdownTimeout is for the graceful"
+                            + " shutdown of the routes, and the extra time for the other services.")
     private int extraShutdownTimeout = 15;
+
+    @Metadata(description = "Package name to use as base (offset) for classpath scanning of RouteBuilder,"
+                            + " org.apache.camel.TypeConverter, CamelConfiguration classes, and also classes annotated with"
+                            + " org.apache.camel.Converter, or org.apache.camel.BindToRegistry. If you are using Spring Boot"
+                            + " then it is instead recommended to use Spring Boots component scanning and annotate your route"
+                            + " builder classes with Component. In other words only use this for Camel Main in standalone"
+                            + " mode.")
     private String basePackageScan;
+
+    @Metadata(description = "Whether base package scan is enabled.")
     private boolean basePackageScanEnabled = true;
+
+    @Metadata(description = "Whether to enable virtual threads when creating thread pools. When enabled, Camel will use"
+                            + " virtual threads instead of platform threads for its thread pools. This can also be enabled via"
+                            + " the JVM system property camel.threads.virtual.enabled=true. This option must be read early"
+                            + " during bootstrap, so it is set as a system property before thread pools are created.")
     private boolean virtualThreadsEnabled;
 
+    @Metadata(description = "Sets classes names that will be used for MainListener that makes it possible to do custom logic"
+                            + " during starting and stopping camel-main.")
     private String mainListenerClasses;
+
+    @Metadata(description = "Sets classes names that implement RoutesBuilder.")
     private String routesBuilderClasses;
+
+    @Metadata(description = "Sets classes names that will be used to configure the camel context as example by providing"
+                            + " custom beans through org.apache.camel.BindToRegistry annotation.")
     private String configurationClasses;
 
+    @Metadata(description = "Sets the RoutesBuilder instances.")
     private List<RoutesBuilder> routesBuilders = new ArrayList<>();
+
+    @Metadata(description = "Sets the configuration objects used to configure the camel context.")
     private List<CamelConfiguration> configurations = new ArrayList<>();
+
+    @Metadata(description = "Sets main listener objects that will be used for MainListener that makes it possible to do"
+                            + " custom logic during starting and stopping camel-main.")
     private List<MainListener> mainListeners = new ArrayList<>();
 
     // extended configuration
@@ -587,14 +648,10 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
      * properties file with: - camel.component.name.option1=value1 - camel.component.name.option2=value2 -
      * camel.dataformat.name.option1=value1 - camel.dataformat.name.option2=value2 - camel.language.name.option1=value1
      * - camel.language.name.option2=value2, where name is the name of the component, dataformat or language such as
-     * seda,direct,jaxb.
-     * <p>
-     * The auto configuration also works for any options on components that are a complex type (not standard Java type)
-     * and there has been an explicit single bean instance registered to the Camel registry via the
-     * {@link org.apache.camel.spi.Registry#bind(String, Object)} method or by using the
-     * {@link org.apache.camel.BindToRegistry} annotation style.
-     * <p>
-     * This option is default enabled.
+     * seda,direct,jaxb. The auto configuration also works for any options on components that are a complex type (not
+     * standard Java type) and there has been an explicit single bean instance registered to the Camel registry via the
+     * org.apache.camel.spi.Registry#bind(String,Object) method or by using the org.apache.camel.BindToRegistry
+     * annotation style. This option is default enabled.
      */
     public void setAutoConfigurationEnabled(boolean autoConfigurationEnabled) {
         this.autoConfigurationEnabled = autoConfigurationEnabled;
@@ -607,9 +664,7 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     /**
      * Whether auto configuration should include OS environment variables as well. When enabled this allows to overrule
      * any configuration using an OS environment variable. For example to set a shutdown timeout of 5 seconds:
-     * CAMEL_MAIN_SHUTDOWNTIMEOUT=5.
-     * <p>
-     * This option is default enabled.
+     * CAMEL_MAIN_SHUTDOWNTIMEOUT=5. This option is default enabled.
      */
     public void setAutoConfigurationEnvironmentVariablesEnabled(boolean autoConfigurationEnvironmentVariablesEnabled) {
         this.autoConfigurationEnvironmentVariablesEnabled = autoConfigurationEnvironmentVariablesEnabled;
@@ -622,10 +677,7 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     /**
      * Whether auto configuration should include JVM system properties as well. When enabled this allows to overrule any
      * configuration using a JVM system property. For example to set a shutdown timeout of 5 seconds: -D
-     * camel.main.shutdown-timeout=5.
-     * <p>
-     * Note that JVM system properties take precedence over OS environment variables.
-     * <p>
+     * camel.main.shutdown-timeout=5. Note that JVM system properties take precedence over OS environment variables.
      * This option is default enabled.
      */
     public void setAutoConfigurationSystemPropertiesEnabled(boolean autoConfigurationSystemPropertiesEnabled) {
@@ -638,9 +690,7 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
 
     /**
      * Whether auto configuration should fail fast when configuring one or more properties fails for whatever reason
-     * such as an invalid property name, etc.
-     * <p>
-     * This option is default enabled.
+     * such as an invalid property name, etc. This option is default enabled.
      */
     public void setAutoConfigurationFailFast(boolean autoConfigurationFailFast) {
         this.autoConfigurationFailFast = autoConfigurationFailFast;
@@ -651,9 +701,7 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Whether auto configuration should log a summary with the configured properties.
-     * <p>
-     * This option is default enabled.
+     * Whether auto configuration should log a summary with the configured properties. This option is default enabled.
      */
     public void setAutoConfigurationLogSummary(boolean autoConfigurationLogSummary) {
         this.autoConfigurationLogSummary = autoConfigurationLogSummary;
@@ -664,12 +712,11 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Package name to use as base (offset) for classpath scanning of {@link RouteBuilder},
-     * {@link org.apache.camel.TypeConverter}, {@link CamelConfiguration} classes, and also classes annotated with
-     * {@link org.apache.camel.Converter}, or {@link org.apache.camel.BindToRegistry}.
-     *
-     * If you are using Spring Boot then it is instead recommended to use Spring Boots component scanning and annotate
-     * your route builder classes with `@Component`. In other words only use this for Camel Main in standalone mode.
+     * Package name to use as base (offset) for classpath scanning of RouteBuilder, org.apache.camel.TypeConverter,
+     * CamelConfiguration classes, and also classes annotated with org.apache.camel.Converter, or
+     * org.apache.camel.BindToRegistry. If you are using Spring Boot then it is instead recommended to use Spring Boots
+     * component scanning and annotate your route builder classes with Component. In other words only use this for Camel
+     * Main in standalone mode.
      */
     public void setBasePackageScan(String basePackageScan) {
         this.basePackageScan = basePackageScan;
@@ -691,13 +738,10 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Whether to enable virtual threads when creating thread pools.
-     *
-     * When enabled, Camel will use virtual threads instead of platform threads for its thread pools. This can also be
-     * enabled via the JVM system property {@code camel.threads.virtual.enabled=true}.
-     *
-     * This option must be read early during bootstrap, so it is set as a system property before thread pools are
-     * created.
+     * Whether to enable virtual threads when creating thread pools. When enabled, Camel will use virtual threads
+     * instead of platform threads for its thread pools. This can also be enabled via the JVM system property
+     * camel.threads.virtual.enabled=true. This option must be read early during bootstrap, so it is set as a system
+     * property before thread pools are created.
      */
     public void setVirtualThreadsEnabled(boolean virtualThreadsEnabled) {
         this.virtualThreadsEnabled = virtualThreadsEnabled;
@@ -736,8 +780,8 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Sets classes names that will be used for {@link MainListener} that makes it possible to do custom logic during
-     * starting and stopping camel-main.
+     * Sets classes names that will be used for MainListener that makes it possible to do custom logic during starting
+     * and stopping camel-main.
      */
     public void setMainListenerClasses(String mainListenerClasses) {
         this.mainListenerClasses = mainListenerClasses;
@@ -779,8 +823,8 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Sets main listener objects that will be used for {@link MainListener} that makes it possible to do custom logic
-     * during starting and stopping camel-main.
+     * Sets main listener objects that will be used for MainListener that makes it possible to do custom logic during
+     * starting and stopping camel-main.
      */
     public void setMainListeners(List<MainListener> mainListeners) {
         this.mainListeners = mainListeners;
@@ -795,7 +839,7 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
 
     /**
      * Sets classes names that will be used to configure the camel context as example by providing custom beans through
-     * {@link org.apache.camel.BindToRegistry} annotation.
+     * org.apache.camel.BindToRegistry annotation.
      */
     public void setConfigurationClasses(String configurations) {
         this.configurationClasses = configurations;
@@ -851,7 +895,7 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Sets classes names that implement {@link RoutesBuilder}.
+     * Sets classes names that implement RoutesBuilder.
      */
     public void setRoutesBuilderClasses(String builders) {
         this.routesBuilderClasses = builders;
@@ -907,19 +951,15 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     // --------------------------------------------------------------
 
     /**
-     * Whether auto configuration of components/dataformats/languages is enabled or not. When enabled the configuration
-     * parameters are loaded from the properties component and configured as defaults (similar to spring-boot
-     * auto-configuration). You can prefix the parameters in the properties file with: -
-     * camel.component.name.option1=value1 - camel.component.name.option2=value2 - camel.dataformat.name.option1=value1
-     * - camel.dataformat.name.option2=value2 - camel.language.name.option1=value1 - camel.language.name.option2=value2,
-     * where name is the name of the component, dataformat or language such as seda,direct,jaxb.
-     * <p>
-     * The auto configuration also works for any options on components that are a complex type (not standard Java type)
-     * and there has been an explicit single bean instance registered to the Camel registry via the
-     * {@link org.apache.camel.spi.Registry#bind(String, Object)} method or by using the
-     * {@link org.apache.camel.BindToRegistry} annotation style.
-     * <p>
-     * This option is default enabled.
+     * Whether auto configuration of components, dataformats, languages is enabled or not. When enabled the
+     * configuration parameters are loaded from the properties component. You can prefix the parameters in the
+     * properties file with: - camel.component.name.option1=value1 - camel.component.name.option2=value2 -
+     * camel.dataformat.name.option1=value1 - camel.dataformat.name.option2=value2 - camel.language.name.option1=value1
+     * - camel.language.name.option2=value2, where name is the name of the component, dataformat or language such as
+     * seda,direct,jaxb. The auto configuration also works for any options on components that are a complex type (not
+     * standard Java type) and there has been an explicit single bean instance registered to the Camel registry via the
+     * org.apache.camel.spi.Registry#bind(String,Object) method or by using the org.apache.camel.BindToRegistry
+     * annotation style. This option is default enabled.
      */
     public MainConfigurationProperties withAutoConfigurationEnabled(boolean autoConfigurationEnabled) {
         this.autoConfigurationEnabled = autoConfigurationEnabled;
@@ -929,9 +969,7 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     /**
      * Whether auto configuration should include OS environment variables as well. When enabled this allows to overrule
      * any configuration using an OS environment variable. For example to set a shutdown timeout of 5 seconds:
-     * CAMEL_MAIN_SHUTDOWNTIMEOUT=5.
-     * <p>
-     * This option is default enabled.
+     * CAMEL_MAIN_SHUTDOWNTIMEOUT=5. This option is default enabled.
      */
     public MainConfigurationProperties withAutoConfigurationEnvironmentVariablesEnabled(
             boolean autoConfigurationEnvironmentVariablesEnabled) {
@@ -942,10 +980,7 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     /**
      * Whether auto configuration should include JVM system properties as well. When enabled this allows to overrule any
      * configuration using a JVM system property. For example to set a shutdown timeout of 5 seconds: -D
-     * camel.main.shutdown-timeout=5.
-     * <p>
-     * Note that JVM system properties take precedence over OS environment variables.
-     * <p>
+     * camel.main.shutdown-timeout=5. Note that JVM system properties take precedence over OS environment variables.
      * This option is default enabled.
      */
     public MainConfigurationProperties withAutoConfigurationSystemPropertiesEnabled(
@@ -956,9 +991,7 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
 
     /**
      * Whether auto configuration should fail fast when configuring one or more properties fails for whatever reason
-     * such as an invalid property name, etc.
-     * <p>
-     * This option is default enabled.
+     * such as an invalid property name, etc. This option is default enabled.
      */
     public MainConfigurationProperties withAutoConfigurationFailFast(boolean autoConfigurationFailFast) {
         this.autoConfigurationFailFast = autoConfigurationFailFast;
@@ -966,9 +999,7 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Whether auto configuration should log a summary with the configured properties.
-     * <p>
-     * This option is default enabled.
+     * Whether auto configuration should log a summary with the configured properties. This option is default enabled.
      */
     public MainConfigurationProperties withAutoConfigurationLogSummary(boolean autoConfigurationLogSummary) {
         this.autoConfigurationLogSummary = autoConfigurationLogSummary;
@@ -995,12 +1026,11 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Package name to use as base (offset) for classpath scanning of {@link RouteBuilder},
-     * {@link org.apache.camel.TypeConverter}, {@link CamelConfiguration} classes, and also classes annotated with
-     * {@link org.apache.camel.Converter}, or {@link org.apache.camel.BindToRegistry}.
-     *
-     * If you are using Spring Boot then it is instead recommended to use Spring Boots component scanning and annotate
-     * your route builder classes with `@Component`. In other words only use this for Camel Main in standalone mode.
+     * Package name to use as base (offset) for classpath scanning of RouteBuilder, org.apache.camel.TypeConverter,
+     * CamelConfiguration classes, and also classes annotated with org.apache.camel.Converter, or
+     * org.apache.camel.BindToRegistry. If you are using Spring Boot then it is instead recommended to use Spring Boots
+     * component scanning and annotate your route builder classes with Component. In other words only use this for Camel
+     * Main in standalone mode.
      */
     public MainConfigurationProperties withBasePackageScan(String basePackageScan) {
         this.basePackageScan = basePackageScan;
@@ -1016,7 +1046,10 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
-     * Whether to enable virtual threads when creating thread pools.
+     * Whether to enable virtual threads when creating thread pools. When enabled, Camel will use virtual threads
+     * instead of platform threads for its thread pools. This can also be enabled via the JVM system property
+     * camel.threads.virtual.enabled=true. This option must be read early during bootstrap, so it is set as a system
+     * property before thread pools are created.
      */
     public MainConfigurationProperties withVirtualThreadsEnabled(boolean virtualThreadsEnabled) {
         this.virtualThreadsEnabled = virtualThreadsEnabled;
@@ -1101,7 +1134,7 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     // --------------------------------------------------------------
 
     /**
-     * Sets classes names that implement {@link RoutesBuilder}.
+     * Sets classes names that implement RoutesBuilder.
      */
     public MainConfigurationProperties withRoutesBuilderClasses(String builders) {
         setRoutesBuilderClasses(builders);

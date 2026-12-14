@@ -28,130 +28,327 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
 
     private MainConfigurationProperties parent;
 
-    @Metadata
+    @Metadata(description = "Whether embedded HTTP server is enabled. By default, the server is not enabled.")
     private boolean enabled;
-    @Metadata(defaultValue = "0.0.0.0")
+
+    @Metadata(defaultValue = "0.0.0.0",
+              description = "The host name or IP address the embedded HTTP server binds to. The default 0.0.0.0 binds to all"
+                            + " network interfaces.")
     private String host = "0.0.0.0";
-    @Metadata(defaultValue = "8080")
+
+    @Metadata(defaultValue = "8080",
+              description = "Port to use for binding embedded HTTP server. Use 0 to dynamic assign a free random port"
+                            + " number.")
     private int port = 8080;
-    @Metadata(defaultValue = "/")
+
+    @Metadata(defaultValue = "/",
+              description = "The context path under which the embedded HTTP server serves all its endpoints, such as /api."
+                            + " The default / is the root path.")
     private String path = "/";
 
+    @Metadata(description = "Whether serving static files is enabled. If enabled then Camel can host html/js and other web"
+                            + " files that makes it possible to include small web applications.")
     private boolean staticEnabled;
+
+    @Metadata(description = "Directory on the file system to serve the static content from, when staticEnabled is set. A"
+                            + " file that is not in it is looked up on the classpath (at its root, in META-INF/resources, or"
+                            + " under this directory name). When not set, files are served from the working directory, else"
+                            + " from the classpath.")
     private String staticSourceDir;
-    @Metadata(defaultValue = "/")
+
+    @Metadata(defaultValue = "/",
+              description = "The context-path to use for serving static content. By default, the root path is used. And if"
+                            + " there is an index.html page then this is automatically loaded.")
     private String staticContextPath = "/";
-    @Metadata(label = "advanced", defaultValue = "true")
+
+    @Metadata(label = "advanced", defaultValue = "true",
+              description = "Whether to enable file uploads being supported (such as POST multipart/form-data) and stored"
+                            + " into a temporary directory.")
     private boolean fileUploadEnabled = true;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "Directory to temporary store file uploads while Camel routes the incoming request. If no"
+                            + " directory has been explicit configured, then a temporary directory is created in the"
+                            + " java.io.tmpdir directory.")
     private String fileUploadDirectory;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "Maximum size in bytes of a request body the embedded HTTP server accepts; a larger request is"
+                            + " rejected with HTTP 413. When not set, the Vert.x default of 10 MB applies; -1 means no limit.")
     private Long maxBodySize;
-    @Metadata(label = "advanced", defaultValue = "true")
+
+    @Metadata(label = "advanced", defaultValue = "true",
+              description = "Whether the form attributes of a request (application/x-www-form-urlencoded or"
+                            + " multipart/form-data) are merged into the request parameters.")
     private boolean mergeFormAttributes = true;
-    @Metadata(label = "advanced", defaultValue = "true")
+
+    @Metadata(label = "advanced", defaultValue = "true",
+              description = "Whether the uploaded files are deleted from the file upload directory when the response has"
+                            + " been sent.")
     private boolean deleteUploadedFilesOnEnd = true;
-    @Metadata(label = "advanced", defaultValue = "true")
+
+    @Metadata(label = "advanced", defaultValue = "true",
+              description = "Whether the buffer for the request body is pre-allocated, using the Content-Length header of"
+                            + " the request to size it.")
     private boolean preallocateBodyBuffer = true;
 
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "Whether the embedded HTTP server handles CORS (Cross-Origin Resource Sharing): it answers"
+                            + " preflight requests and adds the Access-Control-* headers to the responses of requests with an"
+                            + " Origin header.")
     private boolean corsEnabled;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Comma-separated list of origins (such as https://app.example.com) allowed to call the embedded"
+                            + " HTTP server. A request from an origin in the list is answered with Access-Control-Allow-Origin"
+                            + " and Access-Control-Allow-Credentials=true. When not set, the origin of every request is"
+                            + " allowed (reflected back), without credentials.")
     private String corsOrigins;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Comma-separated list of the HTTP methods (such as GET,POST) allowed in a CORS request. When not"
+                            + " set, the methods of the Access-Control-Request-Method header of the preflight request are"
+                            + " allowed.")
     private String corsMethods;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Comma-separated list of the HTTP headers allowed in a CORS request. When not set, the headers"
+                            + " of the Access-Control-Request-Headers header of the preflight request are allowed.")
     private String corsHeaders;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Comma-separated list of the HTTP response headers a browser may expose to the calling script,"
+                            + " sent as the Access-Control-Expose-Headers header.")
     private String corsExposedHeaders;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "How long (in seconds) a browser may cache the answer of a preflight request, sent as the"
+                            + " Access-Control-Max-Age header. When not set, the header is not sent.")
     private Long corsAccessControlMaxAge;
 
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "Whether the embedded HTTP server keeps a session for each client, identified by a session"
+                            + " cookie.")
     private boolean sessionEnabled;
-    @Metadata(label = "security", defaultValue = "local", enums = "local,clustered")
+
+    @Metadata(label = "security", defaultValue = "local", enums = "local,clustered",
+              description = "Where the sessions are stored: local (in memory of this application) or clustered (in the"
+                            + " cluster of a clustered Vert.x instance, which must be provided in the registry).")
     private String sessionStoreType = "local";
-    @Metadata(label = "security", defaultValue = "vertx-web.session")
+
+    @Metadata(label = "security", defaultValue = "vertx-web.session", description = "The name of the session cookie.")
     private String sessionCookieName = "vertx-web.session";
-    @Metadata(label = "security", defaultValue = "/")
+
+    @Metadata(label = "security", defaultValue = "/", description = "The path of the session cookie.")
     private String sessionCookiePath = "/";
-    @Metadata(label = "security", defaultValue = "1800000")
+
+    @Metadata(label = "security", defaultValue = "1800000",
+              description = "The time in milliseconds after which a session without activity expires.")
     private long sessionTimeout = 1800000;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Whether the session cookie has the Secure flag, so browsers only send it over HTTPS.")
     private boolean sessionCookieSecure;
-    @Metadata(label = "security", defaultValue = "true")
+
+    @Metadata(label = "security", defaultValue = "true",
+              description = "Whether the session cookie has the HttpOnly flag, so scripts in the browser cannot read it.")
     private boolean sessionCookieHttpOnly = true;
-    @Metadata(label = "security", defaultValue = "strict", enums = "strict,lax,none")
+
+    @Metadata(label = "security", defaultValue = "strict", enums = "strict,lax,none",
+              description = "The SameSite attribute of the session cookie: strict, lax or none.")
     private String sessionCookieSameSite = "strict";
-    @Metadata(label = "security", defaultValue = "16")
+
+    @Metadata(label = "security", defaultValue = "16", description = "The minimum length of the session id.")
     private int sessionIdMinLength = 16;
 
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "Whether the embedded HTTP server serves HTTPS with the global SSL configuration (the camel.ssl"
+                            + " options). When this option is not set, it is turned on automatically when the global SSL"
+                            + " configuration is enabled.")
     private boolean useGlobalSslContextParameters;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Whether the embedded HTTP server authenticates the requests to authenticationPath: with HTTP"
+                            + " Basic authentication when basicPropertiesFile is set, else with JWT bearer tokens when"
+                            + " jwtKeystoreType is set. When neither is set, the server logs a warning and starts without"
+                            + " authentication, or fails to start in the prod profile.")
     private boolean authenticationEnabled;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "The path that requires authentication when authenticationEnabled is set, relative to the"
+                            + " context path (path), such as /api/*. A path ending with * also matches all the paths below it."
+                            + " When not set, /* is used, so every request requires authentication.")
     private String authenticationPath;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "The realm sent in the WWW-Authenticate header of an HTTP 401 response. The default is vertx-web"
+                            + " for HTTP Basic authentication; with JWT authentication the header is only sent when a realm is"
+                            + " set.")
     private String authenticationRealm;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Properties file with the users, passwords and roles for HTTP Basic authentication, in the"
+                            + " format of the Vert.x PropertyFileAuthentication (user.name=password,role), as a file path or"
+                            + " classpath resource. Setting it selects HTTP Basic authentication when authenticationEnabled is"
+                            + " set.")
     private String basicPropertiesFile;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "The type of the keystore with the keys for JWT token validation, such as jks or pkcs12. Setting"
+                            + " it selects JWT bearer token authentication when authenticationEnabled is set and"
+                            + " basicPropertiesFile is not; jwtKeystorePath and jwtKeystorePassword are then required.")
     private String jwtKeystoreType;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "The keystore with the keys for JWT token validation, as a file path or classpath resource."
+                            + " Vert.x only uses the keys whose alias is the name of a JWT algorithm, such as RS256 or HS256.")
     private String jwtKeystorePath;
-    @Metadata(label = "security", security = "secret")
+
+    @Metadata(label = "security", security = "secret",
+              description = "The password of the JWT keystore (jwtKeystorePath), also used to read its keys.")
     private String jwtKeystorePassword;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Expected JWT issuer (iss claim) for token validation. When set, tokens whose issuer does not"
+                            + " match are rejected.")
     private String jwtIssuer;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Expected JWT audience (aud claim) for token validation. Multiple values can be separated by"
+                            + " comma. When set, tokens whose audience does not contain any of the configured values are"
+                            + " rejected.")
     private String jwtAudience;
-    @Metadata(label = "security", defaultValue = "false", security = "insecure:dev")
+
+    @Metadata(label = "security", defaultValue = "false", security = "insecure:dev",
+              description = "Whether JWT authentication is allowed to run without an expected issuer or audience. By default"
+                            + " the embedded server fails to start when a JWT keystore is configured but neither jwtIssuer nor"
+                            + " jwtAudience is set, because the tokens would only be checked for signature and expiry. Enable"
+                            + " this to accept that and validate signature and expiry only.")
     private boolean jwtAllowMissingIssuerAndAudience;
 
-    @Metadata
+    @Metadata(description = "Whether to expose ai-tool routes as MCP tools, ai-resource routes as MCP resources and"
+                            + " ai-prompt routes as MCP prompts. Requires camel-mcp-server on the classpath. Use mcpTransport"
+                            + " to choose streamable HTTP (default) or stdio for IDE subprocess integration. By default, the"
+                            + " MCP server is not enabled.")
     private boolean mcpEnabled;
-    @Metadata(defaultValue = "http", enums = "http,stdio")
+
+    @Metadata(defaultValue = "http", enums = "http,stdio",
+              description = "MCP transport selection: http (streamable HTTP on the embedded server, serving tools, resources"
+                            + " and prompts) or stdio (JSON-RPC on process stdin/stdout for local agent subprocesses, serving"
+                            + " tools and prompts only).")
     private String mcpTransport = "http";
-    @Metadata
+
+    @Metadata(description = "Comma-separated list of tag patterns selecting ai-tool routes as MCP tools, ai-resource routes"
+                            + " as MCP resources and ai-prompt routes as MCP prompts. Matching is case-insensitive and"
+                            + " supports exact match, wildcard prefix ( foo* ), and * to match all tags. Only routes"
+                            + " registered under a matching tag are exposed; the untagged default pools are never exposed."
+                            + " When not set, nothing is exposed.")
     private String mcpTags;
-    @Metadata(defaultValue = "20000")
+
+    @Metadata(defaultValue = "20000",
+              description = "Per-call MCP tool execution timeout in milliseconds. A call exceeding the timeout returns an"
+                            + " error result to the MCP client; the underlying route keeps running until it completes on its"
+                            + " own.")
     private long mcpToolTimeout = 20000;
-    @Metadata(defaultValue = "20000")
+
+    @Metadata(defaultValue = "20000",
+              description = "Per-read MCP resource execution timeout in milliseconds. A read exceeding the timeout returns"
+                            + " an error to the MCP client; the underlying route keeps running until it completes on its own.")
     private long mcpResourceTimeout = 20000;
-    @Metadata(defaultValue = "20000")
+
+    @Metadata(defaultValue = "20000",
+              description = "Per-request MCP prompt execution timeout in milliseconds. A request exceeding the timeout"
+                            + " returns an error to the MCP client; the underlying route may continue running until it"
+                            + " completes.")
     private long mcpPromptTimeout = 20000;
-    @Metadata(defaultValue = "/mcp")
+
+    @Metadata(defaultValue = "/mcp", description = "HTTP path where the MCP endpoint is served.")
     private String mcpPath = "/mcp";
-    @Metadata(defaultValue = "30000")
+
+    @Metadata(defaultValue = "30000",
+              description = "Keep-alive ping interval in milliseconds for MCP sessions on the Vert.x streamable transport."
+                            + " Dead sessions are evicted after consecutive ping failures. 0 disables keep-alive pings.")
     private long mcpSessionKeepAliveInterval = 30000;
-    @Metadata(defaultValue = "300000")
+
+    @Metadata(defaultValue = "300000",
+              description = "Idle TTL in milliseconds for MCP sessions on the Vert.x streamable transport. Sessions with no"
+                            + " activity for longer than this interval are evicted. 0 disables idle eviction.")
     private long mcpSessionIdleTtl = 300000;
-    @Metadata(defaultValue = "dual", enums = "dual,legacy,modern")
+
+    @Metadata(defaultValue = "dual", enums = "dual,legacy,modern",
+              description = "The MCP protocol versions served by the Vert.x streamable transport. dual (default) serves, on"
+                            + " the same endpoint, the protocol versions whose clients open with an initialize handshake"
+                            + " (2025-11-25 and earlier), with a session, and protocol version 2026-07-28, without a session,"
+                            + " choosing for each request from the protocol version it carries. legacy serves only the former,"
+                            + " as before Camel 4.24. modern serves only protocol version 2026-07-28 and answers an initialize"
+                            + " request with an error that lists the supported versions. Serving protocol version 2026-07-28"
+                            + " is a preview: it is built on an API of the MCP Java SDK that may still change.")
     private String mcpProtocolEra = "dual";
-    @Metadata(defaultValue = "false")
+
+    @Metadata(defaultValue = "false",
+              description = "Whether the Vert.x streamable transport serves the clients that open with an initialize"
+                            + " handshake without a session, as the MCP streamable HTTP transport allows. When true, such a"
+                            + " client gets no Mcp-Session-Id: each request is served on its own, so a restart of the"
+                            + " application, or a request reaching another instance, does not end its session, and several"
+                            + " instances need no session affinity. Such a client then receives no notifications from the"
+                            + " server, such as a changed list of tools, and a GET or DELETE on the MCP endpoint is answered"
+                            + " with HTTP 405. The session keep-alive and idle TTL options do not apply. Clients of protocol"
+                            + " version 2026-07-28 never get a session.")
     private boolean mcpStateless;
-    @Metadata
+
+    @Metadata(description = "Comma-separated list of origins allowed to call the MCP endpoint on the Vert.x streamable"
+                            + " transport. Each entry is an exact origin (scheme, host and port), or ends with a colon and an"
+                            + " asterisk to match any port. Scheme and host are compared ignoring case, and a default port (80"
+                            + " for http, 443 for https) may be left out. A wildcard for all origins is not supported: an"
+                            + " entry that is not of the form scheme://host or scheme://host:port fails the startup. A request"
+                            + " without an Origin header is always served; a request with an Origin header that is not allowed"
+                            + " is rejected with HTTP 403. When not set, only loopback origins are allowed (localhost,"
+                            + " 127.0.0.1 and ::1 on any port).")
     private String mcpAllowedOrigins;
-    @Metadata
+
+    @Metadata(description = "Comma-separated list of hosts allowed in the Host header of a request to the MCP endpoint on"
+                            + " the Vert.x streamable transport, such as mcp.example.com or localhost:*. Each entry is a host,"
+                            + " or a host and a port, where the port may be an asterisk to match any port (or none). The host"
+                            + " is compared ignoring case. When set, a request whose Host header is missing or not in the list"
+                            + " is rejected with HTTP 421 (Misdirected Request), before its body is read and before any"
+                            + " session is created; this protects a server on a private address against DNS rebinding. An"
+                            + " entry with a scheme, a path or a wildcard for all hosts fails the startup. When not set, the"
+                            + " Host header is not checked.")
     private String mcpAllowedHosts;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Name of the camel-oauth profile used to authenticate OAuth bearer tokens on the MCP HTTP"
+                            + " endpoint.")
     private String mcpOauthProfile;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Comma-separated OAuth scopes required to access the MCP HTTP endpoint. Requires"
+                            + " camel.server.mcp-oauth-profile to be configured.")
     private String mcpRequiredScopes;
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Canonical public HTTPS resource identifier for the MCP endpoint, used by RFC 9728 metadata."
+                            + " Requires camel.server.mcp-oauth-profile to be configured. It is never inferred from HTTP"
+                            + " request headers.")
     private String mcpResourceUri;
-    @Metadata
+
+    @Metadata(description = "MCP server name advertised to clients. Defaults to the CamelContext name.")
     private String mcpServerName;
-    @Metadata
+
+    @Metadata(description = "MCP server display title advertised to clients in serverInfo.title.")
     private String mcpServerTitle;
-    @Metadata
+
+    @Metadata(description = "MCP server description advertised to clients in serverInfo.description.")
     private String mcpServerDescription;
-    @Metadata
+
+    @Metadata(description = "MCP server website URL advertised to clients in serverInfo.websiteUrl.")
     private String mcpServerWebsiteUrl;
-    @Metadata
+
+    @Metadata(description = "Top-level MCP instructions returned to clients on initialize.")
     private String mcpInstructions;
-    @Metadata
+
+    @Metadata(description = "JSON array of MCP server icons advertised to clients in serverInfo.icons. Each entry must"
+                            + " include a src URL and may include mimeType, sizes and theme.")
     private String mcpServerIcons;
 
     public HttpServerConfigurationProperties(MainConfigurationProperties parent) {
@@ -463,10 +660,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Directory to temporary store file uploads while Camel routes the incoming request.
-     *
-     * If no directory has been explicit configured, then a temporary directory is created in the java.io.tmpdir
-     * directory.
+     * Directory to temporary store file uploads while Camel routes the incoming request. If no directory has been
+     * explicit configured, then a temporary directory is created in the java.io.tmpdir directory.
      */
     public void setFileUploadDirectory(String fileUploadDirectory) {
         this.fileUploadDirectory = fileUploadDirectory;
@@ -651,9 +846,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * MCP transport selection: {@code http} (streamable HTTP on the embedded server, serving tools, resources and
-     * prompts) or {@code stdio} (JSON-RPC on process stdin/stdout for local agent subprocesses, serving tools and
-     * prompts only).
+     * MCP transport selection: http (streamable HTTP on the embedded server, serving tools, resources and prompts) or
+     * stdio (JSON-RPC on process stdin/stdout for local agent subprocesses, serving tools and prompts only).
      */
     public void setMcpTransport(String mcpTransport) {
         this.mcpTransport = mcpTransport;
@@ -665,9 +859,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Comma-separated list of tag patterns selecting ai-tool routes as MCP tools, ai-resource routes as MCP resources
-     * and ai-prompt routes as MCP prompts. Matching is case-insensitive and supports exact match, wildcard prefix
-     * ({@code foo*}), and {@code *} to match all tags. Only routes registered under a matching tag are exposed; the
-     * untagged default pools are never exposed. When not set, nothing is exposed.
+     * and ai-prompt routes as MCP prompts. Matching is case-insensitive and supports exact match, wildcard prefix (
+     * foo* ), and * to match all tags. Only routes registered under a matching tag are exposed; the untagged default
+     * pools are never exposed. When not set, nothing is exposed.
      */
     public void setMcpTags(String mcpTags) {
         this.mcpTags = mcpTags;
@@ -736,7 +930,7 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * MCP server display title advertised to clients in {@code serverInfo.title}.
+     * MCP server display title advertised to clients in serverInfo.title.
      */
     public void setMcpServerTitle(String mcpServerTitle) {
         this.mcpServerTitle = mcpServerTitle;
@@ -747,7 +941,7 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * MCP server description advertised to clients in {@code serverInfo.description}.
+     * MCP server description advertised to clients in serverInfo.description.
      */
     public void setMcpServerDescription(String mcpServerDescription) {
         this.mcpServerDescription = mcpServerDescription;
@@ -758,7 +952,7 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * MCP server website URL advertised to clients in {@code serverInfo.websiteUrl}.
+     * MCP server website URL advertised to clients in serverInfo.websiteUrl.
      */
     public void setMcpServerWebsiteUrl(String mcpServerWebsiteUrl) {
         this.mcpServerWebsiteUrl = mcpServerWebsiteUrl;
@@ -780,8 +974,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * JSON array of MCP server icons advertised to clients in {@code serverInfo.icons}. Each entry must include a
-     * {@code src} URL and may include {@code mimeType}, {@code sizes} and {@code theme}.
+     * JSON array of MCP server icons advertised to clients in serverInfo.icons. Each entry must include a src URL and
+     * may include mimeType, sizes and theme.
      */
     public void setMcpServerIcons(String mcpServerIcons) {
         this.mcpServerIcons = mcpServerIcons;
@@ -793,7 +987,7 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Keep-alive ping interval in milliseconds for MCP sessions on the Vert.x streamable transport. Dead sessions are
-     * evicted after consecutive ping failures. {@code 0} disables keep-alive pings.
+     * evicted after consecutive ping failures. 0 disables keep-alive pings.
      */
     public void setMcpSessionKeepAliveInterval(long mcpSessionKeepAliveInterval) {
         this.mcpSessionKeepAliveInterval = mcpSessionKeepAliveInterval;
@@ -805,7 +999,7 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Idle TTL in milliseconds for MCP sessions on the Vert.x streamable transport. Sessions with no activity for
-     * longer than this interval are evicted. {@code 0} disables idle eviction.
+     * longer than this interval are evicted. 0 disables idle eviction.
      */
     public void setMcpSessionIdleTtl(long mcpSessionIdleTtl) {
         this.mcpSessionIdleTtl = mcpSessionIdleTtl;
@@ -894,8 +1088,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Comma-separated OAuth scopes required to access the MCP HTTP endpoint. Requires
-     * {@code camel.server.mcp-oauth-profile} to be configured.
+     * Comma-separated OAuth scopes required to access the MCP HTTP endpoint. Requires camel.server.mcp-oauth-profile to
+     * be configured.
      */
     public void setMcpRequiredScopes(String mcpRequiredScopes) {
         this.mcpRequiredScopes = mcpRequiredScopes;
@@ -907,7 +1101,7 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Canonical public HTTPS resource identifier for the MCP endpoint, used by RFC 9728 metadata. Requires
-     * {@code camel.server.mcp-oauth-profile} to be configured. It is never inferred from HTTP request headers.
+     * camel.server.mcp-oauth-profile to be configured. It is never inferred from HTTP request headers.
      */
     public void setMcpResourceUri(String mcpResourceUri) {
         this.mcpResourceUri = mcpResourceUri;
@@ -983,7 +1177,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Whether the embedded HTTP server handles CORS (Cross-Origin Resource Sharing).
+     * Whether the embedded HTTP server handles CORS (Cross-Origin Resource Sharing): it answers preflight requests and
+     * adds the Access-Control-* headers to the responses of requests with an Origin header.
      */
     public HttpServerConfigurationProperties withCorsEnabled(boolean corsEnabled) {
         this.corsEnabled = corsEnabled;
@@ -991,8 +1186,10 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Comma-separated list of origins allowed to call the embedded HTTP server. When not set, the origin of every
-     * request is allowed (reflected back), without credentials.
+     * Comma-separated list of origins (such as https://app.example.com) allowed to call the embedded HTTP server. A
+     * request from an origin in the list is answered with Access-Control-Allow-Origin and
+     * Access-Control-Allow-Credentials=true. When not set, the origin of every request is allowed (reflected back),
+     * without credentials.
      */
     public HttpServerConfigurationProperties withCorsOrigins(String corsOrigins) {
         this.corsOrigins = corsOrigins;
@@ -1000,7 +1197,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Comma-separated list of the HTTP methods allowed in a CORS request.
+     * Comma-separated list of the HTTP methods (such as GET,POST) allowed in a CORS request. When not set, the methods
+     * of the Access-Control-Request-Method header of the preflight request are allowed.
      */
     public HttpServerConfigurationProperties withCorsMethods(String corsMethods) {
         this.corsMethods = corsMethods;
@@ -1008,7 +1206,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Comma-separated list of the HTTP headers allowed in a CORS request.
+     * Comma-separated list of the HTTP headers allowed in a CORS request. When not set, the headers of the
+     * Access-Control-Request-Headers header of the preflight request are allowed.
      */
     public HttpServerConfigurationProperties withCorsHeaders(String corsHeaders) {
         this.corsHeaders = corsHeaders;
@@ -1016,7 +1215,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Comma-separated list of the HTTP response headers a browser may expose to the calling script.
+     * Comma-separated list of the HTTP response headers a browser may expose to the calling script, sent as the
+     * Access-Control-Expose-Headers header.
      */
     public HttpServerConfigurationProperties withCorsExposedHeaders(String corsExposedHeaders) {
         this.corsExposedHeaders = corsExposedHeaders;
@@ -1040,7 +1240,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Where the sessions are stored: local or clustered.
+     * Where the sessions are stored: local (in memory of this application) or clustered (in the cluster of a clustered
+     * Vert.x instance, which must be provided in the registry).
      */
     public HttpServerConfigurationProperties withSessionStoreType(String sessionStoreType) {
         this.sessionStoreType = sessionStoreType;
@@ -1122,10 +1323,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Directory to temporary store file uploads while Camel routes the incoming request.
-     *
-     * If no directory has been explicit configured, then a temporary directory is created in the java.io.tmpdir
-     * directory.
+     * Directory to temporary store file uploads while Camel routes the incoming request. If no directory has been
+     * explicit configured, then a temporary directory is created in the java.io.tmpdir directory.
      */
     public HttpServerConfigurationProperties withFileUploadDirectory(String fileUploadDirectory) {
         this.fileUploadDirectory = fileUploadDirectory;
@@ -1266,9 +1465,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * MCP transport selection: {@code http} (streamable HTTP on the embedded server, serving tools, resources and
-     * prompts) or {@code stdio} (JSON-RPC on process stdin/stdout for local agent subprocesses, serving tools and
-     * prompts only).
+     * MCP transport selection: http (streamable HTTP on the embedded server, serving tools, resources and prompts) or
+     * stdio (JSON-RPC on process stdin/stdout for local agent subprocesses, serving tools and prompts only).
      */
     public HttpServerConfigurationProperties withMcpTransport(String mcpTransport) {
         this.mcpTransport = mcpTransport;
@@ -1277,9 +1475,9 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Comma-separated list of tag patterns selecting ai-tool routes as MCP tools, ai-resource routes as MCP resources
-     * and ai-prompt routes as MCP prompts. Matching is case-insensitive and supports exact match, wildcard prefix
-     * ({@code foo*}), and {@code *} to match all tags. Only routes registered under a matching tag are exposed; the
-     * untagged default pools are never exposed. When not set, nothing is exposed.
+     * and ai-prompt routes as MCP prompts. Matching is case-insensitive and supports exact match, wildcard prefix (
+     * foo* ), and * to match all tags. Only routes registered under a matching tag are exposed; the untagged default
+     * pools are never exposed. When not set, nothing is exposed.
      */
     public HttpServerConfigurationProperties withMcpTags(String mcpTags) {
         this.mcpTags = mcpTags;
@@ -1305,7 +1503,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Per-request MCP prompt execution timeout in milliseconds.
+     * Per-request MCP prompt execution timeout in milliseconds. A request exceeding the timeout returns an error to the
+     * MCP client; the underlying route may continue running until it completes.
      */
     public HttpServerConfigurationProperties withMcpPromptTimeout(long mcpPromptTimeout) {
         this.mcpPromptTimeout = mcpPromptTimeout;
@@ -1329,7 +1528,7 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * MCP server display title advertised to clients in {@code serverInfo.title}.
+     * MCP server display title advertised to clients in serverInfo.title.
      */
     public HttpServerConfigurationProperties withMcpServerTitle(String mcpServerTitle) {
         this.mcpServerTitle = mcpServerTitle;
@@ -1337,7 +1536,7 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * MCP server description advertised to clients in {@code serverInfo.description}.
+     * MCP server description advertised to clients in serverInfo.description.
      */
     public HttpServerConfigurationProperties withMcpServerDescription(String mcpServerDescription) {
         this.mcpServerDescription = mcpServerDescription;
@@ -1345,7 +1544,7 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * MCP server website URL advertised to clients in {@code serverInfo.websiteUrl}.
+     * MCP server website URL advertised to clients in serverInfo.websiteUrl.
      */
     public HttpServerConfigurationProperties withMcpServerWebsiteUrl(String mcpServerWebsiteUrl) {
         this.mcpServerWebsiteUrl = mcpServerWebsiteUrl;
@@ -1361,7 +1560,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * JSON array of MCP server icons advertised to clients in {@code serverInfo.icons}.
+     * JSON array of MCP server icons advertised to clients in serverInfo.icons. Each entry must include a src URL and
+     * may include mimeType, sizes and theme.
      */
     public HttpServerConfigurationProperties withMcpServerIcons(String mcpServerIcons) {
         this.mcpServerIcons = mcpServerIcons;
@@ -1369,7 +1569,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Keep-alive ping interval in milliseconds for MCP sessions on the Vert.x streamable transport.
+     * Keep-alive ping interval in milliseconds for MCP sessions on the Vert.x streamable transport. Dead sessions are
+     * evicted after consecutive ping failures. 0 disables keep-alive pings.
      */
     public HttpServerConfigurationProperties withMcpSessionKeepAliveInterval(long mcpSessionKeepAliveInterval) {
         this.mcpSessionKeepAliveInterval = mcpSessionKeepAliveInterval;
@@ -1377,7 +1578,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Idle TTL in milliseconds for MCP sessions on the Vert.x streamable transport.
+     * Idle TTL in milliseconds for MCP sessions on the Vert.x streamable transport. Sessions with no activity for
+     * longer than this interval are evicted. 0 disables idle eviction.
      */
     public HttpServerConfigurationProperties withMcpSessionIdleTtl(long mcpSessionIdleTtl) {
         this.mcpSessionIdleTtl = mcpSessionIdleTtl;
@@ -1385,7 +1587,12 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The MCP protocol versions served by the Vert.x streamable transport: dual (default), legacy or modern.
+     * The MCP protocol versions served by the Vert.x streamable transport. dual (default) serves, on the same endpoint,
+     * the protocol versions whose clients open with an initialize handshake (2025-11-25 and earlier), with a session,
+     * and protocol version 2026-07-28, without a session, choosing for each request from the protocol version it
+     * carries. legacy serves only the former, as before Camel 4.24. modern serves only protocol version 2026-07-28 and
+     * answers an initialize request with an error that lists the supported versions. Serving protocol version
+     * 2026-07-28 is a preview: it is built on an API of the MCP Java SDK that may still change.
      */
     public HttpServerConfigurationProperties withMcpProtocolEra(String mcpProtocolEra) {
         this.mcpProtocolEra = mcpProtocolEra;
@@ -1394,6 +1601,11 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Whether the Vert.x streamable transport serves the clients that open with an initialize handshake without a
+     * session, as the MCP streamable HTTP transport allows. When true, such a client gets no Mcp-Session-Id: each
+     * request is served on its own, so a restart of the application, or a request reaching another instance, does not
+     * end its session, and several instances need no session affinity. Such a client then receives no notifications
+     * from the server, such as a changed list of tools, and a GET or DELETE on the MCP endpoint is answered with HTTP
+     * 405. The session keep-alive and idle TTL options do not apply. Clients of protocol version 2026-07-28 never get a
      * session.
      */
     public HttpServerConfigurationProperties withMcpStateless(boolean mcpStateless) {
@@ -1402,8 +1614,13 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Comma-separated list of origins allowed to call the MCP endpoint on the Vert.x streamable transport. When not
-     * set, only loopback origins are allowed.
+     * Comma-separated list of origins allowed to call the MCP endpoint on the Vert.x streamable transport. Each entry
+     * is an exact origin (scheme, host and port), or ends with a colon and an asterisk to match any port. Scheme and
+     * host are compared ignoring case, and a default port (80 for http, 443 for https) may be left out. A wildcard for
+     * all origins is not supported: an entry that is not of the form scheme://host or scheme://host:port fails the
+     * startup. A request without an Origin header is always served; a request with an Origin header that is not allowed
+     * is rejected with HTTP 403. When not set, only loopback origins are allowed (localhost, 127.0.0.1 and ::1 on any
+     * port).
      */
     public HttpServerConfigurationProperties withMcpAllowedOrigins(String mcpAllowedOrigins) {
         this.mcpAllowedOrigins = mcpAllowedOrigins;
@@ -1412,7 +1629,12 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Comma-separated list of hosts allowed in the Host header of a request to the MCP endpoint on the Vert.x
-     * streamable transport. When not set, the Host header is not checked.
+     * streamable transport, such as mcp.example.com or localhost:*. Each entry is a host, or a host and a port, where
+     * the port may be an asterisk to match any port (or none). The host is compared ignoring case. When set, a request
+     * whose Host header is missing or not in the list is rejected with HTTP 421 (Misdirected Request), before its body
+     * is read and before any session is created; this protects a server on a private address against DNS rebinding. An
+     * entry with a scheme, a path or a wildcard for all hosts fails the startup. When not set, the Host header is not
+     * checked.
      */
     public HttpServerConfigurationProperties withMcpAllowedHosts(String mcpAllowedHosts) {
         this.mcpAllowedHosts = mcpAllowedHosts;
@@ -1428,7 +1650,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Comma-separated OAuth scopes required to access the MCP HTTP endpoint.
+     * Comma-separated OAuth scopes required to access the MCP HTTP endpoint. Requires camel.server.mcp-oauth-profile to
+     * be configured.
      */
     public HttpServerConfigurationProperties withMcpRequiredScopes(String mcpRequiredScopes) {
         this.mcpRequiredScopes = mcpRequiredScopes;
@@ -1436,8 +1659,8 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Canonical public HTTPS resource identifier for the MCP endpoint, used by RFC 9728 metadata. Required when an
-     * OAuth profile is configured. Never inferred from HTTP request headers.
+     * Canonical public HTTPS resource identifier for the MCP endpoint, used by RFC 9728 metadata. Requires
+     * camel.server.mcp-oauth-profile to be configured. It is never inferred from HTTP request headers.
      */
     public HttpServerConfigurationProperties withMcpResourceUri(String mcpResourceUri) {
         this.mcpResourceUri = mcpResourceUri;

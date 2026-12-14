@@ -17,10 +17,8 @@
 package org.apache.camel.component.dynamicrouter.control;
 
 import org.apache.camel.Predicate;
-import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
-import org.apache.camel.spi.UriPath;
 
 /**
  * Configuration for the {@link DynamicRouterControlEndpoint}.
@@ -28,12 +26,6 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class DynamicRouterControlConfiguration {
 
-    /**
-     * The control action (subscribe or unsubscribe).
-     */
-    @UriPath(label = "control", enums = "subscribe,unsubscribe",
-             description = "Control channel action: subscribe or unsubscribe")
-    @Metadata(required = true)
     private String controlAction;
 
     @UriParam(label = "control", description = "The channel of the subscription, which is the channel of the"
@@ -79,10 +71,6 @@ public class DynamicRouterControlConfiguration {
                                                                         + " groovy.")
     private String expressionLanguage = "simple";
 
-    /**
-     * Whether the subscription predicate, and the language used to compile it, may be taken from the incoming control
-     * message.
-     */
     @UriParam(label = "control,security", defaultValue = "false", security = "insecure:dev", insecureValue = "true",
               description = "Whether the subscription predicate, and the language used to compile it, may be taken"
                             + " from the incoming control message. When disabled, the predicate and expressionLanguage"
