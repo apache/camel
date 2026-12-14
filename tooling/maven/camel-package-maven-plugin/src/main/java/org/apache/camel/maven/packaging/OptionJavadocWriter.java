@@ -84,6 +84,8 @@ public final class OptionJavadocWriter {
 
     // a code span of one word, without braces or the end of a comment
     private static final Pattern CODE_SPAN = Pattern.compile("`([^`\\s{}*]+)`");
+    // an & that does not start a character entity
+    private static final Pattern AMPERSAND = Pattern.compile("&(?!#\\d+;|#x\\p{XDigit}+;|[a-zA-Z]\\w*;)");
     // a single-type import, which is not static, with its line break
     private static final Pattern IMPORT = Pattern.compile("(?m)^import ([\\w.]+\\.)(\\w+);\\R");
 
@@ -485,7 +487,9 @@ public final class OptionJavadocWriter {
     }
 
     private static String escapePlain(String text) {
-        String s = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("*/", "*&#47;");
+        // a character entity, such as &lt; or &#42;, is already escaped
+        String s = AMPERSAND.matcher(text).replaceAll("&amp;");
+        s = s.replace("<", "&lt;").replace(">", "&gt;").replace("*/", "*&#47;");
         // a word that starts with @ would be a block tag when it starts a line
         return s.replaceAll("(^|\\s)@", "$1&#64;");
     }

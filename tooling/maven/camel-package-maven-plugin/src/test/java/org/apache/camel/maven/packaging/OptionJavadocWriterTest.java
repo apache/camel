@@ -347,6 +347,13 @@ class OptionJavadocWriterTest {
     }
 
     @Test
+    void keepsCharacterEntities() {
+        // the catalog text can have entities already, such as to keep ** from being bold in AsciiDoc
+        assertThat(OptionJavadocWriter.escape("camel validate &lt;file&gt; with &#42;&#42;/&#x2A;.yaml, R&D & co"))
+                .isEqualTo("camel validate &lt;file&gt; with &#42;&#42;/&#x2A;.yaml, R&amp;D &amp; co");
+    }
+
+    @Test
     void codeSpans() {
         assertThat(OptionJavadocWriter.escape("A `Long` or a `java.util.Date<T>`, see `two words` and `{x}`"))
                 .isEqualTo("A {@code Long} or a {@code java.util.Date<T>}, see `two words` and `{x}`");
