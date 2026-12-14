@@ -908,7 +908,8 @@ public class RunPipeline {
         }
 
         if (request.observe) {
-            request.dependencies.add("camel:observability-services");
+            // runtime scope: what observability-services brings is not a dependency of the exported project of its own
+            request.dependencies.add("camel:observability-services#runtime");
             main.addOverrideProperty("camel.metrics.logMetricsOnShutdown", "false");
         }
         GenAiDependencyHelper.addAiObservabilityIfNeeded(request.dependencies, profileProperties, request.observe);

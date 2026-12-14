@@ -338,16 +338,16 @@ public final class ExportHelper {
     }
 
     /**
-     * Parses a dependency, which can end with {@code @scope} to give the Maven scope of the dependency, such as
-     * {@code camel:observability-services@runtime}. A local JAR ({@code lib:}) and an agent ({@code agent:}) are parsed
-     * as they are, as the {@code @} can be part of a file name.
+     * Parses a dependency, which can end with {@code #scope} to give the Maven scope of the dependency, such as
+     * {@code camel:observability-services#runtime}. A local JAR ({@code lib:}) and an agent ({@code agent:}) are parsed
+     * as they are, as the {@code #} can be part of a file name.
      */
     public static MavenGav parseGav(String dependency) {
         if (dependency.startsWith("lib:") || dependency.startsWith("agent:")) {
             return MavenGav.parseGav(dependency);
         }
         String scope = null;
-        int pos = dependency.lastIndexOf('@');
+        int pos = dependency.lastIndexOf('#');
         if (pos != -1) {
             scope = dependency.substring(pos + 1).trim();
             dependency = dependency.substring(0, pos);

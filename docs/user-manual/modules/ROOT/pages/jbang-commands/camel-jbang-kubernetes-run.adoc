@@ -30,7 +30,7 @@ camel kubernetes run [options]
 | `--cluster-type` | The target cluster type (kubernetes, openshift, kind, k3s, minikube). Special configurations may be applied to different cluster types such as Kind or Minikube. |  | String
 | `--config` | Add a runtime configuration from a ConfigMap or a Secret (syntax: [configmap\|secret]:name[/key], where name represents the configmap/secret name and key optionally represents the configmap/secret key to be filtered). |  | String[]
 | `--connect` | A Service that the integration should bind to, specified as [[apigroup/]version:]kind:[namespace/]name. |  | String[]
-| `--dep,--dependency` | Add additional dependencies |  | List
+| `--dep,--dependency` | Add additional dependencies. A Maven scope can be given after #, such as camel:observability-services#runtime |  | List
 | `--disable-auto` | Disable automatic cluster type detection and automatic settings for cluster. |  | boolean
 | `--download` | Whether to allow automatic downloading JAR dependencies (over the internet) | true | boolean
 | `--env` | Set an environment variable in the integration container, for instance "-e MY_VAR=my-value". |  | String[]

@@ -609,4 +609,45 @@ class ExportDependencyTest extends ExportBaseTestSupport {
         assertThat(model.getDependencies()).extracting(Dependency::getArtifactId).contains("camel-health");
         assertEachArtifactOnce(model);
     }
+
+    @ParameterizedTest
+    @MethodSource("runtimeProvider")
+    void shouldExportTheScopeOfADependencyAndWhatItBringsOnlyOnce(RuntimeType rt) throws Exception {
+        LOG.info("shouldExportTheScopeOfADependencyAndWhatItBringsOnlyOnce {}", rt);
+        // observability-services brings camel-health, camel-platform-http-main and micrometer-core: with a scope other
+        // than compile they are not exported as dependencies of their own
+        Export command = createCommand(rt, new String[] { "src/test/resources/route.yaml" },
+                "--gav=examples:route:1.0.0", "--dir=" + workingDir, "--quiet",
+                "--dep=camel:observability-services#runtime");
+        assertThat(command.doCall()).isEqualTo(0);
+
+        Model model = readMavenModel();
+        assertEachArtifactOnce(model);
+        // the artifact of each runtime, which is not the one of camel-main
+        String artifactId = switch (rt) {
+            case springBoot -> "camel-observability-services-starter";
+            case quarkus -> "camel-quarkus-observability-services";
+            default -> "camel-observability-services";
+        };
+        assertThat(model.getDependencies()).filteredOn(d -> artifactId.equals(d.getArtifactId()))
+                .singleElement()
+                .satisfies(d -> assertThat(d.getScope()).isEqualTo("runtime"));
+        assertThat(model.getDependencies()).extracting(Dependency::getArtifactId)
+                .doesNotContain("micrometer-core", "camel-health", "camel-platform-http-main",
+                        "camel-platform-http-starter", "camel-quarkus-platform-http");
+    }
+
+    @Test
+    void shouldExportWhatADependencyWithoutScopeBrings() throws Exception {
+        LOG.info("shouldExportWhatADependencyWithoutScopeBrings");
+        Export command = createCommand(RuntimeType.main, new String[] { "src/test/resources/route.yaml" },
+                "--gav=examples:route:1.0.0", "--dir=" + workingDir, "--quiet",
+                "--dep=camel:observability-services");
+        assertThat(command.doCall()).isEqualTo(0);
+
+        Model model = readMavenModel();
+        assertThat(model.getDependencies()).filteredOn(d -> "camel-observability-services".equals(d.getArtifactId()))
+                .singleElement()
+                .satisfies(d -> assertThat(d.getScope()).isNull());
+    }
 }

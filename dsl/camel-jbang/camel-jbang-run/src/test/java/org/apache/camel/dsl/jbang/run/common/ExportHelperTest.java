@@ -260,6 +260,54 @@ public class ExportHelperTest {
     }
 
     @Test
+    public void testParseGavWithScope() {
+        MavenGav gav = ExportHelper.parseGav("org.apache.camel:camel-observability-services#runtime");
+        assertThat(gav.getGroupId()).isEqualTo("org.apache.camel");
+        assertThat(gav.getArtifactId()).isEqualTo("camel-observability-services");
+        assertThat(gav.getVersion()).isNull();
+        assertThat(gav.getScope()).isEqualTo("runtime");
+
+        gav = ExportHelper.parseGav("org.apache.camel:camel-observability-services:4.20.0#provided");
+        assertThat(gav.getArtifactId()).isEqualTo("camel-observability-services");
+        assertThat(gav.getVersion()).isEqualTo("4.20.0");
+        assertThat(gav.getScope()).isEqualTo("provided");
+    }
+
+    @Test
+    public void testParseGavWithoutScope() {
+        MavenGav gav = ExportHelper.parseGav("org.apache.camel:camel-observability-services:4.20.0");
+        assertThat(gav.getArtifactId()).isEqualTo("camel-observability-services");
+        assertThat(gav.getVersion()).isEqualTo("4.20.0");
+        assertThat(gav.getScope()).isNull();
+
+        // a # without a scope is no scope
+        gav = ExportHelper.parseGav("org.apache.camel:camel-observability-services#");
+        assertThat(gav.getArtifactId()).isEqualTo("camel-observability-services");
+        assertThat(gav.getScope()).isNull();
+    }
+
+    @Test
+    public void testParseGavOfLocalJarKeepsTheHash() {
+        // the # can be part of the name of a file
+        MavenGav gav = ExportHelper.parseGav("lib:my#lib-1.0.jar");
+        assertThat(gav.getScope()).isNull();
+        assertThat(gav.toString()).contains("my#lib");
+    }
+
+    @Test
+    public void testRemoveDuplicateArtifactsKeepsTheScopeThatIsGiven() {
+        List<MavenGav> gavs = new ArrayList<>(
+                List.of(
+                        MavenGav.parseGav("org.apache.camel:camel-observability-services"),
+                        ExportHelper.parseGav("org.apache.camel:camel-observability-services#runtime")));
+
+        ExportHelper.removeDuplicateArtifacts(gavs);
+
+        assertThat(gavs).hasSize(1);
+        assertThat(gavs.get(0).getScope()).isEqualTo("runtime");
+    }
+
+    @Test
     public void testPropertyLineIsReadBackAsWritten() throws Exception {
         Map<String, String> properties = new LinkedHashMap<>();
         properties.put("path", "C:\\temp\\new");

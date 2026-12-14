@@ -76,6 +76,10 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
     // the artifacts already resolved for the class loader (groupId:artifactId:classifier:extension -> artifact): their
     // version is managed in the next resolutions, so a library is not loaded again in another version
     private final Map<String, MavenGav> loaded = new ConcurrentHashMap<>();
+    // the artifacts (groupId:artifactId) that a dependency with a scope other than compile (such as
+    // camel-observability-services#runtime) brings: they are not reported as required dependencies, as that dependency
+    // already provides them. They are still downloaded and added to the classpath
+    private final Set<String> providedByScoped = ConcurrentHashMap.newKeySet();
     private KnownReposResolver knownReposResolver;
     private VersionResolver versionResolver;
     private boolean download = true;
@@ -313,25 +317,63 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
     @Override
     public void downloadDependencies(List<MavenGav> gavs, boolean required) {
         List<MavenGav> todo = new ArrayList<>();
+        // a dependency with a scope other than compile is downloaded on its own, to know what it brings
+        List<MavenGav> scoped = new ArrayList<>();
         for (MavenGav gav : gavs) {
-            MavenGav prepared = prepare(gav.getGroupId(), gav.getArtifactId(), gav.getVersion(), false);
+            MavenGav prepared = prepare(gav.getGroupId(), gav.getArtifactId(), gav.getVersion(), false, gav.getScope());
             if (prepared != null) {
-                todo.add(prepared);
+                if (isNonCompile(prepared.getScope())) {
+                    scoped.add(prepared);
+                } else {
+                    todo.add(prepared);
+                }
             }
         }
+        boolean together = false;
         if (todo.size() > 1) {
             try {
                 // together: one dependency graph, and the JARs are downloaded in parallel
                 doDownload(null, todo, true, null, true);
-                return;
+                together = true;
             } catch (DownloadException e) {
                 // one at a time, so only the one that cannot be downloaded fails (or is logged)
                 LOG.debug("Cannot download the dependencies together, downloading them one at a time: {}",
                         e.getMessage());
             }
         }
-        for (MavenGav gav : todo) {
+        if (!together) {
+            for (MavenGav gav : todo) {
+                doDownload(null, List.of(gav), true, null, required);
+            }
+        }
+        for (MavenGav gav : scoped) {
             doDownload(null, List.of(gav), true, null, required);
+        }
+    }
+
+    /**
+     * Whether the scope is one other than compile (a missing scope is compile).
+     */
+    private static boolean isNonCompile(String scope) {
+        return scope != null && !scope.isBlank() && !"compile".equals(scope);
+    }
+
+    private static String providedKey(String groupId, String artifactId) {
+        return groupId + ":" + artifactId;
+    }
+
+    /**
+     * Triggers the listeners that a dependency is required, unless a dependency with a scope other than compile already
+     * provides it.
+     */
+    private void fireDownloadDependency(String groupId, String artifactId, String version) {
+        if (providedByScoped.contains(providedKey(groupId, artifactId))) {
+            LOG.debug("Dependency: {}:{} is provided by a dependency with a scope other than compile", groupId,
+                    artifactId);
+            return;
+        }
+        for (DownloadListener listener : downloadListeners) {
+            listener.onDownloadDependency(groupId, artifactId, version);
         }
     }
 
@@ -342,21 +384,24 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
      *         version)
      */
     private MavenGav prepare(String groupId, String artifactId, String version, boolean hidden) {
+        return prepare(groupId, artifactId, version, hidden, null);
+    }
+
+    private MavenGav prepare(String groupId, String artifactId, String version, boolean hidden, String scope) {
         if (versionResolver != null && version != null) {
             version = versionResolver.resolve(version);
         }
 
         if (!hidden) {
             // trigger listener
-            for (DownloadListener listener : downloadListeners) {
-                listener.onDownloadDependency(groupId, artifactId, version);
-            }
+            fireDownloadDependency(groupId, artifactId, version);
         }
 
         // when running jbang directly then the CP has some existing camel components
         // that essentially is not needed to be downloaded, but we need the listener to trigger
         // to capture that the GAV is required for running the application
-        if (bootClasspath != null && sharesBootClasspath()) {
+        // (a dependency with a scope other than compile is resolved, to know what it brings)
+        if (bootClasspath != null && sharesBootClasspath() && !isNonCompile(scope)) {
             // is it already on classpath
             String target = artifactId;
             if (version != null) {
@@ -372,7 +417,9 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
         if (ObjectHelper.isEmpty(version)) {
             return null;
         }
-        return MavenGav.fromCoordinates(groupId, artifactId, version, null, null);
+        MavenGav answer = MavenGav.fromCoordinates(groupId, artifactId, version, null, null);
+        answer.setScope(scope);
+        return answer;
     }
 
     private void doDownload(
@@ -395,8 +442,12 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
                 }
             }
 
+            // what a dependency with a scope other than compile brings is not reported as required, so everything is
+            // resolved, also what is on the classpath already (it is not added to the class loader again)
+            boolean scoped = !gavs.isEmpty() && gavs.stream().allMatch(g -> isNonCompile(g.getScope()));
+
             // what is already on the classpath is left out (with its dependencies), so it is not downloaded
-            Predicate<MavenGav> available = sharesBootClasspath()
+            Predicate<MavenGav> available = sharesBootClasspath() && !scoped
                     ? a -> bootClasspath != null && bootClasspath.containsJar(a.getArtifactId(), a.getVersion(),
                             a.getClassifier())
                     : null;
@@ -404,6 +455,18 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
                     transitively, useApacheSnapshots, available, List.copyOf(loaded.values()));
             for (MavenArtifact a : artifacts) {
                 loaded.putIfAbsent(managementKey(a.getGav()), a.getGav());
+            }
+            if (scoped) {
+                Set<String> requested = new LinkedHashSet<>();
+                for (MavenGav g : gavs) {
+                    requested.add(providedKey(g.getGroupId(), g.getArtifactId()));
+                }
+                for (MavenArtifact a : artifacts) {
+                    String key = providedKey(a.getGav().getGroupId(), a.getGav().getArtifactId());
+                    if (!requested.contains(key)) {
+                        providedByScoped.add(key);
+                    }
+                }
             }
             List<File> files = new ArrayList<>();
             if (verbose) {
@@ -589,9 +652,7 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
 
         if (bootClasspath != null && sharesBootClasspath() && bootClasspath.contains(target)) {
             if (listener) {
-                for (DownloadListener dl : downloadListeners) {
-                    dl.onDownloadDependency(groupId, artifactId, version);
-                }
+                fireDownloadDependency(groupId, artifactId, version);
             }
             // already on classpath
             return true;
@@ -609,9 +670,7 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
                 if (s.contains(urlTarget)) {
                     // trigger listener
                     if (listener) {
-                        for (DownloadListener dl : downloadListeners) {
-                            dl.onDownloadDependency(groupId, artifactId, version);
-                        }
+                        fireDownloadDependency(groupId, artifactId, version);
                     }
                     // already on classpath
                     return true;

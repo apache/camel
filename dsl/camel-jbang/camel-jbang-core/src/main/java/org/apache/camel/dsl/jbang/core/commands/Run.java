@@ -206,7 +206,7 @@ public class Run extends CamelCommand implements CommandLifecycle {
     String profile = "dev";
 
     @OptionList(name = "dep", aliases = { "dependency" }, valueSeparator = ',',
-                description = "Add additional dependencies. A Maven scope can be given after @, such as camel:observability-services@runtime")
+                description = "Add additional dependencies. A Maven scope can be given after #, such as camel:observability-services#runtime")
     List<String> dependencies = new ArrayList<>();
 
     @Option(name = "gav", description = "The Maven group:artifact:version (used during exporting)")

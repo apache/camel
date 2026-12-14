@@ -2208,7 +2208,9 @@ Options:
       --profile=<profile>   Profile to run (dev, test, prod).
                             Default: dev
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add additional dependencies. A Maven scope can be
+                            given after #, such as
+                            camel:observability-services#runtime
       --gav=<gav>           The Maven group:artifact:version (used during
                             exporting)
       --maven-settings=<maven-settings>
@@ -2534,7 +2536,9 @@ Options:
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add additional dependencies. A Maven scope can be
+                            given after #, such as
+                            camel:observability-services#runtime
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -2754,7 +2758,9 @@ Options:
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add additional dependencies. A Maven scope can be
+                            given after #, such as
+                            camel:observability-services#runtime
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -2959,7 +2965,9 @@ Options:
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add additional dependencies. A Maven scope can be
+                            given after #, such as
+                            camel:observability-services#runtime
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -3186,7 +3194,9 @@ Options:
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add additional dependencies. A Maven scope can be
+                            given after #, such as
+                            camel:observability-services#runtime
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -3432,7 +3442,9 @@ Options:
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add additional dependencies. A Maven scope can be
+                            given after #, such as
+                            camel:observability-services#runtime
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -3705,7 +3717,9 @@ Options:
       --profile=<profile>   Profile to run (dev, test, prod).
                             Default: dev
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add additional dependencies. A Maven scope can be
+                            given after #, such as
+                            camel:observability-services#runtime
       --gav=<gav>           The Maven group:artifact:version (used during
                             exporting)
       --maven-settings=<maven-settings>
@@ -4178,7 +4192,9 @@ Options:
                             --runtime=spring-boot)
                             Default: jar
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add additional dependencies. A Maven scope can be
+                            given after #, such as
+                            camel:observability-services#runtime
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -6165,7 +6181,9 @@ Options:
       --profile=<profile>   Profile to run (dev, test, prod).
                             Default: dev
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add additional dependencies. A Maven scope can be
+                            given after #, such as
+                            camel:observability-services#runtime
       --gav=<gav>           The Maven group:artifact:version (used during
                             exporting)
       --maven-settings=<maven-settings>
@@ -6445,7 +6463,9 @@ Options:
                             xml
                             Default: json
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add additional dependencies. A Maven scope can be
+                            given after #, such as
+                            camel:observability-services#runtime
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.

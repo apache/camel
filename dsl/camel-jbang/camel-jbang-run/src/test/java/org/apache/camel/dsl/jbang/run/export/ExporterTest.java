@@ -85,6 +85,41 @@ class ExporterTest {
                 .containsEntry("version", null);
     }
 
+    @Test
+    public void shouldKeepTheScopeOfADependencyInBuildDependencyList() {
+        ExportRequest request = new ExportRequest();
+        request.camelVersion = "4.24.0";
+
+        TestableExporter exporter = new TestableExporter(request);
+        List<Map<String, Object>> deps = exporter.buildDependencyList(
+                Set.of("camel:observability-services#runtime", "mvn:org.apache.camel:camel-kafka"));
+
+        assertThat(deps).hasSize(2);
+        assertThat(deps).filteredOn(d -> "camel-kafka".equals(d.get("artifactId")))
+                .singleElement()
+                .satisfies(d -> assertThat(d.get("scope")).isNull());
+        assertThat(deps).filteredOn(d -> "camel-observability-services".equals(d.get("artifactId")))
+                .singleElement()
+                .satisfies(d -> {
+                    assertThat(d).containsEntry("groupId", "org.apache.camel").containsEntry("version", null);
+                    assertThat(d.get("scope")).isEqualTo("runtime");
+                });
+    }
+
+    @Test
+    public void shouldKeepTheScopeWhenTheSameArtifactIsGivenInTwoNotations() {
+        ExportRequest request = new ExportRequest();
+        request.camelVersion = "4.24.0";
+
+        TestableExporter exporter = new TestableExporter(request);
+        List<Map<String, Object>> deps = exporter.buildDependencyList(new java.util.LinkedHashSet<>(
+                List.of(
+                        "mvn:org.apache.camel:camel-observability-services",
+                        "mvn:org.apache.camel:camel-observability-services#runtime")));
+
+        assertThat(deps).singleElement().satisfies(d -> assertThat(d.get("scope")).isEqualTo("runtime"));
+    }
+
     private static class TestableExporter extends Exporter {
         TestableExporter(ExportRequest request) {
             super(request, new ExportContext());

@@ -49,7 +49,7 @@ import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.REPOS;
 public class ExportOptions {
 
     @OptionList(name = "dep", aliases = { "dependency" }, valueSeparator = ',',
-                description = "Add additional dependencies. A Maven scope can be given after @, such as camel:observability-services@runtime")
+                description = "Add additional dependencies. A Maven scope can be given after #, such as camel:observability-services#runtime")
     public List<String> dependencies = new ArrayList<>();
 
     @Option(name = "runtime", description = "Runtime (${COMPLETION-CANDIDATES})",
