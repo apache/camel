@@ -133,6 +133,8 @@ final class Story {
                     case Event.GroupDiscarded g ->
                         line.add("The completion timeout drops " + group(g.group()) + " (discardOnCompletionTimeout).");
                     case Event.GroupRecovered g -> line.add("The recover task sends " + group(g.group()) + " again.");
+                    case Event.GroupTaken g ->
+                        line.add("The thread of the aggregator takes " + group(g.group()) + ".");
                     case Event.FailedBack f -> line.add("The client of " + f.m().name() + " gets the failure.");
                     case Down d -> {
                         line.add(down(d));
@@ -276,6 +278,8 @@ final class Story {
                 .anyMatch(e -> e instanceof Event.CallFailed f && carries(f.m(), m));
         String missed = effect != null
                 ? effect.missed(m)
+                : run.violation().block() != null
+                        ? m.name() + " never reached the end of the block of " + run.violation().block().text()
                 : m.name() + " never reached the end of the route";
         String skipped = run.last().inbox().contains(m.name()) && program.input() instanceof FileConsumerModel
                 ? m.name() + " stays in the inbox, and the consumer skips it, as its name is stored already. " : "";
@@ -330,7 +334,10 @@ final class Story {
         StringBuilder sb = new StringBuilder(switch (d.kind()) {
             case CRASH -> "The JVM crashes";
             case TIMEOUT -> "The shutdown timeout runs out and the JVM exits";
-            case EXIT -> "The stop is done waiting and the JVM exits";
+            case EXIT -> d.inFlight().isEmpty()
+                    ? "The stop is done waiting and the JVM exits"
+                    : "The stop is done waiting, as it does not wait for the thread of the aggregator, and the JVM"
+                      + " exits";
         });
         List<Event.InFlight> calls = d.inFlight().stream().filter(f -> f.next() != null).toList();
         if (calls.size() == 1) {

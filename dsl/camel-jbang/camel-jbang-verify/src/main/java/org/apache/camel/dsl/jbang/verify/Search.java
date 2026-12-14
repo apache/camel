@@ -401,7 +401,11 @@ final class Search {
                 aggregator.completeByTime(next, s, id);
             }
             // one scan of the recover task sends again every completed group that no exchange carries, in the order of
-            // the keys (RecoverTask goes over all the exchanges of the repository in one scan)
+            // the keys (RecoverTask goes over all the exchanges of the repository in one scan); it does nothing while
+            // the application stops, as it runs only when the CamelContext is started
+            if (s.stopping()) {
+                continue;
+            }
             List<String> keys = new ArrayList<>(s.completed().getOrDefault(id, List.of()));
             inProgress(s, id).forEach(keys::remove);
             if (!keys.isEmpty()) {
@@ -471,11 +475,11 @@ final class Search {
     }
 
     /**
-     * Whether the wait of the stop is over: no exchange in flight, and no group that an aggregator with
-     * completeAllOnStop and an interval or timeout completion still holds.
+     * Whether the wait of the stop is over: no exchange in flight that the stop waits for, and no group that an
+     * aggregator with completeAllOnStop and an interval or timeout completion still holds.
      */
     private boolean waitIsOver(State s) {
-        if (!s.exchanges().isEmpty()) {
+        if (s.exchanges().stream().anyMatch(this::waitedFor)) {
             return false;
         }
         for (int id : program.aggregators()) {
@@ -493,13 +497,25 @@ final class Search {
 
     /**
      * Whether the stop ends with the JVM exiting before the timeout: the wait is over and the aggregators have nothing
-     * to complete then, or, once they did, no exchange is in flight: the aggregator waits for the completion of the
-     * groups it completed ({@code doForceCompletionOnStop}).
+     * to complete then, or, once they did, no exchange that the stop waits for is in flight: the aggregator waits for
+     * the completion of the groups it completed ({@code doForceCompletionOnStop}).
      */
     private boolean exits(State s) {
         if (!s.drained()) {
             return waitIsOver(s) && !completesWhenWaitEnds(s);
         }
-        return s.exchanges().isEmpty();
+        return s.exchanges().stream().noneMatch(this::waitedFor);
+    }
+
+    /**
+     * Whether the stop waits for the exchange. {@code DefaultShutdownStrategy} counts the exchanges in flight per
+     * route, which only the advice of the route adds to, so it does not count the exchange of a completed group on the
+     * thread of an aggregator. That one is waited for only by an aggregator with {@code completeAllOnStop} or
+     * {@code forceCompletionOnStop}, whose {@code doForceCompletionOnStop} waits for the groups in progress; otherwise
+     * the stop of the aggregator ends its thread ({@code shutdownNow}).
+     */
+    private boolean waitedFor(Exchange x) {
+        AggregatorModel aggregator = program.aggregatorOf(x.thread());
+        return aggregator == null || aggregator.completesWhenStopStarts();
     }
 }

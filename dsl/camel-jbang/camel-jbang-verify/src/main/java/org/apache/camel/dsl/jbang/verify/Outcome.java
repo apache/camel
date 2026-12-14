@@ -30,15 +30,16 @@ import org.apache.camel.dsl.jbang.verify.State.EffectKey;
  * <ul>
  * <li>NoLoss: at rest, every message produced its effects, or was dropped by a step whose model marks the drop as
  * intended. The effects of a message are the remote calls of the steps it passes, in its own route and in the routes it
- * is handed to; for routes with none, the end of each route stands in for them. A record of a split is a message of its
- * own, and a message that waits in the group of an aggregator has not lost the effects of the block of the aggregator.
- * The skip of an idempotent consumer is an intended drop of the effects of its block only when the message that stored
- * the key produced those effects, or was dropped there as intended, by the time the run is at rest. In a route without
- * a remote send, an idempotent skip is never a loss: the skip ends the block, not the route, so the skipped exchange
- * still reaches the end of the route, which stands in for the effect. A message whose failure went back to the client
- * of an input that replies is not lost either, as a failed file that stays in the inbox is not: its sender knows. That
- * holds only when none of its effects happened: when one did, the client is told of a failure while part of the
- * message, or all of it, went through, which NoLoss reports.</li>
+ * is handed to; for routes with none, the end of each route stands in for them, and for the messages of a completed
+ * group, the end of the block of the aggregator, as the exchange of the group does not go on after it. A record of a
+ * split is a message of its own, and a message that waits in the group of an aggregator has not lost the effects of the
+ * block of the aggregator. The skip of an idempotent consumer is an intended drop of the effects of its block only when
+ * the message that stored the key produced those effects, or was dropped there as intended, by the time the run is at
+ * rest. In a route without a remote send, an idempotent skip is never a loss: the skip ends the block, not the route,
+ * so the skipped exchange still reaches the end of the route, which stands in for the effect. A message whose failure
+ * went back to the client of an input that replies is not lost either, as a failed file that stays in the inbox is not:
+ * its sender knows. That holds only when none of its effects happened: when one did, the client is told of a failure
+ * while part of the message, or all of it, went through, which NoLoss reports.</li>
  * <li>NoDuplicateEffect: a remote call that is not idempotent happens at most once per message.</li>
  * <li>GroupCompletes: no aggregation group is dropped before it is completed.</li>
  * </ul>
@@ -50,10 +51,14 @@ final class Outcome {
      * message whose failure went back to its client although one of its effects happened ({@code failedBack}), the
      * remote call that happened, or null for the end of a route.
      */
-    record Violation(VerifyMessage message, RemoteSend effect, boolean failedBack) {
+    record Violation(VerifyMessage message, RemoteSend effect, boolean failedBack, AggregatorModel block) {
 
         Violation(VerifyMessage message, RemoteSend effect) {
-            this(message, effect, false);
+            this(message, effect, false, null);
+        }
+
+        Violation(VerifyMessage message, RemoteSend effect, boolean failedBack) {
+            this(message, effect, failedBack, null);
         }
     }
 
@@ -210,6 +215,11 @@ final class Outcome {
                 }
             } else if (step instanceof RemoteSend send && !s.effects().containsKey(new EffectKey(instr.id(), m))) {
                 return new Violation(program.message(m), send);
+            } else if (step == null && program.endIsEffect()
+                    && program.instr(route, instr.enter()).step() instanceof AggregatorModel aggregator
+                    && !s.effects().containsKey(new EffectKey(instr.id(), m))) {
+                // the exchange of the completed group stops at the end of the block, which stands in for its effects
+                return new Violation(program.message(m), null, false, aggregator);
             }
         }
         if (to == program.size(route) && program.endIsEffect()

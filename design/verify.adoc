@@ -5,7 +5,7 @@ authors:
 reviewers: ["@davsclaus"]
 approvers: []
 creation-date: 2026-12-10
-last-updated: 2026-12-10
+last-updated: 2026-12-14
 status: proposed
 see-also:
   - "CAMEL-28215"
@@ -164,11 +164,12 @@ otherwise.
 |Atomic |The steps inside one transaction all happen or none do, across a crash.
 |===
 
-Both are stated in terms of effects. The effect of a message is what its routes do with it: the sends to remote
-systems and the writes of the steps it passes, in its own route and in the routes it is handed to. For a route with
-neither, the end of the route stands in for it. A message that ends without its effect is not always lost, as a
-`filter` drops messages on purpose. So each model declares its intended drops (the drops part of its shape, below),
-and NoLoss counts a message as lost only when it ends without its effect and no intended drop took it. The same
+Both are stated in terms of effects. The effect of a message is what its routes do with it: the sends to remote systems
+and the writes of the steps it passes, in its own route and in the routes it is handed to. For a route with neither, the
+end of the route stands in for it, and for the messages of a group that an aggregator completes, the end of the block of
+the aggregator, which is as far as the exchange of the group goes. A message that ends without its effect is not always
+lost, as a `filter` drops messages on purpose. So each model declares its intended drops (the drops part of its shape,
+below), and NoLoss counts a message as lost only when it ends without its effect and no intended drop took it. The same
 effects are what NoDuplicateEffect counts; an intended drop is not an effect.
 
 E1 is a loss under this definition. Its idempotent consumer drops a message on purpose only when the message that stored
@@ -217,7 +218,7 @@ route files --> RouteModel --> route trees, options and defaults from the catalo
 The search is a small explicit-state search in Java, breadth-first, so the first run found that breaks a property is a
 shortest one. The state spaces of the spike were all under 400 states. The models here have more branches than the
 spike had (a graceful stop that times out, a thread per aggregator), and the acceptance routes take E1 808 states and
-E4 54 at the bounds of their tests, each in well under a second, so nothing like TLC is needed at run time. The
+E4 61 at the bounds of their tests, each in well under a second, so nothing like TLC is needed at run time. The
 search has a limit on states, 100,000 by default, and when it is reached it says so and gives no verdict.
 
 To stay within it, the search takes a step alone, without the orders in which the other threads go first, when no other
@@ -334,6 +335,12 @@ Four, the ones the spike routes E1, E2, E4 and E7 need:
   message completes (`completionSize=1`, or a predicate that is true for it) is never stored, so a recoverable
   repository has nothing to recover after a crash: `doOnCompletion` marks it `NOT_STORED`. Optimistic locking is a
   limitation rule in phase 1: it matters when two threads or two instances update one group, which come in phase 2.
+  A graceful stop waits for the exchanges of the routes, which `DefaultShutdownStrategy` counts per route, and not for
+  the exchange of a completed group on the thread of the aggregator, unless the aggregator has `completeAllOnStop` or
+  `forceCompletionOnStop` (`doForceCompletionOnStop` waits for the groups in progress); otherwise the stop of the
+  aggregator ends its thread. The aggregation strategy is a bean the model does not see: it is taken not to
+  pre-complete (`canPreComplete()` false), which the "Assumed" line says. An aggregator in a `direct` route that is
+  called from more than one place, and an aggregator inside the block of another one, are limitation rules.
   (It also needs a repository that supports it, which `KeyValueAggregationRepository` does not, so a route with
   `optimisticLocking()` on it, or without a repository while a `KeyValueRepository` bean is bound, does not start.)
 * *seda*: an in-memory queue with its `size` and `blockWhenFull`, `waitForTaskToComplete`, InOut and its `timeout`,
@@ -349,15 +356,23 @@ The code leaves some choices of these models open, and phase 1 makes them so:
 
 * An exchange that an aggregator completes runs its block on the thread of the aggregator, one group at a time
   (`AggregateReifier` creates a single thread executor without `parallelProcessing`). The groups that wait for their
-  turn are in memory, and a crash loses them.
-* The recover task of a persistent repository runs at any moment while the application runs, for a completed group that
-  no exchange carries. A persistent repository is taken as recoverable, as the persistent repositories of Camel are by
-  default.
+  turn are in memory, and a crash loses them. The thread taking a group is a step of its own, so a crash or a stop can
+  come after the group is completed and the file is moved, and before any step of the block runs, even a local one.
+* The recover task of a persistent repository runs at any moment while the application runs and is not stopping
+  (`RecoverTask` does nothing unless the CamelContext is started), for a completed group that no exchange carries. A
+  persistent repository is taken as recoverable, as the persistent repositories of Camel are by default.
 * A record of a `split` keeps the completions with the whole message: the file is moved when the split is done.
 * The run is at rest when no exchange is in flight, no aggregator holds an open group that an interval or a timeout
   completes, and no completed group waits for its recovery. A message that waits in an open group of an aggregator
   without such a completion has not lost the effects of its block.
-* When the routes have no remote send, the end of each route a message passes stands in for its effect.
+* When the routes have no remote send, the end of each route a message passes stands in for its effect. For an
+  aggregator, the end of its block stands in for the effects of the messages of a completed group: the exchange of the
+  group reaches it and does not go on after the block, while the exchange that put the message in the group goes on to
+  the end of the route whatever happens to the group.
+* A bean (the `bean` EIP, a `bean:` or `class:` endpoint) and a custom processor are taken as local in phase 1, and the
+  verdict is the one for a local step; checking the other answer too waits for the way to mark a bean (see below). So
+  a route such as `aggregate(...).bean(...)` gets the verdict of a local bean, and the bean is on the "Assumed" line.
+
 The base model keeps a short list of local producers, so that a send to them is not taken as a remote effect that is not
 idempotent: `log`, `mock` and `stub`, and `direct` and `seda`, which hand the message to a route whose steps carry its
 effect. A bean (the `bean` EIP, or a `bean:` or `class:` endpoint) and a custom processor are taken as local too. That
@@ -383,11 +398,11 @@ repository it wraps), stays an assumption. So does an aggregator without a repos
 
 Property placeholders are resolved from the properties `camel run` reads (`application.properties`, `--properties`,
 `--prop`); one that does not resolve is an assumption. Until the command reads them, an option that a model reads as a
-number or a duration (the `completionSize` or `completionInterval` of an aggregator, for instance) and that holds a
-placeholder is a limitation rule. Durations are read as Camel reads them (`5s`, `1m30s` or milliseconds). A route from a
-route template or a Kamelet is checked with its parameters where the files give them (a templated route), and is outside
-the model otherwise. In phase 1, `onException`, `onCompletion` and route configurations are outside the model, apart
-from the default error handler and the dead letter channel.
+number, a duration or a flag (the `completionSize`, `completionInterval` or `completeAllOnStop` of an aggregator, for
+instance) and that holds a placeholder is a limitation rule. Durations are read as Camel reads them (`5s`, `1m30s` or
+milliseconds). A route from a route template or a Kamelet is checked with its parameters where the files give them (a
+templated route), and is outside the model otherwise. In phase 1, `onException`, `onCompletion` and route configurations
+are outside the model, apart from the default error handler and the dead letter channel.
 
 A custom processor or bean may fail, and is taken as local, as above: whether it has a side effect is an assumption,
 printed on an "Assumed" line, and in phase 1 the verdict is the one for a local step. The user can mark either one as
@@ -523,7 +538,8 @@ A wrong fact gives a wrong hint. A wrong model gives a wrong "verified", which a
   pins, so the author of a change that breaks one knows which model to update, as the docs are updated with a change.
   The tests of the first four models are `FileConformanceTest` and `FileCrashConformanceTest` in `camel-file`,
   `SedaConformanceTest` in `camel-seda`, `IdempotentConsumerConformanceTest`, `IdempotentConsumerCrashConformanceTest`,
-  `AggregatorConformanceTest` and `AggregatorCrashConformanceTest` in `camel-core`, and
+  `AggregatorConformanceTest`, `AggregatorCrashConformanceTest`, `AggregatorRecoverConformanceTest` and
+  `AggregatorStopConformanceTest` in `camel-core`, and
   `IdempotentRepositoryCrashConformanceTest` in `camel-support`.
 * The conformance tests live in the modules of the code they pin from the start, where a module can run a route, and
   the verify module holds only the models, the search and their own tests. The PR build tests the changed modules, and
@@ -687,11 +703,11 @@ proposed there, as optional additions.
 * *A false "ok".* The worst failure, as a user trusts it. Mitigations: conformance tests, limitation rules, the bounds
   and assumptions in the output, and no verdict past the state limit.
 * *Cost.* The states grow with each message, record, crash, stop and failed call. A persistent aggregation repository
-  costs the most, as a completed group can be recovered between any two steps: a route that splits a file and
-  aggregates by interval into a persistent repository takes about 33,000 states for three files at the default
-  bounds, about 89,000 for two files of two records each, and past 300,000 for three files of two records each, or
-  three files and a graceful stop, so the default limit gives no verdict there. Mitigations: the reduction above, the
-  limit, which the user can raise, and the bounds printed with each verdict.
+  costs the most, as a completed group can be recovered between any two steps: a route that splits a file and aggregates
+  by interval into a persistent repository takes about 41,000 states for three files at the default bounds, about
+  117,000 for two files of two records each, and past 300,000 for three files of two records each, or three files and a
+  graceful stop, so the default limit gives no verdict for the last three. Mitigations: the reduction above, the limit,
+  which the user can raise, and the bounds printed with each verdict.
 * *False alarms.* A counterexample that cannot happen makes people stop reading. Mitigations: the run can be replayed
   as a test, and each finding on the example projects is checked by hand before a model is merged.
 * *Upkeep.* The models are code that follows the components. Keeping their tests in the modules of the components, as

@@ -64,6 +64,22 @@ record Options(Map<String, String> values) {
     }
 
     /**
+     * The rules for the options among {@code flags} whose value is not true or false, such as a property placeholder,
+     * which {@link #bool} would read as false.
+     */
+    List<String> unreadFlags(List<String> flags) {
+        List<String> rules = new ArrayList<>();
+        for (String name : flags) {
+            String value = values.get(name);
+            if (value != null && !"true".equalsIgnoreCase(value.trim()) && !"false".equalsIgnoreCase(value.trim())) {
+                rules.add(name + "=" + value + ": not true or false, such as a property placeholder the model does not"
+                          + " resolve");
+            }
+        }
+        return rules;
+    }
+
+    /**
      * The option as a number, or null when its value is not one, such as a property placeholder.
      */
     Integer number(String name, int defaultValue) {

@@ -64,8 +64,11 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * <li><b>restart</b>: a persistent repository keeps its groups, and the recover task sends again the completed groups
  * it has not confirmed.</li>
  * </ul>
- * The options that change this and are not in the model are limitation rules. Its conformance tests are
- * {@code AggregatorConformanceTest} and {@code AggregatorCrashConformanceTest} in the camel-core tests.
+ * The options that change this and are not in the model are limitation rules. The aggregation strategy is a bean the
+ * model does not see: it is taken not to pre-complete ({@code canPreComplete()} false), which the Assumed line says.
+ * Its conformance tests are {@code AggregatorConformanceTest}, {@code AggregatorCrashConformanceTest},
+ * {@code AggregatorRecoverConformanceTest} (a group that its first message completes is not stored, and the recovery
+ * after a failed send) and {@code AggregatorStopConformanceTest} (what a stop waits for) in the camel-core tests.
  */
 public final class AggregatorModel extends Step {
 
@@ -223,8 +226,15 @@ public final class AggregatorModel extends Step {
                           + " predicate, interval or timeout");
             }
         }
-        if (completionSize() <= 0 && predicate() == null && !interval() && !timeout()
-                && !options.isSet("completionFromBatchConsumer")) {
+        rules.addAll(options.unreadFlags(List.of(
+                "eagerCheckCompletion", "completeAllOnStop", "forceCompletionOnStop", "discardOnCompletionTimeout")));
+        // a completion option the model cannot read, or does not model, has a rule of its own above; the route starts
+        boolean completion = completionSize() > 0 || options.number("completionSize", 0) == null || predicate() != null
+                || interval() || options.duration("completionInterval", 0) == null
+                || timeout() || options.duration("completionTimeout", 0) == null
+                || Stream.of("completionFromBatchConsumer", "completionSizeExpression", "completionTimeoutExpression")
+                        .anyMatch(options::on);
+        if (!completion) {
             rules.add("no completion condition: the route does not start");
         }
         return rules;
@@ -242,6 +252,7 @@ public final class AggregatorModel extends Step {
         if (!correlation.startsWith("constant(")) {
             lines.add(text() + ": every message is taken to have the same correlation key, so there is one group");
         }
+        lines.add("the aggregation strategy of " + text() + " does not pre-complete");
         if (predicate() != null && decided() == null) {
             lines.add("completionPredicate " + predicate() + " may be true after any message");
         }
@@ -283,6 +294,13 @@ public final class AggregatorModel extends Step {
 
     @Override
     void process(Search.Successors next, Exchange x) {
+        if (x.origin() == x.pc()) {
+            // the exchange of a completed group: the thread of the aggregator takes it and runs the block
+            Change change = next.branch();
+            change.event(new Event.GroupTaken(next.message(x), this));
+            change.advance();
+            return;
+        }
         VerifyMessage m = next.message(x);
         boolean bySize = completionSize() > 0 && next.group(x).size() + x.units().size() >= completionSize();
         if (predicate() == null || decided() != null) {
