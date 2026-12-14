@@ -67,6 +67,10 @@ public class KafkaTransactionIT extends BaseKafkaTestSupport {
         topics.add(TOPIC_TRANSACTION);
         topics.add(TOPIC_CONCURRENCY_TRANSACTION);
         kafkaAdminClient.deleteTopics(topics);
+
+        if (stringsConsumerConn != null) {
+            stringsConsumerConn.close();
+        }
     }
 
     @Override
@@ -126,17 +130,18 @@ public class KafkaTransactionIT extends BaseKafkaTestSupport {
 
         createKafkaMessageConsumer(stringsConsumerConn, TOPIC_CONCURRENCY_TRANSACTION, messagesLatch);
 
-        boolean allMessagesReceived = messagesLatch.await(200, TimeUnit.MILLISECONDS);
-
-        assertTrue(allMessagesReceived,
+        assertEquals(0, messagesLatch.getCount(),
                 "Not all messages were published to the kafka topics. Not received: " + messagesLatch.getCount());
     }
 
     @Test
-    public void producedTransactionMassageIsReceivedByKafka() throws InterruptedException {
+    public void producedTransactionMassageIsReceivedByKafka() throws Exception {
         int messageInTopic = 10;
 
         CountDownLatch messagesLatch = new CountDownLatch(messageInTopic);
+
+        MockEndpoint mockEndpoint = contextExtension.getMockEndpoint(KafkaTestUtil.MOCK_RESULT);
+        mockEndpoint.expectedMessageCount(messageInTopic);
 
         ProducerTemplate testTransaction = contextExtension.getProducerTemplate();
         TestProducerUtil.sendMessagesInRoute(SEQUENTIAL_TRANSACTION_URI, messageInTopic, testTransaction,
@@ -154,12 +159,10 @@ public class KafkaTransactionIT extends BaseKafkaTestSupport {
 
         createKafkaMessageConsumer(stringsConsumerConn, TOPIC_TRANSACTION, messagesLatch);
 
-        boolean allMessagesReceived = messagesLatch.await(200, TimeUnit.MILLISECONDS);
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext());
 
-        assertTrue(allMessagesReceived,
+        assertEquals(0, messagesLatch.getCount(),
                 "Not all messages were published to the kafka topics. Not received: " + messagesLatch.getCount());
-
-        MockEndpoint mockEndpoint = contextExtension.getMockEndpoint(KafkaTestUtil.MOCK_RESULT);
 
         List<Exchange> exchangeList = mockEndpoint.getExchanges();
         assertEquals(10, exchangeList.size(), "Ten Exchanges are expected");
@@ -187,6 +190,7 @@ public class KafkaTransactionIT extends BaseKafkaTestSupport {
         stringsProps.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
                 "org.apache.kafka.common.serialization.StringDeserializer");
         stringsProps.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        stringsProps.put(ConsumerConfig.ISOLATION_LEVEL_CONFIG, "read_committed");
 
         return new KafkaConsumer<>(stringsProps);
     }
@@ -195,16 +199,19 @@ public class KafkaTransactionIT extends BaseKafkaTestSupport {
             KafkaConsumer<String, String> consumerConn, String topic, CountDownLatch messagesLatch) {
 
         consumerConn.subscribe(Arrays.asList(topic));
-
-        await().atMost(20, TimeUnit.SECONDS)
-                .pollInterval(100, TimeUnit.MILLISECONDS)
-                .untilAsserted(() -> {
-                    ConsumerRecords<String, String> records = consumerConn.poll(Duration.ofMillis(100));
-                    for (int i = 0; i < records.count(); i++) {
-                        messagesLatch.countDown();
-                    }
-                    assertEquals(0, messagesLatch.getCount(), "All messages should have been consumed");
-                });
+        try {
+            await().atMost(30, TimeUnit.SECONDS)
+                    .pollInterval(100, TimeUnit.MILLISECONDS)
+                    .untilAsserted(() -> {
+                        ConsumerRecords<String, String> records = consumerConn.poll(Duration.ofMillis(100));
+                        for (int i = 0; i < records.count(); i++) {
+                            messagesLatch.countDown();
+                        }
+                        assertEquals(0, messagesLatch.getCount(), "All messages should have been consumed");
+                    });
+        } finally {
+            consumerConn.unsubscribe();
+        }
     }
 
 }
