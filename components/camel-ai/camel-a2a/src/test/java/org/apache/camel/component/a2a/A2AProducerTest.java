@@ -21,6 +21,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import com.sun.net.httpserver.HttpServer;
 import org.apache.camel.Exchange;
@@ -44,6 +45,7 @@ class A2AProducerTest extends CamelTestSupport {
     private static volatile String lastAuthHeader;
     private static volatile String lastAuthAuthorization;
     private static volatile String lastBearerAuthorization;
+    private static final AtomicInteger bearerRequests = new AtomicInteger();
     private static volatile String lastQueryAuthQuery;
     private static volatile String lastRestContentType;
     private static volatile String lastRestAccept;
@@ -300,6 +302,7 @@ class A2AProducerTest extends CamelTestSupport {
         });
 
         mockServer.createContext("/bearer/message:send", exchange -> {
+            bearerRequests.incrementAndGet();
             lastBearerAuthorization = exchange.getRequestHeaders().getFirst("Authorization");
             String responseJson = "{\"task\":{\"id\":\"task-bearer\",\"contextId\":\"ctx-bearer\","
                                   + "\"status\":{\"state\":\"TASK_STATE_COMPLETED\"}}}";
@@ -618,7 +621,7 @@ class A2AProducerTest extends CamelTestSupport {
 
     @Test
     void producerDoesNotSendTheMessageAuthorizationToTheAgent() {
-        lastBearerAuthorization = null;
+        bearerRequests.set(0);
 
         Exchange exchange = template.request("direct:send-bearer-no-credentials", e -> {
             e.getMessage().setBody("Hello bearer");
@@ -626,7 +629,7 @@ class A2AProducerTest extends CamelTestSupport {
         });
 
         assertThat(exchange.getException()).hasMessageContaining("No A2A security requirement could be satisfied");
-        assertThat(lastBearerAuthorization).isNull();
+        assertThat(bearerRequests).hasValue(0);
         assertThat(exchange.getMessage().getHeader("Authorization")).isEqualTo("Bearer caller-token");
     }
 
@@ -658,7 +661,7 @@ class A2AProducerTest extends CamelTestSupport {
 
     @Test
     void producerDoesNotSendTheBearerTokenWhenTheTokenOfTheOauthProfileCannotBeResolved() {
-        lastBearerAuthorization = null;
+        bearerRequests.set(0);
 
         Exchange exchange = template.request("direct:send-bearer-failing-oauth-profile",
                 e -> e.getMessage().setBody("Hello bearer"));
@@ -666,7 +669,7 @@ class A2AProducerTest extends CamelTestSupport {
         assertThat(exchange.getException())
                 .hasMessageContaining("No A2A security requirement could be satisfied")
                 .hasMessageContaining(StubOAuthClientAuthenticationFactory.FAILURE);
-        assertThat(lastBearerAuthorization).isNull();
+        assertThat(bearerRequests).hasValue(0);
     }
 
     @Test
