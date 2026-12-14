@@ -42,11 +42,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  * steps logs a hint at INFO level at startup, as these steps are now outside the saga and are not compensated. It is
  * not a WARN, as a saga block with other steps next to it is the recommended way to write such a route since 4.25.
  */
-public class SagaSiblingStepsWarningTest extends ContextTestSupport {
+public class SagaSiblingStepsHintTest extends ContextTestSupport {
 
-    // unique per test class instance, so the warnings of other tests running at the same time are not counted
+    // unique per test class instance, so the hints of other tests running at the same time are not counted
     private final String routeId = "saga-sibling-" + UUID.randomUUID();
-    private final List<String> warnings = new CopyOnWriteArrayList<>();
+    private final List<String> hints = new CopyOnWriteArrayList<>();
     private AbstractAppender appender;
 
     @Override
@@ -64,12 +64,12 @@ public class SagaSiblingStepsWarningTest extends ContextTestSupport {
     @BeforeEach
     public void addAppender() {
         appender = new AbstractAppender(
-                "saga-sibling-warnings-" + UUID.randomUUID(), null, null, true, Property.EMPTY_ARRAY) {
+                "saga-sibling-hints-" + UUID.randomUUID(), null, null, true, Property.EMPTY_ARRAY) {
             @Override
             public void append(LogEvent event) {
                 String message = event.getMessage().getFormattedMessage();
                 if (event.getLevel() == Level.INFO && message.contains("Saga in route '" + routeId + "'")) {
-                    warnings.add(message);
+                    hints.add(message);
                 }
             }
         };
@@ -86,7 +86,7 @@ public class SagaSiblingStepsWarningTest extends ContextTestSupport {
     }
 
     @Test
-    public void testStepsAfterTheSagaAreWarned() throws Exception {
+    public void testStepsAfterTheSagaAreHinted() throws Exception {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -99,13 +99,13 @@ public class SagaSiblingStepsWarningTest extends ContextTestSupport {
         });
         context.start();
 
-        assertThat(warnings).singleElement().asString()
+        assertThat(hints).singleElement().asString()
                 .contains("has steps before or after the saga block")
                 .contains("4.25 upgrade guide");
     }
 
     @Test
-    public void testStepsBeforeTheSagaAreWarned() throws Exception {
+    public void testStepsBeforeTheSagaAreHinted() throws Exception {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -117,11 +117,11 @@ public class SagaSiblingStepsWarningTest extends ContextTestSupport {
         });
         context.start();
 
-        assertThat(warnings).singleElement().asString().contains("has steps before or after the saga block");
+        assertThat(hints).singleElement().asString().contains("has steps before or after the saga block");
     }
 
     @Test
-    public void testSagaThatIsTheWholeRouteIsNotWarned() throws Exception {
+    public void testSagaThatIsTheWholeRouteIsNotHinted() throws Exception {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -133,11 +133,11 @@ public class SagaSiblingStepsWarningTest extends ContextTestSupport {
         });
         context.start();
 
-        assertThat(warnings).isEmpty();
+        assertThat(hints).isEmpty();
     }
 
     @Test
-    public void testParticipantSagaWithStepsAfterIsNotWarned() throws Exception {
+    public void testParticipantSagaWithStepsAfterIsNotHinted() throws Exception {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -152,11 +152,11 @@ public class SagaSiblingStepsWarningTest extends ContextTestSupport {
         });
         context.start();
 
-        assertThat(warnings).isEmpty();
+        assertThat(hints).isEmpty();
     }
 
     @Test
-    public void testNestedSagaIsNotWarned() throws Exception {
+    public void testNestedSagaIsNotHinted() throws Exception {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -172,6 +172,6 @@ public class SagaSiblingStepsWarningTest extends ContextTestSupport {
         });
         context.start();
 
-        assertThat(warnings).isEmpty();
+        assertThat(hints).isEmpty();
     }
 }
