@@ -1164,9 +1164,26 @@ These tools of the Camel CLI MCP server (`camel mcp`) are removed:
   answers of two other tools together (two of them with fixed hint texts) and did no analysis of its own. Call those tools
   instead: `camel_runtime_route_structure` and `camel_runtime_route_dump` for the routes, `camel_runtime_top` for
   the processor statistics, and `camel_runtime_route_source` for the source files.
+* `camel_route_harden_context`: call `camel_security_scan` with `includeContext=true`. It returns the findings, the
+  security-sensitive components and the known CVE advisories. The list of security best practices is in the
+  `camel://security/best-practices` resource, and the positive findings and summary flags are no longer returned. The
+  concern about SSL/TLS being disabled, raised for any route with `sslContextParameters` and `false`, is gone.
+  `knownSecurityAdvisories` covers every component of the route, and `advisoriesNote` says which Camel version was
+  checked.
+* `camel_migration_analyze`: call `camel_dependency_check`. Its `projectInfo` has the runtime, Camel version, Java
+  version and the Camel dependencies (`camelComponents`).
+* `camel_migration_compatibility`: call `camel_migration_recipes`, which now also returns `compatible`,
+  `javaCompatibility`, `warnings` and `migrationGuideUrls`. It requires `currentVersion`. The `blockers` field is gone:
+  a Java version that is too old is reported as `compatible=false`, with the reason in `javaUpgradeSuggestions`.
+  `compatible` is absent when the Java version was not checked, and `warnings` says why.
 
-`camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind the last three, which are
-`get_route_analysis`, `get_eip_stats` and `detect_config_drift`.
+`camel_migration_wildfly_karaf` has new arguments. The `pomContent` and `sanitizePom` arguments are replaced by the
+required `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`). The answer no longer has `sourceCamelVersion`
+and `detectedDependencies`: get them from `camel_dependency_check`.
+
+`camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind `camel_runtime_route_analysis`,
+`camel_runtime_eip_stats` and `camel_runtime_config_drift`, which are `get_route_analysis`, `get_eip_stats` and
+`detect_config_drift`.
 
 === camel-alibaba-eventbridge - the producer checks the values that it reads, and names the host of a network error
 
