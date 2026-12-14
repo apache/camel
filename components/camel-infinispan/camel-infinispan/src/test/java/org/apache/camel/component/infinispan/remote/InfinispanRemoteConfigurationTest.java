@@ -16,10 +16,10 @@
  */
 package org.apache.camel.component.infinispan.remote;
 
-import java.util.concurrent.TimeUnit;
-
 import org.apache.camel.component.infinispan.remote.cluster.InfinispanRemoteClusterConfiguration;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.infinispan.client.hotrod.configuration.Configuration;
+import org.infinispan.client.hotrod.configuration.ConfigurationBuilder;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,7 +51,7 @@ class InfinispanRemoteConfigurationTest {
     void managerDoesNotRequireHostsWhenCacheContainerConfigurationIsSet() throws Exception {
         InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration();
         conf.setEmbeddingStoreEnabled(false);
-        conf.setCacheContainerConfiguration(new org.infinispan.client.hotrod.configuration.ConfigurationBuilder()
+        conf.setCacheContainerConfiguration(new ConfigurationBuilder()
                 .addServer().host("127.0.0.1").port(11222)
                 .build());
 
@@ -81,14 +81,49 @@ class InfinispanRemoteConfigurationTest {
     }
 
     @Test
-    void schedulingPeriodIsAtLeastOneMillisecondForLifespanOne() {
-        long periodMillis = Math.max(1, TimeUnit.SECONDS.toMillis(1) / 2);
-        assertThat(periodMillis).isEqualTo(500);
+    void applyConnectionPropertiesAddsServersAndCredentials() throws Exception {
+        InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration();
+        conf.setHosts("myhost:11222");
+        conf.setSecure(true);
+        conf.setUsername("alice");
+        conf.setPassword("secret");
+
+        ConfigurationBuilder builder = new ConfigurationBuilder();
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            InfinispanRemoteManager.applyConnectionProperties(context, conf, builder);
+        }
+
+        Configuration built = builder.build();
+        assertThat(built.servers()).hasSize(1);
+        assertThat(built.servers().get(0).host()).isEqualTo("myhost");
+        assertThat(built.servers().get(0).port()).isEqualTo(11222);
+        assertThat(built.security().authentication().enabled()).isTrue();
     }
 
     @Test
-    void schedulingPeriodIsAtLeastOneMillisecondForSubSecondLifespan() {
-        long periodMillis = Math.max(1, TimeUnit.MILLISECONDS.toMillis(1) / 2);
-        assertThat(periodMillis).isEqualTo(1);
+    void aggregationRepositoryRequiresHostsWhenNoCacheContainerOrConfiguration() throws Exception {
+        InfinispanRemoteAggregationRepository repository = new InfinispanRemoteAggregationRepository("exchanges");
+        // no configuration set: no hosts, no cacheContainer, no cacheContainerConfiguration
+
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            repository.setCamelContext(context);
+
+            assertThatThrownBy(repository::start)
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("hosts is required");
+        }
+    }
+
+    @Test
+    void clusterConfigurationRejectsNonPositiveLifespan() {
+        InfinispanRemoteClusterConfiguration config = new InfinispanRemoteClusterConfiguration();
+
+        assertThatThrownBy(() -> config.setLifespan(0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("lifespan must be greater than 0");
+
+        assertThatThrownBy(() -> config.setLifespan(-1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("lifespan must be greater than 0");
     }
 }

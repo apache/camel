@@ -94,9 +94,11 @@ public class InfinispanRemoteAggregationRepository extends InfinispanAggregation
             if (conf.getCacheContainerConfiguration() != null) {
                 builder.read(conf.getCacheContainerConfiguration(), Combine.DEFAULT);
             } else {
-                if (ObjectHelper.isNotEmpty(conf.getHosts())) {
-                    InfinispanRemoteManager.applyConnectionProperties(getCamelContext(), conf, builder);
+                if (ObjectHelper.isEmpty(conf.getHosts())) {
+                    throw new IllegalArgumentException(
+                            "hosts is required when cacheContainer and cacheContainerConfiguration are not set");
                 }
+                InfinispanRemoteManager.applyConnectionProperties(getCamelContext(), conf, builder);
             }
             builder.addContextInitializer(new DefaultExchangeHolderContextInitializer());
             conf.setCacheContainerConfiguration(builder.build());

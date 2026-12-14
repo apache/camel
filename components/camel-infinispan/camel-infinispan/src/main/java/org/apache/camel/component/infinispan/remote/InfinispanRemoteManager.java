@@ -121,7 +121,9 @@ public class InfinispanRemoteManager extends ServiceSupport implements Infinispa
             InfinispanRemoteConfiguration configuration,
             ConfigurationBuilder builder)
             throws Exception {
-        builder.addServers(configuration.getHosts());
+        if (ObjectHelper.isNotEmpty(configuration.getHosts())) {
+            builder.addServers(configuration.getHosts());
+        }
 
         if (configuration.isSecure()) {
             if (ObjectHelper.isNotEmpty(configuration.getUsername())
