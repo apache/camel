@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -88,7 +89,9 @@ public class A2AAuthHandler {
             return ProducerAuth.empty();
         }
 
-        RuntimeException lastFailure = null;
+        // the error names why each alternative failed: a credential that is configured but cannot be acquired, such
+        // as the token of an oauthProfile, is not hidden by a later alternative that has no credential configured
+        List<RuntimeException> failures = new ArrayList<>();
         for (SecurityRequirement requirement : requirements) {
             Map<String, Object> originalHeaders = snapshotHeaders(exchange);
             try {
@@ -102,15 +105,19 @@ public class A2AAuthHandler {
                 }
                 return auth;
             } catch (RuntimeException e) {
-                lastFailure = e;
+                LOG.debug("An A2A security requirement of the agent card could not be satisfied: {}", e.getMessage());
+                failures.add(e);
                 restoreHeaders(exchange, originalHeaders);
             }
         }
 
-        throw new RuntimeCamelException(
-                "No A2A security requirement could be satisfied"
-                                        + (lastFailure != null ? ": " + lastFailure.getMessage() : ""),
-                lastFailure);
+        RuntimeException lastFailure = failures.isEmpty() ? null : failures.get(failures.size() - 1);
+        String reasons = failures.stream().map(Throwable::getMessage).collect(Collectors.joining("; "));
+        RuntimeCamelException error = new RuntimeCamelException(
+                "No A2A security requirement could be satisfied" + (reasons.isEmpty() ? "" : ": " + reasons), lastFailure);
+        // the cause is the last failure; the earlier ones keep their stack traces as suppressed exceptions
+        failures.stream().filter(f -> f != lastFailure).forEach(error::addSuppressed);
+        throw error;
     }
 
     /**

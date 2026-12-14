@@ -35,7 +35,12 @@ import org.apache.camel.spi.OAuthTokenValidationResult.ErrorCode;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import static org.apache.camel.component.a2a.StubOAuthClientAuthenticationFactory.FAILING_PROFILE;
+import static org.apache.camel.component.a2a.StubOAuthClientAuthenticationFactory.FAILURE;
+import static org.apache.camel.component.a2a.StubOAuthClientAuthenticationFactory.tokenFor;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -168,17 +173,75 @@ class A2AAuthHandlerTest extends CamelTestSupport {
         assertThat(exchange.getIn().getHeader("Authorization")).isNull();
     }
 
+    // ---- Producer auth with an oauthProfile: bearerToken does not replace the token of the profile ----
+
     @Test
-    void oauthProfileFallsBackToBearerWhenSpiUnavailable() {
+    void producerSendsTheTokenOfTheOauthProfileWhenBearerTokenIsAlsoSet() {
         A2AConfiguration config = new A2AConfiguration();
-        config.setOauthProfile("test-profile");
-        config.setBearerToken("fallback-token");
+        config.setOauthProfile("agent");
+        config.setBearerToken("static-token");
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        A2AAuthHandler.ProducerAuth auth
+                = handler.resolveProducerAuth(new DefaultExchange(context), context, cardWithScheme("bearer", "http"));
+
+        assertThat(auth.getHeaders()).containsExactly(Map.entry("Authorization", "Bearer " + tokenFor("agent")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "http", "oauth2", "openIdConnect" })
+    void producerDoesNotSendTheBearerTokenWhenTheTokenOfTheOauthProfileCannotBeResolved(String schemeType) {
+        A2AConfiguration config = new A2AConfiguration();
+        config.setOauthProfile(FAILING_PROFILE);
+        config.setBearerToken("static-token");
         A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
 
         Exchange exchange = new DefaultExchange(context);
-        handler.applyProducerAuth(exchange, context, cardWithScheme("bearer", "http"));
 
-        assertThat(exchange.getIn().getHeader("Authorization")).isEqualTo("Bearer fallback-token");
+        assertThatThrownBy(() -> handler.applyProducerAuth(exchange, context, cardWithScheme("agent", schemeType)))
+                .isInstanceOf(RuntimeCamelException.class)
+                .hasMessageContaining("profile '" + FAILING_PROFILE + "'")
+                .hasMessageContaining(FAILURE)
+                .hasRootCauseMessage(FAILURE);
+        assertThat(exchange.getMessage().getHeader("Authorization")).isNull();
+    }
+
+    @Test
+    void producerFailsWithTheErrorOfTheOauthProfileWhenNoBearerTokenIsSet() {
+        A2AConfiguration config = new A2AConfiguration();
+        config.setOauthProfile(FAILING_PROFILE);
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        assertThatThrownBy(
+                () -> handler.resolveProducerAuth(new DefaultExchange(context), context, cardWithScheme("bearer", "http")))
+                .isInstanceOf(RuntimeCamelException.class)
+                .hasMessageContaining(FAILURE)
+                .hasMessageNotContaining("configure oauthProfile");
+    }
+
+    @Test
+    void producerNamesTheErrorOfTheOauthProfileWhenAnotherRequirementHasNoCredential() {
+        A2AConfiguration config = new A2AConfiguration();
+        config.setOauthProfile(FAILING_PROFILE);
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        AgentCard card = new AgentCard.Builder()
+                .setName("test")
+                .setSecuritySchemes(Map.of(
+                        "bearer", SecurityScheme.httpBearer(),
+                        "agentKey", SecurityScheme.apiKey("header", "X-Agent-Key")))
+                .setSecurityRequirements(List.of(
+                        SecurityRequirement.of("bearer", List.of()),
+                        SecurityRequirement.of("agentKey", List.of())))
+                .build();
+
+        assertThatThrownBy(() -> handler.resolveProducerAuth(new DefaultExchange(context), context, card))
+                .isInstanceOf(RuntimeCamelException.class)
+                .hasMessageContaining(FAILURE)
+                .hasMessageContaining("agentKey")
+                .satisfies(e -> assertThat(e.getSuppressed())
+                        .singleElement()
+                        .satisfies(s -> assertThat(s).hasMessageContaining(FAILURE)));
     }
 
     // ---- Producer auth uses only the credentials configured on the endpoint ----

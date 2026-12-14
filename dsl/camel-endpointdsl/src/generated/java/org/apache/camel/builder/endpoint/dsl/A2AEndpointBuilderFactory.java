@@ -332,10 +332,11 @@ public interface A2AEndpointBuilderFactory {
         /**
          * The bearer token, for the security schemes of type http in the agent
          * card. The producer sends it in the Authorization header when
-         * oauthProfile is not set or gives no token. The consumer compares the
-         * bearer token of each request with it, also for the oauth2 and
-         * openIdConnect schemes, when validateAuth is true and oauthProfile is
-         * not set.
+         * oauthProfile is not set: it does not replace the token of
+         * oauthProfile when that token cannot be obtained. The consumer
+         * compares the bearer token of each request with it, also for the
+         * oauth2 and openIdConnect schemes, when validateAuth is true and
+         * oauthProfile is not set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1385,10 +1386,11 @@ public interface A2AEndpointBuilderFactory {
         /**
          * The bearer token, for the security schemes of type http in the agent
          * card. The producer sends it in the Authorization header when
-         * oauthProfile is not set or gives no token. The consumer compares the
-         * bearer token of each request with it, also for the oauth2 and
-         * openIdConnect schemes, when validateAuth is true and oauthProfile is
-         * not set.
+         * oauthProfile is not set: it does not replace the token of
+         * oauthProfile when that token cannot be obtained. The consumer
+         * compares the bearer token of each request with it, also for the
+         * oauth2 and openIdConnect schemes, when validateAuth is true and
+         * oauthProfile is not set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1929,10 +1931,11 @@ public interface A2AEndpointBuilderFactory {
         /**
          * The bearer token, for the security schemes of type http in the agent
          * card. The producer sends it in the Authorization header when
-         * oauthProfile is not set or gives no token. The consumer compares the
-         * bearer token of each request with it, also for the oauth2 and
-         * openIdConnect schemes, when validateAuth is true and oauthProfile is
-         * not set.
+         * oauthProfile is not set: it does not replace the token of
+         * oauthProfile when that token cannot be obtained. The consumer
+         * compares the bearer token of each request with it, also for the
+         * oauth2 and openIdConnect schemes, when validateAuth is true and
+         * oauthProfile is not set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
