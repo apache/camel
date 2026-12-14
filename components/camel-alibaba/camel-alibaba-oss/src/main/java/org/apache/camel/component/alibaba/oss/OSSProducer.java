@@ -157,32 +157,26 @@ public class OSSProducer extends DefaultProducer {
             PutObjectResult result = ossClient.putObjectFromFile(requestBuilder.build(), file);
             exchange.getMessage()
                     .setBody(toPutObjectMap(result, clientConfigurations.bucketName(), objectName));
-        } else if (body instanceof String stringBody) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromString(stringBody));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
-        } else if (body instanceof InputStream inputStream) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromStream(inputStream));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
-        } else if (body instanceof byte[] bytes) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromBytes(bytes));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
         } else {
-            InputStream is = exchange.getMessage().getMandatoryBody(InputStream.class);
-            // the stream that is the body of a file belongs to the consumer of the file, which closes it
-            boolean closeStream = !(exchange.getMessage().getBody() instanceof WrappedFile<?> wf && wf.getBody() == is);
+            InputStream is = null;
+            boolean closeStream = false;
             try {
-                requestBuilder.key(clientConfigurations.objectName())
-                        .body(BinaryData.fromStream(is));
-                PutObjectResult result = ossClient.putObject(requestBuilder.build());
+                BinaryData data;
+                if (body instanceof String stringBody) {
+                    data = BinaryData.fromString(stringBody);
+                } else if (body instanceof InputStream inputStream) {
+                    data = BinaryData.fromStream(inputStream);
+                } else if (body instanceof byte[] bytes) {
+                    data = BinaryData.fromBytes(bytes);
+                } else {
+                    is = exchange.getMessage().getMandatoryBody(InputStream.class);
+                    // the stream that is the body of a file belongs to the consumer of the file, which closes it
+                    closeStream = !(exchange.getMessage().getBody() instanceof WrappedFile<?> wf && wf.getBody() == is);
+                    data = BinaryData.fromStream(is);
+                }
+                PutObjectResult result = ossClient.putObject(requestBuilder.key(clientConfigurations.objectName())
+                        .body(data)
+                        .build());
                 exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
                         clientConfigurations.objectName()));
             } finally {

@@ -1316,6 +1316,12 @@ endpoint. So a route from one bucket to another with `putObject` wrote the objec
 from `CamelAlibabaOssBucketName` must read `CamelAlibabaOssObjectBucket`. A route can still set
 `CamelAlibabaOssBucketName` to choose the bucket of the producer.
 
+=== camel-alibaba-oss - the consumer deletes an object whose key is white space, and wrapIOException is removed
+
+With `deleteAfterRead=true`, the `alibaba-oss` consumer now also deletes a consumed object whose key is white space.
+Before, it never deleted such an object, and a later poll consumed it again. `OSSUtils` no longer has the public
+`wrapIOException` method, as nothing in Camel called it.
+
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
 A producer whose `endpoint` option is set without the `region` option now logs a WARN when it starts, as the URN of
