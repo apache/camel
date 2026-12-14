@@ -2435,6 +2435,7 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteChildList(sb, "interceptFrom", def.getInterceptFroms(), this::doWriteInterceptFromDefinition);
         doWriteChildList(sb, "intercept", def.getIntercepts(), this::doWriteInterceptDefinition);
         doWriteChildElement(sb, "errorHandler", def.getErrorHandler(), this::doWriteErrorHandlerDefinition);
+        doWriteChildElement(sb, "transacted", def.getTransacted(), this::doWriteTransactedDefinition);
     }
     protected void doWriteRouteConfigurationsDefinition(StringBuilder sb, RouteConfigurationsDefinition def) {
         doWriteOptionalIdentifiedDefinitionAttributes(sb, def);

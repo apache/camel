@@ -16,52 +16,35 @@
  */
 package org.apache.camel.component.sjms.batch;
 
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.component.sjms.support.JmsTestSupport;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.component.sjms.batch.BatchTestHelper.assertBatchSizesInOrder;
+import static org.awaitility.Awaitility.await;
 
 public class BatchConsumerIntervalTest extends JmsTestSupport {
 
-    private static final String SJMS_FROMF_URI = "%s?batching=true&batchSize=100&batchInterval=1500";
+    private static final int BATCH_INTERVAL = 6000;
+    private static final String SJMS_FROMF_URI = "%s?batching=true&batchSize=100&batchInterval=" + BATCH_INTERVAL;
     private static final String SJMS_QUEUE_NAME
             = "sjms:queue:batch.consumer.queue.BatchConsumerIntervalTest";
     private static final String MOCK_RESULT = "mock:result";
-
-    private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor();
-
-    @AfterEach
-    public void after() {
-        executor.shutdownNow();
-    }
 
     @Test
     public void testBatchConsumerIntervalOneBatch() throws Exception {
         MockEndpoint mock = getMockEndpoint(MOCK_RESULT);
         mock.expectedMessageCount(1);
 
-        AtomicInteger counter = new AtomicInteger();
-        executor.scheduleAtFixedRate(
-                () -> {
-                    int count = counter.incrementAndGet();
-                    template.sendBody(SJMS_QUEUE_NAME, "Message");
-                    if (count >= 3) {
-                        executor.shutdown();
-                    }
-                },
-                0,
-                50,
-                TimeUnit.MILLISECONDS);
+        // the messages are sent without delay, so that they arrive well within the interval, even on a slow machine
+        for (int i = 0; i < 3; i++) {
+            template.sendBody(SJMS_QUEUE_NAME, "Message");
+        }
 
-        MockEndpoint.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         assertBatchSizesInOrder(mock, 3);
     }
 
@@ -70,20 +53,15 @@ public class BatchConsumerIntervalTest extends JmsTestSupport {
         MockEndpoint mock = getMockEndpoint(MOCK_RESULT);
         mock.expectedMessageCount(3);
 
-        AtomicInteger counter = new AtomicInteger();
-        executor.scheduleAtFixedRate(
-                () -> {
-                    int count = counter.incrementAndGet();
-                    template.sendBody(SJMS_QUEUE_NAME, "Message");
-                    if (count >= 3) {
-                        executor.shutdown();
-                    }
-                },
-                0,
-                2000,
-                TimeUnit.MILLISECONDS);
+        // a message is sent only once the batch of the previous one is dispatched, so that the messages cannot share a
+        // batch, whatever the speed of the machine
+        for (int i = 1; i <= 3; i++) {
+            template.sendBody(SJMS_QUEUE_NAME, "Message");
+            int expected = i;
+            await().atMost(30, TimeUnit.SECONDS).until(() -> mock.getReceivedCounter() >= expected);
+        }
 
-        MockEndpoint.assertIsSatisfied(context);
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         assertBatchSizesInOrder(mock, 1, 1, 1);
     }
 

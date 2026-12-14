@@ -26,13 +26,16 @@ import org.apache.camel.component.kubernetes.KubernetesConstants;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 
+import static org.apache.camel.component.kubernetes.KubernetesConstants.CUSTOM_RESOURCES_ONLY_OPTIONS;
 import static org.apache.camel.component.kubernetes.KubernetesConstants.SCHEME_NODES;
 
 /**
  * Perform operations on Kubernetes Nodes and get notified on Node changes.
  */
+@Metadata(excludeProperties = CUSTOM_RESOURCES_ONLY_OPTIONS)
 @UriEndpoint(firstVersion = "2.17.0", scheme = SCHEME_NODES, title = "Kubernetes Nodes",
              syntax = "kubernetes-nodes:masterUrl", category = { Category.CONTAINER, Category.CLOUD },
              headersClass = KubernetesConstants.class)

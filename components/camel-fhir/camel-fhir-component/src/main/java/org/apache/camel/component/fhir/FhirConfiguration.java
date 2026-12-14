@@ -60,10 +60,13 @@ public class FhirConfiguration {
                             + " requests are encoded as JSON.",
               enums = "JSON, XML", javaType = "java.lang.String")
     private EncodingEnum encoding;
-    @UriParam(description = "The user name for HTTP basic authentication. The password option is used with it.",
+    @UriParam(description = "The user name for HTTP basic authentication. The password option is used with it."
+                            + " Not used when accessToken is set.",
               label = "security", security = "secret")
     private String username;
-    @UriParam(description = "The password for HTTP basic authentication, used when username is set.", label = "security",
+    @UriParam(description = "The password for HTTP basic authentication, used when username is set."
+                            + " Not used when accessToken is set.",
+              label = "security",
               security = "secret")
     private String password;
     @UriParam(description = "The access token sent as a bearer token in the Authorization header of each request, such as"
@@ -88,7 +91,9 @@ public class FhirConfiguration {
               label = "advanced")
     private String sessionCookie;
     @UriParam(description = "The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one"
-                            + " between endpoints. When set, fhirVersion is not used.",
+                            + " between endpoints. When set, fhirVersion is not used."
+                            + " Timeout, proxy and validationMode options are applied to the shared context's client factory,"
+                            + " so endpoints sharing one context also share those settings.",
               label = "advanced")
     private FhirContext fhirContext;
     @UriParam(description = "Whether to fetch and check the capability statement of the server when the endpoint creates"
@@ -101,7 +106,8 @@ public class FhirConfiguration {
               defaultValue = "ONCE", label = "advanced", javaType = "java.lang.String")
     private ServerValidationModeEnum validationMode;
     @UriParam(description = "Whether the FhirContext scans a model class for its children only when they are first"
-                            + " accessed, rather than up front. This makes the startup faster.",
+                            + " accessed, rather than up front. This makes the startup faster."
+                            + " Not applied when fhirContext is set.",
               defaultValue = "false", label = "advanced")
     private boolean deferModelScanning;
     @UriParam(description = "The timeout in milliseconds to establish the TCP connection to the server.", label = "advanced",

@@ -1,0 +1,11 @@
+{
+    "name": "Invalid inbound channel (bad sourceUri for error testing)",
+    "key": "invalidInboundChannel",
+    "channelType": "inbound",
+    "type": "camel",
+    "sourceUri": "unknown-component-xyz:trigger",
+    "deserializerType": "json",
+    "channelEventKeyDetection": {
+        "fixedValue": "userEvent"
+    }
+}

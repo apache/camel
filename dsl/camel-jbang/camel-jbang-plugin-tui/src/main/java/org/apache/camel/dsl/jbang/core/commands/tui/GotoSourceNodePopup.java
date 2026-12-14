@@ -26,20 +26,21 @@ import dev.tamboui.style.Color;
 import dev.tamboui.style.Style;
 import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
+import org.apache.camel.dsl.jbang.assist.RouteOutline;
 import org.apache.camel.dsl.jbang.core.commands.tui.diagram.DiagramColors;
 
 /**
  * Go to node or line of the source editor: the routes of the file and their processors as a tree; a number typed goes
  * to that line instead. A typed text keeps a route when the route or one of its processors matches.
  */
-class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry> {
+class GotoSourceNodePopup extends FilterListPopup<RouteOutline.NodeEntry> {
 
-    private List<YamlRouteNodeScanner.NodeEntry> allEntries;
-    private YamlRouteNodeScanner.NodeEntry selectedEntry;
+    private List<RouteOutline.NodeEntry> allEntries;
+    private RouteOutline.NodeEntry selectedEntry;
     private int gotoLineNumber = -1;
     private int totalLineCount;
 
-    void open(List<YamlRouteNodeScanner.NodeEntry> entries, int lineCount) {
+    void open(List<RouteOutline.NodeEntry> entries, int lineCount) {
         allEntries = entries != null ? new ArrayList<>(entries) : List.of();
         totalLineCount = lineCount;
         gotoLineNumber = -1;
@@ -53,8 +54,8 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
     }
 
     /** The node chosen with Enter, or null; cleared by the call. */
-    YamlRouteNodeScanner.NodeEntry consumeSelection() {
-        YamlRouteNodeScanner.NodeEntry entry = selectedEntry;
+    RouteOutline.NodeEntry consumeSelection() {
+        RouteOutline.NodeEntry entry = selectedEntry;
         selectedEntry = null;
         return entry;
     }
@@ -67,7 +68,7 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
     }
 
     @Override
-    protected List<YamlRouteNodeScanner.NodeEntry> entries() {
+    protected List<RouteOutline.NodeEntry> entries() {
         return allEntries;
     }
 
@@ -77,7 +78,7 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
     }
 
     @Override
-    protected void chosen(YamlRouteNodeScanner.NodeEntry entry) {
+    protected void chosen(RouteOutline.NodeEntry entry) {
         selectedEntry = entry;
     }
 
@@ -121,17 +122,17 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
 
     /** A route stays when it or one of its processors matches; a processor when it or its route matches. */
     @Override
-    protected List<YamlRouteNodeScanner.NodeEntry> filter(List<YamlRouteNodeScanner.NodeEntry> entries, String typed) {
+    protected List<RouteOutline.NodeEntry> filter(List<RouteOutline.NodeEntry> entries, String typed) {
         Map<String, Boolean> routeMatched = new LinkedHashMap<>();
-        for (YamlRouteNodeScanner.NodeEntry entry : entries) {
-            if (entry.kind() == YamlRouteNodeScanner.EntryKind.ROUTE) {
+        for (RouteOutline.NodeEntry entry : entries) {
+            if (entry.kind() == RouteOutline.EntryKind.ROUTE) {
                 routeMatched.put(routeKey(entry), matches(entry, typed));
             }
         }
-        List<YamlRouteNodeScanner.NodeEntry> result = new ArrayList<>();
-        for (YamlRouteNodeScanner.NodeEntry entry : entries) {
+        List<RouteOutline.NodeEntry> result = new ArrayList<>();
+        for (RouteOutline.NodeEntry entry : entries) {
             String key = routeKey(entry);
-            if (entry.kind() == YamlRouteNodeScanner.EntryKind.ROUTE) {
+            if (entry.kind() == RouteOutline.EntryKind.ROUTE) {
                 if (Boolean.TRUE.equals(routeMatched.get(key)) || hasMatchingProcessor(entry, typed)) {
                     result.add(entry);
                 }
@@ -143,22 +144,22 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
     }
 
     @Override
-    protected String matchText(YamlRouteNodeScanner.NodeEntry entry) {
-        return entry.kind() == YamlRouteNodeScanner.EntryKind.ROUTE
+    protected String matchText(RouteOutline.NodeEntry entry) {
+        return entry.kind() == RouteOutline.EntryKind.ROUTE
                 ? entry.routeId() + " " + entry.fromUri()
                 : entry.type() + " " + entry.label() + " " + entry.routeId();
     }
 
     @Override
-    protected boolean matches(YamlRouteNodeScanner.NodeEntry entry, String typed) {
+    protected boolean matches(RouteOutline.NodeEntry entry, String typed) {
         return matchesText(matchText(entry), typed);
     }
 
     @Override
-    protected List<Line> rows(List<YamlRouteNodeScanner.NodeEntry> entries, int width) {
+    protected List<Line> rows(List<RouteOutline.NodeEntry> entries, int width) {
         int maxTypeW = 0;
-        for (YamlRouteNodeScanner.NodeEntry entry : entries) {
-            if (entry.kind() == YamlRouteNodeScanner.EntryKind.PROCESSOR) {
+        for (RouteOutline.NodeEntry entry : entries) {
+            if (entry.kind() == RouteOutline.EntryKind.PROCESSOR) {
                 maxTypeW = Math.max(maxTypeW, entry.type().length());
             }
         }
@@ -169,9 +170,9 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
         Style routeStyle = Theme.label().bold();
         List<Line> rows = new ArrayList<>();
         for (int idx = 0; idx < entries.size(); idx++) {
-            YamlRouteNodeScanner.NodeEntry entry = entries.get(idx);
+            RouteOutline.NodeEntry entry = entries.get(idx);
             List<Span> spans = new ArrayList<>();
-            if (entry.kind() == YamlRouteNodeScanner.EntryKind.ROUTE) {
+            if (entry.kind() == RouteOutline.EntryKind.ROUTE) {
                 // route[routeId]  from[uri]
                 spans.add(Span.raw(" "));
                 spans.addAll(highlighted("route[" + entry.routeId() + "]", routeStyle, matchStyle));
@@ -192,7 +193,7 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
     }
 
     static String buildTreePrefix(
-            List<YamlRouteNodeScanner.NodeEntry> entries, int idx, YamlRouteNodeScanner.NodeEntry entry) {
+            List<RouteOutline.NodeEntry> entries, int idx, RouteOutline.NodeEntry entry) {
         // Normalize indent to sequential depth within the route group
         int depth = normalizeDepth(entries, idx, entry);
         boolean last = isLastSiblingNorm(entries, idx, entry.indent());
@@ -207,14 +208,14 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
     }
 
     private static int normalizeDepth(
-            List<YamlRouteNodeScanner.NodeEntry> entries, int idx,
-            YamlRouteNodeScanner.NodeEntry entry) {
+            List<RouteOutline.NodeEntry> entries, int idx,
+            RouteOutline.NodeEntry entry) {
         // Walk backwards to find ancestor chain and count distinct indent levels
         int depth = 1;
         int curIndent = entry.indent();
         for (int i = idx - 1; i >= 0; i--) {
-            YamlRouteNodeScanner.NodeEntry e = entries.get(i);
-            if (e.kind() == YamlRouteNodeScanner.EntryKind.ROUTE) {
+            RouteOutline.NodeEntry e = entries.get(i);
+            if (e.kind() == RouteOutline.EntryKind.ROUTE) {
                 break;
             }
             if (e.indent() < curIndent) {
@@ -225,10 +226,10 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
         return depth;
     }
 
-    private static boolean isLastSiblingNorm(List<YamlRouteNodeScanner.NodeEntry> entries, int idx, int rawIndent) {
+    private static boolean isLastSiblingNorm(List<RouteOutline.NodeEntry> entries, int idx, int rawIndent) {
         for (int i = idx + 1; i < entries.size(); i++) {
-            YamlRouteNodeScanner.NodeEntry e = entries.get(i);
-            if (e.kind() == YamlRouteNodeScanner.EntryKind.ROUTE) {
+            RouteOutline.NodeEntry e = entries.get(i);
+            if (e.kind() == RouteOutline.EntryKind.ROUTE) {
                 return true;
             }
             if (e.indent() < rawIndent) {
@@ -242,15 +243,15 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
     }
 
     private static boolean hasAncestorSiblingNorm(
-            List<YamlRouteNodeScanner.NodeEntry> entries, int idx, int normDepth) {
+            List<RouteOutline.NodeEntry> entries, int idx, int normDepth) {
         // Find the raw indent that corresponds to normDepth for this entry's route
         int rawIndent = findRawIndentForDepth(entries, idx, normDepth);
         if (rawIndent < 0) {
             return false;
         }
         for (int i = idx + 1; i < entries.size(); i++) {
-            YamlRouteNodeScanner.NodeEntry e = entries.get(i);
-            if (e.kind() == YamlRouteNodeScanner.EntryKind.ROUTE) {
+            RouteOutline.NodeEntry e = entries.get(i);
+            if (e.kind() == RouteOutline.EntryKind.ROUTE) {
                 return false;
             }
             if (e.indent() < rawIndent) {
@@ -263,14 +264,14 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
         return false;
     }
 
-    private static int findRawIndentForDepth(List<YamlRouteNodeScanner.NodeEntry> entries, int idx, int targetDepth) {
+    private static int findRawIndentForDepth(List<RouteOutline.NodeEntry> entries, int idx, int targetDepth) {
         // Walk backwards collecting ancestor indent levels
         List<Integer> indents = new ArrayList<>();
         int curIndent = entries.get(idx).indent();
         indents.add(curIndent);
         for (int i = idx - 1; i >= 0; i--) {
-            YamlRouteNodeScanner.NodeEntry e = entries.get(i);
-            if (e.kind() == YamlRouteNodeScanner.EntryKind.ROUTE) {
+            RouteOutline.NodeEntry e = entries.get(i);
+            if (e.kind() == RouteOutline.EntryKind.ROUTE) {
                 break;
             }
             if (e.indent() < curIndent) {
@@ -298,10 +299,10 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
         return true;
     }
 
-    private boolean hasMatchingProcessor(YamlRouteNodeScanner.NodeEntry routeEntry, String typed) {
+    private boolean hasMatchingProcessor(RouteOutline.NodeEntry routeEntry, String typed) {
         String key = routeKey(routeEntry);
-        for (YamlRouteNodeScanner.NodeEntry entry : allEntries) {
-            if (entry.kind() == YamlRouteNodeScanner.EntryKind.PROCESSOR
+        for (RouteOutline.NodeEntry entry : allEntries) {
+            if (entry.kind() == RouteOutline.EntryKind.PROCESSOR
                     && routeKey(entry).equals(key)
                     && matches(entry, typed)) {
                 return true;
@@ -310,7 +311,7 @@ class GotoSourceNodePopup extends FilterListPopup<YamlRouteNodeScanner.NodeEntry
         return false;
     }
 
-    private static String routeKey(YamlRouteNodeScanner.NodeEntry entry) {
+    private static String routeKey(RouteOutline.NodeEntry entry) {
         return entry.filePath() + "#" + entry.routeFromLine();
     }
 }

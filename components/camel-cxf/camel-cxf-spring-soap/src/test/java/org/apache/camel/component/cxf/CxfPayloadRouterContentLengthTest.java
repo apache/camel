@@ -137,7 +137,9 @@ public class CxfPayloadRouterContentLengthTest extends CamelSpringTestSupport {
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {
-                from("cxf:bean:proxyEndpoint?dataFormat=PAYLOAD") //
+                // CAMEL-28218: not muted, so that a failure shows the exception of the route in the SOAP fault
+                // instead of "Exchange processing failed"
+                from("cxf:bean:proxyEndpoint?dataFormat=PAYLOAD&muteException=false") //
                         .removeHeaders(".*")
                         // call an external Web service in payload mode
                         .to("cxf:bean:serviceEndpoint?dataFormat=PAYLOAD");

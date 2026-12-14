@@ -83,6 +83,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "sseHeartbeatInterval": target.getConfiguration().setSseHeartbeatInterval(property(camelContext, long.class, value)); return true;
         case "ssequeuecapacity":
         case "sseQueueCapacity": target.getConfiguration().setSseQueueCapacity(property(camelContext, int.class, value)); return true;
+        case "sslcontextparameters":
+        case "sslContextParameters": target.getConfiguration().setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
         case "streamingreadtimeout":
         case "streamingReadTimeout": target.getConfiguration().setStreamingReadTimeout(property(camelContext, long.class, value)); return true;
         case "taskqueuesize":
@@ -156,6 +158,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "sseHeartbeatInterval": return long.class;
         case "ssequeuecapacity":
         case "sseQueueCapacity": return int.class;
+        case "sslcontextparameters":
+        case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
         case "streamingreadtimeout":
         case "streamingReadTimeout": return long.class;
         case "taskqueuesize":
@@ -230,6 +234,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "sseHeartbeatInterval": return target.getConfiguration().getSseHeartbeatInterval();
         case "ssequeuecapacity":
         case "sseQueueCapacity": return target.getConfiguration().getSseQueueCapacity();
+        case "sslcontextparameters":
+        case "sslContextParameters": return target.getConfiguration().getSslContextParameters();
         case "streamingreadtimeout":
         case "streamingReadTimeout": return target.getConfiguration().getStreamingReadTimeout();
         case "taskqueuesize":

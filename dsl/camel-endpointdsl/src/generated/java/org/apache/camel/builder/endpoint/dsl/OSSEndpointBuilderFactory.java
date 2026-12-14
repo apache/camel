@@ -46,7 +46,7 @@ public interface OSSEndpointBuilderFactory {
         /**
          * The endpoint of Object Storage Service, for example
          * oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the
-         * region option.
+         * region option. The region option is needed as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -77,9 +77,10 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of Object Storage Service, for example cn-hangzhou. The
-         * SDK uses it to sign requests, and to build the endpoint when the
-         * endpoint option is not set.
+         * The region ID of the bucket, for example cn-hangzhou. The SDK uses it
+         * to sign requests, and to build the endpoint when the endpoint option
+         * is not set. The Camel endpoint needs it to create its client, also
+         * when the endpoint option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1012,7 +1013,7 @@ public interface OSSEndpointBuilderFactory {
         /**
          * The endpoint of Object Storage Service, for example
          * oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the
-         * region option.
+         * region option. The region option is needed as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1043,9 +1044,10 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of Object Storage Service, for example cn-hangzhou. The
-         * SDK uses it to sign requests, and to build the endpoint when the
-         * endpoint option is not set.
+         * The region ID of the bucket, for example cn-hangzhou. The SDK uses it
+         * to sign requests, and to build the endpoint when the endpoint option
+         * is not set. The Camel endpoint needs it to create its client, also
+         * when the endpoint option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1301,7 +1303,7 @@ public interface OSSEndpointBuilderFactory {
         /**
          * The endpoint of Object Storage Service, for example
          * oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the
-         * region option.
+         * region option. The region option is needed as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1332,9 +1334,10 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of Object Storage Service, for example cn-hangzhou. The
-         * SDK uses it to sign requests, and to build the endpoint when the
-         * endpoint option is not set.
+         * The region ID of the bucket, for example cn-hangzhou. The SDK uses it
+         * to sign requests, and to build the endpoint when the endpoint option
+         * is not set. The Camel endpoint needs it to create its client, also
+         * when the endpoint option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1552,14 +1555,13 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssOperation";
         }
         /**
-         * The name of the bucket. The consumer sets it for a consumed object,
-         * and the producer for getObject. An exchange property of the same name
-         * replaces the bucketName option for the producer, and this header
-         * replaces both.
+         * The name of the bucket for the producer, or of the destination bucket
+         * for copyObject. An exchange property of the same name replaces the
+         * bucketName option, and this header replaces both.
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code AlibabaOssBucketName}.
          */
@@ -1666,6 +1668,20 @@ public interface OSSEndpointBuilderFactory {
          */
         public String alibabaOssNextContinuationToken() {
             return "CamelAlibabaOssNextContinuationToken";
+        }
+        /**
+         * The name of the bucket of the object. The consumer sets it for a
+         * consumed object, and the producer for getObject. The producer does
+         * not read it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code AlibabaOssObjectBucket}.
+         */
+        public String alibabaOssObjectBucket() {
+            return "CamelAlibabaOssObjectBucket";
         }
         /**
          * The key that the object is stored under.

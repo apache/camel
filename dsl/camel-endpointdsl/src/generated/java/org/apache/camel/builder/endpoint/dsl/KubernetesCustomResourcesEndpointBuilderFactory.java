@@ -62,6 +62,91 @@ public interface KubernetesCustomResourcesEndpointBuilderFactory {
             return this;
         }
         /**
+         * The API group of the custom resource, such as sources.knative.dev.
+         * Used only by kubernetes-custom-resources: the consumer requires it,
+         * and the producer uses the CamelKubernetesCRDGroup header when it is
+         * not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdGroup the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointConsumerBuilder crdGroup(String crdGroup) {
+            doSetProperty("crdGroup", crdGroup);
+            return this;
+        }
+        /**
+         * The name of the custom resource definition (CRD), such as
+         * githubsources.sources.knative.dev. Used only by
+         * kubernetes-custom-resources: the consumer requires it, and the
+         * producer uses the CamelKubernetesCRDName header when it is not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdName the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointConsumerBuilder crdName(String crdName) {
+            doSetProperty("crdName", crdName);
+            return this;
+        }
+        /**
+         * The plural name of the custom resource, as used in its API path, such
+         * as githubsources. Used only by kubernetes-custom-resources: the
+         * consumer requires it, and the producer uses the
+         * CamelKubernetesCRDPlural header when it is not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdPlural the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointConsumerBuilder crdPlural(String crdPlural) {
+            doSetProperty("crdPlural", crdPlural);
+            return this;
+        }
+        /**
+         * The scope of the custom resource: Namespaced or Cluster (the client
+         * takes any value other than Namespaced as cluster-scoped). Used only
+         * by kubernetes-custom-resources: the consumer requires it, and the
+         * producer uses the CamelKubernetesCRDScope header when it is not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdScope the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointConsumerBuilder crdScope(String crdScope) {
+            doSetProperty("crdScope", crdScope);
+            return this;
+        }
+        /**
+         * The version of the custom resource API, such as v1alpha1. Used only
+         * by kubernetes-custom-resources: the consumer requires it, and the
+         * producer uses the CamelKubernetesCRDVersion header when it is not
+         * set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdVersion the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointConsumerBuilder crdVersion(String crdVersion) {
+            doSetProperty("crdVersion", crdVersion);
+            return this;
+        }
+        /**
          * Not used. It was the DNS domain for the ServiceCall EIP, which was
          * removed in Camel 4.19.
          * 
@@ -163,91 +248,6 @@ public interface KubernetesCustomResourcesEndpointBuilderFactory {
          */
         default KubernetesCustomResourcesEndpointConsumerBuilder portProtocol(String portProtocol) {
             doSetProperty("portProtocol", portProtocol);
-            return this;
-        }
-        /**
-         * The API group of the custom resource, such as sources.knative.dev.
-         * Used only by kubernetes-custom-resources: the consumer requires it,
-         * and the producer uses the CamelKubernetesCRDGroup header when it is
-         * not set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param crdGroup the value to set
-         * @return the dsl builder
-         */
-        default KubernetesCustomResourcesEndpointConsumerBuilder crdGroup(String crdGroup) {
-            doSetProperty("crdGroup", crdGroup);
-            return this;
-        }
-        /**
-         * The name of the custom resource definition (CRD), such as
-         * githubsources.sources.knative.dev. Used only by
-         * kubernetes-custom-resources: the consumer requires it, and the
-         * producer uses the CamelKubernetesCRDName header when it is not set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param crdName the value to set
-         * @return the dsl builder
-         */
-        default KubernetesCustomResourcesEndpointConsumerBuilder crdName(String crdName) {
-            doSetProperty("crdName", crdName);
-            return this;
-        }
-        /**
-         * The plural name of the custom resource, as used in its API path, such
-         * as githubsources. Used only by kubernetes-custom-resources: the
-         * consumer requires it, and the producer uses the
-         * CamelKubernetesCRDPlural header when it is not set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param crdPlural the value to set
-         * @return the dsl builder
-         */
-        default KubernetesCustomResourcesEndpointConsumerBuilder crdPlural(String crdPlural) {
-            doSetProperty("crdPlural", crdPlural);
-            return this;
-        }
-        /**
-         * The scope of the custom resource: Namespaced or Cluster (the client
-         * takes any value other than Namespaced as cluster-scoped). Used only
-         * by kubernetes-custom-resources: the consumer requires it, and the
-         * producer uses the CamelKubernetesCRDScope header when it is not set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param crdScope the value to set
-         * @return the dsl builder
-         */
-        default KubernetesCustomResourcesEndpointConsumerBuilder crdScope(String crdScope) {
-            doSetProperty("crdScope", crdScope);
-            return this;
-        }
-        /**
-         * The version of the custom resource API, such as v1alpha1. Used only
-         * by kubernetes-custom-resources: the consumer requires it, and the
-         * producer uses the CamelKubernetesCRDVersion header when it is not
-         * set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param crdVersion the value to set
-         * @return the dsl builder
-         */
-        default KubernetesCustomResourcesEndpointConsumerBuilder crdVersion(String crdVersion) {
-            doSetProperty("crdVersion", crdVersion);
             return this;
         }
         /**
@@ -736,6 +736,91 @@ public interface KubernetesCustomResourcesEndpointBuilderFactory {
             return this;
         }
         /**
+         * The API group of the custom resource, such as sources.knative.dev.
+         * Used only by kubernetes-custom-resources: the consumer requires it,
+         * and the producer uses the CamelKubernetesCRDGroup header when it is
+         * not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdGroup the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointProducerBuilder crdGroup(String crdGroup) {
+            doSetProperty("crdGroup", crdGroup);
+            return this;
+        }
+        /**
+         * The name of the custom resource definition (CRD), such as
+         * githubsources.sources.knative.dev. Used only by
+         * kubernetes-custom-resources: the consumer requires it, and the
+         * producer uses the CamelKubernetesCRDName header when it is not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdName the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointProducerBuilder crdName(String crdName) {
+            doSetProperty("crdName", crdName);
+            return this;
+        }
+        /**
+         * The plural name of the custom resource, as used in its API path, such
+         * as githubsources. Used only by kubernetes-custom-resources: the
+         * consumer requires it, and the producer uses the
+         * CamelKubernetesCRDPlural header when it is not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdPlural the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointProducerBuilder crdPlural(String crdPlural) {
+            doSetProperty("crdPlural", crdPlural);
+            return this;
+        }
+        /**
+         * The scope of the custom resource: Namespaced or Cluster (the client
+         * takes any value other than Namespaced as cluster-scoped). Used only
+         * by kubernetes-custom-resources: the consumer requires it, and the
+         * producer uses the CamelKubernetesCRDScope header when it is not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdScope the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointProducerBuilder crdScope(String crdScope) {
+            doSetProperty("crdScope", crdScope);
+            return this;
+        }
+        /**
+         * The version of the custom resource API, such as v1alpha1. Used only
+         * by kubernetes-custom-resources: the consumer requires it, and the
+         * producer uses the CamelKubernetesCRDVersion header when it is not
+         * set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdVersion the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointProducerBuilder crdVersion(String crdVersion) {
+            doSetProperty("crdVersion", crdVersion);
+            return this;
+        }
+        /**
          * Not used. It was the DNS domain for the ServiceCall EIP, which was
          * removed in Camel 4.19.
          * 
@@ -1183,6 +1268,91 @@ public interface KubernetesCustomResourcesEndpointBuilderFactory {
          */
         default KubernetesCustomResourcesEndpointBuilder apiVersion(String apiVersion) {
             doSetProperty("apiVersion", apiVersion);
+            return this;
+        }
+        /**
+         * The API group of the custom resource, such as sources.knative.dev.
+         * Used only by kubernetes-custom-resources: the consumer requires it,
+         * and the producer uses the CamelKubernetesCRDGroup header when it is
+         * not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdGroup the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointBuilder crdGroup(String crdGroup) {
+            doSetProperty("crdGroup", crdGroup);
+            return this;
+        }
+        /**
+         * The name of the custom resource definition (CRD), such as
+         * githubsources.sources.knative.dev. Used only by
+         * kubernetes-custom-resources: the consumer requires it, and the
+         * producer uses the CamelKubernetesCRDName header when it is not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdName the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointBuilder crdName(String crdName) {
+            doSetProperty("crdName", crdName);
+            return this;
+        }
+        /**
+         * The plural name of the custom resource, as used in its API path, such
+         * as githubsources. Used only by kubernetes-custom-resources: the
+         * consumer requires it, and the producer uses the
+         * CamelKubernetesCRDPlural header when it is not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdPlural the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointBuilder crdPlural(String crdPlural) {
+            doSetProperty("crdPlural", crdPlural);
+            return this;
+        }
+        /**
+         * The scope of the custom resource: Namespaced or Cluster (the client
+         * takes any value other than Namespaced as cluster-scoped). Used only
+         * by kubernetes-custom-resources: the consumer requires it, and the
+         * producer uses the CamelKubernetesCRDScope header when it is not set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdScope the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointBuilder crdScope(String crdScope) {
+            doSetProperty("crdScope", crdScope);
+            return this;
+        }
+        /**
+         * The version of the custom resource API, such as v1alpha1. Used only
+         * by kubernetes-custom-resources: the consumer requires it, and the
+         * producer uses the CamelKubernetesCRDVersion header when it is not
+         * set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param crdVersion the value to set
+         * @return the dsl builder
+         */
+        default KubernetesCustomResourcesEndpointBuilder crdVersion(String crdVersion) {
+            doSetProperty("crdVersion", crdVersion);
             return this;
         }
         /**

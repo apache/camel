@@ -17,6 +17,8 @@
 package org.apache.camel.component.servicenow;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
 import java.util.Map;
@@ -85,9 +87,15 @@ public final class ServiceNowClient {
         return this;
     }
 
+    /**
+     * Adds the value as one segment of the request path. The value is percent-encoded, so that a reserved character
+     * such as {@code /}, {@code ?} or {@code %} is part of the segment. A null or empty value adds no segment.
+     *
+     * @throws IllegalArgumentException if the value is {@code .} or {@code ..}
+     */
     public ServiceNowClient path(Object path) {
         if (ObjectHelper.isNotEmpty(path)) {
-            client.path(path);
+            client.path(encodePathSegment(path.toString()));
         }
 
         return this;
@@ -180,6 +188,14 @@ public final class ServiceNowClient {
     // *******************************
     // Helpers
     // *******************************
+
+    private static String encodePathSegment(String segment) {
+        if (".".equals(segment) || "..".equals(segment)) {
+            throw new IllegalArgumentException("The value '" + segment + "' cannot be sent as a path segment");
+        }
+        // URLEncoder encodes for an HTML form, where a space is a '+'
+        return URLEncoder.encode(segment, StandardCharsets.UTF_8).replace("+", "%20");
+    }
 
     private Response invoke(WebClient client, String httpMethod, Object body) throws Exception {
         Response response = client.invoke(httpMethod, body);

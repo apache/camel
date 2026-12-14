@@ -37,8 +37,12 @@ import java.util.TreeSet;
 import java.util.function.Supplier;
 
 import org.apache.camel.catalog.CamelCatalog;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Endpoint;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Route;
+import org.apache.camel.dsl.jbang.assist.ProjectConstantResolver;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Endpoint;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Route;
+import org.apache.camel.dsl.jbang.assist.RestContracts;
+import org.apache.camel.dsl.jbang.assist.RouteDecisions;
 import org.apache.camel.dsl.yaml.validator.BodyOrigin;
 import org.apache.camel.dsl.yaml.validator.EndpointRules;
 import org.apache.camel.tooling.model.ComponentModel;

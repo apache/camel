@@ -57,6 +57,7 @@ import org.elasticsearch.client.ResponseListener;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestClientBuilder;
 import org.elasticsearch.client.sniff.ElasticsearchNodesSniffer;
+import org.elasticsearch.client.sniff.SniffOnFailureListener;
 import org.elasticsearch.client.sniff.Sniffer;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
@@ -351,14 +352,19 @@ public class ElasticsearchRestClientProducer extends DefaultAsyncProducer {
     /**
      * creates an Elasticsearch Json Query based on matches
      */
-    private String createQueryFromMap(Map<String, String> queryParameters) {
+    private String createQueryFromMap(Map<String, Object> queryParameters) {
         ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
         ObjectNode matchObject = objectMapper.createObjectNode();
         ArrayNode mustArray = objectMapper.createArrayNode();
 
-        for (Map.Entry<String, String> entry : queryParameters.entrySet()) {
+        for (Map.Entry<String, Object> entry : queryParameters.entrySet()) {
             ObjectNode fieldObject = objectMapper.createObjectNode();
-            fieldObject.set("match", objectMapper.createObjectNode().put(entry.getKey(), entry.getValue()));
+            ObjectNode matchNode = objectMapper.createObjectNode();
+            Object value = entry.getValue();
+            if (value != null) {
+                matchNode.set(entry.getKey(), objectMapper.valueToTree(value));
+            }
+            fieldObject.set("match", matchNode);
             mustArray.add(fieldObject);
         }
 
@@ -435,6 +441,13 @@ public class ElasticsearchRestClientProducer extends DefaultAsyncProducer {
         builder.setRequestConfigCallback(requestConfigBuilder -> requestConfigBuilder
                 .setConnectTimeout(this.endpoint.getConnectionTimeout()).setSocketTimeout(this.endpoint.getSocketTimeout()));
 
+        // Create SniffOnFailureListener before building the RestClient so sniffAfterFailureDelay can take effect
+        final SniffOnFailureListener sniffOnFailureListener
+                = this.endpoint.isEnableSniffer() ? new SniffOnFailureListener() : null;
+        if (sniffOnFailureListener != null) {
+            builder.setFailureListener(sniffOnFailureListener);
+        }
+
         builder.setHttpClientConfigCallback(httpClientBuilder -> {
             CredentialsProvider credentialsProvider
                     = createCredentialsProvider(() -> nodeHosts(restClientRef.get(), httpHosts));
@@ -458,14 +471,15 @@ public class ElasticsearchRestClientProducer extends DefaultAsyncProducer {
         final RestClient restClient = builder.build();
         restClientRef.set(restClient);
 
-        // initiate Sniffer
-        if (this.endpoint.isEnableSniffer()) {
+        // initiate Sniffer and link it to the SniffOnFailureListener
+        if (sniffOnFailureListener != null) {
             sniffer = Sniffer.builder(restClient)
                     .setNodesSniffer(new ElasticsearchNodesSniffer(
                             restClient, ElasticsearchNodesSniffer.DEFAULT_SNIFF_REQUEST_TIMEOUT, sniffedNodesScheme))
                     .setSniffIntervalMillis(this.endpoint.getSnifferInterval())
                     .setSniffAfterFailureDelayMillis(this.endpoint.getSniffAfterFailureDelay())
                     .build();
+            sniffOnFailureListener.setSniffer(sniffer);
         }
         return restClient;
     }

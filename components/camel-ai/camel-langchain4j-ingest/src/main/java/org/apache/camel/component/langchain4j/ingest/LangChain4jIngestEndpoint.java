@@ -44,16 +44,20 @@ import org.apache.camel.support.DefaultEndpoint;
                      Category.AI
              },
              headersClass = LangChain4jIngestHeaders.class)
-@BodyTypes(producerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE, Carrier.NULL },
+@BodyTypes(producerIn = @BodyType(value = {
+        Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE, Carrier.LIST, Carrier.NULL },
                                   byOption = @BodyType.When(option = "modality", value = "MEDIA",
                                                             carriers = {
                                                                     Carrier.BYTES, Carrier.STREAM, Carrier.FILE,
                                                                     Carrier.NULL }),
                                   description = "The document read as text, then split and embedded; a LangChain4j TextSegment or"
-                                                + " Document gives its text, and another body, such as a Map or a POJO, fails."
+                                                + " Document gives its text, a List of TextSegments is a document already"
+                                                + " split, embedded as it is with the metadata of each segment, and another"
+                                                + " body, such as a Map, a POJO or a List of anything else, fails."
                                                 + " With modality=MEDIA it is read as bytes and embedded whole, and a Map or a"
-                                                + " POJO fails. No body or a blank one writes nothing. The document id comes"
-                                                + " from the CamelLangChain4jIngestDocumentId header or exchange property"),
+                                                + " POJO fails. No body, a blank one or an empty List writes nothing. The"
+                                                + " document id comes from the CamelLangChain4jIngestDocumentId header or"
+                                                + " exchange property"),
            producerOut = @BodyType(value = Carrier.POJO,
                                    javaType = "org.apache.camel.component.langchain4j.ingest.IngestResult",
                                    description = "An IngestResult with the pipeline, the document id, the number of segments"

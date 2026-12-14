@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.KeyModifiers;
+import org.apache.camel.dsl.jbang.assist.DocEntry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -106,16 +107,16 @@ class SourceRouteValidationTest {
                 """;
         List<String> lines = List.of(src.split("\n"));
         SourceEditAssist assist = assist();
-        List<SourceViewer.DocEntry> from = assist.provideRouteEditQuickDoc(Path.of("MyRoute.java"), lines, 5);
-        assertThat(from).extracting(SourceViewer.DocEntry::text)
+        List<DocEntry> from = assist.provideRouteEditQuickDoc(Path.of("MyRoute.java"), lines, 5);
+        assertThat(from).extracting(DocEntry::text)
                 .satisfies(t -> assertThat(t.get(0)).startsWith("Timer — "))
                 .anySatisfy(t -> assertThat(t).startsWith("period=1000 — "));
-        List<SourceViewer.DocEntry> filter = assist.provideRouteEditQuickDoc(Path.of("MyRoute.java"), lines, 6);
-        assertThat(filter).extracting(SourceViewer.DocEntry::text)
+        List<DocEntry> filter = assist.provideRouteEditQuickDoc(Path.of("MyRoute.java"), lines, 6);
+        assertThat(filter).extracting(DocEntry::text)
                 .containsExactly(filter.get(0).text(), "Simple predicate: ${header.foo} == 'bar'");
         assertThat(filter.get(0).text()).startsWith("Filter — ");
         // the endpoint of a later step has its quick doc too
-        assertThat(assist.provideRouteEditQuickDoc(Path.of("MyRoute.java"), lines, 7)).extracting(SourceViewer.DocEntry::text)
+        assertThat(assist.provideRouteEditQuickDoc(Path.of("MyRoute.java"), lines, 7)).extracting(DocEntry::text)
                 .satisfies(t -> assertThat(t.get(0)).startsWith("SEDA — "));
         // a line of plain Java has none
         assertThat(assist.provideRouteEditQuickDoc(Path.of("MyRoute.java"), lines, 2)).isEmpty();
@@ -131,7 +132,7 @@ class SourceRouteValidationTest {
                     </route>
                 </routes>
                 """.split("\n"));
-        List<SourceViewer.DocEntry> from = assist().provideRouteEditQuickDoc(Path.of("routes.xml"), lines, 2);
+        List<DocEntry> from = assist().provideRouteEditQuickDoc(Path.of("routes.xml"), lines, 2);
         assertThat(from.get(0).text()).startsWith("Timer — ");
     }
 

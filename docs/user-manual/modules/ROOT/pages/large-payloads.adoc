@@ -120,11 +120,6 @@ received.
 | xref:components::vertx-http-component.adoc[Vert.x HTTP]
 | The whole response is loaded into memory.
 | The whole request body is loaded into memory, unless it is a Vert.x `ReadStream`.
-
-| xref:components::netty-http-component.adoc[Netty HTTP]
-| The whole response is loaded into memory, up to `chunkedMaxContentLength` (1 MB by default). With
-`disableStreamCache=true`, chunked responses are streamed.
-| With `disableStreamCache=true`, an `InputStream` body is sent chunked. Otherwise it is loaded into memory.
 |===
 
 === Platform HTTP request size limits

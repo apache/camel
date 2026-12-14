@@ -31,6 +31,7 @@ import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
 import org.apache.camel.diagram.RouteDiagramHelper;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine;
+import org.apache.camel.dsl.jbang.assist.DocEntry;
 import org.apache.camel.dsl.jbang.core.commands.ai.KameletInput;
 import org.apache.camel.dsl.jbang.core.commands.tui.SourceLiveColumn.LiveLine;
 import org.apache.camel.util.json.JsonObject;
@@ -167,9 +168,9 @@ class KameletInputsTest {
         String rendered = TuiTestHelper.bufferToString(buffer);
 
         assertThat(rendered).contains("LinkedHashMap → json").contains("→ text");
-        List<SourceViewer.DocEntry> docs = viewer.liveColumn().docs(4);
-        assertThat(docs).extracting(SourceViewer.DocEntry::title).containsExactly("Body types (data)", "Kamelet data type");
-        assertThat(viewer.liveColumn().docs(5)).extracting(SourceViewer.DocEntry::title)
+        List<DocEntry> docs = viewer.liveColumn().docs(4);
+        assertThat(docs).extracting(DocEntry::title).containsExactly("Body types (data)", "Kamelet data type");
+        assertThat(viewer.liveColumn().docs(5)).extracting(DocEntry::title)
                 .containsExactly("Kamelet data type");
     }
 

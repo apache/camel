@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.apache.camel.dsl.jbang.core.common.CitrusCatalogVersion;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import tools.jackson.databind.JsonNode;
@@ -91,6 +92,86 @@ public final class CitrusTestDocs {
                     body:
                       data: '{"orderId": "ORD-1001"}'
             """;
+    /** The words of a docPage that ask for the configuration of a test: its beans (docPage=configuration, beans). */
+    private static final Set<String> CONFIGURATION_WORDS = Set.of("configuration", "beans", "bean");
+    /**
+     * The clients of the brokers Citrus has none of, by the package of their classes: a bean of such a class needs its
+     * Maven artifact on a # deps: line of the test, or camel test run fails with a ClassNotFoundException.
+     */
+    static final Map<String, String> BEAN_CLIENTS = Map.of(
+            "org.apache.activemq.artemis.", "org.apache.artemis:artemis-jakarta-client:"
+                                            + CitrusCatalogVersion.ARTEMIS_VERSION);
+    /** What connectionFactory of a jms endpoint is, for the endpoint pages and the checks. */
+    static final String CONNECTION_FACTORY_NOTE
+            = "connectionFactory is the name of a bean of the test, not a class or a URL: declare the bean under"
+              + " configuration: beans: with its class and properties (camel_catalog_doc name=citrus-test"
+              + " docPage=configuration), such as the ActiveMQConnectionFactory of an Artemis broker. Citrus has no JMS"
+              + " client of its own: the test names the client of the broker with a line at its top, # deps: "
+              + BEAN_CLIENTS.get("org.apache.activemq.artemis.");
+    /**
+     * How the openapi actions take the request: from test variables, as the action has no keys for it. A model that was
+     * to check GET /orders/{id} against the API description looked 25 calls for where the id goes, and wrote no test
+     * (contracts-rest-code-first step 4 of the local-model benchmark, qwen4, Dec 2026).
+     */
+    static final String OPENAPI_NOTE
+            = "specification is the URL (or file) of the API description, client the base URL of the service, such as"
+              + " http://localhost:8080, and operation the operationId. sendRequest has no keys for the request"
+              + " itself: the path, query and header parameters of the operation come from test variables of the same"
+              + " name (variables: - name: id, value: ORD-1002 for /orders/{id}), and a request body is generated from"
+              + " the schema of the operation. receiveResponse checks the answer against the schema of the operation,"
+              + " with status the expected status code. Each openapi action names its specification and its client"
+              + " (server for receiveRequest and sendResponse): Citrus cannot load a receiveResponse without client."
+              + " An openapi action does one thing, so the request and the check of its response are two openapi"
+              + " actions, one with sendRequest and one with receiveResponse.";
+    /**
+     * How a receive selects a Kafka record: by key or header, within a window back in time. A model wrote an XPath
+     * expression there, and Citrus failed with an ArrayIndexOutOfBoundsException (connect-service-kafka-orders step 5
+     * of the local-model benchmark, qwen4, Dec 2026).
+     */
+    static final String KAFKA_SELECT_NOTE
+            = "select of a receive from a Kafka endpoint picks a record by its key or by a header, within a window back"
+              + " in time, which it needs: select: \"citrus_kafka_messageKey = 'ORD-1001' AND event-lookback-window ="
+              + " 'PT1M'\", or \"header-filter-key = '<header>' AND header-filter-value = '<value>' AND"
+              + " event-lookback-window = 'PT1M'\". It looks only at the records the topic has when the receive"
+              + " starts, and does not wait for one: let the test wait until the record is published, such as with"
+              + " camel: cli: verify of the log line the route writes for it, before the receive. Without select, a"
+              + " Kafka receive takes the first record its consumer group reads, from the start of the topic, which"
+              + " may be a record of an earlier run.";
+    /** Where the resources of camel cli run are: the folder of the integration, not of the test. */
+    static final String RESOURCES_NOTE
+            = "file of the integration and of systemProperties is relative to the test (../orders.camel.yaml), but each"
+              + " item of resources is given to camel run in the folder of the integration, so it is relative to that"
+              + " folder: Order.java for a file beside the integration, not ../Order.java.";
+    /** A test with the beans of a jms endpoint, checked against the test schema by the tests. */
+    static final String CONFIGURATION_EXAMPLE = """
+            # deps: %s
+            name: stock-service-test
+            configuration:
+              beans:
+                - name: artemisCF
+                  type: org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory
+                  properties:
+                    brokerURL: tcp://localhost:61616
+                    user: artemis
+                    password: artemis
+            endpoints:
+              - jms:
+                  synchronous:
+                    name: stockService
+                    destination: stock
+                    connectionFactory: artemisCF
+            actions:
+              - send:
+                  endpoint: stockService
+                  message:
+                    body:
+                      data: '{"orderId": "ORD-1001"}'
+              - receive:
+                  endpoint: stockService
+                  message:
+                    body:
+                      data: reserved
+            """.formatted(BEAN_CLIENTS.get("org.apache.activemq.artemis."));
     private static final ObjectMapper JSON = JsonMapper.builderWithJackson2Defaults().build();
 
     private static volatile String sample;
@@ -155,6 +236,9 @@ public final class CitrusTestDocs {
         if (action == null || action.isBlank() || isCitrusTest(action) || "main".equalsIgnoreCase(action.trim())) {
             return overview();
         }
+        if (isConfigurationPage(action)) {
+            return configuration();
+        }
         List<String> endpoint = endpointPath(action);
         if (endpoint != null) {
             return endpoint.isEmpty() ? endpoints() : endpoint(endpoint, all);
@@ -166,7 +250,8 @@ public final class CitrusTestDocs {
             err.put("actions", actionNames());
             err.put("endpoints", new JsonArray(endpointTypes()));
             err.put("hint", "docPage=<action>, with its group as http:sendRequest or camel:cli:run; docPage=endpoints"
-                            + " lists the endpoint types, docPage=endpoints:<type> gives the keys of one");
+                            + " lists the endpoint types, docPage=endpoints:<type> gives the keys of one, and"
+                            + " docPage=configuration the beans of a test");
             return err;
         }
         JsonObject answer = action(path, all);
@@ -184,7 +269,64 @@ public final class CitrusTestDocs {
      */
     public static boolean isAction(String text) {
         return text != null && !text.isBlank() && CitrusTestChecks.hasSchema()
-                && (actionPath(text) != null || endpointPath(text) != null);
+                && (actionPath(text) != null || endpointPath(text) != null || isConfigurationPage(text));
+    }
+
+    /** The Maven artifact of the client a bean of the class needs (# deps:), or null for a class of no such client. */
+    static String clientOf(String type) {
+        if (type == null) {
+            return null;
+        }
+        for (Map.Entry<String, String> e : BEAN_CLIENTS.entrySet()) {
+            if (type.trim().startsWith(e.getKey())) {
+                return e.getValue();
+            }
+        }
+        return null;
+    }
+
+    /** Whether a docPage asks for the configuration of a test: configuration, beans, configuration:beans. */
+    static boolean isConfigurationPage(String text) {
+        List<String> words = List.of(text.trim().toLowerCase(Locale.ROOT).split("[\\s:./]+"));
+        return !words.isEmpty() && CONFIGURATION_WORDS.containsAll(words);
+    }
+
+    /**
+     * The configuration of a test: the beans it declares, which an endpoint uses by name, as the connection factory of
+     * a jms endpoint. A model that wrote a JMS test put the class and the broker URL of the connection factory in the
+     * endpoint (connectionFactory.brokerURL: ..., Camel's way), and its docPage=configuration found no page
+     * (connect-service-jms-request-reply step 6 of the local-model benchmark, qwen4, Dec 2026: no test written in 25
+     * calls).
+     */
+    private static JsonObject configuration() {
+        JsonNode node = deref(CitrusTestChecks.schema().model().at("/properties/configuration"));
+        List<String> lines = new ArrayList<>();
+        lines.add("configuration:" + comment(description(node), null));
+        for (Map.Entry<String, JsonNode> e : properties(node).entrySet()) {
+            lines.add("  " + e.getKey() + ":" + comment(description(e.getValue()), null));
+            JsonNode item = items(e.getValue());
+            String indent = "    - ";
+            for (Map.Entry<String, JsonNode> k : properties(item).entrySet()) {
+                lines.add(indent + k.getKey() + ": <" + type(k.getValue()) + ">"
+                          + comment(describe(k.getValue()), null));
+                indent = "      ";
+            }
+        }
+        JsonObject answer = new JsonObject();
+        answer.put("kind", NAME);
+        answer.put("page", "configuration");
+        answer.put("description", "A key of the test next to endpoints: and actions:. Each bean is made from its class"
+                                  + " with the properties set by its setters, and is used by its name, such as"
+                                  + " connectionFactory: artemisCF of a jms endpoint.");
+        answer.put("yaml", String.join("\n", lines) + "\n");
+        answer.put("example", CONFIGURATION_EXAMPLE);
+        answer.put("classpathNote", "The class of a bean must be on the classpath of camel test run. The Citrus"
+                                    + " module of an endpoint comes by itself, other classes do not: name their Maven"
+                                    + " artifact on a line at the top of the test, # deps:"
+                                    + " <groupId>:<artifactId>:<version> (several separated by commas). Citrus has no"
+                                    + " JMS client of its own: a test of an Artemis broker needs # deps: "
+                                    + BEAN_CLIENTS.get("org.apache.activemq.artemis."));
+        return answer;
     }
 
     /**
@@ -358,6 +500,12 @@ public final class CitrusTestDocs {
         if (entry != null) {
             answer.put("module", entry.path("module").asString(""));
         }
+        if (endpointKeys(path.get(0)).contains("connectionFactory")) {
+            answer.put("connectionFactoryNote", CONNECTION_FACTORY_NOTE);
+        }
+        if ("kafka".equals(path.get(0))) {
+            answer.put("selectNote", KAFKA_SELECT_NOTE);
+        }
         if (!advanced.isEmpty()) {
             answer.put("advancedKeys", new JsonArray(advanced));
             answer.put("advancedHint", "includeOptions=all shows the advanced keys too");
@@ -481,6 +629,8 @@ public final class CitrusTestDocs {
         answer.put("endpointsHint", "camel_catalog_doc name=citrus-test docPage=endpoints lists the endpoint types a"
                                     + " test can declare (kafka, jms, http...); docPage=endpoints:kafka gives the keys"
                                     + " of one");
+        answer.put("configurationHint", "camel_catalog_doc name=citrus-test docPage=configuration gives the beans of a"
+                                        + " test, such as the connection factory of a jms endpoint");
         answer.put("examplesHint", "camel_catalog_examples filter=citrus lists the example projects with a Citrus test"
                                    + " (test/ has it)");
         return answer;
@@ -541,6 +691,13 @@ public final class CitrusTestDocs {
         answer.put("yaml", yaml.toString());
         answer.put("note", "An item of actions: (or of finally:). Each key with its type and description; write the"
                            + " values, not the <type>. Text values in quotes.");
+        if ("openapi".equals(path.get(0))) {
+            answer.put("openapiNote", OPENAPI_NOTE);
+        } else if ("receive".equals(path.get(0))) {
+            answer.put("selectNote", KAFKA_SELECT_NOTE);
+        } else if (path.size() >= 3 && path.subList(0, 3).equals(List.of("camel", "cli", "run"))) {
+            answer.put("resourcesNote", RESOURCES_NOTE);
+        }
         if (cut) {
             answer.put("cut", "the YAML is cut at " + MAX_LINES + " lines");
         }

@@ -71,7 +71,7 @@ class KubernetesExportTest extends KubernetesExportBaseTestSupport {
     @MethodSource("runtimeProvider")
     public void shouldGenerateProject(RuntimeType rt) throws Exception {
         // the backslash is to simulate the windows file separator, related to CAMEL-22776
-        // as the ExportBaseCommand uses Paths.get to read the file it also sets the backslash
+        // as the Export command uses Paths.get to read the file it also sets the backslash
         KubernetesExport command = createCommand(new String[] { "classpath:myapp\\route.yaml" },
                 "--gav=examples:route:1.0.0", "--runtime=" + rt.runtime());
         int exit = command.doCall();

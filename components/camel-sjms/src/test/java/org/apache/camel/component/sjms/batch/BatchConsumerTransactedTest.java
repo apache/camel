@@ -43,6 +43,8 @@ public class BatchConsumerTransactedTest extends JmsTestSupport {
     private static final String ROUTE_ID_CLIENT_ACK = "client-ack";
     private static final String ROUTE_ID_AUTO_ACK = "auto-ack";
     private static final String MESSAGE_TEXT = "Message %d";
+    // the batches of these tests are complete by size: a short interval would dispatch a partial batch on a slow machine
+    private static final int LONG_BATCH_INTERVAL = 60000;
 
     @Test
     public void testClientAcknowledged() throws Exception {
@@ -106,13 +108,13 @@ public class BatchConsumerTransactedTest extends JmsTestSupport {
     @Override
     protected RoutesBuilder[] createRouteBuilders() {
         return new RoutesBuilder[] {
-                createBatchRoute(QUEUE_NAME_TEMPLATE, ROUTE_ID_SESSION_TX, 5, 1000,
+                createBatchRoute(QUEUE_NAME_TEMPLATE, ROUTE_ID_SESSION_TX, 5, LONG_BATCH_INTERVAL,
                         true, null, 1,
                         new ThrowExceptionProcessor(), null),
-                createBatchRoute(QUEUE_NAME_TEMPLATE, ROUTE_ID_CLIENT_ACK, 5, 1000,
+                createBatchRoute(QUEUE_NAME_TEMPLATE, ROUTE_ID_CLIENT_ACK, 5, LONG_BATCH_INTERVAL,
                         false, "CLIENT_ACKNOWLEDGE", 1,
                         new ThrowExceptionProcessor(), null),
-                createBatchRoute(QUEUE_NAME_TEMPLATE, ROUTE_ID_AUTO_ACK, 5, 1000,
+                createBatchRoute(QUEUE_NAME_TEMPLATE, ROUTE_ID_AUTO_ACK, 5, LONG_BATCH_INTERVAL,
                         false, "AUTO_ACKNOWLEDGE", 1,
                         new ThrowExceptionProcessor(), null)
         };

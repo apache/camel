@@ -38,9 +38,10 @@ The `action` option of the endpoint, such as `pgvector:myTable?action=SIMILARITY
 - `CREATE_TABLE` - Creates the pgvector extension and a table with columns: id, text_content, metadata, embedding
 - `CREATE_INDEX` - Creates an HNSW index on the embedding column for faster approximate nearest neighbor search. The index uses the distance type configured on the endpoint (default: COSINE)
 - `DROP_TABLE` - Drops the table
-- `UPSERT` - Inserts or updates a vector record. The body is the vector: a List of numbers, such as a `List<Float>` or the `List<Double>` a JSON array unmarshals to, or a `float[]` or `double[]`; each number is converted to a float, and another body fails. Set `CamelPgVectorRecordId` for the ID (auto-generated UUID if not set), `CamelPgVectorTextContent` for text, and `CamelPgVectorMetadata` for metadata
-- `DELETE` - Deletes a record by `CamelPgVectorRecordId`
-- `SIMILARITY_SEARCH` - Searches for similar vectors. The body is the query vector, of the same types as for `UPSERT`. Set `CamelPgVectorQueryTopK` for max results (default 3). Optionally set `CamelPgVectorFilter` with a SQL WHERE clause to filter results (e.g., `text_content LIKE '%hello%'`). Returns a `List<Map<String, Object>>` with keys: id, text_content, metadata, distance
+- `UPSERT` - Inserts or updates a vector record. The body is the vector: a List of numbers, such as a `List<Float>` or the `List<Double>` a JSON array unmarshals to, or a `float[]` or `double[]`; each number is converted to a float, and another body fails. Set `CamelPgVectorRecordId` for the ID (auto-generated UUID if not set), `CamelPgVectorTextContent` for text, and `CamelPgVectorMetadata` for metadata. Returns the ID as a `String`. A `List` of vectors is a batch, which stores several records in one transaction, see <<_batch_upsert,Batch UPSERT>>
+- `DELETE` - Deletes a record by `CamelPgVectorRecordId`. Returns a `Boolean`, `false` when no record had the ID
+- `DELETE_BY_FILTER` - Deletes the records that the SQL predicate of the `deleteFilter` endpoint option matches, with the values of `CamelPgVectorFilterParams` bound to its `?` placeholders. Returns the number of deleted records as an `Integer`. A missing or blank predicate fails rather than deleting every record, and so does the `CamelPgVectorFilter` header, see <<_delete_by_filter,Delete by filter>>
+- `SIMILARITY_SEARCH` - Searches for similar vectors. The body is the query vector, of the same types as the single vector of `UPSERT`: a batch fails. Set `CamelPgVectorQueryTopK` for max results (default 3). Optionally set `CamelPgVectorFilter` with a SQL WHERE clause to filter results (e.g., `text_content LIKE '%hello%'`). Returns a `List<Map<String, Object>>` with keys: id, text_content, metadata, distance
 
 == Defaults
 
@@ -63,12 +64,141 @@ from("direct:search")
     .to("pgvector:documents");
 ----
 
+== Batch UPSERT
+
+`UPSERT` also takes the vectors of several records in one message, such as the embeddings of all the chunks of a
+document, and writes them as one JDBC batch in one transaction: either every record is stored, or none. The body is
+then a batch: a `List` of vectors, each a `List` of numbers, a `float[]` or a `double[]`, such as the
+`List<List<Float>>` that the xref:openai-component.adoc[OpenAI] component returns for several texts, or the
+`List<float[]>` of xref:spring-ai-embeddings-component.adoc[Spring AI Embeddings]. The ID, text and metadata of each
+record are at the same index of `List` headers:
+
+[cols="1,3",options="header"]
+|===
+| Header | Value
+
+| `CamelPgVectorRecordIds`
+| The IDs of the records, of at most 36 characters. A missing header, or a `null` element, gets a random UUID. The IDs
+must be distinct.
+
+| `CamelPgVectorTextContents`
+| The texts of the records, such as the chunks that were embedded. A `null` element stores no text.
+
+| `CamelPgVectorMetadatas`
+| The metadata of the records. A record whose element is `null` takes the `CamelPgVectorMetadata` header, if set.
+|===
+
+Each of these headers that is set must have one element per vector: otherwise `UPSERT` fails before it takes a
+connection. The `CamelPgVectorMetadata` header is the metadata of every record that has none of its own, such as the
+source of all the chunks of a document. A batch with the `CamelPgVectorRecordId` or the `CamelPgVectorTextContent`
+header of a single record fails, also a batch of one: otherwise the ID of that header would not be used, and each
+ingest of the record would add one with a new ID. Set `CamelPgVectorRecordIds` and `CamelPgVectorTextContents`
+instead.
+
+After the commit, the body is the `List<String>` of the IDs of the records, in the order of the vectors.
+
+The generated IDs are new on each call. When the connection to the database is lost during the commit, the exchange
+fails even if the database committed, and a redelivery stores the records again with other IDs. A route that redelivers
+can set IDs that it can compute again, such as the name of the document and the index of the chunk, so that a
+redelivery updates the same records.
+
+When the connection of the `DataSource` is not in auto-commit mode, such as in a JTA or Spring transaction, the batch
+joins that transaction and does not commit it, as the other actions do: the owner of the transaction commits it. So,
+unless a transaction manager commits them, the `DataSource` must give connections in auto-commit mode, which is the
+default of JDBC and of the connection pools.
+
+The shape of the body tells a batch from a single vector, never a header:
+
+- a `List` of numbers, a `float[]` and a `double[]` are a single vector, whatever their size, and `UPSERT` returns its
+ID as a `String`;
+- a `List` that holds a vector is a batch, also when it holds only one: `UPSERT` returns a `List` of one ID;
+- an empty `List` is a vector without dimensions, which PostgreSQL rejects, not an empty batch.
+
+A single vector with one of the `List` headers fails, rather than storing the record without the ID, text or metadata
+of that header. This happens with the xref:openai-component.adoc[OpenAI] component, which returns a single vector, not
+a `List` of one, for a `List` of one text: put the vector in a `List`, as the example of
+<<_ingesting_the_chunks_of_a_document,Ingesting the chunks of a document>> does.
+
+== Delete by filter
+
+`DELETE_BY_FILTER` deletes the records that a SQL predicate matches, such as the chunks of the version of a document
+that was ingested before. An `UPSERT` with stable IDs per chunk replaces the chunks that the new version still has, but
+leaves the others behind, so delete them first. The predicate is the `deleteFilter` option of the endpoint, with the
+values of its `?` placeholders in the `CamelPgVectorFilterParams` header, a `List` or an array. The body becomes the
+number of deleted records as an `Integer`, `0` when none matched.
+
+The predicate is part of the route, as no header can set an endpoint option: only the values of its placeholders come
+from the message. In an endpoint URI, write it on one line as `RAW(...)`, which keeps its spaces, quotes and `?` as
+they are. Camel joins the lines of a URI written on several lines without a separator, so a predicate on several lines
+would change.
+
+`DELETE_BY_FILTER` fails before it takes a connection, and deletes nothing:
+
+- when the `deleteFilter` option is missing or blank, rather than deleting every record of the table. An endpoint with
+`action=DELETE_BY_FILTER` and no `deleteFilter` fails to start;
+- when the `CamelPgVectorFilter` header is set, also to `null`, such as for a `SIMILARITY_SEARCH` before it in the
+route: remove the header. `DELETE_BY_FILTER` never takes its predicate from a header.
+
+Any other predicate deletes every record it matches, which can be every record of the table. `DELETE` still deletes
+one record by its `CamelPgVectorRecordId`, and returns a `Boolean`.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:delete-document")
+    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.DELETE_BY_FILTER)
+    .setHeader(PgVectorHeaders.FILTER_PARAMS).simple("${list(${header.CamelFileName})}")
+    .to("pgvector:documents?deleteFilter=RAW(metadata::jsonb->>'source' = ?)")
+    .log("Deleted ${body} chunks");
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:delete-document
+      steps:
+        - setHeader:
+            name: CamelPgVectorAction
+            expression:
+              constant:
+                expression: DELETE_BY_FILTER
+        - setHeader:
+            name: CamelPgVectorFilterParams
+            expression:
+              simple:
+                expression: "${list(${header.CamelFileName})}"
+        - to:
+            uri: pgvector:documents
+            parameters:
+              deleteFilter: "RAW(metadata::jsonb->>'source' = ?)"
+        - log:
+            message: "Deleted ${body} chunks"
+----
+====
+
 == Security
 
-The `CamelPgVectorFilter` header value is appended directly as a SQL WHERE clause. When using
-static, developer-controlled filter expressions this is safe. However, *never pass untrusted user
-input directly as the filter value* without using parameterized queries (`?` placeholders with
-`CamelPgVectorFilterParams`), as this could lead to SQL injection.
+A SQL predicate is SQL: `SIMILARITY_SEARCH` appends the `CamelPgVectorFilter` header as the `WHERE` clause of its query,
+and `DELETE_BY_FILTER` the `deleteFilter` option as the `WHERE` clause of its `DELETE`, as they are. When using static,
+developer-controlled predicates this is safe. However, *never pass untrusted user input directly as a predicate*: set
+it in the route, and pass a value from a message only in `CamelPgVectorFilterParams`, whose values are bound to the `?`
+placeholders. Otherwise this could lead to SQL injection.
+
+`DELETE_BY_FILTER` takes its predicate only from the `deleteFilter` endpoint option, which no header can set, and fails
+when the `CamelPgVectorFilter` header is set, so a route cannot delete by a predicate that it copied from a message into
+a header. Do not build the `deleteFilter` option out of data of the message either, such as with `toD` and
+`${header.name}`: this could lead to the deletion of any record of the table.
+
+The default header filter strategy of Camel stops the sender of a message from setting `Camel*` headers, such as
+`CamelPgVectorFilter` and `CamelPgVectorAction`, on a consumer that uses it. A route that copies data of the message into
+these headers, such as with `setHeader` and an expression of a message header, gives their control to the sender. See
+the xref:manual::security-model.adoc[security model].
 
 == OpenAI Integration
 
@@ -155,6 +285,7 @@ YAML::
 This component provides data type transformers for xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] integration:
 
 - `pgvector:embeddings` - Transforms LangChain4j embedding output into a format suitable for the PGVector UPSERT action
+- `pgvector:batch-embeddings` - Transforms the LangChain4j embeddings of a `List` of texts, in the `CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers, into a <<_batch_upsert,batch UPSERT>>: the vectors become the body, as a `List<float[]>`, and the texts and the metadata of the text segments, as JSON objects, the `CamelPgVectorTextContents` and `CamelPgVectorMetadatas` headers. The IDs are the `CamelPgVectorRecordIds` header when the route sets it, otherwise random UUIDs
 - `pgvector:rag` - Transforms similarity search results into a `List<String>` for RAG pipelines
 
 [tabs]
@@ -168,6 +299,13 @@ from("direct:store")
     .to("langchain4j-embeddings:embed")
     .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
     .transformDataType(new DataType("pgvector:embeddings"))
+    .to("pgvector:myCollection");
+
+// Store the embeddings of a List of texts in one batch
+from("direct:store-batch")
+    .to("langchain4j-embeddings:embed")
+    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
+    .transformDataType(new DataType("pgvector:batch-embeddings"))
     .to("pgvector:myCollection");
 
 // Similarity search for RAG
@@ -201,6 +339,22 @@ YAML::
 
 - route:
     from:
+      uri: direct:store-batch
+      steps:
+        - to:
+            uri: langchain4j-embeddings:embed
+        - setHeader:
+            name: CamelPgVectorAction
+            expression:
+              constant:
+                expression: UPSERT
+        - transformDataType:
+            toType: "pgvector:batch-embeddings"
+        - to:
+            uri: pgvector:myCollection
+
+- route:
+    from:
       uri: direct:search
       steps:
         - to:
@@ -219,6 +373,116 @@ YAML::
 ----
 ====
 
+== Ingesting the chunks of a document
+
+A retrieval-augmented generation (RAG) pipeline splits each document into chunks, embeds them, and stores them. The
+route below embeds all the chunks of a document in one call to the xref:openai-component.adoc[OpenAI] component, and
+stores them in one <<_batch_upsert,batch UPSERT>>, with the name of the document in the metadata of every chunk. Before
+that, it deletes the chunks of the version of the document that was ingested before, by that name, so a shorter
+version leaves no chunk behind. The body is the `List` of the text chunks of one document, such as the output of a
+chunking step, and the `CamelFileName` header names the document.
+
+The `DELETE_BY_FILTER` and the `UPSERT` are two transactions: when the `UPSERT` fails, the document has no chunks until
+it is ingested again. Ingest the versions of a document one at a time: when two exchanges ingest the same file name at
+the same time, both can delete before either stores its chunks, and the chunks of both versions are kept.
+
+The example uses the `nomic-embed-text` model of Ollama, as the <<_openai_integration,OpenAI Integration>> above: set
+the `baseUrl` of the OpenAI component to the Ollama server, such as `http://localhost:11434/v1`, and create the table
+with `dimension=768`, the number of dimensions of the vectors of this model. With another model, use the number of
+dimensions of its vectors.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:ingest")
+    .setVariable("chunks", body())
+    // delete the chunks of the version of the document that was ingested before: the predicate is fixed, and only
+    // the name of the document comes from the message, as a bound value
+    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.DELETE_BY_FILTER)
+    .setHeader(PgVectorHeaders.FILTER_PARAMS).simple("${list(${header.CamelFileName})}")
+    .to("pgvector:documents?deleteFilter=RAW(metadata::jsonb->>'source' = ?)")
+    // embed all the chunks in one call
+    .setBody().variable("chunks")
+    .to("openai:embeddings?embeddingModel=nomic-embed-text")
+    // OpenAI returns a single vector, not a List of one, for a document of one chunk
+    .choice()
+        .when(simple("${header.CamelOpenAIEmbeddingCount} == 1"))
+            .setBody().simple("${list(${body})}")
+    .end()
+    // store all the chunks in one batch, with the name of the document as the metadata of each
+    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
+    .setHeader(PgVectorHeaders.TEXT_CONTENTS).variable("chunks")
+    .setHeader(PgVectorHeaders.METADATA).simple("{\"source\":\"${escape(json,${header.CamelFileName})}\"}")
+    .to("pgvector:documents");
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:ingest
+      steps:
+        - setVariable:
+            name: chunks
+            expression:
+              simple:
+                expression: "${body}"
+        - setHeader:
+            name: CamelPgVectorAction
+            expression:
+              constant:
+                expression: DELETE_BY_FILTER
+        - setHeader:
+            name: CamelPgVectorFilterParams
+            expression:
+              simple:
+                expression: "${list(${header.CamelFileName})}"
+        - to:
+            uri: pgvector:documents
+            parameters:
+              deleteFilter: "RAW(metadata::jsonb->>'source' = ?)"
+        - setBody:
+            expression:
+              simple:
+                expression: "${variable.chunks}"
+        - to:
+            uri: openai:embeddings
+            parameters:
+              embeddingModel: nomic-embed-text
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.CamelOpenAIEmbeddingCount} == 1"
+                steps:
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: "${list(${body})}"
+        - setHeader:
+            name: CamelPgVectorAction
+            expression:
+              constant:
+                expression: UPSERT
+        - setHeader:
+            name: CamelPgVectorTextContents
+            expression:
+              simple:
+                expression: "${variable.chunks}"
+        - setHeader:
+            name: CamelPgVectorMetadata
+            expression:
+              simple:
+                expression: '{"source":"${escape(json,${header.CamelFileName})}"}'
+        - to:
+            uri: pgvector:documents
+----
+====
 
 // component options: START
 include::partial$component-configure-options.adoc[]

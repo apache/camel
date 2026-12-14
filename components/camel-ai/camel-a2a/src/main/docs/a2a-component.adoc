@@ -36,7 +36,7 @@ Current Preview limitations:
 * Extended Agent Card / `GetExtendedAgentCard` is not implemented in this first release.
 * Consumers validate operation requests by default. Local-only examples in this page set `validateAuth=false`; network-exposed agents should use an agent card with `securitySchemes` and `securityRequirements` plus `apiKey`, `bearerToken`, or `oauthProfile` endpoint configuration.
 * The REST binding uses A2A custom-method paths containing colons, such as `/message:send`. These paths collide on Vert.x/platform-http. Use `protocolBinding=JSONRPC` with platform-http, or use `httpServerComponent=undertow` or `httpServerComponent=jetty` for REST custom-method routes.
-* Use Vert.x/platform-http, Undertow, or Jetty when clients need SSE events as they occur. For Netty HTTP buffering and event delivery, see <<HTTP Server Component Discovery>>.
+* Use Vert.x/platform-http, Undertow, or Jetty when clients need SSE events as they occur.
 * The default task store is in-memory and single-JVM. Register a custom `A2ATaskStore` for durable or cross-node task state.
 
 Maven users will need to add the following dependency to their `pom.xml`:
@@ -377,7 +377,7 @@ The built-in JSON-RPC consumer dispatches `SendMessage`, `SendStreamingMessage`,
 
 == Pluggable Authentication
 
-Authentication uses a strategy-per-scheme pattern via the `A2ASecuritySchemeHandler` SPI. One handler covers both producer (apply credentials) and consumer (validate credentials) for a given security scheme type.
+Authentication uses a strategy-per-scheme pattern via the `A2ASecuritySchemeHandler` SPI. Handlers apply producer credentials and validate consumer credentials. The producer handles mutual TLS during the HTTPS handshake.
 
 Default handlers:
 
@@ -402,33 +402,25 @@ Default handlers:
 | Same as OAuth2, stores OIDC discovery URL
 |===
 
-Override or extend by registering a custom handler bean:
+Register an `A2ASecuritySchemeHandler` bean to override the handler for its scheme type.
+For example, a route can supply its own bearer token provider while keeping the built-in consumer validation:
 
-._Java-only: implementing a custom A2ASecuritySchemeHandler_
 [source,java]
 ----
-@BindToRegistry("myCustomAuth")
-public class MutualTlsHandler implements A2ASecuritySchemeHandler {
-    public String schemeType() { return "mutualTls"; }
-
+context.getRegistry().bind("agentBearer", new HttpBearerSchemeHandler() {
+    @Override
     public void applyCredentials(Exchange exchange, SecurityScheme scheme,
             A2AConfiguration config, CamelContext context) {
-        // producer: the TLS handshake carries the client certificate,
-        // so this handler has no HTTP credential header to add
+        exchange.getMessage().setHeader(A2AConstants.HEADER_AUTHORIZATION,
+                "Bearer " + tokenProvider.get());
     }
-
-    public A2AUserProfile validateCredentials(Exchange exchange,
-            SecurityScheme scheme, A2AConfiguration config) {
-        // consumer: extract client certificate
-        return A2AUserProfile.fromMap(Map.of(
-                "scheme", "mutualTls",
-                "subject", "CN=client"));
-    }
-}
+});
 ----
 
-The producer sends only the `Authorization`, `Cookie` or `apiKey` header that a handler sets. A scheme without such a
-header, such as mutual TLS, cannot satisfy a security requirement of the card on the producer side.
+The producer copies only the credential header for the handler's scheme. It handles query API keys directly.
+For `mtls`, configure xref:others:a2a-producer.adoc[`sslContextParameters`] with the CA used to verify the agent and a client key.
+A registered `mtls` handler can validate the authenticated peer on the consumer side. Configure inbound client
+authentication on the underlying HTTP server.
 
 === Security Scheme Priority
 
@@ -439,7 +431,7 @@ When the agent card declares multiple security schemes, selection is based on co
 * `apiKey` configured → API key schemes tried first
 * No hint → schemes tried in agent card declaration order
 
-On the producer, the first matching handler applies credentials. On the consumer, all declared schemes are tried until one succeeds (or all fail with 401).
+The producer selects the first security requirement for which it can supply every credential. On the consumer, all declared schemes are tried until one succeeds (or all fail with 401).
 
 == Task State Machine
 
@@ -589,7 +581,7 @@ Tested behavior in this Preview release:
 
 * `camel-platform-http` / Vert.x - suitable for JSON-RPC agents (including SSE streaming) and serving the public agent card. REST custom-method paths containing colons can collide.
 * `camel-undertow` and `camel-jetty` - suitable for REST custom-method paths and real-time SSE streaming.
-* `camel-netty-http` - buffers the response until the stream ends by default. With the REST endpoint property `disableStreamCache=true`, a JSON-RPC client can receive event data incrementally, but the terminating blank line can wait for the next event, heartbeat, or end of stream. Reading the open stream occupies a Netty I/O thread while it waits for data.
+* `camel-netty-http` - not suited for SSE streaming: it buffers the response until the stream ends.
 
 == Data Format
 

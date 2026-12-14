@@ -30,10 +30,21 @@ final class ValidateJson {
     }
 
     static JsonObject file(String file, List<String> errors) {
+        return file(file, errors, List.of());
+    }
+
+    /**
+     * @param notes what works but is not right, such as a deprecated component or option: not errors, so the file stays
+     *              valid; the key is left out when there are none
+     */
+    static JsonObject file(String file, List<String> errors, List<String> notes) {
         JsonObject jo = new JsonObject();
         jo.put("valid", errors.isEmpty());
         jo.put("file", file);
         jo.put("errors", new JsonArray(errors));
+        if (notes != null && !notes.isEmpty()) {
+            jo.put("notes", new JsonArray(notes));
+        }
         return jo;
     }
 }

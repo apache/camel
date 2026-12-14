@@ -30,7 +30,7 @@ import java.util.stream.Stream;
 import org.apache.camel.NamedNode;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.impl.DefaultDumpRoutesStrategy;
 import org.apache.camel.java.in.JavaParseResult;

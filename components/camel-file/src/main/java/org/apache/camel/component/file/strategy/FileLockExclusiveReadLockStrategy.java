@@ -49,7 +49,14 @@ public class FileLockExclusiveReadLockStrategy extends MarkerFileExclusiveReadLo
 
     @Override
     public void prepareOnStartup(GenericFileOperations<File> operations, GenericFileEndpoint<File> endpoint) {
-        // noop
+        // the marker file this strategy writes when it acquires the lock can be left behind
+        // when the JVM stops during the route, so delete such orphans on startup the same way
+        // as the markerFile and changed read locks, unless readLockDeleteOrphanLockFiles is false.
+        // When no marker file is used there is nothing of ours to clean up, and a marker file
+        // in the directory may belong to another consumer.
+        if (isMarkerFile()) {
+            super.prepareOnStartup(operations, endpoint);
+        }
     }
 
     @Override

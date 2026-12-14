@@ -411,6 +411,39 @@ public interface AiToolEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether to validate tool arguments and structured results against
+         * their declared JSON Schemas.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * @param schemaValidationEnabled the value to set
+         * @return the dsl builder
+         */
+        default AiToolEndpointBuilder schemaValidationEnabled(Boolean schemaValidationEnabled) {
+            doSetProperty("schemaValidationEnabled", schemaValidationEnabled);
+            return this;
+        }
+        /**
+         * Whether to validate tool arguments and structured results against
+         * their declared JSON Schemas.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * @param schemaValidationEnabled the value to set
+         * @return the dsl builder
+         */
+        default AiToolEndpointBuilder schemaValidationEnabled(String schemaValidationEnabled) {
+            doSetProperty("schemaValidationEnabled", schemaValidationEnabled);
+            return this;
+        }
+        /**
          * When true, this route tool is eligible for tool search and is omitted
          * from the initial model request while the producer has tool search
          * enabled. When false, the tool stays directly visible to the model.

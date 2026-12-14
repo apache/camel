@@ -46,7 +46,7 @@ public final class XmlSignatureConstants {
               javaType = "String", applicableFor = SCHEME_SIGN)
     public static final String HEADER_CONTENT_REFERENCE_TYPE = "CamelXmlSignatureContentReferenceType";
     @Metadata(description = "The XML schema that the message body is validated against while it is parsed. Replaces the"
-                            + " schemaResourceUri option.",
+                            + " schemaResourceUri option. Used only when the allowSchemaFromHeader option is enabled.",
               javaType = "String")
     public static final String HEADER_SCHEMA_RESOURCE_URI = "CamelXmlSignatureSchemaResourceUri";
     @Metadata(description = "A java.util.List of javax.xml.crypto.dsig.spec.XPathFilterParameterSpec that selects the ID"

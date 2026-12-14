@@ -48,7 +48,12 @@ public final class JdbcHelper {
             properties.put(name, value);
         }
         try {
-            PropertyBindingSupport.bindProperties(camelContext, answer, properties);
+            // the values are data read from the database, not endpoint options: set them as given (converted to the
+            // type of the property), without resolving property placeholders or # references in them
+            PropertyBindingSupport.build()
+                    .withReference(false)
+                    .withPlaceholder(false)
+                    .bind(camelContext, answer, properties);
         } catch (Exception e) {
             throw new SQLException("Error setting properties on output class " + outputClass, e);
         }

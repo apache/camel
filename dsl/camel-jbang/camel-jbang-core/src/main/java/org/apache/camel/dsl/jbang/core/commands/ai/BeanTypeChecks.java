@@ -28,9 +28,9 @@ import java.util.regex.Pattern;
 import org.apache.camel.support.PropertyBindingSupport;
 import org.apache.camel.util.StringHelper;
 
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.countLeadingSpaces;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.stripComment;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.unquote;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.countLeadingSpaces;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.stripComment;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.unquote;
 
 /**
  * Checks how each bean declared under {@code beans:} is created, for the classes the validator can load (the JDK and

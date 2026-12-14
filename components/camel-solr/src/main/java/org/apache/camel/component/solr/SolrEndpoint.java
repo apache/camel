@@ -44,7 +44,7 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.URISupport;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.impl.HttpJdkSolrClient;
-import org.apache.solr.client.solrj.impl.HttpSolrClientBase;
+import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -65,7 +65,7 @@ import org.slf4j.LoggerFactory;
            producerOut = @BodyType(value = Carrier.MAP,
                                    description = "The response of Solr as a Map (a SimpleOrderedMap) with the responseHeader"
                                                  + " and, for a search, the documents under response as a SolrDocumentList."
-                                                 + " Convert it to a QueryResponse or a SolrPingResponse to read it with"
+                                                 + " Convert it to a QueryResponse or a HealthCheckResponse to read it with"
                                                  + " SolrJ"))
 public class SolrEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
@@ -222,7 +222,7 @@ public class SolrEndpoint extends DefaultEndpoint implements EndpointServiceLoca
     }
 
     protected static boolean isProcessAsync(SolrClient solrClient, SolrConfiguration configuration) {
-        if (!(solrClient instanceof HttpSolrClientBase)) {
+        if (!(solrClient instanceof HttpSolrClient)) {
             return false;
         }
         return configuration.isAsync();
