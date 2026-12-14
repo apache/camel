@@ -120,7 +120,9 @@ final class PemKeyStoreParser {
                 throw new IOException("PEM resource contains content outside PEM blocks");
             }
             if (certificateBytes.isEmpty()) {
-                throw new IOException("PEM private-key material must include at least one X.509 certificate");
+                throw new IOException(privateKeyBytes != null
+                        ? "PEM private-key material must include at least one X.509 certificate"
+                        : "PEM resource does not contain any X.509 certificates");
             }
 
             CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
