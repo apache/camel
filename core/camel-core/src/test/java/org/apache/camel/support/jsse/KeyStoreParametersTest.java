@@ -29,6 +29,7 @@ import java.security.Key;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchProviderException;
+import java.security.UnrecoverableKeyException;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.security.interfaces.RSAPrivateCrtKey;
@@ -41,9 +42,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLSocket;
+import javax.net.ssl.X509KeyManager;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -525,6 +528,58 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
         assertNotNull(loaded.getKey(PemKeyStoreParser.KEY_ALIAS, "store-password".toCharArray()));
         assertFalse(parameters.toString().contains(encoded));
         assertTrue(parameters.toString().contains("pem-base64:********"));
+    }
+
+    @Test
+    public void testEmptyKeyPasswordOverridesKeystorePasswordFallback() throws Exception {
+        KeyStore fixture = loadPemFixtureKeyStore();
+        char[] fixturePassword = "changeit".toCharArray();
+
+        Key fixtureKey = fixture.getKey(PemKeyStoreParser.KEY_ALIAS, fixturePassword);
+        Certificate[] certificateChain = fixture.getCertificateChain(PemKeyStoreParser.KEY_ALIAS);
+
+        assertNotNull(fixtureKey);
+        assertNotNull(certificateChain);
+
+        String storePassword = "store-password";
+        char[] storePasswordChars = storePassword.toCharArray();
+
+        for (String type : new String[] { "JKS", "PKCS12" }) {
+            // The store has its own password, but the private-key entry has an empty password.
+            KeyStore source = KeyStore.getInstance(type);
+            source.load(null, storePasswordChars);
+            source.setKeyEntry("server", fixtureKey, new char[0], certificateChain);
+
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            source.store(output, storePasswordChars);
+
+            KeyStoreParameters parameters = new KeyStoreParameters();
+            parameters.setType(type);
+            parameters.setPassword(storePassword);
+            parameters.setResource(
+                    "base64:" + Base64.getEncoder().encodeToString(output.toByteArray()));
+
+            KeyManagersParameters keyManagersParameters = new KeyManagersParameters();
+            keyManagersParameters.setKeyStore(parameters);
+
+            // Without an explicit keyPassword, the store-password fallback is used.
+            try {
+                keyManagersParameters.createKeyManagers();
+                fail(type + " must not recover an empty-password key using the store password");
+            } catch (UnrecoverableKeyException expected) {
+                // Expected: the key entry is protected with an empty password.
+            }
+
+            // An explicit empty keyPassword must override the store-password fallback.
+            keyManagersParameters.setKeyPassword("");
+            KeyManager[] managers = keyManagersParameters.createKeyManagers();
+
+            assertEquals(1, managers.length);
+            assertTrue(managers[0] instanceof X509KeyManager);
+            assertNotNull(
+                    ((X509KeyManager) managers[0]).getPrivateKey("server"),
+                    type + " must recover the private key with an explicit empty keyPassword");
+        }
     }
 
     @Test
