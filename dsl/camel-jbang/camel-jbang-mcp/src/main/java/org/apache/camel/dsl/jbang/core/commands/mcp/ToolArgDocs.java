@@ -34,7 +34,7 @@ final class ToolArgDocs {
               + " version";
 
     /** Multi-runtime version selector; for quarkus use the Quarkus Platform version. */
-    static final String VERSION_QUERY = "Version: main/spring-boot uses Camel version (e.g., 4.17.0); "
+    static final String VERSION_QUERY = "Version: main/spring-boot uses Camel version (<major>.<minor>.<patch>); "
                                         + "quarkus uses Quarkus Platform version (e.g., 3.31.3) "
                                         + "from camel_version_list quarkusVersion. Defaults to catalog version.";
 

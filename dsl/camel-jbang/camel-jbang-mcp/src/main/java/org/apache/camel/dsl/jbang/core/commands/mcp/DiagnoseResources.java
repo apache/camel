@@ -75,7 +75,7 @@ public class DiagnoseResources {
                       name = "camel_error_exception_catalog_versioned",
                       title = "Camel Exception Catalog (Versioned)",
                       description = "Registry of all known Camel exceptions with documentation links resolved "
-                                    + "for a specific Camel version (e.g., '4.18.x', '4.14.x'). "
+                                    + "for a specific Camel version ('<major>.<minor>.x'). "
                                     + "Use 'next' for the latest development docs.",
                       mimeType = "application/json")
     public TextResourceContents exceptionCatalogVersioned(
@@ -137,7 +137,7 @@ public class DiagnoseResources {
                       name = "camel_error_exception_detail_versioned",
                       title = "Exception Detail (Versioned)",
                       description = "Full diagnostic detail for a specific Camel exception with documentation links "
-                                    + "resolved for a specific Camel version (e.g., '4.18.x', '4.14.x'). "
+                                    + "resolved for a specific Camel version ('<major>.<minor>.x'). "
                                     + "Use 'next' for the latest development docs.",
                       mimeType = "application/json")
     public TextResourceContents exceptionDetailVersioned(
