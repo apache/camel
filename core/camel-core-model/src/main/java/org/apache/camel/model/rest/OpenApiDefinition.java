@@ -149,7 +149,7 @@ public class OpenApiDefinition extends OptionalIdentifiedDefinition<OpenApiDefin
     // -------------------------------------------------------------------------
 
     /**
-     * Path to the OpenApi specification file.
+     * Path to the OpenAPI specification file.
      */
     public OpenApiDefinition specification(String specification) {
         this.specification = specification;
@@ -157,8 +157,8 @@ public class OpenApiDefinition extends OptionalIdentifiedDefinition<OpenApiDefin
     }
 
     /**
-     * Whether to enable api-doc that exposes the OpenAPI specification file as a REST endpoint. This allows clients to
-     * obtain the specification from the running Camel application.
+     * Context path for exposing the OpenAPI specification file as a REST endpoint, allowing clients to obtain the
+     * specification from the running application.
      */
     public OpenApiDefinition apiContextPath(String apiContextPath) {
         this.apiContextPath = apiContextPath;
@@ -166,8 +166,8 @@ public class OpenApiDefinition extends OptionalIdentifiedDefinition<OpenApiDefin
     }
 
     /**
-     * Whether to disable the OpenAPI entirely. Once the OpenAPI has been disabled then it cannot be enabled later at
-     * runtime.
+     * Whether to disable all the REST services from the OpenAPI contract from the route during build time. Once an REST
+     * service has been disabled then it cannot be enabled later at runtime.
      */
     public OpenApiDefinition disabled(String disabled) {
         this.disabled = disabled;
@@ -175,8 +175,8 @@ public class OpenApiDefinition extends OptionalIdentifiedDefinition<OpenApiDefin
     }
 
     /**
-     * Whether to disable the OpenAPI entirely. Once the OpenAPI has been disabled then it cannot be enabled later at
-     * runtime.
+     * Whether to disable all the REST services from the OpenAPI contract from the route during build time. Once an REST
+     * service has been disabled then it cannot be enabled later at runtime.
      */
     public OpenApiDefinition disabled(boolean disabled) {
         this.disabled = disabled ? "true" : "false";
@@ -184,8 +184,8 @@ public class OpenApiDefinition extends OptionalIdentifiedDefinition<OpenApiDefin
     }
 
     /**
-     * Whether to disable the OpenAPI entirely. Once the OpenAPI has been disabled then it cannot be enabled later at
-     * runtime.
+     * Whether to disable all the REST services from the OpenAPI contract from the route during build time. Once an REST
+     * service has been disabled then it cannot be enabled later at runtime.
      */
     public OpenApiDefinition disabled() {
         return disabled(true);
@@ -229,7 +229,7 @@ public class OpenApiDefinition extends OptionalIdentifiedDefinition<OpenApiDefin
     }
 
     /**
-     * Sets the id of the route
+     * The route id.
      */
     public OpenApiDefinition routeId(String routeId) {
         this.routeId = routeId;

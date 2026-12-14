@@ -82,7 +82,12 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     private String aggregationStrategyMethodAllowNull;
     @Deprecated(since = "4.7.0")
     @XmlAttribute
-    @Metadata(label = "advanced", javaType = "java.lang.Boolean")
+    @Metadata(label = "advanced", javaType = "java.lang.Boolean",
+              description = "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice"
+                            + " that this would require the implementation of AggregationStrategy to be implemented as"
+                            + " thread-safe. By default this is false meaning that Camel synchronizes the call to the"
+                            + " aggregate method. Though in some use-cases this can be used to achieve higher performance when"
+                            + " the AggregationStrategy is implemented as thread-safe.")
     private String parallelAggregate;
     @XmlAttribute
     @Metadata(javaType = "java.lang.Boolean",
@@ -98,19 +103,22 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     @Metadata(javaType = "java.lang.Boolean",
               description = "When enabled then the splitter splits the original message on-demand,"
                             + " and each split message is processed one by one. This reduces memory usage"
-                            + " as the splitter does not split all messages first.")
+                            + " as the splitter does not split all messages first."
+                            + " In streaming mode the total size (exchange property CamelSplitSize) is only known on the last split message, and replies are aggregated in the order they come back.")
     private String streaming;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
               description = "If enabled then stops further split processing if an exception or failure occurred"
                             + " during processing of a split message, and the caused exception will be thrown."
+                            + " It also stops when the exception was handled by the error handler, such as by onException."
                             + " The default behavior is to not stop but continue processing till the end.")
     private String stopOnException;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.time.Duration", defaultValue = "0",
               description = "Total timeout in millis when using parallel processing."
                             + " If the splitter has not been able to process all replies within the given timeframe,"
-                            + " then the timeout triggers and the splitter breaks out and continues.")
+                            + " then the timeout triggers and the splitter breaks out and continues."
+                            + " Tasks that are still running when the timeout is reached may continue to run.")
     private String timeout;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.util.concurrent.ExecutorService",
@@ -128,22 +136,42 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
                             + " By default each split exchange has its own individual unit of work.")
     private String shareUnitOfWork;
     @XmlAttribute
-    @Metadata(label = "advanced", javaType = "java.lang.Integer")
+    @Metadata(label = "advanced", javaType = "java.lang.Integer",
+              description = "Groups N split messages into a single message with a java.util.List body. This allows"
+                            + " processing items in chunks instead of one at a time.")
     private String group;
     @XmlAttribute
-    @Metadata(label = "advanced", javaType = "java.lang.Double")
+    @Metadata(label = "advanced", javaType = "java.lang.Double",
+              description = "Sets the error threshold as a fraction (0.0-1.0) of failed items before aborting the split"
+                            + " operation. For example, 0.1 means abort if more than 10% of items fail. When the threshold is"
+                            + " exceeded, a org.apache.camel.CamelExchangeException is thrown. This option is mutually"
+                            + " exclusive with stopOnException. When set, individual item failures are tracked but processing"
+                            + " continues until the threshold is exceeded. Note: When combined with parallelProcessing, the"
+                            + " failure ratio may vary between runs because parallel items complete in non-deterministic"
+                            + " order. For deterministic abort behavior with parallel processing, prefer maxFailedRecords"
+                            + " (absolute count) over errorThreshold (ratio).")
     private String errorThreshold;
     @XmlAttribute
-    @Metadata(label = "advanced", javaType = "java.lang.Integer")
+    @Metadata(label = "advanced", javaType = "java.lang.Integer",
+              description = "Sets the maximum number of failed records before aborting the split operation. When the count"
+                            + " is exceeded, a org.apache.camel.CamelExchangeException is thrown. This option is mutually"
+                            + " exclusive with stopOnException. Can be combined with errorThreshold: processing aborts when"
+                            + " either threshold is exceeded.")
     private String maxFailedRecords;
     @XmlAttribute
-    @Metadata(label = "advanced", javaType = "org.apache.camel.resume.ResumeStrategy")
+    @Metadata(label = "advanced", javaType = "org.apache.camel.resume.ResumeStrategy",
+              description = "Sets a ResumeStrategy for resume-from-last-position support. The watermark key must also be"
+                            + " configured via watermarkKey.")
     private String resumeStrategy;
     @XmlAttribute
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Sets the key to use in the watermark store.")
     private String watermarkKey;
     @XmlAttribute
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "Sets a Simple expression to evaluate on each completed sub-exchange to determine the new"
+                            + " watermark value. When set, enables value-based watermarking instead of index-based. The"
+                            + " expression is evaluated using the Simple language.")
     private String watermarkExpression;
 
     public SplitDefinition() {
@@ -208,11 +236,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     // -------------------------------------------------------------------------
 
     /**
-     * Delimiter used in splitting messages. Can be turned off using the value <code>false</code>. To force not
-     * splitting then the delimiter can be set to <code>single</code> to use the value as a single list, this can be
-     * needed in some special situations.
-     * <p>
-     * The default value is comma.
+     * Delimiter used in splitting messages. Can be turned off using the value false. To force not splitting then the
+     * delimiter can be set to single to use the value as a single list. The default value is comma.
      *
      * @param  delimiter the delimiter
      * @return           the builder
@@ -233,9 +258,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Sets a reference to the AggregationStrategy to be used to assemble the replies from the split messages, into a
-     * single outgoing message from the Splitter. By default Camel will use the original incoming message to the
-     * splitter (leave it unchanged). You can also use a POJO as the AggregationStrategy
+     * Reference to the AggregationStrategy to assemble the replies from the split messages into a single outgoing
+     * message. By default Camel uses the original incoming message.
      */
     public SplitDefinition aggregationStrategy(String aggregationStrategy) {
         setAggregationStrategy(aggregationStrategy);
@@ -243,7 +267,7 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * This option can be used to explicit declare the method name to use, when using POJOs as the AggregationStrategy.
+     * The method name to use when using a POJO as the AggregationStrategy.
      *
      * @param  methodName the method name to call
      * @return            the builder
@@ -254,9 +278,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * If this option is false then the aggregate method is not used if there was no data to enrich. If this option is
-     * true then null values is used as the oldExchange (when no data to enrich), when using POJOs as the
-     * AggregationStrategy
+     * If true then null is used as the oldExchange when there is no data to aggregate, when using POJOs as the
+     * AggregationStrategy.
      *
      * @return the builder
      */
@@ -265,9 +288,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * If this option is false then the aggregate method is not used if there was no data to enrich. If this option is
-     * true then null values is used as the oldExchange (when no data to enrich), when using POJOs as the
-     * AggregationStrategy
+     * If true then null is used as the oldExchange when there is no data to aggregate, when using POJOs as the
+     * AggregationStrategy.
      *
      * @return the builder
      */
@@ -276,9 +298,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * If this option is false then the aggregate method is not used if there was no data to enrich. If this option is
-     * true then null values is used as the oldExchange (when no data to enrich), when using POJOs as the
-     * AggregationStrategy
+     * If true then null is used as the oldExchange when there is no data to aggregate, when using POJOs as the
+     * AggregationStrategy.
      *
      * @return the builder
      */
@@ -288,18 +309,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * If enabled then processing each split messages occurs concurrently. Note the caller thread will still wait until
-     * all messages has been fully processed, before it continues. It's only processing the sub messages from the
-     * splitter which happens concurrently.
-     *
-     * When parallel processing is enabled, then the Camel routing engin will continue processing using last used thread
-     * from the parallel thread pool. However, if you want to use the original thread that called the splitter, then
-     * make sure to enable the synchronous option as well.
-     *
-     * In parallel processing mode, you may want to also synchronous = true to force this EIP to process the sub-tasks
-     * using the upper bounds of the thread-pool. If using synchronous = false then Camel will allow its reactive
-     * routing engine to use as many threads as possible, which may be available due to sub-tasks using other
-     * thread-pools such as CompletableFuture.runAsync or others.
+     * If enabled then processing each split message occurs concurrently. The caller thread still waits until all
+     * messages are fully processed before it continues.
      *
      * @return the builder
      */
@@ -308,18 +319,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * If enabled then processing each split messages occurs concurrently. Note the caller thread will still wait until
-     * all messages has been fully processed, before it continues. It's only processing the sub messages from the
-     * splitter which happens concurrently.
-     *
-     * When parallel processing is enabled, then the Camel routing engin will continue processing using last used thread
-     * from the parallel thread pool. However, if you want to use the original thread that called the splitter, then
-     * make sure to enable the synchronous option as well.
-     *
-     * In parallel processing mode, you may want to also synchronous = true to force this EIP to process the sub-tasks
-     * using the upper bounds of the thread-pool. If using synchronous = false then Camel will allow its reactive
-     * routing engine to use as many threads as possible, which may be available due to sub-tasks using other
-     * thread-pools such as CompletableFuture.runAsync or others.
+     * If enabled then processing each split message occurs concurrently. The caller thread still waits until all
+     * messages are fully processed before it continues.
      *
      * @return the builder
      */
@@ -328,18 +329,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * If enabled then processing each split messages occurs concurrently. Note the caller thread will still wait until
-     * all messages has been fully processed, before it continues. It's only processing the sub messages from the
-     * splitter which happens concurrently.
-     *
-     * When parallel processing is enabled, then the Camel routing engin will continue processing using last used thread
-     * from the parallel thread pool. However, if you want to use the original thread that called the splitter, then
-     * make sure to enable the synchronous option as well.
-     *
-     * In parallel processing mode, you may want to also synchronous = true to force this EIP to process the sub-tasks
-     * using the upper bounds of the thread-pool. If using synchronous = false then Camel will allow its reactive
-     * routing engine to use as many threads as possible, which may be available due to sub-tasks using other
-     * thread-pools such as CompletableFuture.runAsync or others.
+     * If enabled then processing each split message occurs concurrently. The caller thread still waits until all
+     * messages are fully processed before it continues.
      *
      * @return the builder
      */
@@ -352,7 +343,7 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
      * If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would
      * require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
      * meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to
-     * archive higher performance when the AggregationStrategy is implemented as thread-safe.
+     * achieve higher performance when the AggregationStrategy is implemented as thread-safe.
      *
      * @return the builder
      */
@@ -365,7 +356,7 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
      * If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would
      * require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
      * meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to
-     * archive higher performance when the AggregationStrategy is implemented as thread-safe.
+     * achieve higher performance when the AggregationStrategy is implemented as thread-safe.
      *
      * @return the builder
      */
@@ -378,7 +369,7 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
      * If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would
      * require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
      * meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to
-     * archive higher performance when the AggregationStrategy is implemented as thread-safe.
+     * achieve higher performance when the AggregationStrategy is implemented as thread-safe.
      *
      * @return the builder
      */
@@ -389,8 +380,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Sets whether synchronous processing should be strictly used. When enabled then the same thread is used to
-     * continue routing after the split is complete, even if parallel processing is enabled.
+     * When enabled then the same thread is used to continue routing after the split is complete, even if parallel
+     * processing is enabled.
      *
      * @return the builder
      */
@@ -399,8 +390,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Sets whether synchronous processing should be strictly used. When enabled then the same thread is used to
-     * continue routing after the split is complete, even if parallel processing is enabled.
+     * When enabled then the same thread is used to continue routing after the split is complete, even if parallel
+     * processing is enabled.
      *
      * @return the builder
      */
@@ -409,8 +400,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Sets whether synchronous processing should be strictly used. When enabled then the same thread is used to
-     * continue routing after the split is complete, even if parallel processing is enabled.
+     * When enabled then the same thread is used to continue routing after the split is complete, even if parallel
+     * processing is enabled.
      *
      * @return the builder
      */
@@ -420,17 +411,10 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * When in streaming mode, then the splitter splits the original message on-demand, and each split message is
-     * processed one by one. This reduces memory usage as the splitter does not split all the messages first, but then
-     * we do not know the total size, and therefore the {@link org.apache.camel.Exchange#SPLIT_SIZE} is empty.
-     * <p>
-     * In non-streaming mode (default) the splitter will split each message first, to know the total size, and then
-     * process each message one by one. This requires to keep all the split messages in memory and therefore requires
-     * more memory. The total size is provided in the {@link org.apache.camel.Exchange#SPLIT_SIZE} header.
-     * <p>
-     * The streaming mode also affects the aggregation behavior. If enabled then Camel will process replies
-     * out-of-order, e.g. in the order they come back. If disabled, Camel will process replies in the same order as the
-     * messages were split.
+     * When enabled then the splitter splits the original message on-demand, and each split message is processed one by
+     * one. This reduces memory usage as the splitter does not split all messages first. In streaming mode the total
+     * size (exchange property CamelSplitSize) is only known on the last split message, and replies are aggregated in
+     * the order they come back.
      *
      * @return the builder
      */
@@ -439,17 +423,10 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * When in streaming mode, then the splitter splits the original message on-demand, and each split message is
-     * processed one by one. This reduces memory usage as the splitter does not split all the messages first, but then
-     * we do not know the total size, and therefore the {@link org.apache.camel.Exchange#SPLIT_SIZE} is empty.
-     * <p>
-     * In non-streaming mode (default) the splitter will split each message first, to know the total size, and then
-     * process each message one by one. This requires to keep all the split messages in memory and therefore requires
-     * more memory. The total size is provided in the {@link org.apache.camel.Exchange#SPLIT_SIZE} header.
-     * <p>
-     * The streaming mode also affects the aggregation behavior. If enabled then Camel will process replies
-     * out-of-order, e.g. in the order they come back. If disabled, Camel will process replies in the same order as the
-     * messages were split.
+     * When enabled then the splitter splits the original message on-demand, and each split message is processed one by
+     * one. This reduces memory usage as the splitter does not split all messages first. In streaming mode the total
+     * size (exchange property CamelSplitSize) is only known on the last split message, and replies are aggregated in
+     * the order they come back.
      *
      * @return the builder
      */
@@ -458,17 +435,10 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * When in streaming mode, then the splitter splits the original message on-demand, and each split message is
-     * processed one by one. This reduces memory usage as the splitter does not split all the messages first, but then
-     * we do not know the total size, and therefore the {@link org.apache.camel.Exchange#SPLIT_SIZE} is empty.
-     * <p>
-     * In non-streaming mode (default) the splitter will split each message first, to know the total size, and then
-     * process each message one by one. This requires to keep all the split messages in memory and therefore requires
-     * more memory. The total size is provided in the {@link org.apache.camel.Exchange#SPLIT_SIZE} header.
-     * <p>
-     * The streaming mode also affects the aggregation behavior. If enabled then Camel will process replies
-     * out-of-order, e.g. in the order they come back. If disabled, Camel will process replies in the same order as the
-     * messages were split.
+     * When enabled then the splitter splits the original message on-demand, and each split message is processed one by
+     * one. This reduces memory usage as the splitter does not split all messages first. In streaming mode the total
+     * size (exchange property CamelSplitSize) is only known on the last split message, and replies are aggregated in
+     * the order they come back.
      *
      * @return the builder
      */
@@ -478,14 +448,9 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Will now stop further processing if an exception or failure occurred during processing of an
-     * {@link org.apache.camel.Exchange} and the caused exception will be thrown.
-     * <p>
-     * Will also stop if processing the exchange failed (has a fault message) or an exception was thrown and handled by
-     * the error handler (such as using onException). In all situations the splitter will stop further processing. This
-     * is the same behavior as in pipeline, which is used by the routing engine.
-     * <p>
-     * The default behavior is to <b>not</b> stop but continue processing till the end
+     * If enabled then stops further split processing if an exception or failure occurred during processing of a split
+     * message, and the caused exception will be thrown. It also stops when the exception was handled by the error
+     * handler, such as by onException. The default behavior is to not stop but continue processing till the end.
      *
      * @return the builder
      */
@@ -494,14 +459,9 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Will now stop further processing if an exception or failure occurred during processing of an
-     * {@link org.apache.camel.Exchange} and the caused exception will be thrown.
-     * <p>
-     * Will also stop if processing the exchange failed (has a fault message) or an exception was thrown and handled by
-     * the error handler (such as using onException). In all situations the splitter will stop further processing. This
-     * is the same behavior as in pipeline, which is used by the routing engine.
-     * <p>
-     * The default behavior is to <b>not</b> stop but continue processing till the end
+     * If enabled then stops further split processing if an exception or failure occurred during processing of a split
+     * message, and the caused exception will be thrown. It also stops when the exception was handled by the error
+     * handler, such as by onException. The default behavior is to not stop but continue processing till the end.
      *
      * @return the builder
      */
@@ -510,14 +470,9 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Will now stop further processing if an exception or failure occurred during processing of an
-     * {@link org.apache.camel.Exchange} and the caused exception will be thrown.
-     * <p>
-     * Will also stop if processing the exchange failed (has a fault message) or an exception was thrown and handled by
-     * the error handler (such as using onException). In all situations the splitter will stop further processing. This
-     * is the same behavior as in pipeline, which is used by the routing engine.
-     * <p>
-     * The default behavior is to <b>not</b> stop but continue processing till the end
+     * If enabled then stops further split processing if an exception or failure occurred during processing of a split
+     * message, and the caused exception will be thrown. It also stops when the exception was handled by the error
+     * handler, such as by onException. The default behavior is to not stop but continue processing till the end.
      *
      * @return the builder
      */
@@ -537,8 +492,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Refers to a custom Thread Pool to be used for parallel processing. Notice if you set this option, then parallel
-     * processing is automatically implied, and you do not have to enable that option as well.
+     * Reference to a custom thread pool to use for parallel processing. Setting this option implies parallel
+     * processing.
      */
     @Override
     public SplitDefinition executorService(String executorService) {
@@ -559,8 +514,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Uses the {@link Processor} when preparing the {@link org.apache.camel.Exchange} to be sent. This can be used to
-     * deep-clone messages that should be sent, or any custom logic needed before the exchange is sent.
+     * Reference to a processor for preparing the exchange to be sent. Can be used to deep-clone messages that should be
+     * sent.
      *
      * @param  onPrepare reference to the processor to lookup in the {@link org.apache.camel.spi.Registry}
      * @return           the builder
@@ -571,11 +526,9 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Sets a total timeout specified in millis, when using parallel processing. If the Splitter hasn't been able to
-     * send and process all replies within the given timeframe, then the timeout triggers and the Splitter breaks out
-     * and continues. The timeout method is invoked before breaking out. If the timeout is reached with running tasks
-     * still remaining, certain tasks for which it is difficult for Camel to shut down in a graceful manner may continue
-     * to run. So use this option with a bit of care.
+     * Total timeout in millis when using parallel processing. If the splitter has not been able to process all replies
+     * within the given timeframe, then the timeout triggers and the splitter breaks out and continues. Tasks that are
+     * still running when the timeout is reached may continue to run.
      *
      * @param  timeout timeout in millis
      * @return         the builder
@@ -585,11 +538,9 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Sets a total timeout specified in millis, when using parallel processing. If the Splitter hasn't been able to
-     * send and process all replies within the given timeframe, then the timeout triggers and the Splitter breaks out
-     * and continues. The timeout method is invoked before breaking out. If the timeout is reached with running tasks
-     * still remaining, certain tasks for which it is difficult for Camel to shut down in a graceful manner may continue
-     * to run. So use this option with a bit of care.
+     * Total timeout in millis when using parallel processing. If the splitter has not been able to process all replies
+     * within the given timeframe, then the timeout triggers and the splitter breaks out and continues. Tasks that are
+     * still running when the timeout is reached may continue to run.
      *
      * @param  timeout timeout in millis
      * @return         the builder
@@ -600,9 +551,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Shares the {@link org.apache.camel.spi.UnitOfWork} with the parent and each of the sub messages. Splitter will by
-     * default not share unit of work between the parent exchange and each split exchange. This means each split
-     * exchange has its own individual unit of work.
+     * Shares the unit of work with the parent and each of the split messages. By default each split exchange has its
+     * own individual unit of work.
      *
      * @return the builder.
      */
@@ -611,9 +561,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Shares the {@link org.apache.camel.spi.UnitOfWork} with the parent and each of the sub messages. Splitter will by
-     * default not share unit of work between the parent exchange and each split exchange. This means each split
-     * exchange has its own individual unit of work.
+     * Shares the unit of work with the parent and each of the split messages. By default each split exchange has its
+     * own individual unit of work.
      *
      * @return the builder.
      */
@@ -622,9 +571,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Shares the {@link org.apache.camel.spi.UnitOfWork} with the parent and each of the sub messages. Splitter will by
-     * default not share unit of work between the parent exchange and each split exchange. This means each split
-     * exchange has its own individual unit of work.
+     * Shares the unit of work with the parent and each of the split messages. By default each split exchange has its
+     * own individual unit of work.
      *
      * @return the builder.
      */
@@ -634,8 +582,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Groups N split messages into a single message with a {@link java.util.List} body. This allows processing items in
-     * chunks instead of one at a time.
+     * Groups N split messages into a single message with a java.util.List body. This allows processing items in chunks
+     * instead of one at a time.
      *
      * @param  group the number of items per group
      * @return       the builder
@@ -645,8 +593,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Groups N split messages into a single message with a {@link java.util.List} body. This allows processing items in
-     * chunks instead of one at a time.
+     * Groups N split messages into a single message with a java.util.List body. This allows processing items in chunks
+     * instead of one at a time.
      *
      * @param  group the number of items per group
      * @return       the builder
@@ -659,14 +607,11 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     /**
      * Sets the error threshold as a fraction (0.0-1.0) of failed items before aborting the split operation. For
      * example, 0.1 means abort if more than 10% of items fail. When the threshold is exceeded, a
-     * {@link org.apache.camel.CamelExchangeException} is thrown.
-     * <p>
-     * This option is mutually exclusive with {@code stopOnException}. When set, individual item failures are tracked
-     * but processing continues until the threshold is exceeded.
-     * <p>
-     * <b>Note:</b> When combined with {@code parallelProcessing}, the failure ratio may vary between runs because
-     * parallel items complete in non-deterministic order. For deterministic abort behavior with parallel processing,
-     * prefer {@code maxFailedRecords} (absolute count) over {@code errorThreshold} (ratio).
+     * org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. When
+     * set, individual item failures are tracked but processing continues until the threshold is exceeded. Note: When
+     * combined with parallelProcessing, the failure ratio may vary between runs because parallel items complete in
+     * non-deterministic order. For deterministic abort behavior with parallel processing, prefer maxFailedRecords
+     * (absolute count) over errorThreshold (ratio).
      *
      * @param  errorThreshold the failure ratio threshold (0.0-1.0)
      * @return                the builder
@@ -678,10 +623,11 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     /**
      * Sets the error threshold as a fraction (0.0-1.0) of failed items before aborting the split operation. For
      * example, 0.1 means abort if more than 10% of items fail. When the threshold is exceeded, a
-     * {@link org.apache.camel.CamelExchangeException} is thrown.
-     * <p>
-     * This option is mutually exclusive with {@code stopOnException}. When set, individual item failures are tracked
-     * but processing continues until the threshold is exceeded.
+     * org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. When
+     * set, individual item failures are tracked but processing continues until the threshold is exceeded. Note: When
+     * combined with parallelProcessing, the failure ratio may vary between runs because parallel items complete in
+     * non-deterministic order. For deterministic abort behavior with parallel processing, prefer maxFailedRecords
+     * (absolute count) over errorThreshold (ratio).
      *
      * @param  errorThreshold the failure ratio threshold (0.0-1.0)
      * @return                the builder
@@ -693,10 +639,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
 
     /**
      * Sets the maximum number of failed records before aborting the split operation. When the count is exceeded, a
-     * {@link org.apache.camel.CamelExchangeException} is thrown.
-     * <p>
-     * This option is mutually exclusive with {@code stopOnException}. Can be combined with {@code errorThreshold} —
-     * processing aborts when either threshold is exceeded.
+     * org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. Can be
+     * combined with errorThreshold: processing aborts when either threshold is exceeded.
      *
      * @param  maxFailedRecords the maximum number of allowed failures
      * @return                  the builder
@@ -707,10 +651,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
 
     /**
      * Sets the maximum number of failed records before aborting the split operation. When the count is exceeded, a
-     * {@link org.apache.camel.CamelExchangeException} is thrown.
-     * <p>
-     * This option is mutually exclusive with {@code stopOnException}. Can be combined with {@code errorThreshold} —
-     * processing aborts when either threshold is exceeded.
+     * org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. Can be
+     * combined with errorThreshold: processing aborts when either threshold is exceeded.
      *
      * @param  maxFailedRecords the maximum number of allowed failures
      * @return                  the builder
@@ -754,7 +696,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Sets a reference to a {@link ResumeStrategy} in the registry.
+     * Sets a ResumeStrategy for resume-from-last-position support. The watermark key must also be configured via
+     * watermarkKey.
      *
      * @param  resumeStrategy reference to the strategy bean
      * @return                the builder
@@ -932,8 +875,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Groups N split messages into a single message with a {@link java.util.List} body. This allows processing items in
-     * chunks instead of one at a time.
+     * Groups N split messages into a single message with a java.util.List body. This allows processing items in chunks
+     * instead of one at a time.
      */
     public void setGroup(String group) {
         this.group = group;
@@ -944,7 +887,13 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Sets the error threshold as a fraction (0.0-1.0) of failed items before aborting the split operation.
+     * Sets the error threshold as a fraction (0.0-1.0) of failed items before aborting the split operation. For
+     * example, 0.1 means abort if more than 10% of items fail. When the threshold is exceeded, a
+     * org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. When
+     * set, individual item failures are tracked but processing continues until the threshold is exceeded. Note: When
+     * combined with parallelProcessing, the failure ratio may vary between runs because parallel items complete in
+     * non-deterministic order. For deterministic abort behavior with parallel processing, prefer maxFailedRecords
+     * (absolute count) over errorThreshold (ratio).
      */
     public void setErrorThreshold(String errorThreshold) {
         this.errorThreshold = errorThreshold;
@@ -955,7 +904,9 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Sets the maximum number of failed records before aborting the split operation.
+     * Sets the maximum number of failed records before aborting the split operation. When the count is exceeded, a
+     * org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. Can be
+     * combined with errorThreshold: processing aborts when either threshold is exceeded.
      */
     public void setMaxFailedRecords(String maxFailedRecords) {
         this.maxFailedRecords = maxFailedRecords;
@@ -970,7 +921,8 @@ public class SplitDefinition extends OutputExpressionNode implements ExecutorSer
     }
 
     /**
-     * Sets a reference to a {@link ResumeStrategy} in the registry for resume-from-last-position support.
+     * Sets a ResumeStrategy for resume-from-last-position support. The watermark key must also be configured via
+     * watermarkKey.
      */
     public void setResumeStrategy(String resumeStrategy) {
         this.resumeStrategy = resumeStrategy;

@@ -224,7 +224,7 @@ public class OcsfDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Class name of the OCSF event type to use when unmarshalling.
+         * Class name of the OCSF event type to use when unmarshalling. Defaults to OcsfEvent.
          */
         public Builder unmarshalTypeName(String unmarshalTypeName) {
             this.unmarshalTypeName = unmarshalTypeName;
@@ -232,9 +232,7 @@ public class OcsfDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To enable pretty printing output nicely formatted.
-         * <p>
-         * Is by default false.
+         * Whether to enable pretty printing output nicely formatted.
          */
         public Builder prettyPrint(String prettyPrint) {
             this.prettyPrint = prettyPrint;
@@ -242,9 +240,7 @@ public class OcsfDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To enable pretty printing output nicely formatted.
-         * <p>
-         * Is by default false.
+         * Whether to enable pretty printing output nicely formatted.
          */
         public Builder prettyPrint(boolean prettyPrint) {
             this.prettyPrint = Boolean.toString(prettyPrint);
@@ -261,7 +257,7 @@ public class OcsfDataFormat extends DataFormatDefinition {
 
         /**
          * Refers to a custom collection type to lookup in the registry to use. This option should rarely be used, but
-         * allows to use different collection types than java.util.Collection based as default.
+         * allows using different collection types than java.util.Collection based as default.
          */
         public Builder collectionTypeName(String collectionTypeName) {
             this.collectionTypeName = collectionTypeName;
@@ -274,7 +270,7 @@ public class OcsfDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To unmarshal to a List of OCSF events.
+         * Whether to unmarshal to a List of OCSF events.
          */
         public Builder useList(String useList) {
             this.useList = useList;
@@ -282,7 +278,7 @@ public class OcsfDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To unmarshal to a List of OCSF events.
+         * Whether to unmarshal to a List of OCSF events.
          */
         public Builder useList(boolean useList) {
             this.useList = Boolean.toString(useList);
@@ -290,9 +286,7 @@ public class OcsfDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * If enabled then the unmarshal type can be specified via the CamelOcsfUnmarshalType header.
-         * <p>
-         * This should only be enabled when desired to be used.
+         * Whether to allow the unmarshal type to be specified via the CamelOcsfUnmarshalType header.
          */
         public Builder allowUnmarshallType(String allowUnmarshallType) {
             this.allowUnmarshallType = allowUnmarshallType;
@@ -300,9 +294,7 @@ public class OcsfDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * If enabled then the unmarshal type can be specified via the CamelOcsfUnmarshalType header.
-         * <p>
-         * This should only be enabled when desired to be used.
+         * Whether to allow the unmarshal type to be specified via the CamelOcsfUnmarshalType header.
          */
         public Builder allowUnmarshallType(boolean allowUnmarshallType) {
             this.allowUnmarshallType = Boolean.toString(allowUnmarshallType);

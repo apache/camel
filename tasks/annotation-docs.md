@@ -210,15 +210,16 @@ two: check the module itself.
 | Area | Where | Javadoc only | Both | Done |
 |---|---|---|---|---|
 | Common endpoint options | `core/camel-support` | 0 | 47 | |
-| EIPs | `core/camel-core-model` | 9 | 249 | |
-| Data formats | `core/camel-core-model` (`model/dataformat`) | 1 | 316 | |
-| Languages | `core/camel-core-model` (`model/language`) | 0 | 46 | |
-| Other model classes (rest, error handlers, configuration) | `core/camel-core-model` | 0 | 80 | |
+| EIPs | `core/camel-core-model` | 9 | 249 | yes |
+| Data formats | `core/camel-core-model` (`model/dataformat`) | 1 | 316 | yes |
+| Languages | `core/camel-core-model` (`model/language`) | 0 | 46 | yes |
+| Other model classes (rest, error handlers, configuration) | `core/camel-core-model` | 0 | 80 | yes |
 | Camel Main options | `core/camel-main` | 435 | 6 | blocked: needs the tooling first (see below) |
 
-- In `camel-core-model` the options are described with `@Metadata(description)`, and the Javadoc of the "Both" column
-  is on the fluent builder methods of the Java DSL and of the data format builders. Put the text in
-  `@Metadata(description)` in the same way, and leave the builder Javadoc: the build step generates it later.
+- `camel-core-model` is done and builds with `camel.option.docs.strict=true`: the Javadoc of the fluent builder methods
+  of the Java DSL, and of the nested builders of the data formats and languages (such as `JsonDataFormat.Builder`), is
+  generated from `@Metadata(description)`. A text change in the model also changes the catalog, the XML and YAML DSL
+  schemas, and the JSON of the components of the data formats and languages: regenerate those as well.
 - Camel Main needs the tooling first: `PrepareCamelMainMojo` reads only the Javadoc of the setters. Take this row only
   after it reads `@Metadata(description)` on the fields of the `*ConfigurationProperties` classes.
 

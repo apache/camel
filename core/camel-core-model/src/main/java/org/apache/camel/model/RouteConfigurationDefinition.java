@@ -169,7 +169,7 @@ public class RouteConfigurationDefinition extends OptionalIdentifiedDefinition<R
     // -------------------------------------------------------------------------
 
     /**
-     * Sets the error handler to use, for routes that has not already been configured with an error handler.
+     * Error handler to use for routes that have not already been configured with an error handler.
      *
      * @param  ref reference to existing error handler
      * @return     the builder
@@ -195,8 +195,7 @@ public class RouteConfigurationDefinition extends OptionalIdentifiedDefinition<R
     }
 
     /**
-     * Sets the predicate of the precondition in simple language to evaluate in order to determine if this route
-     * configuration should be included or not.
+     * Predicate in simple language to evaluate whether this route configuration should be included or not.
      *
      * @param  precondition the predicate corresponding to the test to evaluate.
      * @return              the builder

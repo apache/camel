@@ -212,7 +212,7 @@ public class ZipFileDataFormat extends DataFormatDefinition {
 
         /**
          * If the zip file has more than one entry, setting this option to true, allows to get the iterator even if the
-         * directory is empty
+         * directory is empty.
          */
         public Builder allowEmptyDirectory(String allowEmptyDirectory) {
             this.allowEmptyDirectory = allowEmptyDirectory;
@@ -221,7 +221,7 @@ public class ZipFileDataFormat extends DataFormatDefinition {
 
         /**
          * If the zip file has more than one entry, setting this option to true, allows to get the iterator even if the
-         * directory is empty
+         * directory is empty.
          */
         public Builder allowEmptyDirectory(boolean allowEmptyDirectory) {
             this.allowEmptyDirectory = Boolean.toString(allowEmptyDirectory);
@@ -248,8 +248,7 @@ public class ZipFileDataFormat extends DataFormatDefinition {
 
         /**
          * Set the maximum decompressed size of a zip file (in bytes). The default value if not specified corresponds to
-         * 1 gigabyte. An IOException will be thrown if the decompressed size exceeds this amount. Set to -1 to disable
-         * setting a maximum decompressed size.
+         * 1 gigabyte. Set to -1 to disable setting a maximum decompressed size.
          *
          * @param maxDecompressedSize the maximum decompressed size of a zip file (in bytes)
          */
@@ -260,8 +259,7 @@ public class ZipFileDataFormat extends DataFormatDefinition {
 
         /**
          * Set the maximum decompressed size of a zip file (in bytes). The default value if not specified corresponds to
-         * 1 gigabyte. An IOException will be thrown if the decompressed size exceeds this amount. Set to -1 to disable
-         * setting a maximum decompressed size.
+         * 1 gigabyte. Set to -1 to disable setting a maximum decompressed size.
          *
          * @param maxDecompressedSize the maximum decompressed size of a zip file (in bytes)
          */
@@ -281,9 +279,9 @@ public class ZipFileDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The encryption method used to encrypt the zip file when a password is set (marshal only): AES (default) or
-         * ZIP_STANDARD. ZIP_STANDARD (ZipCrypto) is a legacy method with known weaknesses; prefer AES. When decrypting,
-         * the method is detected from the zip file. An unsupported value fails at startup.
+         * The encryption method used to encrypt the zip file when a password is set (marshal only). ZIP_STANDARD
+         * (ZipCrypto) is a legacy method with known weaknesses; prefer AES. When decrypting, the method is detected
+         * from the zip file. An unsupported value fails at startup.
          */
         public Builder encryptionMethod(String encryptionMethod) {
             this.encryptionMethod = encryptionMethod;
@@ -291,8 +289,8 @@ public class ZipFileDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The AES key strength in bits, 128 or 256 (default), used when encrypting with the AES method (marshal only).
-         * When decrypting, the key strength is detected from the zip file. An unsupported value fails at startup.
+         * The AES key strength in bits, used when encrypting with the AES method (marshal only). When decrypting, the
+         * key strength is detected from the zip file. An unsupported value fails at startup.
          */
         public Builder aesKeyStrength(String aesKeyStrength) {
             this.aesKeyStrength = aesKeyStrength;
@@ -300,8 +298,8 @@ public class ZipFileDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The AES key strength in bits, 128 or 256 (default), used when encrypting with the AES method (marshal only).
-         * When decrypting, the key strength is detected from the zip file. An unsupported value fails at startup.
+         * The AES key strength in bits, used when encrypting with the AES method (marshal only). When decrypting, the
+         * key strength is detected from the zip file. An unsupported value fails at startup.
          */
         public Builder aesKeyStrength(int aesKeyStrength) {
             this.aesKeyStrength = Integer.toString(aesKeyStrength);

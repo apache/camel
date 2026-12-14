@@ -213,7 +213,7 @@ public class TokenizerExpression extends SingleInputTypedExpressionDefinition {
         private String skipFirst;
 
         /**
-         * The (start) token to use as tokenizer, for example, you can use the new line token. You can use simple
+         * The (start) token to use as tokenizer, for example you can use the new line token. You can use simple
          * language as the token to support dynamic tokens.
          */
         public Builder token(String token) {
@@ -231,7 +231,7 @@ public class TokenizerExpression extends SingleInputTypedExpressionDefinition {
         }
 
         /**
-         * To inherit namespaces from a root/parent tag name when using XML, you can use simple language as the tag name
+         * To inherit namespaces from a root/parent tag name when using XML. You can use simple language as the tag name
          * to support dynamic names.
          */
         public Builder inheritNamespaceTagName(String inheritNamespaceTagName) {
@@ -241,8 +241,6 @@ public class TokenizerExpression extends SingleInputTypedExpressionDefinition {
 
         /**
          * If the token is a regular expression pattern.
-         * <p>
-         * The default value is false
          */
         public Builder regex(String regex) {
             this.regex = regex;
@@ -251,8 +249,6 @@ public class TokenizerExpression extends SingleInputTypedExpressionDefinition {
 
         /**
          * If the token is a regular expression pattern.
-         * <p>
-         * The default value is false
          */
         public Builder regex(boolean regex) {
             this.regex = Boolean.toString(regex);
@@ -276,9 +272,8 @@ public class TokenizerExpression extends SingleInputTypedExpressionDefinition {
         }
 
         /**
-         * Whether to include the tokens in the parts when using pairs
-         * <p>
-         * The default value is false
+         * Whether to include the tokens in the parts when using pairs. When including tokens then the endToken property
+         * must also be configured (to use pair mode).
          */
         public Builder includeTokens(String includeTokens) {
             this.includeTokens = includeTokens;
@@ -286,9 +281,8 @@ public class TokenizerExpression extends SingleInputTypedExpressionDefinition {
         }
 
         /**
-         * Whether to include the tokens in the parts when using pairs
-         * <p>
-         * The default value is false
+         * Whether to include the tokens in the parts when using pairs. When including tokens then the endToken property
+         * must also be configured (to use pair mode).
          */
         public Builder includeTokens(boolean includeTokens) {
             this.includeTokens = Boolean.toString(includeTokens);
@@ -296,7 +290,7 @@ public class TokenizerExpression extends SingleInputTypedExpressionDefinition {
         }
 
         /**
-         * To group N parts together, for example, to split big files into chunks of 1000 lines. You can use simple
+         * To group N parts together, for example to split big files into chunks of 1000 lines. You can use simple
          * language as the group to support dynamic group sizes.
          */
         public Builder group(String group) {
@@ -314,8 +308,7 @@ public class TokenizerExpression extends SingleInputTypedExpressionDefinition {
         }
 
         /**
-         * Sets the delimiter to use when grouping. If this has not been set, then the token will be used as the
-         * delimiter.
+         * Sets the delimiter to use when grouping. If this has not been set then token will be used as the delimiter.
          */
         public Builder groupDelimiter(String groupDelimiter) {
             this.groupDelimiter = groupDelimiter;
@@ -323,7 +316,7 @@ public class TokenizerExpression extends SingleInputTypedExpressionDefinition {
         }
 
         /**
-         * To skip the very first element
+         * To skip the very first element.
          */
         public Builder skipFirst(String skipFirst) {
             this.skipFirst = skipFirst;
@@ -331,7 +324,7 @@ public class TokenizerExpression extends SingleInputTypedExpressionDefinition {
         }
 
         /**
-         * To skip the very first element
+         * To skip the very first element.
          */
         public Builder skipFirst(boolean skipFirst) {
             this.skipFirst = Boolean.toString(skipFirst);

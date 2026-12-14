@@ -122,8 +122,8 @@ public class ASN1DataFormat extends DataFormatDefinition {
         private String usingIterator;
 
         /**
-         * If the asn1 file has more than one entry, the setting this option to true, allows working with the splitter
-         * EIP, to split the data using an iterator in a streaming mode.
+         * If the asn1 file has more than one entry, the setting this option to true allows working with the splitter
+         * EIP to split each entry individually.
          */
         public Builder usingIterator(String usingIterator) {
             this.usingIterator = usingIterator;
@@ -131,8 +131,8 @@ public class ASN1DataFormat extends DataFormatDefinition {
         }
 
         /**
-         * If the asn1 file has more than one entry, the setting this option to true, allows working with the splitter
-         * EIP, to split the data using an iterator in a streaming mode.
+         * If the asn1 file has more than one entry, the setting this option to true allows working with the splitter
+         * EIP to split each entry individually.
          */
         public Builder usingIterator(boolean usingIterator) {
             this.usingIterator = Boolean.toString(usingIterator);

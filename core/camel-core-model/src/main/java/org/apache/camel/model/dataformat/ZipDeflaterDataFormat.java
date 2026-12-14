@@ -94,8 +94,8 @@ public class ZipDeflaterDataFormat extends DataFormatDefinition {
         private String maxDecompressedSize;
 
         /**
-         * To specify a specific compression between 0-9. -1 is default compression, 0 is no compression, and 9 is the
-         * best compression.
+         * Compression level to use (0-9). -1 is default compression, 0 is no compression, and 9 is the best
+         * compression.
          */
         public Builder compressionLevel(String compressionLevel) {
             this.compressionLevel = compressionLevel;
@@ -103,8 +103,8 @@ public class ZipDeflaterDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To specify a specific compression between 0-9. -1 is default compression, 0 is no compression, and 9 is the
-         * best compression.
+         * Compression level to use (0-9). -1 is default compression, 0 is no compression, and 9 is the best
+         * compression.
          */
         public Builder compressionLevel(int compressionLevel) {
             this.compressionLevel = Integer.toString(compressionLevel);
@@ -113,8 +113,8 @@ public class ZipDeflaterDataFormat extends DataFormatDefinition {
 
         /**
          * Set the maximum decompressed size of the data (in bytes). The default value if not specified corresponds to 1
-         * gigabyte. An IOException will be thrown if the decompressed size exceeds this amount. Set to -1 to disable
-         * setting a maximum decompressed size.
+         * gigabyte. An IOException is thrown if the decompressed size exceeds this amount. Set to -1 to disable setting
+         * a maximum decompressed size.
          *
          * @param maxDecompressedSize the maximum decompressed size of the data (in bytes)
          */
@@ -125,8 +125,8 @@ public class ZipDeflaterDataFormat extends DataFormatDefinition {
 
         /**
          * Set the maximum decompressed size of the data (in bytes). The default value if not specified corresponds to 1
-         * gigabyte. An IOException will be thrown if the decompressed size exceeds this amount. Set to -1 to disable
-         * setting a maximum decompressed size.
+         * gigabyte. An IOException is thrown if the decompressed size exceeds this amount. Set to -1 to disable setting
+         * a maximum decompressed size.
          *
          * @param maxDecompressedSize the maximum decompressed size of the data (in bytes)
          */

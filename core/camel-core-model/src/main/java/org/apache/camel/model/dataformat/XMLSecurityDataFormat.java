@@ -297,22 +297,7 @@ public class XMLSecurityDataFormat extends DataFormatDefinition implements Names
         private String namespaceRef;
 
         /**
-         * The cipher algorithm to be used for encryption/decryption of the XML message content. The available choices
-         * are:
-         * <ul>
-         * <li>XMLCipher.TRIPLEDES</li>
-         * <li>XMLCipher.AES_128</li>
-         * <li>XMLCipher.AES_128_GCM</li>
-         * <li>XMLCipher.AES_192</li>
-         * <li>XMLCipher.AES_192_GCM</li>
-         * <li>XMLCipher.AES_256</li>
-         * <li>XMLCipher.AES_256_GCM</li>
-         * <li>XMLCipher.SEED_128</li>
-         * <li>XMLCipher.CAMELLIA_128</li>
-         * <li>XMLCipher.CAMELLIA_192</li>
-         * <li>XMLCipher.CAMELLIA_256</li>
-         * </ul>
-         * The default value is XMLCipher.AES_256_GCM
+         * The cipher algorithm to be used for encryption/decryption of the XML message content.
          */
         public Builder xmlCipherAlgorithm(String xmlCipherAlgorithm) {
             this.xmlCipherAlgorithm = xmlCipherAlgorithm;
@@ -320,9 +305,7 @@ public class XMLSecurityDataFormat extends DataFormatDefinition implements Names
         }
 
         /**
-         * A String used as passPhrase to encrypt/decrypt content. The passPhrase has to be provided. The passPhrase
-         * needs to be put together in conjunction with the appropriate encryption algorithm. For example using
-         * TRIPLEDES the passPhase can be a "Only another 24 Byte key"
+         * A String used as passPhrase to encrypt/decrypt content.
          */
         public Builder passPhrase(String passPhrase) {
             this.passPhrase = passPhrase;
@@ -350,7 +333,7 @@ public class XMLSecurityDataFormat extends DataFormatDefinition implements Names
 
         /**
          * A boolean value to specify whether the XML Element is to be encrypted or the contents of the XML Element.
-         * false = Element Level. true = Element Content Level (the default).
+         * false = Element Level, true = Element Content Level.
          */
         public Builder secureTagContents(String secureTagContents) {
             this.secureTagContents = secureTagContents;
@@ -359,7 +342,7 @@ public class XMLSecurityDataFormat extends DataFormatDefinition implements Names
 
         /**
          * A boolean value to specify whether the XML Element is to be encrypted or the contents of the XML Element.
-         * false = Element Level. true = Element Content Level (the default).
+         * false = Element Level, true = Element Content Level.
          */
         public Builder secureTagContents(boolean secureTagContents) {
             this.secureTagContents = Boolean.toString(secureTagContents);
@@ -367,14 +350,8 @@ public class XMLSecurityDataFormat extends DataFormatDefinition implements Names
         }
 
         /**
-         * The cipher algorithm to be used for encryption/decryption of the asymmetric key. The available choices are:
-         * <ul>
-         * <li>XMLCipher.RSA_v1dot5</li>
-         * <li>XMLCipher.RSA_OAEP</li>
-         * <li>XMLCipher.RSA_OAEP_11</li>
-         * </ul>
-         * When not set, marshal uses XMLCipher.RSA_OAEP when the recipientKeyAlias is set, and unmarshal decrypts with
-         * the symmetric key of the passPhrase.
+         * The cipher algorithm to be used for encryption/decryption of the asymmetric key. When not set, marshal uses
+         * RSA_OAEP when the recipientKeyAlias is set, and unmarshal decrypts with the symmetric key of the passPhrase.
          */
         public Builder keyCipherAlgorithm(String keyCipherAlgorithm) {
             this.keyCipherAlgorithm = keyCipherAlgorithm;
@@ -418,13 +395,7 @@ public class XMLSecurityDataFormat extends DataFormatDefinition implements Names
         }
 
         /**
-         * The digest algorithm to use with the RSA OAEP algorithm. The available choices are:
-         * <ul>
-         * <li>XMLCipher.SHA1</li>
-         * <li>XMLCipher.SHA256</li>
-         * <li>XMLCipher.SHA512</li>
-         * </ul>
-         * The default value is XMLCipher.SHA1
+         * The digest algorithm to use with the RSA OAEP algorithm.
          */
         public Builder digestAlgorithm(String digestAlgorithm) {
             this.digestAlgorithm = digestAlgorithm;
@@ -432,13 +403,7 @@ public class XMLSecurityDataFormat extends DataFormatDefinition implements Names
         }
 
         /**
-         * The MGF Algorithm to use with the RSA OAEP algorithm. The available choices are:
-         * <ul>
-         * <li>EncryptionConstants.MGF1_SHA1</li>
-         * <li>EncryptionConstants.MGF1_SHA256</li>
-         * <li>EncryptionConstants.MGF1_SHA512</li>
-         * </ul>
-         * The default value is EncryptionConstants.MGF1_SHA1
+         * The MGF Algorithm to use with the RSA OAEP algorithm.
          */
         public Builder mgfAlgorithm(String mgfAlgorithm) {
             this.mgfAlgorithm = mgfAlgorithm;
@@ -474,7 +439,7 @@ public class XMLSecurityDataFormat extends DataFormatDefinition implements Names
         }
 
         /**
-         * Refers to a Map XML Namespaces of prefix -> uri mappings
+         * Refers to a Map of XML Namespaces of prefix to uri mappings.
          */
         public Builder namespaceRef(String namespaceRef) {
             this.namespaceRef = namespaceRef;

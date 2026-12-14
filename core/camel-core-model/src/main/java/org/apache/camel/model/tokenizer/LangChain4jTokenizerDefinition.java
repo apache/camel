@@ -136,7 +136,7 @@ public class LangChain4jTokenizerDefinition extends TokenizerImplementationDefin
         }
 
         /**
-         * Sets the maximum number of tokens in each segment. Use either maxSegmentSize or maxTokens(int, String).
+         * The maximum number of tokens on each segment.
          *
          * @see #maxSegmentSize
          * @see #maxTokens(int, String)
@@ -154,9 +154,8 @@ public class LangChain4jTokenizerDefinition extends TokenizerImplementationDefin
         }
 
         /**
-         * Sets the underlying model used by the application. By providing this, it effectively switches to computing *
-         * the segment sizes in terms of tokens. This can also be useful when it is necessary to know in advance the
-         * cose of processing a specified text by the given model.
+         * The underlying model name used by the tokenizer. Providing this switches to computing segment sizes in terms
+         * of tokens.
          */
         public Builder modelName(String modelName) {
             this.modelName = modelName;
@@ -164,7 +163,7 @@ public class LangChain4jTokenizerDefinition extends TokenizerImplementationDefin
         }
 
         /**
-         * Sets the maximum number of tokens that can overlap in each segment
+         * The maximum number of tokens that can overlap in each segment.
          */
         public Builder maxOverlap(int maxOverlap) {
             this.maxOverlap = maxOverlap;

@@ -110,7 +110,8 @@ public class DeadLetterChannelDefinition extends DefaultErrorHandlerDefinition {
     }
 
     /**
-     * The dead letter endpoint uri for the Dead Letter error handler.
+     * The endpoint URI where failed exchanges are sent after all redelivery attempts have been exhausted (the dead
+     * letter queue).
      */
     public DeadLetterChannelDefinition deadLetterUri(String deadLetterUri) {
         setDeadLetterUri(deadLetterUri);

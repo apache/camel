@@ -153,7 +153,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the core pool size
+     * Sets the core pool size (number of threads to keep in the pool, even if idle).
      *
      * @param  poolSize the core pool size to keep minimum in the pool
      * @return          the builder
@@ -163,7 +163,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the core pool size
+     * Sets the core pool size (number of threads to keep in the pool, even if idle).
      *
      * @param  poolSize the core pool size to keep minimum in the pool
      * @return          the builder
@@ -174,7 +174,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the maximum pool size
+     * Sets the maximum pool size (the upper bound of threads in the pool).
      *
      * @param  maxPoolSize the maximum pool size
      * @return             the builder
@@ -184,7 +184,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the maximum pool size
+     * Sets the maximum pool size (the upper bound of threads in the pool).
      *
      * @param  maxPoolSize the maximum pool size
      * @return             the builder
@@ -195,7 +195,8 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the keep alive time for idle threads
+     * Sets the keep alive time for idle threads before they are terminated. Only applies to threads above the core pool
+     * size.
      *
      * @param  keepAliveTime keep alive time
      * @return               the builder
@@ -205,8 +206,8 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the keep alive time for idle threads. A plain number is in the time unit (seconds by default), and a
-     * duration such as 30s or 1m30s is converted to the time unit.
+     * Sets the keep alive time for idle threads before they are terminated. Only applies to threads above the core pool
+     * size.
      *
      * @param  keepAliveTime keep alive time
      * @return               the builder
@@ -217,7 +218,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the keep alive time unit. By default SECONDS is used.
+     * Sets the time unit for the keep alive time. By default SECONDS is used.
      *
      * @param  keepAliveTimeUnits time unit
      * @return                    the builder
@@ -227,7 +228,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the keep alive time unit. By default SECONDS is used.
+     * Sets the time unit for the keep alive time. By default SECONDS is used.
      *
      * @param  keepAliveTimeUnits time unit
      * @return                    the builder
@@ -238,10 +239,9 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the maximum number of tasks in the work queue.
-     * <p>
-     * Use <code>0</code> or <code>-1</code> for no work queue: each task goes directly to a thread, up to the max pool
-     * size, and then the rejected policy applies. Use <code>Integer.MAX_VALUE</code> for an unbounded queue.
+     * Sets the maximum number of tasks in the work queue. Use 0 or -1 for no work queue: each task goes directly to a
+     * thread, up to maxPoolSize threads, and then the rejected policy applies. Use Integer.MAX_VALUE for an unbounded
+     * queue.
      *
      * @param  maxQueueSize the max queue size
      * @return              the builder
@@ -251,10 +251,9 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the maximum number of tasks in the work queue.
-     * <p>
-     * Use <code>0</code> or <code>-1</code> for no work queue: each task goes directly to a thread, up to the max pool
-     * size, and then the rejected policy applies. Use <code>Integer.MAX_VALUE</code> for an unbounded queue.
+     * Sets the maximum number of tasks in the work queue. Use 0 or -1 for no work queue: each task goes directly to a
+     * thread, up to maxPoolSize threads, and then the rejected policy applies. Use Integer.MAX_VALUE for an unbounded
+     * queue.
      *
      * @param  maxQueueSize the max queue size
      * @return              the builder
@@ -265,7 +264,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the handler for tasks which cannot be executed by the thread pool.
+     * Sets the handler for tasks which cannot be executed by the thread pool
      *
      * @param  rejectedPolicy the policy for the handler
      * @return                the builder
@@ -275,7 +274,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the handler for tasks which cannot be executed by the thread pool.
+     * Sets the handler for tasks which cannot be executed by the thread pool
      *
      * @param  rejectedPolicy the policy for the handler
      * @return                the builder
@@ -286,7 +285,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Sets the thread name to use.
+     * Sets the thread name pattern to use for naming threads created by this thread pool.
      *
      * @param  threadName the thread name
      * @return            the builder
@@ -297,11 +296,9 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Whether or not to use as caller runs as <b>fallback</b> when a task is rejected being added to the thread pool
-     * (when it's full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has
-     * no configured rejection handler.
-     * <p>
-     * Is by default <code>true</code>
+     * Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when its
+     * full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no
+     * configured rejection handler.
      *
      * @param  callerRunsWhenRejected whether or not the caller should run
      * @return                        the builder
@@ -311,11 +308,9 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Whether or not to use as caller runs as <b>fallback</b> when a task is rejected being added to the thread pool
-     * (when it's full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has
-     * no configured rejection handler.
-     * <p>
-     * Is by default <code>true</code>
+     * Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when its
+     * full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no
+     * configured rejection handler.
      *
      * @param  callerRunsWhenRejected whether or not the caller should run
      * @return                        the builder
@@ -327,8 +322,6 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
 
     /**
      * Whether idle core threads are allowed to timeout and therefore can shrink the pool size below the core pool size
-     * <p>
-     * Is by default <code>false</code>
      *
      * @param  allowCoreThreadTimeOut <code>true</code> to allow timeout
      * @return                        the builder
@@ -339,8 +332,6 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
 
     /**
      * Whether idle core threads are allowed to timeout and therefore can shrink the pool size below the core pool size
-     * <p>
-     * Is by default <code>false</code>
      *
      * @param  allowCoreThreadTimeOut <code>true</code> to allow timeout
      * @return                        the builder

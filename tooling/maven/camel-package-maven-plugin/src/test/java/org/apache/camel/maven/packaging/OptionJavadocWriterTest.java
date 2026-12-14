@@ -193,6 +193,58 @@ class OptionJavadocWriterTest {
     }
 
     @Test
+    void builderOfANestedBuilderClass() {
+        String source = """
+                package org.foo;
+
+                public class FooDataFormat {
+
+                    private String prettyPrint;
+
+                    public static class Builder {
+
+                        /**
+                         * Old text of the builder.
+                         * <p>
+                         * Is by default false.
+                         */
+                        public Builder prettyPrint(String prettyPrint) {
+                            return this;
+                        }
+                    }
+
+                    protected abstract static class AbstractBuilder<T extends AbstractBuilder<T>> {
+
+                        /**
+                         * Old text of the generic builder.
+                         */
+                        public T prettyPrint(boolean prettyPrint) {
+                            return (T) this;
+                        }
+                    }
+                }
+                """;
+        writer.addBuilder("org.foo.FooDataFormat$Builder", "prettyPrint", "To enable pretty printing.",
+                Set.of("String", "boolean"));
+        writer.addBuilder("org.foo.FooDataFormat$AbstractBuilder", "prettyPrint", "To enable pretty printing.",
+                Set.of("String", "boolean"));
+
+        String out = writer.update(source);
+
+        assertThat(out).doesNotContain("Old text").contains("""
+                        /**
+                         * To enable pretty printing.
+                         */
+                        public Builder prettyPrint(String prettyPrint) {
+                """).contains("""
+                        /**
+                         * To enable pretty printing.
+                         */
+                        public T prettyPrint(boolean prettyPrint) {
+                """);
+    }
+
+    @Test
     void sameOutputWhenRunAgain() {
         writer.addBuilder("org.foo.FooDefinition", "parallelProcessing",
                 "If enabled then processing each split message occurs concurrently.", Set.of("String", "boolean"));

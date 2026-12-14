@@ -3454,7 +3454,7 @@ OptimisticLockingAggregationRepository. Default value: false
 <![CDATA[
 When optimistic locking is enabled, retries happen synchronously in the same thread instead of being scheduled on a
 background thread. This preserves transaction context for repositories that require single-thread transactional
-guarantees. Default value: false
+guarantees. Only takes effect when optimisticLocking is enabled. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -3549,7 +3549,8 @@ completionTimeout.
             <xs:documentation xml:lang="en">
 <![CDATA[
 Time that an aggregated exchange should be inactive before its complete (timeout). Cannot be used together with
-completionInterval.
+completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the
+timeout value.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -3569,7 +3570,8 @@ value: 1000
             <xs:documentation xml:lang="en">
 <![CDATA[
 Enables batch completion mode where aggregation completes based on the total number of exchanges reported by a batch
-consumer. Cannot be used together with discardOnAggregationFailure. Default value: false
+consumer. Cannot be used together with discardOnAggregationFailure. Enable eagerCheckCompletion as well, so the batch
+completion is detected on each incoming exchange. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -5498,7 +5500,8 @@ from this variable instead of the current message, however the headers from the 
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -6292,7 +6295,8 @@ The endpoint URI to consume from.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -6457,7 +6461,9 @@ default enabled. Default value: true
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets whether to complete the idempotent consumer eager or when the exchange is done. Default value: false
+Sets whether to complete the idempotent consumer eager or when the exchange is done. If eager, then what happens to the
+exchange after the idempotent consumer block does not affect the state; otherwise a later failure rolls back the state.
+Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -6466,7 +6472,8 @@ Sets whether to complete the idempotent consumer eager or when the exchange is d
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets whether to skip duplicates or not. The default behavior is to skip duplicates. Default value: true
+Sets whether to skip duplicates or not. The default behavior is to skip duplicates. A duplicate message has the exchange
+property CamelDuplicateMessage set to true. Default value: true
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -7336,7 +7343,7 @@ custom logic needed before the looping executes.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to
-easily control what data to use for sending and receiving.
+easily control what data to use for sending and receiving. The headers of the current message are still used.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -7346,7 +7353,8 @@ easily control what data to use for sending and receiving.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11229,7 +11237,7 @@ AggregationStrategy. Default value: false
 <![CDATA[
 Deprecated: If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this
 would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
-meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive
+meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve
 higher performance when the AggregationStrategy is implemented as thread-safe. Default value: false
 ]]>
             </xs:documentation>
@@ -11270,8 +11278,8 @@ replies in the same order as defined by the multicast. Default value: false
             <xs:documentation xml:lang="en">
 <![CDATA[
 If enabled then stops further multicast processing if an exception or failure occurred during processing of an exchange,
-and the caused exception will be thrown. The default behavior is to not stop but continue processing till the end.
-Default value: false
+and the caused exception will be thrown. It also stops when the exception was handled by the error handler, such as by
+onException. The default behavior is to not stop but continue processing till the end. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11281,7 +11289,8 @@ Default value: false
             <xs:documentation xml:lang="en">
 <![CDATA[
 Total timeout in millis when using parallel processing. If the multicast has not been able to process all replies within
-the given timeframe, then the timeout triggers and the multicast breaks out and continues. Default value: 0
+the given timeframe, then the timeout triggers and the multicast breaks out and continues. Tasks that are still running
+when the timeout is reached may continue to run. Default value: 0
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11452,8 +11461,9 @@ processing is automatically implied, and you do not have to enable that option a
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Will use the original input message when an Exchange for this on completion. By default this feature is off. Default
-value: false
+Will use the original input message when an Exchange for this on completion. By default this feature is off. The
+original message is the input of the current unit of work, which typically spans one route, or several routes connected
+by internal endpoints such as direct or seda. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11714,6 +11724,7 @@ The consumer listener to use for pausing and resuming the consumer.
             <xs:documentation xml:lang="en">
 <![CDATA[
 Predicate to evaluate whether the processing can resume. Returns true if consumption can resume, or false otherwise.
+When the predicate is called depends on the component.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11905,7 +11916,8 @@ Reference to the policy to lookup in the registry.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11968,7 +11980,8 @@ Timeout in millis when polling from the external service. The default value is 2
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12019,7 +12032,7 @@ exception in the aggregate method. Default value: false
 <![CDATA[
 Timeout in millis when polling from the external service. A negative value waits until a message is available (could
 block indefinitely). Zero attempts to receive immediately without waiting. A positive value waits up to the given
-timeout. Default value: -1
+timeout. As the default (-1) can block indefinitely, it is recommended to set a timeout. Default value: -1
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12180,7 +12193,8 @@ Delimiter used if the Expression returned multiple endpoints. Can be turned off 
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets the AggregationStrategy to be used to assemble the replies from the recipients, into a single outgoing message.
+Sets the AggregationStrategy to be used to assemble the replies from the recipients, into a single outgoing message. By
+default Camel uses the last reply as the outgoing message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12211,7 +12225,7 @@ Default value: false
 <![CDATA[
 Deprecated: If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this
 would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
-meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive
+meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve
 higher performance when the AggregationStrategy is implemented as thread-safe. Default value: false
 ]]>
             </xs:documentation>
@@ -12243,7 +12257,7 @@ routing after the recipient list is complete, even if parallel processing is ena
 <![CDATA[
 Sets a total timeout specified in millis, when using parallel processing. If the Recipient List hasn't been able to send
 and process all replies within the given timeframe, then the timeout triggers and the Recipient List breaks out and
-continues. Default value: 0
+continues. Tasks that are still running when the timeout is reached may continue to run. Default value: 0
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12263,7 +12277,8 @@ processing is automatically implied, and you do not have to enable that option a
             <xs:documentation xml:lang="en">
 <![CDATA[
 Stops further processing if an exception or failure occurred during processing of an exchange and the caused exception
-will be thrown. Default value: false
+will be thrown. It also stops when the exception was handled by the error handler, such as by onException. Default
+value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13087,7 +13102,8 @@ comma.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Configures a route policy for this route.
+Reference to the route policy to use for this route, by its id in the registry. Multiple references can be separated by
+comma.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13117,7 +13133,8 @@ shutting down.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-To configure the ordering of the routes being started.
+To configure the ordering of the routes being started. Routes are started from the lowest number to the highest, and
+stopped in reverse order.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13933,7 +13950,7 @@ AggregationStrategy. Default value: false
 <![CDATA[
 Deprecated: If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this
 would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
-meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive
+meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve
 higher performance when the AggregationStrategy is implemented as thread-safe. Default value: false
 ]]>
             </xs:documentation>
@@ -13964,7 +13981,9 @@ is enabled. Default value: false
             <xs:documentation xml:lang="en">
 <![CDATA[
 When enabled then the splitter splits the original message on-demand, and each split message is processed one by one.
-This reduces memory usage as the splitter does not split all messages first. Default value: false
+This reduces memory usage as the splitter does not split all messages first. In streaming mode the total size (exchange
+property CamelSplitSize) is only known on the last split message, and replies are aggregated in the order they come
+back. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13974,8 +13993,8 @@ This reduces memory usage as the splitter does not split all messages first. Def
             <xs:documentation xml:lang="en">
 <![CDATA[
 If enabled then stops further split processing if an exception or failure occurred during processing of a split message,
-and the caused exception will be thrown. The default behavior is to not stop but continue processing till the end.
-Default value: false
+and the caused exception will be thrown. It also stops when the exception was handled by the error handler, such as by
+onException. The default behavior is to not stop but continue processing till the end. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13985,7 +14004,8 @@ Default value: false
             <xs:documentation xml:lang="en">
 <![CDATA[
 Total timeout in millis when using parallel processing. If the splitter has not been able to process all replies within
-the given timeframe, then the timeout triggers and the splitter breaks out and continues. Default value: 0
+the given timeframe, then the timeout triggers and the splitter breaks out and continues. Tasks that are still running
+when the timeout is reached may continue to run. Default value: 0
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14034,9 +14054,9 @@ of one at a time.
 <![CDATA[
 Sets the error threshold as a fraction (0.0-1.0) of failed items before aborting the split operation. For example, 0.1
 means abort if more than 10% of items fail. When the threshold is exceeded, a org.apache.camel.CamelExchangeException is
-thrown. This option is mutually exclusive with stopOnException . When set, individual item failures are tracked but
-processing continues until the threshold is exceeded. Note: When combined with parallelProcessing , the failure ratio
-may vary between runs because parallel items complete in non-deterministic order. For deterministic abort behavior with
+thrown. This option is mutually exclusive with stopOnException. When set, individual item failures are tracked but
+processing continues until the threshold is exceeded. Note: When combined with parallelProcessing, the failure ratio may
+vary between runs because parallel items complete in non-deterministic order. For deterministic abort behavior with
 parallel processing, prefer maxFailedRecords (absolute count) over errorThreshold (ratio).
 ]]>
             </xs:documentation>
@@ -14047,8 +14067,8 @@ parallel processing, prefer maxFailedRecords (absolute count) over errorThreshol
             <xs:documentation xml:lang="en">
 <![CDATA[
 Sets the maximum number of failed records before aborting the split operation. When the count is exceeded, a
-org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException . Can be
-combined with errorThreshold processing aborts when either threshold is exceeded.
+org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. Can be
+combined with errorThreshold: processing aborts when either threshold is exceeded.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14057,8 +14077,7 @@ combined with errorThreshold processing aborts when either threshold is exceeded
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets a ResumeStrategy for resume-from-last-position support. The watermark key must also be configured via
-watermarkKey(String) .
+Sets a ResumeStrategy for resume-from-last-position support. The watermark key must also be configured via watermarkKey.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14658,7 +14677,7 @@ Reference to an existing exception instance to lookup from the registry and thro
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to
-easily control what data to use for sending and receiving.
+easily control what data to use for sending and receiving. The headers of the current message are still used.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14668,7 +14687,8 @@ easily control what data to use for sending and receiving.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14703,7 +14723,7 @@ The uri of the endpoint to send to. The uri can be dynamic computed using the si
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to
-easily control what data to use for sending and receiving.
+easily control what data to use for sending and receiving. The headers of the current message are still used.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14713,7 +14733,8 @@ easily control what data to use for sending and receiving.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -15085,7 +15106,7 @@ into.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to
-easily control what data to use for sending and receiving.
+easily control what data to use for sending and receiving. The headers of the current message are still used.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -15095,7 +15116,8 @@ easily control what data to use for sending and receiving.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -15147,7 +15169,8 @@ Indicates whether null is allowed as value of a body to unmarshall. Default valu
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Reference to a custom PredicateExceptionFactory for creating the exception when validation fails.
+Reference to a custom PredicateExceptionFactory for creating the exception when validation fails. By default Camel
+throws PredicateValidationException.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -15449,7 +15472,8 @@ reverse-proxy and networking going from HTTP to HTTPS etc. Default value: false
         <xs:documentation xml:lang="en">
 <![CDATA[
 Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid
-according to the api document.
+according to the api document. The document is loaded from the classpath by default; use file: or http: to load it from
+elsewhere.
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -15491,7 +15515,8 @@ id.
         <xs:documentation xml:lang="en">
 <![CDATA[
 Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as
-vendor extension (eg keys starting with x-) such as route ids, class names etc. Default value: false
+vendor extension (eg keys starting with x-) such as route ids, class names etc. Turn it off if the API tooling does not
+support vendor extensions. Default value: false
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -15542,7 +15567,8 @@ messages that do not bind to json / xml etc, as success messages otherwise will 
         <xs:documentation xml:lang="en">
 <![CDATA[
 Whether to enable validation of the client request to check whether Content-Type/Accept headers, required parameters,
-and message body are valid. Default value: false
+and message body are valid. A validation error returns HTTP status 415 (Content-Type), 406 (Accept) or 400 (missing
+required data or an invalid body). Default value: false
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -15552,7 +15578,7 @@ and message body are valid. Default value: false
         <xs:documentation xml:lang="en">
 <![CDATA[
 Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and
-headers match the Rest DSL response definition. Default value: false
+headers match the Rest DSL response definition. A validation error returns HTTP status 500. Default value: false
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -15581,7 +15607,8 @@ value: false
         <xs:documentation xml:lang="en">
 <![CDATA[
 Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline this as a
-single route, however this requires to use direct endpoints, which must be unique per service. Default value: true
+single route, however this requires to use direct endpoints, which must be unique per service. A rest service whose
+route does not start with a direct endpoint is not inlined. Default value: true
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -16331,7 +16358,8 @@ Sets the parameter data type such as string, integer, or boolean. Default value:
       <xs:annotation>
         <xs:documentation xml:lang="en">
 <![CDATA[
-The data format of the parameter such as binary, date, date-time, or password.
+The data format of the parameter such as binary, date, date-time, or password. The format is usually derived from the
+dataType alone.
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -16462,7 +16490,8 @@ Sets the header data type such as string, integer, or boolean. Default value: st
       <xs:annotation>
         <xs:documentation xml:lang="en">
 <![CDATA[
-The data format of the header such as binary, date, date-time, or password.
+The data format of the header such as binary, date, date-time, or password. The format is usually derived from the
+dataType alone.
 ]]>
         </xs:documentation>
       </xs:annotation>
