@@ -16,6 +16,8 @@
  */
 package org.apache.camel.maven.packaging;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import org.apache.camel.tooling.model.MainModel;
@@ -57,5 +59,59 @@ public class PrepareCamelMainMojoTest {
         assertEquals(true, verifySsl.getDefaultValue());
         assertEquals("insecure:ssl", verifySsl.getSecurity());
         assertEquals("false", verifySsl.getInsecureValue());
+    }
+
+    @Test
+    public void testDescriptionFromMetadata() throws Exception {
+        // CAMEL-28308: the description of @Metadata, else the Javadoc of the setter
+        Path file = Path.of("src/test/java/org/apache/camel/maven/packaging/MyMainDocsConfiguration.java");
+        OptionDocsReport report = new OptionDocsReport();
+        OptionJavadocWriter javadoc = new OptionJavadocWriter();
+
+        List<MainModel.MainOptionModel> list = PrepareCamelMainMojo.parseConfigurationSource(
+                file.toFile(), PrepareCamelMainMojoTest::loadClass, report, true, javadoc);
+
+        assertEquals(3, list.size());
+        // a description of two string literals, read from the compiled class
+        assertEquals("The name of the application.", option(list, "name").getDescription());
+        assertEquals("The port to connect to.", option(list, "port").getDescription());
+        assertEquals("The host to connect to.", option(list, "host").getDescription());
+        assertEquals(1, report.javadocOnlyCount());
+        assertEquals(1, report.differentCount());
+
+        String out = javadoc.update(Files.readString(file));
+        assertTrue(out.contains("""
+                    /**
+                     * The name of the application.
+                     */
+                    public void setName(String name) {
+                """), out);
+        assertTrue(out.contains("""
+                    /**
+                     * The name of the application.
+                     */
+                    public MyMainDocsConfiguration withName(String name) {
+                """), out);
+        // the setter without Javadoc gets one
+        assertTrue(out.contains("""
+                    /**
+                     * The host to connect to.
+                     */
+                    public void setHost(String host) {
+                """), out);
+        // the description of port is its Javadoc: left alone
+        assertEquals(2, out.split("The port to connect to.", -1).length - 1);
+    }
+
+    private static MainModel.MainOptionModel option(List<MainModel.MainOptionModel> list, String name) {
+        return list.stream().filter(o -> name.equals(o.getName())).findFirst().orElseThrow();
+    }
+
+    private static Class<?> loadClass(String name) {
+        try {
+            return Class.forName(name);
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

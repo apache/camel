@@ -19,10 +19,14 @@ package org.apache.camel.maven.packaging;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import javax.inject.Inject;
@@ -33,6 +37,7 @@ import org.apache.camel.tooling.model.MainModel;
 import org.apache.camel.tooling.model.MainModel.MainGroupModel;
 import org.apache.camel.tooling.util.JavadocHelper;
 import org.apache.camel.tooling.util.PackageHelper;
+import org.apache.camel.tooling.util.Strings;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -57,11 +62,56 @@ import org.jboss.forge.roaster.model.source.MethodSource;
       requiresDependencyResolution = ResolutionScope.COMPILE)
 public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
 
+    // the configurations in camel-api that are Camel Main options, with the prefix of their names
+    private static final Map<String, String> CAMEL_API_CONFIGURATIONS = new LinkedHashMap<>();
+
+    static {
+        CAMEL_API_CONFIGURATIONS.put("src/main/java/org/apache/camel/spi/RestConfiguration.java", "camel.rest.");
+        CAMEL_API_CONFIGURATIONS.put("src/main/java/org/apache/camel/vault/AwsVaultConfiguration.java", "camel.vault.aws.");
+        CAMEL_API_CONFIGURATIONS.put("src/main/java/org/apache/camel/vault/GcpVaultConfiguration.java", "camel.vault.gcp.");
+        CAMEL_API_CONFIGURATIONS.put("src/main/java/org/apache/camel/vault/AzureVaultConfiguration.java", "camel.vault.azure.");
+        CAMEL_API_CONFIGURATIONS.put("src/main/java/org/apache/camel/vault/KubernetesVaultConfiguration.java",
+                "camel.vault.kubernetes.");
+        CAMEL_API_CONFIGURATIONS.put("src/main/java/org/apache/camel/vault/SpringCloudConfigConfiguration.java",
+                "camel.vault.springConfig.");
+        CAMEL_API_CONFIGURATIONS.put("src/main/java/org/apache/camel/vault/KubernetesConfigMapVaultConfiguration.java",
+                "camel.vault.kubernetescm.");
+        CAMEL_API_CONFIGURATIONS.put("src/main/java/org/apache/camel/vault/HashicorpVaultConfiguration.java",
+                "camel.vault.hashicorp.");
+        CAMEL_API_CONFIGURATIONS.put("src/main/java/org/apache/camel/vault/IBMSecretsManagerVaultConfiguration.java",
+                "camel.vault.ibm.");
+        CAMEL_API_CONFIGURATIONS.put("src/main/java/org/apache/camel/vault/CyberArkVaultConfiguration.java",
+                "camel.vault.cyberark.");
+        CAMEL_API_CONFIGURATIONS.put("src/main/java/org/apache/camel/vault/SqlVaultConfiguration.java", "camel.vault.sql.");
+    }
+
     /**
      * The output directory for the generated spring boot tooling files
      */
     @Parameter(defaultValue = "${project.basedir}/src/main/doc")
     protected File outFolder;
+    /**
+     * Whether the build fails when an option takes its description from the Javadoc of its setter instead of the
+     * description of the {@code @Metadata} of its field (CAMEL-28308). Strict mode also writes the Javadoc.
+     */
+    @Parameter(property = OptionDocsReport.STRICT_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsStrict;
+    /**
+     * Whether to list each option that takes its description from Javadoc, and those whose annotation and Javadoc have
+     * different texts (CAMEL-28308).
+     */
+    @Parameter(property = OptionDocsReport.REPORT_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsReport;
+    /**
+     * Whether to write the description of each option, as its {@code @Metadata} has it, into the Javadoc of its setter
+     * and its {@code withXxx} method (CAMEL-28308). Strict mode turns this on too.
+     */
+    @Parameter(property = OptionDocsReport.JAVADOC_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsJavadoc;
+
+    // where the descriptions of the options come from, and the Javadoc to write from them (CAMEL-28308)
+    private final OptionDocsReport optionDocs = new OptionDocsReport();
+    private final OptionJavadocWriter optionJavadoc = new OptionJavadocWriter();
 
     @Inject
     public PrepareCamelMainMojo(MavenProjectHelper projectHelper, BuildContext buildContext) {
@@ -79,6 +129,23 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
      * Parses the Camel Main configuration java source file.
      */
     public static List<MainModel.MainOptionModel> parseConfigurationSource(File file) throws IOException {
+        return parseConfigurationSource(file, null, null, false, null);
+    }
+
+    /**
+     * Parses the Camel Main configuration java source file.
+     *
+     * @param file    the source file
+     * @param classes loads the compiled class of the source, to read the {@code @Metadata} of its fields, or
+     *                {@code null} to read it from the source (where a description must be one string literal)
+     * @param report  records where the descriptions come from, or {@code null}
+     * @param compare whether to record the options whose annotation and Javadoc have different texts
+     * @param javadoc records the Javadoc to write from the descriptions of the annotations, or {@code null}
+     */
+    public static List<MainModel.MainOptionModel> parseConfigurationSource(
+            File file, Function<String, Class<?>> classes, OptionDocsReport report, boolean compare,
+            OptionJavadocWriter javadoc)
+            throws IOException {
         final List<MainModel.MainOptionModel> answer = new ArrayList<>();
 
         JavaClassSource clazz = (JavaClassSource) Roaster.parse(file);
@@ -114,13 +181,32 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
             String setterName = "set" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
             MethodSource<?> setter = clazz.getMethod(setterName, javaType);
             if (setter != null) {
-                String desc = setter.getJavaDoc().getFullText();
+                // the description of @Metadata, else the Javadoc of the setter (CAMEL-28308)
+                String setterDoc = setter.getJavaDoc().getFullText();
+                String annotationDoc = metadataDescription(classes, sourceType, name, as);
+                String desc;
+                if (!Strings.isNullOrEmpty(annotationDoc)) {
+                    desc = annotationDoc.trim();
+                    if (report != null && compare) {
+                        report.both(sourceType, name, desc, setterDoc);
+                    }
+                    if (javadoc != null) {
+                        javadoc.add(sourceType, OptionJavadocWriter.Kind.SETTER, setterName, desc, true);
+                        javadoc.addBuilder(sourceType, "with" + setterName.substring(3), desc,
+                                Set.of(f.getType().getName()));
+                    }
+                } else {
+                    desc = JavadocHelper.sanitizeDescription(setterDoc, false);
+                    if (report != null && !Strings.isNullOrEmpty(desc)) {
+                        report.javadocOnly(sourceType, name, sourceType + "#" + setterName);
+                    }
+                }
                 boolean deprecated
                         = clazz.getAnnotation(Deprecated.class) != null || setter.getAnnotation(Deprecated.class) != null;
                 MainModel.MainOptionModel model = new MainModel.MainOptionModel();
                 model.setName(name);
                 model.setJavaType(javaType);
-                model.setDescription(JavadocHelper.sanitizeDescription(desc, false));
+                model.setDescription(desc);
                 model.setSourceType(sourceType);
                 model.setDeprecated(deprecated);
                 model.setSecret(secret);
@@ -157,6 +243,19 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
         });
 
         return answer;
+    }
+
+    private static String metadataDescription(
+            Function<String, Class<?>> classes, String className, String fieldName, AnnotationSource<?> as) {
+        if (classes != null) {
+            try {
+                Metadata md = classes.apply(className).getDeclaredField(fieldName).getAnnotation(Metadata.class);
+                return md != null ? md.description() : null;
+            } catch (Exception | LinkageError e) {
+                // not compiled yet: read the source
+            }
+        }
+        return as != null ? as.getStringValue("description") : null;
     }
 
     /**
@@ -239,6 +338,43 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
         return answer;
     }
 
+    /**
+     * Whether this is camel-api, which has some of the configurations of Camel Main.
+     */
+    private boolean isCamelApi() {
+        File base = project.getBasedir();
+        return CAMEL_API_CONFIGURATIONS.keySet().stream().allMatch(f -> new File(base, f).isFile());
+    }
+
+    /**
+     * In camel-api only the descriptions of the configurations of Camel Main are checked and written into their Javadoc
+     * (CAMEL-28308): the metadata of Camel Main is generated in camel-main.
+     */
+    private void executeCamelApi() throws MojoExecutionException, MojoFailureException {
+        for (String file : CAMEL_API_CONFIGURATIONS.keySet()) {
+            File apiConfig = new File(project.getBasedir(), file);
+            try {
+                parse(apiConfig);
+            } catch (IOException e) {
+                throw new MojoFailureException("Error parsing file " + apiConfig + " due " + e.getMessage(), e);
+            }
+        }
+        completeOptionDocs();
+    }
+
+    private void completeOptionDocs() throws MojoExecutionException, MojoFailureException {
+        optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
+        if (optionDocsJavadoc || optionDocsStrict) {
+            // only the sources of this module: camel-main does not write those of camel-api
+            Path srcDir = project.getBasedir().toPath().resolve("src/main/java");
+            writeJavadoc(optionJavadoc, c -> srcDir.resolve(c.replace('.', '/') + ".java"));
+        }
+    }
+
+    private List<MainModel.MainOptionModel> parse(File file) throws IOException {
+        return parseConfigurationSource(file, this::loadClass, optionDocs, optionDocsReport, optionJavadoc);
+    }
+
     private static Object asDefaultValue(String type, String defaultValue) {
         if (defaultValue != null) {
             if ("boolean".equals(type)) {
@@ -261,6 +397,11 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
+        if (isCamelApi()) {
+            executeCamelApi();
+            return;
+        }
+
         // scan for configuration files
         File[] files = new File(project.getBasedir(), "src/main/java/org/apache/camel/main")
                 .listFiles(f -> f.isFile() && f.getName().endsWith("Properties.java"));
@@ -273,7 +414,7 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
         for (File file : files) {
             getLog().info("Parsing Camel Main configuration file: " + file);
             try {
-                List<MainModel.MainOptionModel> model = parseConfigurationSource(file);
+                List<MainModel.MainOptionModel> model = parse(file);
                 // compute prefix for name
                 String prefix;
                 if (file.getName().contains("Resilience")) {
@@ -356,116 +497,18 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
             }
         }
 
-        // include additional rest configuration from camel-api
+        // include the rest and vault configurations from camel-api
         File camelApiDir = PackageHelper.findCamelDirectory(project.getBasedir(), "core/camel-api");
-        File restConfig = new File(camelApiDir, "src/main/java/org/apache/camel/spi/RestConfiguration.java");
-        try {
-            List<MainModel.MainOptionModel> model = parseConfigurationSource(restConfig);
-            model.forEach(m -> m.setName("camel.rest." + m.getName()));
-            data.addAll(model);
-        } catch (Exception e) {
-            throw new MojoFailureException("Error parsing file " + restConfig + " due " + e.getMessage(), e);
+        for (Map.Entry<String, String> e : CAMEL_API_CONFIGURATIONS.entrySet()) {
+            File apiConfig = new File(camelApiDir, e.getKey());
+            try {
+                List<MainModel.MainOptionModel> model = parse(apiConfig);
+                model.forEach(m -> m.setName(e.getValue() + m.getName()));
+                data.addAll(model);
+            } catch (Exception ex) {
+                throw new MojoFailureException("Error parsing file " + apiConfig + " due " + ex.getMessage(), ex);
+            }
         }
-        // include additional vault configuration from camel-api
-        // TODO: add more vault providers here
-        File awsVaultConfig = new File(camelApiDir, "src/main/java/org/apache/camel/vault/AwsVaultConfiguration.java");
-        try {
-            List<MainModel.MainOptionModel> model = parseConfigurationSource(awsVaultConfig);
-            model.forEach(m -> m.setName("camel.vault.aws." + m.getName()));
-            data.addAll(model);
-        } catch (Exception e) {
-            throw new MojoFailureException("Error parsing file " + awsVaultConfig + " due " + e.getMessage(), e);
-        }
-
-        File gcpVaultConfig = new File(camelApiDir, "src/main/java/org/apache/camel/vault/GcpVaultConfiguration.java");
-        try {
-            List<MainModel.MainOptionModel> model = parseConfigurationSource(gcpVaultConfig);
-            model.forEach(m -> m.setName("camel.vault.gcp." + m.getName()));
-            data.addAll(model);
-        } catch (Exception e) {
-            throw new MojoFailureException("Error parsing file " + gcpVaultConfig + " due " + e.getMessage(), e);
-        }
-
-        File azureVaultConfig = new File(camelApiDir, "src/main/java/org/apache/camel/vault/AzureVaultConfiguration.java");
-        try {
-            List<MainModel.MainOptionModel> model = parseConfigurationSource(azureVaultConfig);
-            model.forEach(m -> m.setName("camel.vault.azure." + m.getName()));
-            data.addAll(model);
-        } catch (Exception e) {
-            throw new MojoFailureException("Error parsing file " + azureVaultConfig + " due " + e.getMessage(), e);
-        }
-
-        File kubernetesVaultConfig
-                = new File(camelApiDir, "src/main/java/org/apache/camel/vault/KubernetesVaultConfiguration.java");
-        try {
-            List<MainModel.MainOptionModel> model = parseConfigurationSource(kubernetesVaultConfig);
-            model.forEach(m -> m.setName("camel.vault.kubernetes." + m.getName()));
-            data.addAll(model);
-        } catch (Exception e) {
-            throw new MojoFailureException("Error parsing file " + kubernetesVaultConfig + " due " + e.getMessage(), e);
-        }
-
-        File springCloudConfigConfig
-                = new File(camelApiDir, "src/main/java/org/apache/camel/vault/SpringCloudConfigConfiguration.java");
-        try {
-            List<MainModel.MainOptionModel> model = parseConfigurationSource(springCloudConfigConfig);
-            model.forEach(m -> m.setName("camel.vault.springConfig." + m.getName()));
-            data.addAll(model);
-        } catch (Exception e) {
-            throw new MojoFailureException("Error parsing file " + springCloudConfigConfig + " due " + e.getMessage(), e);
-        }
-
-        File kubernetesConfigmapsVaultConfig
-                = new File(camelApiDir, "src/main/java/org/apache/camel/vault/KubernetesConfigMapVaultConfiguration.java");
-        try {
-            List<MainModel.MainOptionModel> model = parseConfigurationSource(kubernetesConfigmapsVaultConfig);
-            model.forEach(m -> m.setName("camel.vault.kubernetescm." + m.getName()));
-            data.addAll(model);
-        } catch (Exception e) {
-            throw new MojoFailureException(
-                    "Error parsing file " + kubernetesConfigmapsVaultConfig + " due " + e.getMessage(), e);
-        }
-
-        File hashicorpVaultConfig
-                = new File(camelApiDir, "src/main/java/org/apache/camel/vault/HashicorpVaultConfiguration.java");
-        try {
-            List<MainModel.MainOptionModel> model = parseConfigurationSource(hashicorpVaultConfig);
-            model.forEach(m -> m.setName("camel.vault.hashicorp." + m.getName()));
-            data.addAll(model);
-        } catch (Exception e) {
-            throw new MojoFailureException("Error parsing file " + hashicorpVaultConfig + " due " + e.getMessage(), e);
-        }
-
-        File ibmVaultConfig
-                = new File(camelApiDir, "src/main/java/org/apache/camel/vault/IBMSecretsManagerVaultConfiguration.java");
-        try {
-            List<MainModel.MainOptionModel> model = parseConfigurationSource(ibmVaultConfig);
-            model.forEach(m -> m.setName("camel.vault.ibm." + m.getName()));
-            data.addAll(model);
-        } catch (Exception e) {
-            throw new MojoFailureException("Error parsing file " + ibmVaultConfig + " due " + e.getMessage(), e);
-        }
-
-        File cyberarkVaultConfig
-                = new File(camelApiDir, "src/main/java/org/apache/camel/vault/CyberArkVaultConfiguration.java");
-        try {
-            List<MainModel.MainOptionModel> model = parseConfigurationSource(cyberarkVaultConfig);
-            model.forEach(m -> m.setName("camel.vault.cyberark." + m.getName()));
-            data.addAll(model);
-        } catch (Exception e) {
-            throw new MojoFailureException("Error parsing file " + cyberarkVaultConfig + " due " + e.getMessage(), e);
-        }
-
-        File sqlVaultConfig
-                = new File(camelApiDir, "src/main/java/org/apache/camel/vault/SqlVaultConfiguration.java");
-        try {
-            List<MainModel.MainOptionModel> model = parseConfigurationSource(sqlVaultConfig);
-            model.forEach(m -> m.setName("camel.vault.sql." + m.getName()));
-            data.addAll(model);
-        } catch (Exception e) {
-            throw new MojoFailureException("Error parsing file " + sqlVaultConfig + " due " + e.getMessage(), e);
-        }
-
         // include cluster service configuration from component bean metadata
         String[][] clusterServices = {
                 { "file", "components/camel-file", "FileLockClusterService" },
@@ -497,6 +540,8 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
                         "Error loading cluster service metadata for " + type + " due " + e.getMessage(), e);
             }
         }
+
+        completeOptionDocs();
 
         // lets sort so they are always ordered (but camel.main in top)
         data.sort((o1, o2) -> {
