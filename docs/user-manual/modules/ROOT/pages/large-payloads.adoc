@@ -114,7 +114,9 @@ memory.
 | By default the whole request body is loaded into memory. Multipart file uploads are written to temporary files,
 and a single uploaded file becomes the body. With `useStreaming=true` the request body is written into a stream
 cache as it arrives (a temporary file when spooling is enabled), and the route starts once the whole request is
-received.
+received. With `useStreaming=true` on Camel Main, the Camel CLI and Quarkus, a multipart request is instead read part
+by part while it arrives: the route starts at once, and the body is an iterator of the uploaded files, each with an
+`InputStream` body, to process with `split(body()).streaming()`.
 | A `File` or `InputStream` response body is streamed to the client.
 
 | xref:components::vertx-http-component.adoc[Vert.x HTTP]
@@ -127,14 +129,16 @@ received.
 The size of an uploaded request is limited by the runtime:
 
 * Camel Main and the Camel CLI: `camel.server.maxBodySize`. When it is not set, the Vert.x default of 10 MB applies.
-With `useStreaming=true` this limit does not apply, so limit the size of requests in front of Camel if needed.
+With `useStreaming=true` the 10 MB default does not apply: `camel.server.maxBodySize` limits a multipart request
+when it is set, and does not limit a raw request body, so limit the size of requests in front of Camel if needed.
 * Quarkus: `quarkus.http.limits.max-body-size`, and the `quarkus.http.body.*` options for file uploads. See the
 Quarkus documentation.
 * Spring Boot: `spring.servlet.multipart.max-file-size` and `spring.servlet.multipart.max-request-size` for
 multipart uploads. See the Spring Boot documentation.
 
-On Camel Main, the Camel CLI and Quarkus, `useStreaming=true` does not accept multipart requests; use a separate
-endpoint for multipart uploads.
+On Camel Main, the Camel CLI and Quarkus, a multipart request to an endpoint with `useStreaming=true` is streamed part
+by part, and nothing is written to the uploads directory: see "Streaming multipart uploads" in the
+xref:components::platform-http-component.adoc[Platform HTTP] documentation.
 
 == Examples
 

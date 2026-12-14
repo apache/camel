@@ -24,12 +24,15 @@ import org.apache.camel.component.platform.http.PlatformHttpConstants;
 import org.apache.camel.spi.OAuthTokenValidationResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+// the stub records the last token in static fields, which another test class may also use
+@ResourceLock("VertxStubOAuthTokenValidationFactory")
 class VertxPlatformHttpOAuthProfileTest {
 
     private final AtomicInteger routeInvocations = new AtomicInteger();

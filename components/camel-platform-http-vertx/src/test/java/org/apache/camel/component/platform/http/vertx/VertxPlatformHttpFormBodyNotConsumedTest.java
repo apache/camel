@@ -274,7 +274,7 @@ public class VertxPlatformHttpFormBodyNotConsumedTest {
         try {
             postForm("/json", "a=1&b=2", "body='a=1&b=2'" + NOT_DECODED);
             postForm("/json", chars(1025), "body='" + chars(1025) + "'" + NOT_DECODED);
-            // not rejected, as a multipart request to a streaming route that accepts a form is
+            // not streamed part by part, as a multipart request to a streaming route that accepts a form is
             given().multiPart("a", "1")
                     .post("/json")
                     .then().statusCode(200)

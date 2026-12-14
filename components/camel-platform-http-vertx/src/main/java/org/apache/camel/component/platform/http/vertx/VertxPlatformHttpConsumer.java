@@ -86,8 +86,9 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
 
     private static final Logger LOGGER = LoggerFactory.getLogger(VertxPlatformHttpConsumer.class);
     private static final Pattern PATH_PARAMETER_PATTERN = Pattern.compile("\\{([^/}]+)\\}");
-    private static final String PRE_AUTHENTICATED_EXCHANGE = VertxPlatformHttpConsumer.class.getName()
-                                                             + ".preAuthenticatedExchange";
+    // package-private for testing
+    static final String PRE_AUTHENTICATED_EXCHANGE = VertxPlatformHttpConsumer.class.getName()
+                                                     + ".preAuthenticatedExchange";
     private static final String AUTHORIZATION = "Authorization";
     private static final long HTTP2_INTERNAL_ERROR = 2;
 
@@ -151,7 +152,8 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
             throw new IllegalArgumentException("No PlatformHttpEngine created and setup in registry with name: " + routerName);
         }
         if (!getEndpoint().isHttpProxy() && getEndpoint().isUseStreaming()) {
-            httpRequestBodyHandler = new StreamingHttpRequestBodyHandler(router.bodyHandler());
+            httpRequestBodyHandler
+                    = new StreamingHttpRequestBodyHandler(router.bodyHandler(), router.maxBodySize(), fileNameExtWhitelist);
         } else if (!getEndpoint().isHttpProxy() && !getEndpoint().isUseBodyHandler()) {
             httpRequestBodyHandler = new NoOpHttpRequestBodyHandler(router.bodyHandler());
         } else {
@@ -364,11 +366,13 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
                 handleProxy(ctx, exchange);
             }
 
-            if (getEndpoint().isUseBodyHandler()) {
+            if (getEndpoint().isUseBodyHandler() && !StreamingMultipartBody.isStarted(ctx)) {
                 populateMultiFormData(ctx, exchange.getIn(), getEndpoint().getHeaderFilterStrategy());
             }
 
             processExchange(vertx, exchange).onComplete(processExchangeResult -> {
+                // the parts of a streamed multipart request are not read after the route
+                StreamingMultipartBody.routeCompleted(ctx, exchange);
                 if (processExchangeResult.succeeded()) {
                     writeResponse(ctx, exchange, getEndpoint().getHeaderFilterStrategy(), muteExceptions)
                             .onComplete(writeResponseResult -> {
@@ -391,6 +395,8 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
     }
 
     private void handleFailure(Exchange exchange, RoutingContext ctx, Throwable failure) {
+        StreamingMultipartBody.routeCompleted(ctx, exchange);
+
         // A failed response write is reported before Vert.x has processed the connection close, so the response may
         // not be flagged as closed yet
         boolean responseWriteFailed = failure instanceof ResponseWriteException;

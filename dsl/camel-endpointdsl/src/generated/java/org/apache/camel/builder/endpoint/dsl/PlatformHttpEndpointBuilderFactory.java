@@ -720,11 +720,14 @@ public interface PlatformHttpEndpointBuilderFactory {
          * held in memory as one buffer: the body is copied into a stream cache
          * as it arrives (spooled to disk when stream caching spooling is
          * enabled), and the message body is an InputStream. A
-         * multipart/form-data request then fails, unless consumes accepts no
-         * form content type: a form body is then streamed as it is, not
-         * decoded. A response body that is an InputStream is streamed whether
-         * or not this is set. (currently only supported by
-         * camel-platform-http-vertx).
+         * multipart/form-data request is instead read part by part while it
+         * arrives, and the route starts before the request is received: the
+         * message body is an iterator of the uploaded files in the order of the
+         * request, each a message whose body is an InputStream, to process one
+         * at a time with split(body()).streaming(). When consumes accepts no
+         * form content type, a form body is streamed as it is, not decoded. A
+         * response body that is an InputStream is streamed whether or not this
+         * is set. (currently only supported by camel-platform-http-vertx).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -743,11 +746,14 @@ public interface PlatformHttpEndpointBuilderFactory {
          * held in memory as one buffer: the body is copied into a stream cache
          * as it arrives (spooled to disk when stream caching spooling is
          * enabled), and the message body is an InputStream. A
-         * multipart/form-data request then fails, unless consumes accepts no
-         * form content type: a form body is then streamed as it is, not
-         * decoded. A response body that is an InputStream is streamed whether
-         * or not this is set. (currently only supported by
-         * camel-platform-http-vertx).
+         * multipart/form-data request is instead read part by part while it
+         * arrives, and the route starts before the request is received: the
+         * message body is an iterator of the uploaded files in the order of the
+         * request, each a message whose body is an InputStream, to process one
+         * at a time with split(body()).streaming(). When consumes accepts no
+         * form content type, a form body is streamed as it is, not decoded. A
+         * response body that is an InputStream is streamed whether or not this
+         * is set. (currently only supported by camel-platform-http-vertx).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -882,9 +888,10 @@ public interface PlatformHttpEndpointBuilderFactory {
          * A comma separated list of the file extensions (compared without
          * regard to case) of the multipart/form-data file uploads that become
          * attachments of the message (and the message body for a single
-         * upload); an upload with another extension is left out. The extension
-         * is the part of the file name after its first dot, such as tar.gz.
-         * When not set, or set to *, all uploads are accepted.
+         * upload), or with useStreaming the parts of the message body; an
+         * upload with another extension is left out. The extension is the part
+         * of the file name after its first dot, such as tar.gz. When not set,
+         * or set to *, all uploads are accepted.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1152,7 +1159,10 @@ public interface PlatformHttpEndpointBuilderFactory {
         }
         /**
          * The Content-Type of the request body, and of the response body that
-         * the consumer sends.
+         * the consumer sends. On a part of a streamed multipart/form-data
+         * request (useStreaming), the content type that the client sent for the
+         * part (application/octet-stream when the part has none), with its
+         * charset when it declares another one than the request.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1268,6 +1278,37 @@ public interface PlatformHttpEndpointBuilderFactory {
          */
         public String filePath() {
             return "CamelFilePath";
+        }
+        /**
+         * On a part of a streamed multipart/form-data request (useStreaming):
+         * the name of the form field of the uploaded file.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code PlatformHttpPartName}.
+         */
+        public String platformHttpPartName() {
+            return "CamelPlatformHttpPartName";
+        }
+        /**
+         * On a part of a streamed multipart/form-data request (useStreaming):
+         * the file name that the client sent for the uploaded file, as the
+         * multipart decoder gives it (it turns some characters, such as a
+         * comma, into spaces). It is untrusted input, which can be empty or
+         * contain a path such as ../../etc/passwd, so it is not set as
+         * CamelFileName: check it before using it in a file name or an object
+         * key.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code PlatformHttpPartFileName}.
+         */
+        public String platformHttpPartFileName() {
+            return "CamelPlatformHttpPartFileName";
         }
     }
     static PlatformHttpEndpointBuilder endpointBuilder(String componentName, String path) {

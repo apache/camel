@@ -333,6 +333,16 @@ public class VertxPlatformHttpRouter implements Router {
         return BodyHandler.create();
     }
 
+    /**
+     * The maximum size in bytes of a request body that a consumer reads without the {@link #bodyHandler()}, such as a
+     * multipart/form-data request to a consumer with useStreaming, or -1 for no limit. By default the maxBodySize of
+     * the server of this router, if any.
+     */
+    public long maxBodySize() {
+        Long max = server != null ? server.getMaxBodySize() : null;
+        return max != null ? max : -1;
+    }
+
     // **********************
     //
     // Helpers

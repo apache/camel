@@ -266,3 +266,105 @@ Since Apache Camel 4.10, multipart file uploads are easier and harmonized across
 ** The file size in the "CamelFileLength" message header
 
 In case of multiple uploads, the header "CamelAttachmentsSize" contains the number of files uploaded.
+
+=== Streaming multipart uploads
+
+With `useStreaming=true`, a `multipart/form-data` request is read part by part while it arrives, instead of being
+written to temporary files first. This is supported by `camel-platform-http-vertx` (Camel Main, the Camel CLI and
+Quarkus). The route starts once the headers of the request have been received and the request has been
+authenticated, and the message body is an iterator of the uploaded files, in the order of the request. Each file is a
+message whose body is an `InputStream` that reads the file as the client sends it. Process the files one at a time
+with a streaming split:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("platform-http:/upload?httpMethodRestrict=POST&useStreaming=true")
+    .split(body()).streaming()
+        .log("Receiving the file of the form field ${header.CamelPlatformHttpPartName}")
+        .to("file:uploads")
+    .end()
+    .setBody(constant("uploaded"));
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/upload
+      parameters:
+        httpMethodRestrict: POST
+        useStreaming: true
+      steps:
+        - split:
+            simple: "${body}"
+            streaming: true
+            steps:
+              - log:
+                  message: "Receiving the file of the form field ${header.CamelPlatformHttpPartName}"
+              - to:
+                  uri: file:uploads
+        - setBody:
+            constant: uploaded
+----
+====
+
+Each file message has the headers of the request, as with any split, and:
+
+* `CamelPlatformHttpPartName`: the name of the form field.
+* `CamelPlatformHttpPartFileName`: the file name that the client sent, as the multipart decoder gives it (it turns some
+characters, such as a comma, into spaces). It is untrusted input, which can be empty or contain a path such as
+`../../etc/passwd`, so it is not set as `CamelFileName` (in the example above, the file component names the files with
+a generated id). Check it before using it in a file name or an object key.
+* `Content-Type`: the content type of the file (`application/octet-stream` when the client sent none), with its
+charset when it declares another one than the request. The charset is then also the one that a conversion of the file
+to a `String` uses.
+
+The files are read while the request is received:
+
+* They are read one at a time, in the order of the request. A split that is not streaming, or that uses
+`parallelProcessing` or `group`, fails, as it asks for the next file before the previous one has been read.
+* A file that the route does not read to its end is skipped when its split exchange is complete: the rest of it is
+read and dropped. With `shareUnitOfWork`, the split exchanges complete only with the whole split, so read each file to
+its end or close its stream. The `fileNameExtWhitelist` option skips the files whose name has another extension.
+* The form fields that are not files are dropped, and not given to the route. Send such values as query parameters or
+HTTP headers, which the route has from the start.
+* The number of files is not known in advance, so the `CamelSplitSize` header is not set, and `CamelSplitComplete` is
+`false` on the last file too.
+* Stream caching is turned off for the exchange and its split exchanges, as it would read each file completely before
+the route sees it.
+* The files are read on the thread of the route, which waits for the client while the request arrives. Reading them on
+a Vert.x event loop thread fails, such as when an asynchronous producer continues the route on an event loop: add
+`threads()` before. The `requestTimeout` option bounds how long a client can take.
+* Nothing is written to disk, and only a bounded part of the request is held in memory: the request is paused while
+the route does not read the files (when about 128 KiB, or 32 files, have been received and not read yet).
+
+Limits and failures:
+
+* The body handler of the server is not used, so its options (such as `handleFileUploads` and `uploadsDirectory`) do
+not apply. The size of the whole request is limited by the `maxBodySize` of the server (`camel.server.maxBodySize` on
+Camel Main), and is not limited when it is not set. On Quarkus, `quarkus.http.limits.max-body-size` applies. A larger
+request is answered with status `413`, and the route fails with an `IOException` when it reads the file.
+* The form limits of the HTTP server do not apply, but those of Vert.x by default: a request can have at most 256 form
+fields, the files included, and the decoder holds at most 1 KiB of the request that it cannot decode yet (such as the
+start of a part header) and header values of at most 8 KiB. The following requests are answered with status `400`,
+and the route fails with an `IOException` when it reads the file:
+** a request that goes beyond these limits;
+** a malformed request, such as one without a `boundary` parameter in its `Content-Type`, or with a charset there that
+is unknown or not compatible with ASCII, such as UTF-16;
+** a request that does not end with its closing boundary, such as one that ends in the middle of a file.
+* What arrives in the same chunk of the request as a failure, or beyond the size limit, is not given to the route.
+* A request that the client does not complete (the connection is closed) fails the route with an `IOException` when
+it reads the file.
+* When the route completes or fails before the whole request has been received, the response is sent and the
+connection is closed, instead of reading the rest of the request: with HTTP/1.1 the response has
+`Connection: close`, and with HTTP/2 the stream of the request is reset with `NO_ERROR` once the response has been
+written. A client that keeps sending the request may then see the connection reset before it reads the response.
+* A body handler that reads the request before the consumer (such as a body handler of the server installed on every
+route) makes the request fail with status `500`, as its files can no longer be streamed. Remove that body handler, or
+turn off `useStreaming` to receive the files as attachments.

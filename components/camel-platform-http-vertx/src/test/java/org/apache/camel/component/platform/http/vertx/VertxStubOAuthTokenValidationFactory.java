@@ -18,6 +18,8 @@ package org.apache.camel.component.platform.http.vertx;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.spi.OAuthTokenValidationConfig;
@@ -30,6 +32,9 @@ public final class VertxStubOAuthTokenValidationFactory implements OAuthTokenVal
     static String lastConfigurationProfileName;
     static String lastToken;
     static boolean validatedWithConfig;
+    // the validation of the token held-token waits for release, after counting down validating
+    static volatile CountDownLatch validating = new CountDownLatch(0);
+    static volatile CountDownLatch release = new CountDownLatch(0);
 
     static void reset() {
         lastConfigurationProfileName = null;
@@ -61,6 +66,18 @@ public final class VertxStubOAuthTokenValidationFactory implements OAuthTokenVal
     }
 
     private OAuthTokenValidationResult validate(String token) {
+        if ("held-token".equals(token)) {
+            validating.countDown();
+            try {
+                if (!release.await(20, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("held-token not released");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(e);
+            }
+            token = "valid-token";
+        }
         if ("error-token".equals(token)) {
             throw new IllegalStateException("validation infrastructure unavailable");
         }
