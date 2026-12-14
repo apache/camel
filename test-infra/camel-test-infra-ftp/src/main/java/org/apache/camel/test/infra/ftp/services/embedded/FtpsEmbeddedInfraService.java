@@ -139,4 +139,15 @@ public class FtpsEmbeddedInfraService extends FtpEmbeddedInfraService {
         throw new IllegalStateException(
                 "Keystore file not found and bundled keystore not available in classpath");
     }
+
+    @Override
+    public String endpointUri() {
+        return String.format("ftps:%s:%d/%s?username=%s&password=RAW(%s)", host(), port(), directoryName(), username(),
+                password());
+    }
+
+    @Override
+    public String connectionBase() {
+        return String.format("ftps:%s:%d", host(), port());
+    }
 }
