@@ -168,9 +168,8 @@ public class ShiroSecurityProcessor extends DelegateAsyncProcessor {
                     ThreadContext.remove(MANAGED_EXCHANGE);
                     if (bound) {
                         ThreadContext.remove();
-                        if (!originalResources.isEmpty()) {
-                            ThreadContext.setResources(originalResources);
-                        }
+                        // setResources ignores an empty map
+                        ThreadContext.setResources(originalResources);
                     } else {
                         ThreadContext.unbindSubject();
                         ThreadContext.unbindSecurityManager();
