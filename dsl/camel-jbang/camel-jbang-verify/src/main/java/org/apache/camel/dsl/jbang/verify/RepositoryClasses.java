@@ -1,0 +1,245 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.dsl.jbang.verify;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * The idempotent and aggregation repository classes Camel ships, with whether a crash of the JVM empties them, and the
+ * {@link Repository} of a step from the bean its option names.
+ * <p>
+ * The answer of each class is the one its {@code InMemoryStrategy} gives at runtime (CAMEL-27006): in memory when it
+ * answers true for every configuration, persistent when its state is in a file, a database or a server outside the JVM,
+ * and "depends on its configuration" when its answer reads the configuration (a cache with a disk tier or not, the
+ * {@code KeyValueRepository} it wraps). A class that is not in the list, or whose answer depends on its configuration,
+ * is taken as persistent, and the report prints that as an assumption. The idempotent consumer model checks the other
+ * answer as one of the other settings of the step; the file consumer model does not yet, and the aggregator model is to
+ * come.
+ */
+public final class RepositoryClasses {
+
+    /** Whether a crash of the JVM empties a repository of a class. */
+    public enum Storage {
+        /** In the memory of the JVM: a crash empties it. */
+        MEMORY,
+        /** In a file, a database or a server outside the JVM: it survives a crash. */
+        PERSISTENT,
+        /** Either, by its configuration, which is not in the route files. */
+        CONFIGURED
+    }
+
+    /** What a class is a repository of. */
+    public enum Kind {
+        IDEMPOTENT,
+        AGGREGATION
+    }
+
+    /**
+     * A repository class Camel ships.
+     *
+     * @param className the class, with its package
+     * @param kind      an idempotent or an aggregation repository
+     * @param storage   whether a crash empties it
+     * @param note      what the report says of it next to the class, or null
+     */
+    public record Entry(String className, Kind kind, Storage storage, String note) {
+
+        public String simpleName() {
+            return className.substring(className.lastIndexOf('.') + 1);
+        }
+    }
+
+    private static final String DATABASE = "its database is not in the route files";
+    private static final String KAFKA
+            = "its Kafka topic is not in the route files, and it keeps the last 1000 keys by default, the model keeps"
+              + " every key";
+    private static final String HAZELCAST
+            = "a crash empties it when this JVM is the only Hazelcast member that holds its data, without a map store"
+              + " or persistence";
+    private static final String EHCACHE
+            = "a crash empties it unless its cache has a persistent disk tier or a clustered tier";
+    private static final String JCACHE
+            = "whether a crash empties it depends on the JCache provider and the configuration of its cache";
+    private static final String INFINISPAN_EMBEDDED
+            = "a crash empties it unless its cache has a store, or a copy on another member";
+    private static final String KEY_VALUE = "whether a crash empties it depends on the KeyValueRepository it wraps";
+
+    private static final List<Entry> ENTRIES = List.of(
+            // in memory
+            idempotent("org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository", Storage.MEMORY,
+                    "it keeps the last 1000 keys by default, the model keeps every key"),
+            aggregation("org.apache.camel.processor.aggregate.MemoryAggregationRepository", Storage.MEMORY, null),
+            idempotent("org.apache.camel.component.caffeine.processor.idempotent.CaffeineIdempotentRepository",
+                    Storage.MEMORY, null),
+            aggregation("org.apache.camel.component.caffeine.processor.aggregate.CaffeineAggregationRepository",
+                    Storage.MEMORY, null),
+            // persistent
+            idempotent("org.apache.camel.support.processor.idempotent.FileIdempotentRepository", Storage.PERSISTENT,
+                    "it drops the oldest 1000 keys once its file is over 32 MB by default, the model keeps every key"),
+            idempotent("org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository", Storage.PERSISTENT, DATABASE),
+            idempotent("org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository", Storage.PERSISTENT,
+                    DATABASE),
+            idempotent("org.apache.camel.processor.idempotent.jdbc.JdbcCachedMessageIdRepository", Storage.PERSISTENT,
+                    DATABASE),
+            idempotent("org.apache.camel.processor.idempotent.jdbc.JdbcOrphanLockAwareIdempotentRepository",
+                    Storage.PERSISTENT, DATABASE),
+            aggregation("org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository", Storage.PERSISTENT,
+                    DATABASE),
+            aggregation("org.apache.camel.processor.aggregate.jdbc.ClusteredJdbcAggregationRepository",
+                    Storage.PERSISTENT, DATABASE),
+            aggregation("org.apache.camel.processor.aggregate.jdbc.PostgresAggregationRepository", Storage.PERSISTENT,
+                    DATABASE),
+            aggregation("org.apache.camel.processor.aggregate.jdbc.ClusteredPostgresAggregationRepository",
+                    Storage.PERSISTENT, DATABASE),
+            idempotent("org.apache.camel.processor.idempotent.cassandra.CassandraIdempotentRepository",
+                    Storage.PERSISTENT, DATABASE),
+            idempotent("org.apache.camel.processor.idempotent.cassandra.NamedCassandraIdempotentRepository",
+                    Storage.PERSISTENT, DATABASE),
+            aggregation("org.apache.camel.processor.aggregate.cassandra.CassandraAggregationRepository",
+                    Storage.PERSISTENT, DATABASE),
+            aggregation("org.apache.camel.processor.aggregate.cassandra.NamedCassandraAggregationRepository",
+                    Storage.PERSISTENT, DATABASE),
+            idempotent("org.apache.camel.component.mongodb.processor.idempotent.MongoDbIdempotentRepository",
+                    Storage.PERSISTENT, DATABASE),
+            idempotent("org.apache.camel.processor.idempotent.kafka.KafkaIdempotentRepository", Storage.PERSISTENT,
+                    KAFKA),
+            aggregation("org.apache.camel.component.redis.processor.aggregate.RedisAggregationRepository",
+                    Storage.PERSISTENT, "its Redis server is not in the route files"),
+            idempotent("org.apache.camel.component.redis.processor.idempotent.SpringRedisIdempotentRepository",
+                    Storage.PERSISTENT, "its Redis server is not in the route files"),
+            idempotent("org.apache.camel.component.redis.processor.idempotent.SpringRedisStringIdempotentRepository",
+                    Storage.PERSISTENT, "its Redis server is not in the route files"),
+            idempotent("org.apache.camel.component.infinispan.remote.InfinispanRemoteIdempotentRepository",
+                    Storage.PERSISTENT, "its Infinispan server is not in the route files"),
+            aggregation("org.apache.camel.component.infinispan.remote.InfinispanRemoteAggregationRepository",
+                    Storage.PERSISTENT, "its Infinispan server is not in the route files"),
+            // depends on the configuration
+            idempotent("org.apache.camel.processor.idempotent.hazelcast.HazelcastIdempotentRepository",
+                    Storage.CONFIGURED, HAZELCAST),
+            aggregation("org.apache.camel.processor.aggregate.hazelcast.HazelcastAggregationRepository",
+                    Storage.CONFIGURED, HAZELCAST),
+            aggregation("org.apache.camel.processor.aggregate.hazelcast.ReplicatedHazelcastAggregationRepository",
+                    Storage.CONFIGURED, HAZELCAST),
+            idempotent("org.apache.camel.component.ehcache.processor.idempotent.EhcacheIdempotentRepository",
+                    Storage.CONFIGURED, EHCACHE),
+            aggregation("org.apache.camel.component.ehcache.processor.aggregate.EhcacheAggregationRepository",
+                    Storage.CONFIGURED, EHCACHE),
+            idempotent("org.apache.camel.component.jcache.processor.idempotent.JCacheIdempotentRepository",
+                    Storage.CONFIGURED, JCACHE),
+            aggregation("org.apache.camel.component.jcache.processor.aggregate.JCacheAggregationRepository",
+                    Storage.CONFIGURED, JCACHE),
+            idempotent("org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedIdempotentRepository",
+                    Storage.CONFIGURED, INFINISPAN_EMBEDDED),
+            aggregation("org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedAggregationRepository",
+                    Storage.CONFIGURED, INFINISPAN_EMBEDDED),
+            idempotent("org.apache.camel.spring.processor.idempotent.SpringCacheIdempotentRepository",
+                    Storage.CONFIGURED, "whether a crash empties it depends on the Spring cache it wraps"),
+            idempotent("org.apache.camel.support.KeyValueIdempotentRepository", Storage.CONFIGURED, KEY_VALUE),
+            aggregation("org.apache.camel.support.KeyValueAggregationRepository", Storage.CONFIGURED, KEY_VALUE));
+
+    private RepositoryClasses() {
+    }
+
+    private static Entry idempotent(String className, Storage storage, String note) {
+        return new Entry(className, Kind.IDEMPOTENT, storage, note);
+    }
+
+    private static Entry aggregation(String className, Storage storage, String note) {
+        return new Entry(className, Kind.AGGREGATION, storage, note);
+    }
+
+    /** Every class of the list. */
+    public static List<Entry> entries() {
+        return ENTRIES;
+    }
+
+    /**
+     * The entry of a class: by its full name when the type has a package, else by its simple name.
+     *
+     * @param type the class as a {@link DeclaredBean} gives it, or null
+     */
+    public static Optional<Entry> find(String type) {
+        if (type == null) {
+            return Optional.empty();
+        }
+        boolean qualified = type.indexOf('.') >= 0;
+        return ENTRIES.stream()
+                .filter(e -> qualified ? e.className().equals(type) : e.simpleName().equals(type))
+                .findFirst();
+    }
+
+    /**
+     * The repository that an option of a step names, such as {@code idempotentRepository}: a bean by its name
+     * ({@code myRepo}, {@code #myRepo} or {@code #bean:myRepo}), looked up in the beans the route files declare, or a
+     * class ({@code #class:} or {@code #type:}). It is in memory when its class is one that a crash empties, and
+     * persistent otherwise; what is not known from the route files is its assumption, for the Assumed line.
+     *
+     * @param reference the value of the option, not null
+     * @param beans     the beans the route files declare, in the order they were read; a later one with the same name
+     *                  wins, as a later binding replaces an earlier one
+     */
+    public static Repository repository(String reference, List<DeclaredBean> beans) {
+        return repository(reference, beans, null);
+    }
+
+    /**
+     * The repository that an option of a step names, as {@link #repository(String, List)}, for the step {@code step}.
+     * Camel creates a new instance for each {@code #class:} reference, and the model matches repositories by name, so
+     * the repository of a {@code #class:} reference is named by the reference as written and the step, and is its own.
+     * A bean by its name, or a {@code #type:} reference, is the same bean for every step.
+     *
+     * @param step what names the step apart from the other steps of the routes, such as its position; null to name a
+     *             {@code #class:} repository by the reference alone
+     */
+    public static Repository repository(String reference, List<DeclaredBean> beans, String step) {
+        String name = reference.startsWith("#bean:")
+                ? reference.substring("#bean:".length())
+                : reference.startsWith("#") ? reference.substring(1) : reference;
+        DeclaredBean bean = null;
+        if (name.startsWith("class:") || name.startsWith("type:")) {
+            String kind = name.substring(0, name.indexOf(':'));
+            name = kind.equals("class") && step != null ? reference + " of " + step : reference;
+            bean = new DeclaredBean(
+                    name, BeanReader.className(reference.startsWith("#") ? reference : "#" + reference),
+                    "the #" + kind + ": reference");
+        } else {
+            for (DeclaredBean b : beans) {
+                if (b.name().equals(name)) {
+                    bean = b;
+                }
+            }
+        }
+        if (bean == null) {
+            return Repository.persistent(name).assumed("its bean is not declared in the route files");
+        }
+        if (bean.type() == null) {
+            return Repository.persistent(name).assumed(bean.source() + " gives no class");
+        }
+        String found = "class " + bean.simpleType() + ", from " + bean.source();
+        Entry entry = find(bean.type()).orElse(null);
+        if (entry == null) {
+            return Repository.persistent(name).assumed(found + ", is not one the model knows");
+        }
+        String text = entry.note() != null ? found + "; " + entry.note() : found;
+        if (entry.storage() == Storage.MEMORY) {
+            // a crash empties it: known from the route files, unless the class has a limit the model does not have
+            return entry.note() != null ? Repository.memory(name).assumed(text) : Repository.memory(name);
+        }
+        return Repository.persistent(name).assumed(text);
+    }
+}

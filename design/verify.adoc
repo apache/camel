@@ -343,8 +343,10 @@ classes once, in the route model, and looking the class up in a list of the repo
 answer (kept with the models, and checked against `InMemoryStrategy` by a test of the verify module, which runs after
 merge), would serve the hints and `verify` alike. `verify` does not load or create the beans of the project. A class
 that is not in the list, or whose answer depends on its configuration (`KeyValueAggregationRepository` asks the
-repository it wraps), stays an assumption. So does an aggregator without a repository when the project may bind a
-`KeyValueRepository` bean, which the aggregator then wraps: whether a crash empties its groups depends on that bean.
+repository it wraps), stays an assumption: it is taken as persistent, and the model of the step checks the other
+answer as another setting of the step (the idempotent consumer model does so today). An aggregator without a repository
+is an assumption too when the project may bind a `KeyValueRepository` bean, which the aggregator then wraps: whether a
+crash empties its groups depends on that bean.
 
 Property placeholders are resolved from the properties `camel run` reads (`application.properties`, `--properties`,
 `--prop`); one that does not resolve is an assumption. A route from a route template or a Kamelet is checked with its
@@ -597,9 +599,11 @@ Each phase is its own pull requests after this document.
 . *Phase 1.* The shape, the search, four models (file, idempotent consumer, aggregator, seda) with their limitation
   rules and their conformance tests (in `camel-file`, `camel-seda`, `camel-core` and `camel-support`), and
   `camel verify` on the route files `RouteModel` reads (Java and XML DSL), with the text and JSON output. A bean class
-  is read where the route files declare the bean, which `RouteModel` does not do today: a method with
-  `@BindToRegistry`, `@Produces` or `@Bean` in a Java source (a small reader of its own in the verify module;
-  `LwJavaParser` is not changed), or a `bean` of the XML DSL with its `type` (parsed today, not kept by `RouteModel`).
+  is read where the route files declare the bean, which `RouteModel` does not do for Java: a method with
+  `@BindToRegistry`, `@Produces`, `@Named`, `@Inject` or `@Bean`, or a field with `@BindToRegistry`, or with
+  `@Produces` and `@Named`, in a Java source, with each name `camel run`, Quarkus or Spring binds it by (a small reader
+  of its own in the verify module; `LwJavaParser` is not changed), or a `bean` of the XML DSL with its `type` (kept by
+  `RouteModel` since CAMEL-28293).
   Acceptance: E1, E2, E4 and E7, with E4 written in the XML DSL. The conformance tests of the four models come first,
   in pull requests of their own, as they need no verify module. The first pull request of the verify module is then
   the search, the file and idempotent consumer models and the text output, accepted on E1; the Java bean reader, the

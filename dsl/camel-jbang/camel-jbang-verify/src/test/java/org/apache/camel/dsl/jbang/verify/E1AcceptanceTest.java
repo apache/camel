@@ -16,6 +16,11 @@
  */
 package org.apache.camel.dsl.jbang.verify;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+
 import org.apache.camel.dsl.jbang.verify.Result.Verdict;
 import org.junit.jupiter.api.Test;
 
@@ -23,8 +28,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The acceptance route of the first pull request of the verify module: E1 of {@code design/verify.adoc}, the
- * {@code jpa-idempotent-repository} example of camel-quarkus-examples, built here by hand as the route reader comes
- * later. The verdicts, the run and the other settings are those of "Using it" in the design.
+ * {@code jpa-idempotent-repository} example of camel-quarkus-examples. The steps are built here by hand, as the route
+ * reader comes later; the repository is read from the source {@code JpaIdempotentRoute.java} by {@link BeanReader},
+ * from the {@code @Produces @Named} method that declares it. The verdicts, the run and the other settings are those of
+ * "Using it" in the design.
  */
 class E1AcceptanceTest {
 
@@ -33,14 +40,24 @@ class E1AcceptanceTest {
             LocalStep.log(),
             new IdempotentConsumerModel(
                     "${body}",
-                    Repository.persistent("jpaIdempotentRepository")
-                            .assumed("class JpaMessageIdRepository, from its @Produces method; its database is not in"
-                                     + " the route files"),
+                    RepositoryClasses.repository("jpaIdempotentRepository",
+                            BeanReader.readJava(source("/JpaIdempotentRoute.java"))),
                     LocalStep.log(),
                     new RemoteSend("http:costly-api-call").label("the API")));
 
     static final Bounds BOUNDS
             = Bounds.of(new VerifyMessage("f1", "A"), new VerifyMessage("f2", "A"), new VerifyMessage("f3", "B"));
+
+    static String source(String resource) {
+        try (InputStream in = E1AcceptanceTest.class.getResourceAsStream(resource)) {
+            if (in == null) {
+                throw new IllegalStateException("no test resource " + resource);
+            }
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 
     @Test
     void givesTheVerdictsOfTheDesign() {
