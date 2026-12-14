@@ -641,9 +641,7 @@ properties:
   server without authentication, they are not set and a tool with `allowedRoles` refuses every call.
 * `CamelOAuthTokenValidationResult` contains the full Camel OAuth validation result for route code
   that already consumes the standard HTTP OAuth exchange property. With `retain-token=true` on the
-  profile it also keeps the token of the caller, so that a tool route can call another API on behalf
-  of the user with a xref:oauth.adoc[camel-oauth] token exchange profile, for example with the
-  `oauthProfile` option of xref:ROOT:http-component.adoc[camel-http].
+  profile it also keeps the token of the caller; see <<_calling_an_api_on_behalf_of_the_user>>.
 
 An `ai-resource` route, with a fixed `resourceUri` or a `uriTemplate`, and an `ai-prompt` route get
 the same caller properties as an `ai-tool` route, including `CamelMcpSecurityPrincipal`, the raw caller
@@ -662,6 +660,52 @@ mode has no HTTP authentication layer: it logs a warning and ignores these OAuth
 Spring Boot and Quarkus MCP engines own their security configuration; passing these Camel-engine
 OAuth options to an unsupported programmatic engine fails at bridge initialization instead of
 silently leaving an endpoint unprotected.
+
+==== Calling an API on behalf of the user
+
+A tool route can call another API as the user of the MCP client. Instead of forwarding the token of
+the user, which the MCP authorization specification forbids, it exchanges the token at the identity
+provider for one meant for that API, with a token exchange profile of xref:oauth.adoc[camel-oauth]
+and the `oauthProfile` option of xref:ROOT:http-component.adoc[camel-http]. Both `camel-oauth` and
+`camel-http` must be on the classpath. Next to the options above, the profile that validates the users
+keeps their token with `retain-token=true`:
+
+[source,properties]
+----
+camel.server.mcp-oauth-profile = users
+camel.oauth.users.base-uri = https://idp.example.com/realms/demo
+camel.oauth.users.expected-audience = mcp-server
+camel.oauth.users.retain-token = true
+
+camel.oauth.on-behalf-of-user.grant-type = token-exchange
+camel.oauth.on-behalf-of-user.token-endpoint = https://idp.example.com/realms/demo/protocol/openid-connect/token
+camel.oauth.on-behalf-of-user.client-id = mcp-server
+camel.oauth.on-behalf-of-user.client-secret = {{env:MCP_SERVER_SECRET}}
+camel.oauth.on-behalf-of-user.audience = conference-api
+----
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: ai-tool:my_sessions
+      parameters:
+        tags: conference
+        description: The conference sessions of the user
+      steps:
+        - removeHeaders:
+            pattern: "*"
+        - to:
+            uri: https://api.example.com/api/my-sessions
+            parameters:
+              oauthProfile: on-behalf-of-user
+----
+
+The API sees the user as `sub` and itself as `aud`. The tool arguments arrive as message headers and
+come from the model, and camel-http sends message headers as HTTP headers, so remove them, or keep
+only the ones the API needs, before the call. Without an authenticated caller, as over stdio or on a
+server without OAuth, or without `retain-token=true`, the call fails before any request to the
+identity provider or the API; it is never sent with the identity of the MCP server itself.
 
 === Origins and binding
 

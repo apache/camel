@@ -25,7 +25,7 @@ import org.apache.hc.client5.http.cookie.Cookie;
 import org.apache.hc.client5.http.cookie.CookieStore;
 
 /**
- * A noop {@link CookieStore} used when bridging endpoints.
+ * A noop {@link CookieStore} used when bridging endpoints, and for a request on behalf of its caller.
  */
 public class NoopCookieStore implements CookieStore {
 

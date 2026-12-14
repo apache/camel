@@ -57,6 +57,7 @@ import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.GZIPHelper;
 import org.apache.camel.support.MessageHelper;
+import org.apache.camel.support.OAuthHelper;
 import org.apache.camel.support.ObjectHelper;
 import org.apache.camel.support.SynchronizationAdapter;
 import org.apache.camel.support.builder.OutputStreamBuilder;
@@ -69,6 +70,7 @@ import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.client5.http.classic.methods.HttpUriRequest;
 import org.apache.hc.client5.http.cookie.CookieStore;
 import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
+import org.apache.hc.client5.http.protocol.HttpClientContext;
 import org.apache.hc.client5.http.utils.URIUtils;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
@@ -96,6 +98,7 @@ import static org.apache.camel.util.ObjectHelper.isNotEmpty;
 public class HttpProducer extends DefaultProducer implements LineNumberAware {
 
     private static final Logger LOG = LoggerFactory.getLogger(HttpProducer.class);
+    private static final CookieStore NOOP_COOKIE_STORE = new NoopCookieStore();
 
     private static final Integer OK_RESPONSE_CODE = 200;
 
@@ -536,9 +539,24 @@ public class HttpProducer extends DefaultProducer implements LineNumberAware {
             localContext.setAttribute("org.apache.camel.Exchange", exchange);
             localContext.setAttribute("org.apache.hc.core5.http.HttpHost", httpHost);
         }
+        String oauthProfile = getEndpoint().getOauthProfile();
+        if (isNotEmpty(oauthProfile) && actsOnBehalfOfCaller(exchange, oauthProfile)) {
+            // the cookies an API sets for one caller must not reach it with the request of the next: this overrides the
+            // cookie store of the endpoint and of a custom httpContext
+            HttpClientContext.cast(localContext).setCookieStore(NOOP_COOKIE_STORE);
+        }
         // execute open that does not automatic close response input-stream (this is done in exchange on-completion by Camel)
         ClassicHttpResponse res = httpClient.executeOpen(httpHost, httpRequest, localContext);
         return handler.handleResponse(res);
+    }
+
+    private static boolean actsOnBehalfOfCaller(Exchange exchange, String oauthProfile) throws HttpException {
+        try {
+            return OAuthHelper.isOnBehalfOfCaller(exchange.getContext(), oauthProfile);
+        } catch (Exception e) {
+            throw new HttpException(
+                    "Failed to resolve OAuth token for profile '" + oauthProfile + "': " + e.getMessage(), e);
+        }
     }
 
     /**

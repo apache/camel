@@ -49,11 +49,9 @@ import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServer;
 import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServerConfiguration;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.spi.OAuthTokenValidationResult;
-import org.apache.camel.test.AvailablePortFinder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -72,15 +70,14 @@ class OAuthRetainTokenPlatformHttpTest {
     private static final String ISSUER = "https://idp.example.com";
     private static final String AUDIENCE = "mcp-server";
 
-    @RegisterExtension
-    AvailablePortFinder.Port port = AvailablePortFinder.find();
-
     private final HttpClient client = HttpClient.newHttpClient();
     private final AtomicReference<OAuthTokenValidationResult> validation = new AtomicReference<>();
     private final AtomicReference<Map<String, Object>> headers = new AtomicReference<>();
     private final List<String> subjectTokens = new CopyOnWriteArrayList<>();
     private final List<String> apiAuthorizations = new CopyOnWriteArrayList<>();
+    private final List<String> apiCookies = new CopyOnWriteArrayList<>();
     private HttpServer tokenEndpoint;
+    private VertxPlatformHttpServer server;
     private RSAKey rsaKey;
     private CamelContext context;
 
@@ -114,9 +111,12 @@ class OAuthRetainTokenPlatformHttpTest {
 
         VertxPlatformHttpServerConfiguration configuration = new VertxPlatformHttpServerConfiguration();
         configuration.setBindHost("127.0.0.1");
-        configuration.setBindPort(port.getPort());
-        context.addService(new VertxPlatformHttpServer(configuration));
-        String api = "http://127.0.0.1:" + port.getPort() + "/api?oauthProfile=on-behalf-of-user";
+        configuration.setBindPort(0);
+        server = new VertxPlatformHttpServer(configuration);
+        context.addService(server);
+        // the routes call the server, so they are added once its port is bound
+        context.start();
+        String api = "http://127.0.0.1:" + server.getPort() + "/api?oauthProfile=on-behalf-of-user";
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -125,7 +125,11 @@ class OAuthRetainTokenPlatformHttpTest {
                 from("platform-http:/call-api?oauthProfile=kept").removeHeaders("*").to(api);
                 from("platform-http:/call-api-not-retained?oauthProfile=dropped").removeHeaders("*").to(api);
                 from("platform-http:/api").process(exchange -> {
-                    apiAuthorizations.add(exchange.getMessage().getHeader("Authorization", String.class));
+                    String authorization = exchange.getMessage().getHeader("Authorization", String.class);
+                    apiAuthorizations.add(authorization);
+                    apiCookies.add(exchange.getMessage().getHeader("Cookie", "none", String.class));
+                    exchange.getMessage().setHeader("Set-Cookie",
+                            "SESSION=session-of-" + authorization.substring("Bearer ".length()) + "; Path=/");
                     exchange.getMessage().setBody("api");
                 });
             }
@@ -137,7 +141,6 @@ class OAuthRetainTokenPlatformHttpTest {
                 exchange.getMessage().setBody("ok");
             }
         });
-        context.start();
     }
 
     @AfterEach
@@ -186,6 +189,15 @@ class OAuthRetainTokenPlatformHttpTest {
     }
 
     @Test
+    void secondCallerDoesNotSendTheCookieOfTheFirst() throws Exception {
+        assertEquals(200, get("/call-api", createJwt("alice")).statusCode());
+        assertEquals(200, get("/call-api", createJwt("bob")).statusCode());
+
+        assertEquals(List.of("Bearer exchanged-1", "Bearer exchanged-2"), apiAuthorizations);
+        assertEquals(List.of("none", "none"), apiCookies);
+    }
+
+    @Test
     void callerTokenNotRetainedIsRefusedWithoutTokenRequest() throws Exception {
         HttpResponse<String> response = get("/call-api-not-retained", createJwt());
 
@@ -217,15 +229,19 @@ class OAuthRetainTokenPlatformHttpTest {
     }
 
     private HttpResponse<String> get(String path, String token) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port.getPort() + path))
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.getPort() + path))
                 .header("Authorization", "Bearer " + token)
                 .GET().build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
     private String createJwt() throws Exception {
+        return createJwt("alice");
+    }
+
+    private String createJwt(String subject) throws Exception {
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
-                .subject("alice")
+                .subject(subject)
                 .issuer(ISSUER)
                 .audience(AUDIENCE)
                 .expirationTime(new Date(System.currentTimeMillis() + 300_000L))

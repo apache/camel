@@ -42,7 +42,6 @@ import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServer;
 import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServerConfiguration;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.spi.OAuthTokenValidationResult;
-import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.infra.keycloak.services.KeycloakService;
 import org.apache.camel.test.infra.keycloak.services.KeycloakServiceFactory;
 import org.awaitility.Awaitility;
@@ -78,9 +77,6 @@ class OAuthTokenExchangeKeycloakIT {
     @RegisterExtension
     static KeycloakService keycloakService = KeycloakServiceFactory.createSingletonService();
 
-    @RegisterExtension
-    static AvailablePortFinder.Port port = AvailablePortFinder.find();
-
     private static final String REALM = "token-exchange-" + UUID.randomUUID().toString().substring(0, 8);
     // the public client the users sign in with, whose tokens name the MCP server as audience
     private static final String CHAT_APP = "chat-app";
@@ -102,6 +98,7 @@ class OAuthTokenExchangeKeycloakIT {
     private static String issuer;
     private static final Map<String, String> USER_IDS = new HashMap<>();
     private static CamelContext context;
+    private static VertxPlatformHttpServer server;
 
     @BeforeAll
     static void startKeycloakAndRoutes() throws Exception {
@@ -136,9 +133,12 @@ class OAuthTokenExchangeKeycloakIT {
 
         VertxPlatformHttpServerConfiguration configuration = new VertxPlatformHttpServerConfiguration();
         configuration.setBindHost("127.0.0.1");
-        configuration.setBindPort(port.getPort());
-        context.addService(new VertxPlatformHttpServer(configuration));
-        String api = "http://127.0.0.1:" + port.getPort() + "/conference/my-sessions";
+        configuration.setBindPort(0);
+        server = new VertxPlatformHttpServer(configuration);
+        context.addService(server);
+        // the routes call the server, so they are added once its port is bound
+        context.start();
+        String api = "http://127.0.0.1:" + server.getPort() + "/conference/my-sessions";
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -167,7 +167,7 @@ class OAuthTokenExchangeKeycloakIT {
                         .process(exchange -> {
                             API_CALLS.incrementAndGet();
                             OAuthTokenValidationResult caller = exchange.getProperty(
-                                    "CamelOAuthTokenValidationResult", OAuthTokenValidationResult.class);
+                                    OAuthTokenValidationResult.EXCHANGE_PROPERTY, OAuthTokenValidationResult.class);
                             exchange.getMessage().setBody("sub=" + caller.getSubject()
                                                           + ";aud=" + caller.getAudience()
                                                           + ";azp=" + caller.getClaim("azp")
@@ -175,7 +175,6 @@ class OAuthTokenExchangeKeycloakIT {
                         });
             }
         });
-        context.start();
     }
 
     @AfterAll
@@ -266,7 +265,7 @@ class OAuthTokenExchangeKeycloakIT {
     }
 
     private static HttpResponse<String> get(String path, String token) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port.getPort() + path))
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.getPort() + path))
                 .header("Authorization", "Bearer " + token)
                 .timeout(Duration.ofSeconds(30))
                 .GET().build();

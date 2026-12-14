@@ -133,8 +133,9 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
     private boolean useSystemProperties;
     @Metadata(label = "producer,advanced",
               description = "A custom CookieStore for the endpoints that have no cookieStore of their own, instead of a"
-                            + " BasicCookieStore (in memory) per endpoint. An endpoint with bridgeEndpoint or a cookieHandler"
-                            + " keeps no cookies and does not use it.")
+                            + " BasicCookieStore (in memory) per endpoint. An endpoint with bridgeEndpoint, a cookieHandler,"
+                            + " or an oauthProfile that acts on behalf of the caller of the exchange (a camel-oauth token"
+                            + " exchange profile) keeps no cookies and does not use it.")
     protected CookieStore cookieStore;
 
     // timeout

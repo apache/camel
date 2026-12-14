@@ -408,6 +408,15 @@ class OAuthTokenExchangeTest {
     }
 
     @Test
+    void exchangeWithBlankCallerTokenFailsWithoutTokenRequest() {
+        Exception e = assertThrows(OAuthException.class,
+                () -> OAuthHelper.resolveOAuthToken(callerExchange(" "), PROFILE));
+
+        assertTrue(e.getMessage().contains("empty token"), e.getMessage());
+        assertTrue(requests.isEmpty());
+    }
+
+    @Test
     void tokenExchangeProfileCannotBeResolvedWithoutAnExchange() {
         Exception e = assertThrows(IllegalArgumentException.class, () -> OAuthHelper.resolveOAuthToken(context, PROFILE));
 
@@ -445,6 +454,80 @@ class OAuthTokenExchangeTest {
     }
 
     @Test
+    void unresolvedGrantTypeIsRefusedWithoutTokenRequest() {
+        profile("typo", Map.of("grant-type", "{{deployment.grant-type}}", "audience", "conference-api"));
+
+        Exception withExchange = assertThrows(IllegalArgumentException.class,
+                () -> OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), "typo"));
+        Exception withContext = assertThrows(IllegalArgumentException.class,
+                () -> OAuthHelper.resolveOAuthToken(context, "typo"));
+
+        assertTrue(withExchange.getMessage().contains("camel.oauth.typo.grant-type"), withExchange.getMessage());
+        assertTrue(withContext.getMessage().contains("camel.oauth.typo.grant-type"), withContext.getMessage());
+        assertTrue(requests.isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "client-secret", "scope", "audience", "resource", "subject-token-type", "requested-token-type",
+            "allow-insecure-http", "cache-tokens", "cached-tokens-expiration-margin-seconds" })
+    void unresolvedPropertyIsRefusedWithoutTokenRequest(String property) {
+        profile("unresolved", Map.of("grant-type", "token-exchange", property, "{{not.set}}"));
+
+        assertUnresolved("unresolved", property);
+    }
+
+    @Test
+    void unresolvedScopeOfAClientCredentialsProfileIsRefusedWithoutTokenRequest() {
+        profile("service", Map.of("scope", "{{not.set}}"));
+
+        assertUnresolved("service", "scope");
+    }
+
+    @Test
+    void optionalAndDefaultPlaceholdersAreResolved() throws Exception {
+        profile("placeholders", Map.of("grant-type", "{{not.set:token-exchange}}", "audience", "{{?not.set}}"));
+
+        assertEquals("exchanged-1", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), "placeholders"));
+
+        assertTokenExchanges(1);
+        assertFalse(requests.get(0).containsKey("audience"));
+    }
+
+    @Test
+    void escapedBracesInASecretAreText() throws Exception {
+        profile("open", Map.of("grant-type", "token-exchange", "client-secret", "a\\{{b"));
+        profile("closed", Map.of("grant-type", "token-exchange", "client-secret", "a\\{{b\\}}c"));
+
+        assertEquals("exchanged-1", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), "open"));
+        assertEquals("exchanged-2", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), "closed"));
+
+        assertEquals("mcp-server:a{{b", URLDecoder.decode(requests.get(0).get("client"), StandardCharsets.UTF_8));
+        assertEquals("mcp-server:a{{b}}c", URLDecoder.decode(requests.get(1).get("client"), StandardCharsets.UTF_8));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "client_credentials", TOKEN_EXCHANGE_GRANT })
+    void grantTypeAcceptsTheRfcName(String grantType) throws Exception {
+        profile("rfc-name", Map.of("grant-type", grantType));
+
+        assertEquals("exchanged-1", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), "rfc-name"));
+
+        assertEquals(1, requests.size());
+        assertEquals(grantType, requests.get(0).get("grant_type"));
+    }
+
+    @Test
+    void onlyATokenExchangeProfileActsOnBehalfOfTheCaller() throws Exception {
+        profile("service", Map.of());
+        profile("typo", Map.of("grant-type", "token_exchange"));
+
+        assertTrue(OAuthHelper.isOnBehalfOfCaller(context, PROFILE));
+        assertFalse(OAuthHelper.isOnBehalfOfCaller(context, "service"));
+        assertThrows(IllegalArgumentException.class, () -> OAuthHelper.isOnBehalfOfCaller(context, "typo"));
+    }
+
+    @Test
     void clientCredentialsProfileIsResolvedForAnExchange() throws Exception {
         profile("service", Map.of());
 
@@ -455,7 +538,7 @@ class OAuthTokenExchangeTest {
     }
 
     @Test
-    void factoryWithoutTheExchangeMethodResolvesTheProfileWithoutTheExchange() throws Exception {
+    void factoryWithoutTheExchangeMethodsResolvesTheProfileWithoutTheExchange() throws Exception {
         OAuthClientAuthenticationFactory factory = new OAuthClientAuthenticationFactory() {
             @Override
             public String resolveToken(OAuthClientConfig config) {
@@ -475,6 +558,7 @@ class OAuthTokenExchangeTest {
 
         assertEquals("token-of-service-in-" + context.getName(),
                 factory.resolveToken(callerExchange(ALICE_TOKEN), "service"));
+        assertFalse(factory.isOnBehalfOfCaller(context, "service"));
     }
 
     @Test
@@ -494,6 +578,19 @@ class OAuthTokenExchangeTest {
         responseCode = 200;
         response = "{\"access_token\":\"exchanged-%d\",\"token_type\":\"Bearer\",\"expires_in\":300}";
         assertEquals("exchanged-2", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+    }
+
+    @Test
+    void callerTokenRepeatedInTheErrorResponseIsMasked() {
+        responseCode = 400;
+        response = "{\"error\":\"invalid_grant\","
+                   + "\"error_description\":\"subject_token " + ALICE_TOKEN + " is not active\"}";
+
+        Exception e = assertThrows(OAuthException.class,
+                () -> OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+
+        assertTrue(e.getMessage().contains("HTTP 400: invalid_grant (subject_token xxxxxx is not active)"), e.getMessage());
+        assertFalse(e.getMessage().contains(ALICE_TOKEN));
     }
 
     @Test
@@ -521,6 +618,15 @@ class OAuthTokenExchangeTest {
         for (Map<String, String> request : requests) {
             assertEquals(TOKEN_EXCHANGE_GRANT, request.get("grant_type"));
         }
+    }
+
+    private void assertUnresolved(String profile, String property) {
+        Exception e = assertThrows(IllegalArgumentException.class,
+                () -> OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), profile));
+
+        assertTrue(e.getMessage().contains("camel.oauth." + profile + "." + property + " has a property placeholder"),
+                e.getMessage());
+        assertTrue(requests.isEmpty());
     }
 
     private void profile(String name, Map<String, String> properties) {

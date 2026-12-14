@@ -23,6 +23,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.spi.OAuthClientAuthenticationFactory;
 import org.apache.camel.spi.OAuthClientConfig;
 import org.apache.camel.spi.OAuthTokenValidationResult;
+import org.apache.camel.spi.PropertiesComponent;
 import org.apache.camel.spi.annotations.JdkService;
 
 /**
@@ -37,6 +38,9 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
 
     private static final String CLIENT_CREDENTIALS = "client-credentials";
     private static final String TOKEN_EXCHANGE = "token-exchange";
+    // the names of the grants in RFC 6749 and RFC 8693
+    private static final String CLIENT_CREDENTIALS_RFC_NAME = "client_credentials";
+    private static final String TOKEN_EXCHANGE_RFC_NAME = OAuthTokenExchangeResolver.GRANT_TYPE;
 
     private final OAuthClientCredentialsTokenResolver resolver = new OAuthClientCredentialsTokenResolver();
     private final OAuthTokenExchangeResolver tokenExchangeResolver = new OAuthTokenExchangeResolver();
@@ -82,6 +86,11 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
                 config, resolveTokenExchangeParameters(context, prefix), caller.bearerToken(), caller.getExpiresAt());
     }
 
+    @Override
+    public boolean isOnBehalfOfCaller(CamelContext context, String profileName) {
+        return isTokenExchange(context, "camel.oauth." + profileName + ".");
+    }
+
     /**
      * The validation result of the caller of the exchange, on whose behalf a token exchange profile acts, with the
      * token of the caller. Without it the token exchange fails: it never falls back to the client credentials grant,
@@ -100,6 +109,11 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
             throw new OAuthException(
                     "Cannot exchange the token of the caller with OAuth profile " + profileName
                                      + ": the validation profile of the caller does not keep the token. Set retain-token=true on it.");
+        }
+        if (result.bearerToken().isBlank()) {
+            throw new OAuthException(
+                    "Cannot exchange the token of the caller with OAuth profile " + profileName
+                                     + ": the validation result of the caller carries an empty token");
         }
         return result;
     }
@@ -124,10 +138,10 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
     private boolean isTokenExchange(CamelContext context, String prefix) {
         // a blank value is refused too: it must not select the client's own identity in place of the caller's
         String grantType = resolveOptionalProperty(context, prefix + "grant-type").map(String::trim).orElse(CLIENT_CREDENTIALS);
-        if (TOKEN_EXCHANGE.equals(grantType)) {
+        if (TOKEN_EXCHANGE.equals(grantType) || TOKEN_EXCHANGE_RFC_NAME.equals(grantType)) {
             return true;
         }
-        if (CLIENT_CREDENTIALS.equals(grantType)) {
+        if (CLIENT_CREDENTIALS.equals(grantType) || CLIENT_CREDENTIALS_RFC_NAME.equals(grantType)) {
             return false;
         }
         throw new IllegalArgumentException(
@@ -168,8 +182,25 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
                 .orElseThrow(() -> new IllegalArgumentException("Required OAuth property not found: " + key));
     }
 
+    /**
+     * The value of the property, or empty when it is not set. A value with a placeholder that cannot be resolved fails:
+     * read as not set, it would select another grant or request a token without its audience or scope.
+     */
     private Optional<String> resolveOptionalProperty(CamelContext ctx, String key) {
-        return ctx.getPropertiesComponent().resolveProperty(key);
+        try {
+            // null when the key is not set; resolveProperty returns empty for a value that cannot be resolved too
+            String value = ctx.getPropertiesComponent().parseUri(
+                    PropertiesComponent.PREFIX_OPTIONAL_TOKEN + key + PropertiesComponent.SUFFIX_TOKEN);
+            return Optional.ofNullable(value);
+        } catch (IllegalArgumentException e) {
+            throw unresolvedProperty(key, e);
+        }
+    }
+
+    private static IllegalArgumentException unresolvedProperty(String key, Exception cause) {
+        // names the key of the profile; the cause is the message of Camel's placeholder parser, which can quote the value
+        return new IllegalArgumentException(
+                "OAuth property " + key + " has a property placeholder that cannot be resolved", cause);
     }
 
     private void validateConfig(OAuthClientConfig config) {

@@ -17,9 +17,10 @@
 package org.apache.camel.oauth;
 
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 import org.apache.camel.support.LRUCacheFactory;
@@ -29,7 +30,8 @@ import org.apache.camel.support.LRUCacheFactory;
  * <p/>
  * The cache is bounded: beyond its maximum size the earliest cached tokens are dropped, and requested again when
  * needed. The expiry of a token is checked when it is read. At most one token is requested for a key at a time: the
- * callers of the same key wait for it, as {@link JwksCache} does for a JWKS endpoint.
+ * callers of the same key wait for it and share its result, also when it fails or is not cached. A failure is not kept:
+ * the next caller sends a new request.
  */
 final class IssuedTokenCache<K> {
 
@@ -42,10 +44,17 @@ final class IssuedTokenCache<K> {
         boolean usable(long marginSeconds) {
             return expiresAtMillis > System.currentTimeMillis() + marginSeconds * 1000L;
         }
+
+        @Override
+        public String toString() {
+            // without the token
+            return "IssuedToken[expiresAtMillis=" + expiresAtMillis + "]";
+        }
     }
 
     private final Map<K, IssuedToken> tokens;
-    private final ConcurrentMap<K, ReentrantLock> locks = new ConcurrentHashMap<>();
+    // the running requests only: each is removed when it ends
+    private final ConcurrentMap<K, CompletableFuture<IssuedToken>> inFlight = new ConcurrentHashMap<>();
 
     IssuedTokenCache(int maximumSize) {
         this.tokens = LRUCacheFactory.newLRUCache(maximumSize);
@@ -60,29 +69,42 @@ final class IssuedTokenCache<K> {
         if (cached != null && cached.usable(marginSeconds)) {
             return cached.token();
         }
-        ReentrantLock lock = locks.computeIfAbsent(key, k -> new ReentrantLock());
-        lock.lock();
+        CompletableFuture<IssuedToken> own = new CompletableFuture<>();
+        CompletableFuture<IssuedToken> other = inFlight.putIfAbsent(key, own);
+        if (other != null) {
+            return sharedResult(other);
+        }
         try {
-            // a caller of the same key may have requested it while this one waited
+            // a request of the same key may have ended between the read above and the registration
             cached = tokens.get(key);
-            if (cached != null && cached.usable(marginSeconds)) {
-                return cached.token();
-            }
-            IssuedToken issued = request.get();
+            IssuedToken issued = cached != null && cached.usable(marginSeconds) ? cached : request.get();
             if (issued.usable(marginSeconds)) {
                 tokens.put(key, issued);
             } else {
                 tokens.remove(key);
             }
+            own.complete(issued);
             return issued.token();
+        } catch (Throwable e) {
+            own.completeExceptionally(e);
+            throw e;
         } finally {
-            lock.unlock();
-            // the lock only serves the callers that wait now, so the locks do not grow with every caller. A caller that
-            // took this lock but has not locked it yet may then lock a removed lock while a new caller locks a new one;
-            // both read the cache again under their lock, so a second request is sent only when the token was not cached
-            if (!lock.hasQueuedThreads()) {
-                locks.remove(key, lock);
+            // after the token is cached, so that the next caller finds the request or the token
+            inFlight.remove(key, own);
+        }
+    }
+
+    private static String sharedResult(CompletableFuture<IssuedToken> request) {
+        try {
+            return request.join().token();
+        } catch (CompletionException e) {
+            if (e.getCause() instanceof RuntimeException failure) {
+                throw failure;
             }
+            if (e.getCause() instanceof Error error) {
+                throw error;
+            }
+            throw e;
         }
     }
 

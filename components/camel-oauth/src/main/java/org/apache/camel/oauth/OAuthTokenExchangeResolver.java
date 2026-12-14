@@ -42,9 +42,9 @@ import org.slf4j.LoggerFactory;
 final class OAuthTokenExchangeResolver {
 
     static final String ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
+    static final String GRANT_TYPE = "urn:ietf:params:oauth:grant-type:token-exchange";
     static final int MAX_CACHED_TOKENS = 1000;
 
-    private static final String GRANT_TYPE = "urn:ietf:params:oauth:grant-type:token-exchange";
     private static final Logger LOG = LoggerFactory.getLogger(OAuthTokenExchangeResolver.class);
     // a new factory is created for each resolution, so the cache is shared
     private static final IssuedTokenCache<TokenCacheKey> SHARED_CACHE = new IssuedTokenCache<>(MAX_CACHED_TOKENS);

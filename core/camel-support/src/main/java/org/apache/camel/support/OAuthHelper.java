@@ -70,6 +70,21 @@ public final class OAuthHelper {
         return resolveClientAuthenticationFactory(exchange.getContext()).resolveToken(exchange, profileName);
     }
 
+    /**
+     * Whether the named profile resolves a token on behalf of the caller of the exchange, as a camel-oauth profile with
+     * {@code grant-type=token-exchange} does, instead of a token of the client itself. A component that sends such a
+     * token must not keep state that is shared between callers, such as the cookies of an HTTP client.
+     *
+     * @param  context     the CamelContext
+     * @param  profileName the OAuth profile name
+     * @return             true if the token acts on behalf of the caller of the exchange
+     * @throws Exception   if the factory is not found or the profile configuration is invalid
+     * @since              4.25
+     */
+    public static boolean isOnBehalfOfCaller(CamelContext context, String profileName) throws Exception {
+        return resolveClientAuthenticationFactory(context).isOnBehalfOfCaller(context, profileName);
+    }
+
     private static OAuthClientAuthenticationFactory resolveClientAuthenticationFactory(CamelContext context) {
         return ResolverHelper.resolveMandatoryBootstrapService(
                 context,

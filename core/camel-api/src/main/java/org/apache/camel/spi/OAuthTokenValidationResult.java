@@ -33,8 +33,10 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * With {@code retain-token=true} the result also carries the bearer token of the caller ({@link #bearerToken()}). This
  * class must therefore stay non-serializable and must not be marshalled, for example to JSON: being non-serializable
- * keeps it out of aggregation repositories and transferred exchanges, and its accessor of the token is not a bean
- * getter, so that bean introspection does not find it.
+ * keeps it out of persistent aggregation repositories and transferred exchanges, and its accessor of the token is not a
+ * bean getter, so that bean introspection does not find it. An in-memory aggregation repository, such as the default
+ * {@code MemoryAggregationRepository}, keeps the exchange itself, and so the token, until the group completes. An
+ * aggregated exchange acts on behalf of the caller whose property the aggregation kept.
  *
  * @since 4.21
  */

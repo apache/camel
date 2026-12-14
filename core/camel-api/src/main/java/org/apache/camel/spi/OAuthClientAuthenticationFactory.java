@@ -92,6 +92,23 @@ public interface OAuthClientAuthenticationFactory {
     }
 
     /**
+     * Whether the named profile resolves a token on behalf of the caller of the exchange, as a camel-oauth profile with
+     * {@code grant-type=token-exchange} does, instead of a token of the client itself.
+     * <p>
+     * A component that sends such a token must not keep state that is shared between callers, such as the cookies of an
+     * HTTP client. The default implementation returns false.
+     *
+     * @param  context     the CamelContext to resolve properties from
+     * @param  profileName the named profile (e.g., "keycloak", "azure")
+     * @return             true if the token acts on behalf of the caller of the exchange
+     * @throws Exception   if the profile configuration is invalid
+     * @since              4.25
+     */
+    default boolean isOnBehalfOfCaller(CamelContext context, String profileName) throws Exception {
+        return false;
+    }
+
+    /**
      * Resolves a bearer token using the default (unnamed) profile.
      * <p>
      * Properties are resolved from {@code camel.oauth.*} directly (backward compatible with existing single-IdP

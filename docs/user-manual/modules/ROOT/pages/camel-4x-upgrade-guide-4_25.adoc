@@ -1332,6 +1332,17 @@ or a drive such as `C:`, which Windows does not consider absolute but which leav
 For example, `--artifacts-path ..` is now rejected: put the models in a directory below the working directory of the
 docling CLI.
 
+=== camel-oauth - client profiles read grant-type and refuse a property that cannot be resolved
+
+A client profile (`camel.oauth.<profile>.*`) now reads `grant-type`, which was ignored before. The values are
+`client-credentials` (the default) and `token-exchange`; the RFC names `client_credentials` and
+`urn:ietf:params:oauth:grant-type:token-exchange` are accepted too. Any other value, an empty one included, fails
+when the token is resolved: remove the property or use one of these values.
+
+A property of a client profile whose placeholder cannot be resolved, such as `scope={{my.scope}}` without
+`my.scope`, now fails when the token is resolved. Before, it was read as if the property was not set, so the token
+was requested without it. Set the missing property, or mark the placeholder as optional (`{{?my.scope}}`).
+
 === Camel CLI - the Azure Storage Queue dev service runs on Floci AZ
 
 `camel infra run azure storage-queue` now starts the Queue service of https://github.com/floci-io/floci-az[Floci AZ]

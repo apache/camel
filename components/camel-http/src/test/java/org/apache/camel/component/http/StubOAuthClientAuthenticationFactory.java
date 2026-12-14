@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.http;
 
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -39,6 +40,7 @@ public class StubOAuthClientAuthenticationFactory implements OAuthClientAuthenti
     static final String CALLER_PROPERTY = "StubOAuthCaller";
 
     private static final ConcurrentMap<String, String> TOKEN_OVERRIDES = new ConcurrentHashMap<>();
+    private static final Set<String> ON_BEHALF_OF_CALLER = ConcurrentHashMap.newKeySet();
 
     static String tokenFor(String profileName) {
         return TOKEN_OVERRIDES.getOrDefault(profileName, "stub-token-for-" + profileName);
@@ -48,8 +50,16 @@ public class StubOAuthClientAuthenticationFactory implements OAuthClientAuthenti
         TOKEN_OVERRIDES.put(profileName, token);
     }
 
+    /**
+     * Makes the profile act on behalf of the caller, as a token exchange profile of camel-oauth does.
+     */
+    static void setOnBehalfOfCaller(String profileName) {
+        ON_BEHALF_OF_CALLER.add(profileName);
+    }
+
     static void resetTokens() {
         TOKEN_OVERRIDES.clear();
+        ON_BEHALF_OF_CALLER.clear();
     }
 
     @Override
@@ -69,6 +79,11 @@ public class StubOAuthClientAuthenticationFactory implements OAuthClientAuthenti
     public String resolveToken(Exchange exchange, String profileName) {
         String caller = exchange.getProperty(CALLER_PROPERTY, String.class);
         return caller != null ? "stub-token-on-behalf-of-" + caller : tokenFor(profileName);
+    }
+
+    @Override
+    public boolean isOnBehalfOfCaller(CamelContext context, String profileName) {
+        return ON_BEHALF_OF_CALLER.contains(profileName);
     }
 
     @Override

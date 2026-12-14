@@ -36,6 +36,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.hc.client5.http.fluent.Request;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.NameValuePair;
@@ -108,7 +109,7 @@ public final class OAuthTokenRequest {
      * @param  parameters     the form parameters, grant_type included
      * @return                the parsed JSON response
      * @throws OAuthException if the token request fails; for an error response the message carries its error and
-     *                        error_description (RFC 6749 section 5.2), never a parameter of the request
+     *                        error_description (RFC 6749 section 5.2), in which a repeated subject_token is masked
      */
     static JsonObject tokenRequest(
             String tokenEndpoint, String clientId, String clientSecret, List<NameValuePair> parameters) {
@@ -124,7 +125,7 @@ public final class OAuthTokenRequest {
                         if (response.getCode() < 200 || response.getCode() >= 300) {
                             throw new OAuthException(
                                     "Token endpoint " + tokenEndpoint + " returned HTTP " + response.getCode()
-                                                     + tokenError(content));
+                                                     + tokenError(content, parameters));
                         }
                         LOG.debug("Token response from {}", tokenEndpoint);
                         JsonElement json = JsonParser.parseString(content);
@@ -161,18 +162,28 @@ public final class OAuthTokenRequest {
         return content != null ? new String(content, StandardCharsets.UTF_8) : "";
     }
 
-    private static String tokenError(String content) {
+    private static String tokenError(String content, List<NameValuePair> parameters) {
         try {
             JsonElement json = JsonParser.parseString(content);
             if (json.isJsonObject() && json.getAsJsonObject().get("error") instanceof JsonPrimitive error) {
                 JsonElement description = json.getAsJsonObject().get("error_description");
-                return ": " + error.getAsString()
-                       + (description instanceof JsonPrimitive ? " (" + description.getAsString() + ")" : "");
+                String text = ": " + error.getAsString()
+                              + (description instanceof JsonPrimitive ? " (" + description.getAsString() + ")" : "");
+                return maskSubjectToken(text, parameters);
             }
         } catch (RuntimeException e) {
             // not an OAuth error response
         }
         return "";
+    }
+
+    private static String maskSubjectToken(String text, List<NameValuePair> parameters) {
+        for (NameValuePair parameter : parameters) {
+            if ("subject_token".equals(parameter.getName()) && ObjectHelper.isNotEmpty(parameter.getValue())) {
+                text = text.replace(parameter.getValue(), "xxxxxx");
+            }
+        }
+        return text;
     }
 
     /**
