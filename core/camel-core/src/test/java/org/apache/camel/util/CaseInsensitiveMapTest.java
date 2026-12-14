@@ -446,14 +446,17 @@ public class CaseInsensitiveMapTest {
         // serializable
         testMap.entrySet();
 
-        ByteArrayOutputStream bStream = new ByteArrayOutputStream();
-        ObjectOutputStream objStream = new ObjectOutputStream(bStream);
-        objStream.writeObject(testMap);
+        assertTrue(roundTrip(testMap).containsKey("key"));
+    }
 
-        ObjectInputStream inStream = new ObjectInputStream(new ByteArrayInputStream(bStream.toByteArray()));
-        CaseInsensitiveMap testMapCopy = (CaseInsensitiveMap) inStream.readObject();
-
-        assertTrue(testMapCopy.containsKey("key"));
+    private static CaseInsensitiveMap roundTrip(CaseInsensitiveMap map) throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ObjectOutputStream out = new ObjectOutputStream(bytes)) {
+            out.writeObject(map);
+        }
+        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+            return (CaseInsensitiveMap) in.readObject();
+        }
     }
 
     @Test
@@ -498,7 +501,7 @@ public class CaseInsensitiveMapTest {
     }
 
     @Test
-    void copyKeepsIndependentHashChainsAndInsertionOrder() {
+    void copyKeepsIndependentHashChainsAndInsertionOrder() throws Exception {
         CaseInsensitiveMap source = new CaseInsensitiveMap();
         // These keys share a bucket in the initial table. Removing the middle one changes a chain link.
         source.put("A", "first");
@@ -509,6 +512,12 @@ public class CaseInsensitiveMapTest {
         assertEquals(List.of("A", "Q", "!"), new ArrayList<>(copy.keySet()));
         assertTrue(copy.containsKey("q"));
         assertNull(copy.get("q"));
+        CaseInsensitiveMap restored = roundTrip(copy);
+        assertEquals(List.of("A", "Q", "!"), new ArrayList<>(restored.keySet()));
+        assertEquals("first", restored.get("a"));
+        assertTrue(restored.containsKey("q"));
+        assertNull(restored.get("q"));
+
         copy.remove("q");
         copy.put("a", "changed");
         copy.put("New", "copy");
@@ -542,6 +551,14 @@ public class CaseInsensitiveMapTest {
         assertEquals(49, dense.get("key-49"));
         assertEquals(49, sparse.get("key-49"));
         assertEquals(13, source.size());
+
+        dense.clear();
+        assertTrue(new CaseInsensitiveMap(dense).isEmpty());
+        dense.put("Refilled", 1);
+        CaseInsensitiveMap refilled = new CaseInsensitiveMap(dense);
+        refilled.put("Second", 2);
+        assertEquals(1, refilled.get("refilled"));
+        assertFalse(dense.containsKey("second"));
     }
 
     @Test
