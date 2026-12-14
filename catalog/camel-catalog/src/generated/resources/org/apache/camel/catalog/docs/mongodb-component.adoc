@@ -1396,6 +1396,39 @@ constructor.
 
 This type converter is auto-discovered, so you don't need to configure anything manually.
 
+=== JSON data type transformer
+
+The `mongodb:application-json` data type transformer converts MongoDB response payloads to JSON strings in
+relaxed Extended JSON format. It accepts:
+
+* A `Document` or `BsonDocument` body -- calls `toJson()` on it.
+* A `List` or `Iterable` of documents or plain values (such as those returned by `findDistinct`) -- encodes
+  every element using the bson codecs and wraps the results in a JSON array. MongoDB-specific types appear in
+  Extended JSON notation, e.g. `{"$oid": "..."}` for `ObjectId` and `{"$date": "..."}` for `Date`.
+* A `String` or `byte[]` body -- passes through unchanged.
+* Other body types (`Long` from `count`, `UpdateResult`, `DeleteResult`, etc.) pass through unchanged without
+  a `Content-Type` header.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:findAll
+      steps:
+        - to:
+            uri: mongodb:myDb
+            parameters:
+              database: flights
+              collection: tickets
+              operation: findAll
+        - transformDataType:
+            toType: mongodb:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
+
 == Examples
 
 === Example route

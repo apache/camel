@@ -16,8 +16,8 @@
  */
 package org.apache.camel.component.mongodb.transform;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
@@ -32,16 +32,19 @@ import org.bson.BsonDocument;
 import org.bson.Document;
 
 /**
- * Transforms MongoDB response payloads to JSON strings. A {@link Document} body calls {@link Document#toJson()}, a
- * {@link BsonDocument} body calls {@link BsonDocument#toJson()}, a {@code List} of documents maps each element to its
- * JSON and wraps them in a JSON array, and a {@link String} or {@code byte[]} body passes through unchanged.
+ * Transforms MongoDB response payloads to JSON strings in relaxed Extended JSON format. A {@link Document} body calls
+ * {@link Document#toJson()}, a {@link BsonDocument} body calls {@link BsonDocument#toJson()}, and a {@code List} or
+ * {@code Iterable} body is encoded as a JSON array using the bson codecs (documents and plain values such as those
+ * returned by {@code findDistinct} are both supported). A {@link String} or {@code byte[]} body passes through
+ * unchanged.
  *
- * @since 4.24
+ * @since 4.25
  */
 @DataTypeTransformer(name = "mongodb:application-json",
                      description = "Transforms MongoDB Document payloads to JSON")
 @BodyTypes(transformerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.LIST, Carrier.POJO },
-                                     description = "A Document, a BsonDocument, a List of Documents, a String or a byte array"),
+                                     description = "A Document, a BsonDocument, a List or Iterable of documents or values,"
+                                                   + " a String or a byte array"),
            transformerOut = @BodyType(value = Carrier.TEXT, javaType = "java.lang.String", format = "json",
                                       description = "JSON as a String, with the Content-Type application/json"))
 public class MongoDbJsonDataTypeTransformer extends Transformer {
@@ -59,10 +62,11 @@ public class MongoDbJsonDataTypeTransformer extends Transformer {
         } else if (body instanceof BsonDocument bsonDocument) {
             message.setBody(bsonDocument.toJson());
         } else if (body instanceof List<?> list) {
-            String json = list.stream()
-                    .map(MongoDbJsonDataTypeTransformer::elementToJson)
-                    .collect(Collectors.joining(", ", "[", "]"));
-            message.setBody(json);
+            message.setBody(listToJson(list));
+        } else if (body instanceof Iterable<?> iterable) {
+            List<Object> list = new ArrayList<>();
+            iterable.forEach(list::add);
+            message.setBody(listToJson(list));
         } else {
             return;
         }
@@ -70,13 +74,9 @@ public class MongoDbJsonDataTypeTransformer extends Transformer {
         message.setHeader(Exchange.CONTENT_TYPE, MimeType.JSON.type());
     }
 
-    private static String elementToJson(Object element) {
-        if (element instanceof Document document) {
-            return document.toJson();
-        } else if (element instanceof BsonDocument bsonDocument) {
-            return bsonDocument.toJson();
-        } else {
-            return String.valueOf(element);
-        }
+    // Wraps the list in a temporary Document so the bson codecs encode every element (documents and plain values alike)
+    private static String listToJson(List<?> list) {
+        String json = new Document("v", list).toJson();
+        return json.substring(json.indexOf(':') + 1, json.length() - 1).trim();
     }
 }
