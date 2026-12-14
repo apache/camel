@@ -89,6 +89,11 @@ The result is a set of pages in XML format with all the records of the consulted
 
 The following is a basic example of how to receive all messages from an OAI-PMH Server.
 
+The consumer uses the `ScheduledPollConsumer` pattern. On each scheduled poll, it harvests all pages
+(following resumption tokens) from the configured `from` date. After a full pass, the harvester resets
+and the next poll re-harvests from the same `from` date, ensuring that records added since the last
+poll are not missed.
+
 [tabs]
 ====
 Java::

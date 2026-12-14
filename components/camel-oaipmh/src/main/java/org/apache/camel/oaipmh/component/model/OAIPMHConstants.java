@@ -56,13 +56,15 @@ public final class OAIPMHConstants {
 
     @Metadata(label = "producer",
               description = "The upper bound (until argument) for datestamp-based selective harvesting, as a UTC date"
-                            + " and time such as 2020-12-31T23:59:59Z or a date such as 2020-12-31.",
+                            + " and time such as 2020-12-31T23:59:59Z or a date such as 2020-12-31."
+                            + " Timezone offsets are not accepted.",
               javaType = "String")
     public static final String UNTIL = "CamelOaiPmhUntil";
 
     @Metadata(label = "producer",
               description = "The lower bound (from argument) for datestamp-based selective harvesting, as a UTC date"
-                            + " and time such as 2020-01-31T00:00:00Z or a date such as 2020-01-31.",
+                            + " and time such as 2020-01-31T00:00:00Z or a date such as 2020-01-31."
+                            + " Timezone offsets are not accepted.",
               javaType = "String")
     public static final String FROM = "CamelOaiPmhFrom";
 

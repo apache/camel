@@ -21,15 +21,19 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.oaipmh.component.model.OAIPMHConstants;
+import org.apache.camel.oaipmh.component.model.OAIPMHVerb;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -61,8 +65,9 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
     // OAI-PMH date formats: YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ
     private static final Pattern OAI_PMH_DATE_PATTERN
             = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$");
+    // Use uuuu instead of yyyy for strict resolver compatibility
     private static final DateTimeFormatter OAI_PMH_DATETIME_FORMATTER
-            = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'");
+            = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss'Z'").withResolverStyle(ResolverStyle.STRICT);
 
     private transient URI url;
 
@@ -207,6 +212,16 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
             throw new IllegalArgumentException(
                     "Invalid 'until' date format: " + until
                                                + ". Must be YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ");
+        }
+        // Validate verb against the OAIPMHVerb enum
+        try {
+            OAIPMHVerb.valueOf(verb);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Invalid 'verb' option: " + verb
+                                               + ". Must be one of: "
+                                               + Arrays.stream(OAIPMHVerb.values()).map(Enum::name)
+                                                       .collect(Collectors.joining(", ")));
         }
     }
 
