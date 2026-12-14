@@ -39,6 +39,10 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |xref:split-eip.adoc[Splitter]
 |Break a message into smaller pieces for individual processing.
 
+|Text chunking / Document splitting (RAG)
+|xref:chunker-eip.adoc[Chunk]
+|Cut a text or a document, such as a PDF, into segments of bounded size, for embedding and retrieval-augmented generation.
+
 |Merge
 |xref:aggregate-eip.adoc[Aggregator]
 |Merge multiple messages into one using a correlation key and aggregation strategy.

@@ -1,10 +1,15 @@
-= Specialized tokenizer for AI applications EIP
+= Specialized tokenizer for AI applications EIP (deprecated)
 :doctitle: Specialized tokenizer for AI applications
 :shortname: tokenizer
 :description: Tokenizes the message body for AI processing, splitting text into chunks suitable for embedding or LLM input
 :since: 4.8
-:supportlevel: Stable
+:supportlevel: Stable-deprecated
+:deprecated: *deprecated*
 :tabs-sync-option:
+
+WARNING: The Tokenizer EIP is deprecated: use the xref:chunker-eip.adoc[Chunk EIP] instead, which packs the parts of
+the text into segments of at most `maxSegmentSize`, with an overlap, and can parse documents such as PDF files. See
+xref:chunker-eip.adoc#_migrating_from_the_tokenizer_eip[Migrating from the Tokenizer EIP].
 
 The Tokenizer EIP provides support to tokenize (chunk) larger blocks of text into text segments
 that can be used when interacting with LLMs. Tokenization is particularly helpful when used with
@@ -163,13 +168,14 @@ YAML::
 
 == Dependencies
 
-Maven users will need to add the following dependency:
+Maven users will need to add the following dependency (or the deprecated `camel-langchain4j-tokenizer`, which only
+depends on it):
 
 [source,xml]
 ----
 <dependency>
     <groupId>org.apache.camel</groupId>
-    <artifactId>camel-langchain4j-tokenizer</artifactId>
+    <artifactId>camel-langchain4j-chunker</artifactId>
     <version>x.x.x</version>
     <!-- use the same version as your Camel core version -->
 </dependency>
@@ -179,8 +185,10 @@ The application must also provide the specific tokenizer implementation from Lan
 
 * OpenAI: `dev.langchain4j:langchain4j-open-ai`
 * Azure: `dev.langchain4j:langchain4j-azure-open-ai`
-* Qwen: `dev.langchain4j:langchain4j-dashscope`
+* Qwen: `dev.langchain4j:langchain4j-community-dashscope`, which sends the text to Alibaba Cloud DashScope to count its
+  tokens
 
 == See Also
 
+* xref:chunker-eip.adoc[Chunk EIP]
 * xref:split-eip.adoc[Split EIP]

@@ -1,0 +1,27 @@
+{
+  "model": {
+    "kind": "model",
+    "name": "chunker",
+    "title": "Chunk",
+    "description": "Chunks a text or a document (such as a PDF or an Office file) into an ordered list of segments of bounded size, for embedding and retrieval-augmented generation (RAG), with the document splitters of LangChain4j",
+    "deprecated": false,
+    "firstVersion": "4.25.0",
+    "label": "eip,transformation,ai",
+    "javaType": "org.apache.camel.model.ChunkDefinition",
+    "aliases": [ "chunking", "text-splitter", "document-splitter" ],
+    "abstract": false,
+    "input": true,
+    "output": false
+  },
+  "properties": {
+    "id": { "index": 0, "kind": "attribute", "displayName": "Id", "group": "common", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "The id of this node" },
+    "note": { "index": 1, "kind": "attribute", "displayName": "Note", "group": "common", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "The note for this node" },
+    "description": { "index": 2, "kind": "attribute", "displayName": "Description", "group": "common", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "The description for this node" },
+    "disabled": { "index": 3, "kind": "attribute", "displayName": "Disabled", "group": "advanced", "label": "advanced", "required": false, "type": "boolean", "javaType": "java.lang.Boolean", "deprecated": false, "autowired": false, "secret": false, "defaultValue": false, "description": "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime." },
+    "splitter": { "index": 4, "kind": "element", "displayName": "Splitter", "group": "common", "required": true, "type": "object", "javaType": "org.apache.camel.model.chunker.DocumentSplitterDefinition", "oneOf": [ "character", "line", "paragraph", "recursive", "sentence", "word" ], "deprecated": false, "autowired": false, "secret": false, "description": "The document splitter, which decides where the text is cut: recursive (paragraphs, then lines, sentences, words and characters), paragraph, line, sentence, word or character." }
+  },
+  "bodyTypes": {
+    "eipIn": { "carriers": [ "text", "bytes", "stream", "file", "pojo", "null" ], "description": "Text, bytes, a stream, a file or a LangChain4j Document. With a parser, the bytes are parsed first; without one, they are read as text. A null body gives an empty List" },
+    "eipOut": { "carriers": [ "list" ], "javaType": "java.util.List", "description": "The segments in order: a List of String, or of LangChain4j TextSegment with textSegments" }
+  }
+}

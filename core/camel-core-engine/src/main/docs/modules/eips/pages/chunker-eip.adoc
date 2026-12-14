@@ -1,0 +1,488 @@
+= Chunk EIP
+:doctitle: Chunk
+:shortname: chunker
+:description: Chunks a text or a document (such as a PDF or an Office file) into an ordered list of segments of bounded size, for embedding and retrieval-augmented generation (RAG), with the document splitters of LangChain4j
+:since: 4.25
+:supportlevel: Stable
+:tabs-sync-option:
+
+The Chunk EIP chunks a text, or a document such as a PDF or a Word file, into segments of bounded size, so that each
+segment can be embedded and stored in a https://en.wikipedia.org/wiki/Vector_database[vector database] for
+https://en.wikipedia.org/wiki/Retrieval-augmented_generation[retrieval-augmented generation (RAG)].
+
+It replaces the message body with the segments, in order, as a `java.util.List`. The chunker has no nested steps: send
+the `List` to an endpoint that takes a batch, or split it with the xref:split-eip.adoc[Split EIP] to process each
+segment on its own.
+
+The chunker uses the https://docs.langchain4j.dev/tutorials/rag/#document-splitter[document splitters] and
+https://docs.langchain4j.dev/tutorials/rag/#document-parser[document parsers] of LangChain4j. It needs the
+`camel-langchain4j-chunker` dependency (see <<_dependencies,Dependencies>>): without it, a route that uses the chunker
+fails to start.
+
+NOTE: The chunker replaces the deprecated xref:tokenizer-eip.adoc[Tokenizer EIP]. See
+<<_migrating_from_the_tokenizer_eip,Migrating from the Tokenizer EIP>>.
+
+== EIP options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
+
+== Splitters
+
+The chunker has exactly one splitter. Each splitter cuts the text at a kind of boundary and packs the parts into
+segments of at most `maxSegmentSize`. A part that is too long on its own is split again at the next, smaller boundary:
+
+[cols="1,3,2"]
+|===
+| Splitter | Cuts at | A part that is too long is split by
+
+| `recursive` | paragraphs, then lines, sentences and words: the usual choice | the next boundary, down to characters
+| `paragraph` | paragraphs (two or more line breaks) | sentences
+| `line` | lines (a line break) | sentences
+| `sentence` | sentences (with Apache OpenNLP) | words
+| `word` | words (whitespace) | characters
+| `character` | characters | (none: it fails)
+|===
+
+Each splitter has the same options:
+
+* `maxSegmentSize` (required): the maximum size of a segment, in characters, or in tokens with a token count
+  estimator. It must be greater than 0.
+* `maxOverlap` (0 by default): the maximum size of the end of a segment that is repeated at the start of the next one,
+  so that a segment keeps some context of the previous one. It must be 0 or more and smaller than `maxSegmentSize`.
+  The overlap is made of whole sentences: when the last sentence of a segment is longer than `maxOverlap`, the next
+  segment repeats nothing.
+* `tokenCountEstimator` and `modelName`: to count the sizes in tokens instead of characters, see
+  <<_sizes_in_tokens,Sizes in tokens>>.
+* `parser`: to parse a document, such as a PDF, before it is chunked, see <<_documents,Documents>>.
+* `textSegments`: to get LangChain4j `TextSegment` objects with their metadata instead of strings, see
+  <<_output,Output>>.
+
+The options are checked when the route starts, after its property placeholders are resolved: a wrong value fails the
+start of the route, not each message.
+
+== Example
+
+Chunk a text into segments of at most 32 characters, which repeat at most 14 characters of the previous segment, and
+send each segment to an endpoint:
+
+[tabs]
+====
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - chunker:
+            recursive:
+              maxSegmentSize: 32
+              maxOverlap: 14
+        - split:
+            simple: "${body}"
+            steps:
+              - to:
+                  uri: mock:segment
+----
+
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .chunk(chunker().recursive().maxSegmentSize(32).maxOverlap(14).end())
+    .split(body())
+        .to("mock:segment");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <chunker>
+        <recursive maxSegmentSize="32" maxOverlap="14"/>
+    </chunker>
+    <split>
+        <simple>${body}</simple>
+        <to uri="mock:segment"/>
+    </split>
+</route>
+----
+====
+
+The text `One red fox. Two red foxes. Three red foxes. Four red foxes.` gives three segments, and the second one
+repeats the last sentence of the first one:
+
+----
+One red fox. Two red foxes.
+Two red foxes. Three red foxes.
+Four red foxes.
+----
+
+== Output
+
+By default, the body becomes a `List<String>` of the segments, in the order of the text.
+
+With `textSegments` set to `true`, the body becomes a `List` of LangChain4j `TextSegment` objects. Each segment has the
+metadata of the document, such as what the parser extracted and the name of the file, and an `index` metadata key with
+its position in the list, from `"0"`. LangChain4j sets `index`: it replaces an `index` key that the document already
+has.
+
+An empty text, a text of whitespace only, a `null` body and a document in which the parser finds no text (such as a
+scanned PDF without a text layer) give an empty `List`. A document that the parser cannot read, such as a damaged PDF,
+fails the exchange.
+
+=== One segment at a time
+
+Split the `List` with the xref:split-eip.adoc[Split EIP], for example to embed each segment and store it with its
+text. An empty `List` gives no message:
+
+[tabs]
+====
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:index
+      steps:
+        - chunker:
+            recursive:
+              maxSegmentSize: 1000
+              maxOverlap: 200
+        - split:
+            simple: "${body}"
+            steps:
+              - setVariable:
+                  name: text
+                  simple: "${body}"
+              - to:
+                  uri: openai:embeddings
+                  parameters:
+                    embeddingModel: nomic-embed-text
+              - to:
+                  uri: direct:store
+----
+
+Java::
++
+[source,java]
+----
+from("direct:index")
+    .chunk(chunker().recursive().maxSegmentSize(1000).maxOverlap(200).end())
+    .split(body())
+        .setVariable("text", body())
+        .to("openai:embeddings?embeddingModel=nomic-embed-text")
+        .to("direct:store");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:index"/>
+    <chunker>
+        <recursive maxSegmentSize="1000" maxOverlap="200"/>
+    </chunker>
+    <split>
+        <simple>${body}</simple>
+        <setVariable name="text">
+            <simple>${body}</simple>
+        </setVariable>
+        <to uri="openai:embeddings?embeddingModel=nomic-embed-text"/>
+        <to uri="direct:store"/>
+    </split>
+</route>
+----
+====
+
+=== All the segments at once
+
+An endpoint that takes a batch takes the `List` as it is:
+
+* `openai:embeddings` embeds a `List<String>` in one request (set its `embeddingModel` option);
+* `langchain4j-embeddings` embeds a `List` of strings or of `TextSegment` objects;
+* `langchain4j-ingest` writes a `List<TextSegment>` (use `textSegments`) as one document that is already split, under
+  the id of the document, such as the `CamelFileName` header of the file consumer or the `CamelAwsS3Key` header of the
+  AWS S3 consumer, which its `documentIdHeader` option names. A `List<String>` is refused.
+
+The embedding endpoints refuse an empty batch: when the text can be blank, filter out the empty `List` first:
+
+[tabs]
+====
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:index
+      steps:
+        - chunker:
+            recursive:
+              maxSegmentSize: 1000
+              maxOverlap: 200
+        - filter:
+            simple: "${body.size()} > 0"
+            steps:
+              - to:
+                  uri: openai:embeddings
+                  parameters:
+                    embeddingModel: nomic-embed-text
+----
+
+Java::
++
+[source,java]
+----
+from("direct:index")
+    .chunk(chunker().recursive().maxSegmentSize(1000).maxOverlap(200).end())
+    .filter(simple("${body.size()} > 0"))
+        .to("openai:embeddings?embeddingModel=nomic-embed-text");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:index"/>
+    <chunker>
+        <recursive maxSegmentSize="1000" maxOverlap="200"/>
+    </chunker>
+    <filter>
+        <simple>${body.size()} &gt; 0</simple>
+        <to uri="openai:embeddings?embeddingModel=nomic-embed-text"/>
+    </filter>
+</route>
+----
+====
+
+== Message body
+
+The chunker reads the body as follows:
+
+* a `String` or another `CharSequence`, and a `Reader`: the text, never parsed;
+* a LangChain4j `Document`: split as it is, with its metadata, never parsed;
+* bytes (`byte[]`, `ByteBuffer`), an `InputStream` (such as the object of the AWS S3 consumer), a stream cache, a file
+  (`java.io.File`, `java.nio.file.Path`, or the file of the File, FTP, SFTP or SMB consumers): parsed with the
+  `parser`, or, without a `parser`, read as text with the charset of the exchange or the `charset` of the file
+  endpoint;
+* `null`: an empty `List`.
+
+Any other body, such as a `Map` or a POJO, fails the exchange with an `InvalidPayloadException` rather than chunking
+its `toString()`: convert it to text first.
+
+The chunker owns a stream it reads: an `InputStream` body is closed after the chunker reads it, whether the chunker
+succeeds or fails, and so is a stream that the chunker opens on a file. A parser may stop before the end of the stream:
+the stream is closed, not read to its end. With the AWS S3 consumer, `includeBody=false` and `autocloseBody=false` give
+the stream of the object to the chunker, which closes it (turn off stream caching on the route, which would otherwise
+read the stream first).
+
+A stream cache (see xref:manual::stream-caching.adoc[Stream caching]) is not consumed: the chunker copies its content
+from its start and resets it afterwards, so the error handler or a redelivery can read the same body again after a
+failure. The chunker does not close it: the unit of work deletes its spool file as usual.
+
+A file of the File consumer is read from its resume offset, if any, as Camel's converters read it.
+
+== Documents
+
+To chunk a PDF, an Office file or another document, set `parser` to the LangChain4j document parser that reads it,
+by name:
+
+[cols="1,3,3"]
+|===
+| Parser | Reads | Maven dependency
+
+| `apache-pdfbox` | PDF | `dev.langchain4j:langchain4j-document-parser-apache-pdfbox`
+| `apache-poi` | Word, Excel and PowerPoint (doc, docx, xls, xlsx, ppt, pptx) | `dev.langchain4j:langchain4j-document-parser-apache-poi`
+| `apache-tika` | most formats (with Apache Tika) | `dev.langchain4j:langchain4j-document-parser-apache-tika`
+|===
+
+The application adds the dependency of the parser it uses. A parser whose dependency is missing fails the start of the
+route with an error that names it. The parser is used only for bytes, a stream or a file: a text and a `Document` are
+never parsed.
+
+To configure a parser, for example to extract the metadata of a PDF, or to use another LangChain4j `DocumentParser`,
+refer to a bean with `#`, such as `#myParser`. In YAML, quote a value that starts with `#`, or it is read as a comment.
+
+Chunk each PDF that arrives in a folder:
+
+[tabs]
+====
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - chunker:
+            recursive:
+              maxSegmentSize: 1000
+              maxOverlap: 200
+              parser: apache-pdfbox
+        - split:
+            simple: "${body}"
+            steps:
+              - to:
+                  uri: direct:embed
+----
+
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .chunk(chunker().recursive().maxSegmentSize(1000).maxOverlap(200).parser("apache-pdfbox").end())
+    .split(body())
+        .to("direct:embed");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="file:inbox"/>
+    <chunker>
+        <recursive maxSegmentSize="1000" maxOverlap="200" parser="apache-pdfbox"/>
+    </chunker>
+    <split>
+        <simple>${body}</simple>
+        <to uri="direct:embed"/>
+    </split>
+</route>
+----
+====
+
+A parser reads the whole document into memory and extracts its whole text before it is chunked: `maxSegmentSize` does
+not limit the memory that parsing needs. Configure the limits of the parser, such as the maximum number of characters of
+the PDFBox parser, on a parser bean. Documents from untrusted sources are best parsed in a separate process.
+
+== Sizes in tokens
+
+By default, `maxSegmentSize` and `maxOverlap` count characters, and the chunker needs no other dependency. To count
+tokens, as an embedding model does, set a token count estimator:
+
+* `open-ai` with `modelName`, such as `gpt-4o-mini` or `text-embedding-3-small`: counts the tokens of an OpenAI model on
+  the machine, and needs `dev.langchain4j:langchain4j-open-ai`;
+* `azure-open-ai` with `modelName`: the same for Azure OpenAI, and needs `dev.langchain4j:langchain4j-azure-open-ai`;
+* `#name`: any LangChain4j `TokenCountEstimator` bean, configured on the bean. `modelName` is not used then.
+
+The route fails to start when LangChain4j does not know the encoding of `modelName`, except for `open-ai` with a name
+that starts with `o`, `gpt-4.`, `gpt-5` or `gpt-6`: LangChain4j counts any such name with the `o200k_base` encoding,
+even a misspelled one.
+
+[tabs]
+====
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - chunker:
+            recursive:
+              maxSegmentSize: 500
+              maxOverlap: 50
+              tokenCountEstimator: open-ai
+              modelName: text-embedding-3-small
+----
+
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .chunk(chunker().recursive().maxSegmentSize(500).maxOverlap(50)
+            .tokenCountEstimator("open-ai").modelName("text-embedding-3-small").end());
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <chunker>
+        <recursive maxSegmentSize="500" maxOverlap="50" tokenCountEstimator="open-ai" modelName="text-embedding-3-small"/>
+    </chunker>
+</route>
+----
+====
+
+The splitters compare the sizes that the estimator gives: a segment is within `maxSegmentSize` as far as the estimator
+counts. They ask the estimator for the size of each part, also of a part that is larger than `maxSegmentSize`, and
+can ask for the same text more than once.
+
+IMPORTANT: An estimator that calls a service sends the text to it. The Qwen estimator of LangChain4j
+(`QwenTokenCountEstimator` of `dev.langchain4j:langchain4j-community-dashscope`) sends each part of the text to Alibaba
+Cloud DashScope, with your API key, for each count: think of the confidentiality of the text, the cost and the time.
+Such an estimator is therefore only used as a bean that you configure.
+
+== Limitations
+
+These limitations come from the splitters of LangChain4j:
+
+* The `character` splitter, and the other splitters when they split a word that is too long, cut at UTF-16 characters:
+  a character outside the Basic Multilingual Plane, such as an emoji, can be cut in two.
+* The `character` splitter fails when a run of whitespace is as long as `maxSegmentSize`.
+* The overlap is made of whole sentences, so it can be empty.
+
+== Migrating from the Tokenizer EIP
+
+The xref:tokenizer-eip.adoc[Tokenizer EIP] is deprecated. Its options map to the chunker as follows:
+
+[cols="1,1"]
+|===
+| Tokenizer EIP | Chunk EIP
+
+| `.tokenize(tokenizer().byParagraph()...end())` | `.chunk(chunker().paragraph()...end())`
+| `tokenizer` with `langChain4jParagraphTokenizer`, `langChain4jSentenceTokenizer`, `langChain4jLineTokenizer`,
+`langChain4jWordTokenizer`, `langChain4jCharacterTokenizer` | `chunker` with `paragraph`, `sentence`, `line`, `word`,
+`character`; or `recursive`
+| `maxTokens` (XML and YAML), `maxSegmentSize` (Java) | `maxSegmentSize`
+| `maxOverlap` | `maxOverlap`
+| `tokenizerType` `OPEN_AI` or `AZURE` with `modelName` | `tokenCountEstimator` `open-ai` or `azure-open-ai` with
+`modelName`
+| `tokenizerType` `QWEN` with an API key | `tokenCountEstimator` `#name` of a `QwenTokenCountEstimator` bean
+| a `String[]` body | a `List<String>` body (the Split EIP splits both)
+| the dependency `camel-langchain4j-tokenizer` | the dependency `camel-langchain4j-chunker`
+|===
+
+The segments are not the same: the Tokenizer EIP gives one segment per part (one per paragraph, line, sentence, word
+or character) and ignores `maxSegmentSize`, `maxOverlap` and `modelName`, while the chunker packs the parts into
+segments of at most `maxSegmentSize`, with an overlap of at most `maxOverlap`. A blank text gives an empty `List`.
+
+== Dependencies
+
+Maven users need to add the following dependency, and the dependency of the parser or of the token count estimator
+they use, if any:
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-langchain4j-chunker</artifactId>
+    <version>x.x.x</version>
+    <!-- use the same version as your Camel core version -->
+</dependency>
+----
+
+See xref:others:langchain4j-chunker.adoc[LangChain4j Chunker] for the versions of the LangChain4j dependencies.
+
+== See Also
+
+* xref:split-eip.adoc[Split EIP]
+* xref:others:langchain4j-chunker.adoc[LangChain4j Chunker]
