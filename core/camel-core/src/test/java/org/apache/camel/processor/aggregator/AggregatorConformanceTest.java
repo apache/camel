@@ -234,22 +234,24 @@ class AggregatorConformanceTest {
      * Aggregator model, graceful stop of the application with a group that forms during the wait, from the deferred
      * seda consumer of the route. Here X is in flight when the stop starts and A waits in the seda queue, so the group
      * forms only after the first preparation of the stop. forceCompletionOnStop completes the group before the deferred
-     * consumers stop, and the stop drains within the shutdown timeout. completeAllOnStop, without an interval or
-     * timeout completion, counts the groups as pending, so the stop runs out of time, and the forced stop does not
-     * complete the group (the completeAllOnStop rule of the model). The timeout is the expected outcome of that case,
-     * so its shutdown timeout is short.
+     * consumers stop. completeAllOnStop, without an interval or timeout completion, no longer counts the group as
+     * pending once the route has no exchange in flight, so the wait ends and the group is completed in the same way
+     * (CAMEL-28287). With both, the stop drains within the shutdown timeout. The step records the bodies that pass it
+     * on their way to the aggregator, so that each case shows that X and A reached it: a stop that ends while A is
+     * still in the seda queue does not pass.
      */
     @ParameterizedTest
     @EnumSource(value = StopOption.class, names = { "FORCE_COMPLETION_ON_STOP", "COMPLETE_ALL_ON_STOP" })
     void groupFormedDuringADrainedStop(StopOption option) throws Exception {
-        StopStarted stopStarted = new StopStarted(blockOn("X"));
+        List<String> routed = new CopyOnWriteArrayList<>();
+        StopStarted stopStarted = new StopStarted(e -> {
+            blockOn("X").process(e);
+            routed.add(e.getMessage().getBody(String.class));
+        });
         addAggregateRoute("seda:in", stopStarted, a -> {
             a.completionSize(10);
             option.applyTo(a);
         });
-        if (option == StopOption.COMPLETE_ALL_ON_STOP) {
-            context.getShutdownStrategy().setTimeout(3);
-        }
         context.start();
         AggregationRepository repository = repository();
         sendBody("seda:in", "k", "X");
@@ -262,14 +264,9 @@ class AggregatorConformanceTest {
         release.countDown();
         stop.get(20, TimeUnit.SECONDS);
 
-        if (option == StopOption.FORCE_COMPLETION_ON_STOP) {
-            assertFalse(context.getShutdownStrategy().isTimeoutOccurred());
-            awaitCompleted(List.of("X+A by force"));
-        } else {
-            assertTrue(context.getShutdownStrategy().isTimeoutOccurred(),
-                    "completeAllOnStop counts the group as pending, so the stop should run out of time");
-            assertEquals(List.of(), completed, "the forced stop should not complete the group");
-        }
+        assertEquals(List.of("X", "A"), routed, "X and A should have reached the aggregator before the stop ended");
+        assertFalse(context.getShutdownStrategy().isTimeoutOccurred());
+        awaitCompleted(List.of("X+A by force"));
     }
 
     /**
@@ -278,6 +275,8 @@ class AggregatorConformanceTest {
      * its stop options, so a group that formed during the wait is not completed. Here the seda route has two consumers:
      * X stays in flight, and B reaches the aggregator after the stop started. Each case waits for the whole shutdown
      * timeout, as X stays in flight; 10 seconds leave B the time to form its group before the stop is forced.
+     * completeAllOnStop counts the group of B as pending while X is in flight, so it does not end the wait early
+     * either.
      */
     @ParameterizedTest
     @EnumSource(value = StopOption.class, names = { "FORCE_COMPLETION_ON_STOP", "COMPLETE_ALL_ON_STOP" })

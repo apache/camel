@@ -142,8 +142,8 @@ calls its own queue) are partial or synthetic and are not used as evidence.
 * Timing. Intervals, timeouts and delays are "may fire at any moment". A verdict never depends on a timer being fast
   enough, so a route that is safe only because a completion interval is short is reported as unsafe. In the same way,
   a graceful stop is tried both with a drain that finishes within the shutdown timeout and with one that does not.
-* Proofs without bounds. The search is exhaustive within the bounds it prints (for example one crash or one graceful
-  stop, and three messages), and says so.
+* Proofs without bounds. The search is exhaustive within the bounds it prints (for example one crash, three messages
+  and one failed call), and says so.
 * Fixing the route. As for a hint, the user decides; `verify` shows what happens and, where the model knows them, the
   settings that change the guarantee.
 * Production use, or any change at runtime. It reads files and the catalog.
@@ -263,15 +263,17 @@ A graceful stop of the application has two branches, as time is not modelled. In
 components run when the stop starts (`completeAllOnStop` and `forceCompletionOnStop` complete the groups the aggregator
 holds), and the shutdown strategy then waits for the in-flight exchanges. In the first, they finish within its timeout,
 `forceCompletionOnStop` (without `completeAllOnStop`) also completes the groups that formed during the wait, before the
-deferred consumers stop, and then the JVM exits, which for what is still in memory is a crash. `completeAllOnStop` does
-not complete those groups: it counts the groups in the repository as in flight, so a group that forms during the wait
-keeps the stop waiting until an interval or timeout completion completes it, or until the shutdown timeout. Without
-such a completion this is a limitation rule of the aggregator model (below). In the second, the timeout runs out
-(`DefaultShutdownStrategy` waits 45 seconds by default, set with `camel.main.shutdownTimeout`), the strategy forces the
-routes to stop (`shutdownNowOnTimeout`, true by default), and the exchanges still in flight are abandoned, which for
-delivery is a crash part-way through. These can include the groups the aggregator completed when the stop started. The
-groups that form during the wait (from a deferred `seda` consumer, for example) are not completed, as the aggregator
-skips its stop options when the stop is forced. The stop part of a model also reads two options of the route:
+deferred consumers stop, and then the JVM exits, which for what is still in memory is a crash. `completeAllOnStop`
+counts the groups in the repository as in flight, so with an interval or timeout completion a group that forms during
+the wait keeps the stop waiting until that completion completes it. Without an interval or timeout completion it counts
+them only while the route of the aggregator has an exchange in flight, so once the route is idle the wait can end, and
+it then completes the groups that formed during the wait as `forceCompletionOnStop` does (CAMEL-28287). In the second,
+the timeout runs out (`DefaultShutdownStrategy` waits 45 seconds by default, set with `camel.main.shutdownTimeout`), the
+strategy forces the routes to stop (`shutdownNowOnTimeout`, true by default), and the exchanges still in flight are
+abandoned, which for delivery is a crash part-way through. These can include the groups the aggregator completed when
+the stop started. The groups that form during the wait (from a deferred `seda` consumer, for example) are not completed,
+as the aggregator skips its stop options when the stop is forced. The stop part of a model also reads two options of the
+route:
 
 * `shutdownRoute`: `Default`, or `Defer`, which stops the route after the others, so the routes that send to it can
   still hand off. A `seda` consumer defers its stop on its own.
@@ -387,8 +389,9 @@ cases, which a first model is most likely to get wrong:
   to be read again. The consumer has no check for the target itself, so when it lists the target (a new name in the
   inbox that does not start with a dot), the restart reads the file again from there. The same holds for a folder
   that `recursive=true` lists (read from the code).
-* `noop=true` with the default `idempotent`, and no `idempotentRepository`: the consumer keeps the names of the files
-  it has read in a `MemoryIdempotentRepository` (1000 entries), so after a restart it reads every file again.
+* `noop=true` with the default `idempotent` or `idempotent=true`, and no `idempotentRepository`: the consumer keeps the
+  names of the files it has read in a `MemoryIdempotentRepository` of 1000 entries, a limit the model does not have, so
+  past 1000 files a file that stays in the inbox is read again.
 * `noop=true` with `idempotent=false`, with or without an `idempotentRepository`: there is no idempotent check, so the
   file, which stays in the inbox, is read again on every poll, crash or not.
 * `readLock=markerFile`, or `readLock=changed` or `readLock=fileLock` with `readLockMarkerFile=true` (the default),
@@ -400,14 +403,21 @@ cases, which a first model is most likely to get wrong:
   the `.camelLock` file and the file is not picked up after the restart, with the defaults as well (CAMEL-27913).
   The idempotent read locks write no marker file.
 
-The aggregator model has one rule: `completeAllOnStop` without an interval or timeout completion. A group that forms
-after the stop starts (from an exchange in flight then, or from a deferred consumer such as `seda`) keeps a stop that
-would drain waiting until the shutdown timeout; the stop is then forced, and a memory repository drops the group.
-`forceCompletionOnStop`, without `completeAllOnStop`, completes such a group before the deferred consumers stop. The
-conformance tests pin this for a group that a `seda` route forms from an exchange in flight when the stop starts and a
-message still in its queue. For an exchange in flight in a route whose consumer does not defer its stop, it is read
-from the code: `DefaultShutdownStrategy` prepares the services for the stop before it waits for the in-flight
-exchanges, so a group that such an exchange forms comes after that.
+The aggregator model has no rule of its own for this case from Camel 4.25; with an interval or timeout completion the
+stop waits for it. Up to Camel 4.24, `completeAllOnStop` without an interval or timeout completion was one
+(CAMEL-28287): a group that forms after the stop starts (from an exchange in flight then, or from a deferred consumer
+such as `seda`) keeps a stop that would drain waiting until the shutdown timeout; the stop is then forced, and a memory
+repository drops the group. From Camel 4.25, `completeAllOnStop` without an interval or timeout completion, like
+`forceCompletionOnStop`, completes such a group before the deferred consumers stop. If the aggregator sends to a route
+through an in-memory queue (such as `seda`), the consumer of that route has already drained its queue and stopped its
+threads when the group is completed, so the group is not delivered there and the stop runs out of time, with either
+option. A `direct` route still gets the group. The conformance tests pin the completion for a group that a `seda` route
+forms from an exchange in flight when the stop starts and a message still in its queue. For an exchange in flight in a
+route whose consumer does not defer its stop, it is read from the code: `DefaultShutdownStrategy` prepares the services
+for the stop before it waits for the in-flight exchanges, so a group that such an exchange forms comes after that, and
+once the route is idle the prepare after the wait completes it: the second prepare of CAMEL-26603 when a consumer was
+suspended or deferred (`DefaultShutdownStrategy` keeps both in one list), otherwise the last prepare, after the
+consumers stop.
 
 The stop part of every model has two more, given above: a custom `ShutdownStrategy`, and `shutdownNowOnTimeout=false`.
 
@@ -521,7 +531,7 @@ as the first world after it; the file world of CAMEL-26610 waits on it too.
 $ camel verify JpaIdempotentRoute.java
 
 Route    file:target/input-files -> log -> idempotentConsumer(${body}) -> log -> http:costly-api-call
-Models   file, idempotentConsumer (Camel 4.24.0); http:costly-api-call is a remote send
+Models   file, idempotentConsumer (Camel 4.25.0); http:costly-api-call is a remote send
 Assumed  jpaIdempotentRepository is persistent (class JpaMessageIdRepository, from its @Produces method;
          its database is not in the route files)
          idempotentConsumer eager=true (default), removeOnFailure=true (default)
@@ -545,7 +555,7 @@ How it happens:
 
 Other settings, same bounds:
   eager=false         at least once: a crash after the call and before the key is stored calls the API twice
-  memory repository   at least once: the keys are gone after a crash, so B can be sent again
+  memory repository   at least once: the keys are gone after a crash, so A can be sent again
 ----
 
 This is the route of E1 as the example has it; the verdicts and the run are those of the spike model, and the layout is
@@ -592,7 +602,7 @@ Each phase is its own pull requests after this document.
   `LwJavaParser` is not changed), or a `bean` of the XML DSL with its `type` (parsed today, not kept by `RouteModel`).
   Acceptance: E1, E2, E4 and E7, with E4 written in the XML DSL. The conformance tests of the four models come first,
   in pull requests of their own, as they need no verify module. The first pull request of the verify module is then
-  the search, the file and idempotent consumer models, the Java bean reader and the text output, accepted on E1; the
+  the search, the file and idempotent consumer models and the text output, accepted on E1; the Java bean reader, the
   aggregator and `seda` models, E2, E4 and E7, and the JSON output follow.
 . *Phase 2.* YAML routes read into the same model, bean classes resolved in the route model for the whole project,
   the kafka model tested with the Kafka world (E3), version ranges starting with CAMEL-26603, the models for JMS,
@@ -668,8 +678,8 @@ Each has a proposed answer; the maintainers decide.
   idempotent. Proposed: a line per step in a project file under `.camel/`, as the decisions of Good to know are kept.
 * The wording of a verdict that holds. Proposed: the guarantee first, and "no counterexample within these bounds" with
   the bounds under it.
-* The default bounds. Proposed: one crash or one graceful stop, three messages and one failed call, the largest bounds
-  of the spike.
+* The default bounds. Proposed: one crash, three messages and one failed call, the largest bounds of the spike; a
+  graceful stop is added with `--stops`.
 * Should a check for tests (a call on a route builder in a JUnit test) come before the Maven goal? Proposed: decide
   after phase 1.
 

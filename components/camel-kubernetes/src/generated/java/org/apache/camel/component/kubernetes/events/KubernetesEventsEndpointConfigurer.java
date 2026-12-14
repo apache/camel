@@ -46,16 +46,6 @@ public class KubernetesEventsEndpointConfigurer extends PropertyConfigurerSuppor
         case "clientKeyPassphrase": target.getConfiguration().setClientKeyPassphrase(property(camelContext, java.lang.String.class, value)); return true;
         case "connectiontimeout":
         case "connectionTimeout": target.getConfiguration().setConnectionTimeout(property(camelContext, java.lang.Integer.class, value)); return true;
-        case "crdgroup":
-        case "crdGroup": target.getConfiguration().setCrdGroup(property(camelContext, java.lang.String.class, value)); return true;
-        case "crdname":
-        case "crdName": target.getConfiguration().setCrdName(property(camelContext, java.lang.String.class, value)); return true;
-        case "crdplural":
-        case "crdPlural": target.getConfiguration().setCrdPlural(property(camelContext, java.lang.String.class, value)); return true;
-        case "crdscope":
-        case "crdScope": target.getConfiguration().setCrdScope(property(camelContext, java.lang.String.class, value)); return true;
-        case "crdversion":
-        case "crdVersion": target.getConfiguration().setCrdVersion(property(camelContext, java.lang.String.class, value)); return true;
         case "dnsdomain":
         case "dnsDomain": target.getConfiguration().setDnsDomain(property(camelContext, java.lang.String.class, value)); return true;
         case "exceptionhandler":
@@ -115,16 +105,6 @@ public class KubernetesEventsEndpointConfigurer extends PropertyConfigurerSuppor
         case "clientKeyPassphrase": return java.lang.String.class;
         case "connectiontimeout":
         case "connectionTimeout": return java.lang.Integer.class;
-        case "crdgroup":
-        case "crdGroup": return java.lang.String.class;
-        case "crdname":
-        case "crdName": return java.lang.String.class;
-        case "crdplural":
-        case "crdPlural": return java.lang.String.class;
-        case "crdscope":
-        case "crdScope": return java.lang.String.class;
-        case "crdversion":
-        case "crdVersion": return java.lang.String.class;
         case "dnsdomain":
         case "dnsDomain": return java.lang.String.class;
         case "exceptionhandler":
@@ -185,16 +165,6 @@ public class KubernetesEventsEndpointConfigurer extends PropertyConfigurerSuppor
         case "clientKeyPassphrase": return target.getConfiguration().getClientKeyPassphrase();
         case "connectiontimeout":
         case "connectionTimeout": return target.getConfiguration().getConnectionTimeout();
-        case "crdgroup":
-        case "crdGroup": return target.getConfiguration().getCrdGroup();
-        case "crdname":
-        case "crdName": return target.getConfiguration().getCrdName();
-        case "crdplural":
-        case "crdPlural": return target.getConfiguration().getCrdPlural();
-        case "crdscope":
-        case "crdScope": return target.getConfiguration().getCrdScope();
-        case "crdversion":
-        case "crdVersion": return target.getConfiguration().getCrdVersion();
         case "dnsdomain":
         case "dnsDomain": return target.getConfiguration().getDnsDomain();
         case "exceptionhandler":

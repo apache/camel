@@ -34,6 +34,7 @@ public class KubernetesConfigmapsVaultConfigurationPropertiesConfigurer extends 
         map.put("KubernetesVaultConfiguration", org.apache.camel.vault.KubernetesVaultConfiguration.class);
         map.put("RefreshEnabled", boolean.class);
         map.put("SpringCloudConfigConfiguration", org.apache.camel.vault.SpringCloudConfigConfiguration.class);
+        map.put("SqlVaultConfiguration", org.apache.camel.vault.SqlVaultConfiguration.class);
         ALL_OPTIONS = map;
     }
 
@@ -62,6 +63,8 @@ public class KubernetesConfigmapsVaultConfigurationPropertiesConfigurer extends 
         case "refreshEnabled": target.setRefreshEnabled(property(camelContext, boolean.class, value)); return true;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": target.setSpringCloudConfigConfiguration(property(camelContext, org.apache.camel.vault.SpringCloudConfigConfiguration.class, value)); return true;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": target.setSqlVaultConfiguration(property(camelContext, org.apache.camel.vault.SqlVaultConfiguration.class, value)); return true;
         default: return false;
         }
     }
@@ -95,6 +98,8 @@ public class KubernetesConfigmapsVaultConfigurationPropertiesConfigurer extends 
         case "refreshEnabled": return boolean.class;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return org.apache.camel.vault.SpringCloudConfigConfiguration.class;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return org.apache.camel.vault.SqlVaultConfiguration.class;
         default: return null;
         }
     }
@@ -124,6 +129,8 @@ public class KubernetesConfigmapsVaultConfigurationPropertiesConfigurer extends 
         case "refreshEnabled": return target.isRefreshEnabled();
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return target.getSpringCloudConfigConfiguration();
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return target.getSqlVaultConfiguration();
         default: return null;
         }
     }

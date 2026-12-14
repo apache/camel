@@ -40,6 +40,9 @@ import org.slf4j.LoggerFactory;
 public final class OSSUtils {
     private static final Logger LOG = LoggerFactory.getLogger(OSSUtils.class);
 
+    static final String REGION_MANDATORY
+            = "Region is mandatory to create the client, also when the endpoint option is set";
+
     private OSSUtils() {
     }
 
@@ -139,7 +142,7 @@ public final class OSSUtils {
         Message message = exchange.getIn();
         message.setBody(body);
 
-        message.setHeader(OSSHeaders.BUCKET_NAME, bucketName);
+        message.setHeader(OSSHeaders.OBJECT_BUCKET, bucketName);
         message.setHeader(OSSHeaders.OBJECT_KEY, objectKey);
         message.setHeader(OSSHeaders.LAST_MODIFIED, result.lastModified());
         message.setHeader(OSSHeaders.CONTENT_LENGTH, result.contentLength());
@@ -165,16 +168,14 @@ public final class OSSUtils {
         String region = endpoint.getRegion();
         String endpointUrl = endpoint.getEndpoint();
 
-        if (ObjectHelper.isEmpty(region) && ObjectHelper.isEmpty(endpointUrl)) {
-            throw new IllegalArgumentException("Region/endpoint not found");
+        if (ObjectHelper.isEmpty(region)) {
+            throw new IllegalArgumentException(REGION_MANDATORY);
         }
 
         OSSClientBuilder clientBuilder = OSSClient.newBuilder()
                 .credentialsProvider(new StaticCredentialsProvider(accessKey, secretKey));
 
-        if (ObjectHelper.isNotEmpty(region)) {
-            clientBuilder.region(region);
-        }
+        clientBuilder.region(region);
         if (ObjectHelper.isNotEmpty(endpointUrl)) {
             clientBuilder.endpoint(endpointUrl);
         }

@@ -53,7 +53,7 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
               description = "Comma-separated list of the key exchange algorithms to offer to the server, in order of"
                             + " preference, for example curve25519-sha256,ecdh-sha2-nistp256. The names are those of Apache"
                             + " MINA SSHD; an unknown or unsupported name fails the connection. If not set, the default list of"
-                            + " Apache MINA SSHD is used.")
+                            + " Apache MINA SSHD is used, with mlkem768x25519-sha256 moved ahead of sntrup761x25519-sha512.")
     private List<String> keyExchangeProtocols;
     @UriParam(label = "security", javaType = "java.lang.String",
               description = "Comma-separated list of the server host key algorithms to offer to the server, in order of"

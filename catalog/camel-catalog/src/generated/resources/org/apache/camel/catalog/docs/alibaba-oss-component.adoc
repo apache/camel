@@ -61,9 +61,11 @@ include::partial$component-endpoint-headers.adoc[]
 === Consumer
 
 The consumer polls objects from a bucket using `listObjectsV2`, gets each object, and optionally deletes objects after they have been processed when `deleteAfterRead` is enabled.
-The consumer deletes the object it consumed, whatever the route does with the `CamelAlibabaOssBucketName` and `CamelAlibabaOssObjectKey` headers.
+The consumer deletes the object it consumed, whatever the route does with the headers of the message.
 A failed delete goes to the exception handler of the consumer.
-A route can set the bucket name header to write a copy of the object to another bucket.
+The consumer sets the bucket of the object in the `CamelAlibabaOssObjectBucket` header, and its key in the `CamelAlibabaOssObjectKey` header.
+A producer after the consumer uses the bucket of its own endpoint.
+To write to another bucket, a route can also set the `CamelAlibabaOssBucketName` header.
 
 The consumer gets each listed object right before it routes the exchange of the object.
 A consumer that stops during a poll gets no further object of that poll, unless `shutdownRunningTask` is `CompleteAllTasks`.

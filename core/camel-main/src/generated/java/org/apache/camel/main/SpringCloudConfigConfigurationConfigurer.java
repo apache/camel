@@ -49,6 +49,8 @@ public class SpringCloudConfigConfigurationConfigurer extends org.apache.camel.s
         case "refreshPeriod": target.setRefreshPeriod(property(camelContext, long.class, value)); return true;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": target.setSpringCloudConfigConfiguration(property(camelContext, org.apache.camel.vault.SpringCloudConfigConfiguration.class, value)); return true;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": target.setSqlVaultConfiguration(property(camelContext, org.apache.camel.vault.SqlVaultConfiguration.class, value)); return true;
         case "token": target.setToken(property(camelContext, java.lang.String.class, value)); return true;
         case "uris": target.setUris(property(camelContext, java.lang.String.class, value)); return true;
         case "username": target.setUsername(property(camelContext, java.lang.String.class, value)); return true;
@@ -84,6 +86,8 @@ public class SpringCloudConfigConfigurationConfigurer extends org.apache.camel.s
         case "refreshPeriod": return long.class;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return org.apache.camel.vault.SpringCloudConfigConfiguration.class;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return org.apache.camel.vault.SqlVaultConfiguration.class;
         case "token": return java.lang.String.class;
         case "uris": return java.lang.String.class;
         case "username": return java.lang.String.class;
@@ -120,6 +124,8 @@ public class SpringCloudConfigConfigurationConfigurer extends org.apache.camel.s
         case "refreshPeriod": return target.getRefreshPeriod();
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return target.getSpringCloudConfigConfiguration();
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return target.getSqlVaultConfiguration();
         case "token": return target.getToken();
         case "uris": return target.getUris();
         case "username": return target.getUsername();

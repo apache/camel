@@ -43,9 +43,9 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The editor of camel edit: the nano of jline, with the completions and checks of camel-jbang-code-assist
- * ({@link SourceAssist}, {@link SourceCompletions}) and camel-jbang core, in the process: the endpoint uris of YAML,
- * Java and XML routes and the keys and values of application.properties are completed, and the problems of the file and
- * its deprecated parts are shown.
+ * ({@link SourceAssist}, {@link SourceCompletions}) and camel-jbang core, in the process. It completes what the Source
+ * tab of the Camel TUI completes: the YAML DSL, the Java DSL route chain, the XML DSL, simple expressions, endpoint
+ * uris, and the keys and values of application.properties; and shows the problems of the file and its deprecated parts.
  */
 public class CamelNanoEditor extends Nano {
 
@@ -150,15 +150,19 @@ public class CamelNanoEditor extends Nano {
         if (selected < 0 || selected >= items.size()) {
             return;
         }
-        String text = completions.textFor(items.get(selected));
+        SourceCompletions.Edit edit = completions.editFor(items.get(selected));
         int row = buffer.getLine();
         String line = buffer.getLines().get(row);
-        buffer.getLines().set(row, replace(line, completions.start(), completions.end(), text));
-        int move = completions.start() + text.length() - cursorColumn();
-        if (move > 0) {
-            buffer.moveRight(move);
-        } else if (move < 0) {
-            buffer.moveLeft(-move);
+        int from = Math.max(0, Math.min(edit.start(), line.length()));
+        int to = Math.max(from, Math.min(edit.end(), line.length()));
+        // the range goes, then the text (which may have several lines) comes in at its start
+        buffer.getLines().set(row, line.substring(0, from) + line.substring(to));
+        buffer.moveToChar(from);
+        buffer.insert(edit.text());
+        // the cursor where the edit says: inside the parentheses of a method, the quotes of an attribute
+        int back = edit.text().length() - edit.caret();
+        if (back > 0) {
+            buffer.moveLeft(back);
         }
         buffer.setDirty(true);
     }
@@ -177,13 +181,6 @@ public class CamelNanoEditor extends Nano {
     /** The column of the cursor in its line: the start of the part of a wrapped line shown, and the column in it. */
     private int cursorColumn() {
         return buffer.getOffsetInLine() + buffer.getColumn();
-    }
-
-    /** The line with the text from the start to the end column replaced. */
-    static String replace(String line, int start, int end, String text) {
-        int from = Math.max(0, Math.min(start, line.length()));
-        int to = Math.max(from, Math.min(end, line.length()));
-        return line.substring(0, from) + text + line.substring(to);
     }
 
     /**

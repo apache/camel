@@ -2476,12 +2476,25 @@
         ]
     },
     {
+        "cve": "CVE-2026-132172",
+        "date": "2026-12-10T10:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "spring-rabbitmq Kamelets Disable TLS Certificate and Host Name Verification for amqps",
+        "affected": "Apache Camel Kamelets 4.4.0 before 4.24.0. The 4.18.x and 4.22.x maintenance lines are affected and have no fixed release.",
+        "fixed": "4.24.0",
+        "mitigation": "Upgrade to Apache Camel Kamelets 4.24.0, which fixes the issue. The fix ships only in 4.24.0; the 4.22.x and 4.18.x maintenance lines are not fixed. On those lines, do not use the spring-rabbitmq Kamelets with protocol amqps; use the camel-spring-rabbitmq component directly with an explicit trust store (SSLContextParameters) instead. After the fix, a broker with a self-signed or private-CA certificate needs that CA in the trust store.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-132172.html",
+        "components": [
+            "camel-spring-rabbitmq"
+        ]
+    },
+    {
         "cve": "CVE-2026-132828",
         "date": "2026-12-02T10:00:00+01:00",
         "severity": "HIGH",
         "summary": "Camel-Vertx-HTTP sends requests to an https:\/\/ address over plain HTTP when no sslContextParameters is configured",
-        "affected": "Apache Camel 4.21.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
-        "fixed": "4.22.3 and 4.24.0",
+        "affected": "Apache Camel 4.0.0 before 4.18.6. Apache Camel 4.19.0 before 4.22.3. Apache Camel 4.23.0 before 4.24.0.",
+        "fixed": "4.18.6, 4.22.3 and 4.24.0",
         "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-132828.html",
         "components": [

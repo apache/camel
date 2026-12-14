@@ -51,6 +51,30 @@ public class ExceptionHelper {
     }
 
     /**
+     * The message of the exception, with the message of its root cause when the exception wraps another one whose
+     * message it does not include (such as <tt>Error pre-parsing resource: file:x.yaml</tt> that wraps the parser error
+     * with the line and column).
+     *
+     * @param  e the exception
+     * @return   the message, with <tt>Caused by: </tt> and the message of the root cause when it adds something
+     */
+    public static String messageWithRootCause(Throwable e) {
+        if (e == null) {
+            return null;
+        }
+        String msg = e.getMessage();
+        Throwable root = e;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        String rootMsg = root.getMessage();
+        if (root == e || rootMsg == null || rootMsg.isBlank() || msg != null && msg.contains(rootMsg)) {
+            return msg;
+        }
+        return msg == null ? rootMsg : msg + " Caused by: " + rootMsg;
+    }
+
+    /**
      * Gets the HTTP status code of the response that caused the exception.
      * <p/>
      * The exception and its causes are walked from the bottom up (the same order as <tt>onException</tt> uses, see

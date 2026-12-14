@@ -300,6 +300,8 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
                     prefix = "camel.vault.springConfig.";
                 } else if (file.getName().contains("CyberArkVault")) {
                     prefix = "camel.vault.cyberark.";
+                } else if (file.getName().contains("SqlVault")) {
+                    prefix = "camel.vault.sql.";
                 } else if (file.getName().contains("Health")) {
                     prefix = "camel.health.";
                 } else if (file.getName().contains("StartupCondition")) {
@@ -454,6 +456,16 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
             throw new MojoFailureException("Error parsing file " + cyberarkVaultConfig + " due " + e.getMessage(), e);
         }
 
+        File sqlVaultConfig
+                = new File(camelApiDir, "src/main/java/org/apache/camel/vault/SqlVaultConfiguration.java");
+        try {
+            List<MainModel.MainOptionModel> model = parseConfigurationSource(sqlVaultConfig);
+            model.forEach(m -> m.setName("camel.vault.sql." + m.getName()));
+            data.addAll(model);
+        } catch (Exception e) {
+            throw new MojoFailureException("Error parsing file " + sqlVaultConfig + " due " + e.getMessage(), e);
+        }
+
         // include cluster service configuration from component bean metadata
         String[][] clusterServices = {
                 { "file", "components/camel-file", "FileLockClusterService" },
@@ -575,6 +587,10 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
                     new MainGroupModel(
                             "camel.vault.cyberark", "Camel CyberArk Conjur Vault configurations",
                             "org.apache.camel.vault.CyberArkVaultConfiguration"));
+            model.getGroups().add(
+                    new MainGroupModel(
+                            "camel.vault.sql", "Camel SQL database Vault configurations",
+                            "org.apache.camel.vault.SqlVaultConfiguration"));
             model.getGroups().add(new MainGroupModel(
                     "camel.opentelemetry", "Camel OpenTelemetry configurations",
                     "org.apache.camel.main.OtelConfigurationProperties"));

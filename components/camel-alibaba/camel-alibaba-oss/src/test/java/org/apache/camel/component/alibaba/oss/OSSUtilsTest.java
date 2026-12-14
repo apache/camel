@@ -43,6 +43,7 @@ class OSSUtilsTest {
         endpoint.setAccessKey("ak");
         endpoint.setSecretKey("sk");
         endpoint.setEndpoint("https://oss-cn-hangzhou.aliyuncs.com");
+        endpoint.setRegion("cn-hangzhou");
 
         try (OSSClient client = OSSUtils.createClient(endpoint)) {
             assertThat(client).isNotNull();
@@ -68,7 +69,7 @@ class OSSUtilsTest {
 
         assertThatThrownBy(() -> OSSUtils.createClient(endpoint))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Region/endpoint");
+                .hasMessage("Region is mandatory to create the client, also when the endpoint option is set");
     }
 
     @Test
