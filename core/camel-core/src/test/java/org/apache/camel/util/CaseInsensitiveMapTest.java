@@ -498,6 +498,70 @@ public class CaseInsensitiveMapTest {
     }
 
     @Test
+    void copyKeepsIndependentHashChainsAndInsertionOrder() {
+        CaseInsensitiveMap source = new CaseInsensitiveMap();
+        // These keys share a bucket in the initial table. Removing the middle one changes a chain link.
+        source.put("A", "first");
+        source.put("Q", null);
+        source.put("!", "last");
+        CaseInsensitiveMap copy = new CaseInsensitiveMap(source);
+
+        assertEquals(List.of("A", "Q", "!"), new ArrayList<>(copy.keySet()));
+        assertTrue(copy.containsKey("q"));
+        assertNull(copy.get("q"));
+        copy.remove("q");
+        copy.put("a", "changed");
+        copy.put("New", "copy");
+        assertEquals("first", source.get("a"));
+        assertTrue(source.containsKey("q"));
+        assertFalse(source.containsKey("new"));
+
+        source.clear();
+        assertEquals(List.of("A", "!", "New"), new ArrayList<>(copy.keySet()));
+        assertEquals("changed", copy.get("A"));
+        assertEquals("last", copy.get("!"));
+        assertEquals("copy", copy.get("NEW"));
+    }
+
+    @Test
+    void copyAfterResizeAndRemovalCanGrowIndependently() {
+        CaseInsensitiveMap source = new CaseInsensitiveMap();
+        for (int i = 0; i < 14; i++) {
+            source.put("Key-" + i, i);
+        }
+        CaseInsensitiveMap dense = new CaseInsensitiveMap(source);
+        source.remove("KEY-3");
+        CaseInsensitiveMap sparse = new CaseInsensitiveMap(source);
+        assertEquals(new ArrayList<>(source.keySet()), new ArrayList<>(sparse.keySet()));
+        for (int i = 14; i < 50; i++) {
+            dense.put("Key-" + i, i);
+            sparse.put("Key-" + i, i);
+        }
+        assertEquals(3, dense.get("KEY-3"));
+        assertFalse(sparse.containsKey("key-3"));
+        assertEquals(49, dense.get("key-49"));
+        assertEquals(49, sparse.get("key-49"));
+        assertEquals(13, source.size());
+    }
+
+    @Test
+    void copyConstructorHonorsSubclassOverrides() {
+        class CustomMap extends CaseInsensitiveMap {
+            CustomMap(Map<String, Object> input) {
+                super(input);
+            }
+
+            @Override
+            public Object put(String key, Object value) {
+                return super.put(key, "custom-" + value);
+            }
+        }
+        CaseInsensitiveMap source = new CaseInsensitiveMap();
+        source.put("Key", "original");
+        assertEquals("custom-original", new CustomMap(source).get("key"));
+    }
+
+    @Test
     public void testCopyToAnotherMapPreserveKeyCaseCtr() {
         Map<String, Object> map = new CaseInsensitiveMap();
         map.put("Foo", "cheese");

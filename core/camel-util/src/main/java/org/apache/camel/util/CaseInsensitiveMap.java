@@ -115,7 +115,24 @@ public class CaseInsensitiveMap extends AbstractMap<String, Object> implements S
     }
 
     public CaseInsensitiveMap(Map<? extends String, ?> map) {
-        init(tableSizeFor(Math.max((int) (map.size() / LOAD_FACTOR) + 1, DEFAULT_CAPACITY)));
+        int capacity = tableSizeFor(Math.max((int) (map.size() / LOAD_FACTOR) + 1, DEFAULT_CAPACITY));
+        // The first write to shared message headers copies the map. A dense map can keep its slot numbers
+        // and hash chains. Reinsert entries to compact holes, right-size oversized arrays or honor subclass overrides.
+        if (getClass() == CaseInsensitiveMap.class && map.getClass() == CaseInsensitiveMap.class) {
+            CaseInsensitiveMap source = (CaseInsensitiveMap) map;
+            if (source.usedSlots == source.size && source.table.length == capacity
+                    && source.keys.length == source.threshold + 1) {
+                table = source.table.clone();
+                chainNext = source.chainNext.clone();
+                keys = source.keys.clone();
+                values = source.values.clone();
+                size = source.size;
+                usedSlots = source.usedSlots;
+                threshold = source.threshold;
+                return;
+            }
+        }
+        init(capacity);
         putAll(map);
     }
 
