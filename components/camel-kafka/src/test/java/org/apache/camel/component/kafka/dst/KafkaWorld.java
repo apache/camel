@@ -57,9 +57,8 @@ import org.apache.kafka.clients.producer.Producer;
  * and pollOnError (ERROR_HANDLER, DISCARD, RETRY, RECONNECT; not STOP, which ends the consumer by design).
  * <p>
  * Not explored: batching with Kafka's auto-commit (the auto-commit commits the position of records that Camel still
- * holds in an incomplete batch, which the KafkaConsumer Javadoc warns about), and batching with breakOnFirstError (the
- * failed batch is committed, see "Break on First Error in Batching Mode" in the component documentation); manual
- * commits from another thread; consumersCount above 1; seekTo, offset repositories and resume strategies.
+ * holds in an incomplete batch, which the KafkaConsumer Javadoc warns about); manual commits from another thread;
+ * consumersCount above 1; seekTo, offset repositories and resume strategies.
  * <p>
  * breakOnFirstError with the synchronous manual commits (SyncCommitManager) is explored too: this world found that a
  * commitSync that failed or timed out in the break skipped the failed record and the rest of the poll (CAMEL-26967,
@@ -104,7 +103,7 @@ import org.apache.kafka.clients.producer.Producer;
                   "the committed offsets reach the end once the faults cleared",
                   "the route holds one Kafka consumer once the faults cleared",
                   "no Kafka consumer is left open after the route stopped" },
-          issues = { "CAMEL-25313", "CAMEL-25756", "CAMEL-26967" })
+          issues = { "CAMEL-25313", "CAMEL-25756", "CAMEL-26967", "CAMEL-28300" })
 final class KafkaWorld {
 
     static final String ROUTE = "kafka";
@@ -142,9 +141,10 @@ final class KafkaWorld {
         this.partitions = dst.pick(List.of(1, 2));
         this.kafka = new FakeKafka(dst, ledger, partitions);
         this.mode = dst.pick(Arrays.asList(System.getProperty("dst.kafka.modes", "AUTO,SYNC,ASYNC,BATCH").split(",")));
-        // see the class Javadoc: batching with breakOnFirstError is not explored; the synchronous manual commits with
-        // breakOnFirstError are, since CAMEL-26967 fixed the commit that failed or timed out in the break
-        this.breakOnFirstError = !"BATCH".equals(mode) && dst.chance(0.5);
+        // the synchronous manual commits with breakOnFirstError are explored since CAMEL-26967 fixed the commit that
+        // failed or timed out in the break, and batching with breakOnFirstError since CAMEL-28300 stopped committing the
+        // failed batch
+        this.breakOnFirstError = dst.chance(0.5);
         this.commitEveryRecord = dst.chance(0.5);
         this.pollOnError = dst.pick(Arrays.asList(
                 System.getProperty("dst.kafka.pollOnError", "ERROR_HANDLER,DISCARD,RETRY,RECONNECT").split(",")));

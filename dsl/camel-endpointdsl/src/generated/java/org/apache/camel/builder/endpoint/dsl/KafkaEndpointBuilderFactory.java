@@ -854,9 +854,9 @@ public interface KafkaEndpointBuilderFactory {
          * offset: the failed record is consumed again, and so are the records
          * after the last commit. A record that always fails is consumed again
          * and again, so handle such errors with the Camel error handler. In
-         * batching mode, nothing is committed with allowManualCommit, and
-         * without it the failed batch is committed, so it is not consumed
-         * again.
+         * batching mode, nothing is committed with allowManualCommit; without
+         * it the offset of the first record of the failed batch is committed,
+         * so the whole batch is consumed again.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -884,9 +884,9 @@ public interface KafkaEndpointBuilderFactory {
          * offset: the failed record is consumed again, and so are the records
          * after the last commit. A record that always fails is consumed again
          * and again, so handle such errors with the Camel error handler. In
-         * batching mode, nothing is committed with allowManualCommit, and
-         * without it the failed batch is committed, so it is not consumed
-         * again.
+         * batching mode, nothing is committed with allowManualCommit; without
+         * it the offset of the first record of the failed batch is committed,
+         * so the whole batch is consumed again.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

@@ -89,7 +89,9 @@ public class KafkaBatchingProcessingBreakOnFirstErrorIT extends BatchingProcessi
                         }
                     }
                     for (Object o : exchanges) {
-                        processed.add(((Exchange) o).getMessage().getBody(String.class));
+                        if (o instanceof Exchange exchange) {
+                            processed.add(exchange.getMessage().getBody(String.class));
+                        }
                     }
                 }).to(KafkaTestUtil.MOCK_RESULT);
             }
@@ -98,13 +100,10 @@ public class KafkaBatchingProcessingBreakOnFirstErrorIT extends BatchingProcessi
 
     @Test
     public void kafkaBreakOnFirstErrorInBatchingModeConsumesTheFailedBatchAgain() throws Exception {
-        to.reset();
-        to.expectedMinimumMessageCount(1);
-
         // Send 6 messages where message-3 fails on its first attempt
         sendRecords(0, 6, TOPIC);
 
-        // The failed batch is not committed, so the consumer reconnects and consumes it again
+        // The failed batch is not committed, so the consumer reconnects and consumes it again from its first record
         Awaitility.await()
                 .atMost(20, TimeUnit.SECONDS)
                 .until(() -> processed.size() == 6);
@@ -120,7 +119,6 @@ public class KafkaBatchingProcessingBreakOnFirstErrorIT extends BatchingProcessi
                 .atMost(15, TimeUnit.SECONDS)
                 .until(() -> processed.size() == 9);
 
-        to.assertIsSatisfied(3000);
         assertEquals(9, processed.size());
     }
 }

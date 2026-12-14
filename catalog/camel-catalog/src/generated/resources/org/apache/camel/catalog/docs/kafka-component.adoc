@@ -1400,7 +1400,7 @@ The `breakOnFirstError` option is also supported in batching mode, providing the
 
 When `breakOnFirstError=true` is configured with batching enabled:
 
-* **Auto Commit Mode**: When an error occurs during batch processing, Camel does not commit the failed batch and triggers a consumer reconnection. The consumer polls again from the last committed offset, so the whole batch is consumed again, also the records in it that were processed before the error. The batch is retried until it is processed without an error.
+* **Auto Commit Mode**: When an error occurs during batch processing, Camel does not commit the failed batch: it commits the offset of the first record of the batch and triggers a consumer reconnection. The consumer polls again from that offset, so the whole batch is consumed again, also the records in it that were processed before the error. This also works when the partition had no committed offset yet, for example with a new consumer group, where the consumer would otherwise start from `autoOffsetReset`. The batch is retried until it is processed without an error.
 
 * **Manual Commit Mode**: When an error occurs, the route's error handler is responsible for performing the manual commit (if desired) before the consumer reconnects.
 
