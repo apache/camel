@@ -79,7 +79,10 @@ xref:components::smb-component.adoc[SMB]
 
 | xref:components::scp-component.adoc[SCP]
 | Not supported.
-| The whole body is loaded into memory.
+| The scp protocol sends the size of the file before its content. A file, or a stream whose length is known (a stream
+cache), is streamed. Text is converted to bytes in memory. Otherwise the body is copied first to find its length: with
+stream caching and spooling enabled the copy is a temporary file, otherwise it is in memory. This includes a file that
+the file consumer reads with `charset`, as the length of the converted content is not known.
 
 | xref:components::aws2-s3-component.adoc[AWS S3]
 | By default (`includeBody=true`) the whole object is loaded into memory. Set `includeBody=false` to receive the
