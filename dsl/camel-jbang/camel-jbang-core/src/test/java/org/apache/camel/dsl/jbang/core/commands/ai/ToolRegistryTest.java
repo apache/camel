@@ -101,6 +101,14 @@ class ToolRegistryTest {
     }
 
     @Test
+    void removedAnalysisToolsStayRemoved() {
+        // CAMEL-28315: they only concatenated the output of other tools, a rebase must not bring them back
+        for (String name : List.of("get_route_analysis", "get_eip_stats", "detect_config_drift")) {
+            assertNull(ToolRegistry.findTool(name), name + " was removed and should not be registered");
+        }
+    }
+
+    @Test
     void catalogToolsWorkWithoutProcess() {
         // Catalog tools should not require a running process
         ToolContext ctx = new ToolContext();
@@ -157,7 +165,7 @@ class ToolRegistryTest {
 
     @Test
     void registryContainsExpectedToolCount() {
-        // Should have at least 50 tools (process + status + actions + DevConsole + analysis + catalog + examples)
+        // Should have at least 50 tools (process + status + actions + DevConsole + catalog + examples)
         assertTrue(ToolRegistry.allTools().size() >= 50,
                 "Expected at least 50 tools, got " + ToolRegistry.allTools().size());
     }
@@ -260,24 +268,6 @@ class ToolRegistryTest {
         ToolContext ctx = new ToolContext();
         assertThrows(ToolExecutionException.class,
                 () -> ToolRegistry.execute("get_circuit_breakers", ctx, Map.of()));
-    }
-
-    @Test
-    void analysisToolsPresent() {
-        assertNotNull(ToolRegistry.findTool("get_route_analysis"), "get_route_analysis should be registered");
-        assertNotNull(ToolRegistry.findTool("get_eip_stats"), "get_eip_stats should be registered");
-        assertNotNull(ToolRegistry.findTool("detect_config_drift"), "detect_config_drift should be registered");
-    }
-
-    @Test
-    void analysisToolsRequireProcess() {
-        ToolContext ctx = new ToolContext();
-        assertThrows(ToolExecutionException.class,
-                () -> ToolRegistry.execute("get_route_analysis", ctx, Map.of()));
-        assertThrows(ToolExecutionException.class,
-                () -> ToolRegistry.execute("get_eip_stats", ctx, Map.of()));
-        assertThrows(ToolExecutionException.class,
-                () -> ToolRegistry.execute("detect_config_drift", ctx, Map.of()));
     }
 
     @Test
