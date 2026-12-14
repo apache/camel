@@ -369,17 +369,14 @@ The code leaves some choices of these models open, and phase 1 makes them so:
   aggregator, the end of its block stands in for the effects of the messages of a completed group: the exchange of the
   group reaches it and does not go on after the block, while the exchange that put the message in the group goes on to
   the end of the route whatever happens to the group.
-* A bean (the `bean` EIP, a `bean:` or `class:` endpoint) and a custom processor are taken as local in phase 1, and the
-  verdict is the one for a local step; checking the other answer too waits for the way to mark a bean (see below). So
-  a route such as `aggregate(...).bean(...)` gets the verdict of a local bean, and the bean is on the "Assumed" line.
 
 The base model keeps a short list of local producers, so that a send to them is not taken as a remote effect that is not
 idempotent: `log`, `mock` and `stub`, and `direct` and `seda`, which hand the message to a route whose steps carry its
 effect. A bean (the `bean` EIP, or a `bean:` or `class:` endpoint) and a custom processor are taken as local too. That
 is an assumption, since either can write to a database or call a service: each bean or processor step is printed on an
-"Assumed" line. In phase 1 the verdict is the one for a local bean. Checking the other answer too, with the verdict
-line showing the worse of the two, comes with the way to mark a bean (see <<Open questions>>). Any other producer
-without a model of its own (the file producer has one) is a remote send.
+"Assumed" line. In phase 1 the verdict is the one for a local bean, also in a block such as `aggregate(...).bean(...)`.
+Checking the other answer too, with the verdict line showing the worse of the two, comes with the way to mark a bean
+(see <<Open questions>>). Any other producer without a model of its own (the file producer has one) is a remote send.
 
 === What cannot be known from the files
 
