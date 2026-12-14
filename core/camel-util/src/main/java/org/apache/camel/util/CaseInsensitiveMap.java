@@ -124,6 +124,7 @@ public class CaseInsensitiveMap extends AbstractMap<String, Object> implements S
                     && source.keys.length == source.threshold + 1) {
                 table = source.table.clone();
                 chainNext = source.chainNext.clone();
+                // Cloning keeps the source's key instances, even for keys registered after insertion.
                 keys = source.keys.clone();
                 values = source.values.clone();
                 size = source.size;
