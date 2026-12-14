@@ -126,6 +126,42 @@ class OptionDocsReportTest {
     }
 
     @Test
+    void fieldJavadocIsSummarized() throws MojoFailureException {
+        report.fieldJavadoc("org.foo.FooConfiguration", "size");
+        // the same field seen again, for example for another endpoint of the component
+        report.fieldJavadoc("org.foo.FooConfiguration", "size");
+
+        report.complete(log, false, false);
+
+        assertThat(report.fieldJavadocCount()).isEqualTo(1);
+        assertThat(infos).singleElement().asString()
+                .startsWith("1 field with @UriParam or @UriPath has Javadoc")
+                .contains("-D" + OptionDocsReport.REPORT_PROPERTY + "=true");
+    }
+
+    @Test
+    void fieldJavadocIsListed() throws MojoFailureException {
+        report.fieldJavadoc("org.foo.FooConfiguration", "size");
+
+        report.complete(log, false, true);
+
+        assertThat(warnings).containsExactly(
+                "Option field has Javadoc, a second copy of the description of its annotation: org.foo.FooConfiguration#size");
+    }
+
+    @Test
+    void fieldJavadocFailsWhenStrict() {
+        report.javadocOnly("org.foo.FooEndpoint", "name", "org.foo.FooEndpoint#setName");
+        report.fieldJavadoc("org.foo.FooConfiguration", "size");
+
+        assertThatThrownBy(() -> report.complete(log, true, false))
+                .isInstanceOf(MojoFailureException.class)
+                .hasMessageContaining("1 option takes its description from Javadoc")
+                .hasMessageContaining("1 field with @UriParam or @UriPath has Javadoc")
+                .hasMessageContaining("    org.foo.FooConfiguration#size");
+    }
+
+    @Test
     void nothingToReport() {
         assertThatCode(() -> report.complete(log, true, true)).doesNotThrowAnyException();
         assertThat(infos).isEmpty();

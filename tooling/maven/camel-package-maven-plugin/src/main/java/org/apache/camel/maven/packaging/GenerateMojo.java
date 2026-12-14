@@ -95,7 +95,7 @@ public class GenerateMojo extends AbstractGenerateMojo {
         // prepare-components
         invoke(PrepareComponentMojo.class);
         // prepare-main
-        invoke(PrepareCamelMainMojo.class);
+        invoke(PrepareCamelMainMojo.class, optionDocs);
         // prepare-main-doc
         invoke(PrepareCamelMainDocMojo.class);
         // generate-xml-parser

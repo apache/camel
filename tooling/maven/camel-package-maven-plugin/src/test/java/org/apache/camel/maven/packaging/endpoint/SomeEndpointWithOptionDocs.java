@@ -39,6 +39,11 @@ public class SomeEndpointWithOptionDocs {
     private String sameText;
     @UriParam(description = "Only in the annotation.")
     private String annotationOnly;
+    /**
+     * Described in the annotation.
+     */
+    @UriParam(description = "Described in the annotation.")
+    private String fieldJavadoc;
 
     /**
      * An option described in the Javadoc of the setter.

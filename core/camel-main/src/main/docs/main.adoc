@@ -359,7 +359,7 @@ The camel.security supports 6 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.security.allowedProperties` | Comma-separated list of property keys to exclude from security policy checks. Use full property paths to allow specific properties regardless of the configured policy. |  | String
+| `camel.security.allowedProperties` | Comma-separated list of property keys to exclude from security policy checks. Use full property paths (e.g., camel.component.aws2-s3.trustAllCertificates) to allow specific properties regardless of the configured policy. |  | String
 | `camel.security.insecureDevPolicy` | The policy (allow, warn or fail) for options of features meant only for development, such as devConsoleEnabled and uploadEnabled. When not set, the global policy applies, except in the dev profile, where they are allowed. |  | String
 | `camel.security.insecureSerializationPolicy` | The policy (allow, warn or fail) for options that turn on Java object deserialization, such as allowJavaSerializedObject=true. When not set, the global policy applies. |  | String
 | `camel.security.insecureSslPolicy` | The policy (allow, warn or fail) for options that turn off certificate validation or hostname verification, such as trustAllCertificates=true. When not set, the global policy applies. |  | String

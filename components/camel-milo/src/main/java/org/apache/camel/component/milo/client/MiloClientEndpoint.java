@@ -94,9 +94,6 @@ public class MiloClientEndpoint extends DefaultEndpoint {
     @UriParam(description = "The queue size used for OPC UA subscriptions. If not set, a queue size of 1 is requested.")
     private Integer queueSize;
 
-    /**
-     * The client configuration
-     */
     @UriParam
     private MiloClientConfiguration configuration;
 

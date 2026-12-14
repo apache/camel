@@ -36,7 +36,11 @@ header constants). An option counts as described when one of its annotations has
 - Leave the Javadoc as it is, in both cases. The build step at the end of this task replaces the description part of
   the Javadoc with the text of the annotation, so editing or removing it now only makes the diff bigger and takes the
   Javadoc away from Java users in the meantime.
-- A field such as `configuration` whose type is an `@UriParams` class is not an option: its fields are. Leave it alone.
+- The exception is a field annotated with `@UriParam` or `@UriPath`: it has no Javadoc. The generated Javadoc goes on
+  its setter, so the Javadoc of the field would be a second copy that can drift. Remove it once the annotation has the
+  text. The report lists such fields, and the strict mode fails on them.
+- A field such as `configuration` whose type is an `@UriParams` class is not an option: its fields are. Leave it alone,
+  apart from removing its Javadoc as for any `@UriParam` field.
 - Change only description texts: no option names, default values, labels or types. If you find such a problem, report
   it in the pull request description.
 - The Javadoc of the endpoint class (the class annotated with `@UriEndpoint`) is the description of the component
@@ -156,7 +160,7 @@ two: check the module itself.
 | camel-milo | `components/camel-milo` | 9 | 2 | |
 | camel-mina | `components/camel-mina` | 4 | 0 | |
 | camel-mina-sftp | `components/camel-mina-sftp` | 0 | 4 | |
-| camel-mllp | `components/camel-mllp` | 5 | 0 | |
+| camel-mllp | `components/camel-mllp` | 5 | 0 | yes |
 | camel-mock | `components/camel-mock` | 0 | 11 | |
 | camel-mongodb | `components/camel-mongodb` | 9 | 2 | |
 | camel-mustache | `components/camel-mustache` | 3 | 1 | |
@@ -209,18 +213,24 @@ two: check the module itself.
 
 | Area | Where | Javadoc only | Both | Done |
 |---|---|---|---|---|
-| Common endpoint options | `core/camel-support` | 0 | 47 | |
+| Common endpoint options | `core/camel-support` | 0 | 47 | yes |
 | EIPs | `core/camel-core-model` | 9 | 249 | |
 | Data formats | `core/camel-core-model` (`model/dataformat`) | 1 | 316 | |
 | Languages | `core/camel-core-model` (`model/language`) | 0 | 46 | |
 | Other model classes (rest, error handlers, configuration) | `core/camel-core-model` | 0 | 80 | |
-| Camel Main options | `core/camel-main` | 435 | 6 | blocked: needs the tooling first (see below) |
+| Camel Main options | `core/camel-main` | 433 | 1 | |
+| Camel Main options in camel-api (rest and vault configurations) | `core/camel-api` | 128 | 0 | |
 
+- `camel-support` is done and builds with `camel.option.docs.strict=true`. Its options (`DefaultEndpoint`,
+  `ScheduledPollEndpoint`, `ResourceEndpoint`, ...) are inherited by the components, so a change of their text changes
+  the JSON of every component that has them: regenerate those components, the catalog and the DSLs as well.
 - In `camel-core-model` the options are described with `@Metadata(description)`, and the Javadoc of the "Both" column
   is on the fluent builder methods of the Java DSL and of the data format builders. Put the text in
   `@Metadata(description)` in the same way, and leave the builder Javadoc: the build step generates it later.
-- Camel Main needs the tooling first: `PrepareCamelMainMojo` reads only the Javadoc of the setters. Take this row only
-  after it reads `@Metadata(description)` on the fields of the `*ConfigurationProperties` classes.
+- In Camel Main the options are the fields of the `*ConfigurationProperties` classes. Put the text in the
+  `@Metadata(description)` of the field. The Javadoc of the setter and of the `withXxx` method is generated from it.
+  The rest and vault configurations of camel-api (`RestConfiguration`, `*VaultConfiguration`) are Camel Main options
+  too: their Javadoc is written by the build of camel-api.
 
 ## When all rows are done
 
@@ -232,10 +242,4 @@ two: check the module itself.
    `withXxx` methods of Camel Main. It replaces only the description part and keeps tags such as `@deprecated`,
    `@param` and `@return`. Like the other generated files, its changes are committed, so that the build fails when an
    annotation changed and the Javadoc was not regenerated.
-3. Harmonize the components that document an option in the Javadoc of its private `@UriParam` or `@UriPath` field.
-   The generated Javadoc goes on the setter, so the Javadoc of the field is a second copy that can drift. Remove it,
-   once the annotation has the text. Then make the report flag such a field, and the strict mode fail on it. On
-   2026-12-14 these were 29 fields in 10 modules: camel-vertx-mqtt (8), camel-dynamic-router (5), camel-hivemq (3),
-   camel-spring-ws (3), camel-google-calendar (2), camel-google-mail (2), camel-google-sheets (2), camel-milo (2),
-   camel-google-drive (1) and camel-kserve (1).
-4. Resolve CAMEL-28308 and remove this file.
+3. Resolve CAMEL-28308 and remove this file.
