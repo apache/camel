@@ -465,7 +465,7 @@
           "closeCorrelationKeyOnCompletion" : {
             "type" : "number",
             "title" : "Close Correlation Key On Completion",
-            "description" : "Closes a correlation key when its complete. Late arriving exchanges with a closed correlation key will throw a ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded."
+            "description" : "Closes a correlation key when it is complete. Late arriving exchanges with a closed correlation key will throw a ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded."
           },
           "completeAllOnStop" : {
             "type" : "boolean",
@@ -508,7 +508,7 @@
           "completionTimeout" : {
             "type" : "string",
             "title" : "Completion Timeout",
-            "description" : "Time that an aggregated exchange should be inactive before its complete (timeout). Cannot be used together with completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the timeout value."
+            "description" : "Time that an aggregated exchange should be inactive before it is complete (timeout). Cannot be used together with completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the timeout value."
           },
           "completionTimeoutCheckerInterval" : {
             "type" : "string",
@@ -518,7 +518,7 @@
           },
           "completionTimeoutExpression" : {
             "title" : "Completion Timeout Expression",
-            "description" : "Time in millis that an aggregated exchange should be inactive before its complete (timeout), evaluated as an expression allowing dynamic timeout values.",
+            "description" : "Time in millis that an aggregated exchange should be inactive before it is complete (timeout), evaluated as an expression allowing dynamic timeout values.",
             "$ref" : "#/items/definitions/org.apache.camel.model.ExpressionSubElementDefinition"
           },
           "correlationExpression" : {
@@ -6784,7 +6784,7 @@
           "callerRunsWhenRejected" : {
             "type" : "boolean",
             "title" : "Caller Runs When Rejected",
-            "description" : "Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when its full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no configured rejection handler.",
+            "description" : "Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when it is full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no configured rejection handler.",
             "default" : true
           },
           "description" : {
@@ -8525,12 +8525,12 @@
             "disableFeatures" : {
               "type" : "string",
               "title" : "Disable Features",
-              "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma."
+              "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
             },
             "enableFeatures" : {
               "type" : "string",
               "title" : "Enable Features",
-              "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma."
+              "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
             },
             "id" : {
               "type" : "string",
@@ -8687,7 +8687,7 @@
           "beanReaderErrorHandlerType" : {
             "type" : "string",
             "title" : "Bean Reader Error Handler Type",
-            "description" : "To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the fully qualified class name of the error handler."
+            "description" : "To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the fully qualified class name of the error handler. The options ignoreUnidentifiedRecords, ignoreUnexpectedRecords and ignoreInvalidRecords may not be in use with a custom error handler."
           },
           "encoding" : {
             "type" : "string",
@@ -8810,12 +8810,12 @@
           "disableFeatures" : {
             "type" : "string",
             "title" : "Disable Features",
-            "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma."
+            "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
           },
           "enableFeatures" : {
             "type" : "string",
             "title" : "Enable Features",
-            "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma."
+            "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
           },
           "id" : {
             "type" : "string",
@@ -9372,7 +9372,7 @@
           "omitResourceId" : {
             "type" : "boolean",
             "title" : "Omit Resource Id",
-            "description" : "If set to true (default is false) the ID of any resources being encoded will not be included in the output.",
+            "description" : "If set to true (default is false) the ID of any resources being encoded will not be included in the output. This applies only to root resources, not to contained resources.",
             "default" : false
           },
           "overrideResourceIdWithBundleEntryFullUrl" : {
@@ -9485,7 +9485,7 @@
           "omitResourceId" : {
             "type" : "boolean",
             "title" : "Omit Resource Id",
-            "description" : "If set to true (default is false) the ID of any resources being encoded will not be included in the output.",
+            "description" : "If set to true (default is false) the ID of any resources being encoded will not be included in the output. This applies only to root resources, not to contained resources.",
             "default" : false
           },
           "overrideResourceIdWithBundleEntryFullUrl" : {
@@ -9920,7 +9920,7 @@
           "accessExternalSchemaProtocols" : {
             "type" : "string",
             "title" : "Access External Schema Protocols",
-            "description" : "Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element."
+            "description" : "Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element. Use false or none to deny all access, a protocol such as file to allow only that protocol, or all to allow all protocols."
           },
           "allowPartClassFromHeader" : {
             "type" : "boolean",
@@ -10119,12 +10119,12 @@
           "disableFeatures" : {
             "type" : "string",
             "title" : "Disable Features",
-            "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name."
+            "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
           },
           "enableFeatures" : {
             "type" : "string",
             "title" : "Enable Features",
-            "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name."
+            "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
           },
           "id" : {
             "type" : "string",
@@ -10187,7 +10187,7 @@
           "timezone" : {
             "type" : "string",
             "title" : "Timezone",
-            "description" : "If set then Jackson will use the Timezone when marshalling/unmarshalling."
+            "description" : "If set then Jackson will use the Timezone when marshalling/unmarshalling. Has no effect on the other JSON libraries, such as Gson and Fastjson."
           },
           "unmarshalType" : {
             "type" : "string",
@@ -10379,7 +10379,7 @@
           "provider" : {
             "type" : "string",
             "title" : "Provider",
-            "description" : "Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the IAIK JCE provider."
+            "description" : "Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the IAIK JCE provider. The Sun JCE provider does not work."
           },
           "requireIntegrityProtection" : {
             "type" : "boolean",
@@ -10400,7 +10400,7 @@
           "signatureKeyUserid" : {
             "type" : "string",
             "title" : "Signature Key Userid",
-            "description" : "User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during decryption)."
+            "description" : "User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during decryption). If no User ID is set for the signature verification, then any public key of the public keyring can be used."
           },
           "signaturePassword" : {
             "type" : "string",
@@ -10410,7 +10410,7 @@
           "signatureVerificationOption" : {
             "type" : "string",
             "title" : "Signature Verification Option",
-            "description" : "Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore, no_signature_allowed."
+            "description" : "Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore, no_signature_allowed. optional verifies the signatures when there are any, required fails without a signature, ignore skips the verification, and no_signature_allowed fails when the message is signed."
           }
         }
       },
@@ -10695,7 +10695,7 @@
             "elementNameStrategy" : {
               "type" : "string",
               "title" : "Element Name Strategy",
-              "description" : "Refers to an element strategy to lookup from the registry."
+              "description" : "Refers to an element strategy to lookup from the registry. Out of the box there are QNameStrategy, TypeNameStrategy and ServiceInterfaceStrategy (for stub code generated with cxf-codegen) in the package org.apache.camel.dataformat.soap.name."
             },
             "encoding" : {
               "type" : "string",
@@ -10710,7 +10710,7 @@
             "ignoreUnmarshalledHeaders" : {
               "type" : "boolean",
               "title" : "Ignore Unmarshalled Headers",
-              "description" : "Whether to ignore headers that were not unmarshalled.",
+              "description" : "Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST.",
               "default" : false
             },
             "namespacePrefix" : {
@@ -12786,7 +12786,7 @@
             "scope" : {
               "type" : "string",
               "title" : "Scope",
-              "description" : "Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint.",
+              "description" : "Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint. A singleton bean must be thread-safe. Request scope creates or looks up the bean once per exchange, and prototype scope on every call (a lookup then depends on the bean registry).",
               "default" : "Singleton",
               "enum" : [ "Singleton", "Request", "Prototype" ]
             },
@@ -13363,7 +13363,7 @@
             "preCompile" : {
               "type" : "boolean",
               "title" : "Pre Compile",
-              "description" : "Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default.",
+              "description" : "Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default. Turn it off when the application is compiled ahead of time, such as with camel-quarkus, so the XPath factory of the runtime is used.",
               "default" : true
             },
             "resolveResource" : {
@@ -13398,7 +13398,7 @@
             "threadSafety" : {
               "type" : "boolean",
               "title" : "Thread Safety",
-              "description" : "Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as the result type, and the returned set has multiple elements.",
+              "description" : "Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as the result type, and the returned set has multiple elements. Enable it when the NODESET is processed concurrently, such as in a parallel Splitter, or when using Saxon.",
               "default" : false
             },
             "trim" : {

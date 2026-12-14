@@ -2439,8 +2439,8 @@ Predicate, it will be used as the completionPredicate.
             <xs:annotation>
               <xs:documentation xml:lang="en">
 <![CDATA[
-Time in millis that an aggregated exchange should be inactive before its complete (timeout), evaluated as an expression
-allowing dynamic timeout values.
+Time in millis that an aggregated exchange should be inactive before it is complete (timeout), evaluated as an
+expression allowing dynamic timeout values.
 ]]>
               </xs:documentation>
             </xs:annotation>
@@ -2652,7 +2652,7 @@ completionTimeout.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Time that an aggregated exchange should be inactive before its complete (timeout). Cannot be used together with
+Time that an aggregated exchange should be inactive before it is complete (timeout). Cannot be used together with
 completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the
 timeout value.
 ]]>
@@ -2714,7 +2714,7 @@ Default value: false
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Closes a correlation key when its complete. Late arriving exchanges with a closed correlation key will throw a
+Closes a correlation key when it is complete. Late arriving exchanges with a closed correlation key will throw a
 ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded.
 ]]>
             </xs:documentation>
@@ -13672,7 +13672,7 @@ Sets the handler for tasks which cannot be executed by the thread pool.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when its full).
+Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when it is full).
 This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no configured rejection
 handler. Default value: true
 ]]>

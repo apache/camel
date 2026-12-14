@@ -92,7 +92,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     private String rejectedPolicy;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean", defaultValue = "true",
-              description = "Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when its full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no configured rejection handler.")
+              description = "Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when it is full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no configured rejection handler.")
     private String callerRunsWhenRejected;
 
     public ThreadsDefinition() {
@@ -296,7 +296,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when its
+     * Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when it is
      * full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no
      * configured rejection handler.
      *
@@ -308,7 +308,7 @@ public class ThreadsDefinition extends NoOutputDefinition<ThreadsDefinition>
     }
 
     /**
-     * Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when its
+     * Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when it is
      * full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no
      * configured rejection handler.
      *

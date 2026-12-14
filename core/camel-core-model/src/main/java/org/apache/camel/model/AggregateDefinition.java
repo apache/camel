@@ -93,7 +93,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     private ExpressionSubElementDefinition completionPredicate;
     @XmlElement(name = "completionTimeoutExpression")
     @Metadata(label = "advanced",
-              description = "Time in millis that an aggregated exchange should be inactive before its complete (timeout),"
+              description = "Time in millis that an aggregated exchange should be inactive before it is complete (timeout),"
                             + " evaluated as an expression allowing dynamic timeout values.")
     private ExpressionSubElementDefinition completionTimeoutExpression;
     @XmlElement(name = "completionSizeExpression")
@@ -167,7 +167,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     private String completionInterval;
     @XmlAttribute
     @Metadata(javaType = "java.time.Duration",
-              description = "Time that an aggregated exchange should be inactive before its complete (timeout)."
+              description = "Time that an aggregated exchange should be inactive before it is complete (timeout)."
                             + " Cannot be used together with completionInterval."
                             + " The timeout is an approximation, and there is no guarantee that it triggers exactly after the timeout value.")
     private String completionTimeout;
@@ -199,7 +199,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     private String ignoreInvalidCorrelationKeys;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Integer",
-              description = "Closes a correlation key when its complete. Late arriving exchanges with a closed"
+              description = "Closes a correlation key when it is complete. Late arriving exchanges with a closed"
                             + " correlation key will throw a ClosedCorrelationKeyException."
                             + " The value is the maximum cache size of closed keys. Use 0 for unbounded.")
     private String closeCorrelationKeyOnCompletion;
@@ -644,7 +644,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Closes a correlation key when its complete. Late arriving exchanges with a closed correlation key will throw a
+     * Closes a correlation key when it is complete. Late arriving exchanges with a closed correlation key will throw a
      * ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded.
      *
      * @param  capacity the maximum capacity of the closed correlation key cache. Use <code>0</code> or negative value
@@ -657,7 +657,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Closes a correlation key when its complete. Late arriving exchanges with a closed correlation key will throw a
+     * Closes a correlation key when it is complete. Late arriving exchanges with a closed correlation key will throw a
      * ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded.
      *
      * @param  capacity the maximum capacity of the closed correlation key cache. Use <code>0</code> or negative value
@@ -777,7 +777,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Time that an aggregated exchange should be inactive before its complete (timeout). Cannot be used together with
+     * Time that an aggregated exchange should be inactive before it is complete (timeout). Cannot be used together with
      * completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the
      * timeout value.
      *
@@ -790,7 +790,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Time that an aggregated exchange should be inactive before its complete (timeout). Cannot be used together with
+     * Time that an aggregated exchange should be inactive before it is complete (timeout). Cannot be used together with
      * completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the
      * timeout value.
      *

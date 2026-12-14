@@ -3335,8 +3335,8 @@ Predicate, it will be used as the completionPredicate.
             <xs:annotation>
               <xs:documentation xml:lang="en">
 <![CDATA[
-Time in millis that an aggregated exchange should be inactive before its complete (timeout), evaluated as an expression
-allowing dynamic timeout values.
+Time in millis that an aggregated exchange should be inactive before it is complete (timeout), evaluated as an
+expression allowing dynamic timeout values.
 ]]>
               </xs:documentation>
             </xs:annotation>
@@ -3548,7 +3548,7 @@ completionTimeout.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Time that an aggregated exchange should be inactive before its complete (timeout). Cannot be used together with
+Time that an aggregated exchange should be inactive before it is complete (timeout). Cannot be used together with
 completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the
 timeout value.
 ]]>
@@ -3610,7 +3610,7 @@ Default value: false
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Closes a correlation key when its complete. Late arriving exchanges with a closed correlation key will throw a
+Closes a correlation key when it is complete. Late arriving exchanges with a closed correlation key will throw a
 ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded.
 ]]>
             </xs:documentation>
@@ -7519,7 +7519,8 @@ To use custom Jackson modules referred from the Camel registry. Multiple modules
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma.
+Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are
+names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -7528,7 +7529,8 @@ Set of features to enable on the Jackson ObjectMapper. Multiple features can be 
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma.
+Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are
+names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -7748,7 +7750,8 @@ The charset to use. Is by default the JVM platform default charset.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the
-fully qualified class name of the error handler.
+fully qualified class name of the error handler. The options ignoreUnidentifiedRecords, ignoreUnexpectedRecords and
+ignoreInvalidRecords may not be in use with a custom error handler.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -7911,7 +7914,8 @@ Default value: false
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma.
+Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are
+names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -7920,7 +7924,8 @@ Set of features to enable on the Jackson ObjectMapper. Multiple features can be 
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma.
+Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are
+names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -8435,8 +8440,8 @@ references if they are provided as absolute URLs but have a base matching the gi
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-If set to true (default is false) the ID of any resources being encoded will not be included in the output. Default
-value: false
+If set to true (default is false) the ID of any resources being encoded will not be included in the output. This applies
+only to root resources, not to contained resources. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -9226,7 +9231,8 @@ value: true
             <xs:documentation xml:lang="en">
 <![CDATA[
 Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set
-by the schemaLocation attribute, Import and Include element.
+by the schemaLocation attribute, Import and Include element. Use false or none to deny all access, a protocol such as
+file to allow only that protocol, or all to allow all protocols.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -9378,7 +9384,8 @@ To use custom Jackson modules referred from the Camel registry. Multiple modules
 <![CDATA[
 Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson
 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart
-features with the same name.
+features with the same name. The features are names of Jackson enums such as SerializationFeature,
+DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -9389,7 +9396,8 @@ features with the same name.
 <![CDATA[
 Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson
 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart
-features with the same name.
+features with the same name. The features are names of Jackson enums such as SerializationFeature,
+DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -9409,7 +9417,8 @@ desired to be used. Default value: false
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-If set then Jackson will use the Timezone when marshalling/unmarshalling.
+If set then Jackson will use the Timezone when marshalling/unmarshalling. Has no effect on the other JSON libraries,
+such as Gson and Fastjson.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -9695,7 +9704,7 @@ The user ID of the key in the PGP keyring used during encryption. Can also be on
             <xs:documentation xml:lang="en">
 <![CDATA[
 User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during
-decryption).
+decryption). If no User ID is set for the signature verification, then any public key of the public keyring can be used.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -9772,7 +9781,7 @@ Adds an integrity check/sign into the encryption file. Default value: true
             <xs:documentation xml:lang="en">
 <![CDATA[
 Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the
-IAIK JCE provider.
+IAIK JCE provider. The Sun JCE provider does not work.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -9812,7 +9821,8 @@ SHA256), 9 (= SHA384), 10 (= SHA512), 11 (= SHA224), 2 (= SHA1). Only relevant f
             <xs:documentation xml:lang="en">
 <![CDATA[
 Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore,
-no_signature_allowed.
+no_signature_allowed. optional verifies the signatures when there are any, required fails without a signature, ignore
+skips the verification, and no_signature_allowed fails when the message is signed.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -10185,7 +10195,9 @@ To overrule and use a specific encoding.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Refers to an element strategy to lookup from the registry.
+Refers to an element strategy to lookup from the registry. Out of the box there are QNameStrategy, TypeNameStrategy and
+ServiceInterfaceStrategy (for stub code generated with cxf-codegen) in the package
+org.apache.camel.dataformat.soap.name.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -10223,7 +10235,8 @@ should be resolved. You can separate multiple schema files by using the ',' char
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to ignore headers that were not unmarshalled. Default value: false
+Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header
+org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14522,7 +14535,7 @@ Sets the handler for tasks which cannot be executed by the thread pool.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when its full).
+Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when it is full).
 This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no configured rejection
 handler. Default value: true
 ]]>
@@ -16795,7 +16808,8 @@ type, then the existing bean is used, otherwise a new bean is created (requires 
             <xs:documentation xml:lang="en">
 <![CDATA[
 Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the
-lifetime of the endpoint. Default value: Singleton
+lifetime of the endpoint. A singleton bean must be thread-safe. Request scope creates or looks up the bean once per
+exchange, and prototype scope on every call (a lookup then depends on the bean registry). Default value: Singleton
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -17087,7 +17101,8 @@ Whether to log namespaces which can assist during troubleshooting. Default value
             <xs:documentation xml:lang="en">
 <![CDATA[
 Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as
-the result type, and the returned set has multiple elements. Default value: false
+the result type, and the returned set has multiple elements. Enable it when the NODESET is processed concurrently, such
+as in a parallel Splitter, or when using Saxon. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -17097,7 +17112,8 @@ the result type, and the returned set has multiple elements. Default value: fals
             <xs:documentation xml:lang="en">
 <![CDATA[
 Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default.
-Default value: true
+Turn it off when the application is compiled ahead of time, such as with camel-quarkus, so the XPath factory of the
+runtime is used. Default value: true
 ]]>
             </xs:documentation>
           </xs:annotation>
