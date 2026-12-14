@@ -2214,8 +2214,12 @@ public class ModelParser extends BaseParser {
     }
     protected ZipFileDataFormat doParseZipFileDataFormat() throws IOException, XmlPullParserException {
         return doParse(new ZipFileDataFormat(), (def, key, val) -> switch (key) {
+                case "aesKeyStrength": def.setAesKeyStrength(val); yield true;
                 case "allowEmptyDirectory": def.setAllowEmptyDirectory(val); yield true;
+                case "allowUnencrypted": def.setAllowUnencrypted(val); yield true;
+                case "encryptionMethod": def.setEncryptionMethod(val); yield true;
                 case "maxDecompressedSize": def.setMaxDecompressedSize(val); yield true;
+                case "password": def.setPassword(val); yield true;
                 case "preservePathElements": def.setPreservePathElements(val); yield true;
                 case "usingIterator": def.setUsingIterator(val); yield true;
                 default: yield identifiedTypeAttributeHandler().accept(def, key, val);
