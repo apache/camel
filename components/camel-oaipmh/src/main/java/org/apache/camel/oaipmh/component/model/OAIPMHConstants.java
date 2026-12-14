@@ -26,11 +26,14 @@ public final class OAIPMHConstants {
               javaType = "String")
     public static final String RESUMPTION_TOKEN = "CamelOaiPmhResumptionToken";
 
-    @Metadata(label = "producer", description = "The base URL of the OAI-PMH repository to send the request to.",
+    @Metadata(label = "producer",
+              description = "The base URL of the OAI-PMH repository to send the request to, overriding the endpoint URL.",
               javaType = "String")
     public static final String URL = "CamelOaiPmhUrl";
 
-    @Metadata(label = "producer", description = "The base URL of the OAI-PMH repository to send the request to.",
+    @Metadata(label = "producer",
+              description = "The base URL of the OAI-PMH repository to send the request to, overriding the endpoint"
+                            + " URL and CamelOaiPmhUrl when both are set.",
               javaType = "String")
     public static final String ENDPOINT_URL = "CamelOaiPmhEndpointUrl";
 

@@ -63,7 +63,6 @@ public class OAIPMHHttpClient {
             builder.setScheme(baseURI.getScheme())
                     .setHost(baseURI.getHost())
                     .setPort(baseURI.getPort())
-                    .setUserInfo(baseURI.getUserInfo())
                     .setPath(baseURI.getPath())
                     .addParameter("verb", verb)
                     .addParameters(URLEncodedUtils.parse(baseURI, StandardCharsets.UTF_8));

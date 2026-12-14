@@ -66,11 +66,13 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
     private String baseUrl;
 
     @UriParam(description = "The lower bound (from argument) for datestamp-based selective harvesting, as a UTC date"
-                            + " and time without milliseconds, such as 2020-01-31T00:00:00Z.")
+                            + " (YYYY-MM-DD) or date-time without milliseconds (YYYY-MM-DDThh:mm:ssZ), such as"
+                            + " 2020-01-31 or 2020-01-31T00:00:00Z. Timezone offsets are not accepted.")
     private String from;
 
     @UriParam(description = "The upper bound (until argument) for datestamp-based selective harvesting, as a UTC date"
-                            + " and time without milliseconds, such as 2020-12-31T23:59:59Z.")
+                            + " (YYYY-MM-DD) or date-time without milliseconds (YYYY-MM-DDThh:mm:ssZ), such as"
+                            + " 2020-12-31 or 2020-12-31T23:59:59Z. Timezone offsets are not accepted.")
     private String until;
 
     @UriParam(description = "The setSpec of the set to harvest, for set-based selective harvesting. Not sent with the"
@@ -95,13 +97,13 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
     @UriParam(label = "security", description = "Ignore SSL certificate warnings", security = "insecure:ssl")
     private boolean ignoreSSLWarnings;
 
-    @UriParam(description = "The unique identifier of the item to request, for the GetRecord verb. Not sent with the"
-                            + " Identify, ListMetadataFormats and ListSets verbs.")
+    @UriParam(description = "The unique identifier of the item to request. Used by GetRecord (required) and"
+                            + " ListMetadataFormats (optional). Not sent with Identify, ListRecords, ListIdentifiers or ListSets.")
     private String identifier;
 
     @UriParam(label = "producer",
               description = "Whether to make only one request and return its response, with the resumption token for"
-                            + " the next page in the CamelOaimphResumptionToken header when more data is available."
+                            + " the next page in the CamelOaiPmhResumptionToken header when more data is available."
                             + " Otherwise the producer follows the resumption tokens and returns the responses of all"
                             + " the pages.")
     private boolean onlyFirst;
