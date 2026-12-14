@@ -152,14 +152,20 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
 
     @Override
     protected void doStop() throws Exception {
-        if (webSocket != null && !webSocket.isClosed()) {
-            webSocket.close();
-            webSocket = null;
-        }
+        // the lock guards the WebSocket and the client against a send or a reconnect that connects at the same time
+        clientConsumerConnectLock.lock();
+        try {
+            if (webSocket != null && !webSocket.isClosed()) {
+                webSocket.close();
+                webSocket = null;
+            }
 
-        if (client != null) {
-            client.close();
-            client = null;
+            if (client != null) {
+                client.close();
+                client = null;
+            }
+        } finally {
+            clientConsumerConnectLock.unlock();
         }
 
         super.doStop();
@@ -198,10 +204,15 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
     }
 
     /**
-     * The lock under which the client consumers of this endpoint connect ({@code consumeAsClient=true}). It belongs to
-     * the endpoint and not to the consumer, because a route that is stopped and started again gets a new consumer while
-     * a reconnect attempt of the previous one can still be running: a stop cancels its pending connect, but an attempt
-     * that was already scheduled can still take the lock.
+     * The lock that guards the client and the WebSocket of this endpoint: every lookup or connect of the shared
+     * WebSocket is made under it, by the producers and by the client consumers ({@code consumeAsClient=true}). It
+     * belongs to the endpoint and not to the consumer, because a route that is stopped and started again gets a new
+     * consumer while a reconnect attempt of the previous one can still be running: a stop cancels its pending connect,
+     * but an attempt that was already scheduled can still take the lock.
+     * <p>
+     * A connect holds the lock until its handshake completes or the connect timeout expires, so a send that arrives
+     * meanwhile on the same endpoint waits for it. When the remote host does not answer at all, the senders that wait
+     * each run their own connect in turn, as the client consumers already do when they reconnect.
      */
     Lock getClientConsumerConnectLock() {
         return clientConsumerConnectLock;
