@@ -383,6 +383,25 @@ absolute-form target (`GET http://host:8080/api/x HTTP/1.1`), and the target its
 its port, which is meant for the host and port of an absolute-form target, also from an origin-form target. An
 absolute-form target that is not a valid URI now answers with status 404.
 
+=== camel-netty-http - an ambiguous request path is rejected when a security constraint is configured
+
+A `netty-http` consumer configured with a `securityConstraint` now rejects, with HTTP 400, a request whose path
+contains `.` or `..` segments (including their percent-encoded `%2e` form). Such a path is ambiguous: the security
+constraint, the consumer dispatch and the route may each interpret it differently, so with `matchOnUriPrefix=true` and a
+specific inclusion such as `+/admin/*+`, a request like `/foo/../admin/x` (or its encoded `/foo/%2e%2e/admin/x` form)
+could be matched against the inclusions and exclusions in a different form than the one the route handles. Rejecting
+it up front keeps the constraint decision and the routed path consistent. A well-behaved HTTP client normalizes
+dot-segments before sending, so normal traffic is unaffected.
+
+For the same reason, such a consumer also rejects with HTTP 400 a request whose path contains an empty segment (`//`),
+a `;` path parameter (also as `%3b`) or a `\` (also as `%5c`). A backend the route forwards the request to may collapse
+the empty segment, strip the path parameter or treat the backslash as a `/`, and so act on a different path than the one
+the constraint was checked against. A route that needs matrix parameters (`;`) must not configure a
+`securityConstraint` on the same consumer.
+
+This applies only when a `securityConstraint` is configured; a consumer without one is unchanged, and continues to
+receive the request path as sent.
+
 === camel-undertow - https and wss endpoints need an SSL configuration, shared handler beans, rest-dsl binding options
 
 A consumer, or a WebSocket producer, with an `https` or `wss` URI now fails to start when it has no SSL
