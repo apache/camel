@@ -70,7 +70,8 @@ public final class OAIPMHConstants {
               javaType = "String")
     public static final String SET = "CamelOaiPmhSet";
 
-    @Metadata(label = "producer", description = "The unique identifier of the item to request. Used by GetRecord (required) and ListMetadataFormats (optional).",
+    @Metadata(label = "producer",
+              description = "The unique identifier of the item to request. Used by GetRecord (required) and ListMetadataFormats (optional).",
               javaType = "String")
     public static final String IDENTIFIER = "CamelOaiPmhIdentifier";
 
