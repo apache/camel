@@ -67,9 +67,9 @@ public class KnownDependenciesResolverTest {
         MavenGav dependency = resolver.mavenGavForClass(SomeClass.class.getName());
 
         assertNotNull(dependency);
-        assertEquals(dependency.getGroupId(), "com.example");
-        assertEquals(dependency.getArtifactId(), "class-scoped");
-        assertEquals(dependency.getVersion(), "1.0.0");
+        assertEquals("com.example", dependency.getGroupId());
+        assertEquals("class-scoped", dependency.getArtifactId());
+        assertEquals("1.0.0", dependency.getVersion());
     }
 
     @Test
@@ -80,9 +80,9 @@ public class KnownDependenciesResolverTest {
         MavenGav dependency = resolver.mavenGavForClass(SomeClass.class.getPackage().getName());
 
         assertNotNull(dependency);
-        assertEquals(dependency.getGroupId(), "org.example");
-        assertEquals(dependency.getArtifactId(), "package-scoped");
-        assertEquals(dependency.getVersion(), "2.0.0");
+        assertEquals("org.example", dependency.getGroupId());
+        assertEquals("package-scoped", dependency.getArtifactId());
+        assertEquals("2.0.0", dependency.getVersion());
     }
 
     public static class SomeClass {

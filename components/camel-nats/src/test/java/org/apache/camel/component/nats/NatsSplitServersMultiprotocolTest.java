@@ -28,7 +28,7 @@ public class NatsSplitServersMultiprotocolTest {
         NatsConfiguration conf = new NatsConfiguration();
         conf.setServers("nats://localhost:1234,localhost:6574,ws://localhost:2134");
         String serv = conf.splitServers();
-        Assertions.assertEquals(serv, "nats://localhost:1234,nats://localhost:6574,ws://localhost:2134");
+        Assertions.assertEquals("nats://localhost:1234,nats://localhost:6574,ws://localhost:2134", serv);
     }
 
     @Test
@@ -36,7 +36,7 @@ public class NatsSplitServersMultiprotocolTest {
         NatsConfiguration conf = new NatsConfiguration();
         conf.setServers("wss://localhost:1234,wss://localhost:6574,wss://localhost:2134");
         String serv = conf.splitServers();
-        Assertions.assertEquals(serv, "wss://localhost:1234,wss://localhost:6574,wss://localhost:2134");
+        Assertions.assertEquals("wss://localhost:1234,wss://localhost:6574,wss://localhost:2134", serv);
     }
 
     @Test
@@ -44,7 +44,7 @@ public class NatsSplitServersMultiprotocolTest {
         NatsConfiguration conf = new NatsConfiguration();
         conf.setServers("ws://localhost:1234,ws://localhost:6574,ws://localhost:2134");
         String serv = conf.splitServers();
-        Assertions.assertEquals(serv, "ws://localhost:1234,ws://localhost:6574,ws://localhost:2134");
+        Assertions.assertEquals("ws://localhost:1234,ws://localhost:6574,ws://localhost:2134", serv);
     }
 
     @Test
@@ -52,6 +52,6 @@ public class NatsSplitServersMultiprotocolTest {
         NatsConfiguration conf = new NatsConfiguration();
         conf.setServers("localhost:1234,localhost:6574,localhost:2134");
         String serv = conf.splitServers();
-        Assertions.assertEquals(serv, "nats://localhost:1234,nats://localhost:6574,nats://localhost:2134");
+        Assertions.assertEquals("nats://localhost:1234,nats://localhost:6574,nats://localhost:2134", serv);
     }
 }

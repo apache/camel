@@ -57,7 +57,7 @@ public class WordpressAPIConfigurationTest {
     public void testNotEqualsForOtherTypesAndNull() {
         final WordpressAPIConfiguration configuration = new WordpressAPIConfiguration("http://localhost/wp-json", "2");
 
-        assertNotEquals(configuration, "http://localhost/wp-json");
+        assertNotEquals("http://localhost/wp-json", configuration);
         assertNotEquals(null, configuration);
     }
 
