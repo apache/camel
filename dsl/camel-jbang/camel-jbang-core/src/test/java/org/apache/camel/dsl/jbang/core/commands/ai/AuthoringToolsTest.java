@@ -693,4 +693,64 @@ class AuthoringToolsTest {
                 Map.of("directory", dir.toString(), "file", "route.camel.yaml", "content", INVALID_ROUTE));
         assertFalse(changed.containsKey("sameAsFile"), changed.toJson());
     }
+
+    private static final String STARTER_LINE = "camel.metrics.uriTagEnabled=true";
+    private static final String SPRING_BOOT_POM = """
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>org.example</groupId>
+              <artifactId>demo</artifactId>
+              <version>1.0</version>
+              <dependencyManagement>
+                <dependencies>
+                  <dependency>
+                    <groupId>org.apache.camel.springboot</groupId>
+                    <artifactId>camel-spring-boot-bom</artifactId>
+                    <version>4.0.0</version>
+                    <type>pom</type>
+                    <scope>import</scope>
+                  </dependency>
+                </dependencies>
+              </dependencyManagement>
+            </project>
+            """;
+
+    private static JsonObject validateStarterLine(Path dir, Map<String, Object> extra) {
+        Map<String, Object> args = new HashMap<>(
+                Map.of("directory", dir.toString(), "file", "application.properties", "content", STARTER_LINE));
+        args.putAll(extra);
+        return call("camel_validate_source", new ToolContext(), args);
+    }
+
+    /** CAMEL-28346: the runtime of the project decides whether a starter option is an error. */
+    @Test
+    void aStarterOptionOfASpringBootProjectIsNotChecked(@TempDir Path dir) throws IOException {
+        Files.writeString(dir.resolve("pom.xml"), SPRING_BOOT_POM);
+
+        JsonObject result = validateStarterLine(dir, Map.of());
+
+        assertTrue(result.getBoolean("valid"), result.toJson());
+        assertEquals(1, ((JsonObject) result.get("summary")).getInteger("unchecked"), result.toJson());
+        assertFalse(validateStarterLine(dir, Map.of("runtime", "main")).getBoolean("valid"));
+
+        JsonObject written = call("camel_write_file", new ToolContext(), Map.of("directory", dir.toString(),
+                "file", "application.properties", "content", STARTER_LINE));
+        assertTrue(Files.exists(dir.resolve("application.properties")), written.toJson());
+    }
+
+    @Test
+    void withoutAReadablePomTheProjectIsCamelMain(@TempDir Path dir) throws IOException {
+        assertFalse(validateStarterLine(dir, Map.of()).getBoolean("valid"));
+
+        Files.writeString(dir.resolve("pom.xml"), "<project");
+
+        assertFalse(validateStarterLine(dir, Map.of()).getBoolean("valid"));
+    }
+
+    @Test
+    void onlyAPropertiesValidationHasASummary() {
+        JsonObject result = call("camel_validate_source", new ToolContext(),
+                Map.of("file", "route.camel.yaml", "content", VALID_ROUTE));
+        assertFalse(result.containsKey("summary"), result.toJson());
+    }
 }

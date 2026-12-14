@@ -23,6 +23,7 @@ import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assumptions.assumeThat;
 
 /**
  * CAMEL-24698: a camel.component/dataformat/language key for a name the catalog does not know is reported (camel run
@@ -261,5 +262,87 @@ public class SourceValidatorPropertiesTest {
                 camel.kafka.topic.logs=otlp_logs
                 camel.myapp.greeting=hello
                 """, catalog, null)).isEmpty();
+    }
+
+    @Test
+    void aSpringBootStarterOptionIsNotAnError() {
+        String line = "camel.metrics.uriTagEnabled=true";
+        assertThat(SourceValidator.validatePropertyLine(line, catalog, null, false)).contains("uriTagEnabled");
+        assertThat(SourceValidator.validatePropertyLine(line, catalog, null, true)).isNull();
+    }
+
+    @Test
+    void aSpringBootTypoInAnOriginalGroupIsStillAnError() {
+        for (String line : List.of("camel.main.streamCachngEnabled=true", "camel.thread-pool.poolSiz=1",
+                "camel.component.kafka.brokerz=localhost:9092", "camel.fault-tolerance.timeoutEnabledz=true")) {
+            assertThat(SourceValidator.validatePropertyLine(line, catalog, null, true)).as(line).isNotNull();
+        }
+    }
+
+    @Test
+    void theReportAccountsForEveryLineAndHidesValues() {
+        String content = "server.port=8080\ncamel.main.streamCachngEnabled=true\n# comment\n"
+                         + "camel.main.name=demo\ncamel.metrics.uriTagEnabled=s3cr3t\n";
+        SourceValidator.PropertiesReport r = SourceValidator.propertiesReport(content, catalog, null, true);
+        assertThat(r.total()).isEqualTo(4);
+        assertThat(r.valid()).isEqualTo(1);
+        assertThat(r.errors()).isEqualTo(1);
+        assertThat(r.unchecked()).isEqualTo(2);
+        assertThat(r.notChecked()).containsExactly(
+                "Line 1: server.port (not a Camel property)",
+                "Line 5: camel.metrics.uriTagEnabled (Spring Boot starter option)");
+        assertThat(String.join(" ", r.notChecked()) + r.notes()).doesNotContain("s3cr3t", "8080");
+    }
+
+    @Test
+    void aKeyOfAnInventedGroupIsNotChecked() {
+        SourceValidator.PropertiesReport r = SourceValidator.propertiesReport(
+                "camel.invented.completely.unknown=foo\n", catalog, null, false);
+        assertThat(r.valid()).isZero();
+        assertThat(r.errors()).isZero();
+        assertThat(r.notChecked())
+                .containsExactly("Line 1: camel.invented.completely.unknown (not checked by the catalog)");
+    }
+
+    @Test
+    void aDeprecatedOptionIsANote() {
+        var deprecated = catalog.mainModel().getOptions().stream()
+                .filter(o -> o.getName().startsWith("camel.main.") && o.isDeprecated() && "boolean".equals(o.getType()))
+                .findFirst();
+        assumeThat(deprecated).isPresent();
+        String key = deprecated.get().getName();
+
+        SourceValidator.PropertiesReport r
+                = SourceValidator.propertiesReport(key + "=true", catalog, null, false);
+
+        assertThat(r.notes()).containsExactly("Line 1: " + key + " is deprecated");
+        assertThat(r.valid()).isEqualTo(1);
+        assertThat(r.errors()).isZero();
+    }
+
+    /** The cases of the removed camel_configuration_validate tool (CAMEL-28346). */
+    @Test
+    void validLinesHaveNoMessage() {
+        for (String line : List.of("camel.main.streamCachingEnabled=true",
+                "camel.main.streamCachingEnabled={{myCacheEnabled}}",
+                "camel.main.durationMaxSeconds={{myDurationSeconds}}",
+                "camel.main.uuidGenerator={{myUuidGenerator}}",
+                "camel.main.streamCachingEnabled=${my.cache.enabled}",
+                "camel.server.port=9999",
+                "camel.management.enabled=true",
+                "camel.vault.aws.accessKey=AKIA1234",
+                "camel.error-registry.enabled=true")) {
+            assertThat(SourceValidator.validatePropertyLine(line, catalog, null, false)).as(line).isNull();
+        }
+    }
+
+    @Test
+    void invalidLinesHaveAMessage() {
+        for (String line : List.of("camel.main.streamCachingEnabled=notabool", "camel.server.bindPort=9999",
+                "camel.vault.aws.inventedOption=foo")) {
+            assertThat(SourceValidator.validatePropertyLine(line, catalog, null, false)).as(line).isNotNull();
+        }
+        assertThat(SourceValidator.validatePropertyLine("camel.main.streamCachngEnabled=true", catalog, null, false))
+                .contains("streamCachingEnabled");
     }
 }

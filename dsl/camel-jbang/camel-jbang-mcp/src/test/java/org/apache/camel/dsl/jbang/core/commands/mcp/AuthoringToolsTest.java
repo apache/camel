@@ -110,7 +110,8 @@ class AuthoringToolsTest {
         assertThat(listed.getInteger("totalFiles")).isEqualTo(1);
         assertThat(tools.camel_get_files(null, dir.toString(), "demo.camel.yaml", null, null).getString("content"))
                 .isEqualTo(route);
-        assertThat(tools.camel_validate_source(null, null, dir.toString(), "demo.camel.yaml", null, null).getBoolean("valid"))
+        assertThat(tools.camel_validate_source(null, null, dir.toString(), "demo.camel.yaml", null, null, null)
+                .getBoolean("valid"))
                 .isTrue();
         assertThatThrownBy(() -> tools.camel_get_files(null, null, null, null, null))
                 .isInstanceOf(ToolCallException.class).hasMessageContaining("directory is required");
@@ -399,9 +400,9 @@ class AuthoringToolsTest {
         McpConnection agent = connection("agent-1");
         String content = "- from:\n    uri: timer:x\n    steps:\n      - to: log:x\n";
 
-        JsonObject first = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null);
-        JsonObject second = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null);
-        JsonObject third = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null);
+        JsonObject first = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null, null);
+        JsonObject second = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null, null);
+        JsonObject third = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null, null);
 
         assertThat(first.get("repeated")).isNull();
         assertThat(second.get("repeated")).isNull();
@@ -409,7 +410,7 @@ class AuthoringToolsTest {
         assertThat(third.getString("tool")).isEqualTo("camel_validate_source");
         assertThat(third.getString("note")).startsWith("Change the line the error names");
         // changed content is a new question
-        assertThat(counted.camel_validate_source(agent, null, null, "route.camel.yaml", content + "\n", null)
+        assertThat(counted.camel_validate_source(agent, null, null, "route.camel.yaml", content + "\n", null, null)
                 .get("repeated")).isNull();
     }
 
@@ -452,7 +453,7 @@ class AuthoringToolsTest {
         String content = "- from:\n    uri: timer:inline\n    steps:\n      - to: log:inline\n";
 
         JsonObject result = tools.camel_validate_source(
-                connection("inline-yaml-with-file"), null, null, "routes.camel.yaml", content, null);
+                connection("inline-yaml-with-file"), null, null, "routes.camel.yaml", content, null, null);
 
         assertThat(result.getBoolean("valid")).isTrue();
     }

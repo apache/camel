@@ -185,11 +185,13 @@ public class AuthoringTools {
             @ToolArg(description = "File name; picks the checks by extension, read when no content",
                      required = true) String file,
             @ToolArg(description = "The source to validate", required = false) String content,
+            @ToolArg(description = "main or spring-boot (default: pom.xml)",
+                     required = false) String runtime,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
         // the same content without a directory gets the same answer: the third identical call gets a short note
         // (CAMEL-25371)
         return callDeterministic(connection, "camel_validate_source", args("directory", directory, "file", file,
-                "content", content, "camelVersion", camelVersion), clientRoot(roots));
+                "content", content, "runtime", runtime, "camelVersion", camelVersion), clientRoot(roots));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)

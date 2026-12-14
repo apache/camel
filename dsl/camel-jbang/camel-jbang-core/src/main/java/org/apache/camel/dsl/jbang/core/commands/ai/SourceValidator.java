@@ -159,6 +159,17 @@ public final class SourceValidator {
     public static List<String> validate(
             String fileName, String content, CamelCatalog catalog, Function<String, String> extraPropertyLine,
             Path directory, YamlValidator schemaValidator, boolean checkConsumers) {
+        return validate(fileName, content, catalog, extraPropertyLine, directory, schemaValidator, checkConsumers, false);
+    }
+
+    /**
+     * As {@link #validate(String, String, CamelCatalog, Function, Path, YamlValidator, boolean)}, telling whether the
+     * project runs on Spring Boot: an option its starters add to a camel.* group is then not a problem of a .properties
+     * file.
+     */
+    public static List<String> validate(
+            String fileName, String content, CamelCatalog catalog, Function<String, String> extraPropertyLine,
+            Path directory, YamlValidator schemaValidator, boolean checkConsumers, boolean springBoot) {
         Objects.requireNonNull(catalog, "catalog");
         String name = fileName == null ? "" : fileName.toLowerCase(Locale.ROOT);
         if (isCitrusTest(name)) {
@@ -224,7 +235,7 @@ public final class SourceValidator {
         }
         if (name.endsWith(".properties")) {
             // a variable of a Citrus test is a note there, not an error (CitrusVariableChecks#notes)
-            return validateProperties(content, catalog, extraPropertyLine);
+            return PropertiesChecks.validateProperties(content, catalog, extraPropertyLine, springBoot);
         }
         if (name.endsWith(".java")) {
             List<String> msgs = JavaChecks.validateJava(fileName, content, directory);
@@ -769,6 +780,21 @@ public final class SourceValidator {
 
     public static String validatePropertyLine(String line, CamelCatalog catalog, Function<String, String> extra) {
         return PropertiesChecks.validatePropertyLine(line, catalog, extra);
+    }
+
+    public static String validatePropertyLine(
+            String line, CamelCatalog catalog, Function<String, String> extra, boolean springBoot) {
+        return PropertiesChecks.validatePropertyLine(line, catalog, extra, springBoot);
+    }
+
+    /** What the check of a properties file covered; the errors themselves come from validate. */
+    public record PropertiesReport(
+            List<String> notes, List<String> notChecked, int total, int valid, int errors, int warnings, int unchecked) {
+    }
+
+    public static PropertiesReport propertiesReport(
+            String content, CamelCatalog catalog, Function<String, String> extra, boolean springBoot) {
+        return PropertiesChecks.report(content, catalog, extra, springBoot);
     }
 
     /** Runs a line validator over the key=value lines of a properties file, prefixing each message with its line. */

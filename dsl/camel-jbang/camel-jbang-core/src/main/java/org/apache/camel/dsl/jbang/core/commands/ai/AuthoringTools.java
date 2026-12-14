@@ -257,12 +257,13 @@ public final class AuthoringTools {
 
         registry.accept(tool("camel_validate_source",
                 "Validates Camel YAML/Java/XML DSL or .properties source without writing: schema (misspelled options such as "
-                                                      + "logLevel instead of loggingLevel), endpoint URIs, simple expressions, "
-                                                      + "camel.* options. Use on content before writing it, or on an existing "
+                                                      + "logLevel), endpoint URIs, simple expressions, "
+                                                      + "camel.* options. Use on content before writing it, or on a "
                                                       + "file (no content) to explain a reload error.")
                 .param("directory", "string", DIRECTORY_DESC, false)
-                .param("file", "string", "File name; picks the checks by extension, read when no content", true)
+                .param("file", "string", "File name; its extension picks the checks", true)
                 .param("content", "string", "The source to validate", false)
+                .param("runtime", "string", "main or spring-boot (default: pom.xml)", false)
                 .param("camelVersion", "string", VERSION_DESC, false)
                 .core(true)
                 // the same content gets the same answer: a model that validates it again and again is stuck
@@ -281,12 +282,13 @@ public final class AuthoringTools {
                                     "No such file in the directory " + target.directory() + ": " + target.file()
                                                              + elsewhere(target, "; "));
                         }
-                        return validate(ctx, target.directory(), target.file(), read(target.path())).toJson();
+                        return validate(ctx, target.directory(), target.file(), read(target.path()), args.get("runtime"))
+                                .toJson();
                     }
                     checkFileName(file, FileAccess.VALIDATE);
                     // the content is checked on its own, and with the other files of the directory when one is given
                     Path dir = directory != null && !directory.isBlank() ? ctx.resolveDirectory(directory) : null;
-                    JsonObject result = validate(ctx, dir, file, content);
+                    JsonObject result = validate(ctx, dir, file, content, args.get("runtime"));
                     if (sameAsOnDisk(ctx, directory, file, content)) {
                         // a model that meant to change the file validates the old version: say so (CAMEL-25371)
                         result.put("sameAsFile", true);
@@ -695,11 +697,19 @@ public final class AuthoringTools {
 
     /** As {@link #validate(ToolContext, String, String)}, with the directory for the bean reference check. */
     public static JsonObject validate(ToolContext ctx, Path dir, String file, String content) {
+        return validate(ctx, dir, file, content, null);
+    }
+
+    /** As {@link #validate(ToolContext, Path, String, String)}, for the runtime given in place of that of the pom. */
+    private static JsonObject validate(ToolContext ctx, Path dir, String file, String content, String runtime) {
         if (!SourceValidator.isValidatableFile(file)) {
             throw new ToolExecutionException(
                     "No validation for " + file + ": YAML routes, .properties, .java, .xsl and .xml files are validated");
         }
-        List<String> errors = SourceValidator.validate(file, content, ctx.catalog(), ctx.propertyLineValidator(), dir);
+        boolean springBoot = runtime != null && !runtime.isBlank()
+                ? "spring-boot".equalsIgnoreCase(runtime.trim()) : ctx.isSpringBoot(dir);
+        List<String> errors = SourceValidator.validate(file, content, ctx.catalog(), ctx.propertyLineValidator(), dir,
+                null, true, springBoot);
         JsonObject result = new JsonObject();
         result.put("valid", errors.isEmpty());
         result.put("file", file);
@@ -739,6 +749,9 @@ public final class AuthoringTools {
         if (!fixes.isEmpty()) {
             result.put("fixes", fixes);
         }
+        if (file.toLowerCase(Locale.ROOT).endsWith(".properties")) {
+            putPropertiesReport(result, ctx, content, springBoot);
+        }
         if (RouteAssist.supports(file, content)) {
             // the parts of a Java or XML route the parser could not read, so the checks did not see (CAMEL-25208)
             JsonArray notChecked = new JsonArray();
@@ -763,6 +776,27 @@ public final class AuthoringTools {
             result.put("message", "The source is valid");
         }
         return result;
+    }
+
+    /** What of a .properties file was checked, so that "valid" is not read as "every line was checked". */
+    private static void putPropertiesReport(JsonObject result, ToolContext ctx, String content, boolean springBoot) {
+        SourceValidator.PropertiesReport report = SourceValidator.propertiesReport(content, ctx.catalog(),
+                ctx.propertyLineValidator(), springBoot);
+        if (!report.notChecked().isEmpty()) {
+            result.put("notChecked", new JsonArray(report.notChecked()));
+        }
+        if (!report.notes().isEmpty()) {
+            JsonArray notes = result.get("notes") instanceof JsonArray existing ? existing : new JsonArray();
+            notes.addAll(report.notes());
+            result.put("notes", notes);
+        }
+        JsonObject summary = new JsonObject();
+        summary.put("total", report.total());
+        summary.put("valid", report.valid());
+        summary.put("errors", report.errors());
+        summary.put("warnings", report.warnings());
+        summary.put("unchecked", report.unchecked());
+        result.put("summary", summary);
     }
 
     /**
@@ -1849,13 +1883,13 @@ public final class AuthoringTools {
         if (validate && SourceValidator.isValidatableFile(file)) {
             // a missing consumer of a direct: endpoint does not refuse the write: it is often a file not written yet
             List<String> errors = SourceValidator.validate(file, content, ctx.catalog(), ctx.propertyLineValidator(), dir,
-                    null, false);
+                    null, false, ctx.isSpringBoot(dir));
             List<String> before = List.of();
             if (!errors.isEmpty() && exists) {
                 // the problems the file already had do not refuse the write: an edit that fixes one problem would be
                 // refused for the others, and the agent made to fix them all; only the problems the write brings are
                 before = SourceValidator.validate(file, read(path), ctx.catalog(), ctx.propertyLineValidator(),
-                        dir, null, false);
+                        dir, null, false, ctx.isSpringBoot(dir));
                 List<String> stillThere = new ArrayList<>();
                 errors = newProblems(before, errors, stillThere);
                 problemsBefore = stillThere;
@@ -2188,7 +2222,8 @@ public final class AuthoringTools {
             current = r.content();
             applied.addAll(r.applied());
             moved |= r.moved();
-            left = SourceValidator.validate(file, current, ctx.catalog(), ctx.propertyLineValidator(), dir, null, false);
+            left = SourceValidator.validate(file, current, ctx.catalog(), ctx.propertyLineValidator(), dir, null, false,
+                    ctx.isSpringBoot(dir));
             stillThere = new ArrayList<>();
             if (!left.isEmpty() && exists) {
                 left = newProblems(before, left, stillThere);
@@ -2219,7 +2254,7 @@ public final class AuthoringTools {
         List<String> applied = new ArrayList<>(given.applied());
         String fixed = given.content();
         List<String> left = SourceValidator.validate(file, fixed, ctx.catalog(), ctx.propertyLineValidator(), dir, null,
-                false);
+                false, ctx.isSpringBoot(dir));
         List<String> stillThere = new ArrayList<>();
         if (!left.isEmpty() && exists) {
             left = newProblems(before, left, stillThere);

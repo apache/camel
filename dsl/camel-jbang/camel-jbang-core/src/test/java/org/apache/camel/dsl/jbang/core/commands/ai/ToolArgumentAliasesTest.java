@@ -93,7 +93,7 @@ class ToolArgumentAliasesTest {
         assertThat(resolved.ignored()).containsExactly("filename");
         assertThat(resolved.note()).isEqualTo("file is the argument name (got path); ignored: filename;"
                                               + " camel_validate_source takes directory, file (required), content,"
-                                              + " camelVersion");
+                                              + " runtime, camelVersion");
     }
 
     @Test
