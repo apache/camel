@@ -89,6 +89,7 @@ public class AsyncEndpointCustomInterceptorTest extends ContextTestSupport {
                 final CamelContext context, final NamedNode definition, final Processor target, final Processor nextTarget) {
 
             return new DelegateAsyncProcessor(target) {
+                @Override
                 public boolean process(final Exchange exchange, final AsyncCallback callback) {
                     // we just want to count number of interceptions
                     counter.incrementAndGet();

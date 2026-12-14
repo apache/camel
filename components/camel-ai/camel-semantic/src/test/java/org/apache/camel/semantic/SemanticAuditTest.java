@@ -86,6 +86,7 @@ class SemanticAuditTest {
             Object parent = new Object();
             AtomicInteger completions = new AtomicInteger();
             context.getRegistry().bind("telemetry", new SemanticObserver() {
+                @Override
                 public Object captureContext() {
                     return parent;
                 }
@@ -316,6 +317,7 @@ class SemanticAuditTest {
     void safeSnapshotSurvivesObserverAndSinkFailures() throws Exception {
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert() {
+                @Override
                 public SemanticResult evaluate(SemanticEvaluation evaluation, Object state) {
                     return new SemanticResult(true, 0.9, null, null, Map.of("input", state, "token", "private-token"));
                 }
@@ -394,6 +396,7 @@ class SemanticAuditTest {
         CountDownLatch entered = new CountDownLatch(1);
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert() {
+                @Override
                 public SemanticResult evaluate(SemanticEvaluation evaluation, Object state) {
                     entered.countDown();
                     boolean interrupted = false;
@@ -478,6 +481,7 @@ class SemanticAuditTest {
         CountDownLatch release = new CountDownLatch(1);
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert() {
+                @Override
                 public void validate(SemanticEvaluation evaluation) {
                     entered.countDown();
                     try {
@@ -564,6 +568,7 @@ class SemanticAuditTest {
         AtomicInteger completed = new AtomicInteger();
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert() {
+                @Override
                 public Map<String, SemanticResult> evaluateBatch(Map<String, SemanticEvaluation> evaluations, Object state)
                         throws Exception {
                     assertThat(ambient.get()).isSameAs(parent);
@@ -571,6 +576,7 @@ class SemanticAuditTest {
                 }
             });
             context.getRegistry().bind("observer", new SemanticObserver() {
+                @Override
                 public Object captureContext() {
                     return ambient.get();
                 }
@@ -610,6 +616,7 @@ class SemanticAuditTest {
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert());
             context.getRegistry().bind("slow", new BrokenSink() {
+                @Override
                 public void append(SemanticAuditRecord record) {
                     entered.countDown();
                     try {

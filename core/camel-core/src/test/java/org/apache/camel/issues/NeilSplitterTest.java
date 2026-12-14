@@ -101,6 +101,7 @@ public class NeilSplitterTest extends ContextTestSupport {
         return new RouteBuilder() {
             public void configure() {
                 Expression catFightCats = new ExpressionAdapter() {
+                    @Override
                     public Object evaluate(Exchange exchange) {
                         CatFight catFight = (CatFight) exchange.getIn().getBody();
                         return catFight.getCats();
