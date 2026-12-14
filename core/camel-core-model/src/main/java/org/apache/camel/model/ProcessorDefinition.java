@@ -182,9 +182,7 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
                 || AdviceWithDefinition.class.isAssignableFrom(this.getClass());
         boolean parentIsAlreadyTop = this.isTopLevelOnly();
         if (output.isTopLevelOnly() && !parentIsRoute && !parentIsAlreadyTop) {
-            throw new IllegalArgumentException(
-                    "The output must be added as top-level on the route. Try moving " + output
-                                               + " to the top of route.");
+            throw new IllegalArgumentException(RouteDefinitionHelper.topLevelViolationMessage(this, output));
         }
 
         output.setParent(this);
@@ -2564,7 +2562,9 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
     }
 
     /**
-     * Marks this route as participating in a saga.
+     * Starts a saga block: the steps added to the saga, until {@link #end()}, take part in the saga. With the AUTO
+     * completion mode, a saga started by this block is completed when the block ends, and the steps after the block run
+     * outside the saga. A saga that the block joins, or a MANUAL saga, stays active after the block.
      *
      * @return the saga definition
      */
