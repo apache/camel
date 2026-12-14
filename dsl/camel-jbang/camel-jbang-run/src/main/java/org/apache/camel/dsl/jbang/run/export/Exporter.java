@@ -76,12 +76,18 @@ import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.*;
  */
 abstract class Exporter {
 
+    /**
+     * The settings whose files are copied into the exported project. {@code LOCAL_KAMELET_DIR} is not one of them: its
+     * directories are where the {@code kamelet} entries are searched, in order, so the project holds only the Kamelets
+     * that the routes use, each from the first directory that has it (CAMEL-28290). The same directories also start
+     * {@code camel.component.kamelet.location}, which is written to the settings when a Kamelet file is given to run,
+     * and they are skipped there too.
+     */
     protected static final String[] SETTINGS_PROP_SOURCE_KEYS = new String[] {
             "camel.main.routesIncludePattern",
             "camel.component.properties.location",
             "camel.component.kamelet.location",
             CLASSPATH_FILES,
-            LOCAL_KAMELET_DIR,
             GROOVY_FILES,
             SCRIPT_FILES,
             TLS_FILES,
@@ -741,6 +747,9 @@ abstract class Exporter {
                     if ("github".equals(scheme)) {
                         continue;
                     }
+                    if ("camel.component.kamelet.location".equals(k) && localKameletDirs.contains(f)) {
+                        continue;
+                    }
                     if (CLASSPATH_FILES.equals(k) && f.endsWith(".jar")) {
                         // a local JAR is a dependency in the lib directory (see copyLocalLibDependencies)
                         continue;
@@ -752,7 +761,7 @@ abstract class Exporter {
                     }
                     boolean java = "java".equals(ext);
                     boolean kamelet = "kamelet".equals(k) || "camel.component.kamelet.location".equals(k)
-                            || LOCAL_KAMELET_DIR.equals(k) || "kamelet.yaml".equalsIgnoreCase(ext2);
+                            || "kamelet.yaml".equalsIgnoreCase(ext2);
                     boolean camel = !kamelet && "camel.main.routesIncludePattern".equals(k);
                     boolean jkube = JKUBE_FILES.equals(k);
                     boolean script = SCRIPT_FILES.equals(k);
