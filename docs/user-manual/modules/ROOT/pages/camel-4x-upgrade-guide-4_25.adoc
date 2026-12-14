@@ -16,8 +16,8 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 === camel-jbang - configuration keys auto-applied from application.properties
 
 Several options that could be set via `camel run --option` are now also read from `application.properties`
-(or the active profile file) and applied to the run request, so that setting them in the file is equivalent
-to passing them on the command line. The command-line value wins when the option is given explicitly.
+(or the active profile file) and applied to the run request.
+Setting them in the file is equivalent to passing them on the command line; the command-line value wins when the option is given explicitly.
 
 The newly honoured keys are: `camel.jbang.ignoreLoadingError`, `camel.jbang.lazyBean`,
 `camel.jbang.localKameletDir`, `camel.jbang.jfr`, `camel.jbang.jfr-profile`, and `camel.jbang.prompt`.
