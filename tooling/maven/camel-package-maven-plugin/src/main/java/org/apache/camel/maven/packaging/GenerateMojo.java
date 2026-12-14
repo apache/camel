@@ -49,6 +49,18 @@ public class GenerateMojo extends AbstractGenerateMojo {
      */
     @Parameter(property = OptionDocsReport.REPORT_PROPERTY, defaultValue = "false")
     protected boolean optionDocsReport;
+    /**
+     * Whether to write the description of each option, as its annotation has it, into the Javadoc of its setter, fluent
+     * builder method or header constant (CAMEL-28308).
+     */
+    @Parameter(property = OptionDocsReport.JAVADOC_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsJavadoc;
+    /**
+     * Whether a setter, fluent builder method or header constant without Javadoc gets one, when
+     * {@code optionDocsJavadoc} is enabled.
+     */
+    @Parameter(property = OptionDocsReport.JAVADOC_ADD_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsJavadocAdd;
 
     @Inject
     public GenerateMojo(MavenProjectHelper projectHelper, BuildContext buildContext) {
@@ -58,7 +70,8 @@ public class GenerateMojo extends AbstractGenerateMojo {
     protected void doExecute() throws MojoFailureException, MojoExecutionException {
         // jandex
         invoke(PackageJandexMojo.class);
-        Map<String, Object> optionDocs = Map.of("optionDocsStrict", optionDocsStrict, "optionDocsReport", optionDocsReport);
+        Map<String, Object> optionDocs = Map.of("optionDocsStrict", optionDocsStrict, "optionDocsReport", optionDocsReport,
+                "optionDocsJavadoc", optionDocsJavadoc, "optionDocsJavadocAdd", optionDocsJavadocAdd);
         // generate model json schema
         invoke(SchemaGeneratorMojo.class, optionDocs);
         // generate-type-converter-loader
@@ -105,8 +118,18 @@ public class GenerateMojo extends AbstractGenerateMojo {
 
     @Override
     protected String incrementalData() {
-        // a module that turns on strict is checked at once, not at the next change of a file
-        return optionDocsStrict ? OptionDocsReport.STRICT_PROPERTY + "=true" : "";
+        // a module that turns on strict or the Javadoc is checked at once, not at the next change of a file
+        StringBuilder sb = new StringBuilder();
+        if (optionDocsStrict) {
+            sb.append(OptionDocsReport.STRICT_PROPERTY).append("=true\n");
+        }
+        if (optionDocsJavadoc) {
+            sb.append(OptionDocsReport.JAVADOC_PROPERTY).append("=true\n");
+        }
+        if (optionDocsJavadocAdd) {
+            sb.append(OptionDocsReport.JAVADOC_ADD_PROPERTY).append("=true\n");
+        }
+        return sb.toString();
     }
 
     @Override

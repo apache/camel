@@ -16,6 +16,8 @@
  */
 package org.apache.camel.maven.packaging;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.List;
@@ -243,6 +245,22 @@ class EndpointSchemaGeneratorMojoTest {
         assertEquals(2, mojo.optionDocs.javadocOnlyCount());
         // only differentText: sameText differs only by its period, and annotationOnly has no Javadoc
         assertEquals(1, mojo.optionDocs.differentCount());
+    }
+
+    @Test
+    void testSettersGetTheJavadocOfTheAnnotation() throws Exception {
+        mojo.findClassProperties(model, SomeEndpointWithOptionDocs.class, Set.of(), "", null, null, false);
+        Path file = mojo.sourceRoots.get(0).resolve(SomeEndpointWithOptionDocs.class.getName().replace('.', '/') + ".java");
+        String out = mojo.optionJavadoc.update(Files.readString(file), false);
+        assertTrue(out.contains("     * Short text.\n     */\n    public void setDifferentText("), out);
+        assertFalse(out.contains("A longer and more complete text than the annotation has."), out);
+        // the description of this option is the Javadoc itself
+        assertTrue(
+                out.contains(
+                        "     * An option described in the Javadoc of the setter.\n     */\n    public void setJavadocSetter("),
+                out);
+        // no Javadoc is added unless asked
+        assertTrue(out.contains("    }\n\n    public void setAnnotationOnly("), out);
     }
 
     @Test

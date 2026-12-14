@@ -18,6 +18,7 @@ package org.apache.camel.maven.packaging;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -26,6 +27,7 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -33,6 +35,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -150,10 +153,24 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
      */
     @Parameter(property = OptionDocsReport.REPORT_PROPERTY, defaultValue = "false")
     protected boolean optionDocsReport;
+    /**
+     * Whether to write the description of each option, as its annotation has it, into the Javadoc of its setter, fluent
+     * builder method or header constant (CAMEL-28308).
+     */
+    @Parameter(property = OptionDocsReport.JAVADOC_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsJavadoc;
+    /**
+     * Whether a setter, fluent builder method or header constant without Javadoc gets one, when
+     * {@code optionDocsJavadoc} is enabled.
+     */
+    @Parameter(property = OptionDocsReport.JAVADOC_ADD_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsJavadocAdd;
 
     private IndexView indexView;
     // where the descriptions of the options come from (CAMEL-28308)
     private final OptionDocsReport optionDocs = new OptionDocsReport();
+    // the Javadoc to write from the descriptions of the annotations (CAMEL-28308)
+    private final OptionJavadocWriter optionJavadoc = new OptionJavadocWriter();
     private final Map<String, JavaClassSource> sources = new HashMap<>();
 
     @Inject
@@ -233,6 +250,9 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
         }
 
         optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
+        if (optionDocsJavadoc) {
+            writeJavadoc(optionJavadoc, this::javaSourceFile, optionDocsJavadocAdd);
+        }
     }
 
     private void processModelClass(ClassInfo element) throws MojoExecutionException {
@@ -1575,6 +1595,11 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
             Field fieldElement, String fieldName, String name, Class<?> classElement, boolean builderPattern) {
         String doc = findMetadataDescription(fieldElement, fieldName, classElement);
         if (!Strings.isNullOrEmpty(doc)) {
+            if (builderPattern) {
+                optionJavadoc.addBuilder(classElement.getName(), fieldName, doc, builderParameterTypes(fieldElement));
+                optionJavadoc.add(classElement.getName(), OptionJavadocWriter.Kind.SETTER,
+                        "set" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1), doc);
+            }
             if (optionDocsReport && builderPattern && hasJavaSource(classElement)) {
                 optionDocs.both(classElement.getName(), fieldName, doc, findBuilderJavaDoc(fieldName, name, classElement));
             }
@@ -1592,6 +1617,49 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
         }
 
         return "";
+    }
+
+    /**
+     * The simple names of the types that a fluent builder method takes for the value of an option: {@code String}, and
+     * the type of the field or its {@code @Metadata(javaType)} when it is a value such as a primitive, its wrapper, an
+     * enum or a {@code Duration}, but not a bean.
+     */
+    private Set<String> builderParameterTypes(Field fieldElement) {
+        Set<String> types = new HashSet<>();
+        types.add("String");
+        if (fieldElement == null) {
+            // the options of the route, which have no field: any value type
+            for (Class<?> c : List.of(Boolean.class, Integer.class, Long.class)) {
+                addValueType(types, c);
+            }
+            return types;
+        }
+        addValueType(types, fieldElement.getType());
+        Metadata md = fieldElement.getAnnotation(Metadata.class);
+        String javaType = md != null ? md.javaType() : null;
+        // an array or generic type is no value
+        if (!Strings.isNullOrEmpty(javaType) && !javaType.contains("[") && !javaType.contains("<")) {
+            try {
+                addValueType(types, loadClass(javaType));
+            } catch (Exception | LinkageError e) {
+                // not a class of the classpath of the module
+            }
+        }
+        return types;
+    }
+
+    private static void addValueType(Set<String> types, Class<?> type) {
+        Class<?> boxed = MethodType.methodType(type).wrap().returnType();
+        Class<?> primitive = MethodType.methodType(type).unwrap().returnType();
+        if (type.isPrimitive() || boxed != primitive || type == String.class || type.isEnum()) {
+            types.add(boxed.getSimpleName());
+            types.add(primitive.getSimpleName());
+        } else if (type == Duration.class) {
+            // a duration is given as a Duration or in millis
+            types.add("Duration");
+            types.add("long");
+            types.add("Long");
+        }
     }
 
     private static String findMetadataDescription(Field fieldElement, String fieldName, Class<?> classElement) {

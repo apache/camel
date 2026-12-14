@@ -31,6 +31,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
@@ -38,6 +39,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -110,6 +112,28 @@ public abstract class AbstractGeneratorMojo extends AbstractMojo {
     public void execute(MavenProject project) throws MojoFailureException, MojoExecutionException {
         this.project = project;
         execute();
+    }
+
+    /**
+     * Writes the descriptions of the options into the Javadoc of their members (CAMEL-28308).
+     */
+    protected void writeJavadoc(
+            OptionJavadocWriter writer, Function<String, Path> sourceFile, boolean addMissing)
+            throws MojoExecutionException {
+        try {
+            List<Path> changed = writer.write(sourceFile, addMissing);
+            for (Path file : changed) {
+                refresh(file);
+            }
+            if (!changed.isEmpty()) {
+                getLog().info("Updated the Javadoc of the options in " + changed.size() + " source files (CAMEL-28308)");
+            }
+            for (String member : writer.conflicts()) {
+                getLog().warn("Javadoc not updated, as the options of " + member + " have different descriptions");
+            }
+        } catch (IOException e) {
+            throw new MojoExecutionException("Error writing the Javadoc of the options", e);
+        }
     }
 
     protected void addResourceDirectory(Path path) {
