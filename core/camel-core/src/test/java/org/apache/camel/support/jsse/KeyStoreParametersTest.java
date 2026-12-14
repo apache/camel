@@ -23,6 +23,7 @@ import java.io.InputStream;
 import java.math.BigInteger;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.Key;
 import java.security.KeyStore;
@@ -173,7 +174,7 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
         try (InputStream input = getClass().getResourceAsStream(
                 "/org/apache/camel/support/jsse/pem-test-identity.pem")) {
             assertNotNull(input);
-            pem = new String(input.readAllBytes(), java.nio.charset.StandardCharsets.US_ASCII);
+            pem = new String(input.readAllBytes(), StandardCharsets.US_ASCII);
         }
 
         KeyStoreParameters parameters = new KeyStoreParameters();
@@ -300,11 +301,11 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
         vaultSecrets.put(
                 "server-identity",
                 Base64.getEncoder().encodeToString(
-                        identityPem.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+                        identityPem.getBytes(StandardCharsets.UTF_8)));
         vaultSecrets.put(
                 "trust",
                 Base64.getEncoder().encodeToString(
-                        trustPem.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+                        trustPem.getBytes(StandardCharsets.UTF_8)));
 
         context.getPropertiesComponent().addPropertiesFunction(
                 new InMemoryVaultPropertiesFunction(vaultSecrets));
@@ -371,7 +372,7 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
         try (InputStream input = getClass().getResourceAsStream(
                 "/org/apache/camel/support/jsse/encrypted-pkcs8-identity.pem")) {
             assertNotNull(input);
-            return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.US_ASCII);
+            return new String(input.readAllBytes(), StandardCharsets.US_ASCII);
         }
     }
 
@@ -427,7 +428,7 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
         String pem;
         try (InputStream input = getClass().getResourceAsStream("/org/apache/camel/support/jsse/ec-sec1-identity.pem")) {
             assertNotNull(input);
-            pem = new String(input.readAllBytes(), java.nio.charset.StandardCharsets.US_ASCII);
+            pem = new String(input.readAllBytes(), StandardCharsets.US_ASCII);
         }
         KeyStoreParameters parameters = new KeyStoreParameters();
         parameters.setCamelContext(new DefaultCamelContext());
@@ -501,14 +502,14 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
         try (InputStream input = getClass().getResourceAsStream(
                 "/org/apache/camel/support/jsse/mismatched-certificate.pem")) {
             assertNotNull(input);
-            return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.US_ASCII);
+            return new String(input.readAllBytes(), StandardCharsets.US_ASCII);
         }
     }
 
     @Test
     public void testPemBase64ResourceFromPropertyPlaceholder() throws Exception {
         String pem = pemIdentity();
-        String encoded = Base64.getEncoder().encodeToString(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        String encoded = Base64.getEncoder().encodeToString(pem.getBytes(StandardCharsets.UTF_8));
         Properties properties = new Properties();
         properties.setProperty("vault.pem", encoded);
         CamelContext context = createPropertiesPlaceholderAwareContext(properties);
@@ -549,7 +550,7 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
     private String readTestPem(String name) throws IOException {
         try (InputStream input = getClass().getResourceAsStream("/org/apache/camel/support/jsse/" + name)) {
             assertNotNull(input, "missing PEM fixture " + name);
-            return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.US_ASCII);
+            return new String(input.readAllBytes(), StandardCharsets.US_ASCII);
         }
     }
 
@@ -648,37 +649,11 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
         }
     }
 
-    private java.math.BigInteger completeMutualTlsHandshake(SSLContext serverContext, SSLContext clientContext)
+    private BigInteger completeMutualTlsHandshake(SSLContext serverContext, SSLContext clientContext)
             throws Exception {
-        try (SSLServerSocket server = (SSLServerSocket) serverContext.getServerSocketFactory().createServerSocket(0)) {
-            server.setNeedClientAuth(true);
-            server.setSoTimeout(10000);
-            ExecutorService executor = Executors.newSingleThreadExecutor();
-            try {
-                Future<Boolean> accepted = executor.submit(() -> {
-                    try (SSLSocket socket = (SSLSocket) server.accept()) {
-                        socket.setSoTimeout(10000);
-                        socket.startHandshake();
-                        return socket.getSession().getPeerCertificates().length > 0;
-                    }
-                });
-                java.math.BigInteger serial;
-                try (SSLSocket client = (SSLSocket) clientContext.getSocketFactory()
-                        .createSocket("localhost", server.getLocalPort())) {
-                    client.setSoTimeout(10000);
-                    client.startHandshake();
-                    X509Certificate serverCertificate
-                            = (X509Certificate) client.getSession().getPeerCertificates()[0];
-                    serial = serverCertificate.getSerialNumber();
-                }
-                assertTrue(accepted.get(10, TimeUnit.SECONDS),
-                        "the server must authenticate the mTLS client");
-                return serial;
-            } finally {
-                executor.shutdownNow();
-                assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
-            }
-        }
+        X509Certificate[] serverChain = completeMutualTlsHandshakeAndGetServerChain(
+                serverContext, clientContext);
+        return serverChain[0].getSerialNumber();
     }
 
     @Test
@@ -694,7 +669,7 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
 
         SSLContext client = mutualTlsContext(context, "{{vault:client-identity}}", "{{vault:trust}}");
         SSLContext serverBeforeRotation = mutualTlsContext(context, "{{vault:server-identity}}", "{{vault:trust}}");
-        assertEquals(java.math.BigInteger.valueOf(101),
+        assertEquals(BigInteger.valueOf(101),
                 completeMutualTlsHandshake(serverBeforeRotation, client),
                 "the initial Vault-resolved server certificate must be presented "
                                                                           + "in a mutually authenticated handshake");
@@ -702,7 +677,7 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
         // The next SSLContext must use the rotated PEM for the next connection.
         vaultSecrets.put("server-identity", fixtureAsBase64("mtls-identity-two.pem"));
         SSLContext serverAfterRotation = mutualTlsContext(context, "{{vault:server-identity}}", "{{vault:trust}}");
-        assertEquals(java.math.BigInteger.valueOf(202),
+        assertEquals(BigInteger.valueOf(202),
                 completeMutualTlsHandshake(serverAfterRotation, client),
                 "the next connection must present the rotated Vault certificate");
     }
