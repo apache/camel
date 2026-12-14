@@ -171,6 +171,13 @@ public class CamelLibsonnetTest extends CamelTestSupport {
                                 MediaTypes.APPLICATION_XML_VALUE, MediaTypes.APPLICATION_JSON_VALUE))
                         .to("mock:result");
 
+                from("direct:xmlValueAsArray")
+                        .transform(datasonnet(
+                                "local c = import 'camel.libsonnet'; c.xmlValue(c.asArray(body.Order.Items.Item))",
+                                String.class,
+                                MediaTypes.APPLICATION_XML_VALUE, MediaTypes.APPLICATION_JSON_VALUE))
+                        .to("mock:result");
+
                 from("direct:xmlValueJson")
                         .transform(datasonnet(
                                 "local c = import 'camel.libsonnet'; c.xmlValue(body)",
@@ -314,6 +321,20 @@ public class CamelLibsonnetTest extends CamelTestSupport {
     public void testAsArrayXmlRepeatedElement() throws Exception {
         String result = sendAndGetString("direct:asArrayXml", ORDER_XML);
         JSONAssert.assertEquals("[\"a\",\"b\"]", result, true);
+    }
+
+    @Test
+    public void testXmlValueAsArrayOneElement() throws Exception {
+        // the pattern of the docs: one <Item> gives the same shape as many, without the keys the reader adds
+        String result = sendAndGetString("direct:xmlValueAsArray",
+                "<Order><Items><Item sku=\"a\">2</Item></Items></Order>");
+        JSONAssert.assertEquals("[{\"@sku\":\"a\",\"$\":\"2\"}]", result, true);
+    }
+
+    @Test
+    public void testXmlValueAsArrayRepeatedElement() throws Exception {
+        String result = sendAndGetString("direct:xmlValueAsArray", ORDER_XML);
+        JSONAssert.assertEquals("[{\"@sku\":\"a\",\"$\":\"2\"},{\"@sku\":\"b\",\"$\":\"1\"}]", result, true);
     }
 
     @Test
