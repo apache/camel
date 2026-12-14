@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.mcp;
 
 import java.util.List;
 
+import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.tooling.model.SecurityAdvisoryModel;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +41,13 @@ class SecurityScanToolsAdvisoryTest {
 
     private SecurityScanTools scanTools(AdvisoryService advisoryService) {
         SecurityScanTools tools = new SecurityScanTools();
-        tools.catalogService = new CatalogService();
+        // the default catalog for every version: the tests download none
+        tools.catalogService = new CatalogService() {
+            @Override
+            public CamelCatalog loadCatalog(String runtime, String camelVersion, String platformBom) throws Exception {
+                return super.loadCatalog(null, null, null);
+            }
+        };
         tools.securityData = new SecurityData();
         tools.advisoryService = advisoryService;
         return tools;
@@ -68,7 +75,7 @@ class SecurityScanToolsAdvisoryTest {
         assertThat(result.knownSecurityAdvisories()).hasSize(1);
         assertThat(result.knownSecurityAdvisories().get(0).cve()).isEqualTo("CVE-2099-11111");
         assertThat(result.knownSecurityAdvisories().get(0).affectsGivenVersion()).isNull();
-        assertThat(result.advisoriesNote()).isNull();
+        assertThat(result.advisoriesNote()).startsWith("Checked against Camel ");
     }
 
     @Test
@@ -81,8 +88,53 @@ class SecurityScanToolsAdvisoryTest {
         SecurityScanTools.SecurityScanResult result = scanTools(stub)
                 .camel_security_scan(KAFKA_ROUTE, "yaml", true, null, null, null);
 
-        assertThat(result.knownSecurityAdvisories()).isNull();
-        assertThat(result.advisoriesNote()).isNull();
+        // an empty list, not an absent one: the check ran
+        assertThat(result.knownSecurityAdvisories()).isEmpty();
+        assertThat(result.advisoriesNote()).startsWith("Checked against Camel ");
+    }
+
+    @Test
+    void theGivenCamelVersionIsTheOneChecked() {
+        SecurityScanTools.SecurityScanResult result = scanTools(affects4100())
+                .camel_security_scan(KAFKA_ROUTE, "yaml", true, null, "4.10.1", null);
+
+        assertThat(result.knownSecurityAdvisories()).singleElement()
+                .satisfies(a -> assertThat(a.affectsGivenVersion()).isTrue());
+        assertThat(result.advisoriesNote()).isEqualTo("Checked against Camel 4.10.1.");
+    }
+
+    @Test
+    void anUnreadableCamelVersionIsReported() {
+        SecurityScanTools.SecurityScanResult result = scanTools(affects4100())
+                .camel_security_scan(KAFKA_ROUTE, "yaml", true, null, "v4.10.1", null);
+
+        assertThat(result.advisoriesNote())
+                .startsWith("Checked against Camel ")
+                .contains("camelVersion v4.10.1 is not a version number");
+    }
+
+    @Test
+    void advisoriesOfComponentsOutsideTheSensitiveListAreReported() {
+        AdvisoryService stub = stubService(
+                AdvisoryServiceTest.advisory("CVE-2099-33333", "HIGH", "All versions", "camel-bean"));
+
+        SecurityScanTools.SecurityScanResult result = scanTools(stub).camel_security_scan("""
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to: bean:orders
+                """, "yaml", true, null, null, null);
+
+        assertThat(result.knownSecurityAdvisories()).extracting(AdvisoryService.AdvisoryView::cve)
+                .containsExactly("CVE-2099-33333");
+        assertThat(result.securitySensitiveComponents()).extracting(SecurityScanTools.SecurityComponent::name)
+                .doesNotContain("bean");
+    }
+
+    private static AdvisoryService affects4100() {
+        return stubService(AdvisoryServiceTest.advisory("CVE-2025-27636", "MEDIUM",
+                "Apache Camel 4.10.0 before 4.10.2.", "camel-kafka"));
     }
 
     @Test

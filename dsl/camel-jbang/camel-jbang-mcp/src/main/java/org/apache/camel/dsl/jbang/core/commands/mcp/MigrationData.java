@@ -50,8 +50,8 @@ import org.w3c.dom.NodeList;
 import org.apache.commons.text.similarity.LevenshteinDistance;
 
 /**
- * Shared holder for migration reference data used by {@link MigrationTools}, {@link MigrationWildflyKarafTools}, and
- * {@link MigrationResources}.
+ * Shared holder for migration reference data used by {@link MigrationTools}, {@link MigrationWildflyKarafTools},
+ * {@link DependencyCheckTools} and {@link MigrationResources}.
  * <p>
  * Contains migration guide metadata, WildFly/Karaf detection markers, and POM parsing utilities. Component-level
  * migration details (renames, discontinued components, API changes) are intentionally not included here — the LLM

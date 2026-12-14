@@ -477,17 +477,15 @@ class SecurityScanToolsTest {
     }
 
     @Test
-    void disabledSslContextIsCritical() {
+    void anUnrelatedFalseNextToSslContextParametersIsNotAFinding() {
+        // sslContextParameters names a bean: the route does use TLS
         SecurityScanTools.SecurityScanResult result = tools.camel_security_scan("""
                 - route:
                     from:
-                      uri: netty:tcp://localhost:9000?sslContextParameters=#ssl&ssl=false
+                      uri: netty:tcp://localhost:9000?sslContextParameters=#ssl&reuseAddress=false
                 """, "yaml", null, null, null, null);
 
-        assertThat(result.findings()).anySatisfy(f -> {
-            assertThat(f.severity()).isEqualTo("critical");
-            assertThat(f.issue()).contains("SSL/TLS may be disabled");
-        });
+        assertThat(result.findings()).noneMatch(f -> f.issue().contains("SSL/TLS may be disabled"));
     }
 
     @Test

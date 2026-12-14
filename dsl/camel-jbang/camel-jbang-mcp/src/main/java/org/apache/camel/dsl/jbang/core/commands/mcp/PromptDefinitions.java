@@ -132,8 +132,9 @@ public class PromptDefinitions {
                         2. **Target version**: if not specified, call `camel_version_list` with the detected runtime \
                         (use `lts=true` for LTS releases).
                         3. **WildFly and Karaf only**: call `camel_migration_wildfly_karaf` with `sourceRuntime`, \
-                        the target runtime, and the target version, then skip step 4.
-                        4. **Recipes** (**main**, **spring-boot**, or **quarkus**): call `camel_migration_recipes` with \
+                        the target runtime, and the target version. Once the routes are in the new project, continue with step 4 \\
+                        using the new project's runtime.
+                        4. **Recipes** (runtime **main**, **spring-boot**, or **quarkus**): call `camel_migration_recipes` with \
                         `runtime`, `currentVersion`, `targetVersion`, `javaVersion`, and `dryRun=true` to check the \
                         Java version and get the OpenRewrite Maven commands. For **quarkus**, also pass \
                         `quarkusPlatformVersion`: the Quarkus version `camel_version_list` with `runtime=quarkus` reports \
@@ -177,7 +178,8 @@ public class PromptDefinitions {
 
                 ### Step 1: Analyze security
                 Call `camel_security_scan` with the route above, format="%s" and `includeContext=true`.
-                This returns findings with severities, the security-sensitive components, and their CVE advisories.
+                This returns findings with severities, the security-sensitive components with their \\
+                `securityConsiderations`, and the CVE advisories of the route's components.
 
                 ### Step 2: Understand route structure
                 Call `camel_route_context` with the route and format="%s".
@@ -187,11 +189,11 @@ public class PromptDefinitions {
                 Using the results from Steps 1 and 2, produce a structured security audit report:
 
                 **Critical Issues** (must fix before production):
-                - List all critical-severity concerns from the security analysis
+                - List all critical-severity findings from the security analysis
                 - For each: describe the issue, the affected component, and the specific fix
 
                 **Warnings** (should fix):
-                - List all high and medium-severity concerns
+                - List all high and medium-severity findings
                 - For each: describe the risk and the recommended mitigation
 
                 **Positive Findings** (already secured):
@@ -200,7 +202,7 @@ public class PromptDefinitions {
 
                 **Recommendations**:
                 - Provide actionable, prioritized recommendations based on the specific components used
-                - Reference the relevant security best practices for each component
+                - Reference the `camel://security/best-practices` resource and each component's `securityConsiderations`
                 - Include specific configuration examples where applicable
 
                 **Compliance Notes**:

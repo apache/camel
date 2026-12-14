@@ -282,7 +282,7 @@ Start a route with `camel run my-route.yaml`, then ask:
 MCP clients that support prompts expose these as selectable workflows:
 
 * `camel_build_integration` — 7-step guided workflow: discover components → select EIPs → build → validate → security review
-* `camel_migrate_project` — 6-step migration: analyze → target version → recipes → guide search → summary
+* `camel_migrate_project` — 6-step migration: analyze → target version → WildFly/Karaf guidance → recipes → guide search → summary
 * `camel_security_review` — 3-step audit: analyze vulnerabilities → understand data flow → produce checklist
 
 == Available Tools
@@ -695,7 +695,8 @@ only root. A Kamelet that the release does not have is reported with the version
   consumers, unencrypted protocols and other violations of the Camel security model. Each finding carries a
   severity, a line number and remediation guidance. With `includeContext=true` it also returns the
   security-sensitive components of the route, with their risk level and considerations, and the published CVE
-  advisories that affect them at the given Camel version.
+  advisories that affect any component of the route at the given Camel version. `advisoriesNote` says which version
+  was checked.
 
 |===
 
@@ -841,9 +842,10 @@ followed but listed as a warning, and the samples of the elements in a schema th
   Quarkus, at the Quarkus platform version given as `quarkusPlatformVersion` (the one `camel_version_list` reports
   for the target Camel version), else at the latest recommended platform. The project must compile successfully
   before running the recipes, as OpenRewrite requires a compilable project to parse and transform the code.
-  It also checks the target version against the project's `javaVersion`, from the JDK versions each release supports
-  in the catalog (as `camel_version_list` reports them): see `compatible` and `javaCompatibility`. The answer has the
-  relevant migration guide URLs.
+  With `javaVersion`, it also checks the target release against it, from the JDK versions each release supports in
+  the catalog (as `camel_version_list` reports them): see `compatible` and `javaCompatibility`. Both are absent when
+  not checked (no readable `javaVersion`, or no release data), and `warnings` says why. The answer has the relevant
+  migration guide URLs.
 
 | `camel_migration_guide_search`
 | Searches Camel migration and upgrade guides for a specific term or component name. Each result is one topic
@@ -1263,8 +1265,8 @@ instructions and executes each step by calling the referenced tools.
 | `camel_migrate_project`
 | `pomContent` (required), `targetVersion` (optional)
 | Guided workflow to migrate a Camel project to a newer version. Walks through six steps: analyze the project's
-  `pom.xml`, determine the target version, check compatibility (including WildFly/Karaf detection), get
-  OpenRewrite migration recipes, search migration guides for breaking changes per component, and produce a
+  `pom.xml`, determine the target version, get the replatforming guidance for WildFly/Karaf, get
+  OpenRewrite migration recipes with the Java version check, search migration guides for breaking changes per component, and produce a
   structured migration summary with blockers, breaking changes, commands, and manual steps.
 
 | `camel_security_review`

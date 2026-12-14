@@ -555,6 +555,21 @@ class DependencyCheckToolsTest {
     }
 
     @Test
+    void dependenciesAreRuntimeMarkers() {
+        // without plugins or packaging, the runtime that picks the migration path comes from the dependencies
+        String pom = """
+                <project>
+                    <dependencies><dependency>
+                        <groupId>org.apache.camel</groupId><artifactId>%s</artifactId>
+                    </dependency></dependencies>
+                </project>
+                """;
+
+        assertThat(projectInfo(pom.formatted("camel-cdi")).runtimeType()).isEqualTo("wildfly");
+        assertThat(projectInfo(pom.formatted("camel-blueprint")).runtimeType()).isEqualTo("karaf");
+    }
+
+    @Test
     void quarkusSpringBootPropertiesIsNotSpringBoot() {
         // a Camel Quarkus project with the Quarkus extension for Spring Boot properties: Spring Boot is told by the group
         String pom = """

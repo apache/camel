@@ -16,6 +16,9 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 import io.quarkiverse.mcp.server.ToolCallException;
 import org.junit.jupiter.api.Test;
 
@@ -62,7 +65,7 @@ class MigrationToolsTest {
         MigrationTools.MigrationRecipesResult result
                 = tools.camel_migration_recipes("main", latest, nextMinor, "17", null, null);
         assertThat(result.javaCompatibility()).isNull();
-        assertThat(result.compatible()).isTrue();
+        assertThat(result.compatible()).isNull();
         assertThat(result.warnings()).singleElement().asString()
                 .contains("no release data for Camel " + nextMinor).contains("camel_version_list");
 
@@ -76,19 +79,60 @@ class MigrationToolsTest {
 
     @Test
     void recipesListTheGuidesOfTheVersionJump() {
-        MigrationTools.MigrationRecipesResult major
-                = tools.camel_migration_recipes("main", "2.25.0", "4.22.0", null, null, null);
-        assertThat(major.migrationGuideUrls()).hasSize(3);
-        assertThat(major.warnings()).singleElement().asString().contains("major version upgrade");
+        assertThat(tools.camel_migration_recipes("main", "2.25.0", "4.22.0", "17", null, null).migrationGuideUrls())
+                .containsExactlyElementsOf(guides("migration-and-upgrade", "camel-3-migration", "camel-4-migration"));
+        assertThat(tools.camel_migration_recipes("main", "3.22.0", "4.22.0", "17", null, null).migrationGuideUrls())
+                .containsExactlyElementsOf(guides("migration-and-upgrade", "camel-4-migration"));
+        assertThat(tools.camel_migration_recipes("main", "3.14.0", "3.22.0", "17", null, null).migrationGuideUrls())
+                .containsExactlyElementsOf(guides("migration-and-upgrade", "camel-3x-upgrade"));
 
         MigrationTools.MigrationRecipesResult minor
-                = tools.camel_migration_recipes("main", "4.14.0", "4.22.0", null, null, null);
-        assertThat(minor.migrationGuideUrls()).hasSize(2);
+                = tools.camel_migration_recipes("main", "4.14.0", "4.20.0", "17", null, null);
+        assertThat(minor.migrationGuideUrls())
+                .containsExactlyElementsOf(guides("migration-and-upgrade", "camel-4x-upgrade"));
         assertThat(minor.warnings()).isEmpty();
+    }
 
+    private List<String> guides(String... names) {
+        return Stream.of(names).map(n -> tools.migrationData.getMigrationGuide(n).url()).toList();
+    }
+
+    @Test
+    void recipesRequireTheCurrentVersion() {
         assertThatThrownBy(() -> tools.camel_migration_recipes("main", null, "4.22.0", null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("currentVersion");
+    }
+
+    @Test
+    void anUncheckedJavaVersionIsNeitherCompatibleNorIncompatible() {
+        // camel_dependency_check reports the pom.xml text, which may be a placeholder
+        for (String javaVersion : new String[] { null, "${java.version}" }) {
+            MigrationTools.MigrationRecipesResult result
+                    = tools.camel_migration_recipes("main", "3.20.0", "4.20.0", javaVersion, null, null);
+            assertThat(result.compatible()).isNull();
+            assertThat(result.javaCompatibility()).isNull();
+            assertThat(result.javaUpgradeSuggestions()).isEmpty();
+            assertThat(result.warnings()).anyMatch(w -> w.startsWith("Java compatibility was not checked"));
+            assertThat(result.nextStep()).contains("Java");
+        }
+    }
+
+    @Test
+    void latestIsTheNewestMajorVersion() {
+        MigrationTools.MigrationRecipesResult result
+                = tools.camel_migration_recipes("main", "4.14.0", "LATEST", "17", null, null);
+        assertThat(result.warnings()).noneMatch(w -> w.contains("major version"));
+        assertThat(result.migrationGuideUrls())
+                .containsExactlyElementsOf(guides("migration-and-upgrade", "camel-4x-upgrade"));
+    }
+
+    @Test
+    void anUnreadableVersionIsNotReportedAsAMajorUpgrade() {
+        MigrationTools.MigrationRecipesResult result
+                = tools.camel_migration_recipes("main", "${camel.version}", "4.20.0", "17", null, null);
+        assertThat(result.warnings()).singleElement().asString().contains("${camel.version} is not a version number");
+        assertThat(result.migrationGuideUrls()).containsExactlyElementsOf(guides("migration-and-upgrade"));
     }
 
     @Test

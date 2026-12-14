@@ -63,8 +63,9 @@ public class MigrationTools {
                         + "Returns the exact Maven commands to execute on the project: camel-upgrade-recipes for "
                         + "Camel Main, camel-spring-boot-upgrade-recipes for Spring Boot, and the quarkus-maven-plugin "
                         + "update goal for Quarkus. "
-                        + "Also tells whether the target version runs on the project's Java version (compatible, "
-                        + "javaCompatibility) and returns the relevant migration guide URLs. "
+                        + "With javaVersion, also tells whether the target version runs on it (compatible, "
+                        + "javaCompatibility; both absent when not checked, see warnings). "
+                        + "Returns the relevant migration guide URLs. "
                         + "PREREQUISITE: The project MUST compile successfully ('mvn clean compile' must pass) "
                         + "BEFORE running the OpenRewrite recipes. If the project does not compile, fix the build "
                         + "errors first. OpenRewrite requires a compilable project to parse and transform the code.")
@@ -153,13 +154,17 @@ public class MigrationTools {
         List<String> warnings = new ArrayList<>();
         List<String> javaUpgradeSuggestions = new ArrayList<>();
         JavaCompatibility javaCompatibility = null;
-        if (javaVersion != null && !javaVersion.isBlank()) {
+        // 0 for a version that is not a number, such as the ${java.version} a pom.xml may have
+        int javaVer = javaVersion != null && !javaVersion.isBlank() ? CamelReleases.javaVersion(javaVersion) : 0;
+        if (javaVer <= 0) {
+            warnings.add("Java compatibility was not checked: pass javaVersion as a number"
+                         + (javaVersion != null && !javaVersion.isBlank() ? ", not " + javaVersion : "") + ".");
+        } else {
             JavaRequirement requirement = javaRequirement(targetVersion);
             if (requirement == null) {
                 warnings.add("The catalog has no release data for Camel " + targetVersion
                              + ": check its Java requirement with camel_version_list.");
             } else {
-                int javaVer = CamelReleases.javaVersion(javaVersion);
                 boolean javaCompatible = javaVer >= requirement.minimum();
                 javaCompatibility = new JavaCompatibility(
                         javaVersion, String.valueOf(requirement.minimum()), requirement.supported(), javaCompatible);
@@ -174,18 +179,25 @@ public class MigrationTools {
         }
 
         int currentMajor = parseMajorVersion(currentVersion);
-        int targetMajor = parseMajorVersion(targetVersion);
-        if (currentMajor != targetMajor) {
+        // LATEST, which the recipes accept, is a release of the newest major version
+        int targetMajor = "LATEST".equalsIgnoreCase(targetVersion.strip()) ? 4 : parseMajorVersion(targetVersion);
+        if (currentMajor == 0 || targetMajor == 0) {
+            warnings.add((currentMajor == 0 ? currentVersion : targetVersion)
+                         + " is not a version number: the migration guides of this version jump are unknown.");
+        } else if (currentMajor != targetMajor) {
             warnings.add("This is a major version upgrade (" + currentMajor + ".x → " + targetMajor
                          + ".x). Review the migration guides for component renames, "
                          + "discontinued components, and API changes.");
         }
 
-        boolean compatible = javaCompatibility == null || javaCompatibility.compatible();
-        String nextStep = compatible
-                ? "Verify the project compiles with 'mvn clean compile' before and after running the recipes."
-                : "Upgrade the Java version first (see javaUpgradeSuggestions), then verify the project compiles with "
-                  + "'mvn clean compile' before and after running the recipes.";
+        // null when not checked: neither compatible nor incompatible
+        Boolean compatible = javaCompatibility != null ? javaCompatibility.compatible() : null;
+        String nextStep = "Verify the project compiles with 'mvn clean compile' before and after running the recipes.";
+        if (compatible == null) {
+            nextStep = "Check that the project's Java version runs the target release (see warnings). " + nextStep;
+        } else if (!compatible) {
+            nextStep = "Upgrade the Java version first (see javaUpgradeSuggestions). " + nextStep;
+        }
 
         return new MigrationRecipesResult(
                 resolvedRuntime, currentVersion, targetVersion, compatible, javaCompatibility,
@@ -256,7 +268,9 @@ public class MigrationTools {
     private List<String> guideUrls(int currentMajor, int targetMajor) {
         List<String> guides = new ArrayList<>();
         guides.add("migration-and-upgrade");
-        if (currentMajor != targetMajor) {
+        if (currentMajor == 0 || targetMajor == 0) {
+            // the jump is unknown
+        } else if (currentMajor != targetMajor) {
             if (currentMajor <= 2 && targetMajor >= 3) {
                 guides.add("camel-3-migration");
             }
@@ -345,7 +359,7 @@ public class MigrationTools {
             String runtime,
             String currentVersion,
             String targetVersion,
-            boolean compatible,
+            Boolean compatible,
             JavaCompatibility javaCompatibility,
             List<String> mavenCommands,
             List<String> javaUpgradeSuggestions,

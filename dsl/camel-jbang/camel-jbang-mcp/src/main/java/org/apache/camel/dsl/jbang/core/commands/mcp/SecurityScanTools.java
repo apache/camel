@@ -45,8 +45,8 @@ import org.apache.camel.util.SecurityUtils;
  * Scans route content (YAML, XML, or Java DSL) for security anti-patterns defined in the Camel security model
  * ({@code design/security.adoc}). Produces actionable findings with severity, line location, and remediation guidance.
  * <p>
- * With {@code includeContext} it also returns the catalog data of the security-sensitive components of the route and
- * the published CVE advisories that affect them.
+ * With {@code includeContext} it also returns the security-sensitive components of the route (catalog data, risk level
+ * and considerations) and the published CVE advisories that affect any component of the route.
  */
 @McpSecured
 @ApplicationScoped
@@ -54,6 +54,8 @@ public class SecurityScanTools {
 
     /** Upper bound of known-CVE advisories embedded in the context to keep the response focused. */
     private static final int MAX_ADVISORIES = 20;
+
+    private static final Pattern CAMEL_VERSION_NUMBER = Pattern.compile("\\d+\\.\\d+.*");
 
     private static final Pattern SECRET_IN_URI = Pattern.compile(
             "(?i)(password|passwd|pwd|secret|token|apikey|api[_-]?key|access[_-]?key)\\s*[=:]\\s*(?!\\{\\{)(?!\\$\\{)([^\\s,;}'\"\\]&]+)");
@@ -84,8 +86,8 @@ public class SecurityScanTools {
                         + "and other violations from the Camel security model. "
                         + "Returns findings with severity, line number, and remediation guidance. "
                         + "With includeContext=true also returns the security-sensitive components of the route "
-                        + "(risk level and considerations) and the published CVE advisories that affect them at the "
-                        + "given Camel version (advisory data from https://camel.apache.org/security/ shipped with the "
+                        + "(risk level and considerations) and the published CVE advisories that affect any "
+                        + "component of the route at the given Camel version (advisoriesNote says which version was checked) (advisory data from https://camel.apache.org/security/ shipped with the "
                         + "Camel catalog).")
     public SecurityScanResult camel_security_scan(
             @ToolArg(description = "The Camel route content (YAML, XML, or Java DSL)") String route,
@@ -116,7 +118,6 @@ public class SecurityScanTools {
             scanExecComponent(lines, findings);
             scanSqlInjection(lines, findings);
             scanFilePathTraversal(lines, findings);
-            scanDisabledSsl(lines, findings);
 
             findings.sort((a, b) -> severityRank(a.severity()) - severityRank(b.severity()));
 
@@ -131,23 +132,29 @@ public class SecurityScanTools {
             if (Boolean.TRUE.equals(includeContext)) {
                 CamelCatalog catalog = catalogService.loadCatalog(runtime, camelVersion, platformBom);
 
-                List<String> componentNames = RouteComponents.of(
-                        route, format, catalog, List.copyOf(securityData.getSecuritySensitiveComponents()));
-                securityComponents = securityComponents(catalog, componentNames);
+                List<String> componentNames = RouteComponents.of(route, format, catalog);
+                securityComponents = securityComponents(catalog, securityData.getSecuritySensitiveComponents().stream()
+                        .filter(componentNames::contains)
+                        .toList());
 
                 // Failures here must degrade to a note, never break the scan.
                 try {
-                    String effectiveVersion = camelVersion != null && !camelVersion.isBlank()
-                            ? camelVersion : catalog.getCatalogVersion();
+                    // a version that is not a number matches no affected range, which would look like no advisories
+                    boolean given = camelVersion != null && !camelVersion.isBlank();
+                    boolean readable = given && CAMEL_VERSION_NUMBER.matcher(camelVersion.strip()).matches();
+                    String effectiveVersion = readable ? camelVersion.strip() : catalog.getCatalogVersion();
                     knownAdvisories = matchAdvisories(
                             advisoryService.advisories(), catalog, componentNames, effectiveVersion);
-                    if (knownAdvisories.size() > MAX_ADVISORIES) {
-                        advisoriesNote = "Showing " + MAX_ADVISORIES + " of " + knownAdvisories.size()
-                                         + " matched advisories; use the camel_security_advisories tool for the full list.";
-                        knownAdvisories = knownAdvisories.subList(0, MAX_ADVISORIES);
+                    advisoriesNote = "Checked against Camel " + effectiveVersion + ".";
+                    if (!given) {
+                        advisoriesNote += " Pass camelVersion to check the version the project uses.";
+                    } else if (!readable) {
+                        advisoriesNote += " The camelVersion " + camelVersion + " is not a version number.";
                     }
-                    if (knownAdvisories.isEmpty()) {
-                        knownAdvisories = null;
+                    if (knownAdvisories.size() > MAX_ADVISORIES) {
+                        advisoriesNote += " Showing " + MAX_ADVISORIES + " of " + knownAdvisories.size()
+                                          + " matched advisories; use the camel_security_advisories tool for the full list.";
+                        knownAdvisories = knownAdvisories.subList(0, MAX_ADVISORIES);
                     }
                 } catch (Exception e) {
                     advisoriesNote = "Known-CVE advisory check skipped: " + e.getMessage();
@@ -205,20 +212,6 @@ public class SecurityScanTools {
             }
         }
         return new ArrayList<>(byCve.values());
-    }
-
-    private void scanDisabledSsl(String[] lines, List<Finding> findings) {
-        for (int i = 0; i < lines.length; i++) {
-            String lower = lines[i].toLowerCase(Locale.ROOT);
-            if (lower.contains("sslcontextparameters") && lower.contains("false")) {
-                findings.add(new Finding(
-                        "critical",
-                        "insecure:ssl",
-                        "SSL/TLS may be disabled or misconfigured",
-                        i + 1,
-                        "Ensure SSL/TLS is properly enabled and configured"));
-            }
-        }
     }
 
     private void scanInsecureOptions(String[] lines, List<Finding> findings) {

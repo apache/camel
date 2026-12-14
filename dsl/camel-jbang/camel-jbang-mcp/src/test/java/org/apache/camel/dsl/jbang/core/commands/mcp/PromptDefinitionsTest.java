@@ -150,6 +150,8 @@ class PromptDefinitionsTest {
         // the folded tools are gone
         assertThat(text).doesNotContain("camel_migration_analyze").doesNotContain("camel_migration_compatibility");
         assertThat(text).contains("`quarkusPlatformVersion`").contains("`runtime=quarkus`");
+        // camel_migration_wildfly_karaf sends the caller on to the recipes
+        assertThat(text).doesNotContain("skip step 4").contains("the new project's runtime");
     }
 
     @Test
@@ -202,6 +204,9 @@ class PromptDefinitionsTest {
         assertThat(text).contains("camel_security_scan").contains("`includeContext=true`");
         assertThat(text).contains("camel_route_context");
         assertThat(text).doesNotContain("camel_route_harden_context");
+        // what the scan returns, and where the best practices are now
+        assertThat(text).contains("findings").contains("securityConsiderations")
+                .contains("camel://security/best-practices");
     }
 
     @Test

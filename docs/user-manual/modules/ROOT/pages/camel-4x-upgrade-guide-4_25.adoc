@@ -1114,11 +1114,16 @@ These tools of the Camel CLI MCP server (`camel mcp`) are removed:
   the processor statistics, and `camel_runtime_route_source` for the source files.
 * `camel_route_harden_context`: call `camel_security_scan` with `includeContext=true`. It returns the findings, the
   security-sensitive components and the known CVE advisories. The list of security best practices is in the
-  `camel://security/best-practices` resource, and the positive findings and summary flags are no longer returned.
+  `camel://security/best-practices` resource, and the positive findings and summary flags are no longer returned. The
+  concern about SSL/TLS being disabled, raised for any route with `sslContextParameters` and `false`, is gone.
+  `knownSecurityAdvisories` covers every component of the route, and `advisoriesNote` says which Camel version was
+  checked.
 * `camel_migration_analyze`: call `camel_dependency_check`. Its `projectInfo` has the runtime, Camel version, Java
   version and the Camel dependencies (`camelComponents`).
 * `camel_migration_compatibility`: call `camel_migration_recipes`, which now also returns `compatible`,
-  `javaCompatibility`, `warnings` and `migrationGuideUrls`. It requires `currentVersion`.
+  `javaCompatibility`, `warnings` and `migrationGuideUrls`. It requires `currentVersion`. The `blockers` field is gone:
+  a Java version that is too old is reported as `compatible=false`, with the reason in `javaUpgradeSuggestions`.
+  `compatible` is absent when the Java version was not checked, and `warnings` says why.
 
 `camel_migration_wildfly_karaf` has new arguments. The `pomContent` and `sanitizePom` arguments are replaced by the
 required `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`). The answer no longer has `sourceCamelVersion`
