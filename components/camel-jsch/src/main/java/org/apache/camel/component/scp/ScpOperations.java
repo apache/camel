@@ -563,7 +563,8 @@ public class ScpOperations implements RemoteFileOperations<ScpFile> {
     /**
      * Sends exactly the number of bytes given in the header. A body with fewer or more bytes (such as a file that
      * changed after its length was read) fails the transfer, as the remote scp would otherwise wait for the missing
-     * bytes, or the file would be written without the extra ones.
+     * bytes, or the file would be written without the extra ones. The remote scp keeps what it has written, so a failed
+     * transfer can leave a partial file on the remote host.
      */
     private static void copyContent(InputStream data, long length, OutputStream os, int bufferSize) throws IOException {
         byte[] buffer = new byte[bufferSize];

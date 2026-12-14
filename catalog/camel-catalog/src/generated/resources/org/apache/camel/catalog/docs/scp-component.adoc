@@ -133,3 +133,7 @@ it is known without reading the body: a `java.io.File`, a file from the file con
 `charset`), a `byte[]` or a stream cache. A `String` (or a `Reader`) is converted to bytes in memory first. Any other
 body, such as a stream of unknown length, is first copied with xref:manual::stream-caching.adoc[stream caching], so a
 large body is held in memory unless spooling to disk is enabled. See xref:manual::large-payloads.adoc[Large payloads].
+
+Exactly that many bytes are sent: a body with fewer or more bytes (such as a file that changed after its size was
+read) fails the transfer. The remote scp keeps what it has written, so a failed transfer can leave a partial file on
+the remote host.

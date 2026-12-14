@@ -46,15 +46,15 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  */
 public class ScpProduceLengthTest extends ScpServerTestSupport {
 
-    public ScpProduceLengthTest() {
-        // the host key is not verified, so the known hosts file that other tests share is not written
-        super(false);
-    }
-
     // 4 times the default channel window of the SSH server (2 MiB), so the server must have started writing the file
     // before the producer is done reading the body
     private static final int LARGE = 8 * 1024 * 1024;
     private static final int SMALL = 3 * 1024 * 1024;
+
+    public ScpProduceLengthTest() {
+        // the host key is not verified, so the known hosts file that other tests share is not written
+        super(false);
+    }
 
     @TempDir
     Path tempDir;
