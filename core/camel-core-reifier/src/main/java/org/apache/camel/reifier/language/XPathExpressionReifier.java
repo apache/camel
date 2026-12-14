@@ -55,6 +55,7 @@ public class XPathExpressionReifier extends SingleInputTypedExpressionReifier<XP
         return null;
     }
 
+    @Override
     protected Object[] createProperties() {
         Object[] properties = new Object[11];
         properties[0] = asResultType();

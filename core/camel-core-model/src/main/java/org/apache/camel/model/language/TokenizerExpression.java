@@ -183,6 +183,7 @@ public class TokenizerExpression extends SingleInputTypedExpressionDefinition {
         this.skipFirst = skipFirst;
     }
 
+    @Override
     public String toString() {
         if (endToken != null) {
             return "tokenize{body() using tokens: " + token + "..." + endToken + "}";

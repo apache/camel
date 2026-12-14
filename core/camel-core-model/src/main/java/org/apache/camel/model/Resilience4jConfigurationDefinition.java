@@ -51,6 +51,7 @@ public class Resilience4jConfigurationDefinition extends Resilience4jConfigurati
         this.parent = parent;
     }
 
+    @Override
     public Resilience4jConfigurationDefinition copyDefinition() {
         return new Resilience4jConfigurationDefinition(this);
     }

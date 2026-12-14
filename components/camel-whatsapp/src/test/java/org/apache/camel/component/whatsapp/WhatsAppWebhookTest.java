@@ -135,6 +135,7 @@ public class WhatsAppWebhookTest extends WhatsAppTestSupport {
         return "sha256=" + HexFormat.of().formatHex(mac.doFinal(payload));
     }
 
+    @Override
     protected WhatsAppApiConfig getWhatsAppApiConfig() {
         return WhatsAppApiConfig.mock(port.getPort());
     }

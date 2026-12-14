@@ -39,6 +39,7 @@ import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.ToolGuardrails;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.ai.CatalogDocs;
+import org.apache.camel.dsl.jbang.core.commands.ai.CatalogVersion;
 import org.apache.camel.dsl.jbang.core.commands.ai.RepeatedToolCalls;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolContext;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolExecutionException;
@@ -66,8 +67,7 @@ public class AuthoringTools {
     private static final Logger LOG = Logger.getLogger(AuthoringTools.class);
 
     private static final String NAME_DESC = "Integration name or pid (default: the only one running)";
-    private static final String VERSION_DESC
-            = "Camel version to answer for; leave it out for the CLI's own, unless the project runs another Camel version";
+    private static final String VERSION_DESC = CatalogVersion.ARG_DESC;
     private static final String DIRECTORY_DESC = "Project directory with the source files (absolute path)";
     /**
      * How long a file tool waits for the client's roots, at most: the server's own timeout
@@ -612,12 +612,16 @@ public class AuthoringTools {
                 configure.accept(ctx);
             }
             if (catalogService != null) {
-                String camelVersion = args != null ? args.get("camelVersion") : null;
+                // the camelVersion of the call applies only when a running integration or the project uses it: a
+                // version a model made up is not downloaded, and the tool says so in its answer
+                CatalogVersion.Decision decision = args != null
+                        ? CatalogVersion.decide(ctx, args.get("camelVersion"), args.get("directory")) : null;
+                String camelVersion = decision != null && decision.applied() ? decision.version() : null;
                 try {
                     // Set the version first: setCamelVersion() on a fresh context nulls out any previously set catalog,
                     // so the catalog must be set after (or the version set before, so it is a no-op when they match).
-                    if (camelVersion != null && !camelVersion.isBlank()) {
-                        ctx.setCamelVersionOfCall(camelVersion.trim());
+                    if (camelVersion != null) {
+                        ctx.setCamelVersionOfCall(camelVersion);
                     }
                     CamelCatalog catalog = catalogService.loadCatalog(null, camelVersion, null);
                     ctx.setCatalog(catalog);

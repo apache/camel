@@ -96,6 +96,7 @@ public class KafkaConsumerFullIT extends BaseKafkaTestSupport {
     }
 
     @RouteFixture
+    @Override
     public void createRouteBuilder(CamelContext context) throws Exception {
         context.addRoutes(createRouteBuilder());
     }

@@ -334,10 +334,12 @@ public class HttpOAuth2TokenCachingTest extends BaseHttpTest {
                 "Expected a connection-failure exception but got: " + exception.getClass().getName());
     }
 
+    @Override
     protected void assertHeaders(Map<String, Object> headers) {
         assertEquals(HttpStatus.SC_OK, headers.get(Exchange.HTTP_RESPONSE_CODE));
     }
 
+    @Override
     protected String getExpectedContent() {
         return "";
     }

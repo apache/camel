@@ -62,6 +62,7 @@ public class SmppBindingTest {
     @BeforeEach
     public void setUp() {
         binding = new SmppBinding() {
+            @Override
             Date getCurrentDate() {
                 return new Date(1251666387000L);
             }
