@@ -278,8 +278,25 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
      * caller waits for it. Cancelling that future ends the wait at once: the connect is abandoned, this call throws a
      * {@link java.util.concurrent.CancellationException}, and a handshake that completes later closes its WebSocket.
      * {@code onPending} may be {@code null}, and is not called when the WebSocket is already open.
+     * <p>
+     * The WebSocket is shared by the producers and the client consumers of the endpoint, so it is looked up or
+     * connected under {@link #clientConsumerConnectLock}: producers that send at the same time on a new endpoint would
+     * otherwise each create a client and connect, and the one that replaces the other's client and WebSocket makes it
+     * fail.
      */
     WebSocket getWebSocket(
+            BiConsumer<WebSocket, Boolean> setupCallback,
+            java.util.function.Consumer<CompletableFuture<WebSocket>> onPending)
+            throws Exception {
+        clientConsumerConnectLock.lock();
+        try {
+            return connectWebSocket(setupCallback, onPending);
+        } finally {
+            clientConsumerConnectLock.unlock();
+        }
+    }
+
+    private WebSocket connectWebSocket(
             BiConsumer<WebSocket, Boolean> setupCallback,
             java.util.function.Consumer<CompletableFuture<WebSocket>> onPending)
             throws Exception {
