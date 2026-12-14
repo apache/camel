@@ -249,11 +249,12 @@ public class ZipIterator implements Iterator<Message>, Closeable {
 
     private Entry readNextEntry() throws IOException {
         if (zipInputStream instanceof ZipInputStream encrypted) {
-            LocalFileHeader header = null;
+            LocalFileHeader header;
             try {
                 header = encrypted.getNextEntry();
             } catch (IOException e) {
                 throwReadFailure(e, null, false, passwordSource);
+                throw e;
             }
             if (header == null) {
                 if (endCheck != null) {
