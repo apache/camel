@@ -68,7 +68,7 @@ class InsertFieldTest {
         processor.setValue("green lantern");
         processor.process(exchange);
 
-        Assertions.assertEquals(exchange.getMessage().getBody(String.class),
-                "[ \"batman\", \"spiderman\", \"wonderwoman\", \"green lantern\" ]");
+        Assertions.assertEquals("[ \"batman\", \"spiderman\", \"wonderwoman\", \"green lantern\" ]",
+                exchange.getMessage().getBody(String.class));
     }
 }
