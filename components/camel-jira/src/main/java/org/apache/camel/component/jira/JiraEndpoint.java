@@ -314,6 +314,7 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
         this.jql = jql;
     }
 
+    @Override
     public long getDelay() {
         return configuration.getDelay();
     }

@@ -148,6 +148,7 @@ class SemanticAuditRegressionTest {
     void capturesStaticProviderAndAllowlistedModelIdentityWithSeparateStartAndCompletionTimes() throws Exception {
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert() {
+                @Override
                 public SemanticResult evaluate(SemanticEvaluation evaluation, Object input) {
                     return new SemanticResult(
                             true, null, null, null, Map.of(
@@ -182,6 +183,7 @@ class SemanticAuditRegressionTest {
         String value = "OVERSIZED".equals(model) ? "x".repeat(257) : model;
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert() {
+                @Override
                 public SemanticResult evaluate(SemanticEvaluation evaluation, Object input) {
                     return new SemanticResult(true, null, null, null, Map.of("model", value, "revision", 123));
                 }
@@ -273,6 +275,7 @@ class SemanticAuditRegressionTest {
         final CountDownLatch entered = new CountDownLatch(1);
         final CountDownLatch release = new CountDownLatch(1);
 
+        @Override
         protected void doStart() throws Exception {
             entered.countDown();
             if (!release.await(5, TimeUnit.SECONDS))

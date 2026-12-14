@@ -456,8 +456,10 @@ public interface PgVectorEndpointBuilderFactory {
          * The metadata of the rows of a batch UPSERT, a List with one value per
          * vector of the body, in the same order. A row whose element is null
          * takes the CamelPgVectorMetadata header, if set. The
-         * pgvector:batch-embeddings transformer sets JSON objects. A single
-         * vector with this header fails.
+         * pgvector:batch-embeddings transformer sets the metadata of the text
+         * segments of langchain4j-embeddings, as JSON objects, and removes the
+         * header for openai embeddings, which give no metadata per text. A
+         * single vector with this header fails.
          * 
          * The option is a: {@code java.util.List<String>} type.
          * 

@@ -53,6 +53,32 @@ public class ZipFileDataFormat extends DataFormatDefinition {
               description = "Set the maximum decompressed size of a zip file (in bytes). The default value if not specified corresponds to 1 gigabyte."
                             + " Set to -1 to disable setting a maximum decompressed size.")
     private String maxDecompressedSize;
+    @XmlAttribute
+    @Metadata(label = "security", security = "secret",
+              description = "Password used to encrypt the zip file (marshal) or to decrypt it (unmarshal)."
+                            + " The CamelZipFilePassword header, when present, takes precedence over this option."
+                            + " When neither is set, the zip file is not encrypted, and an encrypted zip file cannot be read."
+                            + " An empty password fails.")
+    private String password;
+    @XmlAttribute
+    @Metadata(label = "security", enums = "AES,ZIP_STANDARD", defaultValue = "AES",
+              description = "The encryption method used to encrypt the zip file when a password is set (marshal only)."
+                            + " ZIP_STANDARD (ZipCrypto) is a legacy method with known weaknesses; prefer AES."
+                            + " When decrypting, the method is detected from the zip file."
+                            + " An unsupported value fails at startup.")
+    private String encryptionMethod;
+    @XmlAttribute
+    @Metadata(label = "security", javaType = "java.lang.Integer", enums = "128,256", defaultValue = "256",
+              description = "The AES key strength in bits, used when encrypting with the AES method (marshal only)."
+                            + " When decrypting, the key strength is detected from the zip file."
+                            + " An unsupported value fails at startup.")
+    private String aesKeyStrength;
+    @XmlAttribute
+    @Metadata(label = "security", javaType = "java.lang.Boolean", defaultValue = "false",
+              description = "When a password is set, whether to unmarshal a zip file entry that is not encrypted."
+                            + " By default such an entry fails, so that the password makes sure the content was encrypted"
+                            + " with it.")
+    private String allowUnencrypted;
 
     public ZipFileDataFormat() {
         super("zipFile");
@@ -64,6 +90,10 @@ public class ZipFileDataFormat extends DataFormatDefinition {
         this.allowEmptyDirectory = source.allowEmptyDirectory;
         this.preservePathElements = source.preservePathElements;
         this.maxDecompressedSize = source.maxDecompressedSize;
+        this.password = source.password;
+        this.encryptionMethod = source.encryptionMethod;
+        this.aesKeyStrength = source.aesKeyStrength;
+        this.allowUnencrypted = source.allowUnencrypted;
     }
 
     private ZipFileDataFormat(Builder builder) {
@@ -72,6 +102,10 @@ public class ZipFileDataFormat extends DataFormatDefinition {
         this.allowEmptyDirectory = builder.allowEmptyDirectory;
         this.preservePathElements = builder.preservePathElements;
         this.maxDecompressedSize = builder.maxDecompressedSize;
+        this.password = builder.password;
+        this.encryptionMethod = builder.encryptionMethod;
+        this.aesKeyStrength = builder.aesKeyStrength;
+        this.allowUnencrypted = builder.allowUnencrypted;
     }
 
     @Override
@@ -111,6 +145,38 @@ public class ZipFileDataFormat extends DataFormatDefinition {
         this.maxDecompressedSize = maxDecompressedSize;
     }
 
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getEncryptionMethod() {
+        return encryptionMethod;
+    }
+
+    public void setEncryptionMethod(String encryptionMethod) {
+        this.encryptionMethod = encryptionMethod;
+    }
+
+    public String getAesKeyStrength() {
+        return aesKeyStrength;
+    }
+
+    public void setAesKeyStrength(String aesKeyStrength) {
+        this.aesKeyStrength = aesKeyStrength;
+    }
+
+    public String getAllowUnencrypted() {
+        return allowUnencrypted;
+    }
+
+    public void setAllowUnencrypted(String allowUnencrypted) {
+        this.allowUnencrypted = allowUnencrypted;
+    }
+
     /**
      * {@code Builder} is a specific builder for {@link ZipFileDataFormat}.
      */
@@ -121,6 +187,10 @@ public class ZipFileDataFormat extends DataFormatDefinition {
         private String allowEmptyDirectory;
         private String preservePathElements;
         private String maxDecompressedSize;
+        private String password;
+        private String encryptionMethod;
+        private String aesKeyStrength;
+        private String allowUnencrypted;
 
         /**
          * If the zip file has more than one entry, the setting this option to true, allows working with the splitter
@@ -197,6 +267,62 @@ public class ZipFileDataFormat extends DataFormatDefinition {
          */
         public Builder maxDecompressedSize(long maxDecompressedSize) {
             this.maxDecompressedSize = Long.toString(maxDecompressedSize);
+            return this;
+        }
+
+        /**
+         * Password used to encrypt the zip file (marshal) or to decrypt it (unmarshal). The CamelZipFilePassword
+         * header, when present, takes precedence over this option. When neither is set, the zip file is not encrypted,
+         * and an encrypted zip file cannot be read. An empty password fails.
+         */
+        public Builder password(String password) {
+            this.password = password;
+            return this;
+        }
+
+        /**
+         * The encryption method used to encrypt the zip file when a password is set (marshal only): AES (default) or
+         * ZIP_STANDARD. ZIP_STANDARD (ZipCrypto) is a legacy method with known weaknesses; prefer AES. When decrypting,
+         * the method is detected from the zip file. An unsupported value fails at startup.
+         */
+        public Builder encryptionMethod(String encryptionMethod) {
+            this.encryptionMethod = encryptionMethod;
+            return this;
+        }
+
+        /**
+         * The AES key strength in bits, 128 or 256 (default), used when encrypting with the AES method (marshal only).
+         * When decrypting, the key strength is detected from the zip file. An unsupported value fails at startup.
+         */
+        public Builder aesKeyStrength(String aesKeyStrength) {
+            this.aesKeyStrength = aesKeyStrength;
+            return this;
+        }
+
+        /**
+         * The AES key strength in bits, 128 or 256 (default), used when encrypting with the AES method (marshal only).
+         * When decrypting, the key strength is detected from the zip file. An unsupported value fails at startup.
+         */
+        public Builder aesKeyStrength(int aesKeyStrength) {
+            this.aesKeyStrength = Integer.toString(aesKeyStrength);
+            return this;
+        }
+
+        /**
+         * When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry
+         * fails, so that the password makes sure the content was encrypted with it.
+         */
+        public Builder allowUnencrypted(String allowUnencrypted) {
+            this.allowUnencrypted = allowUnencrypted;
+            return this;
+        }
+
+        /**
+         * When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry
+         * fails, so that the password makes sure the content was encrypted with it.
+         */
+        public Builder allowUnencrypted(boolean allowUnencrypted) {
+            this.allowUnencrypted = Boolean.toString(allowUnencrypted);
             return this;
         }
 

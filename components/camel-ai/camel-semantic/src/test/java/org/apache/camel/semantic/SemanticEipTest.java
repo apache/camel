@@ -43,6 +43,7 @@ class SemanticEipTest extends CamelTestSupport {
         return new RouteBuilder() {
             public void configure() {
                 context.getRegistry().bind("classifier", new TestSemanticAdapter() {
+                    @Override
                     public void validate(SemanticEvaluation evaluation) {
                     }
 

@@ -205,6 +205,58 @@ The check for duplicate node ids now also looks at the steps inside a `transacte
 were not checked, so a custom id of a step inside a `transacted` (or `saga`) could repeat an id of the same route or of
 another route. Now this is rejected with `Duplicate id detected`, as for the other steps. Give such steps unique ids.
 
+=== camel-core - Saga EIP is a block, and only covers its own steps
+
+The `saga` EIP no longer applies to the entire route. It is now a block, as `circuitBreaker`: only the steps nested in
+the saga take part in it. With the default `AUTO` completion mode, a saga started by the block completes (or
+compensates) when the block ends, not when the route ends. A block that joins the saga of the exchange (such as
+`MANDATORY`) does not complete it, as before.
+
+Before, all the steps of the route were moved into the saga: the steps before it, its nested steps and the steps after
+it. Now:
+
+* In the XML DSL, the steps written before and after the `saga` element run outside the saga. A failure after it no
+  longer compensates the saga, which has already completed. The same applies in the YAML DSL to a `saga` with its own
+  `steps`. A YAML `saga` without `steps` takes the steps written after it, as in the Java DSL, so such a route works
+  as before (except for the steps before the `saga`). Camel logs a hint at INFO level at startup for a saga that starts
+  a saga (`REQUIRED` or `REQUIRES_NEW`, with `AUTO` completion) and has other steps in the route next to it.
+* In the Java DSL, the steps written before `.saga()` run outside the saga. The steps after `.saga()` are still in the
+  saga until `.end()`, so a route such as `from("direct:a").saga().to("direct:b").to("direct:c")` works as before.
+  Check for a superfluous `.end()`: one more `.end()` than the EIPs nested in the saga now ends the saga, and the
+  steps after it run outside the saga.
+* With `adviceWith`, `weaveAddFirst()` and `weaveAddLast()` on a route with a saga add the steps outside the saga
+  block, as the saga is now a step of the route. To add a step inside the saga, weave it next to a step of the saga,
+  for example with `weaveById(...).after()`.
+* A saga without nested steps fails at startup with `The saga in route ... has no steps`, instead of silently running
+  the steps after it outside the saga. This is the case of the common XML idiom of an empty `<saga>` element followed
+  by the steps (a YAML `saga` without `steps` is not affected, see above). Move these steps into the saga:
++
+[source,xml]
+----
+<!-- before -->
+<saga compensation="direct:cancelOrder"/>
+<to uri="direct:reserveCredit"/>
+
+<!-- after -->
+<saga compensation="direct:cancelOrder">
+    <to uri="direct:reserveCredit"/>
+</saga>
+----
+* A `transacted` inside a saga (such as `.saga().transacted()` in the Java DSL) fails with
+  `The transacted cannot be inside a saga`, as `transacted` still applies to the entire route. Place the `transacted`
+  before the saga.
+* The same applies to `onException`, `onCompletion` and `intercept` inside a saga (such as
+  `.saga().onException(...)` in the Java DSL), which were accepted before. Place them at the top of the route, before
+  the saga.
+* A route can have more than one saga, and a saga can be nested in a saga or in another EIP. The propagation mode of
+  the inner saga decides whether it joins the outer saga (`REQUIRED`, the default) or runs as a saga of its own
+  (`REQUIRES_NEW`).
+* The custom id of a `saga` is now checked for duplicates, as the id of any other step.
+* In the catalog, the `saga` model is no longer `abstract`.
+
+This replaces the saga part of the 4.24 change about the order of the steps of a `saga` and a `transacted`
+(CAMEL-17129), which still applies to `transacted`.
+
 === camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
 
 The `maximumRedeliveries` option of a recoverable aggregation repository only applies when a `deadLetterUri` is set.
@@ -2693,3 +2745,14 @@ of silently losing the failure, so error handlers may fire where they did not be
 On the `milo-server` component, setting `enableAnonymousAuthentication=true` now accepts anonymous OPC UA clients as
 configured (both alone and alongside `userAuthenticationCredentials`), whereas previously a standalone username
 validator was installed and rejected anonymous connections.
+
+=== camel-test-infra - weaviate, fhir and pulsar use other host ports in fixed port mode
+
+When they run with fixed ports, for example with `camel infra run`, these services no longer bind their HTTP port
+on host port `8080`. This means they can run at the same time as each other and as other services that use `8080`:
+
+* weaviate: host port `8084` (was `8080`)
+* fhir: host port `8087` (was `8080`)
+* pulsar: the admin (HTTP) port is on host port `8089` (was `8080`)
+
+The port inside the container is still `8080`. Use the new host port to connect to these services from the host.

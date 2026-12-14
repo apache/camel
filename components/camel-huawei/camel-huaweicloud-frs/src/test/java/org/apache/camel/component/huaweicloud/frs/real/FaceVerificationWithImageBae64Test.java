@@ -31,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class FaceVerificationWithImageBae64Test extends CamelTestSupport {
     TestConfiguration testConfiguration = new TestConfiguration();
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

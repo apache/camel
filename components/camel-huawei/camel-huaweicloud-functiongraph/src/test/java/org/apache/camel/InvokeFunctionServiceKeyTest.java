@@ -41,6 +41,7 @@ public class InvokeFunctionServiceKeyTest extends CamelTestSupport {
     ServiceKeys serviceKeys
             = new ServiceKeys(testConfiguration.getProperty("accessKey"), testConfiguration.getProperty("secretKey"));
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override

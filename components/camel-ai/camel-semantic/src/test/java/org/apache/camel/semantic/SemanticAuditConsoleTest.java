@@ -143,6 +143,7 @@ class SemanticAuditConsoleTest {
                     return Optional.of(decision);
                 }
 
+                @Override
                 public Map<String, SemanticAuditRecord> getAll(List<String> ids) {
                     bulkGets.incrementAndGet();
                     assertThat(ids).containsExactly("evaluation", "missing");

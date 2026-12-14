@@ -35,6 +35,7 @@ public class FaceDetectionWithImageUrlAndMockClientTest extends CamelTestSupport
     @BindToRegistry("frsClient")
     FrsClientMock frsClient = new FrsClientMock(null);
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

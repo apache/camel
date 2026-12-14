@@ -1793,7 +1793,8 @@ public interface OSSEndpointBuilderFactory {
         }
         /**
          * The name of the object. The consumer sets it for a consumed object,
-         * and the producer for getObject.
+         * and the producer for getObject. Without an object name, putObject can
+         * take the folders of a file of the file component from it.
          * 
          * The option is a: {@code String} type.
          * 

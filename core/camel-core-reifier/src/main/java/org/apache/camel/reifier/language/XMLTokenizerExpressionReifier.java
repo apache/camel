@@ -50,6 +50,7 @@ public class XMLTokenizerExpressionReifier extends SingleInputTypedExpressionRei
         return null;
     }
 
+    @Override
     protected Object[] createProperties() {
         Object[] properties = new Object[5];
         properties[0] = asResultType();

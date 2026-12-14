@@ -43,6 +43,7 @@ public class CreateInstanceKafka1Test extends CamelTestSupport {
     @BindToRegistry("availableZones")
     String availableZones = testConfiguration.getProperty("availableZone");
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override

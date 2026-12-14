@@ -28,6 +28,8 @@ import org.apache.camel.model.ModelCamelContext;
 import org.apache.camel.model.ProcessorDefinition;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.SagaDefinition;
+import org.apache.camel.model.SetBodyDefinition;
+import org.apache.camel.model.ToDefinition;
 import org.apache.camel.model.TransactedDefinition;
 import org.apache.camel.saga.InMemorySagaService;
 import org.apache.camel.spi.Policy;
@@ -37,8 +39,9 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A saga or transacted wraps the entire route, and the steps of the route keep the order they are written in: the steps
- * before the saga or transacted, then its own nested steps, then the steps after it.
+ * A transacted wraps the entire route, and the steps of the route keep the order they are written in: the steps before
+ * the transacted, then its own nested steps, then the steps after it. A saga is a block that only holds its own nested
+ * steps, and the steps around it stay where they are written.
  */
 public class SagaTransactedStepOrderTest extends ContextTestSupport {
 
@@ -74,7 +77,7 @@ public class SagaTransactedStepOrderTest extends ContextTestSupport {
             }
         });
 
-        assertOrder(TransactedDefinition.class, "x-a-b-c");
+        assertOrder("x-a-b-c", TransactedDefinition.class);
     }
 
     @Test
@@ -92,7 +95,7 @@ public class SagaTransactedStepOrderTest extends ContextTestSupport {
             }
         });
 
-        assertOrder(SagaDefinition.class, "x-a-b-c");
+        assertOrder("x-a-b-c", SetBodyDefinition.class, SagaDefinition.class);
     }
 
     @Test
@@ -111,7 +114,7 @@ public class SagaTransactedStepOrderTest extends ContextTestSupport {
             }
         });
 
-        assertOrder(TransactedDefinition.class, "x-a-b-c");
+        assertOrder("x-a-b-c", TransactedDefinition.class);
     }
 
     @Test
@@ -131,7 +134,7 @@ public class SagaTransactedStepOrderTest extends ContextTestSupport {
                 </routes>
                 """);
 
-        assertOrder(TransactedDefinition.class, "x-a-b-c");
+        assertOrder("x-a-b-c", TransactedDefinition.class);
     }
 
     @Test
@@ -150,7 +153,7 @@ public class SagaTransactedStepOrderTest extends ContextTestSupport {
                 </routes>
                 """);
 
-        assertOrder(TransactedDefinition.class, "x-a-b-c");
+        assertOrder("x-a-b-c", TransactedDefinition.class);
     }
 
     @Test
@@ -170,7 +173,8 @@ public class SagaTransactedStepOrderTest extends ContextTestSupport {
                 </routes>
                 """);
 
-        assertOrder(SagaDefinition.class, "x-a-b-c");
+        assertOrder("x-a-b-c", SetBodyDefinition.class, SagaDefinition.class, SetBodyDefinition.class,
+                ToDefinition.class);
     }
 
     @Test
@@ -195,7 +199,7 @@ public class SagaTransactedStepOrderTest extends ContextTestSupport {
                 </routes>
                 """);
 
-        assertOrder(TransactedDefinition.class, "x-a-b-c-d-e");
+        assertOrder("x-a-b-c-d-e", TransactedDefinition.class);
     }
 
     @Test
@@ -220,7 +224,7 @@ public class SagaTransactedStepOrderTest extends ContextTestSupport {
                 </routes>
                 """);
 
-        assertOrder(TransactedDefinition.class, "x-a-b-c-d-e");
+        assertOrder("x-a-b-c-d-e", TransactedDefinition.class);
     }
 
     private void addXmlRoutes(String xml) throws Exception {
@@ -229,13 +233,12 @@ public class SagaTransactedStepOrderTest extends ContextTestSupport {
         ((ModelCamelContext) context).addRouteDefinitions(routes);
     }
 
-    private void assertOrder(Class<?> wrapper, String expectedBody) throws Exception {
+    private void assertOrder(String expectedBody, Class<?>... expectedOutputs) throws Exception {
         context.start();
 
-        // the saga or transacted wraps the entire route
+        // a transacted wraps the entire route, while a saga is a block among the other steps
         List<ProcessorDefinition<?>> outputs = ((ModelCamelContext) context).getRouteDefinitions().get(0).getOutputs();
-        assertThat(outputs).hasSize(1);
-        assertThat(outputs.get(0)).isInstanceOf(wrapper);
+        assertThat(outputs).extracting(Object::getClass).containsExactly(expectedOutputs);
 
         getMockEndpoint("mock:result").expectedBodiesReceived(expectedBody);
 

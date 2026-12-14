@@ -233,6 +233,7 @@ public class RmiRegistryFactoryBean implements FactoryBean<Registry>, Initializi
         return this.registry != null ? this.registry.getClass() : Registry.class;
     }
 
+    @Override
     public boolean isSingleton() {
         return true;
     }

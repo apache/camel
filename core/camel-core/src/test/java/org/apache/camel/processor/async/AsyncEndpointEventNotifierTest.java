@@ -67,6 +67,7 @@ public class AsyncEndpointEventNotifierTest extends ContextTestSupport {
                 }
             }
 
+            @Override
             public boolean isEnabled(CamelEvent event) {
                 // we only want the async endpoint
                 if (event instanceof ExchangeSentEvent sent) {

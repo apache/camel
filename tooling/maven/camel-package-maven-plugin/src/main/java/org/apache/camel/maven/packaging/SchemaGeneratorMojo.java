@@ -131,7 +131,6 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
             "org.apache.camel.model.OnCompletionDefinition",
             "org.apache.camel.model.OnExceptionDefinition",
             "org.apache.camel.model.PolicyDefinition",
-            "org.apache.camel.model.SagaDefinition",
             "org.apache.camel.model.TransactedDefinition" };
 
     @Parameter(defaultValue = "${project.build.outputDirectory}")

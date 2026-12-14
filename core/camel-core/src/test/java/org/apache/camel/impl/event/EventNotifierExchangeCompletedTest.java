@@ -42,6 +42,7 @@ public class EventNotifierExchangeCompletedTest extends ContextTestSupport {
                 events.add(event);
             }
 
+            @Override
             public boolean isEnabled(CamelEvent event) {
                 // we only want the completed event
                 return event instanceof ExchangeCompletedEvent;

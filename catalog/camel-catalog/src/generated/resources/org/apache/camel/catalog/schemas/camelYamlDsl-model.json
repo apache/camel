@@ -7309,7 +7309,7 @@
         "name" : "completionMode",
         "type" : "enum",
         "enum" : [ "AUTO", "MANUAL" ],
-        "description" : "Determine how the saga should be considered complete. When set to AUTO, the saga is completed when the exchange is processed successfully, or compensated when it completes exceptionally. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.",
+        "description" : "Determine how the saga should be considered complete. When set to AUTO, a saga started by this block is completed when the block ends successfully, or compensated when a step of the block fails. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.",
         "title" : "Completion Mode",
         "default" : "AUTO",
         "displayName" : "Completion Mode",
@@ -14472,6 +14472,52 @@
         "index" : 4,
         "group" : "advanced",
         "label" : "advanced"
+      }, {
+        "name" : "password",
+        "type" : "string",
+        "description" : "Password used to encrypt the zip file (marshal) or to decrypt it (unmarshal). The CamelZipFilePassword header, when present, takes precedence over this option. When neither is set, the zip file is not encrypted, and an encrypted zip file cannot be read. An empty password fails.",
+        "title" : "Password",
+        "displayName" : "Password",
+        "kind" : "attribute",
+        "index" : 5,
+        "group" : "security",
+        "label" : "security",
+        "secret" : true
+      }, {
+        "name" : "encryptionMethod",
+        "type" : "enum",
+        "enum" : [ "AES", "ZIP_STANDARD" ],
+        "description" : "The encryption method used to encrypt the zip file when a password is set (marshal only). ZIP_STANDARD (ZipCrypto) is a legacy method with known weaknesses; prefer AES. When decrypting, the method is detected from the zip file. An unsupported value fails at startup.",
+        "title" : "Encryption Method",
+        "default" : "AES",
+        "displayName" : "Encryption Method",
+        "kind" : "attribute",
+        "index" : 6,
+        "group" : "security",
+        "label" : "security"
+      }, {
+        "name" : "aesKeyStrength",
+        "type" : "enum",
+        "enum" : [ "128", "256" ],
+        "description" : "The AES key strength in bits, used when encrypting with the AES method (marshal only). When decrypting, the key strength is detected from the zip file. An unsupported value fails at startup.",
+        "title" : "Aes Key Strength",
+        "default" : "256",
+        "displayName" : "Aes Key Strength",
+        "kind" : "attribute",
+        "index" : 7,
+        "group" : "security",
+        "label" : "security"
+      }, {
+        "name" : "allowUnencrypted",
+        "type" : "boolean",
+        "description" : "When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry fails, so that the password makes sure the content was encrypted with it.",
+        "title" : "Allow Unencrypted",
+        "default" : "false",
+        "displayName" : "Allow Unencrypted",
+        "kind" : "attribute",
+        "index" : 8,
+        "group" : "security",
+        "label" : "security"
       } ]
     },
     "deadLetterChannel" : {
