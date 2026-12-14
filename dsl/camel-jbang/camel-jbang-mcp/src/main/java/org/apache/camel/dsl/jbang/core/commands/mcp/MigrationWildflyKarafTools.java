@@ -61,7 +61,7 @@ public class MigrationWildflyKarafTools {
                                    + "Sensitive content is automatically detected and masked.") String pomContent,
             @ToolArg(description = "Target runtime: spring-boot or quarkus (default: quarkus)",
                      required = false) String targetRuntime,
-            @ToolArg(description = "Target Camel version (e.g., 4.18.0)") String targetVersion,
+            @ToolArg(description = "Target Camel version (<major>.<minor>.<patch>)") String targetVersion,
             @ToolArg(description = "If true (default), automatically sanitize POM content by masking credentials",
                      required = false) Boolean sanitizePom) {
 

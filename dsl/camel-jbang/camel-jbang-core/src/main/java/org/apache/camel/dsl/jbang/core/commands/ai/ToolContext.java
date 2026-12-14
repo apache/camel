@@ -130,10 +130,10 @@ public class ToolContext {
     }
 
     /**
-     * Sets the camelVersion argument of the call before the tool runs, as an MCP server does to hand the tool a cached
-     * catalog of that version. Unlike {@link #setCamelVersion(String)} it is not the version of an integration: without
-     * the argument the tools answer for the CLI's own version, and a catalog answer says so when the call asked for
-     * another.
+     * Sets the camelVersion argument of the call, when it applies ({@link CatalogVersion}), as an MCP server does
+     * before the tool runs to hand it a cached catalog of that version. Unlike {@link #setCamelVersion(String)} it is
+     * not the version of an integration: without the argument the tools answer for the CLI's own version, and a catalog
+     * answer says so when the call asked for another.
      */
     public void setCamelVersionOfCall(String camelVersion) {
         setCamelVersion(camelVersion);

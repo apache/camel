@@ -123,8 +123,8 @@ public class MigrationTools {
                         + "return the relevant migration guide URLs. The LLM should consult the migration guides, or "
                         + "camel_migration_guide_search, for component renames and API changes.")
     public CompatibilityResult camel_migration_compatibility(
-            @ToolArg(description = "Current Camel version (e.g., 3.20.0)") String currentVersion,
-            @ToolArg(description = "Target Camel version (e.g., 4.18.0)") String targetVersion,
+            @ToolArg(description = "Current Camel version (<major>.<minor>.<patch>)") String currentVersion,
+            @ToolArg(description = "Target Camel version (<major>.<minor>.<patch>)") String targetVersion,
             @ToolArg(description = ToolArgDocs.RUNTIME_REQUIRED) String runtime,
             @ToolArg(description = "Current Java version (e.g., 21, 25)", required = false) String javaVersion) {
 
@@ -213,8 +213,8 @@ public class MigrationTools {
                         + "errors first. OpenRewrite requires a compilable project to parse and transform the code.")
     public MigrationRecipesResult camel_migration_recipes(
             @ToolArg(description = ToolArgDocs.RUNTIME_REQUIRED) String runtime,
-            @ToolArg(description = "Current Camel version (e.g., 4.4.0)") String currentVersion,
-            @ToolArg(description = "Target Camel version (e.g., 4.18.0)") String targetVersion,
+            @ToolArg(description = "Current Camel version (<major>.<minor>.<patch>)") String currentVersion,
+            @ToolArg(description = "Target Camel version (<major>.<minor>.<patch>)") String targetVersion,
             @ToolArg(description = "Current Java version (e.g., 21, 25)", required = false) String javaVersion,
             @ToolArg(description = "If true, perform a dry run without making changes (default: true)",
                      required = false) Boolean dryRun,
@@ -316,9 +316,9 @@ public class MigrationTools {
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "Search Camel migration and upgrade guides for a specific term or component name. "
-                        + "Each result is one topic entry of a release (e.g. 'Upgrading Camel 4.20 to 4.21 / camel-cxf') "
+                        + "Each result is one topic entry of a release (e.g. 'Upgrading Camel <major>.<minor> to <major>.<minor> / camel-cxf') "
                         + "with the lines around the best match, version info and URL. "
-                        + "Pass currentVersion/targetVersion (e.g. 2.25 and 4.22) to search only the guides for that "
+                        + "Pass currentVersion/targetVersion (<major>.<minor>) to search only the guides for that "
                         + "migration, with the 2.x to 3.0 and 3.x to 4.0 migration guides ranked higher. "
                         + "Results are ranked by relevance with typo tolerance; generic words such as camel, "
                         + "migration or upgrade are ignored, and no results are returned when nothing is relevant. "
@@ -328,10 +328,10 @@ public class MigrationTools {
             @ToolArg(description = "Search query — component name, API class, method, or keyword "
                                    + "(e.g., direct-vm, getOut, camel-http4, cxf servlet, camel-mail subject header)") String query,
             @ToolArg(description = "Maximum number of results to return (default: 3)", required = false) Integer limit,
-            @ToolArg(description = "Current Camel version, migrating from (e.g., 2.25 or 3.20.1). "
+            @ToolArg(description = "Current Camel version, migrating from (<major>.<minor> or <major>.<minor>.<patch>). "
                                    + "Guides for releases up to this version are omitted.",
                      required = false) String currentVersion,
-            @ToolArg(description = "Target Camel version, migrating to (e.g., 4.22). "
+            @ToolArg(description = "Target Camel version, migrating to (<major>.<minor> or <major>.<minor>.<patch>). "
                                    + "Guides for releases after this version are omitted.",
                      required = false) String targetVersion) {
 
