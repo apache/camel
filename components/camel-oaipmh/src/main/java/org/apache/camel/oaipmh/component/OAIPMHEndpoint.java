@@ -198,12 +198,12 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
 
     private void validateParameters() {
         // From and until parameters in OAI-PMH format: YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ
-        if (from != null && !OAI_PMH_DATE_PATTERN.matcher(from).matches()) {
+        if (!isValidOaiPmhDate(from)) {
             throw new IllegalArgumentException(
                     "Invalid 'from' date format: " + from
                                                + ". Must be YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ");
         }
-        if (until != null && !OAI_PMH_DATE_PATTERN.matcher(until).matches()) {
+        if (!isValidOaiPmhDate(until)) {
             throw new IllegalArgumentException(
                     "Invalid 'until' date format: " + until
                                                + ". Must be YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ");
