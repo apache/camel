@@ -120,11 +120,14 @@ public class AuthoringTools {
                      required = false) String optionsFilter,
             @ToolArg(description = CatalogDocs.OPTIONS_LIMIT_DESC,
                      required = false) Integer limit,
+            @ToolArg(description = "Kamelets release (default: the project's)",
+                     required = false) String kameletsVersion,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
         return callDeterministic(connection, "camel_catalog_doc", args("name", name, "endpoint", endpoint, "kind", kind,
                 "includeOptions", includeOptions, "includeHeaders", includeHeaders, "includeDoc", includeDoc,
                 "docPage", docPage,
-                "optionsFilter", optionsFilter, "limit", limit, "camelVersion", camelVersion));
+                "optionsFilter", optionsFilter, "limit", limit, "kameletsVersion", kameletsVersion,
+                "camelVersion", camelVersion));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -135,13 +138,17 @@ public class AuthoringTools {
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_find(
             McpConnection connection,
-            @ToolArg(description = "What to look for, e.g. mqtt, s3, database, csv, fan-out", required = true) String term,
+            @ToolArg(description = "What to look for, e.g. mqtt, s3, database, csv, fan-out; omit to list Kamelets",
+                     required = false) String term,
             @ToolArg(description = "component, dataformat, language, eip, kamelet or bean (default: all); bean with an interface name such as AggregationStrategy lists the built-in implementations",
                      required = false) String kind,
-            @ToolArg(description = "Maximum matches per kind (default 10)", required = false) Integer limit,
+            @ToolArg(description = "Kamelets only: source, sink or action", required = false) String type,
+            @ToolArg(description = "Maximum matches per kind (default 10, listing 50)", required = false) Integer limit,
+            @ToolArg(description = "Kamelets release (default: the project's)",
+                     required = false) String kameletsVersion,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
-        return callDeterministic(connection, "camel_catalog_find", args("term", term, "kind", kind, "limit", limit,
-                "camelVersion", camelVersion));
+        return callDeterministic(connection, "camel_catalog_find", args("term", term, "kind", kind, "type", type,
+                "limit", limit, "kameletsVersion", kameletsVersion, "camelVersion", camelVersion));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)

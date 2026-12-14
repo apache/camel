@@ -33,6 +33,7 @@ import io.quarkiverse.mcp.server.Roots;
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
 import io.quarkiverse.mcp.server.ToolCallException;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolDescriptor;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolRegistry;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
@@ -73,18 +74,22 @@ class AuthoringToolsTest {
 
     @Test
     void catalogDocAnswersWithOptionsAndUriRules() {
-        JsonObject timer = tools.camel_catalog_doc(null, "timer", null, "component", null, null, null, null, null, null, null);
+        JsonObject timer
+                = tools.camel_catalog_doc(null, "timer", null, "component", null, null, null, null, null, null, null, null);
         assertThat(timer.getString("kind")).isEqualTo("component");
         assertThat(timer.getString("uriSyntax")).contains("(timerName) go in the path");
         assertThat(timer.getInteger("matchedOptions")).isGreaterThan(5);
         JsonObject check
-                = tools.camel_catalog_doc(null, null, "timer:tick?periodd=5s", null, null, null, null, null, null, null, null);
+                = tools.camel_catalog_doc(null, null, "timer:tick?periodd=5s", null, null, null, null, null, null, null, null,
+                        null);
         assertThat(check.getBoolean("valid")).isFalse();
         assertThat(List.copyOf(check.getCollection("problems")).get(0).toString()).contains("periodd");
         // a lookup that finds nothing answers with an error field and suggestions, as the TUI does, not an exception
-        assertThat(tools.camel_catalog_doc(null, null, null, null, null, null, null, null, null, null, null).getString("error"))
+        assertThat(tools.camel_catalog_doc(null, null, null, null, null, null, null, null, null, null, null, null)
+                .getString("error"))
                 .contains("required");
-        JsonObject mqtt = tools.camel_catalog_doc(null, "mqtt", null, "component", null, null, null, null, null, null, null);
+        JsonObject mqtt
+                = tools.camel_catalog_doc(null, "mqtt", null, "component", null, null, null, null, null, null, null, null);
         assertThat(mqtt.getString("error")).contains("mqtt");
         assertThat(List.copyOf(mqtt.getCollection("suggestions")).toString()).contains("paho-mqtt5");
     }
@@ -109,6 +114,23 @@ class AuthoringToolsTest {
                 .isTrue();
         assertThatThrownBy(() -> tools.camel_get_files(null, null, null, null, null))
                 .isInstanceOf(ToolCallException.class).hasMessageContaining("directory is required");
+    }
+
+    /** CAMEL-28346: the Kamelet tools are camel_catalog_find and camel_catalog_doc. */
+    @Test
+    void kameletsAreFoundByTypeAndDocumentedOfAVersion() {
+        KameletDefinitions.setTestCatalog("9.9.9-test", Map.of(
+                "a-source", new KameletDefinitions.Definition("a-source", "source", null, "A", "test", List.of()),
+                "b-sink", new KameletDefinitions.Definition("b-sink", "sink", null, "B", "test", List.of())));
+        try {
+            JsonObject found = tools.camel_catalog_find(null, null, "kamelet", "sink", 5, "9.9.9-test", null);
+            assertThat(found.toJson()).contains("b-sink").doesNotContain("a-source");
+            JsonObject missing = tools.camel_catalog_doc(null, "no-such-sink", null, "kamelet", null, null, null, null, null,
+                    null, "9.9.9-test", null);
+            assertThat(missing.getString("kameletsVersion")).isEqualTo("9.9.9-test");
+        } finally {
+            KameletDefinitions.setTestCatalog("9.9.9-test", null);
+        }
     }
 
     @Test
@@ -285,18 +307,18 @@ class AuthoringToolsTest {
         McpConnection agent = connection("agent-1");
         String[] names = { "timer", "log", "file", "kafka", "jms", "sql", "rest", "http", "direct" };
         for (String name : names) {
-            JsonObject doc = counted.camel_catalog_doc(agent, name, null, null, null, null, null, null, null, null, null);
+            JsonObject doc = counted.camel_catalog_doc(agent, name, null, null, null, null, null, null, null, null, null, null);
             assertThat(doc.get("nextStep")).as(name).isNull();
         }
-        JsonObject tenth = counted.camel_catalog_doc(agent, "seda", null, null, null, null, null, null, null, null, null);
+        JsonObject tenth = counted.camel_catalog_doc(agent, "seda", null, null, null, null, null, null, null, null, null, null);
         assertThat(tenth.getString("nextStep")).startsWith("You have read 10 catalog answers in a row")
                 .contains("camel_write_file");
         // another connection has its own count
         assertThat(counted.camel_catalog_doc(connection("agent-2"), "seda", null, null, null, null, null, null, null,
-                null, null).get("nextStep")).isNull();
+                null, null, null).get("nextStep")).isNull();
 
         counted.camel_write_file(agent, null, dir.toString(), "application.properties", "a=b\n", null);
-        assertThat(counted.camel_catalog_doc(agent, "timer", null, null, null, null, null, null, null, null, null)
+        assertThat(counted.camel_catalog_doc(agent, "timer", null, null, null, null, null, null, null, null, null, null)
                 .get("nextStep")).as("counted from zero after the write").isNull();
     }
 
@@ -307,9 +329,11 @@ class AuthoringToolsTest {
         counted.repeatedCalls = new RepeatedCallSessions();
         McpConnection agent = connection("agent-1");
 
-        JsonObject first = counted.camel_catalog_doc(agent, "kafak", null, null, null, null, null, null, null, null, null);
-        counted.camel_catalog_doc(agent, "kafak", null, null, null, null, null, null, null, null, null);
-        JsonObject third = counted.camel_catalog_doc(agent, "kafak", null, null, null, null, null, null, null, null, null);
+        JsonObject first
+                = counted.camel_catalog_doc(agent, "kafak", null, null, null, null, null, null, null, null, null, null);
+        counted.camel_catalog_doc(agent, "kafak", null, null, null, null, null, null, null, null, null, null);
+        JsonObject third
+                = counted.camel_catalog_doc(agent, "kafak", null, null, null, null, null, null, null, null, null, null);
 
         assertThat(first.getString("error")).contains("kafak");
         assertThat(third.getBoolean("repeated")).isTrue();
@@ -326,16 +350,16 @@ class AuthoringToolsTest {
         counted.repeatedCalls = new RepeatedCallSessions();
         McpConnection agent = connection("agent-1");
         for (int i = 0; i < 3; i++) {
-            counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null);
+            counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null, null);
         }
 
         assertThatThrownBy(
-                () -> counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null))
+                () -> counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageStartingWith("Not answered again: you asked camel_catalog_doc this 4 times")
                 .hasMessageContaining("Your next call should be camel_write_file or camel_edit_file");
         // another question is answered in full
-        assertThat(counted.camel_catalog_doc(agent, "timer", null, null, null, null, null, null, null, null, null)
+        assertThat(counted.camel_catalog_doc(agent, "timer", null, null, null, null, null, null, null, null, null, null)
                 .get("repeated")).isNull();
     }
 
@@ -345,9 +369,9 @@ class AuthoringToolsTest {
         counted.repeatedCalls = new RepeatedCallSessions();
         McpConnection agent = connection("agent-1");
 
-        JsonObject first = counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null);
-        JsonObject second = counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null);
-        JsonObject third = counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null);
+        JsonObject first = counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null, null);
+        JsonObject second = counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null, null);
+        JsonObject third = counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null, null);
 
         assertThat(first.get("repeated")).isNull();
         assertThat(second).isEqualTo(first);
@@ -360,9 +384,10 @@ class AuthoringToolsTest {
         assertThat(third.toJson().length()).isLessThan(first.toJson().length() / 4);
 
         // another question, or another connection, is answered in full
-        assertThat(counted.camel_catalog_doc(agent, "timer", null, null, null, null, null, null, null, null, null)
+        assertThat(counted.camel_catalog_doc(agent, "timer", null, null, null, null, null, null, null, null, null, null)
                 .get("repeated")).isNull();
-        assertThat(counted.camel_catalog_doc(connection("agent-2"), "sql", null, null, null, null, null, null, null, null, null)
+        assertThat(counted
+                .camel_catalog_doc(connection("agent-2"), "sql", null, null, null, null, null, null, null, null, null, null)
                 .get("repeated")).isNull();
     }
 
@@ -449,8 +474,9 @@ class AuthoringToolsTest {
         Map<String, String> args = AuthoringTools.args("name", "timer", "kind", "", "limit", 3, "dev", true, "x", null);
         assertThat(args).containsExactly(Map.entry("name", "timer"), Map.entry("limit", "3"), Map.entry("dev", "true"));
         // a blank kind means auto-detect, not "a kind called nothing"
-        assertThat(tools.camel_catalog_doc(null, "timer", "", "", null, null, null, "", "period", null, "").getString("kind"))
+        assertThat(tools.camel_catalog_doc(null, "timer", "", "", null, null, null, "", "period", null, "", null)
+                .getString("kind"))
                 .isEqualTo("component");
-        assertThat(tools.camel_catalog_find(null, "mqtt", "", null, "").getInteger("count")).isGreaterThan(0);
+        assertThat(tools.camel_catalog_find(null, "mqtt", "", "", null, "", "").getInteger("count")).isGreaterThan(0);
     }
 }

@@ -32,6 +32,7 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.apache.camel.dsl.jbang.run.RunProfileProperties;
@@ -53,12 +54,23 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
  */
 public final class KameletDefinitions {
 
-    /** A Kamelet, its properties, and its data types (spec.dataTypes). */
+    /**
+     * A Kamelet, its properties, its data types (spec.dataTypes), and what the catalog says of it beside: the support
+     * level and the dependencies.
+     */
     public record Definition(String name, String type, String title, String description, String source,
-            List<Property> properties, List<KameletDataTypeModel> dataTypes) {
+            List<Property> properties, List<KameletDataTypeModel> dataTypes, String supportLevel,
+            List<String> dependencies) {
 
         public Definition {
             dataTypes = dataTypes != null ? List.copyOf(dataTypes) : List.of();
+            dependencies = dependencies != null ? List.copyOf(dependencies) : List.of();
+        }
+
+        /** Without a support level and dependencies. */
+        public Definition(String name, String type, String title, String description, String source,
+                          List<Property> properties, List<KameletDataTypeModel> dataTypes) {
+            this(name, type, title, description, source, properties, dataTypes, null, List.of());
         }
 
         /** Without data types. */
@@ -92,13 +104,21 @@ public final class KameletDefinitions {
 
     /** A property of a Kamelet. */
     public record Property(String name, boolean required, String type, String defaultValue, String description,
-            List<String> enumValues) {
+            List<String> enumValues, String example) {
+
+        /** Without an example. */
+        public Property(String name, boolean required, String type, String defaultValue, String description,
+                        List<String> enumValues) {
+            this(name, required, type, defaultValue, description, enumValues, null);
+        }
     }
 
     private static final Map<String, Map<String, Definition>> CATALOGS = new ConcurrentHashMap<>();
     private static volatile Map<String, Definition> testCatalog;
     private static final Map<String, Map<String, Definition>> TEST_CATALOGS = new ConcurrentHashMap<>();
     private static final Map<String, AtomicInteger> TEST_LOOKUPS = new ConcurrentHashMap<>();
+
+    private static volatile Function<String, Map<String, Object>> testLoader;
 
     private KameletDefinitions() {
     }
@@ -153,7 +173,8 @@ public final class KameletDefinitions {
         if (version == null) {
             return Map.of();
         }
-        return CATALOGS.computeIfAbsent(version, KameletDefinitions::loadCatalog);
+        Map<String, Definition> answer = CATALOGS.computeIfAbsent(version, KameletDefinitions::loadCatalog);
+        return answer != null ? answer : Map.of();
     }
 
     /**
@@ -216,15 +237,25 @@ public final class KameletDefinitions {
         return lookups != null ? lookups.get() : 0;
     }
 
+    /** What reads the Kamelets of a version instead of the download, for tests; null for the download. */
+    static void setTestLoader(Function<String, Map<String, Object>> loader) {
+        testLoader = loader;
+    }
+
+    /** The Kamelets of a version, or null when the catalog cannot be read, so that nothing is cached. */
     private static Map<String, Definition> loadCatalog(String version) {
         Map<String, Definition> answer = new LinkedHashMap<>();
         try {
-            for (Object o : KameletCatalogHelper.loadKamelets(version, null).values()) {
+            Function<String, Map<String, Object>> loader = testLoader;
+            Map<String, Object> kamelets
+                    = loader != null ? loader.apply(version) : KameletCatalogHelper.loadKamelets(version, null);
+            for (Object o : kamelets.values()) {
                 KameletModel km = KameletCatalogHelper.createModel(o, true);
                 answer.put(km.name, of(km, "the Kamelet catalog " + version));
             }
         } catch (Exception e) {
             // no catalog: the tools say nothing about Kamelets rather than the wrong thing
+            return null;
         }
         return answer;
     }
@@ -241,10 +272,11 @@ public final class KameletDefinitions {
             for (KameletOptionModel om : km.properties.values()) {
                 props.add(new Property(
                         om.name, om.required, om.type, om.defaultValue, om.description,
-                        om.enumValues != null ? om.enumValues : List.of()));
+                        om.enumValues != null ? om.enumValues : List.of(), om.example));
             }
         }
-        return new Definition(km.name, km.type, null, km.description, source, props, km.dataTypes);
+        return new Definition(
+                km.name, km.type, null, km.description, source, props, km.dataTypes, km.supportLevel, km.dependencies);
     }
 
     /** The project's own Kamelets: the *.kamelet.yaml files of the directory and its subdirectories. */

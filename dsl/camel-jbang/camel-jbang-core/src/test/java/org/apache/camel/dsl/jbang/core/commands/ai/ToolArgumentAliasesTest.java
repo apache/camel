@@ -150,16 +150,11 @@ class ToolArgumentAliasesTest {
 
         assertThat(resolved.missing()).isEmpty();
         assertThat(resolved.note())
-                .isEqualTo("ignored: bogus; camel_catalog_find takes term (required), kind, limit, camelVersion");
+                .isEqualTo("ignored: bogus; camel_catalog_find takes term, kind, type, limit, kameletsVersion, camelVersion");
     }
 
     @Test
     void aMissingArgumentIsAnsweredWithTheArgumentsOfTheTool() {
-        ToolArgumentAliases.Resolved<Object> unknown = resolve("camel_catalog_find", "q", "mqtt");
-        assertThat(unknown.missing()).containsExactly("term");
-        assertThat(unknown.missingMessage())
-                .isEqualTo("camel_catalog_find takes term (required), kind, limit, camelVersion; got q");
-
         ToolArgumentAliases.Resolved<Object> none = resolve("get_example_file");
         assertThat(none.missing()).containsExactly("example", "file");
         assertThat(none.missingMessage()).isEqualTo("get_example_file takes example (required), file (required);"

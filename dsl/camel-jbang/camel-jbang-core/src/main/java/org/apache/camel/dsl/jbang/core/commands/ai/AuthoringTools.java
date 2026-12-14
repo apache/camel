@@ -118,10 +118,17 @@ public final class AuthoringTools {
     private AuthoringTools() {
     }
 
+    /** The Kamelets release asked for, or the one the project runs with. */
+    private static String kameletsVersion(ToolContext ctx, Map<String, String> args) {
+        String version = args.get("kameletsVersion");
+        return version != null && !version.isBlank()
+                ? version : KameletDefinitions.projectVersion(ctx.projectDirectory());
+    }
+
     /** Registers the authoring tools; called once by the {@link ToolRegistry}. */
     static void register(Consumer<ToolDescriptor> registry) {
         registry.accept(tool("camel_catalog_doc",
-                "Catalog documentation of a component, data format, language, EIP, Kamelet, built-in bean or the Java API: description, options, Maven coordinates, the URI rules of a component; for simple its functions and operators (optionsFilter narrows them). endpoint validates a URI. A full key such as camel.server.port lists its application.properties group. name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its actions; name=rest-dsl the Rest DSL pages of the user manual.")
+                "Catalog documentation of a component, data format, language, EIP, Kamelet, built-in bean or the Java API: description, options, Maven coordinates, the URI rules of a component; for simple its functions and operators. endpoint validates a URI. A full key such as camel.server.port lists its application.properties group. name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its actions; name=rest-dsl the Rest DSL pages of the user manual.")
                 .param("name", "string",
                         "Name, e.g. kafka, json (a data format by its YAML name or artifact), simple, timer, choice, split, Exchange, rest-dsl, citrus-test",
                         false)
@@ -136,6 +143,7 @@ public final class AuthoringTools {
                 .param("docPage", "string", CatalogDocs.DOC_PAGE_DESC, false)
                 .param("optionsFilter", "string", CatalogDocs.OPTIONS_FILTER_DESC, false)
                 .param("limit", "integer", CatalogDocs.OPTIONS_LIMIT_DESC, false)
+                .param("kameletsVersion", "string", "Default: the project's", false)
                 .param("camelVersion", "string", VERSION_DESC, false)
                 .core(true)
                 .deterministic(true)
@@ -157,20 +165,21 @@ public final class AuthoringTools {
                     return withVersionNote(CatalogDocs.catalogDoc(catalog, args.get("name"), args.get("endpoint"),
                             args.get("kind"), args.get("optionsFilter"), args.get("includeOptions"),
                             bool(args, "includeHeaders", false), bool(args, "includeDoc", false),
-                            args.get("docPage"), integer(args, "limit", -1),
-                            KameletDefinitions.projectVersion(ctx.projectDirectory())), versionNote).toJson();
+                            args.get("docPage"), integer(args, "limit", -1), kameletsVersion(ctx, args)),
+                            versionNote).toJson();
                 }));
 
         registry.accept(tool("camel_catalog_find",
-                "Finds Camel components, data formats, languages, EIPs and Kamelets by a protocol, product, alias or other term "
-                                                   + "that is not the exact name (mqtt, s3, snowflake, csv, fan-out, dedup): best "
-                                                   + "match first with title and description. camel_catalog_doc then gives the "
-                                                   + "options of one.")
-                .param("term", "string", "What to look for, e.g. mqtt, s3, database, csv, fan-out", true)
+                "Finds Camel components, data formats, languages, EIPs and Kamelets by a term that is not the exact name "
+                                                   + "(protocol, product, alias), best match first. camel_catalog_doc then "
+                                                   + "gives its options.")
+                .param("term", "string", "e.g. mqtt, s3, csv, fan-out; omit to list Kamelets", false)
                 .param("kind", "string",
-                        "component, dataformat, language, eip, kamelet or bean (default: all); bean with an interface name such as AggregationStrategy lists the built-in implementations",
+                        "component, dataformat, language, eip, kamelet or bean (default: all); bean + an interface such as AggregationStrategy lists implementations",
                         false)
-                .param("limit", "integer", "Maximum matches per kind (default 10)", false)
+                .param("type", "string", "Kamelets only: source, sink or action", false)
+                .param("limit", "integer", "Maximum matches (default 10, listing 50)", false)
+                .param("kameletsVersion", "string", "Default: the project's", false)
                 .param("camelVersion", "string", VERSION_DESC, false)
                 .core(true)
                 .deterministic(true)
@@ -179,7 +188,7 @@ public final class AuthoringTools {
                 .executor((ctx, args) -> {
                     String versionNote = applyVersion(ctx, args);
                     return withVersionNote(CatalogDocs.find(ctx.catalog(), args.get("term"), args.get("kind"),
-                            integer(args, "limit", 10), KameletDefinitions.projectVersion(ctx.projectDirectory())),
+                            integer(args, "limit", 0), kameletsVersion(ctx, args), args.get("type")),
                             versionNote).toJson();
                 }));
 

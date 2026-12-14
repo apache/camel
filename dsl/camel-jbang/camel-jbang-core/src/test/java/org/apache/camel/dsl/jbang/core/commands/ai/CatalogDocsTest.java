@@ -18,12 +18,14 @@ package org.apache.camel.dsl.jbang.core.commands.ai;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.yaml.validator.YamlValidator;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
@@ -1111,5 +1113,100 @@ class CatalogDocsTest {
         assertNotNull(yaml, option.toJson());
         int comment = yaml.indexOf("  # ");
         return comment > 0 ? yaml.substring(0, comment) : yaml;
+    }
+
+    private static void kameletCatalogOfTwo() {
+        Map<String, KameletDefinitions.Definition> kamelets = new LinkedHashMap<>();
+        kamelets.put("b-sink", new KameletDefinitions.Definition(
+                "b-sink", "sink", null, "Sends to a broker", "the Kamelet catalog test",
+                List.of(new KameletDefinitions.Property(
+                        "brokers", true, "string", null, "The brokers", List.of(), "host:9092")),
+                List.of(), "Stable", List.of("camel:kafka")));
+        kamelets.put("a-source", new KameletDefinitions.Definition(
+                "a-source", "source", null, "Reads from a broker", "the Kamelet catalog test", List.of()));
+        KameletDefinitions.setTestCatalog(kamelets);
+    }
+
+    /** CAMEL-28346: the list camel_catalog_kamelets gave. */
+    @Test
+    void kameletsAreListedWithoutATerm() {
+        kameletCatalogOfTwo();
+        try {
+            JsonObject r = CatalogDocs.find(new DefaultCamelCatalog(), null, "kamelet", 0, null, null);
+            assertEquals(2, r.getInteger("total"));
+            JsonObject first = (JsonObject) r.getCollection("matches").iterator().next();
+            assertEquals("a-source", first.getString("name"));
+        } finally {
+            KameletDefinitions.setTestCatalog(null);
+        }
+    }
+
+    @Test
+    void kameletsAreFilteredByTypeAndLimited() {
+        kameletCatalogOfTwo();
+        try {
+            JsonObject r = CatalogDocs.find(new DefaultCamelCatalog(), null, null, 1, null, "sink");
+            assertEquals(1, r.getInteger("total"));
+            assertTrue(r.toJson().contains("b-sink"), r.toJson());
+            assertTrue(r.toJson().contains("Stable"), r.toJson());
+            assertFalse(r.toJson().contains("a-source"), r.toJson());
+        } finally {
+            KameletDefinitions.setTestCatalog(null);
+        }
+    }
+
+    @Test
+    void theTotalOfAKameletSearchIsBeyondTheLimit() {
+        kameletCatalogOfTwo();
+        try {
+            JsonObject r = CatalogDocs.find(new DefaultCamelCatalog(), "broker", "kamelet", 1, null, null);
+            assertEquals(2, r.getInteger("total"));
+            assertEquals(1, r.getCollection("matches").size());
+        } finally {
+            KameletDefinitions.setTestCatalog(null);
+        }
+    }
+
+    @Test
+    void typeWithAnotherKindIsAnError() {
+        String json = CatalogDocs.find(new DefaultCamelCatalog(), "x", "component", 0, null, "sink").toJson();
+        assertTrue(json.contains("'type' is for kind=kamelet"), json);
+    }
+
+    @Test
+    void aTermIsStillRequiredForOtherKinds() {
+        String json = CatalogDocs.find(new DefaultCamelCatalog(), null, "component", 0, null, null).toJson();
+        assertTrue(json.contains("'term' parameter is required"), json);
+    }
+
+    @Test
+    void kameletDocHasSupportLevelDependenciesAndExample() {
+        kameletCatalogOfTwo();
+        try {
+            String json = CatalogDocs.kameletDoc(KameletDefinitions.catalog().get("b-sink")).toJson();
+            assertTrue(json.contains("\"supportLevel\":\"Stable\""), json);
+            assertTrue(json.contains("camel:kafka"), json);
+            assertTrue(json.contains("\"example\":\"host:9092\""), json);
+        } finally {
+            KameletDefinitions.setTestCatalog(null);
+        }
+    }
+
+    /** CAMEL-28346: offline is not the same as no such Kamelet. */
+    @Test
+    void anUnloadableKameletCatalogIsSaid() {
+        KameletDefinitions.setTestCatalog("9.9.9-test", Map.of());
+        try {
+            CamelCatalog catalog = new DefaultCamelCatalog();
+            String found = CatalogDocs.find(catalog, null, "kamelet", 0, "9.9.9-test", null).toJson();
+            String doc = CatalogDocs.catalogDoc(catalog, "log-sink", null, "kamelet", null, null, false, false, null, -1,
+                    "9.9.9-test").toJson();
+            for (String json : List.of(found, doc)) {
+                assertTrue(json.contains("could not be loaded"), json);
+                assertTrue(json.contains("9.9.9-test"), json);
+            }
+        } finally {
+            KameletDefinitions.setTestCatalog("9.9.9-test", null);
+        }
     }
 }

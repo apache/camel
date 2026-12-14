@@ -618,6 +618,9 @@ public final class CatalogDocs {
                 return kameletDoc(def, catalog);
             }
             if (kind != null) {
+                if (kamelets.isEmpty()) {
+                    return kameletCatalogNotLoaded(kameletsVersion);
+                }
                 JsonObject err = notFound("Kamelet", name, KameletDefinitions.suggest(name, kamelets.keySet(), 5));
                 String version = KameletDefinitions.catalogVersion(kameletsVersion);
                 if (version != null) {
@@ -711,6 +714,42 @@ public final class CatalogDocs {
         return null;
     }
 
+    private static JsonObject kameletMatch(KameletDefinitions.Definition def) {
+        JsonObject o = summary("kamelet", def.name(), def.title() != null ? def.title() : def.name(),
+                def.description(), null);
+        if (def.type() != null) {
+            o.put("type", def.type());
+        }
+        if (def.supportLevel() != null) {
+            o.put("supportLevel", def.supportLevel());
+        }
+        o.put("uri", "kamelet:" + def.name());
+        return o;
+    }
+
+    /** The Kamelets of the catalog by name, of one type when given. */
+    private static JsonObject listKamelets(int max, String kameletsVersion, String type) {
+        List<KameletDefinitions.Definition> all = KameletDefinitions.catalog(kameletsVersion).values().stream()
+                .filter(d -> type == null || type.equalsIgnoreCase(d.type()))
+                .sorted((a, b) -> a.name().compareToIgnoreCase(b.name()))
+                .toList();
+        JsonObject result = new JsonObject();
+        result.put("total", all.size());
+        JsonArray matches = new JsonArray();
+        all.stream().limit(max).forEach(d -> matches.add(kameletMatch(d)));
+        result.put("matches", matches);
+        String version = KameletDefinitions.catalogVersion(kameletsVersion);
+        if (version != null) {
+            result.put("kameletsVersion", version);
+        }
+        return result;
+    }
+
+    private static JsonObject kameletCatalogNotLoaded(String kameletsVersion) {
+        String version = KameletDefinitions.catalogVersion(kameletsVersion);
+        return error("The Kamelet catalog" + (version != null ? " " + version : "") + " could not be loaded");
+    }
+
     /**
      * The Kamelets of the catalog whose name has the term, then those whose description has it as whole words: kamelet
      * log is not the description of jira-add-comment-sink, which says the Kamelet logs in with an account.
@@ -758,6 +797,12 @@ public final class CatalogDocs {
             result.put("description", def.description());
         }
         result.put("from", def.source());
+        if (def.supportLevel() != null) {
+            result.put("supportLevel", def.supportLevel());
+        }
+        if (!def.dependencies().isEmpty()) {
+            result.put("dependencies", new JsonArray(def.dependencies()));
+        }
         StringBuilder params = new StringBuilder();
         for (KameletDefinitions.Property p : def.properties()) {
             if (p.required() && p.defaultValue() == null) {
@@ -786,6 +831,9 @@ public final class CatalogDocs {
             }
             if (p.description() != null) {
                 o.put("description", p.description());
+            }
+            if (p.example() != null) {
+                o.put("example", p.example());
             }
             props.add(o);
         }
@@ -1445,8 +1493,31 @@ public final class CatalogDocs {
      * (camel.jbang.kameletsVersion, CAMEL-27762); null for the one of the Camel CLI.
      */
     public static JsonObject find(CamelCatalog catalog, String term, String kind, int limit, String kameletsVersion) {
+        return find(catalog, term, kind, limit, kameletsVersion, null);
+    }
+
+    /**
+     * The same, with the Kamelets of one type only (source, sink or action). Kamelets can also be listed without a
+     * term.
+     */
+    public static JsonObject find(
+            CamelCatalog catalog, String term, String kind, int limit, String kameletsVersion, String type) {
+        String kameletType = type != null && !type.isBlank() ? type.trim() : null;
+        if (kameletType != null) {
+            if (kind != null && !"kamelet".equals(kind)) {
+                return error("'type' is for kind=kamelet, not kind=" + kind);
+            }
+            kind = "kamelet";
+        }
+        boolean kameletsOnly = "kamelet".equals(kind);
+        if (kameletsOnly && KameletDefinitions.catalog(kameletsVersion).isEmpty()) {
+            return kameletCatalogNotLoaded(kameletsVersion);
+        }
         if (term == null || term.isBlank()) {
-            return error("'term' parameter is required");
+            if (kameletsOnly) {
+                return listKamelets(limit > 0 ? limit : 50, kameletsVersion, kameletType);
+            }
+            return error("'term' parameter is required (only kind=kamelet lists without one)");
         }
         int max = limit > 0 ? limit : 10;
         JsonObject result = new JsonObject();
@@ -1542,15 +1613,15 @@ public final class CatalogDocs {
             int byName = kamelets.get(0).size();
             List<KameletDefinitions.Definition> all = new ArrayList<>(kamelets.get(0));
             all.addAll(kamelets.get(1));
+            if (kameletType != null) {
+                byName = (int) kamelets.get(0).stream().filter(d -> kameletType.equalsIgnoreCase(d.type())).count();
+                all.removeIf(d -> !kameletType.equalsIgnoreCase(d.type()));
+            }
+            if (kameletsOnly) {
+                result.put("total", all.size());
+            }
             for (int i = 0; i < all.size() && i < maxKamelets; i++) {
-                KameletDefinitions.Definition def = all.get(i);
-                JsonObject o = summary("kamelet", def.name(), def.title() != null ? def.title() : def.name(),
-                        def.description(), null);
-                if (def.type() != null) {
-                    o.put("type", def.type());
-                }
-                o.put("uri", "kamelet:" + def.name());
-                matches.add(o);
+                matches.add(kameletMatch(all.get(i)));
                 if (i < byName) {
                     named++;
                 }
