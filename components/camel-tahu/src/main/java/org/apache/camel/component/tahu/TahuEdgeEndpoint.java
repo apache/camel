@@ -194,7 +194,13 @@ public class TahuEdgeEndpoint extends TahuDefaultEndpoint implements HeaderFilte
     }
 
     public List<String> getDeviceIdList() {
-        return Arrays.asList(deviceIds.split(","));
+        if (ObjectHelper.isEmpty(deviceIds)) {
+            return List.of();
+        }
+        return Arrays.stream(deviceIds.split(","))
+                .map(String::trim)
+                .filter(deviceId -> !deviceId.isEmpty())
+                .toList();
     }
 
     public SparkplugBPayloadMap getMetricDataTypePayloadMap() {
