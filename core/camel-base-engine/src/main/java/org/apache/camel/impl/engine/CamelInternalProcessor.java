@@ -252,9 +252,58 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
         }
     }
 
+    private void finishAfterAdvice(CamelInternalTask task, Exchange exchange, AsyncCallback originalCallback) {
+        try {
+            AdviceIterator.runAfterTasks(advices, task.getStates(), exchange);
+        } finally {
+            // ----------------------------------------------------------
+            // CAMEL END USER - DEBUG ME HERE +++ START +++
+            // ----------------------------------------------------------
+            // callback must be called
+            if (originalCallback != null) {
+                reactiveExecutor.schedule(originalCallback);
+            }
+            // ----------------------------------------------------------
+            // CAMEL END USER - DEBUG ME HERE +++ END +++
+            // ----------------------------------------------------------
+
+            // task is done so reset
+            if (taskFactory != null) {
+                taskFactory.release(task);
+            }
+        }
+    }
+
     /**
-     * Callback task to process the advices after processing.
+     * A non-pooled callback for steps that need neither per-advice state nor a guard against a throwing processor.
      */
+    private final class StatelessTask implements CamelInternalTask {
+        private Exchange exchange;
+        private AsyncCallback originalCallback;
+
+        @Override
+        public void prepare(Exchange exchange, AsyncCallback originalCallback) {
+            this.exchange = exchange;
+            this.originalCallback = originalCallback;
+        }
+
+        @Override
+        public Object[] getStates() {
+            return EMPTY_STATES;
+        }
+
+        @Override
+        public void reset() {
+            exchange = null;
+            originalCallback = null;
+        }
+
+        @Override
+        public void done(boolean doneSync) {
+            finishAfterAdvice(this, exchange, originalCallback);
+        }
+    }
+
     private final class AsyncAfterTask implements CamelInternalTask {
 
         private final Object[] states;
@@ -263,8 +312,8 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
         // only when catchProcessorThrows: n while the callback of call n of the processor with this task is still to
         // come, and -n once call n is settled (0 before the first call). The callback (done) and the takeover of a
         // processor that throws before it calls the callback compete for it (compareAndSet from n to -n), so the
-        // exchange is continued exactly once. The calls are numbered, as this task is reused when tasks are pooled. One
-        // int field, not an object per call, as this task runs every step (the field fits in the padding of the task)
+        // exchange is continued exactly once. The calls are numbered because pooled tasks are reused. The counter
+        // fits in the padding with 12-byte object headers, but increases the size with compact headers.
         volatile int awaited;
 
         private AsyncAfterTask(Object[] states) {
@@ -314,25 +363,7 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
                     return;
                 }
             }
-            try {
-                AdviceIterator.runAfterTasks(advices, states, exchange);
-            } finally {
-                // ----------------------------------------------------------
-                // CAMEL END USER - DEBUG ME HERE +++ START +++
-                // ----------------------------------------------------------
-                // callback must be called
-                if (originalCallback != null) {
-                    reactiveExecutor.schedule(originalCallback);
-                }
-                // ----------------------------------------------------------
-                // CAMEL END USER - DEBUG ME HERE +++ END +++
-                // ----------------------------------------------------------
-
-                // task is done so reset
-                if (taskFactory != null) {
-                    taskFactory.release(this);
-                }
-            }
+            finishAfterAdvice(this, exchange, originalCallback);
         }
 
         /**
@@ -405,16 +436,17 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
             return processShutdown(exchange, originalCallback);
         }
 
-        Object[] states;
-
-        // create internal callback which will execute the advices in reverse order when done
-        AsyncAfterTask afterTask = taskFactory != null ? (AsyncAfterTask) taskFactory.acquire() : null;
-        if (afterTask == null) {
-            states = statefulAdvices > 0 ? new Object[statefulAdvices] : EMPTY_STATES;
-            afterTask = new AsyncAfterTask(states);
+        // A pool miss still needs a full task because it will be released to the pool on completion.
+        CamelInternalTask afterTask;
+        if (taskFactory == null && statefulAdvices == 0 && !catchProcessorThrows) {
+            afterTask = new StatelessTask();
         } else {
-            states = afterTask.getStates();
+            afterTask = taskFactory != null ? taskFactory.acquire() : null;
+            if (afterTask == null) {
+                afterTask = new AsyncAfterTask(statefulAdvices > 0 ? new Object[statefulAdvices] : EMPTY_STATES);
+            }
         }
+        Object[] states = afterTask.getStates();
         afterTask.prepare(exchange, originalCallback);
 
         // optimise to use object array for states, and only for the number of advices that keep state
@@ -470,9 +502,10 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
         return true;
     }
 
-    private boolean processNonTransacted(Exchange exchange, AsyncAfterTask afterTask) {
+    private boolean processNonTransacted(Exchange exchange, CamelInternalTask afterTask) {
         // read while this call owns the task: once the callback is called, the task may be released and reused
-        final int call = catchProcessorThrows ? afterTask.awaited : 0;
+        final AsyncAfterTask guarded = catchProcessorThrows ? (AsyncAfterTask) afterTask : null;
+        final int call = guarded != null ? guarded.awaited : 0;
         final AsyncCallback async = beforeProcess(exchange, afterTask);
 
         // ----------------------------------------------------------
@@ -491,7 +524,7 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
         } catch (Throwable e) {
             // a Throwable, not only an Exception, as in the other fixes of this kind (SimpleTask, RedeliveryTask,
             // NoErrorHandler): an Error such as NoClassDefFoundError thrown before the callback would also hang
-            if (!catchProcessorThrows || afterTask.awaited != call) {
+            if (guarded == null || guarded.awaited != call) {
                 // an error handler around the processor handles it, or the callback was called before the exception was
                 // thrown and continued the exchange (this task may already be released): leave the exception to the
                 // caller, as before
@@ -502,7 +535,7 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
             // reactive executor, after the work already queued there, so a callback that the processor handed on and
             // that this queued work calls still comes first and continues the exchange (a callback that only work
             // queued after the takeover calls loses to it, and is ignored)
-            reactiveExecutor.schedule(() -> afterTask.takeOver(call, e));
+            reactiveExecutor.schedule(() -> guarded.takeOver(call, e));
             sync = false;
         }
         if (!sync) {
