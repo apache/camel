@@ -16,9 +16,10 @@
  */
 package org.apache.camel.component.file.cluster;
 
+import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -30,6 +31,7 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.impl.cluster.ClusteredRoutePolicy;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
@@ -41,12 +43,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public final class FileLockClusteredRoutePolicyTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(FileLockClusteredRoutePolicyTest.class);
     private static final List<String> CLIENTS = List.of("0", "1", "2");
-    private static final List<String> RESULTS = new ArrayList<>();
-    private static final ScheduledExecutorService SCHEDULER = Executors.newScheduledThreadPool(CLIENTS.size());
-    private static final CountDownLatch LATCH = new CountDownLatch(CLIENTS.size());
+
+    // Instance state, so that a rerun of the test does not reuse the executor shut down by the previous attempt, and
+    // the nodes (each of them written by its own thread) can add their result concurrently.
+    private List<String> results;
+    private ScheduledExecutorService scheduler;
+    private CountDownLatch latch;
 
     @TempDir
-    private static Path tempDir;
+    private Path tempDir;
+
+    @BeforeEach
+    public void init() {
+        results = new CopyOnWriteArrayList<>();
+        scheduler = Executors.newScheduledThreadPool(CLIENTS.size());
+        latch = new CountDownLatch(CLIENTS.size());
+    }
 
     // ************************************
     // Test
@@ -55,21 +67,27 @@ public final class FileLockClusteredRoutePolicyTest {
     @Test
     public void test() throws Exception {
         for (String id : CLIENTS) {
-            SCHEDULER.submit(() -> run(id));
+            scheduler.submit(() -> run(id));
         }
 
-        LATCH.await(1, TimeUnit.MINUTES);
-        SCHEDULER.shutdownNow();
+        // The nodes take the leadership one after the other, and every one of them needs several events: this takes
+        // a long time on a loaded machine, and it only costs time when the test fails.
+        boolean completed = latch.await(5, TimeUnit.MINUTES);
+        scheduler.shutdownNow();
+        // wait for the nodes to release their locks and files before the temp directory is deleted
+        scheduler.awaitTermination(30, TimeUnit.SECONDS);
 
-        assertEquals(CLIENTS.size(), RESULTS.size());
-        assertTrue(RESULTS.containsAll(CLIENTS));
+        assertTrue(completed, "Not all the nodes completed, results: " + results);
+        assertEquals(CLIENTS.size(), results.size());
+        assertTrue(results.containsAll(CLIENTS));
     }
 
     // ************************************
     // Run a Camel node
     // ************************************
 
-    private static void run(String id) {
+    private void run(String id) {
+        DefaultCamelContext context = new DefaultCamelContext();
         try {
             int events = ThreadLocalRandom.current().nextInt(2, 6);
             CountDownLatch contextLatch = new CountDownLatch(events);
@@ -80,7 +98,6 @@ public final class FileLockClusteredRoutePolicyTest {
             service.setAcquireLockDelay(1, TimeUnit.SECONDS);
             service.setAcquireLockInterval(1, TimeUnit.SECONDS);
 
-            DefaultCamelContext context = new DefaultCamelContext();
             context.disableJMX();
             context.getCamelContextExtension().setName("context-" + id);
             context.addService(service);
@@ -103,13 +120,20 @@ public final class FileLockClusteredRoutePolicyTest {
             contextLatch.await();
 
             LOGGER.debug("Shutting down node {}", id);
-            RESULTS.add(id);
+            results.add(id);
 
             context.stop();
-
-            LATCH.countDown();
         } catch (Exception e) {
             LOGGER.warn("{}", e.getMessage(), e);
+        } finally {
+            // Also when the node failed: the test then fails fast on the missing result instead of waiting
+            latch.countDown();
+            // Also when the test gave up and interrupted the node: a context left started keeps the file lock
+            try {
+                context.close();
+            } catch (IOException e) {
+                LOGGER.warn("{}", e.getMessage(), e);
+            }
         }
     }
 }

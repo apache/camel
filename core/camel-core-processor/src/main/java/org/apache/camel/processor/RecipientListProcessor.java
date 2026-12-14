@@ -220,6 +220,7 @@ public class RecipientListProcessor extends MulticastProcessor {
         this.producerCache = producerCache;
     }
 
+    @Override
     public int getCacheSize() {
         return cacheSize;
     }

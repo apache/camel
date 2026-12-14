@@ -296,6 +296,7 @@ public class ChoiceDefinition extends NoOutputDefinition<ChoiceDefinition> {
         return null;
     }
 
+    @Override
     public OtherwiseDefinition findMatchingOtherwise(String id) {
         if (otherwise != null) {
             for (ProcessorDefinition<?> out : otherwise.getOutputs()) {

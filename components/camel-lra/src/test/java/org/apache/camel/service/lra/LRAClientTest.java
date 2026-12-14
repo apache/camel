@@ -88,6 +88,7 @@ public class LRAClientTest extends CamelTestSupport {
         LRASagaService sagaService = new LRASagaService();
         applyMockProperties(sagaService);
         LRAClient client = new LRAClient(sagaService) {
+            @Override
             protected HttpRequest.Builder prepareRequest(URI uri, Exchange exchange) {
                 throw new ExchangeRuntimeException(exchange);
             }
@@ -102,6 +103,7 @@ public class LRAClientTest extends CamelTestSupport {
         LRASagaService sagaService = new LRASagaService();
         applyMockProperties(sagaService);
         LRAClient client = new LRAClient(sagaService) {
+            @Override
             protected HttpRequest.Builder prepareRequest(URI uri, Exchange exchange) {
                 throw new ExchangeRuntimeException(exchange);
             }
@@ -117,6 +119,7 @@ public class LRAClientTest extends CamelTestSupport {
         LRASagaService sagaService = new LRASagaService();
         applyMockProperties(sagaService);
         LRAClient client = new LRAClient(sagaService) {
+            @Override
             protected HttpRequest.Builder prepareRequest(URI uri, Exchange exchange) {
                 throw new ExchangeRuntimeException(exchange);
             }

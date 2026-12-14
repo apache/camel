@@ -114,10 +114,12 @@ public class HttpOAuth2AuthenticationTest extends BaseHttpTest {
 
     }
 
+    @Override
     protected void assertHeaders(Map<String, Object> headers) {
         assertEquals(HttpStatus.SC_OK, headers.get(Exchange.HTTP_RESPONSE_CODE));
     }
 
+    @Override
     protected String getExpectedContent() {
         return "";
     }

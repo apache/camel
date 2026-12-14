@@ -669,7 +669,7 @@ public class MigrationData {
         Matcher m = VERSION_PATTERN.matcher(version.trim());
         if (!m.lookingAt()) {
             throw new IllegalArgumentException(
-                    name + " must be a Camel version such as 2.25 or 4.22.1, got: " + version);
+                    name + " must be a Camel version (<major>.<minor> or <major>.<minor>.<patch>), got: " + version);
         }
         return new int[] {
                 Integer.parseInt(m.group(1)),

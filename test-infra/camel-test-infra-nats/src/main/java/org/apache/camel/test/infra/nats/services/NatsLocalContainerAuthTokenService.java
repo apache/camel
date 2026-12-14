@@ -23,6 +23,7 @@ import org.testcontainers.containers.wait.strategy.Wait;
 public class NatsLocalContainerAuthTokenService extends NatsLocalContainerService implements NatsService {
     public static final String TOKEN = "!admin23456";
 
+    @Override
     protected GenericContainer initContainer(String imageName, String containerName) {
         GenericContainer container = super.initContainer(imageName, containerName);
 

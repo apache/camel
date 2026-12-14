@@ -44,6 +44,7 @@ public class ArangoCollectionFindByKeyIT extends BaseArangoDb {
     private BaseDocument myObject;
 
     @ContextFixture
+    @Override
     public void createCamelContext(CamelContext ctx) {
         super.createCamelContext(ctx);
 

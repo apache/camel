@@ -44,6 +44,7 @@ public class DefaultCamelContextEndpointCacheTest extends ContextTestSupport {
                     return null;
                 }
 
+                @Override
                 public boolean isSingleton() {
                     return true;
                 }

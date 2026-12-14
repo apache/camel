@@ -107,6 +107,7 @@ public class MailConsumerAuthenticatorTest {
             this.password = password;
         }
 
+        @Override
         public PasswordAuthentication getPasswordAuthentication() {
             return new PasswordAuthentication(user, password);
         }

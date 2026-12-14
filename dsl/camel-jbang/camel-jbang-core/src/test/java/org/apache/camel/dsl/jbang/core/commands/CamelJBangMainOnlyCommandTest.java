@@ -35,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CamelJBangMainOnlyCommandTest extends CamelCommandBaseTestSupport {
 
     @BeforeEach
+    @Override
     public void setup() throws Exception {
         super.setup();
 

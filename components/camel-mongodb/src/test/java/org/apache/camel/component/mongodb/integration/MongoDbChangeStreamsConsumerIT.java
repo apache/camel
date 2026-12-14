@@ -57,6 +57,7 @@ public class MongoDbChangeStreamsConsumerIT extends AbstractMongoDbITSupport imp
      *  execution
      */
     @AfterEach
+    @Override
     protected void doPostSetup() {
         super.doPostSetup();
 

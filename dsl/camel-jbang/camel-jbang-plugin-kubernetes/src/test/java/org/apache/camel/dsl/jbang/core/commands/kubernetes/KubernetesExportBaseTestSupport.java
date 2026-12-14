@@ -56,6 +56,7 @@ public class KubernetesExportBaseTestSupport extends KubernetesBaseTestSupport {
     protected String[] defaultArgs;
 
     @BeforeEach
+    @Override
     public void setup() {
         super.setup();
 

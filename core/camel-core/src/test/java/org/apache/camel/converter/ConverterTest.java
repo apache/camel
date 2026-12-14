@@ -61,6 +61,7 @@ public class ConverterTest extends TestSupport {
             new DefaultPackageScanClassResolver(), new ReflectionInjector(), true, false);
 
     @BeforeEach
+    @Override
     public void setUp() {
         ServiceHelper.startService(converter);
     }

@@ -47,6 +47,7 @@ public class DebugExceptionEventBreakpointTest extends ContextTestSupport {
         super.setUp();
 
         breakpoint = new BreakpointSupport() {
+            @Override
             public void onEvent(Exchange exchange, ExchangeEvent event, NamedNode definition) {
                 Exception e = event.getExchange().getException();
                 logs.add("Breakpoint at " + definition + " caused by: " + e.getClass().getSimpleName() + "[" + e.getMessage()
@@ -55,6 +56,7 @@ public class DebugExceptionEventBreakpointTest extends ContextTestSupport {
         };
 
         exceptionCondition = new ConditionSupport() {
+            @Override
             public boolean matchEvent(Exchange exchange, ExchangeEvent event) {
                 return event.getType() == Type.ExchangeFailed;
             }
