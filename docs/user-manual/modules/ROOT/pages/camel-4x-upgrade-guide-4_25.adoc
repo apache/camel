@@ -2402,7 +2402,7 @@ set `readLockDeleteOrphanLockFiles=false` to keep them. This also deletes the ma
 that share the directory, and files that were stuck behind an old orphan marker now get consumed.
 The fileLock read lock only does this when `readLockMarkerFile=true`.
 
-=== camel-hazelcast - upgraded Hazelcast from 5.4.x to 5.7.0.
+=== camel-hazelcast - upgraded Hazelcast from 5.4.0 to 5.7.0
 
 Since Hazelcast 5.5, the CP Subsystem (`IAtomicLong`, `FencedLock`, etc.) is an Enterprise feature,
 so application code using CP structures on the same `HazelcastInstance` with Hazelcast Community Edition will now fail.
