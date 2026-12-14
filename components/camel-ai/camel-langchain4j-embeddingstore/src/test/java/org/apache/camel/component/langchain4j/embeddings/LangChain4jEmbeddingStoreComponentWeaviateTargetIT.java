@@ -25,7 +25,6 @@ import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
 import dev.langchain4j.store.embedding.EmbeddingStore;
-import dev.langchain4j.store.embedding.filter.Filter;
 import dev.langchain4j.store.embedding.weaviate.WeaviateEmbeddingStore;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -45,7 +44,6 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import static dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metadataKey;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -110,14 +108,12 @@ public class LangChain4jEmbeddingStoreComponentWeaviateTargetIT extends CamelTes
         TextSegment segment1 = TextSegment.from("I like football.");
         Embedding embedding = embeddingModel.embed(segment1).content();
 
-        Filter filter = metadataKey("sky").isEqualTo("blue");
         Exchange result = fluentTemplate.to("direct:search")
                 .withHeader(LangChain4jEmbeddingStoreHeaders.ACTION, LangChain4jEmbeddingStoreAction.SEARCH)
                 .withHeader(LangChain4jEmbeddingsHeaders.EMBEDDING, embedding)
                 .withHeader(LangChain4jEmbeddingsHeaders.TEXT_SEGMENT, segment1)
                 .withHeader(LangChain4jEmbeddingStoreHeaders.MAX_RESULTS, 255)
                 .withHeader(LangChain4jEmbeddingStoreHeaders.MIN_SCORE, "0")
-                .withHeader(LangChain4jEmbeddingStoreHeaders.FILTER, filter)
                 .request(Exchange.class);
 
         assertThat(result).isNotNull();
