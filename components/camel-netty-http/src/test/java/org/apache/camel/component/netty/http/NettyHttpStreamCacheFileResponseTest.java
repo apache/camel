@@ -36,7 +36,7 @@ public class NettyHttpStreamCacheFileResponseTest extends BaseNettyTestSupport {
     private final String body2 = "Bye " + body;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         deleteDirectory("target/cachedir");
         createDirectory("target/cachedir");
     }

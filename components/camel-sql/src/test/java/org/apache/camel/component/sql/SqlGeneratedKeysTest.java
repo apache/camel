@@ -39,7 +39,7 @@ public class SqlGeneratedKeysTest extends CamelTestSupport {
     private EmbeddedDatabase db;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         // Only HSQLDB seem to handle:
         // - more than one generated column in row
         // - return all keys generated in batch insert
@@ -49,7 +49,7 @@ public class SqlGeneratedKeysTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
 
         if (db != null) {
             db.shutdown();

@@ -55,14 +55,14 @@ public class JGroupsConsumerTest extends CamelTestSupport {
     // Fixture setup
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         channel = new JChannel();
         channel.connect(clusterName);
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         channel.close();
     }
 

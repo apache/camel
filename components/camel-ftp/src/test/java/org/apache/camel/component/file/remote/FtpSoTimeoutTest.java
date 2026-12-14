@@ -45,7 +45,7 @@ public class FtpSoTimeoutTest extends CamelTestSupport {
     // --- Set up
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         // the created server socket makes it possible for the FTP client to
         // establish the socket connection.
         // However, no message will ever be sent back, thus a read timeout
@@ -54,7 +54,7 @@ public class FtpSoTimeoutTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (serverSocket != null) {
             serverSocket.close();
         }

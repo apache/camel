@@ -40,7 +40,7 @@ class XMLSecuritySecureTagStreamTest extends CamelTestSupport {
     private byte[] passPhrase;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         KeyGenerator keyGenerator = KeyGenerator.getInstance("AES");
         keyGenerator.init(256);
         passPhrase = keyGenerator.generateKey().getEncoded();

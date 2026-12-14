@@ -31,7 +31,7 @@ public class FileConsumeCharsetTest extends BaseEndpointDslTest {
     private static final String TEST_DATA_DIR = BaseEndpointDslTest.generateUniquePath(FileConsumeCharsetTest.class);
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         TestSupport.deleteDirectory(TEST_DATA_DIR);
     }
 

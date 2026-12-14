@@ -126,7 +126,7 @@ public class RocketMQRequestReplyRouteIT extends RocketMQTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         replierConsumer.shutdown();
         replierProducer.shutdown();
     }

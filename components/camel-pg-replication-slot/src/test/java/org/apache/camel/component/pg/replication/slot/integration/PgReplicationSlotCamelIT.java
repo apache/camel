@@ -49,7 +49,7 @@ public class PgReplicationSlotCamelIT extends PgReplicationITSupport {
     }
 
     @Override
-    public void doPostTearDown() throws SQLException {
+    protected void cleanupResources() throws SQLException {
         this.connection.close();
     }
 

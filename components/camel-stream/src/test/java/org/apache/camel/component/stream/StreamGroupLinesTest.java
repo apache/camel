@@ -36,7 +36,7 @@ public class StreamGroupLinesTest extends CamelTestSupport {
     private FileOutputStream fos;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         deleteDirectory("target/stream");
         createDirectory("target/stream");
 

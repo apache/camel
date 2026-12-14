@@ -52,7 +52,7 @@ class DataLakeCloudEventDataTypeTransformerRouteTest extends CamelTestSupport {
 
     @Override
     @SuppressWarnings("unchecked")
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         DataLakeFileSystemClient fileSystemClient = mock(DataLakeFileSystemClient.class);
         when(serviceClient.getFileSystemClient("reports")).thenReturn(fileSystemClient);
 

@@ -44,7 +44,7 @@ public abstract class AbstractVmTestSupport extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         ServiceHelper.stopService(template2);
         context2.stop();
     }
