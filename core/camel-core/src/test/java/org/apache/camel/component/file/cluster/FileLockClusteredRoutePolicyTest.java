@@ -74,6 +74,8 @@ public final class FileLockClusteredRoutePolicyTest {
         // a long time on a loaded machine, and it only costs time when the test fails.
         boolean completed = latch.await(5, TimeUnit.MINUTES);
         scheduler.shutdownNow();
+        // wait for the nodes to release their locks and files before the temp directory is deleted
+        scheduler.awaitTermination(30, TimeUnit.SECONDS);
 
         assertTrue(completed, "Not all the nodes completed, results: " + results);
         assertEquals(CLIENTS.size(), results.size());
@@ -121,11 +123,11 @@ public final class FileLockClusteredRoutePolicyTest {
             results.add(id);
 
             context.stop();
-
-            latch.countDown();
         } catch (Exception e) {
             LOGGER.warn("{}", e.getMessage(), e);
         } finally {
+            // Also when the node failed: the test then fails fast on the missing result instead of waiting
+            latch.countDown();
             // Also when the test gave up and interrupted the node: a context left started keeps the file lock
             try {
                 context.close();
