@@ -18,6 +18,7 @@ package org.apache.camel.test.infra.common.services;
 
 import org.apache.camel.test.infra.common.services.ContainerEnvironmentUtil.PortConfig;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -31,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * not needed.
  */
 @SuppressWarnings("resource")
+@ResourceLock(ContainerEnvironmentUtil.INFRA_PORT_PROPERTY)
 class ContainerEnvironmentUtilPortsTest {
 
     private static GenericContainer<?> newContainer() {
