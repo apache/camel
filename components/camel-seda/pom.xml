@@ -56,6 +56,12 @@
             <artifactId>camel-core-languages</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- the file consumer, for the conformance tests of the hand-over of its on completions to a seda copy -->
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-file</artifactId>
+            <scope>test</scope>
+        </dependency>
 
     </dependencies>
 </project>
