@@ -127,3 +127,9 @@ See the xref:sftp-component.adoc[SFTP component] documentation for more details 
 Currently, camel-jsch only supports a
 https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Producer.html[Producer]
 (i.e., copy files to another host).
+
+The scp protocol sends the size of a file before its content. The producer takes the size from the message body when
+it is known without reading the body: a `java.io.File`, a file from the file consumer (unless it is read with
+`charset`), a `byte[]` or a stream cache. A `String` (or a `Reader`) is converted to bytes in memory first. Any other
+body, such as a stream of unknown length, is first copied with xref:manual::stream-caching.adoc[stream caching], so a
+large body is held in memory unless spooling to disk is enabled. See xref:manual::large-payloads.adoc[Large payloads].

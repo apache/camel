@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.scp;
 
-import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -33,12 +32,14 @@ import com.jcraft.jsch.UIKeyboardInteractive;
 import com.jcraft.jsch.UserInfo;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
+import org.apache.camel.WrappedFile;
 import org.apache.camel.component.file.GenericFile;
 import org.apache.camel.component.file.GenericFileEndpoint;
 import org.apache.camel.component.file.GenericFileOperationFailedException;
 import org.apache.camel.component.file.remote.RemoteFile;
 import org.apache.camel.component.file.remote.RemoteFileConfiguration;
 import org.apache.camel.component.file.remote.RemoteFileOperations;
+import org.apache.camel.support.PayloadHelper;
 import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.util.HomeHelper;
 import org.apache.camel.util.IOHelper;
@@ -110,11 +111,13 @@ public class ScpOperations implements RemoteFileOperations<ScpFile> {
         String file = getRemoteFile(name, cfg);
 
         InputStream is = null;
+        long length = -1;
         if (exchange.getIn().getBody() == null) {
             // Do an explicit test for a null body and decide what to do
             if (endpoint.isAllowNullBody()) {
                 LOG.trace("Writing empty file.");
                 is = new ByteArrayInputStream(EMPTY);
+                length = 0;
             } else {
                 throw new GenericFileOperationFailedException("Cannot write null body to file: " + name);
             }
@@ -122,10 +125,22 @@ public class ScpOperations implements RemoteFileOperations<ScpFile> {
 
         try {
             if (is == null) {
+                // the scp protocol sends the size of the file before its content, so the length must be known before
+                // anything is sent: it is known without reading the body for a file, a byte array or a stream cache,
+                // otherwise the stream is copied with stream caching (spooled to disk when spooling is enabled)
+                length = PayloadHelper.getLength(contentAsIs(exchange.getIn().getBody()));
                 is = exchange.getIn().getMandatoryBody(InputStream.class);
+                if (length < 0) {
+                    length = PayloadHelper.getLength(is);
+                }
+                if (length < 0) {
+                    LOG.debug("The length of the body is not known. It needs to be determined by copying the data");
+                    is = PayloadHelper.cacheStream(exchange, is);
+                    length = PayloadHelper.getLength(is);
+                }
             }
-            executeScpTransfer(file, is, cfg);
-        } catch (InvalidPayloadException e) {
+            executeScpTransfer(file, is, length, cfg);
+        } catch (InvalidPayloadException | IOException e) {
             throw new GenericFileOperationFailedException("Cannot store file: " + name, e);
         } finally {
             // must close stream after usage
@@ -142,9 +157,10 @@ public class ScpOperations implements RemoteFileOperations<ScpFile> {
 
         String file = getRemoteFile(name, cfg);
 
-        ByteArrayInputStream bis = new ByteArrayInputStream(payload.getBytes(StandardCharsets.UTF_8));
+        byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
+        ByteArrayInputStream bis = new ByteArrayInputStream(bytes);
         try {
-            executeScpTransfer(file, bis, cfg);
+            executeScpTransfer(file, bis, bytes.length, cfg);
         } finally {
             IOHelper.close(bis);
         }
@@ -152,10 +168,35 @@ public class ScpOperations implements RemoteFileOperations<ScpFile> {
     }
 
     /**
+     * The body whose length is the length of its input stream: a file read by a file consumer is sent as it is, unless
+     * it is read with a charset or from an offset, and the local work copy of a remote file is sent as it is. The
+     * length of any other wrapped file (such as the size listed for a remote file, which an ASCII transfer changes) is
+     * not that of the bytes sent, so null is returned for it.
+     */
+    private static Object contentAsIs(Object body) {
+        if (body instanceof GenericFile<?> gf) {
+            if (gf.getFile() instanceof File file) {
+                Long offset = gf.getLastOffsetValue();
+                return gf.getCharset() == null && (offset == null || offset == 0) ? file : null;
+            }
+            return loadedBody(gf) instanceof File file ? file : null;
+        }
+        return body instanceof WrappedFile ? null : body;
+    }
+
+    /**
+     * The body of a remote file that the consumer has already loaded, without loading it: GenericFile.getBody() can
+     * load it (an SmbFile opens the remote file), and the stream it would return here would not be used.
+     */
+    private static <T> Object loadedBody(GenericFile<T> file) {
+        return file.getBinding().getBody(file);
+    }
+
+    /**
      * Opens an exec channel, sets the scp command, writes the stream, and disconnects. Both {@link #storeFile} and
      * {@link #storeFileDirectly} delegate here so the two paths stay in sync.
      */
-    private void executeScpTransfer(String file, InputStream data, ScpConfiguration cfg)
+    private void executeScpTransfer(String file, InputStream data, long length, ScpConfiguration cfg)
             throws GenericFileOperationFailedException {
         int timeout = cfg.getConnectTimeout();
         if (LOG.isTraceEnabled()) {
@@ -166,7 +207,7 @@ public class ScpOperations implements RemoteFileOperations<ScpFile> {
             channel = (ChannelExec) session.openChannel("exec");
             channel.setCommand(getScpCommand(cfg, file));
             try {
-                connectAndWrite(channel, file, data, cfg, timeout);
+                connectAndWrite(channel, file, data, length, cfg, timeout);
             } catch (IOException e) {
                 throw new GenericFileOperationFailedException("Failed to write file " + file, e);
             }
@@ -463,7 +504,8 @@ public class ScpOperations implements RemoteFileOperations<ScpFile> {
      * the first protocol line is sent. Then each acknowledgement read is the answer to the line or data just sent, and
      * the last one is sent by the remote scp once it has written the file.
      */
-    private void connectAndWrite(ChannelExec c, String name, InputStream data, ScpConfiguration cfg, int timeout)
+    private void connectAndWrite(
+            ChannelExec c, String name, InputStream data, long length, ScpConfiguration cfg, int timeout)
             throws IOException, JSchException {
         OutputStream os = c.getOutputStream();
         InputStream is = c.getInputStream();
@@ -473,13 +515,14 @@ public class ScpOperations implements RemoteFileOperations<ScpFile> {
                 LOG.trace("Channel connected to {}", cfg.remoteServerInformation());
             }
             readAck(is);
-            writeFile(name, data, os, is, cfg);
+            writeFile(name, data, length, os, is, cfg);
         } finally {
             IOHelper.close(is, os);
         }
     }
 
-    private void writeFile(String filename, InputStream data, OutputStream os, InputStream is, ScpConfiguration cfg)
+    private void writeFile(
+            String filename, InputStream data, long length, OutputStream os, InputStream is, ScpConfiguration cfg)
             throws IOException {
         final int lineFeed = '\n';
         String bytes;
@@ -494,7 +537,7 @@ public class ScpOperations implements RemoteFileOperations<ScpFile> {
             os.flush();
             readAck(is);
 
-            writeFile(filename.substring(pos + 1), data, os, is, cfg);
+            writeFile(filename.substring(pos + 1), data, length, os, is, cfg);
 
             bytes = "E";
             LOG.trace("[scp:sink] {}", bytes);
@@ -503,37 +546,39 @@ public class ScpOperations implements RemoteFileOperations<ScpFile> {
             os.flush();
             readAck(is);
         } else {
-            int count = 0;
-            int read;
-            int size = endpoint.getBufferSize();
-            byte[] reply = new byte[size];
+            // the header gives the size of the file, then its content follows
+            bytes = "C0" + cfg.getChmod() + " " + length + " " + filename;
+            LOG.trace("[scp:sink] {}", bytes);
+            os.write(bytes.getBytes());
+            os.write(lineFeed);
+            os.flush();
+            readAck(is);
 
-            // figure out the stream size as we need to pass it in the header
-            BufferedInputStream buffer = new BufferedInputStream(data, size);
-            try {
-                buffer.mark(Integer.MAX_VALUE);
-                while ((read = buffer.read(reply)) != -1) {
-                    count += read;
-                }
+            copyContent(data, length, os, endpoint.getBufferSize());
+            writeAck(os);
+            readAck(is);
+        }
+    }
 
-                // send the header
-                bytes = "C0" + cfg.getChmod() + " " + count + " " + filename;
-                LOG.trace("[scp:sink] {}", bytes);
-                os.write(bytes.getBytes());
-                os.write(lineFeed);
-                os.flush();
-                readAck(is);
-
-                // now send the stream
-                buffer.reset();
-                while ((read = buffer.read(reply)) != -1) {
-                    os.write(reply, 0, read);
-                }
-                writeAck(os);
-                readAck(is);
-            } finally {
-                IOHelper.close(buffer);
+    /**
+     * Sends exactly the number of bytes given in the header. A body with fewer or more bytes (such as a file that
+     * changed after its length was read) fails the transfer, as the remote scp would otherwise wait for the missing
+     * bytes, or the file would be written without the extra ones.
+     */
+    private static void copyContent(InputStream data, long length, OutputStream os, int bufferSize) throws IOException {
+        byte[] buffer = new byte[bufferSize];
+        long remaining = length;
+        while (remaining > 0) {
+            int read = data.read(buffer, 0, (int) Math.min(buffer.length, remaining));
+            if (read == -1) {
+                throw new IOException(
+                        "The body has " + (length - remaining) + " bytes, but its length is " + length + " bytes");
             }
+            os.write(buffer, 0, read);
+            remaining -= read;
+        }
+        if (data.read() != -1) {
+            throw new IOException("The body has more bytes than its length of " + length + " bytes");
         }
     }
 
