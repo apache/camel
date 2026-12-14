@@ -268,6 +268,13 @@ public class VertxWebsocketHost {
     }
 
     /**
+     * Whether the HTTP server of this host is started, that is created and not yet stopped.
+     */
+    synchronized boolean isServerStarted() {
+        return server != null;
+    }
+
+    /**
      * Gets all WebSocket peers connected to the Vert.x HTTP sever together with their associated connection key
      */
     public List<VertxWebsocketPeer> getConnectedPeers() {
