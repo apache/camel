@@ -229,6 +229,11 @@ public class NettyHttpComponent extends NettyComponent
                 // compare case-insensitively: the property binder below resolves these option names ignoring case,
                 // so a different-case nested path would otherwise slip past this guard and still reach the shared object
                 String lower = key.toLowerCase(Locale.ROOT);
+                // a leading '?' marks the option as optional; the property binder strips it before walking the path,
+                // so strip it here too, otherwise '?securityAuthenticator.name' would slip past this guard
+                if (lower.startsWith("?")) {
+                    lower = lower.substring(1);
+                }
                 if (lower.startsWith("securityauthenticator.") || lower.startsWith("securityconstraint.")) {
                     throw new IllegalArgumentException(
                             "Cannot bind endpoint option securityConfiguration." + key

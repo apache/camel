@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.test.junit6.TestSupport.assertIsInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -36,16 +37,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * reference, which repoints the resolving endpoint's own field, is accepted.
  */
 class NettyHttpEndpointSecurityOptionIsolationTest extends BaseNettyTestSupport {
-
-    @Override
-    public void doPreSetup() {
-        System.setProperty("java.security.auth.login.config", "src/test/resources/myjaas.config");
-    }
-
-    @Override
-    public void doPostTearDown() {
-        System.clearProperty("java.security.auth.login.config");
-    }
 
     @Override
     protected CamelContext createCamelContext() throws Exception {
@@ -100,13 +91,18 @@ class NettyHttpEndpointSecurityOptionIsolationTest extends BaseNettyTestSupport 
         NettyHttpComponent component = context.getComponent("netty-http", NettyHttpComponent.class);
         SecurityConstraint shared = component.getSecurityConfiguration().getSecurityConstraint();
 
+        // the shared constraint restricts /admin/* and excludes nothing, so /admin/sub needs credentials
+        assertNotNull(shared.restricted("/admin/sub"));
+
+        // a nested exclusions option (exclusions is a Set<String>, so a String value does bind) must be refused, not
+        // applied to the shared constraint that the other endpoints enforce
         assertNestedOptionRejected(
                 "netty-http:http://0.0.0.0:" + getPort()
-                                   + "/other?securityConfiguration.securityConstraint.inclusions=/other",
-                "securityConstraint.inclusions");
+                                   + "/other?securityConfiguration.securityConstraint.exclusions=/admin/sub",
+                "securityConstraint.exclusions");
 
-        // the shared constraint is still the original, untouched instance
-        assertSame(shared, component.getSecurityConfiguration().getSecurityConstraint());
+        // the exclusion was not applied: /admin/sub is still restricted on the shared constraint
+        assertNotNull(shared.restricted("/admin/sub"));
     }
 
     @Test
@@ -139,6 +135,13 @@ class NettyHttpEndpointSecurityOptionIsolationTest extends BaseNettyTestSupport 
                 "netty-http:http://0.0.0.0:" + getPort()
                                    + "/other?securityConfiguration.securityauthenticator.name=renamed",
                 "securityauthenticator.name");
+
+        // a leading '?' marks the option optional and is stripped by the binder before the path is walked, so it must
+        // be refused too instead of silently (and optionally) mutating the shared authenticator
+        assertNestedOptionRejected(
+                "netty-http:http://0.0.0.0:" + getPort()
+                                   + "/other?securityConfiguration.?securityAuthenticator.name=renamed",
+                "?securityAuthenticator.name");
 
         assertEquals("karaf", shared.getName());
     }
