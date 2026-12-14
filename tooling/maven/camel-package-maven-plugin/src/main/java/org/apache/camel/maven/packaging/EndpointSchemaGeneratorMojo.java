@@ -97,6 +97,7 @@ import org.jboss.forge.roaster.model.source.MethodSource;
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.AnnotationTarget;
 import org.jboss.jandex.DotName;
+import org.jboss.jandex.FieldInfo;
 import org.jboss.jandex.IndexView;
 
 import static java.lang.reflect.Modifier.isStatic;
@@ -131,6 +132,12 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
      */
     @Parameter(property = OptionDocsReport.REPORT_PROPERTY, defaultValue = "false")
     protected boolean optionDocsReport;
+    /**
+     * Whether to write the description of each option, as its annotation has it, into the Javadoc of its setter, fluent
+     * builder method or header constant (CAMEL-28308). Strict mode turns this on too.
+     */
+    @Parameter(property = OptionDocsReport.JAVADOC_PROPERTY, defaultValue = "false")
+    protected boolean optionDocsJavadoc;
 
     protected IndexView indexView;
     protected Map<String, String> resources = new HashMap<>();
@@ -143,6 +150,8 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
     private final Set<String> writtenSchemes = new HashSet<>();
     // where the descriptions of the options and headers come from (CAMEL-28308)
     protected final OptionDocsReport optionDocs = new OptionDocsReport();
+    // the Javadoc to write from the descriptions of the annotations (CAMEL-28308)
+    protected final OptionJavadocWriter optionJavadoc = new OptionJavadocWriter();
 
     @Inject
     public EndpointSchemaGeneratorMojo(MavenProjectHelper projectHelper, BuildContext buildContext) {
@@ -171,6 +180,10 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
 
         executeUriEndpoint();
         optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
+        if (optionDocsJavadoc || optionDocsStrict) {
+            addUriParamJavadoc();
+            writeJavadoc(optionJavadoc, this::findJavaSourceFile);
+        }
     }
 
     private void executeUriEndpoint() throws MojoExecutionException {
@@ -532,8 +545,11 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
             if (!description.isEmpty()) {
                 optionDocs.javadocOnly(owner, "header " + field.getName(), owner + "#" + field.getName());
             }
-        } else if (optionDocsReport) {
-            optionDocs.both(owner, "header " + field.getName(), description, getHeaderFieldJavadoc(field));
+        } else {
+            optionJavadoc.add(owner, OptionJavadocWriter.Kind.FIELD, field.getName(), description, true);
+            if (optionDocsReport) {
+                optionDocs.both(owner, "header " + field.getName(), description, getHeaderFieldJavadoc(field));
+            }
         }
         header.setDescription(description);
         header.setKind("header");
@@ -1954,6 +1970,8 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         }
         String option = name != null ? name : fieldName;
         if (!Strings.isNullOrEmpty(doc)) {
+            optionJavadoc.add(classElement.getName(), OptionJavadocWriter.Kind.SETTER,
+                    "set" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1), doc, true);
             if (optionDocsReport) {
                 optionDocs.both(classElement.getName(), option, doc, findJavaDoc(fieldName, classElement, null));
             }
@@ -2073,6 +2091,42 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
 
     private <T extends JavaSource<?>> T javaSource(String className, Class<T> targetType) {
         return targetType.cast(parsed.computeIfAbsent(className, this::doParseJavaSource));
+    }
+
+    /**
+     * The options of the classes of this module that no endpoint of this module has, such as the common endpoint
+     * options in camel-support, also get their Javadoc from the annotation.
+     */
+    private void addUriParamJavadoc() throws MojoExecutionException {
+        for (DotName annotation : List.of(DotName.createSimple(UriParam.class.getName()),
+                DotName.createSimple(UriPath.class.getName()))) {
+            for (AnnotationInstance ai : getIndex().getAnnotations(annotation)) {
+                if (ai.target().kind() != AnnotationTarget.Kind.FIELD) {
+                    continue;
+                }
+                FieldInfo fi = ai.target().asField();
+                String className = fi.declaringClass().name().toString();
+                String description = ai.value("description") != null ? ai.value("description").asString() : null;
+                if (Strings.isNullOrEmpty(description)) {
+                    try {
+                        Metadata md = loadClass(className).getDeclaredField(fi.name()).getAnnotation(Metadata.class);
+                        description = md != null ? md.description() : null;
+                    } catch (NoSuchFieldException e) {
+                        // ignore
+                    }
+                }
+                optionJavadoc.add(className, OptionJavadocWriter.Kind.SETTER,
+                        "set" + Character.toUpperCase(fi.name().charAt(0)) + fi.name().substring(1), description, true);
+            }
+        }
+    }
+
+    private Path findJavaSourceFile(String className) {
+        return getSourceRoots().stream()
+                .map(d -> d.resolve(className.replace('.', '/') + ".java"))
+                .filter(Files::isRegularFile)
+                .findFirst()
+                .orElse(null);
     }
 
     private List<Path> getSourceRoots() {

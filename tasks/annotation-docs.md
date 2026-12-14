@@ -232,4 +232,10 @@ two: check the module itself.
    `withXxx` methods of Camel Main. It replaces only the description part and keeps tags such as `@deprecated`,
    `@param` and `@return`. Like the other generated files, its changes are committed, so that the build fails when an
    annotation changed and the Javadoc was not regenerated.
-3. Resolve CAMEL-28308 and remove this file.
+3. Harmonize the components that document an option in the Javadoc of its private `@UriParam` or `@UriPath` field.
+   The generated Javadoc goes on the setter, so the Javadoc of the field is a second copy that can drift. Remove it,
+   once the annotation has the text. Then make the report flag such a field, and the strict mode fail on it. On
+   2026-12-14 these were 29 fields in 10 modules: camel-vertx-mqtt (8), camel-dynamic-router (5), camel-hivemq (3),
+   camel-spring-ws (3), camel-google-calendar (2), camel-google-mail (2), camel-google-sheets (2), camel-milo (2),
+   camel-google-drive (1) and camel-kserve (1).
+4. Resolve CAMEL-28308 and remove this file.
