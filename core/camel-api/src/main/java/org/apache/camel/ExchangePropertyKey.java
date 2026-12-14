@@ -98,6 +98,8 @@ public enum ExchangePropertyKey {
     SPLIT_WATERMARK(Exchange.SPLIT_WATERMARK),
     STEP_ID(Exchange.STEP_ID),
     STREAM_CACHE_UNIT_OF_WORK(Exchange.STREAM_CACHE_UNIT_OF_WORK),
+    TELEMETRY_SPAN_ID(Exchange.TELEMETRY_SPAN_ID),
+    TELEMETRY_TRACE_ID(Exchange.TELEMETRY_TRACE_ID),
     TO_ENDPOINT(Exchange.TO_ENDPOINT),
     TRY_ROUTE_BLOCK(Exchange.TRY_ROUTE_BLOCK),
     UNIT_OF_WORK_EXHAUSTED(Exchange.UNIT_OF_WORK_EXHAUSTED),
@@ -249,6 +251,10 @@ public enum ExchangePropertyKey {
                 return STEP_ID;
             case Exchange.STREAM_CACHE_UNIT_OF_WORK:
                 return STREAM_CACHE_UNIT_OF_WORK;
+            case Exchange.TELEMETRY_SPAN_ID:
+                return TELEMETRY_SPAN_ID;
+            case Exchange.TELEMETRY_TRACE_ID:
+                return TELEMETRY_TRACE_ID;
             case Exchange.TO_ENDPOINT:
                 return TO_ENDPOINT;
             case Exchange.TRY_ROUTE_BLOCK:
