@@ -101,6 +101,14 @@ class ToolRegistryTest {
     }
 
     @Test
+    void removedAnalysisToolsStayRemoved() {
+        // CAMEL-28315: they only concatenated the output of other tools, a rebase must not bring them back
+        for (String name : List.of("get_route_analysis", "get_eip_stats", "detect_config_drift")) {
+            assertNull(ToolRegistry.findTool(name), name + " was removed and should not be registered");
+        }
+    }
+
+    @Test
     void catalogToolsWorkWithoutProcess() {
         // Catalog tools should not require a running process
         ToolContext ctx = new ToolContext();
