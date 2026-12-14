@@ -28,29 +28,71 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
 
     private MainConfigurationProperties parent;
 
-    @Metadata
+    @Metadata(description = "To enable using supervising route controller which allows Camel to start up and then, the"
+                            + " controller takes care of starting the routes in a safe manner. This can be used when you want"
+                            + " to start up Camel despite a route may otherwise fail fast during startup and cause Camel to"
+                            + " fail to start up as well. By delegating the route startup to the supervising route controller,"
+                            + " then it manages the startup using a background thread. The controller allows to be configured"
+                            + " with various settings to attempt to restart failing routes.")
     private boolean enabled;
-    @Metadata
+
+    @Metadata(description = "Pattern for filtering routes to be included as supervised. The pattern is matching on route id,"
+                            + " and endpoint uri for the route. Multiple patterns can be separated by comma. For example to"
+                            + " include all kafka routes, you can say kafka:*. And to include routes with specific route ids"
+                            + " myRoute,myOtherRoute. The pattern supports wildcards and uses the matcher from"
+                            + " org.apache.camel.support.PatternHelper#matchPattern.")
     private String includeRoutes;
-    @Metadata
+
+    @Metadata(description = "Pattern for filtering routes to be excluded as supervised. The pattern is matching on route id,"
+                            + " and endpoint uri for the route. Multiple patterns can be separated by comma. For example to"
+                            + " exclude all JMS routes, you can say jms:*. And to exclude routes with specific route ids"
+                            + " mySpecialRoute,myOtherSpecialRoute. The pattern supports wildcards and uses the matcher from"
+                            + " org.apache.camel.support.PatternHelper#matchPattern.")
     private String excludeRoutes;
-    @Metadata(label = "advanced", defaultValue = "true")
+
+    @Metadata(label = "advanced", defaultValue = "true",
+              description = "Whether to mark the route as unhealthy (down) when all restarting attempts (backoff) have"
+                            + " failed and the route is not successfully started and the route manager is giving up. If"
+                            + " setting this to false will make health checks ignore this problem and allow to report the"
+                            + " Camel application as UP.")
     private boolean unhealthyOnExhausted = true;
-    @Metadata(label = "advanced", defaultValue = "true")
+
+    @Metadata(label = "advanced", defaultValue = "true",
+              description = "Whether to mark the route as unhealthy (down) when the route failed to initially start, and is"
+                            + " being controlled for restarting (backoff). If setting this to false will make health checks"
+                            + " ignore this problem and allow to report the Camel application as UP.")
     private boolean unhealthyOnRestarting = true;
-    @Metadata
+
+    @Metadata(description = "The delay in millis, after CamelContext has started, before the route controller starts the"
+                            + " supervised routes.")
     private long initialDelay;
-    @Metadata(defaultValue = "2000")
+
+    @Metadata(defaultValue = "2000",
+              description = "The delay in millis between the attempts to restart a route that failed to start. With a"
+                            + " backOffMultiplier above 1 this is the first delay, which then grows. The default is 2000.")
     private long backOffDelay;
-    @Metadata
+
+    @Metadata(description = "The maximum delay in millis between the attempts to restart a route, as a cap when"
+                            + " backOffMultiplier makes the delay grow. The default 0 means no maximum.")
     private long backOffMaxDelay;
-    @Metadata
+
+    @Metadata(description = "The maximum time in millis to keep trying to restart a route that failed to start, after which"
+                            + " the controller gives up and the route stays stopped. The default 0 means no limit.")
     private long backOffMaxElapsedTime;
-    @Metadata
+
+    @Metadata(description = "The maximum number of attempts to restart a route that failed to start, after which the"
+                            + " controller gives up and the route stays stopped. The default 0 means no limit.")
     private long backOffMaxAttempts;
-    @Metadata
+
+    @Metadata(description = "The multiplier applied to the delay after each failed attempt to restart a route, for"
+                            + " exponential backoff. The default 1 keeps the same delay between the attempts.")
     private double backOffMultiplier;
-    @Metadata(label = "advanced", defaultValue = "1")
+
+    @Metadata(label = "advanced", defaultValue = "1",
+              description = "The number of threads used by the route controller scheduled thread pool that are used for"
+                            + " restarting routes. The pool uses 1 thread by default, but you can increase this to allow the"
+                            + " controller to concurrently attempt to restart multiple routes in case more than one route has"
+                            + " problems starting.")
     private int threadPoolSize;
 
     public RouteControllerConfigurationProperties(MainConfigurationProperties parent) {
@@ -72,12 +114,10 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
 
     /**
      * To enable using supervising route controller which allows Camel to start up and then, the controller takes care
-     * of starting the routes in a safe manner.
-     *
-     * This can be used when you want to start up Camel despite a route may otherwise fail fast during startup and cause
-     * Camel to fail to start up as well. By delegating the route startup to the supervising route controller, then it
-     * manages the startup using a background thread. The controller allows to be configured with various settings to
-     * attempt to restart failing routes.
+     * of starting the routes in a safe manner. This can be used when you want to start up Camel despite a route may
+     * otherwise fail fast during startup and cause Camel to fail to start up as well. By delegating the route startup
+     * to the supervising route controller, then it manages the startup using a background thread. The controller allows
+     * to be configured with various settings to attempt to restart failing routes.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -88,13 +128,10 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Pattern for filtering routes to be included as supervised.
-     *
-     * The pattern is matching on route id, and endpoint uri for the route. Multiple patterns can be separated by comma.
-     *
-     * For example to include all kafka routes, you can say <code>kafka:*</code>. And to include routes with specific
-     * route ids <code>myRoute,myOtherRoute</code>. The pattern supports wildcards and uses the matcher from
-     * org.apache.camel.support.PatternHelper#matchPattern.
+     * Pattern for filtering routes to be included as supervised. The pattern is matching on route id, and endpoint uri
+     * for the route. Multiple patterns can be separated by comma. For example to include all kafka routes, you can say
+     * kafka:*. And to include routes with specific route ids myRoute,myOtherRoute. The pattern supports wildcards and
+     * uses the matcher from org.apache.camel.support.PatternHelper#matchPattern.
      */
     public void setIncludeRoutes(String includeRoutes) {
         this.includeRoutes = includeRoutes;
@@ -105,13 +142,10 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Pattern for filtering routes to be excluded as supervised.
-     *
-     * The pattern is matching on route id, and endpoint uri for the route. Multiple patterns can be separated by comma.
-     *
-     * For example to exclude all JMS routes, you can say <code>jms:*</code>. And to exclude routes with specific route
-     * ids <code>mySpecialRoute,myOtherSpecialRoute</code>. The pattern supports wildcards and uses the matcher from
-     * org.apache.camel.support.PatternHelper#matchPattern.
+     * Pattern for filtering routes to be excluded as supervised. The pattern is matching on route id, and endpoint uri
+     * for the route. Multiple patterns can be separated by comma. For example to exclude all JMS routes, you can say
+     * jms:*. And to exclude routes with specific route ids mySpecialRoute,myOtherSpecialRoute. The pattern supports
+     * wildcards and uses the matcher from org.apache.camel.support.PatternHelper#matchPattern.
      */
     public void setExcludeRoutes(String excludeRoutes) {
         this.excludeRoutes = excludeRoutes;
@@ -207,10 +241,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
 
     /**
      * Whether to mark the route as unhealthy (down) when all restarting attempts (backoff) have failed and the route is
-     * not successfully started and the route manager is giving up.
-     *
-     * If setting this to false will make health checks ignore this problem and allow to report the Camel application as
-     * UP.
+     * not successfully started and the route manager is giving up. If setting this to false will make health checks
+     * ignore this problem and allow to report the Camel application as UP.
      */
     public void setUnhealthyOnExhausted(boolean unhealthyOnExhausted) {
         this.unhealthyOnExhausted = unhealthyOnExhausted;
@@ -222,10 +254,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
 
     /**
      * Whether to mark the route as unhealthy (down) when the route failed to initially start, and is being controlled
-     * for restarting (backoff).
-     *
-     * If setting this to false will make health checks ignore this problem and allow to report the Camel application as
-     * UP.
+     * for restarting (backoff). If setting this to false will make health checks ignore this problem and allow to
+     * report the Camel application as UP.
      */
     public void setUnhealthyOnRestarting(boolean unhealthyOnRestarting) {
         this.unhealthyOnRestarting = unhealthyOnRestarting;
@@ -233,12 +263,10 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
 
     /**
      * To enable using supervising route controller which allows Camel to start up and then, the controller takes care
-     * of starting the routes in a safe manner.
-     *
-     * This can be used when you want to start up Camel despite a route may otherwise fail fast during startup and cause
-     * Camel to fail to start up as well. By delegating the route startup to the supervising route controller, then it
-     * manages the startup using a background thread. The controller allows to be configured with various settings to
-     * attempt to restart failing routes.
+     * of starting the routes in a safe manner. This can be used when you want to start up Camel despite a route may
+     * otherwise fail fast during startup and cause Camel to fail to start up as well. By delegating the route startup
+     * to the supervising route controller, then it manages the startup using a background thread. The controller allows
+     * to be configured with various settings to attempt to restart failing routes.
      */
     public RouteControllerConfigurationProperties withEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -309,13 +337,10 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Pattern for filtering routes to be included as supervised.
-     *
-     * The pattern is matching on route id, and endpoint uri for the route. Multiple patterns can be separated by comma.
-     *
-     * For example to include all kafka routes, you can say <code>kafka:*</code>. And to include routes with specific
-     * route ids <code>myRoute,myOtherRoute</code>. The pattern supports wildcards and uses the matcher from
-     * org.apache.camel.support.PatternHelper#matchPattern.
+     * Pattern for filtering routes to be included as supervised. The pattern is matching on route id, and endpoint uri
+     * for the route. Multiple patterns can be separated by comma. For example to include all kafka routes, you can say
+     * kafka:*. And to include routes with specific route ids myRoute,myOtherRoute. The pattern supports wildcards and
+     * uses the matcher from org.apache.camel.support.PatternHelper#matchPattern.
      */
     public RouteControllerConfigurationProperties withIncludeRoutes(String includeRoutes) {
         this.includeRoutes = includeRoutes;
@@ -323,13 +348,10 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
     }
 
     /**
-     * Pattern for filtering routes to be excluded as supervised.
-     *
-     * The pattern is matching on route id, and endpoint uri for the route. Multiple patterns can be separated by comma.
-     *
-     * For example to exclude all JMS routes, you can say <code>jms:*</code>. And to exclude routes with specific route
-     * ids <code>mySpecialRoute,myOtherSpecialRoute</code>. The pattern supports wildcards and uses the matcher from
-     * org.apache.camel.support.PatternHelper#matchPattern.
+     * Pattern for filtering routes to be excluded as supervised. The pattern is matching on route id, and endpoint uri
+     * for the route. Multiple patterns can be separated by comma. For example to exclude all JMS routes, you can say
+     * jms:*. And to exclude routes with specific route ids mySpecialRoute,myOtherSpecialRoute. The pattern supports
+     * wildcards and uses the matcher from org.apache.camel.support.PatternHelper#matchPattern.
      */
     public RouteControllerConfigurationProperties withExcludeRoutes(String excludeRoutes) {
         this.excludeRoutes = excludeRoutes;
@@ -338,10 +360,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
 
     /**
      * Whether to mark the route as unhealthy (down) when all restarting attempts (backoff) have failed and the route is
-     * not successfully started and the route manager is giving up.
-     *
-     * If setting this to false will make health checks ignore this problem and allow to report the Camel application as
-     * UP.
+     * not successfully started and the route manager is giving up. If setting this to false will make health checks
+     * ignore this problem and allow to report the Camel application as UP.
      */
     public RouteControllerConfigurationProperties withUnhealthyOnExhausted(boolean unhealthyOnExhausted) {
         this.unhealthyOnExhausted = unhealthyOnExhausted;
@@ -350,10 +370,8 @@ public class RouteControllerConfigurationProperties implements BootstrapCloseabl
 
     /**
      * Whether to mark the route as unhealthy (down) when the route failed to initially start, and is being controlled
-     * for restarting (backoff).
-     *
-     * If setting this to false will make health checks ignore this problem and allow to report the Camel application as
-     * UP.
+     * for restarting (backoff). If setting this to false will make health checks ignore this problem and allow to
+     * report the Camel application as UP.
      */
     public RouteControllerConfigurationProperties withUnhealthyOnRestarting(boolean unhealthyOnRestarting) {
         this.unhealthyOnRestarting = unhealthyOnRestarting;

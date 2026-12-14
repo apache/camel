@@ -28,39 +28,101 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
 
     private MainConfigurationProperties parent;
 
+    @Metadata(description = "Whether to enable Micrometer metrics, with camel-micrometer-prometheus, which must be on the"
+                            + " classpath. Setting any other camel.metrics option also enables it, unless this option is"
+                            + " false.")
     private boolean enabled;
-    @Metadata(defaultValue = "default", enums = "default,legacy")
+
+    @Metadata(defaultValue = "default", enums = "default,legacy",
+              description = "The naming style of the metrics: default uses the Micrometer naming convention (such as"
+                            + " camel.exchanges.total), legacy uses the older names in camel case (such as"
+                            + " CamelExchangesTotal).")
     private String namingStrategy;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true",
+              description = "Whether to capture the processing times and the exchange counts of the routes and the"
+                            + " CamelContext, with the MicrometerRoutePolicyFactory. routePolicyLevel selects which of them.")
     private boolean enableRoutePolicy = true;
-    @Metadata(defaultValue = "all", enums = "all,route,context")
+
+    @Metadata(defaultValue = "all", enums = "all,route,context",
+              description = "Which metrics the route policy captures: all (the CamelContext and each route), context (only"
+                            + " the CamelContext) or route (only each route).")
     private String routePolicyLevel = "all";
+
+    @Metadata(description = "Whether to capture the processing time of each node of the routes, with the"
+                            + " MicrometerMessageHistoryFactory, which also turns on message history. With many routes and"
+                            + " nodes this creates many metrics, so it is off by default.")
     private boolean enableMessageHistory;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true",
+              description = "Whether to capture metrics of the exchange events, with the MicrometerExchangeEventNotifier:"
+                            + " the time taken to process an exchange and to send it to each endpoint, the inflight exchanges"
+                            + " of each route and the timestamp of the last exchange.")
     private boolean enableExchangeEventNotifier = true;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true",
+              description = "Whether the endpointName tag of the exchange event metrics holds the endpoint URI without its"
+                            + " query parameters (true) or the full URI (false). The full URI can create many tags, for"
+                            + " example with a dynamic to (toD), which computes a URI for each message.")
     private boolean baseEndpointURIExchangeEventNotifier = true;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true", description = "Whether to record the last exchange processed timestamp as a Gauge metric"
+                                                   + " (camel.exchanges.last.timestamp). Set to false to disable this metric entirely.")
     private boolean recordLastExchangeTimestamp = true;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true",
+              description = "Whether to capture the number of routes added, running and reloaded, with the"
+                            + " MicrometerRouteEventNotifier.")
     private boolean enableRouteEventNotifier = true;
-    @Metadata(defaultValue = "false")
+
+    @Metadata(defaultValue = "false",
+              description = "Whether to capture metrics of the thread pools that Camel creates, by wrapping its thread pool"
+                            + " factory with an InstrumentedThreadPoolFactory.")
     private boolean enableInstrumentedThreadPoolFactory;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true",
+              description = "Whether to remove the metrics of the routes (the Camel metrics with a routeId tag, except the"
+                            + " camel.exchanges ones) when routes are reloaded, such as when the Camel CLI reloads changed"
+                            + " routes.")
     private boolean clearOnReload = true;
-    @Metadata(defaultValue = "false")
+
+    @Metadata(defaultValue = "false",
+              description = "Skip the evaluation of app.info metric which contains runtime provider information (default,"
+                            + " false).")
     private boolean skipCamelInfo = false;
-    @Metadata(defaultValue = "false")
+
+    @Metadata(defaultValue = "false",
+              description = "Whether to log the metrics when the application shuts down. This option works independently of"
+                            + " enableExchangeEventNotifier: the shutdown dump is produced even when the exchange event"
+                            + " notifier is disabled.")
     private boolean logMetricsOnShutdown = false;
-    @Metadata(defaultValue = "json", enums = "json,prometheus")
+
+    @Metadata(defaultValue = "json", enums = "json,prometheus",
+              description = "Format used to log metrics when application is shutting down. Either json (default) or"
+                            + " prometheus format.")
     private String logMetricsOnShutdownFormat = "json";
-    @Metadata(defaultValue = "0.0.4", enums = "0.0.4,1.0.0")
+
+    @Metadata(defaultValue = "0.0.4", enums = "0.0.4,1.0.0",
+              description = "The Prometheus text format of the scrape response: 0.0.4 (text/plain; version=0.0.4) or 1.0.0"
+                            + " (OpenMetrics, application/openmetrics-text; version=1.0.0). A client that asks for"
+                            + " application/openmetrics-text in its Accept header gets 1.0.0.")
     private String textFormatVersion = "0.0.4";
-    @Metadata
+
+    @Metadata(description = "Micrometer binders to add, separated by commas, named after the binder class in dash case"
+                            + " without the Metrics suffix: class-loader, commons-object-pool2, file-descriptor,"
+                            + " jvm-compilation, jvm-gc, jvm-heap-pressure, jvm-info, jvm-memory, jvm-thread,"
+                            + " jvm-thread-deadlock, log4j2, logback, processor and uptime. A name that matches no binder is"
+                            + " logged as a warning and ignored.")
     private String binders;
-    @Metadata
+
+    @Metadata(description = "The metrics to log on shutdown, separated by commas; all metrics when not set. A filter with a"
+                            + " wildcard, such as camel.exchanges.*, matches every metric whose name contains the filter"
+                            + " without the wildcard; other filters must equal the name.")
     private String logMetricsOnShutdownFilters;
-    @Metadata(defaultValue = "/observe/metrics")
+
+    @Metadata(defaultValue = "/observe/metrics",
+              description = "The path of the HTTP endpoint for Prometheus scraping, on the management HTTP server"
+                            + " (camel.management.port), served when camel.management.metricsEnabled is true.")
     private String path = "/observe/metrics";
 
     public MetricsConfigurationProperties(MainConfigurationProperties parent) {
@@ -210,7 +272,7 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Skip the evaluation of "app.info" metric which contains runtime provider information (default, `false`).
+     * Skip the evaluation of app.info metric which contains runtime provider information (default, false).
      */
     public void setSkipCamelInfo(boolean skipCamelInfo) {
         this.skipCamelInfo = skipCamelInfo;
@@ -233,7 +295,7 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Format used to log metrics when application is shutting down. Either `json` (default) or `prometheus` format.
+     * Format used to log metrics when application is shutting down. Either json (default) or prometheus format.
      */
     public void setLogMetricsOnShutdownFormat(String logMetricsOnShutdownFormat) {
         this.logMetricsOnShutdownFormat = logMetricsOnShutdownFormat;
@@ -380,7 +442,7 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Skip the evaluation of "app.info" metric which contains runtime provider information (default, `false`).
+     * Skip the evaluation of app.info metric which contains runtime provider information (default, false).
      */
     public MetricsConfigurationProperties withSkipCamelInfo(boolean skipCamelInfo) {
         this.skipCamelInfo = skipCamelInfo;
@@ -397,7 +459,7 @@ public class MetricsConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Format used to log metrics when application is shutting down. Either `json` (default) or `prometheus` format.
+     * Format used to log metrics when application is shutting down. Either json (default) or prometheus format.
      */
     public MetricsConfigurationProperties withLogMetricsOnShutdownFormat(String logMetricsOnShutdownFormat) {
         this.logMetricsOnShutdownFormat = logMetricsOnShutdownFormat;
