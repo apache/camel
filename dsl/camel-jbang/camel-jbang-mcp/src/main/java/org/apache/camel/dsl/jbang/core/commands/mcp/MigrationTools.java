@@ -154,13 +154,20 @@ public class MigrationTools {
         List<String> warnings = new ArrayList<>();
         List<String> javaUpgradeSuggestions = new ArrayList<>();
         JavaCompatibility javaCompatibility = null;
+        // LATEST, which the recipes accept, is taken as the newest release the catalog knows
+        boolean latest = "LATEST".equalsIgnoreCase(targetVersion.strip());
+        String targetRelease = latest ? CamelReleases.latest(catalogService.getDefaultCatalog()) : targetVersion;
         // 0 for a version that is not a number, such as the ${java.version} a pom.xml may have
         int javaVer = javaVersion != null && !javaVersion.isBlank() ? CamelReleases.javaVersion(javaVersion) : 0;
         if (javaVer <= 0) {
             warnings.add("Java compatibility was not checked: pass javaVersion as a number"
                          + (javaVersion != null && !javaVersion.isBlank() ? ", not " + javaVersion : "") + ".");
         } else {
-            JavaRequirement requirement = javaRequirement(targetVersion);
+            JavaRequirement requirement = javaRequirement(targetRelease);
+            if (latest) {
+                notes.add("The Java version was checked against Camel " + targetRelease
+                          + ", the newest release this catalog knows; LATEST may be newer.");
+            }
             if (requirement == null) {
                 warnings.add("The catalog has no release data for Camel " + targetVersion
                              + ": check its Java requirement with camel_version_list.");
@@ -169,7 +176,7 @@ public class MigrationTools {
                 javaCompatibility = new JavaCompatibility(
                         javaVersion, String.valueOf(requirement.minimum()), requirement.supported(), javaCompatible);
                 if (!javaCompatible) {
-                    String suggestion = requirement.describe(targetVersion) + " The project uses Java " + javaVersion + ".";
+                    String suggestion = requirement.describe(targetRelease) + " The project uses Java " + javaVersion + ".";
                     if (requirement.minimum() == 17 && !"quarkus".equals(resolvedRuntime)) {
                         suggestion += " The Camel recipes include org.apache.camel.upgrade.UpgradeToJava17.";
                     }
@@ -179,8 +186,7 @@ public class MigrationTools {
         }
 
         int currentMajor = parseMajorVersion(currentVersion);
-        // LATEST, which the recipes accept, is a release of the newest major version
-        int targetMajor = "LATEST".equalsIgnoreCase(targetVersion.strip()) ? 4 : parseMajorVersion(targetVersion);
+        int targetMajor = parseMajorVersion(targetRelease);
         if (currentMajor == 0 || targetMajor == 0) {
             warnings.add((currentMajor == 0 ? currentVersion : targetVersion)
                          + " is not a version number: the migration guides of this version jump are unknown.");

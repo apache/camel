@@ -149,4 +149,30 @@ class SecurityScanToolsAdvisoryTest {
         assertThat(result.securitySensitiveComponents()).extracting(SecurityScanTools.SecurityComponent::name)
                 .contains("kafka");
     }
+
+    @Test
+    void catalogLoadFailureKeepsTheStaticFindings() {
+        // such as a camelVersion to download while offline: the static scan needs no catalog
+        SecurityScanTools tools = scanTools(stubService());
+        tools.catalogService = new CatalogService() {
+            @Override
+            public CamelCatalog loadCatalog(String runtime, String camelVersion, String platformBom) throws Exception {
+                throw new IllegalStateException("offline");
+            }
+        };
+
+        SecurityScanTools.SecurityScanResult result = tools.camel_security_scan("""
+                - route:
+                    from:
+                      uri: kafka:orders?password=secret123
+                      steps:
+                        - to: log:done
+                """, "yaml", true, null, "4.10.1", null);
+
+        assertThat(result.findings()).isNotEmpty();
+        assertThat(result.securitySensitiveComponents()).isNull();
+        assertThat(result.knownSecurityAdvisories()).isNull();
+        assertThat(result.advisoriesNote())
+                .isEqualTo("Component context and known-CVE advisory check skipped: offline");
+    }
 }

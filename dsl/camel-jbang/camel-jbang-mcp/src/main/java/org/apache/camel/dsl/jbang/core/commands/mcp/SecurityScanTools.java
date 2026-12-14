@@ -87,8 +87,8 @@ public class SecurityScanTools {
                         + "Returns findings with severity, line number, and remediation guidance. "
                         + "With includeContext=true also returns the security-sensitive components of the route "
                         + "(risk level and considerations) and the published CVE advisories that affect any "
-                        + "component of the route at the given Camel version (advisoriesNote says which version was checked) (advisory data from https://camel.apache.org/security/ shipped with the "
-                        + "Camel catalog).")
+                        + "component of the route at the given Camel version (advisoriesNote says which version was checked; "
+                        + "advisory data from https://camel.apache.org/security/ shipped with the Camel catalog).")
     public SecurityScanResult camel_security_scan(
             @ToolArg(description = "The Camel route content (YAML, XML, or Java DSL)") String route,
             @ToolArg(description = "Route format: yaml, xml, or java (default: yaml)", required = false) String format,
@@ -130,15 +130,15 @@ public class SecurityScanTools {
             List<AdvisoryService.AdvisoryView> knownAdvisories = null;
             String advisoriesNote = null;
             if (Boolean.TRUE.equals(includeContext)) {
-                CamelCatalog catalog = catalogService.loadCatalog(runtime, camelVersion, platformBom);
-
-                List<String> componentNames = RouteComponents.of(route, format, catalog);
-                securityComponents = securityComponents(catalog, securityData.getSecuritySensitiveComponents().stream()
-                        .filter(componentNames::contains)
-                        .toList());
-
                 // Failures here must degrade to a note, never break the scan.
                 try {
+                    CamelCatalog catalog = catalogService.loadCatalog(runtime, camelVersion, platformBom);
+
+                    List<String> componentNames = RouteComponents.of(route, format, catalog);
+                    securityComponents = securityComponents(catalog, securityData.getSecuritySensitiveComponents().stream()
+                            .filter(componentNames::contains)
+                            .toList());
+
                     // a version that is not a number matches no affected range, which would look like no advisories
                     boolean given = camelVersion != null && !camelVersion.isBlank();
                     boolean readable = given && CAMEL_VERSION_NUMBER.matcher(camelVersion.strip()).matches();
@@ -157,7 +157,9 @@ public class SecurityScanTools {
                         knownAdvisories = knownAdvisories.subList(0, MAX_ADVISORIES);
                     }
                 } catch (Exception e) {
-                    advisoriesNote = "Known-CVE advisory check skipped: " + e.getMessage();
+                    String skipped = securityComponents == null
+                            ? "Component context and known-CVE advisory check" : "Known-CVE advisory check";
+                    advisoriesNote = skipped + " skipped: " + e.getMessage();
                 }
             }
 

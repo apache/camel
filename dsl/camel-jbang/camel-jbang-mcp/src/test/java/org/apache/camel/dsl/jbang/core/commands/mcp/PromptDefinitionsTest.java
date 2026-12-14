@@ -210,6 +210,13 @@ class PromptDefinitionsTest {
     }
 
     @Test
+    void foldedPromptsHaveNoStrayBackslash() {
+        // a doubled backslash at the end of a text block line reaches the model as text and keeps the line break
+        assertThat(extractText(prompts.securityReview("from: timer:tick", null))).doesNotContain("\\");
+        assertThat(extractText(prompts.migrateProject("<project/>", "4.18.0"))).doesNotContain("\\");
+    }
+
+    @Test
     void securityReviewDefaultsFormatToYaml() {
         List<PromptMessage> result = prompts.securityReview("from: timer:tick", null);
 

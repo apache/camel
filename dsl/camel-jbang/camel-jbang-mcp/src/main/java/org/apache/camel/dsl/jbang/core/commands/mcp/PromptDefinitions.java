@@ -132,7 +132,7 @@ public class PromptDefinitions {
                         2. **Target version**: if not specified, call `camel_version_list` with the detected runtime \
                         (use `lts=true` for LTS releases).
                         3. **WildFly and Karaf only**: call `camel_migration_wildfly_karaf` with `sourceRuntime`, \
-                        the target runtime, and the target version. Once the routes are in the new project, continue with step 4 \\
+                        the target runtime, and the target version. Once the routes are in the new project, continue with step 4 \
                         using the new project's runtime.
                         4. **Recipes** (runtime **main**, **spring-boot**, or **quarkus**): call `camel_migration_recipes` with \
                         `runtime`, `currentVersion`, `targetVersion`, `javaVersion`, and `dryRun=true` to check the \
@@ -178,7 +178,7 @@ public class PromptDefinitions {
 
                 ### Step 1: Analyze security
                 Call `camel_security_scan` with the route above, format="%s" and `includeContext=true`.
-                This returns findings with severities, the security-sensitive components with their \\
+                This returns findings with severities, the security-sensitive components with their \
                 `securityConsiderations`, and the CVE advisories of the route's components.
 
                 ### Step 2: Understand route structure

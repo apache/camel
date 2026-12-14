@@ -128,6 +128,20 @@ class MigrationToolsTest {
     }
 
     @Test
+    void latestTakesTheJavaRequirementOfTheNewestKnownRelease() {
+        String newest = CamelReleases.latest(tools.catalogService.getDefaultCatalog());
+
+        MigrationTools.MigrationRecipesResult result
+                = tools.camel_migration_recipes("main", "4.14.0", "LATEST", "11", null, null);
+
+        assertThat(result.compatible()).isFalse();
+        assertThat(result.javaUpgradeSuggestions()).singleElement().asString().contains("Camel " + newest + " requires");
+        assertThat(result.warnings()).noneMatch(w -> w.contains("no release data"));
+        // the recipes may migrate to a release this catalog does not know
+        assertThat(result.notes()).anyMatch(n -> n.contains("checked against Camel " + newest));
+    }
+
+    @Test
     void anUnreadableVersionIsNotReportedAsAMajorUpgrade() {
         MigrationTools.MigrationRecipesResult result
                 = tools.camel_migration_recipes("main", "${camel.version}", "4.20.0", "17", null, null);
