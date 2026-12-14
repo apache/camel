@@ -264,6 +264,76 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
     }
 
     @Test
+    public void testPemCertificateChainIsPreservedAndPresentedDuringTlsHandshake() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        String identityPem = readTestPem("mtls-intermediate-chain-identity.pem");
+
+        // Verify that KeyStoreParameters preserves the leaf/intermediate chain.
+        KeyStoreParameters identityStore = new KeyStoreParameters();
+        identityStore.setCamelContext(context);
+        identityStore.setType("PKCS12");
+        identityStore.setPassword("keystore-password");
+        identityStore.setResource("pem:" + identityPem);
+
+        KeyStore loadedIdentity = identityStore.createKeyStore();
+        Certificate[] configuredChain = loadedIdentity.getCertificateChain(PemKeyStoreParser.KEY_ALIAS);
+
+        assertNotNull(configuredChain);
+        assertEquals(2, configuredChain.length,
+                "The key entry must contain leaf and intermediate certificates");
+
+        assertEquals(
+                BigInteger.valueOf(0x1003),
+                ((X509Certificate) configuredChain[0]).getSerialNumber(),
+                "The leaf certificate must be first");
+
+        assertEquals(
+                BigInteger.valueOf(0x1002),
+                ((X509Certificate) configuredChain[1]).getSerialNumber(),
+                "The intermediate certificate must be second");
+
+        // Trust the root CA and retain the existing client test certificates.
+        String trustPem = readTestPem("mtls-trust.pem") + readTestPem("mtls-root-ca.pem");
+
+        Map<String, String> vaultSecrets = new HashMap<>();
+        vaultSecrets.put("client-identity", fixtureAsBase64("mtls-identity-one.pem"));
+        vaultSecrets.put(
+                "server-identity",
+                Base64.getEncoder().encodeToString(
+                        identityPem.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        vaultSecrets.put(
+                "trust",
+                Base64.getEncoder().encodeToString(
+                        trustPem.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+
+        context.getPropertiesComponent().addPropertiesFunction(
+                new InMemoryVaultPropertiesFunction(vaultSecrets));
+
+        SSLContext clientContext = mutualTlsContext(
+                context, "{{vault:client-identity}}", "{{vault:trust}}");
+
+        SSLContext serverContext = mutualTlsContext(
+                context, "{{vault:server-identity}}", "{{vault:trust}}");
+
+        // The handshake verifies trust to the root CA and proves that the
+        // intermediate certificate is actually presented by the TLS server.
+        X509Certificate[] peerChain = completeMutualTlsHandshakeAndGetServerChain(serverContext, clientContext);
+
+        assertEquals(2, peerChain.length,
+                "The TLS peer must receive leaf and intermediate certificates");
+
+        assertEquals(
+                BigInteger.valueOf(0x1003),
+                peerChain[0].getSerialNumber(),
+                "The TLS peer must receive the leaf certificate first");
+
+        assertEquals(
+                BigInteger.valueOf(0x1002),
+                peerChain[1].getSerialNumber(),
+                "The TLS peer must receive the intermediate certificate second");
+    }
+
+    @Test
     public void testPemCertificateOnlyCreatesTrustStore() throws Exception {
         KeyStore fixture = loadPemFixtureKeyStore();
         Certificate certificate = fixture.getCertificate(PemKeyStoreParser.KEY_ALIAS);
@@ -532,6 +602,50 @@ public class KeyStoreParametersTest extends AbstractJsseParametersTest {
         parameters.setKeyManagers(keyManagers);
         parameters.setTrustManagers(trustManagers);
         return parameters.createSSLContext(context);
+    }
+
+    private X509Certificate[] completeMutualTlsHandshakeAndGetServerChain(
+            SSLContext serverContext, SSLContext clientContext)
+            throws Exception {
+        try (SSLServerSocket server = (SSLServerSocket) serverContext
+                .getServerSocketFactory().createServerSocket(0)) {
+            server.setNeedClientAuth(true);
+            server.setSoTimeout(10000);
+
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            try {
+                Future<Boolean> accepted = executor.submit(() -> {
+                    try (SSLSocket socket = (SSLSocket) server.accept()) {
+                        socket.setSoTimeout(10000);
+                        socket.startHandshake();
+                        return socket.getSession().getPeerCertificates().length > 0;
+                    }
+                });
+
+                X509Certificate[] peerChain;
+                try (SSLSocket client = (SSLSocket) clientContext.getSocketFactory()
+                        .createSocket("localhost", server.getLocalPort())) {
+                    client.setSoTimeout(10000);
+                    client.startHandshake();
+
+                    Certificate[] peerCertificates = client.getSession().getPeerCertificates();
+                    peerChain = new X509Certificate[peerCertificates.length];
+
+                    for (int i = 0; i < peerCertificates.length; i++) {
+                        peerChain[i] = (X509Certificate) peerCertificates[i];
+                    }
+                }
+
+                assertTrue(
+                        accepted.get(10, TimeUnit.SECONDS),
+                        "the server must authenticate the mTLS client");
+
+                return peerChain;
+            } finally {
+                executor.shutdownNow();
+                assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+            }
+        }
     }
 
     private java.math.BigInteger completeMutualTlsHandshake(SSLContext serverContext, SSLContext clientContext)
