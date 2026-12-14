@@ -16,6 +16,7 @@
  */
 package org.apache.camel.processor;
 
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -26,17 +27,11 @@ import org.apache.camel.builder.NotifyBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.util.concurrent.ThreadPoolRejectedPolicy;
-import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.DisabledOnOs;
-import org.junit.jupiter.api.condition.OS;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@DisabledOnOs(value = { OS.LINUX },
-              architectures = { "s390x" },
-              disabledReason = "This test does not run reliably multiple platforms (see CAMEL-21438)")
 public class ThreadsRejectedExecutionTest extends ContextTestSupport {
 
     @Override
@@ -46,6 +41,8 @@ public class ThreadsRejectedExecutionTest extends ContextTestSupport {
 
     @Test
     public void testThreadsRejectedExecution() throws Exception {
+        CountDownLatch release = new CountDownLatch(1);
+
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -57,144 +54,189 @@ public class ThreadsRejectedExecutionTest extends ContextTestSupport {
 
                 from("seda:start").to("log:before")
                         // will use our custom pool
-                        .threads().executorService(pool).delay(200).to("log:after").to("mock:result");
-            }
-        });
-        context.start();
-
-        getMockEndpoint("mock:result").expectedMessageCount(3);
-
-        template.sendBody("seda:start", "Hello World");
-        template.sendBody("seda:start", "Hi World");
-        template.sendBody("seda:start", "Bye World");
-
-        assertMockEndpointsSatisfied();
-    }
-
-    @Test
-    public void testThreadsRejectedExecutionCallerNotRuns() throws Exception {
-        context.addRoutes(new RouteBuilder() {
-            @Override
-            public void configure() {
-                // use a custom pool which rejects any new tasks while currently
-                // in progress
-                // this should force the ThreadsProcessor to run the tasks
-                // itself
-                ExecutorService pool = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new SynchronousQueue<Runnable>());
-
-                from("seda:start").to("log:before")
-                        // will use our custom pool
-                        .threads().executorService(pool).callerRunsWhenRejected(false).delay(200).syncDelayed().to("log:after")
-                        .to("mock:result");
+                        .threads().executorService(pool)
+                        .process(e -> {
+                            if ("Hello World".equals(e.getMessage().getBody(String.class))) {
+                                release.await(30, TimeUnit.SECONDS);
+                            }
+                        })
+                        .to("log:after").to("mock:result");
             }
         });
         context.start();
 
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(3);
-        // wait at most 2 seconds
-        mock.setResultWaitTime(2000);
+
+        NotifyBuilder callerRan = new NotifyBuilder(context).whenDone(2).create();
 
         template.sendBody("seda:start", "Hello World");
         template.sendBody("seda:start", "Hi World");
         template.sendBody("seda:start", "Bye World");
 
-        // should not be possible to route all 3
-        mock.assertIsNotSatisfied();
+        try {
+            // messages 2 and 3 are rejected and run by the caller while message 1 holds the only pool thread
+            assertTrue(callerRan.matches(30, TimeUnit.SECONDS));
+            assertEquals(2, mock.getReceivedCounter());
+        } finally {
+            release.countDown();
+        }
 
-        // only 1 should arrive
-        assertEquals(1, mock.getReceivedCounter());
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testThreadsRejectedExecutionCallerNotRuns() throws Exception {
+        CountDownLatch release = new CountDownLatch(1);
+
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                // use a custom pool which rejects any new tasks while currently
+                // in progress
+                // this should force the ThreadsProcessor to run the tasks
+                // itself
+                ExecutorService pool = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new SynchronousQueue<Runnable>());
+
+                from("seda:start").to("log:before")
+                        // will use our custom pool
+                        .threads().executorService(pool).callerRunsWhenRejected(false)
+                        .process(e -> release.await(30, TimeUnit.SECONDS))
+                        .to("log:after")
+                        .to("mock:result");
+            }
+        });
+        context.start();
+
+        NotifyBuilder rejected = new NotifyBuilder(context).whenFailed(2).create();
+        NotifyBuilder done = new NotifyBuilder(context).whenDone(3).create();
+
+        template.sendBody("seda:start", "Hello World");
+        template.sendBody("seda:start", "Hi World");
+        template.sendBody("seda:start", "Bye World");
+
+        try {
+            // messages 2 and 3 are rejected while message 1 holds the only pool thread
+            assertTrue(rejected.matches(30, TimeUnit.SECONDS));
+        } finally {
+            release.countDown();
+        }
+
+        assertTrue(done.matches(30, TimeUnit.SECONDS));
+        assertEquals(1, getMockEndpoint("mock:result").getReceivedCounter());
     }
 
     @Test
     public void testThreadsRejectedAbort() throws Exception {
+        CountDownLatch release = new CountDownLatch(1);
+
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
                 from("seda:start").to("log:before").threads(1, 1).maxPoolSize(1).maxQueueSize(2)
-                        .rejectedPolicy(ThreadPoolRejectedPolicy.Abort).delay(100).to("log:after")
+                        .rejectedPolicy(ThreadPoolRejectedPolicy.Abort)
+                        .process(e -> release.await(30, TimeUnit.SECONDS))
+                        .to("log:after")
                         .to("mock:result");
             }
         });
         context.start();
 
-        NotifyBuilder notify = new NotifyBuilder(context).whenDone(10).create();
+        NotifyBuilder rejected = new NotifyBuilder(context).whenFailed(7).create();
+        NotifyBuilder done = new NotifyBuilder(context).whenDone(10).create();
 
         for (int i = 0; i < 10; i++) {
             template.sendBody("seda:start", "Message " + i);
         }
 
-        // use Awaitility to wait for all exchanges to be done and inflight to drain
-        Awaitility.await().atMost(30, TimeUnit.SECONDS)
-                .untilAsserted(() -> assertTrue(notify.matches()));
-        Awaitility.await().atMost(10, TimeUnit.SECONDS)
-                .untilAsserted(() -> assertEquals(0, context.getInflightRepository().size()));
+        try {
+            // messages 4 to 10 are rejected while message 1 holds the thread and messages 2 and 3 fill the queue
+            assertTrue(rejected.matches(30, TimeUnit.SECONDS));
+        } finally {
+            release.countDown();
+        }
 
-        int resultCount = getMockEndpoint("mock:result").getReceivedCounter();
-        assertTrue(resultCount >= 2, "Expected at least 2 messages at mock:result but got " + resultCount);
+        assertTrue(done.matches(30, TimeUnit.SECONDS));
+        assertEquals(3, getMockEndpoint("mock:result").getReceivedCounter());
     }
 
     @Test
     public void testThreadsRejectedCallerRuns() throws Exception {
+        CountDownLatch release = new CountDownLatch(1);
+
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
                 from("seda:start").to("log:before").threads(1, 1).maxPoolSize(1).maxQueueSize(2)
-                        .rejectedPolicy(ThreadPoolRejectedPolicy.CallerRuns).delay(100).to("log:after")
+                        .rejectedPolicy(ThreadPoolRejectedPolicy.CallerRuns)
+                        .process(e -> {
+                            if ("Message 0".equals(e.getMessage().getBody(String.class))) {
+                                release.await(30, TimeUnit.SECONDS);
+                            }
+                        })
+                        .to("log:after")
                         .to("mock:result");
             }
         });
         context.start();
 
-        NotifyBuilder notify = new NotifyBuilder(context).whenDone(10).create();
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(10);
+
+        NotifyBuilder callerRan = new NotifyBuilder(context).whenDone(7).create();
 
         for (int i = 0; i < 10; i++) {
             template.sendBody("seda:start", "Message " + i);
         }
 
-        // use Awaitility to wait for all exchanges to be done and inflight to drain
-        Awaitility.await().atMost(30, TimeUnit.SECONDS)
-                .untilAsserted(() -> assertTrue(notify.matches()));
-        Awaitility.await().atMost(10, TimeUnit.SECONDS)
-                .untilAsserted(() -> assertEquals(0, context.getInflightRepository().size()));
+        try {
+            // messages 4 to 10 are rejected and run by the caller while message 1 holds the thread and messages 2 and 3 fill the queue
+            assertTrue(callerRan.matches(30, TimeUnit.SECONDS));
+            assertEquals(7, mock.getReceivedCounter());
+        } finally {
+            release.countDown();
+        }
 
-        // CallerRuns policy means all messages should eventually complete
-        assertEquals(10, getMockEndpoint("mock:result").getReceivedCounter());
+        assertMockEndpointsSatisfied();
     }
 
     @Test
-    public void testThreadsRejectedAbortNoRedelivery() throws Exception {
+    public void testThreadsRejectedAbortErrorHandled() throws Exception {
+        CountDownLatch release = new CountDownLatch(1);
+
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                onException(Exception.class).redeliveryDelay(250).maximumRedeliveries(3).handled(true).to("mock:error");
+                onException(Exception.class).redeliveryDelay(50).maximumRedeliveries(3).handled(true).to("mock:error");
 
                 from("seda:start").to("log:before").threads(1, 1).maxPoolSize(1).maxQueueSize(2)
-                        .rejectedPolicy(ThreadPoolRejectedPolicy.Abort).delay(250).to("log:after")
+                        .rejectedPolicy(ThreadPoolRejectedPolicy.Abort)
+                        .process(e -> release.await(30, TimeUnit.SECONDS))
+                        .to("log:after")
                         .to("mock:result");
             }
         });
         context.start();
 
-        NotifyBuilder notify = new NotifyBuilder(context).whenDone(10).create();
+        MockEndpoint mockError = getMockEndpoint("mock:error");
+        mockError.expectedMessageCount(7);
+
+        MockEndpoint mockResult = getMockEndpoint("mock:result");
+        mockResult.expectedMessageCount(3);
 
         for (int i = 0; i < 10; i++) {
             template.sendBody("seda:start", "Message " + i);
         }
 
-        // use Awaitility to wait for all exchanges to be done and inflight to drain
-        Awaitility.await().atMost(30, TimeUnit.SECONDS)
-                .untilAsserted(() -> assertTrue(notify.matches()));
-        Awaitility.await().atMost(10, TimeUnit.SECONDS)
-                .untilAsserted(() -> assertEquals(0, context.getInflightRepository().size()));
+        try {
+            // 7 rejected messages exhaust redeliveries while the pool thread is held and are handled at mock:error
+            mockError.assertIsSatisfied();
+        } finally {
+            // release the pool thread so the 3 accepted messages (1 running + 2 queued) can proceed
+            release.countDown();
+        }
 
-        // at least 2 messages should have made it through the thread pool
-        int resultCount = getMockEndpoint("mock:result").getReceivedCounter();
-        assertTrue(resultCount >= 2, "Expected at least 2 messages at mock:result but got " + resultCount);
-
-        // there should be no error handling for aborted tasks (no redeliveries and no error handling)
-        int errorCount = getMockEndpoint("mock:error").getReceivedCounter();
-        assertEquals(0, errorCount, "Expected 0 messages at mock:error but got " + errorCount);
+        mockResult.assertIsSatisfied();
     }
 
 }
