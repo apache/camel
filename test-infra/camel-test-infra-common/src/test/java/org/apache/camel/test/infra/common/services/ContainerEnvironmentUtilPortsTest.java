@@ -87,4 +87,25 @@ class ContainerEnvironmentUtilPortsTest {
         assertTrue(container.getExposedPorts().contains(8080), container.getExposedPorts().toString());
         assertTrue(container.getPortBindings().isEmpty(), container.getPortBindings().toString());
     }
+
+    @Test
+    void theConfiguredPortOverridesTheDefaultHostPortOfThePrimaryPort() {
+        String previous = System.getProperty(ContainerEnvironmentUtil.INFRA_PORT_PROPERTY);
+        System.setProperty(ContainerEnvironmentUtil.INFRA_PORT_PROPERTY, "9999");
+        try {
+            GenericContainer<?> container = newContainer();
+
+            ContainerEnvironmentUtil.configurePorts(container, true, PortConfig.primary(8080, 8087),
+                    PortConfig.secondary(9000, 8089));
+
+            assertTrue(container.getPortBindings().contains("9999:8080/tcp"), container.getPortBindings().toString());
+            assertTrue(container.getPortBindings().contains("8089:9000/tcp"), container.getPortBindings().toString());
+        } finally {
+            if (previous == null) {
+                System.clearProperty(ContainerEnvironmentUtil.INFRA_PORT_PROPERTY);
+            } else {
+                System.setProperty(ContainerEnvironmentUtil.INFRA_PORT_PROPERTY, previous);
+            }
+        }
+    }
 }
