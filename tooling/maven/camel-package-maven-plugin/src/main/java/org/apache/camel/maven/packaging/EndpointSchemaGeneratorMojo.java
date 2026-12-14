@@ -1410,6 +1410,9 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                 if (metadata != null && metadata.skip()) {
                     continue;
                 }
+                if ((optionDocsStrict || optionDocsReport) && hasFieldJavaDoc(fieldElement, classElement)) {
+                    optionDocs.fieldJavadoc(classElement.getName(), fieldElement.getName());
+                }
                 boolean deprecated = fieldElement.getAnnotation(Deprecated.class) != null;
                 String deprecationNote = null;
                 if (metadata != null) {
@@ -2010,6 +2013,25 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
             }
         }
         return null;
+    }
+
+    /**
+     * Whether a field annotated with {@code @UriParam} or {@code @UriPath} has Javadoc, which would be a second copy of
+     * the description of its annotation (CAMEL-28308).
+     */
+    private boolean hasFieldJavaDoc(Field fieldElement, Class<?> classElement) {
+        if (fieldElement.getAnnotation(UriParam.class) == null && fieldElement.getAnnotation(UriPath.class) == null) {
+            return false;
+        }
+        try {
+            JavaClassSource source = javaSource(classElement.getName(), JavaClassSource.class);
+            FieldSource<JavaClassSource> field = source != null ? source.getField(fieldElement.getName()) : null;
+            return field != null
+                    && !Strings.isNullOrEmpty(getJavaDocText(loadJavaSource(classElement.getName()), field));
+        } catch (Exception e) {
+            // no source of the class
+            return false;
+        }
     }
 
     /**
