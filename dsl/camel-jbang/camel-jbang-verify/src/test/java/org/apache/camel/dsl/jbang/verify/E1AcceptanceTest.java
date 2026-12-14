@@ -49,7 +49,7 @@ class E1AcceptanceTest {
         assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
         assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.OK);
         assertThat(result.guarantee()).isEqualTo("at most once");
-        assertThat(result.states()).isLessThan(BOUNDS.stateLimit());
+        assertThat(result.states()).isEqualTo(808);
     }
 
     @Test

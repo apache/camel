@@ -25,9 +25,9 @@ import java.util.Set;
 import org.apache.camel.dsl.jbang.verify.Result.Verdict;
 
 /**
- * The text output of a check, in the layout of "Using it" in {@code design/verify.adoc}: the route, the models, what is
- * assumed and the bounds; a verdict per property and the guarantee; the story of each property that fails; and the
- * guarantee with the other settings of the steps that have them.
+ * The text output of a check, in the layout of "Using it" in {@code design/verify.adoc}: the routes, the models, what
+ * is assumed and the bounds; a verdict per property checked and the guarantee; the story of each property that fails;
+ * and the guarantee with the other settings of the steps that have them.
  */
 public final class TextReport {
 
@@ -37,17 +37,22 @@ public final class TextReport {
     }
 
     public static String render(VerifyRoute route, Bounds bounds) {
-        Program program = new Program(route, bounds, Map.of());
-        Result result = Verifier.check(route, bounds);
+        return render(VerifyIntegration.of(route), bounds);
+    }
+
+    public static String render(VerifyIntegration integration, Bounds bounds) {
+        Program program = new Program(integration, bounds, Map.of());
+        Result result = Verifier.check(integration, bounds);
         List<String> out = new ArrayList<>();
-        field(out, "Route", List.of(route.text()));
+        List<String> routes = integration.routes().stream().map(VerifyRoute::text).toList();
+        field(out, routes.size() == 1 ? "Route" : "Routes", routes);
         field(out, "Models", List.of(models(program)));
         field(out, "Assumed", program.models().stream().flatMap(m -> m.assumptions().stream()).toList());
         field(out, "Limits", result.limitations());
-        field(out, "Bounds", List.of(bounds.text()));
+        field(out, "Bounds", List.of(bounds.text(program.input().noun())));
         out.add("");
         List<Property> failed = new ArrayList<>();
-        for (Property property : Property.values()) {
+        for (Property property : result.properties()) {
             Verdict verdict = result.verdict(property);
             out.add(String.format("%-20s%-9s%s", property.title(), word(verdict), text(verdict, result)));
             if (verdict == Verdict.FAILED) {
@@ -63,21 +68,30 @@ public final class TextReport {
             out.addAll(result.story(property));
         }
         if (result.verdict(Property.NO_LOSS) != Verdict.NOT_CHECKED) {
-            otherSettings(out, route, bounds, program);
+            otherSettings(out, integration, bounds, program);
         }
         return String.join("\n", out) + "\n";
     }
 
-    private static void otherSettings(List<String> out, VerifyRoute route, Bounds bounds, Program program) {
+    private static void otherSettings(List<String> out, VerifyIntegration integration, Bounds bounds, Program program) {
         List<String> lines = new ArrayList<>();
+        int width = 20;
+        for (Model model : program.models()) {
+            if (model instanceof Step step) {
+                for (Step.Variant variant : step.variants()) {
+                    width = Math.max(width, variant.label().length() + 2);
+                }
+            }
+        }
         for (Model model : program.models()) {
             if (!(model instanceof Step step)) {
                 continue;
             }
             for (Step.Variant variant : step.variants()) {
-                Result other = Verifier.check(route, bounds, Map.of(step, variant.step()));
+                Result other = Verifier.check(integration, bounds, Map.of(step, variant.step()));
                 String text = other.guarantee() + ": " + other.explanation();
-                lines.addAll(Story.wrap(text, "  " + String.format("%-20s", variant.label()), " ".repeat(22)));
+                lines.addAll(Story.wrap(text, "  " + String.format("%-" + width + "s", variant.label()),
+                        " ".repeat(width + 2)));
             }
         }
         if (!lines.isEmpty()) {

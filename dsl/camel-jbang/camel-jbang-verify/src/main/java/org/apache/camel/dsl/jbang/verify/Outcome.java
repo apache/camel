@@ -17,6 +17,7 @@
 package org.apache.camel.dsl.jbang.verify;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -28,20 +29,32 @@ import org.apache.camel.dsl.jbang.verify.State.EffectKey;
  * The properties, in terms of effects.
  * <ul>
  * <li>NoLoss: at rest, every message produced its effects, or was dropped by a step whose model marks the drop as
- * intended. The effects of a message are the remote calls of the steps it passes; for a route with none, the end of the
- * route stands in for them. The skip of an idempotent consumer is an intended drop of the effects of its block only
- * when the message that stored the key produced those effects, or was dropped there as intended, by the time the run is
- * at rest. In a route without a remote send, an idempotent skip is never a loss: the skip ends the block, not the
- * route, so the skipped exchange still reaches the end of the route, which stands in for the effect.</li>
+ * intended. The effects of a message are the remote calls of the steps it passes, in its own route and in the routes it
+ * is handed to; for routes with none, the end of each route stands in for them. A record of a split is a message of its
+ * own, and a message that waits in the group of an aggregator has not lost the effects of the block of the aggregator.
+ * The skip of an idempotent consumer is an intended drop of the effects of its block only when the message that stored
+ * the key produced those effects, or was dropped there as intended, by the time the run is at rest. In a route without
+ * a remote send, an idempotent skip is never a loss: the skip ends the block, not the route, so the skipped exchange
+ * still reaches the end of the route, which stands in for the effect. A message whose failure went back to the client
+ * of an input that replies is not lost either, as a failed file that stays in the inbox is not: its sender knows. That
+ * holds only when none of its effects happened: when one did, the client is told of a failure while part of the
+ * message, or all of it, went through, which NoLoss reports.</li>
  * <li>NoDuplicateEffect: a remote call that is not idempotent happens at most once per message.</li>
+ * <li>GroupCompletes: no aggregation group is dropped before it is completed.</li>
  * </ul>
  */
 final class Outcome {
 
     /**
-     * A message, and the remote call it lacks or has twice, or null for the end of the route.
+     * A message, and the remote call it lacks or has twice, or null for the end of the route or another property. For a
+     * message whose failure went back to its client although one of its effects happened ({@code failedBack}), the
+     * remote call that happened, or null for the end of a route.
      */
-    record Violation(VerifyMessage message, RemoteSend effect) {
+    record Violation(VerifyMessage message, RemoteSend effect, boolean failedBack) {
+
+        Violation(VerifyMessage message, RemoteSend effect) {
+            this(message, effect, false);
+        }
     }
 
     private final Program program;
@@ -51,15 +64,37 @@ final class Outcome {
     }
 
     /**
-     * Whether the run is at rest: the application runs, no exchange is in flight and the consumer has no file to read.
+     * Whether the run is at rest: the application runs, no exchange is in flight, the input has no message to read, no
+     * group waits for its interval or timeout, and no completed group waits for its recovery.
      */
     boolean atRest(State s) {
-        return s.up() && !s.stopping() && s.exchange() == null && program.input().readable(s).isEmpty();
+        if (!s.up() || s.stopping() || !s.exchanges().isEmpty() || !s.completed().isEmpty()
+                || !program.input().readable(s, program).isEmpty()) {
+            return false;
+        }
+        for (Map.Entry<Integer, List<String>> group : s.groups().entrySet()) {
+            AggregatorModel aggregator = program.aggregator(group.getKey());
+            if (aggregator.interval() || aggregator.timeout()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     Violation loss(State s) {
+        int route = program.inputRoute();
+        int end = program.route(route).endId();
         for (VerifyMessage m : program.messages()) {
-            Violation v = missing(s, m.name(), 0, program.size(), Set.of(m.name()));
+            if (s.drops().containsKey(new DropKey(end, m.name()))) {
+                // its client got the failure, which is no loss only when none of its effects happened
+                EffectKey done = effectOf(s, m.name());
+                if (done == null) {
+                    continue;
+                }
+                return new Violation(
+                        m, program.step(done.step()) instanceof RemoteSend send ? send : null, true);
+            }
+            Violation v = missing(s, route, m.name(), 0, program.size(route), Set.of(m.name()));
             if (v != null) {
                 return v;
             }
@@ -67,11 +102,29 @@ final class Outcome {
         return null;
     }
 
+    /**
+     * The first effect that the message, or one of its records, produced, a remote call before the end of a route, or
+     * null.
+     */
+    private EffectKey effectOf(State s, String m) {
+        EffectKey end = null;
+        for (EffectKey e : s.effects().keySet()) {
+            if (e.message().equals(m) || e.message().startsWith(m + "#")) {
+                if (program.step(e.step()) instanceof RemoteSend) {
+                    return e;
+                }
+                end = end == null ? e : end;
+            }
+        }
+        return end;
+    }
+
+    /**
+     * The first message that made a remote call that is not idempotent twice, or null.
+     */
     Violation duplicate(State s) {
         for (Map.Entry<EffectKey, Integer> e : s.effects().entrySet()) {
-            int pc = e.getKey().step();
-            if (e.getValue() > 1 && pc < program.size() && program.instr(pc).step() instanceof RemoteSend send
-                    && !send.idempotent()) {
+            if (e.getValue() > 1 && program.step(e.getKey().step()) instanceof RemoteSend send && !send.idempotent()) {
                 return new Violation(program.message(e.getKey().message()), send);
             }
         }
@@ -79,8 +132,18 @@ final class Outcome {
     }
 
     /**
-     * Whether the skip of message {@code m} by the idempotent consumer at {@code enter} is an intended drop in state
-     * {@code s}.
+     * The first aggregation group dropped before it was completed, or null.
+     */
+    Violation lostGroup(State s) {
+        if (s.lost().isEmpty()) {
+            return null;
+        }
+        return new Violation(program.message(s.lost().get(0).units()), null);
+    }
+
+    /**
+     * Whether the skip of message {@code m} by the idempotent consumer with id {@code enter} is an intended drop in
+     * state {@code s}.
      */
     boolean intended(State s, String m, int enter) {
         Drop drop = s.drops().get(new DropKey(enter, m));
@@ -88,10 +151,24 @@ final class Outcome {
     }
 
     /**
-     * Whether message {@code m} produced the effects of the block of the idempotent consumer at {@code enter}.
+     * Whether message {@code m} produced the effects of the block of the idempotent consumer with id {@code enter}.
      */
     boolean produced(State s, String m, int enter) {
-        return missing(s, m, enter + 1, program.instr(enter).end(), Set.of(m)) == null;
+        int[] at = program.at(enter);
+        return missing(s, at[0], m, at[1] + 1, program.instr(at[0], at[1]).end(), Set.of(m)) == null;
+    }
+
+    /**
+     * Whether the block of the step with id {@code enter} has a remote call.
+     */
+    boolean hasCall(int enter) {
+        int[] at = program.at(enter);
+        for (int pc = at[1] + 1; pc < program.instr(at[0], at[1]).end(); pc++) {
+            if (program.instr(at[0], pc).step() instanceof RemoteSend) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean intended(State s, Drop drop, int enter, Set<String> visited) {
@@ -100,27 +177,43 @@ final class Outcome {
         }
         Set<String> more = new HashSet<>(visited);
         more.add(drop.storer());
-        return missing(s, drop.storer(), enter + 1, program.instr(enter).end(), more) == null;
+        int[] at = program.at(enter);
+        return missing(s, at[0], drop.storer(), at[1] + 1, program.instr(at[0], at[1]).end(), more) == null;
     }
 
     /**
-     * The first effect of the instructions {@code from} to {@code to} that message {@code m} lacks, and no intended
-     * drop took, or null. {@code visited} holds the messages whose drops are being judged, so a chain of drops that
-     * comes back to one of them is not intended.
+     * The first effect of the instructions {@code from} to {@code to} of the route that message {@code m} lacks, and no
+     * intended drop took, or null. {@code visited} holds the messages whose drops are being judged, so a chain of drops
+     * that comes back to one of them is not intended.
      */
-    private Violation missing(State s, String m, int from, int to, Set<String> visited) {
+    private Violation missing(State s, int route, String m, int from, int to, Set<String> visited) {
         for (int pc = from; pc < to; pc++) {
-            Program.Instr instr = program.instr(pc);
-            if (instr.step() instanceof IdempotentConsumerModel) {
-                Drop drop = s.drops().get(new DropKey(pc, m));
-                if (drop != null && intended(s, drop, pc, visited)) {
+            Program.Instr instr = program.instr(route, pc);
+            Step step = instr.step();
+            Drop drop = s.drops().get(new DropKey(instr.id(), m));
+            if (step instanceof IdempotentConsumerModel) {
+                if (drop != null && intended(s, drop, instr.id(), visited)) {
                     pc = instr.end();
                 }
-            } else if (instr.step() instanceof RemoteSend send && !s.effects().containsKey(new EffectKey(pc, m))) {
+            } else if (step instanceof SplitModel) {
+                VerifyMessage whole = program.message(m);
+                for (int i = 1; i <= whole.parts(); i++) {
+                    Violation v = missing(s, route, whole.part(i).name(), pc + 1, instr.end(), visited);
+                    if (v != null) {
+                        return v;
+                    }
+                }
+                pc = instr.end();
+            } else if (step instanceof FilterModel || step instanceof AggregatorModel) {
+                if (drop != null || s.groups().getOrDefault(instr.id(), List.of()).contains(m)) {
+                    pc = instr.end();
+                }
+            } else if (step instanceof RemoteSend send && !s.effects().containsKey(new EffectKey(instr.id(), m))) {
                 return new Violation(program.message(m), send);
             }
         }
-        if (to == program.size() && program.endIsEffect() && !s.effects().containsKey(new EffectKey(to, m))) {
+        if (to == program.size(route) && program.endIsEffect()
+                && !s.effects().containsKey(new EffectKey(program.id(route, to), m))) {
             return new Violation(program.message(m), null);
         }
         return null;

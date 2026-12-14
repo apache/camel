@@ -21,8 +21,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Checks a route for NoLoss and NoDuplicateEffect, against crashes, graceful stops, restarts and failed calls within
- * the bounds. It runs nothing: it searches the states of the models of its steps.
+ * Checks routes for NoLoss and NoDuplicateEffect, and for GroupCompletes where it applies, against crashes, graceful
+ * stops, restarts and failed calls within the bounds. It runs nothing: it searches the states of the models of its
+ * steps.
  */
 public final class Verifier {
 
@@ -30,16 +31,20 @@ public final class Verifier {
     }
 
     public static Result check(VerifyRoute route, Bounds bounds) {
-        return check(route, bounds, Map.of());
+        return check(VerifyIntegration.of(route), bounds, Map.of());
+    }
+
+    public static Result check(VerifyIntegration integration, Bounds bounds) {
+        return check(integration, bounds, Map.of());
     }
 
     /**
-     * Checks the route with each step that is a key of {@code replace} replaced by its value, for the other settings of
-     * a step.
+     * Checks the routes with each step that is a key of {@code replace} replaced by its value, for the other settings
+     * of a step.
      */
-    static Result check(VerifyRoute route, Bounds bounds, Map<Step, Step> replace) {
-        Program program = new Program(route, bounds, replace);
-        List<String> limitations = new ArrayList<>();
+    static Result check(VerifyIntegration integration, Bounds bounds, Map<Step, Step> replace) {
+        Program program = new Program(integration, bounds, replace);
+        List<String> limitations = new ArrayList<>(program.limitations());
         for (Model model : program.models()) {
             model.limitations().forEach(rule -> limitations.add(model.text() + ": " + rule));
         }

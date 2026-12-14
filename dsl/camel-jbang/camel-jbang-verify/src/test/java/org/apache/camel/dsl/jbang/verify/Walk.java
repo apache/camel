@@ -30,7 +30,11 @@ final class Walk {
     List<Event> events = List.of();
 
     Walk(VerifyRoute route, Bounds bounds) {
-        search = new Search(new Program(route, bounds, Map.of()), bounds);
+        this(VerifyIntegration.of(route), bounds);
+    }
+
+    Walk(VerifyIntegration integration, Bounds bounds) {
+        search = new Search(new Program(integration, bounds, Map.of()), bounds);
         state = search.start();
     }
 

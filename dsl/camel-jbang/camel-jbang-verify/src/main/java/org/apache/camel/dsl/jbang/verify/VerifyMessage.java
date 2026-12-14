@@ -17,11 +17,38 @@
 package org.apache.camel.dsl.jbang.verify;
 
 /**
- * A message of the bounds: a file with its name and its body. The name is the identity of the message; the body is what
- * an idempotent consumer with the key {@code ${body}} compares.
+ * A message of the bounds: a file, or another message the input reads, with its name and its body. The name is the
+ * identity of the message; the body is what an idempotent consumer with the key {@code ${body}} compares. A
+ * {@link SplitModel} splits it into its records, which are messages of their own: record 1 of {@code f1} is
+ * {@code f1#1}, with the body {@code A#1}.
  *
- * @param name the name of the file, such as {@code f1}
- * @param body the body of the file, such as {@code A}
+ * @param name  the name of the message, such as {@code f1}
+ * @param body  the body of the message, such as {@code A}
+ * @param parts the records a split makes of it, at least 1
  */
-public record VerifyMessage(String name, String body) {
+public record VerifyMessage(String name, String body, int parts) {
+
+    public VerifyMessage {
+        if (parts < 1) {
+            throw new IllegalArgumentException("A message has at least 1 record, got: " + parts);
+        }
+    }
+
+    public VerifyMessage(String name, String body) {
+        this(name, body, 1);
+    }
+
+    /**
+     * This message, with the records a split makes of it.
+     */
+    public VerifyMessage withParts(int parts) {
+        return new VerifyMessage(name, body, parts);
+    }
+
+    /**
+     * Record {@code index} of this message, from 1.
+     */
+    VerifyMessage part(int index) {
+        return new VerifyMessage(name + "#" + index, body + "#" + index);
+    }
 }

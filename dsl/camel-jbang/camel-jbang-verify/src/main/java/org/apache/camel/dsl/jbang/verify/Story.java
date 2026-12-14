@@ -31,10 +31,11 @@ import org.apache.camel.dsl.jbang.verify.State.DropKey;
 /**
  * Tells a run that breaks a property as a short story: a sentence per event, filled in with the names of the run.
  * <p>
- * A numbered line starts at each read of a file and at each crash, stop or restart, so a line tells what one message
- * did between two of them. A file read again after a restart stays on the line of the restart, and what it does next
- * starts a new line. Some words depend on how the run ends: whether the call of the message that stored a key ever
- * happened, and whether a skip was an intended drop.
+ * A numbered line starts at each read of a message, at each crash, stop or restart, and at each step that time triggers
+ * (a completion interval or timeout, the recover task), so a line tells what one message did between two of them. A
+ * file read again after a restart stays on the line of the restart, and what it does next starts a new line. Some words
+ * depend on how the run ends: whether the call of the message that stored a key ever happened, and whether a skip was
+ * an intended drop.
  */
 final class Story {
 
@@ -59,6 +60,12 @@ final class Story {
      * The numbered lines of the run, and a last line that says what breaks.
      */
     List<String> lines(Run run, Property property) {
+        List<String> lines = numbered(run);
+        lines.addAll(wrap(ending(run, property), "  ", "  "));
+        return lines;
+    }
+
+    private List<String> numbered(Run run) {
         List<List<String>> groups = new ArrayList<>();
         Set<String> read = new HashSet<>();
         Map<String, Integer> storedAt = new HashMap<>();
@@ -92,13 +99,13 @@ final class Story {
                     case Event.NameRemoved n ->
                         line.add("The path of " + n.m().name() + " is removed from " + n.repository() + ".");
                     case Event.KeyStored k -> {
-                        storedAt.put(k.pc() + "/" + k.key(), i);
+                        storedAt.put(k.step() + "/" + k.key(), i);
                         String note = k.eager() && causesLoss(run.last(), k) ? " (eager=true)" : "";
                         line.add("Key " + k.key() + " is stored" + note + ".");
                     }
                     case Event.KeyNotStored k -> line.add("Key " + k.key() + " is not stored yet (eager=false).");
                     case Event.Duplicate d -> {
-                        Integer at = storedAt.get(d.pc() + "/" + d.key());
+                        Integer at = storedAt.get(d.step() + "/" + d.key());
                         String when = at != null && at < lastDownAt ? " before the " + word(lastDown, false) : "";
                         line.add("Key " + d.key() + " is stored already, by " + d.storer() + when + skip(run.last(), d));
                     }
@@ -115,12 +122,25 @@ final class Story {
                         }
                     }
                     case Event.Stays st -> line.add(st.m().name() + " stays in the inbox" + st.note() + ".");
+                    case Event.Split sp ->
+                        line.add(sp.m().name() + " is split into " + sp.parts() + (sp.parts() == 1 ? " record, " : " records, ")
+                                 + Program.names(parts(sp.m())) + ".");
+                    case Event.Filtered f ->
+                        line.add(f.filter().text() + " is " + f.passes() + " for " + f.m().name()
+                                 + (f.passes() ? "." : ", which skips its block."));
+                    case Event.Aggregated a -> line.add(a.m().name() + " is added to the group of the aggregator.");
+                    case Event.GroupCompleted g -> line.add(completed(g));
+                    case Event.GroupDiscarded g ->
+                        line.add("The completion timeout drops " + group(g.group()) + " (discardOnCompletionTimeout).");
+                    case Event.GroupRecovered g -> line.add("The recover task sends " + group(g.group()) + " again.");
+                    case Event.FailedBack f -> line.add("The client of " + f.m().name() + " gets the failure.");
                     case Down d -> {
                         line.add(down(d));
                         lastDown = d;
                         lastDownAt = i;
                     }
-                    case Event.Stop st -> line.add("The application is stopped gracefully, and no new file is read.");
+                    case Event.Stop st -> line.add(stop(st));
+                    case Event.WaitEnded w -> line.add("The stop has waited for the exchanges in flight.");
                     case Event.Restart r -> line.add("The application starts again.");
                 }
                 before = event;
@@ -131,7 +151,6 @@ final class Story {
             String prefix = "  " + (i + 1) + ". ";
             lines.addAll(wrap(String.join(" ", groups.get(i)), prefix, " ".repeat(prefix.length())));
         }
-        lines.addAll(wrap(ending(run, property), "  ", "  "));
         return lines;
     }
 
@@ -142,15 +161,7 @@ final class Story {
         VerifyMessage m = run.violation().message();
         RemoteSend effect = run.violation().effect();
         if (property == Property.NO_LOSS) {
-            String where = "skipped by its consumer";
-            for (List<Event> events : run.steps()) {
-                for (Event event : events) {
-                    if (event instanceof Event.Moved mv && mv.m().equals(m)) {
-                        where = mv.to() == null ? "deleted" : "moved to " + mv.to();
-                    }
-                }
-            }
-            return "a file can be " + where + " before " + (effect != null ? effect.gets() : "it reaches the end of its route");
+            return explainLoss(run, m, effect);
         }
         Down down = null;
         Down beforeSecond = null;
@@ -158,7 +169,7 @@ final class Story {
             for (Event event : events) {
                 if (event instanceof Down d) {
                     down = d;
-                } else if (event instanceof Event.Done d && d.step() == effect && d.m().equals(m)) {
+                } else if (event instanceof Event.Done d && d.step() == effect && carries(d.m(), m)) {
                     beforeSecond = down;
                 }
             }
@@ -170,21 +181,66 @@ final class Story {
         if (!beforeSecond.cleared().isEmpty()) {
             return "the keys are gone after " + word + ", so " + effect.again(m);
         }
-        Event.InFlight inFlight = beforeSecond.inFlight();
-        boolean keyPending = inFlight != null && inFlight.m().equals(m) && inFlight.keyPending();
+        boolean keyPending = beforeSecond.inFlight().stream().anyMatch(f -> carries(f.m(), m) && f.keyPending());
         String until = keyPending ? "the key is stored" : "the exchange completes";
         return word + " after the call and before " + until + " " + effect.twice();
+    }
+
+    private String explainLoss(Run run, VerifyMessage m, RemoteSend effect) {
+        if (run.violation().failedBack()) {
+            return "the client of a " + program.input().noun() + " can get a failure although "
+                   + (effect != null ? effect.label() + " was called" : "its route ran to the end");
+        }
+        String moved = null;
+        for (List<Event> events : run.steps()) {
+            for (Event event : events) {
+                if (event instanceof Event.Moved mv && (mv.m().equals(m) || parts(mv.m()).contains(m.name()))) {
+                    moved = mv.to() == null ? "deleted" : "moved to " + mv.to();
+                }
+            }
+        }
+        for (List<Event> events : run.steps()) {
+            for (Event event : events) {
+                if (event instanceof Down d) {
+                    String word = word(d, true);
+                    String after = moved != null ? " after the file was " + moved : "";
+                    if (d.groups().stream().anyMatch(g -> g.ms().contains(m))) {
+                        return word + " drops the aggregation group in memory" + after;
+                    }
+                    if (d.inFlight().stream().anyMatch(f -> carries(f.m(), m) && f.fate().contains("is gone"))) {
+                        return word + " loses what is in flight" + after;
+                    }
+                }
+            }
+        }
+        String where = moved != null ? moved : "skipped by its consumer";
+        return "a file can be " + where + " before " + (effect != null ? effect.gets() : "it reaches the end of its route");
+    }
+
+    /**
+     * Whether what an event names is the message, or a group that holds it.
+     */
+    private static boolean carries(VerifyMessage what, VerifyMessage m) {
+        return what.equals(m) || List.of(what.name().split("\\+")).contains(m.name());
+    }
+
+    private List<String> parts(VerifyMessage m) {
+        List<String> names = new ArrayList<>();
+        for (int i = 1; i <= m.parts(); i++) {
+            names.add(m.part(i).name());
+        }
+        return names;
     }
 
     private String skip(State last, Event.Duplicate d) {
         if (!d.skipped()) {
             return ": " + d.m().name() + " goes on through the block as a duplicate (skipDuplicate=false).";
         }
-        boolean produced = outcome.produced(last, d.storer(), d.pc());
-        String whose = hasCall(d.pc())
+        boolean produced = outcome.produced(last, d.storer(), d.step());
+        String whose = outcome.hasCall(d.step())
                 ? ", whose call" + (produced ? " happened" : " never happened")
                 : (produced ? ", whose block ran" : ", whose block never ran");
-        boolean intended = outcome.intended(last, d.m().name(), d.pc());
+        boolean intended = outcome.intended(last, d.m().name(), d.step());
         return whose + ": " + d.m().name() + " is skipped as a duplicate" + (intended ? " (an intended drop)" : "") + ".";
     }
 
@@ -194,17 +250,8 @@ final class Story {
     private boolean causesLoss(State last, Event.KeyStored k) {
         for (Map.Entry<DropKey, Drop> e : last.drops().entrySet()) {
             Drop drop = e.getValue();
-            if (e.getKey().step() == k.pc() && drop.key().equals(k.key()) && drop.storer().equals(k.m().name())
-                    && !outcome.intended(last, e.getKey().message(), k.pc())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean hasCall(int enter) {
-        for (int pc = enter + 1; pc < program.instr(enter).end(); pc++) {
-            if (program.instr(pc).step() instanceof RemoteSend) {
+            if (e.getKey().step() == k.step() && k.key().equals(drop.key()) && k.m().name().equals(drop.storer())
+                    && !outcome.intended(last, e.getKey().message(), k.step())) {
                 return true;
             }
         }
@@ -214,33 +261,86 @@ final class Story {
     private String ending(Run run, Property property) {
         VerifyMessage m = run.violation().message();
         RemoteSend effect = run.violation().effect();
-        if (property == Property.NO_DUPLICATE_EFFECT) {
-            return "So " + m.name() + " " + effect.twice() + ".";
+        return switch (property) {
+            case NO_DUPLICATE_EFFECT -> "So " + m.name() + " " + effect.twice() + ".";
+            case GROUP_COMPLETES -> "So " + group(m) + " was dropped before it was completed.";
+            case NO_LOSS -> lossEnding(run, m, effect);
+        };
+    }
+
+    private String lossEnding(Run run, VerifyMessage m, RemoteSend effect) {
+        if (run.violation().failedBack()) {
+            return failedBack(m, effect);
         }
         boolean failed = run.steps().stream().flatMap(List::stream)
-                .anyMatch(e -> e instanceof Event.CallFailed f && f.m().equals(m));
+                .anyMatch(e -> e instanceof Event.CallFailed f && carries(f.m(), m));
         String missed = effect != null
                 ? effect.missed(m)
                 : m.name() + " never reached the end of the route";
-        String skipped = run.last().inbox().contains(m.name())
+        String skipped = run.last().inbox().contains(m.name()) && program.input() instanceof FileConsumerModel
                 ? m.name() + " stays in the inbox, and the consumer skips it, as its name is stored already. " : "";
         return skipped + missed + ", and no step meant to drop it."
                + (failed ? " Its failure was logged." : " No error was logged.");
+    }
+
+    /**
+     * The ending of a run in which the client of a message gets its failure after an effect of the message happened.
+     */
+    private String failedBack(VerifyMessage m, RemoteSend effect) {
+        if (effect == null) {
+            return "So the client of " + m.name() + " gets the failure although " + m.name()
+                   + " reached the end of a route, and cannot tell that it did.";
+        }
+        return "So the client of " + m.name() + " gets the failure after " + effect.label() + " was called with "
+               + m.body() + ", so it cannot tell that the call happened.";
+    }
+
+    private String completed(Event.GroupCompleted g) {
+        String what = group(g.group());
+        return switch (g.by()) {
+            case "size" -> capitalize(what) + " is complete by its completionSize.";
+            case "predicate" -> "The completion predicate is true, so " + what + " is completed.";
+            case "interval" -> "The completion interval completes " + what + ".";
+            case "timeout" -> "The completion timeout completes " + what + ".";
+            case "stop" -> "The stop completes " + what + stopOption(g.aggregator()) + ".";
+            default -> "Once the wait is over, the stop completes " + what + stopOption(g.aggregator()) + ".";
+        };
+    }
+
+    private static String stopOption(AggregatorModel aggregator) {
+        return aggregator.forceCompletionOnStop() ? " (forceCompletionOnStop)" : " (completeAllOnStop)";
+    }
+
+    private static String stop(Event.Stop st) {
+        StringBuilder sb = new StringBuilder(
+                "The application is stopped gracefully, and no new " + st.noun()
+                                             + " is read.");
+        if (!st.notCompleted().isEmpty()) {
+            sb.append(" The group of the aggregator is not completed, as completeAllOnStop and forceCompletionOnStop"
+                      + " are off.");
+        }
+        return sb.toString();
+    }
+
+    private static String group(VerifyMessage m) {
+        return m.name().contains("+") ? m.body() : "the group of " + m.name();
     }
 
     private static String down(Down d) {
         StringBuilder sb = new StringBuilder(switch (d.kind()) {
             case CRASH -> "The JVM crashes";
             case TIMEOUT -> "The shutdown timeout runs out and the JVM exits";
-            case EXIT -> "The exchange in flight is done and the JVM exits";
+            case EXIT -> "The stop is done waiting and the JVM exits";
         });
-        if (d.inFlight() != null && d.inFlight().next() != null) {
-            sb.append(" before ").append(d.inFlight().next().before());
+        List<Event.InFlight> calls = d.inFlight().stream().filter(f -> f.next() != null).toList();
+        if (calls.size() == 1) {
+            sb.append(" before ").append(calls.get(0).next().before());
         }
         sb.append('.');
-        if (d.inFlight() != null) {
-            sb.append(' ').append(d.inFlight().m().name()).append(" stays in the inbox.");
-        }
+        d.inFlight().forEach(f -> sb.append(' ').append(f.fate()));
+        d.groups().forEach(g -> sb.append(" The group of ")
+                .append(Program.names(g.ms().stream().map(VerifyMessage::name).toList()))
+                .append(" in memory is gone."));
         d.cleared().forEach(r -> sb.append(" The keys in ").append(r).append(" are gone."));
         return sb.toString();
     }
@@ -258,6 +358,10 @@ final class Story {
             case Event.Read r -> Kind.READ;
             case Down d -> Kind.ENVIRONMENT;
             case Event.Stop s -> Kind.ENVIRONMENT;
+            case Event.WaitEnded w -> Kind.ENVIRONMENT;
+            case Event.GroupCompleted g -> Kind.ENVIRONMENT;
+            case Event.GroupDiscarded g -> Kind.ENVIRONMENT;
+            case Event.GroupRecovered g -> Kind.ENVIRONMENT;
             case Event.Restart r -> Kind.RESTART;
             default -> Kind.STEP;
         };
