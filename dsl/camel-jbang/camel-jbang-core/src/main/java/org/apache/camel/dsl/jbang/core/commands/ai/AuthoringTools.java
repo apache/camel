@@ -55,10 +55,13 @@ import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.assist.DeprecationChecks;
 import org.apache.camel.dsl.jbang.assist.Diagnostic;
 import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
+import org.apache.camel.dsl.jbang.assist.RouteOutline;
 import org.apache.camel.dsl.jbang.assist.YamlLines;
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
 import org.apache.camel.dsl.jbang.run.common.LogFileReader;
 import org.apache.camel.dsl.jbang.run.common.PreviousRun;
+import org.apache.camel.tooling.model.ComponentModel;
+import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -256,10 +259,9 @@ public final class AuthoringTools {
                 }));
 
         registry.accept(tool("camel_validate_source",
-                "Validates Camel YAML/Java/XML DSL or .properties source without writing: schema (misspelled options such as "
-                                                      + "logLevel), endpoint URIs, simple expressions, "
-                                                      + "camel.* options. Use on content before writing it, or on a "
-                                                      + "file (no content) to explain a reload error.")
+                "Validates Camel YAML/Java/XML DSL or .properties source without writing: schema (misspelled options), "
+                                                      + "endpoint URIs, simple expressions, camel.* options. Use before "
+                                                      + "writing it, or on a file (no content) to explain a reload error.")
                 .param("directory", "string", DIRECTORY_DESC, false)
                 .param("file", "string", "File name; its extension picks the checks", true)
                 .param("content", "string", "The source to validate", false)
@@ -542,14 +544,19 @@ public final class AuthoringTools {
                             bool(args, "mavenCentral", false));
                 })));
         registry.accept(tool("camel_project_overview",
-                "Overview of a project's integrations from its route sources, no running integration needed: "
-                                                       + "routes, entry points, links between routes, external systems, "
-                                                       + "findings, its purpose, what happened when it runs (running), "
-                                                       + "and the AI-assisted parts of its "
-                                                       + IntegrationSummary.FILE_NAME + " (fields starting with ai).")
+                "Overview of a project's integrations from their sources: routes, entry points, "
+                                                       + "links, external systems, findings, purpose, run history (running), ai* "
+                                                       + "fields from " + IntegrationSummary.FILE_NAME
+                                                       + ". With content: that route's steps, components, EIPs.")
                 .param("directory", "string", DIRECTORY_DESC, false)
+                .param("content", "string", "Route source to describe, not the directory", false)
+                .param("file", "string", "Extension picks the DSL", false)
                 .param("camelVersion", "string", VERSION_DESC, false)
                 .executor(versioned((ctx, args) -> {
+                    String content = args.get("content");
+                    if (content != null && !content.isBlank()) {
+                        return describeRoute(ctx, args.get("file"), content).toJson();
+                    }
                     Path dir = ctx.resolveDirectory(args.get("directory"));
                     ProjectOverview.Overview overview = ProjectOverview.analyze(dir, ctx.catalog());
                     IntegrationSummary.Summary summary = IntegrationSummary.read(dir);
@@ -776,6 +783,67 @@ public final class AuthoringTools {
             result.put("message", "The source is valid");
         }
         return result;
+    }
+
+    /** The routes of a source given as content, with the components and EIPs they use. */
+    private static JsonObject describeRoute(ToolContext ctx, String file, String content) {
+        String name = file == null || file.isBlank() ? "route.camel.yaml" : file.trim();
+        CamelCatalog catalog = ctx.catalog();
+        JsonArray routes = new JsonArray();
+        JsonArray steps = null;
+        Set<String> types = new LinkedHashSet<>();
+        for (RouteOutline.NodeEntry node : RouteOutline.of(name, name, content, null, catalog)) {
+            if (node.indent() == 0) {
+                JsonObject route = new JsonObject();
+                if (node.routeId() != null) {
+                    route.put("routeId", node.routeId());
+                }
+                route.put("from", node.label());
+                steps = new JsonArray();
+                route.put("steps", steps);
+                routes.add(route);
+            } else if (steps != null) {
+                JsonObject step = new JsonObject();
+                step.put("type", node.type());
+                step.put("label", node.label());
+                step.put("depth", node.indent());
+                steps.add(step);
+                types.add(node.type());
+            }
+        }
+        if (routes.isEmpty()) {
+            throw new ToolExecutionException(
+                    "No route found in the content: pass YAML, XML or Java route source, with file naming its extension");
+        }
+        JsonArray components = new JsonArray();
+        String extension = name.substring(name.lastIndexOf('.') + 1);
+        for (String component : RouteComponents.of(content, extension, catalog)) {
+            ComponentModel model = catalog.componentModel(component);
+            if (model != null) {
+                components.add(named(component, model.getTitle(), model.getDescription()));
+            }
+        }
+        JsonArray eips = new JsonArray();
+        for (String type : types) {
+            EipModel model = catalog.eipModel(type);
+            if (model != null) {
+                eips.add(named(type, model.getTitle(), model.getDescription()));
+            }
+        }
+        JsonObject result = new JsonObject();
+        result.put("file", name);
+        result.put("routes", routes);
+        result.put("components", components);
+        result.put("eips", eips);
+        return result;
+    }
+
+    private static JsonObject named(String name, String title, String description) {
+        JsonObject answer = new JsonObject();
+        answer.put("name", name);
+        answer.put("title", title);
+        answer.put("description", description);
+        return answer;
     }
 
     /** What of a .properties file was checked, so that "valid" is not read as "every line was checked". */

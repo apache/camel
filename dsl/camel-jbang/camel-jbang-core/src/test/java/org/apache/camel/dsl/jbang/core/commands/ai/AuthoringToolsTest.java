@@ -753,4 +753,97 @@ class AuthoringToolsTest {
                 Map.of("file", "route.camel.yaml", "content", VALID_ROUTE));
         assertFalse(result.containsKey("summary"), result.toJson());
     }
+
+    private static final String DESCRIBED_YAML = """
+            - route:
+                id: described
+                from:
+                  uri: timer:tick
+                  steps:
+                    - choice:
+                        when:
+                          - simple: "${body} != null"
+                            steps:
+                              - log: "sent to kafka: split"
+                    - to:
+                        uri: file:out
+            """;
+
+    private static final String DESCRIBED_XML = """
+            <routes xmlns="http://camel.apache.org/schema/xml-io">
+              <route id="described">
+                <from uri="timer:tick"/>
+                <choice>
+                  <when>
+                    <simple>${body} != null</simple>
+                    <log message="sent to kafka: split"/>
+                  </when>
+                </choice>
+                <to uri="file:out"/>
+              </route>
+            </routes>
+            """;
+
+    private static final String DESCRIBED_JAVA = """
+            import org.apache.camel.builder.RouteBuilder;
+
+            public class R extends RouteBuilder {
+                @Override
+                public void configure() {
+                    from("timer:tick").routeId("described")
+                            .choice()
+                                .when(simple("${body} != null"))
+                                    .log("sent to kafka: split")
+                            .end()
+                            .to("file:out");
+                }
+            }
+            """;
+
+    private static List<String> names(JsonObject result, String key) {
+        return ((JsonArray) result.get(key)).stream().map(o -> ((JsonObject) o).getString("name")).toList();
+    }
+
+    private static void assertDescribed(JsonObject result) {
+        assertEquals(List.of("timer", "file"), names(result, "components"), result.toJson());
+        List<String> eips = names(result, "eips");
+        assertTrue(eips.contains("choice") && eips.contains("log"), result.toJson());
+        // a word of a message is not a step of the route
+        assertFalse(eips.contains("split"), result.toJson());
+        JsonObject route = (JsonObject) ((JsonArray) result.get("routes")).get(0);
+        assertTrue(route.getString("from").contains("timer:tick"), result.toJson());
+        assertFalse(((JsonArray) route.get("steps")).isEmpty(), result.toJson());
+    }
+
+    /** CAMEL-28346: the overview describes a route given as content, in place of camel_route_context. */
+    @Test
+    void theOverviewDescribesARouteGivenAsContent() {
+        assertDescribed(call("camel_project_overview", new ToolContext(), Map.of("content", DESCRIBED_YAML)));
+        assertDescribed(call("camel_project_overview", new ToolContext(),
+                Map.of("content", DESCRIBED_XML, "file", "r.xml")));
+        assertDescribed(call("camel_project_overview", new ToolContext(),
+                Map.of("content", DESCRIBED_JAVA, "file", "R.java")));
+    }
+
+    @Test
+    void contentWithoutARouteIsAnError() {
+        ToolContext ctx = new ToolContext();
+        Map<String, Object> args = Map.of("content", "hello");
+
+        ToolExecutionException e
+                = assertThrows(ToolExecutionException.class, () -> call("camel_project_overview", ctx, args));
+
+        assertTrue(e.getMessage().contains("No route found"), e.getMessage());
+    }
+
+    @Test
+    void theContentIsDescribedAndNotTheDirectory(@TempDir Path dir) throws IOException {
+        Files.writeString(dir.resolve("other.camel.yaml"), VALID_ROUTE.replace("timer:tick", "timer:other"));
+
+        JsonObject result = call("camel_project_overview", new ToolContext(),
+                Map.of("directory", dir.toString(), "content", DESCRIBED_YAML));
+
+        assertDescribed(result);
+        assertFalse(result.toJson().contains("timer:other"), result.toJson());
+    }
 }

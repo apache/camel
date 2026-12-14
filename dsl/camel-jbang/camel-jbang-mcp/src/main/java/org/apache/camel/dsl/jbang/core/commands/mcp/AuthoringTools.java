@@ -532,11 +532,15 @@ public class AuthoringTools {
                         + "AI-assisted parts of its camel-summary.md (fields starting with ai). When the project "
                         + "runs, running has what happened: the exchanges per route and endpoint since the start, "
                         + "and the last minutes (lastMinutes). Use it to explain a project, then "
-                        + "camel_save_project_summary to keep the explanation.")
+                        + "camel_save_project_summary to keep the explanation. "
+                        + "With content, describes that route: its steps, components and EIPs.")
     public JsonObject camel_project_overview(
             @ToolArg(description = DIRECTORY_DESC, required = false) String directory,
+            @ToolArg(description = "Route source to describe instead of the directory", required = false) String content,
+            @ToolArg(description = "File name of content; its extension picks the DSL", required = false) String file,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
-        return call("camel_project_overview", args("directory", directory, "camelVersion", camelVersion));
+        return call("camel_project_overview",
+                args("directory", directory, "content", content, "file", file, "camelVersion", camelVersion));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)

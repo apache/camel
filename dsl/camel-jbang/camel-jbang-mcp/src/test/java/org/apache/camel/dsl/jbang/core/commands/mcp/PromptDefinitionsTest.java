@@ -202,7 +202,8 @@ class PromptDefinitionsTest {
 
         String text = extractText(result);
         assertThat(text).contains("camel_security_scan").contains("`includeContext=true`")
-                .contains("camel_route_context")
+                .contains("camel_project_overview")
+                .doesNotContain("camel_route_context")
                 .doesNotContain("camel_route_harden_context")
                 // what the scan returns, and where the best practices are now
                 .contains("findings").contains("securityConsiderations")
