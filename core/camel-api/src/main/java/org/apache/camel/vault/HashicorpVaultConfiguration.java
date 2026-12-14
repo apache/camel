@@ -26,59 +26,125 @@ import org.jspecify.annotations.Nullable;
  */
 public class HashicorpVaultConfiguration extends VaultConfiguration {
 
-    @Metadata(defaultValue = "token", enums = "token,approle,kubernetes,jwt,cert,aws-iam,azure-msi,gcp-gce,gcp-iam")
+    @Metadata(defaultValue = "token", enums = "token,approle,kubernetes,jwt,cert,aws-iam,azure-msi,gcp-gce,gcp-iam",
+              description = "How to log in to hashicorp vault: token (a fixed token), approle (a role ID and a secret ID),"
+                            + " kubernetes (the service account token of the pod), jwt (a JWT, such as a workload identity"
+                            + " token), cert (the TLS client certificate of the keyStore), aws-iam (the AWS credentials of the"
+                            + " application), azure-msi (the Azure managed identity), gcp-gce (the service account of the"
+                            + " Google Compute Engine instance) or gcp-iam (a JWT signed for a Google service account, with"
+                            + " the Google credentials of the application). Camel renews the token before it expires, and logs"
+                            + " in again when the token can no longer be renewed.")
     private @Nullable String authentication = "token";
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret", description = "Token to access hashicorp vault, for the token login")
     private @Nullable String token;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret", description = "The role ID of the AppRole, for the approle login")
     private @Nullable String roleId;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret", description = "The secret ID of the AppRole, for the approle login")
     private @Nullable String secretId;
-    @Metadata
+
+    @Metadata(description = "The hashicorp vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi,"
+                            + " gcp-gce and gcp-iam logins. The jwt login can leave it out when the login method has a default"
+                            + " role, the aws-iam login to log in as the role named as the IAM principal, and the cert login"
+                            + " to let Vault pick the certificate role that trusts the certificate.")
     private @Nullable String role;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The JWT to log in with, for the jwt and kubernetes logins. For a JWT that is replaced over"
+                            + " time, such as a projected service account token, use jwtFile instead.")
     private @Nullable String jwt;
-    @Metadata
+
+    @Metadata(description = "The file to read the JWT from at every login, for the jwt and kubernetes logins. The kubernetes"
+                            + " login reads /var/run/secrets/kubernetes.io/serviceaccount/token when neither jwt nor jwtFile"
+                            + " is set.")
     private @Nullable String jwtFile;
-    @Metadata
+
+    @Metadata(description = "The path the login method is mounted at in hashicorp vault (without auth/), when it is not the"
+                            + " default path of the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure"
+                            + " (for azure-msi) or gcp (for gcp-gce and gcp-iam)")
     private @Nullable String authMountPath;
-    @Metadata
+
+    @Metadata(description = "The file with the certificates to trust for the TLS connection to hashicorp vault, such as the"
+                            + " CA certificate of a private CA: a PKCS12 or JKS trust store, or PEM certificates. When not"
+                            + " set, the JVM trusts the certificate as for any other TLS connection.")
     private @Nullable String trustStore;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret", description = "The password of the trust store, when it is a PKCS12 or JKS trust store")
     private @Nullable String trustStorePassword;
-    @Metadata
+
+    @Metadata(description = "The file with the TLS client certificate and its private key, which Camel presents to hashicorp"
+                            + " vault: for the cert login, or for a Vault that requires client certificates. A PKCS12 or JKS"
+                            + " key store, or PEM with the certificate and its unencrypted private key, in PKCS#8 or, for an"
+                            + " RSA key, in PKCS#1.")
     private @Nullable String keyStore;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The password of the key store and of its private key, when it is a PKCS12 or JKS key store")
     private @Nullable String keyStorePassword;
-    @Metadata
+
+    @Metadata(description = "The value of the X-Vault-AWS-IAM-Server-ID header of the aws-iam login, when the AWS login of"
+                            + " hashicorp vault requires one (iam_server_id_header_value)")
     private @Nullable String awsIamServerId;
-    @Metadata
+
+    @Metadata(description = "The AWS region the aws-iam login signs its request for, which must be the region of"
+                            + " awsStsEndpoint. When not set: us-east-1 with the global endpoint, else the region of the AWS"
+                            + " SDK default region chain (such as the AWS_REGION environment variable).")
     private @Nullable String awsRegion;
-    @Metadata
+
+    @Metadata(description = "The AWS STS endpoint of the aws-iam login, which the AWS login of hashicorp vault must accept"
+                            + " (its sts_endpoint). When not set, the global endpoint https://sts.amazonaws.com/.")
     private @Nullable String awsStsEndpoint;
-    @Metadata(defaultValue = "https://management.azure.com/")
+
+    @Metadata(defaultValue = "https://management.azure.com/",
+              description = "The resource (audience) of the managed identity token of the azure-msi login, which must be the"
+                            + " resource of the Azure login of hashicorp vault")
     private @Nullable String azureResource = "https://management.azure.com/";
-    @Metadata
+
+    @Metadata(description = "The client ID of a user-assigned managed identity, for the azure-msi login. When not set, the"
+                            + " system-assigned managed identity.")
     private @Nullable String azureClientId;
-    @Metadata
+
+    @Metadata(description = "The service account to sign the JWT of the gcp-iam login as: its email address or its unique"
+                            + " ID. It can be left out when the credentials are a service account key, which names its service"
+                            + " account.")
     private @Nullable String gcpServiceAccountId;
-    @Metadata
+
+    @Metadata(description = "The file with the Google credentials of the gcp-iam login: a service account key, or an"
+                            + " external account configuration (workload identity federation). When not set, the credentials"
+                            + " of the Google default chain (Application Default Credentials), such as the workload identity"
+                            + " of GKE.")
     private @Nullable String gcpCredentialsFile;
-    @Metadata(required = true)
+
+    @Metadata(required = true, description = "Host to access hashicorp vault")
     private @Nullable String host;
-    @Metadata(required = true)
+
+    @Metadata(required = true, description = "Port to access hashicorp vault")
     private @Nullable String port;
-    @Metadata(required = true)
+
+    @Metadata(required = true, description = "The scheme to access hashicorp vault: http or https.")
     private @Nullable String scheme;
-    @Metadata
+
+    @Metadata(description = "Whether hashicorp vault runs on HashiCorp Cloud Platform: Camel then logs in and reads the"
+                            + " secrets in namespace.")
     private boolean cloud;
-    @Metadata
+
+    @Metadata(description = "The namespace of hashicorp vault on HashiCorp Cloud Platform, used when cloud is enabled: Camel"
+                            + " logs in to the namespace, and reads the secrets with the namespace as prefix of their path.")
     private @Nullable String namespace;
-    @Metadata
+
+    @Metadata(description = "Whether to reload the CamelContext when a new version of a secret is written in hashicorp"
+                            + " vault. Camel reads the current version of each secret from its metadata (KV secrets engine"
+                            + " version 2) every refreshPeriod.")
     private boolean refreshEnabled;
-    @Metadata(defaultValue = "60000")
+
+    @Metadata(defaultValue = "60000", description = "The period (millis) between checking Hashicorp Vault for updated secrets.")
     private long refreshPeriod = 60000;
-    @Metadata
+
+    @Metadata(description = "The secrets to check for a new version, separated by comma: the name of a secret, or"
+                            + " engine:name for a secret of another engine than secret. The secrets that the hashicorp:"
+                            + " property placeholders have read are checked as well.")
     private @Nullable String secrets;
 
     public @Nullable String getToken() {

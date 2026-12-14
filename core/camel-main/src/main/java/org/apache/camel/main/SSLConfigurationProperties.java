@@ -28,63 +28,159 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     private MainConfigurationProperties parent;
 
-    @Metadata
+    @Metadata(description = "Whether to create the global SSL configuration of the CamelContext from the camel.ssl options."
+                            + " Components and the embedded HTTP servers use it when their useGlobalSslContextParameters"
+                            + " option is enabled. It needs keyStore, selfSigned, trustStore, trustAllCertificates or"
+                            + " endpointIdentificationAlgorithm; when none is set, a warning is logged and no SSL"
+                            + " configuration is created.")
     private boolean enabled;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced", description = "The name of the security provider used to create the SSLContext, one of"
+                                                + " java.security.Security.getProviders(). When not set, the highest-priority provider that"
+                                                + " supports the secure socket protocol is used.")
     private String provider;
-    @Metadata(label = "advanced", defaultValue = "TLSv1.3")
+
+    @Metadata(label = "advanced", defaultValue = "TLSv1.3",
+              description = "The protocol for the secure sockets created by the SSLContext. See"
+                            + " https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html")
     private String secureSocketProtocol;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "An optional certificate alias to use. This is useful when the keystore has multiple"
+                            + " certificates.")
     private String certAlias;
-    @Metadata(label = "advanced", defaultValue = "86400")
+
+    @Metadata(label = "advanced", defaultValue = "86400",
+              description = "Timeout in seconds to use for SSLContext. The default is 24 hours.")
     private int sessionTimeout;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "List of TLS/SSL cipher suite algorithm names. Multiple names can be separated by comma.")
     private String cipherSuites;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "Regular expressions, separated by comma, of the TLS cipher suite names to enable. Not used when"
+                            + " cipherSuites is set.")
     private String cipherSuitesInclude;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "Regular expressions, separated by comma, of the TLS cipher suite names to disable. Not used"
+                            + " when cipherSuites is set.")
     private String cipherSuitesExclude;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "List of TLS/SSL named groups (key exchange groups). Multiple names can be separated by comma."
+                            + " Named groups control which key exchange algorithms are available during the TLS handshake,"
+                            + " including post-quantum hybrid groups such as X25519MLKEM768.")
     private String namedGroups;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "Regular expressions, separated by comma, of the TLS named groups to enable. Not used when"
+                            + " namedGroups is set.")
     private String namedGroupsInclude;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "Regular expressions, separated by comma, of the TLS named groups to disable. Not used when"
+                            + " namedGroups is set.")
     private String namedGroupsExclude;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "List of TLS/SSL signature schemes. Multiple names can be separated by comma. Signature schemes"
+                            + " control which signature algorithms are available during the TLS handshake, including"
+                            + " post-quantum signature algorithms such as ML-DSA.")
     private String signatureSchemes;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "Regular expressions, separated by comma, of the TLS signature schemes to enable. Not used when"
+                            + " signatureSchemes is set.")
     private String signatureSchemesInclude;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "Regular expressions, separated by comma, of the TLS signature schemes to disable. Not used when"
+                            + " signatureSchemes is set.")
     private String signatureSchemesExclude;
-    @Metadata
+
+    @Metadata(description = "The key store with the private key and certificate of this application, as a resource:"
+                            + " classpath:name (the default when there is no prefix), file:name, http:url, or ref:name to use"
+                            + " a KeyStore bean from the registry.")
     private String keyStore;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "The type of the key store, such as PKCS12 or JKS. When not set, the default type of the JVM"
+                            + " (KeyStore.getDefaultType(), PKCS12) is used. See"
+                            + " https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html")
     private String keyStoreType;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced", description = "The name of the security provider used to create the KeyStore, one of"
+                                                + " java.security.Security.getProviders(). When not set, the highest-priority provider that"
+                                                + " supports the key store type is used.")
     private String keyStoreProvider;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The password of the key store (keyStore), also used as the password of its private key.")
     private String keystorePassword;
-    @Metadata
+
+    @Metadata(description = "The trust store with the trusted certificates, as a resource: classpath:name (the default when"
+                            + " there is no prefix), file:name, http:url, or ref:name or #bean:name to use a KeyStore bean"
+                            + " from the registry. It is loaded with the default key store type of the JVM.")
     private String trustStore;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret", description = "The password of the trust store (trustStore).")
     private String trustStorePassword;
-    @Metadata(security = "insecure:ssl")
+
+    @Metadata(security = "insecure:ssl",
+              description = "Allows to trust all SSL certificates without performing certificate validation. This can be"
+                            + " used in development environment but may expose the system to security risks. Notice that if"
+                            + " the trustAllCertificates option is set to true then the trustStore/trustStorePassword options"
+                            + " are not in use.")
     private boolean trustAllCertificates;
-    @Metadata
+
+    @Metadata(description = "Whether to generate a self-signed certificate for development use when no keystore is"
+                            + " configured. This can be used in development environment to easily enable HTTPS without"
+                            + " providing a keystore. Do NOT use this in production as the certificate is not trusted and is"
+                            + " regenerated on each restart.")
     private boolean selfSigned;
-    @Metadata(label = "advanced", defaultValue = "EC", enums = "EC,RSA")
+
+    @Metadata(label = "advanced", defaultValue = "EC", enums = "EC,RSA",
+              description = "The key algorithm to use when generating the self-signed certificate for development use"
+                            + " (requires selfSigned to be enabled). Supported values are EC (default, NIST P-256) and RSA"
+                            + " (2048-bit).")
     private String selfSignedKeyType = "EC";
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "The algorithm of the KeyManagerFactory, such as PKIX or SunX509. When not set, the default of"
+                            + " the JVM (KeyManagerFactory.getDefaultAlgorithm()) is used. See"
+                            + " https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html")
     private String keyManagerAlgorithm;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced", description = "The name of the security provider used to create the KeyManagerFactory, one of"
+                                                + " java.security.Security.getProviders(). When not set, the highest-priority provider that"
+                                                + " supports the key manager algorithm is used.")
     private String keyManagerProvider;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced",
+              description = "The algorithm of the SecureRandom that the SSLContext uses, such as DRBG or SHA1PRNG. When not"
+                            + " set, the default SecureRandom of the JVM is used. See"
+                            + " https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html")
     private String secureRandomAlgorithm;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced", description = "The name of the security provider used to create the SecureRandom, one of"
+                                                + " java.security.Security.getProviders(), used together with secureRandomAlgorithm. When not set,"
+                                                + " the highest-priority provider that supports the algorithm is used.")
     private String secureRandomProvider;
-    @Metadata(defaultValue = "NONE", enums = "NONE,WANT,REQUIRE")
+
+    @Metadata(defaultValue = "NONE", enums = "NONE,WANT,REQUIRE",
+              description = "Whether a server that uses the global SSL configuration asks the client for a certificate: NONE"
+                            + " (default) does not ask, WANT asks but accepts a client without one, and REQUIRE rejects a"
+                            + " client without a valid certificate.")
     private String clientAuthentication = "NONE";
-    @Metadata
+
+    @Metadata(description = "The endpoint identification algorithm, such as HTTPS or LDAPS, that client sockets use to check"
+                            + " that the certificate of the server matches the host they connect to (host name verification)."
+                            + " Unset by default, in which case the TLS layer does not check the host name; components such as"
+                            + " camel-http may still verify it on their own. Connecting to an IP address fails the handshake"
+                            + " unless the certificate lists that address. It is a client side option, so it is enough to"
+                            + " create the global SSL configuration without a key store, as trustStore is.")
     private String endpointIdentificationAlgorithm;
 
     public SSLConfigurationProperties(MainConfigurationProperties parent) {
@@ -131,9 +227,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The protocol for the secure sockets created by the SSLContext.
-     * <p>
-     * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
+     * The protocol for the secure sockets created by the SSLContext. See
+     * https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
     public void setSecureSocketProtocol(String secureSocketProtocol) {
         this.secureSocketProtocol = secureSocketProtocol;
@@ -201,10 +296,9 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * List of TLS/SSL named groups (key exchange groups). Multiple names can be separated by comma.
-     * <p>
-     * Named groups control which key exchange algorithms are available during the TLS handshake, including post-quantum
-     * hybrid groups such as X25519MLKEM768.
+     * List of TLS/SSL named groups (key exchange groups). Multiple names can be separated by comma. Named groups
+     * control which key exchange algorithms are available during the TLS handshake, including post-quantum hybrid
+     * groups such as X25519MLKEM768.
      */
     public void setNamedGroups(String namedGroups) {
         this.namedGroups = namedGroups;
@@ -237,10 +331,9 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * List of TLS/SSL signature schemes. Multiple names can be separated by comma.
-     * <p>
-     * Signature schemes control which signature algorithms are available during the TLS handshake, including
-     * post-quantum signature algorithms such as ML-DSA.
+     * List of TLS/SSL signature schemes. Multiple names can be separated by comma. Signature schemes control which
+     * signature algorithms are available during the TLS handshake, including post-quantum signature algorithms such as
+     * ML-DSA.
      */
     public void setSignatureSchemes(String signatureSchemes) {
         this.signatureSchemes = signatureSchemes;
@@ -288,9 +381,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The type of the key store, such as PKCS12 or JKS. When not set, the default type of the JVM
-     * (KeyStore.getDefaultType(), PKCS12) is used.
-     * <p>
-     * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
+     * (KeyStore.getDefaultType(), PKCS12) is used. See
+     * https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
     public void setKeyStoreType(String keyStoreType) {
         this.keyStoreType = keyStoreType;
@@ -362,9 +454,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Whether to generate a self-signed certificate for development use when no keystore is configured. This can be
-     * used in development environment to easily enable HTTPS without providing a keystore.
-     *
-     * Do NOT use this in production as the certificate is not trusted and is regenerated on each restart.
+     * used in development environment to easily enable HTTPS without providing a keystore. Do NOT use this in
+     * production as the certificate is not trusted and is regenerated on each restart.
      */
     public void setSelfSigned(boolean selfSigned) {
         this.selfSigned = selfSigned;
@@ -388,9 +479,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The algorithm of the KeyManagerFactory, such as PKIX or SunX509. When not set, the default of the JVM
-     * (KeyManagerFactory.getDefaultAlgorithm()) is used.
-     * <p>
-     * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
+     * (KeyManagerFactory.getDefaultAlgorithm()) is used. See
+     * https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
     public void setKeyManagerAlgorithm(String keyManagerAlgorithm) {
         this.keyManagerAlgorithm = keyManagerAlgorithm;
@@ -415,9 +505,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The algorithm of the SecureRandom that the SSLContext uses, such as DRBG or SHA1PRNG. When not set, the default
-     * SecureRandom of the JVM is used.
-     * <p>
-     * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
+     * SecureRandom of the JVM is used. See
+     * https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
     public void setSecureRandomAlgorithm(String secureRandomAlgorithm) {
         this.secureRandomAlgorithm = secureRandomAlgorithm;
@@ -456,7 +545,6 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
      * The endpoint identification algorithm, such as HTTPS or LDAPS, that client sockets use to check that the
      * certificate of the server matches the host they connect to (host name verification). Unset by default, in which
      * case the TLS layer does not check the host name; components such as camel-http may still verify it on their own.
-     * <p>
      * Connecting to an IP address fails the handshake unless the certificate lists that address. It is a client side
      * option, so it is enough to create the global SSL configuration without a key store, as trustStore is.
      */
@@ -485,9 +573,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The optional protocol for the secure sockets created by the SSLContext.
-     * <p>
-     * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
+     * The protocol for the secure sockets created by the SSLContext. See
+     * https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
     public SSLConfigurationProperties withSecureSocketProtocol(String secureSocketProtocol) {
         this.secureSocketProtocol = secureSocketProtocol;
@@ -537,10 +624,9 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * List of TLS/SSL named groups (key exchange groups). Multiple names can be separated by comma.
-     * <p>
-     * Named groups control which key exchange algorithms are available during the TLS handshake, including post-quantum
-     * hybrid groups such as X25519MLKEM768.
+     * List of TLS/SSL named groups (key exchange groups). Multiple names can be separated by comma. Named groups
+     * control which key exchange algorithms are available during the TLS handshake, including post-quantum hybrid
+     * groups such as X25519MLKEM768.
      */
     public SSLConfigurationProperties withNamedGroups(String namedGroups) {
         this.namedGroups = namedGroups;
@@ -564,10 +650,9 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * List of TLS/SSL signature schemes. Multiple names can be separated by comma.
-     * <p>
-     * Signature schemes control which signature algorithms are available during the TLS handshake, including
-     * post-quantum signature algorithms such as ML-DSA.
+     * List of TLS/SSL signature schemes. Multiple names can be separated by comma. Signature schemes control which
+     * signature algorithms are available during the TLS handshake, including post-quantum signature algorithms such as
+     * ML-DSA.
      */
     public SSLConfigurationProperties withSignatureSchemes(String signatureSchemes) {
         this.signatureSchemes = signatureSchemes;
@@ -594,8 +679,7 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The key store with the private key and certificate of this application, as a resource: classpath:name (the
-     * default when there is no prefix), file:name, http:url, or ref:name to use a KeyStore bean from the registry. Use
-     * a Vault placeholder for inline PEM or Base64 key material rather than embedding private-key material.
+     * default when there is no prefix), file:name, http:url, or ref:name to use a KeyStore bean from the registry.
      */
     public SSLConfigurationProperties withKeyStore(String keyStore) {
         this.keyStore = keyStore;
@@ -604,9 +688,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The type of the key store, such as PKCS12 or JKS. When not set, the default type of the JVM
-     * (KeyStore.getDefaultType(), PKCS12) is used.
-     * <p>
-     * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
+     * (KeyStore.getDefaultType(), PKCS12) is used. See
+     * https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
     public SSLConfigurationProperties withKeyStoreType(String keyStoreType) {
         this.keyStoreType = keyStoreType;
@@ -660,9 +743,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Whether to generate a self-signed certificate for development use when no keystore is configured. This can be
-     * used in development environment to easily enable HTTPS without providing a keystore.
-     *
-     * Do NOT use this in production as the certificate is not trusted and is regenerated on each restart.
+     * used in development environment to easily enable HTTPS without providing a keystore. Do NOT use this in
+     * production as the certificate is not trusted and is regenerated on each restart.
      */
     public SSLConfigurationProperties withSelfSigned(boolean selfSigned) {
         this.selfSigned = selfSigned;
@@ -680,9 +762,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The algorithm of the KeyManagerFactory, such as PKIX or SunX509. When not set, the default of the JVM
-     * (KeyManagerFactory.getDefaultAlgorithm()) is used.
-     * <p>
-     * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
+     * (KeyManagerFactory.getDefaultAlgorithm()) is used. See
+     * https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
     public SSLConfigurationProperties withKeyManagerAlgorithm(String keyManagerAlgorithm) {
         this.keyManagerAlgorithm = keyManagerAlgorithm;
@@ -701,9 +782,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The algorithm of the SecureRandom that the SSLContext uses, such as DRBG or SHA1PRNG. When not set, the default
-     * SecureRandom of the JVM is used.
-     * <p>
-     * See https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
+     * SecureRandom of the JVM is used. See
+     * https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
      */
     public SSLConfigurationProperties withSecureRandomAlgorithm(String secureRandomAlgorithm) {
         this.secureRandomAlgorithm = secureRandomAlgorithm;
@@ -733,7 +813,6 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
      * The endpoint identification algorithm, such as HTTPS or LDAPS, that client sockets use to check that the
      * certificate of the server matches the host they connect to (host name verification). Unset by default, in which
      * case the TLS layer does not check the host name; components such as camel-http may still verify it on their own.
-     * <p>
      * Connecting to an IP address fails the handshake unless the certificate lists that address. It is a client side
      * option, so it is enough to create the global SSL configuration without a key store, as trustStore is.
      */

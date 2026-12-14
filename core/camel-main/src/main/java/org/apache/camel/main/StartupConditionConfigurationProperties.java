@@ -28,19 +28,33 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
 
     private MainConfigurationProperties parent;
 
-    @Metadata(defaultValue = "false")
+    @Metadata(defaultValue = "false",
+              description = "Whether to check the startup conditions before Camel starts the routes. Camel waits until all"
+                            + " conditions pass, or the timeout is reached and onTimeout applies.")
     private boolean enabled;
-    @Metadata(defaultValue = "500")
+
+    @Metadata(defaultValue = "500", description = "Interval in millis between checking conditions.")
     private int interval = 500;
-    @Metadata(defaultValue = "20000")
+
+    @Metadata(defaultValue = "20000",
+              description = "The total time in millis to wait for all startup conditions to pass, before onTimeout applies.")
     private int timeout = 20000;
-    @Metadata(defaultValue = "stop", enums = "fail,stop,ignore")
+
+    @Metadata(defaultValue = "stop", enums = "fail,stop,ignore",
+              description = "What to do when the startup conditions do not pass within the timeout: fail (Camel fails to"
+                            + " start with an exception), stop (Camel does not start, and stops), or ignore (log a WARN and"
+                            + " continue to start).")
     private String onTimeout = "stop";
-    @Metadata
+
+    @Metadata(description = "The name of an environment variable that must exist, with a non-empty value, before Camel"
+                            + " continues to start.")
     private String environmentVariableExists;
-    @Metadata
+
+    @Metadata(description = "The name of a file that must exist before Camel continues to start.")
     private String fileExists;
-    @Metadata
+
+    @Metadata(description = "Comma-separated fully qualified class names of custom startup conditions, which implement"
+                            + " org.apache.camel.spi.StartupCondition.")
     private String customClassNames;
 
     public StartupConditionConfigurationProperties(MainConfigurationProperties parent) {
@@ -146,7 +160,7 @@ public class StartupConditionConfigurationProperties implements BootstrapCloseab
     }
 
     /**
-     * Interval in millis between checking startup conditions
+     * Interval in millis between checking conditions.
      */
     public StartupConditionConfigurationProperties withInterval(int interval) {
         this.interval = interval;

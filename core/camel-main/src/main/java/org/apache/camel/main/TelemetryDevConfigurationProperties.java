@@ -18,6 +18,7 @@ package org.apache.camel.main;
 
 import org.apache.camel.spi.BootstrapCloseable;
 import org.apache.camel.spi.Configurer;
+import org.apache.camel.spi.Metadata;
 
 /**
  * Global configuration for TelemetryDev component
@@ -27,11 +28,29 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
 
     private MainConfigurationProperties parent;
 
+    @Metadata(description = "Whether to enable the camel-telemetry-dev tracer, which logs each trace when it completes (with"
+                            + " the logger LOG_TRACE); a tool for development. Setting any other camel.telemetryDev option"
+                            + " also enables it, unless this option is false. Not used when camel.opentelemetry or"
+                            + " camel.opentelemetry2 is enabled.")
     private boolean enabled;
+
+    @Metadata(description = "Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is"
+                            + " matched by its id and type, such as log1-log. A pattern is an exact value, a wildcard such as"
+                            + " direct:* or a regular expression.")
     private String excludePatterns;
+
+    @Metadata(description = "Endpoint URIs and processors to trace, separated by commas; when set, only the matching ones"
+                            + " are traced, and excludePatterns still applies. A processor is matched by its id and type, such"
+                            + " as log1-log. All are traced when not set.")
     private String includePatterns;
+
+    @Metadata(description = "Whether to also create spans for the custom processors (the process steps) of the routes. The"
+                            + " other processors get spans unless disableCoreProcessors is true.")
     private boolean traceProcessors;
     private boolean disableCoreProcessors;
+
+    @Metadata(description = "How each completed trace is logged: default (the toString of the trace), tree (the spans as an"
+                            + " indented tree) or json.")
     private String traceFormat;
 
     public TelemetryDevConfigurationProperties(MainConfigurationProperties parent) {

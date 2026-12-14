@@ -214,16 +214,18 @@ two: check the module itself.
 | Data formats | `core/camel-core-model` (`model/dataformat`) | 1 | 316 | |
 | Languages | `core/camel-core-model` (`model/language`) | 0 | 46 | |
 | Other model classes (rest, error handlers, configuration) | `core/camel-core-model` | 0 | 80 | |
-| Camel Main options | `core/camel-main` | 433 | 1 | |
-| Camel Main options in camel-api (rest and vault configurations) | `core/camel-api` | 128 | 0 | |
+| Camel Main options | `core/camel-main` | 433 | 1 | yes |
+| Camel Main options in camel-api (rest and vault configurations) | `core/camel-api` | 128 | 0 | yes |
 
 - In `camel-core-model` the options are described with `@Metadata(description)`, and the Javadoc of the "Both" column
   is on the fluent builder methods of the Java DSL and of the data format builders. Put the text in
   `@Metadata(description)` in the same way, and leave the builder Javadoc: the build step generates it later.
-- In Camel Main the options are the fields of the `*ConfigurationProperties` classes. Put the text in the
-  `@Metadata(description)` of the field. The Javadoc of the setter and of the `withXxx` method is generated from it.
-  The rest and vault configurations of camel-api (`RestConfiguration`, `*VaultConfiguration`) are Camel Main options
-  too: their Javadoc is written by the build of camel-api.
+- In Camel Main the options are the fields of the `*ConfigurationProperties` classes, described with
+  `@Metadata(description)`. The rest and vault configurations of camel-api (`RestConfiguration`, `*VaultConfiguration`)
+  are Camel Main options too. Both modules are done and build with `camel.option.docs.strict=true`: the build fails on
+  an option without a description in its annotation, and writes the Javadoc of the setter and of the `withXxx` method
+  from the annotation. To change the text of an option, change the annotation and rebuild the module, which updates
+  the Javadoc.
 
 ## When all rows are done
 
