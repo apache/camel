@@ -248,6 +248,26 @@ class EndpointSchemaGeneratorMojoTest {
     }
 
     @Test
+    void testOptionFieldsWithJavadocAreReported() {
+        // CAMEL-28308: the Javadoc of an option field is a second copy of the description of its annotation
+        mojo.optionDocsStrict = true;
+        mojo.findClassProperties(model, SomeEndpointWithOptionDocs.class, Set.of(), "", null, null, false);
+        assertEquals(2, mojo.optionDocs.fieldJavadocCount());
+
+        MojoFailureException e = assertThrows(MojoFailureException.class,
+                () -> mojo.optionDocs.complete(new SystemStreamLog(), true, false));
+        String name = SomeEndpointWithOptionDocs.class.getName();
+        assertTrue(e.getMessage().contains("    " + name + "#fieldJavadoc"), e.getMessage());
+        assertTrue(e.getMessage().contains("    " + name + "#javadocPath"), e.getMessage());
+    }
+
+    @Test
+    void testOptionFieldsWithJavadocAreOnlyCheckedInStrictOrReportMode() {
+        mojo.findClassProperties(model, SomeEndpointWithOptionDocs.class, Set.of(), "", null, null, false);
+        assertEquals(0, mojo.optionDocs.fieldJavadocCount());
+    }
+
+    @Test
     void testSettersGetTheJavadocOfTheAnnotation() throws Exception {
         mojo.findClassProperties(model, SomeEndpointWithOptionDocs.class, Set.of(), "", null, null, false);
         Path file = mojo.sourceRoots.get(0).resolve(SomeEndpointWithOptionDocs.class.getName().replace('.', '/') + ".java");
