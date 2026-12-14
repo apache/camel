@@ -30,6 +30,8 @@ import org.apache.camel.dsl.jbang.verify.State.EffectKey;
 import org.apache.camel.dsl.jbang.verify.State.Exchange;
 import org.apache.camel.dsl.jbang.verify.State.Lost;
 import org.apache.camel.dsl.jbang.verify.State.Part;
+import org.apache.camel.dsl.jbang.verify.State.Request;
+import org.apache.camel.dsl.jbang.verify.State.Wait;
 
 /**
  * One step of the search being built: a working copy of a state that the models change, with the events of the step.
@@ -38,7 +40,8 @@ import org.apache.camel.dsl.jbang.verify.State.Part;
  * After each change of an exchange, the exchange settles: it passes the local steps, the ends of blocks that have
  * nothing to do (a completion at the end of a block that does nothing is done there) and the completions that do
  * nothing, and it goes on with the next record of a split, so that it rests only where the next step does something. An
- * exchange with nothing left to do is done: it goes, and the next exchange of its thread settles in turn.
+ * exchange with nothing left to do is done: it goes, its result is the reply of a sender that waits for it, and the
+ * next exchange of its thread settles in turn.
  */
 final class Change {
 
@@ -54,11 +57,13 @@ final class Change {
     private final TreeSet<String> inbox;
     private final Map<String, Map<String, String>> keys = new TreeMap<>();
     private final TreeMap<Integer, List<Exchange>> lanes = new TreeMap<>();
+    private final Map<String, List<Request>> queues = new TreeMap<>();
     private final Map<Integer, List<String>> groups = new TreeMap<>();
     private final Map<Integer, List<String>> completed = new TreeMap<>();
     private final TreeMap<EffectKey, Integer> effects;
     private final TreeMap<DropKey, Drop> drops;
     private final List<Lost> lost;
+    private int waits;
     private int focus = -1;
 
     Change(Program program, State s) {
@@ -69,9 +74,11 @@ final class Change {
         crashes = s.crashes();
         stops = s.stops();
         failures = s.failures();
+        waits = s.waits();
         inbox = new TreeSet<>(s.inbox());
         s.keys().forEach((repo, k) -> keys.put(repo, new TreeMap<>(k)));
         s.exchanges().forEach(x -> lanes.computeIfAbsent(x.thread(), t -> new ArrayList<>()).add(x));
+        s.queues().forEach((q, requests) -> queues.put(q, new ArrayList<>(requests)));
         s.groups().forEach((a, units) -> groups.put(a, new ArrayList<>(units)));
         s.completed().forEach((a, keys) -> completed.put(a, new ArrayList<>(keys)));
         effects = new TreeMap<>(s.effects());
@@ -86,8 +93,21 @@ final class Change {
                 k.put(repo, Collections.unmodifiableMap(new TreeMap<>(entries)));
             }
         });
+        // the ids of the waits are numbered again from 1, in the order they started, so that two states that differ
+        // only in how many waits came before are the same; a reply to a wait that is over goes to nobody
+        Map<Integer, Integer> ids = new TreeMap<>();
+        lanes.values().forEach(lane -> lane.stream().filter(x -> x.waitsFor() != null)
+                .forEach(x -> ids.put(x.waitsFor().id(), 0)));
+        int[] n = { 0 };
+        ids.replaceAll((id, none) -> ++n[0]);
         List<Exchange> exchanges = new ArrayList<>();
-        lanes.values().forEach(exchanges::addAll);
+        lanes.values().forEach(lane -> lane.forEach(x -> exchanges.add(x.renumbered(ids))));
+        Map<String, List<Request>> q = new TreeMap<>();
+        queues.forEach((name, requests) -> {
+            if (!requests.isEmpty()) {
+                q.put(name, requests.stream().map(r -> r.renumbered(ids)).toList());
+            }
+        });
         Map<Integer, List<String>> g = new TreeMap<>();
         groups.forEach((a, units) -> {
             if (!units.isEmpty()) {
@@ -102,9 +122,10 @@ final class Change {
         });
         return new State(
                 up, stopping, drained, crashes, stops, failures, Collections.unmodifiableSortedSet(new TreeSet<>(inbox)),
-                Collections.unmodifiableMap(k), List.copyOf(exchanges), Collections.unmodifiableMap(g),
-                Collections.unmodifiableMap(c), Collections.unmodifiableSortedMap(new TreeMap<>(effects)),
-                Collections.unmodifiableSortedMap(new TreeMap<>(drops)), List.copyOf(lost));
+                Collections.unmodifiableMap(k), List.copyOf(exchanges), Collections.unmodifiableMap(q),
+                Collections.unmodifiableMap(g), Collections.unmodifiableMap(c),
+                Collections.unmodifiableSortedMap(new TreeMap<>(effects)),
+                Collections.unmodifiableSortedMap(new TreeMap<>(drops)), List.copyOf(lost), n[0]);
     }
 
     void event(Event event) {
@@ -145,7 +166,7 @@ final class Change {
         List<Completion> completions = completion == null ? List.of() : List.of(completion);
         add(new Exchange(
                 thread, route, 0, List.of(name), program.route(route).input().replies(), false,
-                Collections.emptySortedSet(), completions, null, -1));
+                Collections.emptySortedSet(), completions, null, -1, 0, null, ""));
         focus = thread;
     }
 
@@ -201,7 +222,7 @@ final class Change {
     private Exchange moveTo(Exchange x, int pc) {
         if (pc == program.size(x.route()) && program.endIsEffect()) {
             int id = program.id(x.route(), pc);
-            x.units().forEach(u -> effects.merge(new EffectKey(id, u), 1, Change::twice));
+            x.units().forEach(u -> effects.merge(new EffectKey(id, u, x.via()), 1, Change::twice));
         }
         return x.at(pc);
     }
@@ -297,15 +318,29 @@ final class Change {
     }
 
     /**
-     * An exchange is done. When the exchange of an input that replies fails, its client gets the failure.
+     * An exchange is done: its result is the reply of the sender that waits for it.
      */
     private void done(Exchange x) {
-        if (x.failed() && x.route() == program.inputRoute() && x.origin() < 0 && program.input().replies()) {
+        if (x.failed() && x.replyTo() == 0 && x.route() == program.inputRoute() && x.origin() < 0
+                && program.input().replies()) {
             // the client of the input gets the failure, as a file consumer leaves a failed file for the next poll: the
             // message is not lost, as its sender knows it failed
             int end = program.route(x.route()).endId();
-            x.units().forEach(u -> drops.put(new DropKey(end, u), new Drop(null, null)));
+            x.units().forEach(u -> drops.put(new DropKey(end, u, x.via()), new Drop(null, null)));
             event(new Event.FailedBack(message(x)));
+        }
+        if (x.replyTo() == 0) {
+            return;
+        }
+        for (Map.Entry<Integer, List<Exchange>> lane : lanes.entrySet()) {
+            Exchange sender = lane.getValue().get(0);
+            if (sender.waitsFor() != null && sender.waitsFor().id() == x.replyTo()) {
+                event(new Event.Replied(message(sender), sender.waitsFor().queue(), x.failed()));
+                Exchange resumed = sender.waiting(null);
+                lane.getValue().set(0, x.failed() ? resumed.failing(true) : moveTo(resumed, resumed.pc() + 1));
+                settle(lane.getKey());
+                return;
+            }
         }
     }
 
@@ -336,7 +371,7 @@ final class Change {
     }
 
     /**
-     * What happens to what an exchange carries when the JVM goes down, as a sentence.
+     * What happens to what an exchange or a request carries when the JVM goes down, as a sentence.
      */
     private String fate(List<Completion> completions, List<String> units) {
         for (Completion c : completions) {
@@ -357,11 +392,19 @@ final class Change {
     }
 
     /**
-     * The JVM goes down: the exchanges in flight are lost, and each model loses what it keeps in memory.
+     * The JVM goes down: the exchanges in flight and the queues are lost, and each model loses what it keeps in memory.
      */
     void down(Event.Down.Kind kind) {
         List<Event.InFlight> inFlight = inFlight();
+        List<Event.Gone> queued = new ArrayList<>();
+        queues.forEach((q, requests) -> {
+            if (!requests.isEmpty()) {
+                List<VerifyMessage> ms = requests.stream().map(r -> program.message(r.units())).toList();
+                queued.add(new Event.Gone("seda:" + q, ms));
+            }
+        });
         lanes.clear();
+        queues.clear();
         Map<String, Map<String, String>> before = new TreeMap<>(keys);
         int lostBefore = lost.size();
         program.models().forEach(m -> m.crash(this));
@@ -376,7 +419,7 @@ final class Change {
                         program.aggregator(l.aggregator()).text(),
                         l.units().stream().map(program::message).toList()))
                 .toList();
-        event(new Event.Down(kind, inFlight, cleared, gone));
+        event(new Event.Down(kind, inFlight, cleared, gone, queued));
     }
 
     // the repositories
@@ -411,7 +454,7 @@ final class Change {
      */
     void effect() {
         int id = id();
-        x().units().forEach(u -> effects.merge(new EffectKey(id, u), 1, Change::twice));
+        x().units().forEach(u -> effects.merge(new EffectKey(id, u, x().via()), 1, Change::twice));
     }
 
     /**
@@ -426,11 +469,11 @@ final class Change {
      * The step of the exchange in focus drops what it carries on purpose.
      */
     void drop(String key, String storer) {
-        drop(id(), x().units(), key, storer);
+        drop(id(), x().units(), x().via(), key, storer);
     }
 
-    private void drop(int id, List<String> units, String key, String storer) {
-        units.forEach(u -> drops.put(new DropKey(id, u), new Drop(key, storer)));
+    private void drop(int id, List<String> units, String via, String key, String storer) {
+        units.forEach(u -> drops.put(new DropKey(id, u, via), new Drop(key, storer)));
     }
 
     // the aggregators
@@ -497,7 +540,7 @@ final class Change {
         int thread = program.aggregatorThread(id);
         add(new Exchange(
                 thread, at[0], at[1] + 1, List.copyOf(units), false, false, Collections.emptySortedSet(),
-                List.of(new Completion(at[0], at[1], key, false)), null, at[1]));
+                List.of(new Completion(at[0], at[1], key, false)), null, at[1], 0, null, program.via(at[0])));
     }
 
     /**
@@ -509,7 +552,7 @@ final class Change {
             return;
         }
         event(new Event.GroupDiscarded(program.message(units), aggregator));
-        drop(id, units, null, null);
+        drop(id, units, program.via(program.at(id)[0]), null, null);
     }
 
     /**
@@ -532,6 +575,85 @@ final class Change {
                 lost.add(new Lost(id, List.copyOf(units)));
                 groups.remove(id);
             }
+        }
+    }
+
+    // the seda queues
+
+    /**
+     * The exchange in focus puts a copy of itself in the queue of the producer. When it waits for the reply it stays at
+     * the producer; when it does not, it hands its completions over to the copy, unless it is a record of a split, and
+     * goes on.
+     */
+    void send(SedaProducerModel producer, boolean waitsForReply) {
+        Exchange x = x();
+        int id = id();
+        // the copy has the exchange pattern of the send: with waitForTaskToComplete=Always an InOnly copy is waited for
+        boolean inOut = x.inOut() || producer.sendsInOut();
+        int replyTo = waitsForReply ? ++waits : 0;
+        boolean handOver = !waitsForReply && x.part() == null;
+        List<Completion> handed = handOver ? x.completions() : List.of();
+        queues.computeIfAbsent(producer.endpoint(), q -> new ArrayList<>())
+                .add(new Request(x.units(), inOut, x.headers(), handed, replyTo, id, x.via() + "/" + id));
+        event(new Event.Queued(message(x), producer, waitsForReply));
+        if (waitsForReply) {
+            set(x.waiting(new Wait(replyTo, producer.endpoint(), producer.timeout())));
+        } else {
+            if (handOver) {
+                set(x.withCompletions(List.of()));
+            }
+            advance();
+        }
+    }
+
+    /**
+     * A free consumer thread of the seda route takes the first request of its queue.
+     */
+    void take(int route, int thread) {
+        SedaConsumerModel consumer = (SedaConsumerModel) program.route(route).input();
+        Request r = queues.get(consumer.endpoint()).remove(0);
+        event(new Event.Taken(program.message(r.units()), consumer));
+        add(new Exchange(
+                thread, route, 0, r.units(), r.inOut(), false, r.headers(), r.completions(), null, -1,
+                r.replyTo(), null, r.via()));
+    }
+
+    /**
+     * The wait of the exchange of the thread runs out: it fails, and its request leaves the queue if no consumer took
+     * it.
+     */
+    void timeOut(int thread) {
+        focus = thread;
+        Exchange x = x();
+        Wait wait = x.waitsFor();
+        List<Request> queue = queues.getOrDefault(wait.queue(), new ArrayList<>());
+        boolean removed = queue.removeIf(r -> r.replyTo() == wait.id());
+        boolean outer = lanes.values().stream().flatMap(List::stream)
+                .anyMatch(o -> o.replyTo() == wait.id() && o.waitsFor() != null);
+        event(new Event.TimedOut(message(x), wait.queue(), wait.timeout(), removed, outer));
+        set(x.waiting(null).failing(true));
+        settle(thread);
+    }
+
+    /**
+     * A graceful stop empties the queue (purgeWhenStopping): each request fails, its completions run as for a failure,
+     * and its sender, if it waits, gets the failure.
+     */
+    void purge(String queue) {
+        List<Request> requests = queues.remove(queue);
+        event(new Event.Purged(queue, requests.stream().map(r -> program.message(r.units())).toList()));
+        for (Request r : requests) {
+            drop(r.sender(), r.units(), r.senderVia(), null, null);
+            Exchange failed = new Exchange(
+                    -1, program.sedaRoute(queue), 0, r.units(), r.inOut(), true, r.headers(),
+                    r.completions(), null, -1, r.replyTo(), null, r.via());
+            for (int i = r.completions().size() - 1; i >= 0; i--) {
+                Completion c = r.completions().get(i);
+                if (program.owner(c).acts(c, true)) {
+                    program.owner(c).complete(this, failed, c);
+                }
+            }
+            done(failed);
         }
     }
 }

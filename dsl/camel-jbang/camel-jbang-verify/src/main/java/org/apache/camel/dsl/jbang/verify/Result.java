@@ -60,7 +60,8 @@ public final class Result {
     }
 
     /**
-     * The properties checked: NoLoss and NoDuplicateEffect always, and GroupCompletes when a route aggregates.
+     * The properties checked: NoLoss and NoDuplicateEffect always, NoDeadlock when a send to seda can wait for its
+     * reply, and GroupCompletes when a route aggregates.
      */
     public List<Property> properties() {
         return properties;
@@ -122,6 +123,15 @@ public final class Result {
     public List<String> story(Property property) {
         Search.Run run = explored == null ? null : explored.runs().get(property);
         return run == null ? List.of() : story.lines(run, property);
+    }
+
+    /**
+     * The story of the shortest run to a state where only the timeouts of the waits can run, which NoDeadlock holds by,
+     * or an empty list.
+     */
+    public List<String> timedOut() {
+        Search.Run run = explored == null ? null : explored.timedOut();
+        return run == null || verdict(Property.NO_DEADLOCK) != Verdict.OK ? List.of() : story.timedOut(run);
     }
 
     /**

@@ -58,9 +58,10 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * {@code completeAllOnStop} and an interval or timeout completion, the stop waits until the groups are completed
  * ({@code getPendingExchangesSize}). The groups that form during the wait are completed when the wait ends, before the
  * deferred consumers stop, with {@code forceCompletionOnStop}, or with {@code completeAllOnStop} without an interval or
- * timeout completion (CAMEL-28287). When the stop runs out of time it is forced, and the aggregator completes nothing
- * more. Then the stop of the application empties a repository in memory ({@code MemoryAggregationRepository.doStop}). A
- * stop of the route alone is not modelled: the environment stops the whole application.</li>
+ * timeout completion (CAMEL-28287); a seda consumer has stopped taking from its queue by then. When the stop runs out
+ * of time it is forced, and the aggregator completes nothing more. Then the stop of the application empties a
+ * repository in memory ({@code MemoryAggregationRepository.doStop}). A stop of the route alone is not modelled: the
+ * environment stops the whole application.</li>
  * <li><b>restart</b>: a persistent repository keeps its groups, and the recover task sends again the completed groups
  * it has not confirmed.</li>
  * </ul>

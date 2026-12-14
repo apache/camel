@@ -159,7 +159,8 @@ as intended.
 |NoDuplicateEffect |A side effect that is not idempotent happens at most once per message. A send to a local producer
 is not a side effect, and a send to a remote system is taken as not idempotent unless its facts or the user say
 otherwise.
-|NoDeadlock |While a request waits for its reply, some step can still run.
+|NoDeadlock |While a request waits for its reply, or a send for room in a full queue, and the application is not
+stopping, some step can still run.
 |GroupCompletes |Every aggregation group that can form is completed, or stays in a repository that survives a restart.
 |Atomic |The steps inside one transaction all happen or none do, across a crash.
 |===
@@ -181,7 +182,10 @@ the client of a TCP or HTTP server that replies gets the failure and can send th
 leaves a failed file in place for its next poll. When an effect did happen, say a first remote call before a second one
 fails, the client is told of a failure for a message that went partly through, and a resend repeats the effect. NoLoss
 reports that, and the story names the call that happened. Whether a client sends the request again is not modelled,
-which the "Assumed" line says. A message whose failure is only logged, as with an input that does not reply, is lost.
+which the "Assumed" line says. A message whose failure is only logged, as with an input that does not reply, is lost. A
+failure that an InOut send to `seda` gets back goes the same way, to its sender. So does the end of its wait by the
+timeout: when a consumer took the request before the wait ran out, its effects still happen after the client got the
+failure, and NoLoss reports it the same way.
 
 NoLoss and NoDuplicateEffect pull against each other, as E1 shows, so the output gives both verdicts and, as its
 summary, the guarantee of the route.
@@ -189,13 +193,15 @@ summary, the guarantee of the route.
 NoDeadlock is about a wait without a bound. An InOut send to `seda` waits at most its `timeout`, 30 seconds by default.
 When it runs out, the request is removed from the queue and the exchange fails with `ExchangeTimedOutException`. So E7,
 a route that sends InOut to its own queue with one consumer, does not wait for ever on main: its nested send times out
-and fails the request. The model reports that as a request that fails on a timeout, not as a deadlock, and reports
-NoDeadlock as broken only with `timeout=0` (or a negative value), where the wait has no bound. An outer InOut sender
-gets the failure of the nested send when its own timeout is longer. With both at the default, the outer sender's own
-wait started first and so ends first (read from the code): it gets its own timeout, and the later failure of the
-nested send does not replace it. For NoLoss and NoDuplicateEffect, a request that times out while it is still in the
-queue is removed from it and has no effect, while one that the consumer has already taken is still routed, so its
-effect can happen although the sender sees the failure.
+and fails the request. The model reports NoDeadlock as holding, and prints the run in which only the timeouts end the
+waits, so the user sees that the route works only by them. It reports NoDeadlock as broken with `timeout=0` (or a
+negative value), where the wait has no bound, and for a send with `blockWhenFull` and no `offerTimeout` that waits for
+room in a queue that only its own thread empties. A graceful stop is left out: it waits for the exchanges in flight, and
+ends by its own timeout. An outer InOut sender gets the failure of the nested send when its own timeout is longer. With
+both at the default, the outer sender's own wait started first and so ends first (read from the code): it gets its own
+timeout, and the later failure of the nested send does not replace it. For NoLoss and NoDuplicateEffect, a request that
+times out while it is still in the queue is removed from it and has no effect, while one that the consumer has already
+taken is still routed, so its effect can happen although the sender sees the failure.
 
 The spike did not check all five under these names. It checked E4 as "the sum survives a restart", which is
 GroupCompletes for one group, and E5 as no lost update, which comes with the model of two instances in phase 2. Atomic
@@ -215,18 +221,20 @@ route files --> RouteModel --> route trees, options and defaults from the catalo
 ----
 
 The search is a small explicit-state search in Java, breadth-first, so the first run found that breaks a property is a
-shortest one. The state spaces of the spike were all under 400 states. The models here have more branches than the
-spike had (a graceful stop that times out, a thread per aggregator), and the acceptance routes take E1 808 states and
-E4 54 at the bounds of their tests, each in well under a second, so nothing like TLC is needed at run time. The
-search has a limit on states, 100,000 by default, and when it is reached it says so and gives no verdict.
+shortest one. The state spaces of the spike were all under 400 states. The models here have more branches than the spike
+had (a graceful stop that times out, a thread per aggregator), and the acceptance routes take E1 808 states and E4 54,
+E2 204 and E7 9 at the bounds of their tests, each in well under a second, so nothing like TLC is needed at run time.
+The search has a limit on states, 100,000 by default, and when it is reached it says so and gives no verdict.
 
 To stay within it, the search takes a step alone, without the orders in which the other threads go first, when no other
 order can end differently (a partial order reduction): a step of a thread that only changes what that thread holds and
-reads nothing another thread changes (so not the check of an idempotent consumer, which reads its repository), and once
-no crash and no stop is left, a step that only counts an effect, or completes the exchange that read a file or carries
-an aggregation group. The recover task of a persistent aggregation repository sends again all the groups it finds in one
-scan, as `RecoverTask` does, and an effect is counted up to twice, which is all NoDuplicateEffect needs. A test of the
-verify module compares the verdicts with and without the reduction.
+reads nothing another thread changes (so not the check of an idempotent consumer, which reads its repository), an InOnly
+send to a queue that is not full and that only that thread sends to (a send to a full queue fails, blocks or drops the
+message depending on whether a consumer took a request first), a take by a free consumer thread of a queue that cannot
+fill up, and once no crash and no stop is left, a step that only counts an effect, or completes the exchange that read a
+file or carries an aggregation group. The recover task of a persistent aggregation repository sends again all the groups
+it finds in one scan, as `RecoverTask` does, and an effect is counted up to twice, which is all NoDuplicateEffect needs.
+A test of the verify module compares the verdicts with and without the reduction.
 
 The story comes from a sentence per action of each model ("the file consumer reads f3", "key B is stored", "the JVM
 crashes"), filled in with the names of the run.
@@ -253,8 +261,8 @@ completed. This is E1 inside the file consumer.
 |drops |Where a message may end without its effect on purpose, and when. In the base model: `filter` when its predicate
 is false, `choice` without `otherwise` when no `when` matches, `stop()`, and the dead letter channel when it takes the
 message. In the first models: the aggregator discarding a group on completion timeout (`discardOnCompletionTimeout`),
-`seda` discarding a message with `discardWhenFull` (the queue is full), `discardIfNoConsumers` (no consumer) or
-`purgeWhenStopping` (the messages queued when the route stops), none of which tells an InOnly sender, and the
+`seda` discarding a message with `discardWhenFull` (the queue is full) or `purgeWhenStopping` (the messages queued when
+the route stops), neither of which tells an InOnly sender, and the
 idempotent consumer skipping a message whose key is stored, only when the message that stored the key has produced its
 effect, or was dropped as intended, by the time the run is at rest. The file consumer skipping a file whose key is
 stored is a drop under the same condition. The skip of the idempotent consumer ends its block, not the route: the steps
@@ -336,8 +344,14 @@ Four, the ones the spike routes E1, E2, E4 and E7 need:
   limitation rule in phase 1: it matters when two threads or two instances update one group, which come in phase 2.
   (It also needs a repository that supports it, which `KeyValueAggregationRepository` does not, so a route with
   `optimisticLocking()` on it, or without a repository while a `KeyValueRepository` bean is bound, does not start.)
-* *seda*: an in-memory queue with its `size` and `blockWhenFull`, `waitForTaskToComplete`, InOut and its `timeout`,
-  `concurrentConsumers`, `purgeWhenStopping`, `discardWhenFull` and `discardIfNoConsumers`.
+* *seda*: an in-memory queue with its `size` and `blockWhenFull`, `offerTimeout`, `waitForTaskToComplete`, InOut and
+  its `timeout`, `concurrentConsumers`, `purgeWhenStopping` and `discardWhenFull`. `failIfNoConsumers` and
+  `discardIfNoConsumers` act only when no route consumes the queue, which is outside the model, so they are limitation
+  rules. A send that does not wait hands the completions of the exchange over to the copy it queues (read from the
+  code of `SedaProducer`, pinned by `SedaFileHandoverConformanceTest` in camel-seda): the move of a file and the
+  confirmation of an aggregation group happen when the consumer of the queue is done with the copy, so a crash while
+  the copy is queued leaves the file in the inbox and the group unconfirmed in a recoverable repository. A group that
+  its first message completes was never stored, so a crash while its copy is queued loses it.
 
 `direct`, `split` (sequential, without an aggregation strategy), the steps that only change the message (`log`,
 `setHeader`, `marshal`, `unmarshal` and the like), a `timer` input (it makes its own messages, so it has none to lose),
@@ -358,6 +372,11 @@ The code leaves some choices of these models open, and phase 1 makes them so:
   completes, and no completed group waits for its recovery. A message that waits in an open group of an aggregator
   without such a completion has not lost the effects of its block.
 * When the routes have no remote send, the end of each route a message passes stands in for its effect.
+* A timeout of an InOut send to `seda` ends at any moment, as time is not modelled, except that of two waits the one
+  that started first and is not longer ends first (read from the code).
+* A route that sends a message to its own queue, or that two sends reach, handles more than one copy of it. The effects
+  and the drops of each copy are told apart by the sends that led to it. An aggregator or an idempotent consumer in
+  such a route is a limitation rule, as the copies would share its group or its key.
 The base model keeps a short list of local producers, so that a send to them is not taken as a remote effect that is not
 idempotent: `log`, `mock` and `stub`, and `direct` and `seda`, which hand the message to a route whose steps carry its
 effect. A bean (the `bean` EIP, or a `bean:` or `class:` endpoint) and a custom processor are taken as local too. That
@@ -615,10 +634,13 @@ files, its class is an assumption and both answers are printed.
 === Validation
 
 * *The spike routes again.* E1, E2 and E4 run on the four models and give the verdicts of the spike, with the same
-  counterexamples. E4 is a Spring XML file, which `RouteModel` does not read, so its route is written in the XML DSL
-  for this. E7 is in it as the one NoDeadlock route, not as evidence of a pitfall: it gives the counterexample of the
-  spike with `timeout=0`, and with the default timeout a request that fails on the timeout (see <<The properties>>).
-  E3, E5 and E6 follow with the models of phase 2.
+  counterexamples. E4 is a Spring XML file, which `RouteModel` does not read, so its route is written in the XML DSL for
+  this. E7 is in it as the one NoDeadlock route, not as evidence of a pitfall: it gives the counterexample of the spike
+  with `timeout=0`, and with the default timeout the run in which only the timeouts end the waits (see
+  <<The properties>>). One verdict of the spike does not hold on the code: E2 with a persistent aggregation repository
+  loses no group on a crash, as the copy that `seda` queues carries the completion of the group (see the `seda` model
+  above), so the repository keeps the group until the SFTP call is done and recovers it after the crash. E3, E5 and E6
+  follow with the models of phase 2.
 * *The conformance tests* of each model, in the builds of `camel-file`, `camel-seda`, `camel-core` and `camel-support`
   (see <<Keeping the models honest>>).
 * *The stop that times out.* The spike had no branch for a graceful stop that runs out of time, so a verdict that
@@ -687,11 +709,11 @@ proposed there, as optional additions.
 * *A false "ok".* The worst failure, as a user trusts it. Mitigations: conformance tests, limitation rules, the bounds
   and assumptions in the output, and no verdict past the state limit.
 * *Cost.* The states grow with each message, record, crash, stop and failed call. A persistent aggregation repository
-  costs the most, as a completed group can be recovered between any two steps: a route that splits a file and
-  aggregates by interval into a persistent repository takes about 33,000 states for three files at the default
-  bounds, about 89,000 for two files of two records each, and past 300,000 for three files of two records each, or
-  three files and a graceful stop, so the default limit gives no verdict there. Mitigations: the reduction above, the
-  limit, which the user can raise, and the bounds printed with each verdict.
+  costs the most, as a completed group can be recovered between any two steps: a route that splits a file and aggregates
+  by interval into a persistent repository takes about 33,000 states for three files at the default bounds (E2, which
+  hands the groups to `seda`, about 51,000), about 89,000 for two files of two records each, and past 300,000 for three
+  files of two records each, or three files and a graceful stop, so the default limit gives no verdict there.
+  Mitigations: the reduction above, the limit, which the user can raise, and the bounds printed with each verdict.
 * *False alarms.* A counterexample that cannot happen makes people stop reading. Mitigations: the run can be replayed
   as a test, and each finding on the example projects is checked by hand before a model is merged.
 * *Upkeep.* The models are code that follows the components. Keeping their tests in the modules of the components, as

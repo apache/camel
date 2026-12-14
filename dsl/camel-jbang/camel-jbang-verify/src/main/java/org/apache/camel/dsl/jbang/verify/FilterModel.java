@@ -23,9 +23,9 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
 /**
  * A step of the base model: the filter EIP. When its predicate is true the exchange goes through the block; when it is
  * false the block is skipped, which drops the effects of the block on purpose, and the steps after the end of the block
- * run. The model decides a predicate on whether a header is set, by a {@link LocalStep#setHeader} step before it. Any
- * other predicate may be true or false for any message: both are tried, and the predicate is printed on the Assumed
- * line.
+ * run. The model decides a predicate on whether a header is set, by a {@link LocalStep#setHeader} step before it (or by
+ * the sender of a seda request, whose copy has its headers). Any other predicate may be true or false for any message:
+ * both are tried, and the predicate is printed on the Assumed line.
  */
 public final class FilterModel extends Step {
 

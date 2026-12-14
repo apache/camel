@@ -67,6 +67,11 @@ public final class TextReport {
             out.add(failed.size() == 1 ? "How it happens:" : "How " + property.title() + " fails:");
             out.addAll(result.story(property));
         }
+        if (!result.timedOut().isEmpty()) {
+            out.add("");
+            out.add("How NoDeadlock holds by the timeouts:");
+            out.addAll(result.timedOut());
+        }
         if (result.verdict(Property.NO_LOSS) != Verdict.NOT_CHECKED) {
             otherSettings(out, integration, bounds, program);
         }

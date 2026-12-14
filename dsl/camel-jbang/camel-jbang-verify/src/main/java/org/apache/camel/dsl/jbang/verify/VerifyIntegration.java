@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * The routes of an application, checked together. One of them reads the messages of the bounds; the others take them
- * from it, through {@code direct}.
+ * from it, through {@code direct} or {@code seda}.
  *
  * @param routes the routes
  */

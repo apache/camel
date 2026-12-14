@@ -21,9 +21,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Checks routes for NoLoss and NoDuplicateEffect, and for GroupCompletes where it applies, against crashes, graceful
- * stops, restarts and failed calls within the bounds. It runs nothing: it searches the states of the models of its
- * steps.
+ * Checks routes for NoLoss and NoDuplicateEffect, and for NoDeadlock and GroupCompletes where they apply, against
+ * crashes, graceful stops, restarts and failed calls within the bounds. It runs nothing: it searches the states of the
+ * models of its steps.
  */
 public final class Verifier {
 
