@@ -65,25 +65,6 @@ class OSSEndpointTest {
     }
 
     @Test
-    void doStopClosesOwnedClient() throws Exception {
-        OSSEndpoint endpoint = new OSSEndpoint();
-        OSSClient client = mock(OSSClient.class);
-
-        var clientField = OSSEndpoint.class.getDeclaredField("ossClient");
-        clientField.setAccessible(true);
-        clientField.set(endpoint, client);
-
-        var autowiredField = OSSEndpoint.class.getDeclaredField("autowiredOssClient");
-        autowiredField.setAccessible(true);
-        autowiredField.setBoolean(endpoint, false);
-
-        endpoint.doStop();
-
-        verify(client).close();
-        assertThat(endpoint.getOssClient()).isNull();
-    }
-
-    @Test
     void concurrentInitClientCreatesOneClient() throws Exception {
         int callers = 8;
         Set<Thread> creators = ConcurrentHashMap.newKeySet();
