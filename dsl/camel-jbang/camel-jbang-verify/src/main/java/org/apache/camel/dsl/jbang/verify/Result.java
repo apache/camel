@@ -48,13 +48,22 @@ public final class Result {
     private final List<String> limitations;
     private final Search.Explored explored;
     private final Story story;
+    private final List<Property> properties;
     private final int stateLimit;
 
     Result(Program program, List<String> limitations, Search.Explored explored, int stateLimit) {
         this.limitations = List.copyOf(limitations);
         this.explored = explored;
         this.story = new Story(program);
+        this.properties = program.properties();
         this.stateLimit = stateLimit;
+    }
+
+    /**
+     * The properties checked: NoLoss and NoDuplicateEffect always, and GroupCompletes when a route aggregates.
+     */
+    public List<Property> properties() {
+        return properties;
     }
 
     public Verdict verdict(Property property) {

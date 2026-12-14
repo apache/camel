@@ -160,6 +160,35 @@ class SearchTest {
     }
 
     @Test
+    void theReductionOfTheOrdersKeepsTheVerdicts() {
+        AggregatorModel interval = new AggregatorModel("constant(true)", API).option("completionInterval", "5s");
+        VerifyIntegration aggregator = VerifyIntegration.of(VerifyRoute.of(new FileConsumerModel("in"), interval));
+        Bounds two = Bounds.of(new VerifyMessage("f1", "A"), new VerifyMessage("f2", "B"));
+        List<Object[]> checks = List.of(
+                new Object[] { aggregator, two, Map.of() },
+                new Object[] { aggregator, two, Map.of(interval, interval.repository(Repository.persistent("g"))) },
+                new Object[] {
+                        aggregator, two.withStops(1).withCrashes(0),
+                        Map.of(interval, interval.option("completeAllOnStop", "true")) },
+                new Object[] { E4AcceptanceTest.E4, E4AcceptanceTest.BOUNDS.withCrashes(1), Map.of() },
+                new Object[] { VerifyIntegration.of(E1AcceptanceTest.E1), E1AcceptanceTest.BOUNDS, Map.of() });
+        for (Object[] check : checks) {
+            VerifyIntegration routes = (VerifyIntegration) check[0];
+            Bounds bounds = (Bounds) check[1];
+            @SuppressWarnings("unchecked")
+            Program program = new Program(routes, bounds, (Map<Step, Step>) check[2]);
+            Search.Explored reduced = new Search(program, bounds).run();
+            Search.Explored full = new Search(program, bounds, false).run();
+
+            assertThat(reduced.limitReached()).isFalse();
+            assertThat(full.limitReached()).isFalse();
+            // the states are not compared: a search stops once every property has a run, which may come sooner in the
+            // full search
+            assertThat(reduced.runs().keySet()).isEqualTo(full.runs().keySet());
+        }
+    }
+
+    @Test
     void printsTheBounds() {
         assertThat(THREE.withStops(1).withFailedCalls(2).text())
                 .isEqualTo("3 files (2 with the same body), at most 1 crash, at most 1 graceful stop, at most 2 failed calls");

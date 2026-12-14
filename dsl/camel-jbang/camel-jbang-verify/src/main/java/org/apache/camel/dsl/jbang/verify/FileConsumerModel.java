@@ -44,7 +44,7 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * <p>
  * Its conformance tests are {@code FileConformanceTest} and {@code FileCrashConformanceTest} in the camel-file tests.
  */
-public final class FileConsumerModel extends Model {
+public final class FileConsumerModel extends ConsumerModel {
 
     private final String directory;
     private final Options options;
@@ -121,6 +121,16 @@ public final class FileConsumerModel extends Model {
     }
 
     @Override
+    boolean readsBounds() {
+        return true;
+    }
+
+    @Override
+    String noun() {
+        return "file";
+    }
+
+    @Override
     List<String> limitations() {
         List<String> rules = new ArrayList<>();
         if (options.isSet("preMove")) {
@@ -175,22 +185,35 @@ public final class FileConsumerModel extends Model {
     }
 
     /**
-     * In: the files a poll can pick now, by name.
+     * In: the files a poll can pick now, by name. A file whose exchange is still in flight is in the in-progress
+     * repository of the consumer, which is in memory, so a poll skips it until the completion removes it
+     * ({@code GenericFileOnCompletion}) or a crash empties it.
      */
-    List<String> readable(State s) {
+    @Override
+    List<String> readable(State s, Program program) {
         return s.inbox().stream()
                 .filter(name -> !idempotent()
                         || !s.keys().getOrDefault(repository().name(), Map.of()).containsKey(key(name)))
+                .filter(name -> !inProgress(s, name))
                 .toList();
+    }
+
+    private static boolean inProgress(State s, String name) {
+        return s.exchanges().stream().flatMap(x -> x.completions().stream()).anyMatch(c -> isInput(c, name));
+    }
+
+    private static boolean isInput(Completion c, String name) {
+        return c.owner() == Completion.INPUT && c.key().equals(name);
     }
 
     /**
      * In: a poll picks the file, and the route starts with an exchange for it.
      */
-    void read(Search.Successors next, String name) {
+    @Override
+    void read(Search.Successors next, int route, String name) {
         Change change = next.branch();
         change.event(new Event.Read(next.message(name)));
-        change.start(name);
+        change.start(route, name, new Completion(route, Completion.INPUT, name, false));
         if (eagerKey()) {
             change.store(repository(), key(name), name);
             change.event(new Event.NameStored(next.message(name), repository().name()));
@@ -204,7 +227,8 @@ public final class FileConsumerModel extends Model {
 
     @Override
     void complete(Change change, Exchange x, Completion completion) {
-        VerifyMessage m = change.message(x);
+        // the key of the completion is the name of the file, also when the exchange that completes carries a record
+        VerifyMessage m = change.message(completion.key());
         if (x.failed()) {
             if (idempotent()) {
                 change.remove(repository(), key(m.name()));

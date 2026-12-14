@@ -25,13 +25,13 @@ import java.util.List;
  * @param input the consumer
  * @param steps the steps after it
  */
-public record VerifyRoute(FileConsumerModel input, List<Step> steps) {
+public record VerifyRoute(ConsumerModel input, List<Step> steps) {
 
     public VerifyRoute {
         steps = List.copyOf(steps);
     }
 
-    public static VerifyRoute of(FileConsumerModel input, Step... steps) {
+    public static VerifyRoute of(ConsumerModel input, Step... steps) {
         return new VerifyRoute(input, List.of(steps));
     }
 

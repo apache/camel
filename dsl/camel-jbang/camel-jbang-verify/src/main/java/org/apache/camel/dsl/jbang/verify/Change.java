@@ -28,19 +28,24 @@ import org.apache.camel.dsl.jbang.verify.State.Drop;
 import org.apache.camel.dsl.jbang.verify.State.DropKey;
 import org.apache.camel.dsl.jbang.verify.State.EffectKey;
 import org.apache.camel.dsl.jbang.verify.State.Exchange;
+import org.apache.camel.dsl.jbang.verify.State.Lost;
+import org.apache.camel.dsl.jbang.verify.State.Part;
 
 /**
  * One step of the search being built: a working copy of a state that the models change, with the events of the step.
+ * The models change the exchange of the thread in focus, the first exchange of that thread.
  * <p>
- * After each change of the exchange, the exchange settles: it passes the local steps and the ends of blocks that have
- * nothing to do (a completion at the end of a block that does nothing is done there), and the completions that do
- * nothing, so that it rests only where the next step does something. An exchange with nothing left to do is done.
+ * After each change of an exchange, the exchange settles: it passes the local steps, the ends of blocks that have
+ * nothing to do (a completion at the end of a block that does nothing is done there) and the completions that do
+ * nothing, and it goes on with the next record of a split, so that it rests only where the next step does something. An
+ * exchange with nothing left to do is done: it goes, and the next exchange of its thread settles in turn.
  */
 final class Change {
 
     final List<Event> events = new ArrayList<>();
     boolean up;
     boolean stopping;
+    boolean drained;
     int crashes;
     int stops;
     int failures;
@@ -48,22 +53,30 @@ final class Change {
     private final Program program;
     private final TreeSet<String> inbox;
     private final Map<String, Map<String, String>> keys = new TreeMap<>();
-    private Exchange exchange;
+    private final TreeMap<Integer, List<Exchange>> lanes = new TreeMap<>();
+    private final Map<Integer, List<String>> groups = new TreeMap<>();
+    private final Map<Integer, List<String>> completed = new TreeMap<>();
     private final TreeMap<EffectKey, Integer> effects;
     private final TreeMap<DropKey, Drop> drops;
+    private final List<Lost> lost;
+    private int focus = -1;
 
     Change(Program program, State s) {
         this.program = program;
         up = s.up();
         stopping = s.stopping();
+        drained = s.drained();
         crashes = s.crashes();
         stops = s.stops();
         failures = s.failures();
         inbox = new TreeSet<>(s.inbox());
         s.keys().forEach((repo, k) -> keys.put(repo, new TreeMap<>(k)));
-        exchange = s.exchange();
+        s.exchanges().forEach(x -> lanes.computeIfAbsent(x.thread(), t -> new ArrayList<>()).add(x));
+        s.groups().forEach((a, units) -> groups.put(a, new ArrayList<>(units)));
+        s.completed().forEach((a, keys) -> completed.put(a, new ArrayList<>(keys)));
         effects = new TreeMap<>(s.effects());
         drops = new TreeMap<>(s.drops());
+        lost = new ArrayList<>(s.lost());
     }
 
     State state() {
@@ -73,10 +86,25 @@ final class Change {
                 k.put(repo, Collections.unmodifiableMap(new TreeMap<>(entries)));
             }
         });
+        List<Exchange> exchanges = new ArrayList<>();
+        lanes.values().forEach(exchanges::addAll);
+        Map<Integer, List<String>> g = new TreeMap<>();
+        groups.forEach((a, units) -> {
+            if (!units.isEmpty()) {
+                g.put(a, List.copyOf(units));
+            }
+        });
+        Map<Integer, List<String>> c = new TreeMap<>();
+        completed.forEach((a, keys) -> {
+            if (!keys.isEmpty()) {
+                c.put(a, keys.stream().sorted().toList());
+            }
+        });
         return new State(
-                up, stopping, crashes, stops, failures, Collections.unmodifiableSortedSet(new TreeSet<>(inbox)),
-                Collections.unmodifiableMap(k), exchange, Collections.unmodifiableSortedMap(new TreeMap<>(effects)),
-                Collections.unmodifiableSortedMap(new TreeMap<>(drops)));
+                up, stopping, drained, crashes, stops, failures, Collections.unmodifiableSortedSet(new TreeSet<>(inbox)),
+                Collections.unmodifiableMap(k), List.copyOf(exchanges), Collections.unmodifiableMap(g),
+                Collections.unmodifiableMap(c), Collections.unmodifiableSortedMap(new TreeMap<>(effects)),
+                Collections.unmodifiableSortedMap(new TreeMap<>(drops)), List.copyOf(lost));
     }
 
     void event(Event event) {
@@ -84,60 +112,166 @@ final class Change {
     }
 
     VerifyMessage message(Exchange x) {
-        return program.message(x.message());
+        return program.message(x);
     }
 
-    // the exchange
+    VerifyMessage message(String name) {
+        return program.message(name);
+    }
 
-    void start(String name) {
-        exchange = settle(new Exchange(name, 0, false, List.of(new Completion(Completion.INPUT, name, false))));
+    /**
+     * Puts the exchange of {@code thread} in focus: the next changes of the exchange are to it.
+     */
+    Change focus(int thread) {
+        focus = thread;
+        return this;
+    }
+
+    private Exchange x() {
+        return lanes.get(focus).get(0);
+    }
+
+    private void set(Exchange x) {
+        lanes.get(focus).set(0, x);
+    }
+
+    // the exchange in focus
+
+    /**
+     * A consumer starts an exchange for the message on the first thread of its route, which is in focus then.
+     */
+    void start(int route, String name, Completion completion) {
+        int thread = program.route(route).threads().get(0);
+        List<Completion> completions = completion == null ? List.of() : List.of(completion);
+        add(new Exchange(
+                thread, route, 0, List.of(name), program.route(route).input().replies(), false,
+                Collections.emptySortedSet(), completions, null, -1));
+        focus = thread;
     }
 
     void advance() {
-        exchange = settle(moveTo(exchange, exchange.pc() + 1));
+        set(moveTo(x(), x().pc() + 1));
+        settle(focus);
     }
 
     void skipBlock() {
-        exchange = settle(moveTo(exchange, program.instr(exchange.pc()).end() + 1));
+        set(moveTo(x(), program.instr(x().route(), x().pc()).end() + 1));
+        settle(focus);
     }
 
     void push(Completion completion) {
-        exchange = exchange.push(completion);
+        set(x().push(completion));
     }
 
     void fail() {
-        exchange = settle(exchange.failing());
+        set(x().failing(true));
+        settle(focus);
     }
 
     void finish(Completion completion) {
-        exchange = settle(exchange.without(completion));
+        set(x().without(completion));
+        settle(focus);
+    }
+
+    /**
+     * The exchange starts a split with its first record.
+     */
+    void enterSplit() {
+        Exchange x = x();
+        VerifyMessage whole = message(x);
+        Part part = new Part(x.pc(), whole.name(), 1, false);
+        set(x.carrying(List.of(whole.part(1).name()), part).at(x.pc() + 1));
+        settle(focus);
+    }
+
+    /**
+     * The id of the instruction the exchange in focus is at.
+     */
+    int id() {
+        return program.id(x().route(), x().pc());
+    }
+
+    /**
+     * The id of the step that registered the completion.
+     */
+    int id(Completion completion) {
+        return program.id(completion.route(), completion.owner());
     }
 
     private Exchange moveTo(Exchange x, int pc) {
-        if (pc == program.size() && program.endIsEffect()) {
-            effects.merge(new EffectKey(pc, x.message()), 1, Integer::sum);
+        if (pc == program.size(x.route()) && program.endIsEffect()) {
+            int id = program.id(x.route(), pc);
+            x.units().forEach(u -> effects.merge(new EffectKey(id, u), 1, Change::twice));
         }
         return x.at(pc);
     }
 
-    private Exchange settle(Exchange x) {
+    /**
+     * Whether the exchange is at the end of what it has to run: the end of its route, the end of the block of the
+     * aggregator that completed its group, or a failure.
+     */
+    private boolean atEnd(Exchange x) {
+        if (x.failed() || x.pc() == program.size(x.route())) {
+            return true;
+        }
+        Program.Instr instr = program.instr(x.route(), x.pc());
+        return instr.step() == null && instr.enter() == x.origin();
+    }
+
+    /**
+     * Settles the first exchange of the thread, and when it is done, takes it away and settles the next one.
+     */
+    private void settle(int thread) {
+        List<Exchange> lane = lanes.get(thread);
         while (true) {
-            if (!x.failed() && x.pc() < program.size()) {
-                Program.Instr instr = program.instr(x.pc());
-                Completion blockEnd = instr.step() == null ? x.atBlockEnd(instr.enter()) : null;
-                if (blockEnd != null && !program.owner(blockEnd).acts(blockEnd, false)) {
-                    // completionEager with eager=true: the completion at the end of the block only confirms the key,
-                    // and it is done, so a later failure does not remove the key
-                    x = x.without(blockEnd);
-                }
-                boolean pass = instr.step() instanceof LocalStep
-                        || instr.step() == null && x.atBlockEnd(instr.enter()) == null;
-                if (!pass) {
+            Exchange x = settled(lane.get(0));
+            if (!(atEnd(x) && x.completions().isEmpty())) {
+                lane.set(0, x);
+                return;
+            }
+            lane.remove(0);
+            if (lane.isEmpty()) {
+                lanes.remove(thread);
+            }
+            done(x);
+            if (lane.isEmpty()) {
+                return;
+            }
+        }
+    }
+
+    private Exchange settled(Exchange x) {
+        while (true) {
+            if (x.failed() && x.part() != null) {
+                x = nextPart(x);
+            } else if (!atEnd(x)) {
+                Program.Instr instr = program.instr(x.route(), x.pc());
+                if (instr.step() == null) {
+                    Step owner = program.instr(x.route(), instr.enter()).step();
+                    if (owner instanceof SplitModel) {
+                        x = nextPart(x);
+                        continue;
+                    }
+                    Completion blockEnd = x.atBlockEnd(instr.enter());
+                    if (blockEnd != null && !program.owner(blockEnd).acts(blockEnd, false)) {
+                        // completionEager with eager=true: the completion at the end of the block only confirms the
+                        // key, and it is done, so a later failure does not remove the key
+                        x = x.without(blockEnd);
+                        blockEnd = null;
+                    }
+                    if (blockEnd != null) {
+                        return x;
+                    }
+                } else if (instr.step() instanceof LocalStep local) {
+                    if (local.header() != null) {
+                        x = x.withHeader(local.header());
+                    }
+                } else {
                     return x;
                 }
                 x = moveTo(x, x.pc() + 1);
             } else if (x.completions().isEmpty()) {
-                return null;
+                return x;
             } else if (program.owner(x.top()).acts(x.top(), x.failed())) {
                 return x;
             } else {
@@ -147,32 +281,102 @@ final class Change {
     }
 
     /**
-     * The exchange in flight, as the story tells it when the JVM goes down, or null.
+     * At the end of the block of a split, or when a record fails: the next record, or the whole message after the end
+     * of the block. A failed record does not stop the split, which fails at its end.
      */
-    Event.InFlight inFlight() {
-        if (exchange == null) {
-            return null;
+    private Exchange nextPart(Exchange x) {
+        Part part = x.part();
+        VerifyMessage whole = message(part.whole());
+        boolean failed = part.failed() || x.failed();
+        if (part.index() < whole.parts()) {
+            Part next = new Part(part.at(), part.whole(), part.index() + 1, failed);
+            return x.carrying(List.of(whole.part(part.index() + 1).name()), next).failing(false).at(part.at() + 1);
         }
-        Step at = exchange.failed() || exchange.pc() == program.size() ? null : program.instr(exchange.pc()).step();
-        boolean keyPending = exchange.completions().stream()
-                .anyMatch(c -> program.owner(c) instanceof IdempotentConsumerModel ic && ic.acts(c, false));
-        return new Event.InFlight(message(exchange), at instanceof RemoteSend send ? send : null, keyPending);
+        int end = program.instr(x.route(), part.at()).end();
+        return moveTo(x.carrying(List.of(whole.name()), null).failing(failed), end + 1);
     }
 
     /**
-     * The JVM goes down: the exchange in flight is lost, and each model loses what it keeps in memory.
-     *
-     * @return the repositories that lost keys
+     * An exchange is done. When the exchange of an input that replies fails, its client gets the failure.
      */
-    List<String> down() {
-        exchange = null;
+    private void done(Exchange x) {
+        if (x.failed() && x.route() == program.inputRoute() && x.origin() < 0 && program.input().replies()) {
+            // the client of the input gets the failure, as a file consumer leaves a failed file for the next poll: the
+            // message is not lost, as its sender knows it failed
+            int end = program.route(x.route()).endId();
+            x.units().forEach(u -> drops.put(new DropKey(end, u), new Drop(null, null)));
+            event(new Event.FailedBack(message(x)));
+        }
+    }
+
+    private void add(Exchange x) {
+        List<Exchange> lane = lanes.computeIfAbsent(x.thread(), t -> new ArrayList<>());
+        lane.add(x);
+        if (lane.size() == 1) {
+            settle(x.thread());
+        }
+    }
+
+    /**
+     * The exchanges in flight, as the story tells them when the JVM goes down.
+     */
+    List<Event.InFlight> inFlight() {
+        List<Event.InFlight> list = new ArrayList<>();
+        for (List<Exchange> lane : lanes.values()) {
+            for (Exchange x : lane) {
+                Step at = atEnd(x) ? null : program.instr(x.route(), x.pc()).step();
+                boolean keyPending = x.completions().stream()
+                        .anyMatch(c -> program.owner(c) instanceof IdempotentConsumerModel ic && ic.acts(c, false));
+                list.add(new Event.InFlight(
+                        message(x), at instanceof RemoteSend send ? send : null, keyPending,
+                        fate(x.completions(), x.units())));
+            }
+        }
+        return list;
+    }
+
+    /**
+     * What happens to what an exchange carries when the JVM goes down, as a sentence.
+     */
+    private String fate(List<Completion> completions, List<String> units) {
+        for (Completion c : completions) {
+            if (c.owner() == Completion.INPUT && program.owner(c) instanceof FileConsumerModel) {
+                return c.key() + " stays in the inbox.";
+            }
+        }
+        for (Completion c : completions) {
+            if (program.owner(c) instanceof AggregatorModel a && a.recoverable() && c.key() != null) {
+                return "The group of " + Program.names(units) + " stays in " + a.repo().name()
+                       + ", to be recovered.";
+            }
+        }
+        if (units.size() > 1) {
+            return "The group of " + Program.names(units) + " is gone.";
+        }
+        return units.get(0) + " is gone, as the input does not give it again.";
+    }
+
+    /**
+     * The JVM goes down: the exchanges in flight are lost, and each model loses what it keeps in memory.
+     */
+    void down(Event.Down.Kind kind) {
+        List<Event.InFlight> inFlight = inFlight();
+        lanes.clear();
         Map<String, Map<String, String>> before = new TreeMap<>(keys);
+        int lostBefore = lost.size();
         program.models().forEach(m -> m.crash(this));
         up = false;
         stopping = false;
-        return before.entrySet().stream()
+        drained = false;
+        List<String> cleared = before.entrySet().stream()
                 .filter(e -> !e.getValue().isEmpty() && keys.getOrDefault(e.getKey(), Map.of()).isEmpty())
                 .map(Map.Entry::getKey).toList();
+        List<Event.Gone> gone = lost.subList(lostBefore, lost.size()).stream()
+                .map(l -> new Event.Gone(
+                        program.aggregator(l.aggregator()).text(),
+                        l.units().stream().map(program::message).toList()))
+                .toList();
+        event(new Event.Down(kind, inFlight, cleared, gone));
     }
 
     // the repositories
@@ -202,11 +406,132 @@ final class Change {
         inbox.remove(name);
     }
 
+    /**
+     * The exchange in focus produces the effect of its step, for each message it carries.
+     */
     void effect() {
-        effects.merge(new EffectKey(exchange.pc(), exchange.message()), 1, Integer::sum);
+        int id = id();
+        x().units().forEach(u -> effects.merge(new EffectKey(id, u), 1, Change::twice));
     }
 
+    /**
+     * The count of an effect stops at 2, as a property only asks whether it happened, and whether more than once: more
+     * would split states that are the same for the properties.
+     */
+    private static int twice(int count, int more) {
+        return Math.min(2, count + more);
+    }
+
+    /**
+     * The step of the exchange in focus drops what it carries on purpose.
+     */
     void drop(String key, String storer) {
-        drops.put(new DropKey(exchange.pc(), exchange.message()), new Drop(key, storer));
+        drop(id(), x().units(), key, storer);
+    }
+
+    private void drop(int id, List<String> units, String key, String storer) {
+        units.forEach(u -> drops.put(new DropKey(id, u), new Drop(key, storer)));
+    }
+
+    // the aggregators
+
+    /**
+     * The exchange in focus puts what it carries in the group of the aggregator it is at.
+     */
+    void aggregate(AggregatorModel aggregator) {
+        // the order of the messages in a group does not matter to the properties, so it is kept sorted
+        List<String> group = groups.computeIfAbsent(id(), a -> new ArrayList<>());
+        group.addAll(x().units());
+        Collections.sort(group);
+    }
+
+    /**
+     * The aggregator at the instruction the exchange in focus is at completes its group when the message of the
+     * exchange comes in, and the group goes to the thread of the aggregator as a new exchange. When that message is the
+     * first of the group, the group was never stored, so the repository has nothing to recover or confirm for it
+     * ({@code doOnCompletion} with no original exchange marks it {@code NOT_STORED}).
+     */
+    void completeGroup(AggregatorModel aggregator, String by) {
+        int id = id();
+        boolean stored = groups.getOrDefault(id, List.of()).size() > x().units().size();
+        completeGroup(id, aggregator, by, stored);
+    }
+
+    /**
+     * The aggregator of the given id completes the group it holds, by time or for a stop.
+     */
+    void completeGroup(int id, AggregatorModel aggregator, String by) {
+        completeGroup(id, aggregator, by, true);
+    }
+
+    private void completeGroup(int id, AggregatorModel aggregator, String by, boolean stored) {
+        List<String> units = groups.remove(id);
+        if (units == null || units.isEmpty()) {
+            return;
+        }
+        event(new Event.GroupCompleted(program.message(units), aggregator, by));
+        String key = String.join("+", units);
+        boolean recovers = stored && aggregator.recoverable();
+        if (recovers) {
+            completed.computeIfAbsent(id, a -> new ArrayList<>()).add(key);
+        }
+        sendGroup(id, units, recovers ? key : null);
+    }
+
+    /**
+     * The recover task sends again a group that the aggregator completed and has not confirmed.
+     */
+    void recover(int id, AggregatorModel aggregator, String key) {
+        List<String> units = List.of(key.split("\\+"));
+        event(new Event.GroupRecovered(program.message(units), aggregator));
+        sendGroup(id, units, key);
+    }
+
+    /**
+     * The group goes to the thread of the aggregator as a new exchange, which carries the completion of the aggregator
+     * ({@code AggregateOnCompletion}, which a stop waits for): with the key that it confirms in a recoverable
+     * repository, or with none when the group was not stored there.
+     */
+    private void sendGroup(int id, List<String> units, String key) {
+        int[] at = program.at(id);
+        int thread = program.aggregatorThread(id);
+        add(new Exchange(
+                thread, at[0], at[1] + 1, List.copyOf(units), false, false, Collections.emptySortedSet(),
+                List.of(new Completion(at[0], at[1], key, false)), null, at[1]));
+    }
+
+    /**
+     * The aggregator drops its group on its completion timeout, on purpose.
+     */
+    void discardGroup(int id, AggregatorModel aggregator) {
+        List<String> units = groups.remove(id);
+        if (units == null || units.isEmpty()) {
+            return;
+        }
+        event(new Event.GroupDiscarded(program.message(units), aggregator));
+        drop(id, units, null, null);
+    }
+
+    /**
+     * The repository confirms one of the groups it completed with the key of the completion.
+     */
+    void confirm(Completion completion) {
+        List<String> keys = completed.get(id(completion));
+        if (keys != null) {
+            keys.remove(completion.key());
+        }
+    }
+
+    /**
+     * The JVM loses the group of the aggregator, which is in memory.
+     */
+    void loseGroup(AggregatorModel aggregator) {
+        for (int id : program.aggregators()) {
+            List<String> units = groups.get(id);
+            if (program.aggregator(id) == aggregator && units != null && !units.isEmpty()) {
+                lost.add(new Lost(id, List.copyOf(units)));
+                groups.remove(id);
+            }
+        }
     }
 }
