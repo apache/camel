@@ -68,8 +68,7 @@ public class PulsarLocalContainerInfraService implements PulsarInfraService, Con
 
                 ContainerEnvironmentUtil.configurePorts(this, fixedPort,
                         ContainerEnvironmentUtil.PortConfig.primary(6650),
-                        // host port 8089, so that it does not clash with the other services on 8080
-                        ContainerEnvironmentUtil.PortConfig.secondary(8080, 8089));
+                        ContainerEnvironmentUtil.PortConfig.secondary(8080, PulsarProperties.DEFAULT_ADMIN_HOST_PORT));
             }
         }
 
