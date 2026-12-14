@@ -76,7 +76,7 @@ public class RefErrorHandlerDefinition extends BaseErrorHandlerDefinition {
     }
 
     /**
-     * References to an existing or custom error handler.
+     * Reference to an existing or custom error handler to lookup from the registry.
      */
     public RefErrorHandlerDefinition ref(String ref) {
         setRef(ref);

@@ -76,7 +76,7 @@ public class IcalDataFormat extends DataFormatDefinition {
         private String validating;
 
         /**
-         * Whether to validate.
+         * Whether to validate the iCal document.
          */
         public Builder validating(String validating) {
             this.validating = validating;
@@ -84,7 +84,7 @@ public class IcalDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to validate.
+         * Whether to validate the iCal document.
          */
         public Builder validating(boolean validating) {
             this.validating = Boolean.toString(validating);

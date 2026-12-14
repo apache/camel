@@ -125,7 +125,8 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
     @XmlAttribute
     @Metadata(label = "security",
               description = "Only in use if schema validation has been enabled."
-                            + " Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element.")
+                            + " Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element."
+                            + " Use false or none to deny all access, a protocol such as file to allow only that protocol, or all to allow all protocols.")
     private String accessExternalSchemaProtocols;
 
     public JaxbDataFormat() {
@@ -414,8 +415,8 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * To validate against an existing schema. Your can use the prefix classpath:, file:* or *http: to specify how
-         * the resource should be resolved. You can separate multiple schema files by using the ',' character.
+         * To validate against an existing schema. You can use the prefix classpath:, file: or http: to specify how the
+         * resource should be resolved. You can separate multiple schema files by using the comma character.
          */
         public Builder schema(String schema) {
             this.schema = schema;
@@ -423,10 +424,9 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Sets the schema severity level to use when validating against a schema. This level determines the minimum
-         * severity error that triggers JAXB to stop continue parsing. The default value of 0 (warning) means that any
-         * error (warning, error or fatal error) will trigger JAXB to stop. There are the following three levels:
-         * 0=warning, 1=error, 2=fatal error.
+         * Sets the schema severity level to use when validating against a schema. The default value of 0 (warning)
+         * means that any error will trigger JAXB to stop. There are the following three levels: 0=warning, 1=error,
+         * 2=fatal error.
          */
         public Builder schemaSeverityLevel(String schemaSeverityLevel) {
             this.schemaSeverityLevel = schemaSeverityLevel;
@@ -434,10 +434,9 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Sets the schema severity level to use when validating against a schema. This level determines the minimum
-         * severity error that triggers JAXB to stop continue parsing. The default value of 0 (warning) means that any
-         * error (warning, error or fatal error) will trigger JAXB to stop. There are the following three levels:
-         * 0=warning, 1=error, 2=fatal error.
+         * Sets the schema severity level to use when validating against a schema. The default value of 0 (warning)
+         * means that any error will trigger JAXB to stop. There are the following three levels: 0=warning, 1=error,
+         * 2=fatal error.
          */
         public Builder schemaSeverityLevel(int schemaSeverityLevel) {
             this.schemaSeverityLevel = Integer.toString(schemaSeverityLevel);
@@ -445,9 +444,7 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * To enable pretty printing output nicely formatted.
-         * <p>
-         * Is by default true.
+         * To enable pretty printing output nicely formatted. Is by default true.
          */
         public Builder prettyPrint(String prettyPrint) {
             this.prettyPrint = prettyPrint;
@@ -455,9 +452,7 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * To enable pretty printing output nicely formatted.
-         * <p>
-         * Is by default true.
+         * To enable pretty printing output nicely formatted. Is by default true.
          */
         public Builder prettyPrint(boolean prettyPrint) {
             this.prettyPrint = Boolean.toString(prettyPrint);
@@ -465,8 +460,7 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Whether to allow using ObjectFactory classes to create the POJO classes during marshalling. This only applies
-         * to POJO classes that has not been annotated with JAXB and providing jaxb.index descriptor files.
+         * Whether to allow using ObjectFactory classes to create the POJO classes during marshalling.
          */
         public Builder objectFactory(String objectFactory) {
             this.objectFactory = objectFactory;
@@ -474,8 +468,7 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Whether to allow using ObjectFactory classes to create the POJO classes during marshalling. This only applies
-         * to POJO classes that has not been annotated with JAXB and providing jaxb.index descriptor files.
+         * Whether to allow using ObjectFactory classes to create the POJO classes during marshalling.
          */
         public Builder objectFactory(boolean objectFactory) {
             this.objectFactory = Boolean.toString(objectFactory);
@@ -520,7 +513,7 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * To omit the XML declaration when marshalling, by setting the JAXB_FRAGMENT property on the JAXB marshaller.
-         * To marshal or unmarshal only part of the tree, or classes without the @XmlRootElement annotation, use
+         * To marshal or unmarshal only part of the tree, or classes without the &#64;XmlRootElement annotation, use
          * partClass and partNamespace instead.
          */
         public Builder fragment(String fragment) {
@@ -530,7 +523,7 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * To omit the XML declaration when marshalling, by setting the JAXB_FRAGMENT property on the JAXB marshaller.
-         * To marshal or unmarshal only part of the tree, or classes without the @XmlRootElement annotation, use
+         * To marshal or unmarshal only part of the tree, or classes without the &#64;XmlRootElement annotation, use
          * partClass and partNamespace instead.
          */
         public Builder fragment(boolean fragment) {
@@ -555,7 +548,7 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * To overrule and use a specific encoding
+         * To overrule and use a specific encoding.
          */
         public Builder encoding(String encoding) {
             this.encoding = encoding;
@@ -564,8 +557,6 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * Name of class used for fragment parsing.
-         * <p>
-         * See more details at the fragment option.
          */
         public Builder partClass(String partClass) {
             this.partClass = partClass;
@@ -574,8 +565,6 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * XML namespace to use for fragment parsing.
-         * <p>
-         * See more details at the fragment option.
          */
         public Builder partNamespace(String partNamespace) {
             this.partNamespace = partNamespace;
@@ -630,7 +619,7 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * To define the location of the namespaceless schema
+         * To define the location of the namespaceless schema.
          */
         public Builder noNamespaceSchemaLocation(String schemaLocation) {
             this.noNamespaceSchemaLocation = schemaLocation;
@@ -657,13 +646,9 @@ public class JaxbDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Only in use if schema validation has been enabled.
-         *
-         * Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import
-         * and Include element. Examples of protocols are file, http, jar:file.
-         *
-         * false or none to deny all access to external references; a specific protocol, such as file, to give
-         * permission to only the protocol; the keyword all to grant permission to all protocols.
+         * Only in use if schema validation has been enabled. Restrict access to the protocols specified for external
+         * reference set by the schemaLocation attribute, Import and Include element. Use false or none to deny all
+         * access, a protocol such as file to allow only that protocol, or all to allow all protocols.
          */
         public Builder accessExternalSchemaProtocols(String accessExternalSchemaProtocols) {
             this.accessExternalSchemaProtocols = accessExternalSchemaProtocols;

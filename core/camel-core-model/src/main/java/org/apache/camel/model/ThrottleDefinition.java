@@ -154,7 +154,7 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
     // Fluent API
     // -------------------------------------------------------------------------
     /**
-     * Sets the time period during which the maximum request count is valid for
+     * Sets the time period during which the maximum request count is valid for.
      *
      * @param  timePeriodMillis period in millis
      * @return                  the builder
@@ -164,7 +164,7 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
     }
 
     /**
-     * Sets the time period during which the maximum request count is valid for
+     * Sets the time period during which the maximum request count is valid for.
      *
      * @param  timePeriodMillis period in millis
      * @return                  the builder
@@ -227,8 +227,6 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
 
     /**
      * Whether or not the caller should run the task when it was rejected by the thread pool.
-     * <p>
-     * Is by default <code>true</code>
      *
      * @param  callerRunsWhenRejected whether or not the caller should run
      * @return                        the builder
@@ -239,8 +237,6 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
 
     /**
      * Whether or not the caller should run the task when it was rejected by the thread pool.
-     * <p>
-     * Is by default <code>true</code>
      *
      * @param  callerRunsWhenRejected whether or not the caller should run
      * @return                        the builder
@@ -251,7 +247,7 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
     }
 
     /**
-     * Enables asynchronous delay which means the thread will <b>not</b> block while delaying.
+     * Enables asynchronous delay which means the thread will not block while delaying.
      *
      * @return the builder
      */
@@ -260,7 +256,7 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
     }
 
     /**
-     * Enables asynchronous delay which means the thread will <b>not</b> block while delaying.
+     * Enables asynchronous delay which means the thread will not block while delaying.
      *
      * @return the builder
      */
@@ -269,7 +265,7 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
     }
 
     /**
-     * Enables asynchronous delay which means the thread will <b>not</b> block while delaying.
+     * Enables asynchronous delay which means the thread will not block while delaying.
      *
      * @return the builder
      */
@@ -280,9 +276,7 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
 
     /**
      * Whether or not throttler throws the ThrottlerRejectedExecutionException when the exchange exceeds the request
-     * limit
-     * <p>
-     * Is by default <code>false</code>
+     * limit.
      *
      * @param  rejectExecution throw the RejectExecutionException if the exchange exceeds the request limit
      * @return                 the builder
@@ -293,9 +287,7 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
 
     /**
      * Whether or not throttler throws the ThrottlerRejectedExecutionException when the exchange exceeds the request
-     * limit
-     * <p>
-     * Is by default <code>false</code>
+     * limit.
      *
      * @param  rejectExecution throw the RejectExecutionException if the exchange exceeds the request limit
      * @return                 the builder
@@ -330,7 +322,9 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
     }
 
     /**
-     * Sets the throttling mode to one of the available modes enumerated in ThrottlingMode
+     * Sets the throttling mode. TotalRequests limits the total number of requests within a time period.
+     * ConcurrentRequests uses a leaky-bucket algorithm to limit the number of concurrent requests being processed at
+     * the same time.
      *
      * @param  mode The throttling mode as a string parameter. It currently accepts one of 'TotalRequests' or
      *              `ConcurrentRequests`
@@ -343,7 +337,9 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
     }
 
     /**
-     * Sets the throttling mode to one of the available modes enumerated in ThrottlingMode
+     * Sets the throttling mode. TotalRequests limits the total number of requests within a time period.
+     * ConcurrentRequests uses a leaky-bucket algorithm to limit the number of concurrent requests being processed at
+     * the same time.
      *
      * @param  mode The throttling mode as a string parameter. It currently accepts one of 'TotalRequests' or
      *              `ConcurrentRequests`

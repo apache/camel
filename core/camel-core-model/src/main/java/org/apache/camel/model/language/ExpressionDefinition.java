@@ -303,7 +303,7 @@ public class ExpressionDefinition
         private Predicate predicate;
 
         /**
-         * Sets the id of this node
+         * The id of this node.
          */
         public T id(String id) {
             this.id = id;
@@ -312,9 +312,6 @@ public class ExpressionDefinition
 
         /**
          * Whether to trim the source code to remove leading and trailing whitespaces and line breaks.
-         *
-         * For example when using DSLs where the source will span across multiple lines and there may be additional line
-         * breaks at both the beginning and end.
          */
         public T trim(String trim) {
             this.trim = trim;
@@ -323,9 +320,6 @@ public class ExpressionDefinition
 
         /**
          * Whether to trim the source code to remove leading and trailing whitespaces and line breaks.
-         *
-         * For example when using DSLs where the source will span across multiple lines and there may be additional line
-         * breaks at both the beginning and end.
          */
         public T trim(boolean trim) {
             this.trim = Boolean.toString(trim);
@@ -333,11 +327,13 @@ public class ExpressionDefinition
         }
 
         /**
-         * Whether a result of the expression that is a String starting with <code>resource:</code> is loaded as a
-         * resource and its content becomes the result, such as a script that returns
-         * <code>resource:file:order.json</code> or <code>resource:classpath:templates/order.json</code> (a name without
-         * a scheme is a classpath resource). Off by default; the <code>resource:</code> prefix on the expression text
-         * itself is always resolved.
+         * Whether a result of the expression that is a String starting with resource: is loaded as a resource and its
+         * content becomes the result, e.g. a script that returns resource:templates/order.json. The name has no scheme
+         * and is loaded from the classpath: camel run puts the files given on the command line on the classpath and
+         * export puts them in src/main/resources, so the same name works in both. A name with a scheme (file:, http:
+         * ...) or with .. fails. Let the route choose the name, such as a fixed folder with a name picked by the route,
+         * and do not take it straight from the message. Off by default; the resource: prefix on the expression text
+         * itself is always resolved. Applies to the expression used as a value, not as a predicate.
          */
         public T resolveResource(String resolveResource) {
             this.resolveResource = resolveResource;
@@ -345,11 +341,13 @@ public class ExpressionDefinition
         }
 
         /**
-         * Whether a result of the expression that is a String starting with <code>resource:</code> is loaded as a
-         * resource and its content becomes the result, such as a script that returns
-         * <code>resource:file:order.json</code> or <code>resource:classpath:templates/order.json</code> (a name without
-         * a scheme is a classpath resource). Off by default; the <code>resource:</code> prefix on the expression text
-         * itself is always resolved.
+         * Whether a result of the expression that is a String starting with resource: is loaded as a resource and its
+         * content becomes the result, e.g. a script that returns resource:templates/order.json. The name has no scheme
+         * and is loaded from the classpath: camel run puts the files given on the command line on the classpath and
+         * export puts them in src/main/resources, so the same name works in both. A name with a scheme (file:, http:
+         * ...) or with .. fails. Let the route choose the name, such as a fixed folder with a name picked by the route,
+         * and do not take it straight from the message. Off by default; the resource: prefix on the expression text
+         * itself is always resolved. Applies to the expression used as a value, not as a predicate.
          */
         public T resolveResource(boolean resolveResource) {
             this.resolveResource = Boolean.toString(resolveResource);
@@ -357,7 +355,7 @@ public class ExpressionDefinition
         }
 
         /**
-         * The expression value in your chosen language syntax
+         * The expression value in your chosen language syntax.
          */
         public T expression(String expression) {
             this.expression = expression;

@@ -125,7 +125,7 @@ public class GrokDataFormat extends DataFormatDefinition {
         private String namedOnly;
 
         /**
-         * The grok pattern to match lines of input
+         * The grok pattern to match lines of input.
          */
         public Builder pattern(String pattern) {
             this.pattern = pattern;
@@ -133,8 +133,8 @@ public class GrokDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Turns on flattened mode. In flattened mode the exception is thrown when there are multiple pattern matches
-         * with same key.
+         * Whether to use flattened mode. In flattened mode an exception is thrown when there are multiple pattern
+         * matches with the same key.
          */
         public Builder flattened(String flattened) {
             this.flattened = flattened;
@@ -142,8 +142,8 @@ public class GrokDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Turns on flattened mode. In flattened mode the exception is thrown when there are multiple pattern matches
-         * with same key.
+         * Whether to use flattened mode. In flattened mode an exception is thrown when there are multiple pattern
+         * matches with the same key.
          */
         public Builder flattened(boolean flattened) {
             this.flattened = Boolean.toString(flattened);
@@ -151,8 +151,8 @@ public class GrokDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * If false, every line of input is matched for pattern only once. Otherwise the line can be scanned multiple
-         * times when non-terminal pattern is used.
+         * Whether to allow multiple matches per line. If false, every line of input is matched for the pattern only
+         * once. Otherwise the line can be scanned multiple times when a non-terminal pattern is used.
          */
         public Builder allowMultipleMatchesPerLine(String allowMultipleMatchesPerLine) {
             this.allowMultipleMatchesPerLine = allowMultipleMatchesPerLine;
@@ -160,8 +160,8 @@ public class GrokDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * If false, every line of input is matched for pattern only once. Otherwise the line can be scanned multiple
-         * times when non-terminal pattern is used.
+         * Whether to allow multiple matches per line. If false, every line of input is matched for the pattern only
+         * once. Otherwise the line can be scanned multiple times when a non-terminal pattern is used.
          */
         public Builder allowMultipleMatchesPerLine(boolean allowMultipleMatchesPerLine) {
             this.allowMultipleMatchesPerLine = Boolean.toString(allowMultipleMatchesPerLine);
@@ -169,7 +169,7 @@ public class GrokDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to capture named expressions only or not (i.e. %{IP:ip} but not ${IP})
+         * Whether to capture named expressions only or not (i.e. %{IP:ip} but not ${IP}).
          */
         public Builder namedOnly(String namedOnly) {
             this.namedOnly = namedOnly;
@@ -177,7 +177,7 @@ public class GrokDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to capture named expressions only or not (i.e. %{IP:ip} but not ${IP})
+         * Whether to capture named expressions only or not (i.e. %{IP:ip} but not ${IP}).
          */
         public Builder namedOnly(boolean namedOnly) {
             this.namedOnly = Boolean.toString(namedOnly);

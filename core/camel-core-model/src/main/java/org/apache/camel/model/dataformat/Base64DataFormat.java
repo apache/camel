@@ -106,9 +106,7 @@ public class Base64DataFormat extends DataFormatDefinition {
         private String urlSafe;
 
         /**
-         * To specify a maximum line length for the encoded data.
-         * <p>
-         * By default 76 is used.
+         * To specific a maximum line length for the encoded data. By default 76 is used.
          */
         public Builder lineLength(String lineLength) {
             this.lineLength = lineLength;
@@ -116,9 +114,7 @@ public class Base64DataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To specify a maximum line length for the encoded data.
-         * <p>
-         * By default 76 is used.
+         * To specific a maximum line length for the encoded data. By default 76 is used.
          */
         public Builder lineLength(int lineLength) {
             this.lineLength = Integer.toString(lineLength);
@@ -126,9 +122,7 @@ public class Base64DataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The line separators to use.
-         * <p>
-         * Uses new line characters (CRLF) by default.
+         * The line separators to use. By default \r\n is used.
          */
         public Builder lineSeparator(String lineSeparator) {
             this.lineSeparator = lineSeparator;
@@ -136,8 +130,8 @@ public class Base64DataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Instead of emitting '+' and '/' we emit '-' and '_' respectively. urlSafe is only applied to encode
-         * operations. Decoding seamlessly handles both modes. Is by default false.
+         * Instead of emitting + and / we emit - and _ respectively. urlSafe is only applied to encode operations.
+         * Decoding seamlessly handles both modes.
          */
         public Builder urlSafe(String urlSafe) {
             this.urlSafe = urlSafe;
@@ -145,8 +139,8 @@ public class Base64DataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Instead of emitting '+' and '/' we emit '-' and '_' respectively. urlSafe is only applied to encode
-         * operations. Decoding seamlessly handles both modes. Is by default false.
+         * Instead of emitting + and / we emit - and _ respectively. urlSafe is only applied to encode operations.
+         * Decoding seamlessly handles both modes.
          */
         public Builder urlSafe(boolean urlSafe) {
             this.urlSafe = Boolean.toString(urlSafe);

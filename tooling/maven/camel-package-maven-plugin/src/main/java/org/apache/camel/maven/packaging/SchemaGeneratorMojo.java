@@ -1589,9 +1589,15 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
         String doc = findMetadataDescription(fieldElement, fieldName, classElement);
         if (!Strings.isNullOrEmpty(doc)) {
             if (builderPattern) {
-                optionJavadoc.addBuilder(classElement.getName(), fieldName, doc, builderParameterTypes(fieldElement));
+                Set<String> parameterTypes = builderParameterTypes(fieldElement);
+                optionJavadoc.addBuilder(classElement.getName(), fieldName, doc, parameterTypes);
                 optionJavadoc.add(classElement.getName(), OptionJavadocWriter.Kind.SETTER,
                         "set" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1), doc);
+                // the builders of the data formats and languages are nested classes, such as JsonDataFormat.Builder
+                for (Class<?> builder : nestedBuilders(
+                        fieldElement != null ? fieldElement.getDeclaringClass() : classElement)) {
+                    optionJavadoc.addBuilder(builder.getName(), fieldName, doc, parameterTypes);
+                }
             }
             if (optionDocsReport && builderPattern && hasJavaSource(classElement)) {
                 optionDocs.both(classElement.getName(), fieldName, doc, findBuilderJavaDoc(fieldName, name, classElement));
@@ -1610,6 +1616,22 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
         }
 
         return "";
+    }
+
+    /**
+     * The nested builder classes of a class and of its super classes, such as {@code JsonDataFormat.Builder} and
+     * {@code ExpressionDefinition.AbstractBuilder}, whose fluent methods set the options of the class.
+     */
+    static List<Class<?>> nestedBuilders(Class<?> classElement) {
+        List<Class<?>> builders = new ArrayList<>();
+        for (Class<?> c = classElement; c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Class<?> nested : c.getDeclaredClasses()) {
+                if (Modifier.isStatic(nested.getModifiers()) && nested.getSimpleName().endsWith("Builder")) {
+                    builders.add(nested);
+                }
+            }
+        }
+        return builders;
     }
 
     /**

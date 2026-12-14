@@ -57,11 +57,13 @@ public class IdempotentConsumerDefinition extends OutputExpressionNode {
     private String eager;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean", defaultValue = "false",
-              description = "Sets whether to complete the idempotent consumer eager or when the exchange is done.")
+              description = "Sets whether to complete the idempotent consumer eager or when the exchange is done."
+                            + " If eager, then what happens to the exchange after the idempotent consumer block does not affect the state; otherwise a later failure rolls back the state.")
     private String completionEager;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean", defaultValue = "true",
-              description = "Sets whether to skip duplicates or not. The default behavior is to skip duplicates.")
+              description = "Sets whether to skip duplicates or not. The default behavior is to skip duplicates."
+                            + " A duplicate message has the exchange property CamelDuplicateMessage set to true.")
     private String skipDuplicate;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean", defaultValue = "true",
@@ -110,7 +112,8 @@ public class IdempotentConsumerDefinition extends OutputExpressionNode {
     // -------------------------------------------------------------------------
 
     /**
-     * Sets the reference name of the message id repository
+     * Sets the reference name of the message id repository to use for storing processed message ids to detect
+     * duplicates.
      *
      * @param  ref the reference name of message id repository
      * @return     builder
@@ -145,16 +148,9 @@ public class IdempotentConsumerDefinition extends OutputExpressionNode {
     }
 
     /**
-     * Sets whether to complete the idempotent consumer eager or when the exchange is done.
-     * <p>
-     * If this option is <code>true</code> to complete eager, then the idempotent consumer will trigger its completion
-     * when the exchange reached the end of the block of the idempotent consumer pattern. So if the exchange is
-     * continued routed after the block ends, then whatever happens there does not affect the state.
-     * <p>
-     * If this option is <code>false</code> (default) to <b>not</b> complete eager, then the idempotent consumer will
-     * complete when the exchange is done being routed. So if the exchange is continued routed after the block ends,
-     * then whatever happens there <b>also</b> affects the state. For example if the exchange failed due to an
-     * exception, then the state of the idempotent consumer will be a rollback.
+     * Sets whether to complete the idempotent consumer eager or when the exchange is done. If eager, then what happens
+     * to the exchange after the idempotent consumer block does not affect the state; otherwise a later failure rolls
+     * back the state.
      *
      * @param  completionEager whether to complete eager or complete when the exchange is done
      * @return                 builder
@@ -165,9 +161,7 @@ public class IdempotentConsumerDefinition extends OutputExpressionNode {
     }
 
     /**
-     * Sets whether to remove or keep the key on failure.
-     * <p>
-     * The default behavior is to remove the key on failure.
+     * Sets whether to remove or keep the key on failure. The default behavior is to remove the key on failure.
      *
      * @param  removeOnFailure <code>true</code> to remove the key, <code>false</code> to keep the key if the exchange
      *                         fails.
@@ -179,12 +173,8 @@ public class IdempotentConsumerDefinition extends OutputExpressionNode {
     }
 
     /**
-     * Sets whether to skip duplicates or not.
-     * <p>
-     * The default behavior is to skip duplicates.
-     * <p>
-     * A duplicate message would have the Exchange property {@link org.apache.camel.Exchange#DUPLICATE_MESSAGE} set to a
-     * {@link Boolean#TRUE} value. A non-duplicate message will not have this property set.
+     * Sets whether to skip duplicates or not. The default behavior is to skip duplicates. A duplicate message has the
+     * exchange property CamelDuplicateMessage set to true.
      *
      * @param  skipDuplicate <code>true</code> to skip duplicates, <code>false</code> to allow duplicates.
      * @return               builder
