@@ -646,6 +646,20 @@ developer console, the Camel CLI and endpoint error messages. The `customerKeyMD
 `customerAlgorithm` name are not key material and are still shown as they are. No route configuration changes;
 tooling that read the `customerKeyId` value from one of these surfaces no longer finds it there.
 
+=== camel-aws2-s3 - a stream of unknown length is uploaded part by part with multiPartUpload
+
+With `multiPartUpload=true`, the producer no longer copies a stream whose length is not known (not a file or a
+stream cache, and no `CamelAwsS3ContentLength` header) before it uploads it. It reads the stream into a buffer of
+`partSize` bytes and uploads each part as soon as it is read. Before, the whole stream was copied first with stream
+caching, which is a temporary file when spooling is enabled. Each such upload now holds one part of up to `partSize`
+bytes (25 MiB by default) in memory, also when spooling is enabled; while the first part is read, its buffer grows to
+`partSize`, which briefly needs up to 1.5 times `partSize`. Lower `partSize` (at least 5 MiB) if many uploads run at
+the same time. As S3 accepts at most 10,000 parts, a stream larger than 10,000 times `partSize` fails, and its
+multipart upload is aborted. With a `partSize` of 2 GiB or more, the stream is still copied first. As the stream is
+now read while the parts are uploaded, a stream that holds a connection of the same S3 client (an object read with
+`includeBody=false`, without its `CamelAwsS3ContentLength` header) keeps that connection during the upload, so the
+client needs another free connection for the upload.
+
 === camel-micrometer - counter decrement is deprecated
 
 The `decrement` option and the `CamelMetricsCounterDecrement` header of the counter type are deprecated. Micrometer
