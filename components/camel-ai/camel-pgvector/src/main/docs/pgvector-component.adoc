@@ -116,8 +116,9 @@ ID as a `String`;
 
 A single vector with one of the `List` headers fails, rather than storing the record without the ID, text or metadata
 of that header. This happens with the xref:openai-component.adoc[OpenAI] component, which returns a single vector, not
-a `List` of one, for a `List` of one text: put the vector in a `List`, as the example of
-<<_ingesting_the_chunks_of_a_document,Ingesting the chunks of a document>> does.
+a `List` of one, for a `List` of one text: use the `pgvector:batch-embeddings` transformer, which makes it a batch of
+one, as the example of <<_ingesting_the_chunks_of_a_document,Ingesting the chunks of a document>> does, or put the
+vector in a `List`.
 
 == Delete by filter
 
@@ -203,7 +204,8 @@ the xref:manual::security-model.adoc[security model].
 == OpenAI Integration
 
 The component works directly with the xref:openai-component.adoc[OpenAI] component for embedding generation.
-The OpenAI embeddings endpoint returns a `List<Float>`, which is exactly the body format expected by the pgvector UPSERT and SIMILARITY_SEARCH actions.
+For one text, the OpenAI embeddings endpoint returns a `List<Float>`, which is exactly the body format expected by the pgvector UPSERT and SIMILARITY_SEARCH actions.
+To store the embeddings of a `List` of texts in one <<_batch_upsert,batch UPSERT>>, use the `pgvector:batch-embeddings` transformer, as in <<_ingesting_the_chunks_of_a_document,Ingesting the chunks of a document>>.
 
 [tabs]
 ====
@@ -285,7 +287,7 @@ YAML::
 This component provides data type transformers for xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] integration:
 
 - `pgvector:embeddings` - Transforms LangChain4j embedding output into a format suitable for the PGVector UPSERT action
-- `pgvector:batch-embeddings` - Transforms the LangChain4j embeddings of a `List` of texts, in the `CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers, into a <<_batch_upsert,batch UPSERT>>: the vectors become the body, as a `List<float[]>`, and the texts and the metadata of the text segments, as JSON objects, the `CamelPgVectorTextContents` and `CamelPgVectorMetadatas` headers. The IDs are the `CamelPgVectorRecordIds` header when the route sets it, otherwise random UUIDs
+- `pgvector:batch-embeddings` - Transforms the LangChain4j embeddings of a `List` of texts, in the `CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers, into a <<_batch_upsert,batch UPSERT>>: the vectors become the body, as a `List<float[]>`, and the texts and the metadata of the text segments, as JSON objects, the `CamelPgVectorTextContents` and `CamelPgVectorMetadatas` headers. The IDs are the `CamelPgVectorRecordIds` header when the route sets it, otherwise random UUIDs. It also takes the embeddings of the xref:openai-component.adoc[OpenAI] component, see <<_ingesting_the_chunks_of_a_document,Ingesting the chunks of a document>>
 - `pgvector:rag` - Transforms similarity search results into a `List<String>` for RAG pipelines
 
 [tabs]
@@ -382,9 +384,24 @@ that, it deletes the chunks of the version of the document that was ingested bef
 version leaves no chunk behind. The body is the `List` of the text chunks of one document, such as the output of a
 chunking step, and the `CamelFileName` header names the document.
 
-The `DELETE_BY_FILTER` and the `UPSERT` are two transactions: when the `UPSERT` fails, the document has no chunks until
-it is ingested again. Ingest the versions of a document one at a time: when two exchanges ingest the same file name at
-the same time, both can delete before either stores its chunks, and the chunks of both versions are kept.
+The `pgvector:batch-embeddings` transformer turns the output of OpenAI into the message of the batch UPSERT:
+
+- the vectors of the body, a `List<List<Float>>`, become the body, as a `List<float[]>`. For a document of one chunk,
+OpenAI returns a single vector, a `List<Float>`, which becomes a batch of one;
+- the texts of the `CamelOpenAIOriginalText` header, a `List<String>`, or the `String` of a single chunk, become the
+`CamelPgVectorTextContents` header, in the same order. A number of texts other than the number of vectors fails;
+- OpenAI gives no metadata per text: the transformer removes the `CamelPgVectorMetadatas` header, so the
+`CamelPgVectorMetadata` header is the metadata of every chunk. A route with metadata per chunk sets
+`CamelPgVectorMetadatas` after the transformer.
+
+The transformer reads the headers of LangChain4j first: a route that embeds with both
+xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] and OpenAI removes the
+`CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers before it calls OpenAI.
+
+The `DELETE_BY_FILTER` and the `UPSERT` are two transactions: when the embedding, the transformer or the `UPSERT`
+fails, the document has no chunks until it is ingested again. Ingest the versions of a document one at a time: when two
+exchanges ingest the same file name at the same time, both can delete before either stores its chunks, and the chunks
+of both versions are kept.
 
 The example uses the `nomic-embed-text` model of Ollama, as the <<_openai_integration,OpenAI Integration>> above: set
 the `baseUrl` of the OpenAI component to the Ollama server, such as `http://localhost:11434/v1`, and create the table
@@ -407,14 +424,10 @@ from("direct:ingest")
     // embed all the chunks in one call
     .setBody().variable("chunks")
     .to("openai:embeddings?embeddingModel=nomic-embed-text")
-    // OpenAI returns a single vector, not a List of one, for a document of one chunk
-    .choice()
-        .when(simple("${header.CamelOpenAIEmbeddingCount} == 1"))
-            .setBody().simple("${list(${body})}")
-    .end()
+    // the vectors and the texts of the chunks, also of a document of one chunk, become a batch
+    .transformDataType(new DataType("pgvector:batch-embeddings"))
     // store all the chunks in one batch, with the name of the document as the metadata of each
     .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
-    .setHeader(PgVectorHeaders.TEXT_CONTENTS).variable("chunks")
     .setHeader(PgVectorHeaders.METADATA).simple("{\"source\":\"${escape(json,${header.CamelFileName})}\"}")
     .to("pgvector:documents");
 ----
@@ -454,26 +467,13 @@ YAML::
             uri: openai:embeddings
             parameters:
               embeddingModel: nomic-embed-text
-        - choice:
-            when:
-              - expression:
-                  simple:
-                    expression: "${header.CamelOpenAIEmbeddingCount} == 1"
-                steps:
-                  - setBody:
-                      expression:
-                        simple:
-                          expression: "${list(${body})}"
+        - transformDataType:
+            toType: "pgvector:batch-embeddings"
         - setHeader:
             name: CamelPgVectorAction
             expression:
               constant:
                 expression: UPSERT
-        - setHeader:
-            name: CamelPgVectorTextContents
-            expression:
-              simple:
-                expression: "${variable.chunks}"
         - setHeader:
             name: CamelPgVectorMetadata
             expression:

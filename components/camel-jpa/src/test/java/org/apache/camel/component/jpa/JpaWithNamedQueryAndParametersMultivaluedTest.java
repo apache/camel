@@ -20,6 +20,7 @@ import org.apache.camel.examples.Customer;
 
 public class JpaWithNamedQueryAndParametersMultivaluedTest extends JpaWithNamedQueryAndParametersTest {
 
+    @Override
     protected String getEndpointUri() {
         return "jpa://" + Customer.class.getName() + "?namedQuery=findAllCustomersWithName&parameters.custName=Willem";
     }

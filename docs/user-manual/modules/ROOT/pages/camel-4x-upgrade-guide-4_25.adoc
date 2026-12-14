@@ -205,6 +205,58 @@ The check for duplicate node ids now also looks at the steps inside a `transacte
 were not checked, so a custom id of a step inside a `transacted` (or `saga`) could repeat an id of the same route or of
 another route. Now this is rejected with `Duplicate id detected`, as for the other steps. Give such steps unique ids.
 
+=== camel-core - Saga EIP is a block, and only covers its own steps
+
+The `saga` EIP no longer applies to the entire route. It is now a block, as `circuitBreaker`: only the steps nested in
+the saga take part in it. With the default `AUTO` completion mode, a saga started by the block completes (or
+compensates) when the block ends, not when the route ends. A block that joins the saga of the exchange (such as
+`MANDATORY`) does not complete it, as before.
+
+Before, all the steps of the route were moved into the saga: the steps before it, its nested steps and the steps after
+it. Now:
+
+* In the XML DSL, the steps written before and after the `saga` element run outside the saga. A failure after it no
+  longer compensates the saga, which has already completed. The same applies in the YAML DSL to a `saga` with its own
+  `steps`. A YAML `saga` without `steps` takes the steps written after it, as in the Java DSL, so such a route works
+  as before (except for the steps before the `saga`). Camel logs a hint at INFO level at startup for a saga that starts
+  a saga (`REQUIRED` or `REQUIRES_NEW`, with `AUTO` completion) and has other steps in the route next to it.
+* In the Java DSL, the steps written before `.saga()` run outside the saga. The steps after `.saga()` are still in the
+  saga until `.end()`, so a route such as `from("direct:a").saga().to("direct:b").to("direct:c")` works as before.
+  Check for a superfluous `.end()`: one more `.end()` than the EIPs nested in the saga now ends the saga, and the
+  steps after it run outside the saga.
+* With `adviceWith`, `weaveAddFirst()` and `weaveAddLast()` on a route with a saga add the steps outside the saga
+  block, as the saga is now a step of the route. To add a step inside the saga, weave it next to a step of the saga,
+  for example with `weaveById(...).after()`.
+* A saga without nested steps fails at startup with `The saga in route ... has no steps`, instead of silently running
+  the steps after it outside the saga. This is the case of the common XML idiom of an empty `<saga>` element followed
+  by the steps (a YAML `saga` without `steps` is not affected, see above). Move these steps into the saga:
++
+[source,xml]
+----
+<!-- before -->
+<saga compensation="direct:cancelOrder"/>
+<to uri="direct:reserveCredit"/>
+
+<!-- after -->
+<saga compensation="direct:cancelOrder">
+    <to uri="direct:reserveCredit"/>
+</saga>
+----
+* A `transacted` inside a saga (such as `.saga().transacted()` in the Java DSL) fails with
+  `The transacted cannot be inside a saga`, as `transacted` still applies to the entire route. Place the `transacted`
+  before the saga.
+* The same applies to `onException`, `onCompletion` and `intercept` inside a saga (such as
+  `.saga().onException(...)` in the Java DSL), which were accepted before. Place them at the top of the route, before
+  the saga.
+* A route can have more than one saga, and a saga can be nested in a saga or in another EIP. The propagation mode of
+  the inner saga decides whether it joins the outer saga (`REQUIRED`, the default) or runs as a saga of its own
+  (`REQUIRES_NEW`).
+* The custom id of a `saga` is now checked for duplicates, as the id of any other step.
+* In the catalog, the `saga` model is no longer `abstract`.
+
+This replaces the saga part of the 4.24 change about the order of the steps of a `saga` and a `transacted`
+(CAMEL-17129), which still applies to `transacted`.
+
 === camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
 
 The `maximumRedeliveries` option of a recoverable aggregation repository only applies when a `deadLetterUri` is set.
@@ -326,6 +378,15 @@ removed behavior read the location as raw bytes. Adding the `resource:` prefix t
 `${...}` in it: a binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${...}` in the file is
 evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value
 instead, for example `+${setAttachment(mydata.pdf,${variable.myFile})}+`.
+
+=== camel-sql - onConsumeBatchComplete does not run when a row of the poll failed
+
+The SQL consumer no longer runs the `onConsumeBatchComplete` query when the exchange of a row of the poll failed, or was
+marked rollback only. The query cannot tell the rows apart, so a bulk query, such as
+`update orders set processed = true where processed = false` or `delete from projects`, also marked or deleted the rows
+that failed, and they were not consumed again. The consumer now logs a WARN, and the failed rows are consumed again by
+the next poll, together with the rows of the poll that were processed (unless `onConsume` or `onConsumeFailed` changed
+them so that the query of the consumer no longer selects them).
 
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
@@ -1112,9 +1173,35 @@ These tools of the Camel CLI MCP server (`camel mcp`) are removed:
   answers of two other tools together (two of them with fixed hint texts) and did no analysis of its own. Call those tools
   instead: `camel_runtime_route_structure` and `camel_runtime_route_dump` for the routes, `camel_runtime_top` for
   the processor statistics, and `camel_runtime_route_source` for the source files.
+* `camel_route_harden_context`: call `camel_security_scan` with `includeContext=true`. It returns the findings, the
+  security-sensitive components and the known CVE advisories. The list of security best practices is in the
+  `camel://security/best-practices` resource, and the positive findings and summary flags are no longer returned. The
+  concern about SSL/TLS being disabled, raised for any route with `sslContextParameters` and `false`, is gone.
+  `knownSecurityAdvisories` covers every component of the route, and `advisoriesNote` says which Camel version was
+  checked.
+* `camel_migration_analyze`: call `camel_dependency_check`. Its `projectInfo` has the runtime, Camel version, Java
+  version and the Camel dependencies (`camelComponents`).
+* `camel_migration_compatibility`: call `camel_migration_recipes`, which now also returns `compatible`,
+  `javaCompatibility`, `warnings` and `migrationGuideUrls`. It requires `currentVersion`. The `blockers` field is gone:
+  a Java version that is too old is reported as `compatible=false`, with the reason in `javaUpgradeSuggestions`.
+  `compatible` is absent when the Java version was not checked, and `warnings` says why.
 
-`camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind the last three, which are
-`get_route_analysis`, `get_eip_stats` and `detect_config_drift`.
+`camel_migration_wildfly_karaf` has new arguments. The `pomContent` and `sanitizePom` arguments are replaced by the
+required `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`). The answer no longer has `sourceCamelVersion`
+and `detectedDependencies`: get them from `camel_dependency_check`.
+
+`camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind `camel_runtime_route_analysis`,
+`camel_runtime_eip_stats` and `camel_runtime_config_drift`, which are `get_route_analysis`, `get_eip_stats` and
+`detect_config_drift`.
+
+=== Camel CLI - camel mcp runs the MCP server without JBang
+
+`camel mcp` no longer starts the MCP server with JBang. It downloads the runner JAR of the server
+(`org.apache.camel:camel-jbang-mcp:jar:runner`, of the version of the CLI, or of `--version`) the first time, with the
+Maven settings of the Camel CLI, and runs it with `java -jar`, with the Java that the Camel CLI runs on. JBang is no
+longer needed for `camel mcp`, and JBang settings (such as its Java version or `JBANG_REPO`) no longer apply to it. The
+first start needs network access to Maven Central, or to the Maven repositories configured for the Camel CLI. See
+xref:camel-jbang-mcp.adoc[Camel CLI MCP Server].
 
 === camel-alibaba-eventbridge - the producer checks the values that it reads, and names the host of a network error
 
@@ -1428,6 +1515,12 @@ endpoint. So a route from one bucket to another with `putObject` wrote the objec
 `deleteAfterRead=true` and the same key, the consumer then deleted it. A route that reads the bucket of the object
 from `CamelAlibabaOssBucketName` must read `CamelAlibabaOssObjectBucket`. A route can still set
 `CamelAlibabaOssBucketName` to choose the bucket of the producer.
+
+=== camel-alibaba-oss - the consumer deletes an object whose key is white space, and wrapIOException is removed
+
+With `deleteAfterRead=true`, the `alibaba-oss` consumer now also deletes a consumed object whose key is white space.
+Before, it never deleted such an object, and a later poll consumed it again. `OSSUtils` no longer has the public
+`wrapIOException` method, as nothing in Camel called it.
 
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
@@ -2693,3 +2786,14 @@ of silently losing the failure, so error handlers may fire where they did not be
 On the `milo-server` component, setting `enableAnonymousAuthentication=true` now accepts anonymous OPC UA clients as
 configured (both alone and alongside `userAuthenticationCredentials`), whereas previously a standalone username
 validator was installed and rejected anonymous connections.
+
+=== camel-test-infra - weaviate, fhir and pulsar use other host ports in fixed port mode
+
+When they run with fixed ports, for example with `camel infra run`, these services no longer bind their HTTP port
+on host port `8080`. This means they can run at the same time as each other and as other services that use `8080`:
+
+* weaviate: host port `8084` (was `8080`)
+* fhir: host port `8087` (was `8080`)
+* pulsar: the admin (HTTP) port is on host port `8089` (was `8080`)
+
+The port inside the container is still `8080`. Use the new host port to connect to these services from the host.

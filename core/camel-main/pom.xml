@@ -34,6 +34,8 @@
     <properties>
         <firstVersion>3.0</firstVersion>
         <label>core</label>
+        <!-- the option descriptions come only from the annotations, and generate the Javadoc (CAMEL-28308) -->
+        <camel.option.docs.strict>true</camel.option.docs.strict>
 
         <sourcecheckExcludes>
             **/MySecondFooConfigurer.java,

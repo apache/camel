@@ -104,6 +104,7 @@ public class DumpRouteStructureTest extends ManagementTestSupport {
         assertEquals("to[log:end]", lines.get(4).code());
     }
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override

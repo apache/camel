@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import com.aliyun.sdk.service.oss2.OSSClient;
 import com.aliyun.sdk.service.oss2.exceptions.OperationException;
 import com.aliyun.sdk.service.oss2.models.PutObjectRequest;
+import com.aliyun.sdk.service.oss2.models.PutObjectResult;
 import com.aliyun.sdk.service.oss2.transport.InputStreamBinaryData;
 import com.aliyun.sdk.service.oss2.transport.RequestException;
 import org.apache.camel.BindToRegistry;
@@ -109,6 +110,30 @@ class PutObjectStreamTest extends CamelTestSupport {
         assertThat(fileStream.closed).as("the stream of the file body stays open for the consumer of the file").isFalse();
     }
 
+    @Test
+    void convertedStreamIsClosedWhenTheRequestSucceeds() {
+        succeedTheRequest(convertedStream);
+
+        Exchange exchange = template.send("direct:put_object", e -> e.getMessage().setBody(new Payload()));
+
+        assertThat(exchange.getException()).isNull();
+        assertThat(sentStream).as("the request sends the stream that the conversion opened").isSameAs(convertedStream);
+        assertThat(sentStreamWasOpen).as("the stream is open when the request starts").isTrue();
+        assertThat(convertedStream.closed).as("the producer closes the stream that the conversion opened").isTrue();
+    }
+
+    @Test
+    void streamBodyIsLeftOpenWhenTheRequestSucceeds() {
+        TrackedStream bodyStream = new TrackedStream();
+        succeedTheRequest(bodyStream);
+
+        Exchange exchange = template.send("direct:put_object", e -> e.getMessage().setBody(bodyStream));
+
+        assertThat(exchange.getException()).isNull();
+        assertThat(sentStream).as("the request sends the stream of the body").isSameAs(bodyStream);
+        assertThat(bodyStream.closed).as("the producer leaves a stream body open").isFalse();
+    }
+
     private void failTheRequest(TrackedStream stream) {
         Mockito.when(mockClient.putObject(Mockito.any(PutObjectRequest.class))).thenAnswer(invocation -> {
             PutObjectRequest request = invocation.getArgument(0);
@@ -118,6 +143,16 @@ class PutObjectStreamTest extends CamelTestSupport {
             throw new OperationException(
                     "PutObject",
                     new RequestException("Send request raised an exception", new ConnectException("Connection refused")));
+        });
+    }
+
+    private void succeedTheRequest(TrackedStream stream) {
+        Mockito.when(mockClient.putObject(Mockito.any(PutObjectRequest.class))).thenAnswer(invocation -> {
+            PutObjectRequest request = invocation.getArgument(0);
+            sentStream = ((InputStreamBinaryData) request.body()).unwrap();
+            sentStreamWasOpen = !stream.closed;
+            // the mock does not read or close the stream, so a closed stream shows a close by the producer
+            return Mockito.mock(PutObjectResult.class);
         });
     }
 

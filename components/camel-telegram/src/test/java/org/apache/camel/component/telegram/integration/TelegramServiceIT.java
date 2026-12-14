@@ -68,6 +68,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public class TelegramServiceIT extends TelegramTestSupport {
     private static final Logger LOG = LoggerFactory.getLogger(TelegramServiceIT.class);
 
+    @Override
     protected TelegramApiConfig getTelegramApiConfig() {
         return TelegramApiConfig.fromEnv();
     }

@@ -262,6 +262,8 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
         }
 
         int index = 0;
+        // the rows whose exchange failed or was marked rollback only (not transacted, as a failed row then ends the poll)
+        int failedRows = 0;
         try {
             for (; index < total && isBatchAllowed(); index++) {
                 // only loop if we are started (allowed to run)
@@ -299,6 +301,10 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
                     // must release exchange
                     releaseExchange(exchange, false);
                     throw cause;
+                }
+
+                if (failed) {
+                    failedRows++;
                 }
 
                 // pick the on consume to use
@@ -346,6 +352,16 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
                          + " the {} rows of the batch",
                         index, total);
             }
+            return total;
+        }
+
+        if (failedRows > 0 && onConsumeBatchComplete != null) {
+            // the onConsumeBatchComplete query is for the whole batch: it cannot tell the rows apart, so it would also
+            // mark (or delete) the rows that failed, and they would not be consumed again. It is not run, so the failed
+            // rows are left as they are and are consumed again by the next poll (unless onConsumeFailed changed them)
+            LOG.warn("Not running the onConsumeBatchComplete query, as {} of the {} rows of the batch failed. The failed rows"
+                     + " are consumed again by the next poll.",
+                    failedRows, total);
             return total;
         }
 

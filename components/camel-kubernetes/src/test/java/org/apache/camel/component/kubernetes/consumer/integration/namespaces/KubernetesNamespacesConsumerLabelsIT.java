@@ -45,6 +45,7 @@ public class KubernetesNamespacesConsumerLabelsIT extends KubernetesConsumerTest
     }
 
     @AfterEach
+    @Override
     public void cleanup() {
         List.of("ns1", "ns2", "ns3").forEach(ns -> {
             CLIENT.namespaces().withName(ns).delete();

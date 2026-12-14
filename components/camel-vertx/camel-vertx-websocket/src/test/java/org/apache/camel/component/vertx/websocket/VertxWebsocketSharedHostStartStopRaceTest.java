@@ -16,10 +16,10 @@
  */
 package org.apache.camel.component.vertx.websocket;
 
-import java.net.ConnectException;
-import java.net.Socket;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -36,6 +36,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,6 +50,7 @@ class VertxWebsocketSharedHostStartStopRaceTest extends VertxWebSocketTestSuppor
     private final CountDownLatch connectReached = new CountDownLatch(1);
     private final CountDownLatch connectReleased = new CountDownLatch(1);
     private final Map<FutureTask<Void>, Thread> taskThreads = new ConcurrentHashMap<>();
+    private final List<VertxWebsocketHost> hosts = new CopyOnWriteArrayList<>();
     private volatile Consumer pauseConnectOf;
 
     @AfterEach
@@ -83,8 +85,7 @@ class VertxWebsocketSharedHostStartStopRaceTest extends VertxWebSocketTestSuppor
 
         ServiceHelper.stopService(b);
 
-        assertThrows(ConnectException.class, () -> new Socket("localhost", port.getPort()).close(),
-                "a server still listens after both consumers stopped");
+        assertNoServerStarted("a server is still started after both consumers stopped");
         assertTrue(isRegistryEmpty());
     }
 
@@ -113,8 +114,7 @@ class VertxWebsocketSharedHostStartStopRaceTest extends VertxWebSocketTestSuppor
 
         ServiceHelper.stopService(a);
 
-        assertThrows(ConnectException.class, () -> new Socket("localhost", port.getPort()).close(),
-                "a server still listens after the consumer stopped");
+        assertNoServerStarted("a server is still started after the consumer stopped");
         assertTrue(isRegistryEmpty());
     }
 
@@ -135,6 +135,17 @@ class VertxWebsocketSharedHostStartStopRaceTest extends VertxWebSocketTestSuppor
         Thread thread = taskThreads.get(task);
         await().atMost(10, TimeUnit.SECONDS)
                 .until(() -> task.isDone() || LockSupport.getBlocker(thread) instanceof AbstractQueuedSynchronizer);
+    }
+
+    /**
+     * Checks the state of the hosts the component created rather than probing the port with a socket: a port is global
+     * to the machine, and on a busy CI node something else can answer on it once the server has closed.
+     */
+    private void assertNoServerStarted(String message) {
+        assertFalse(hosts.isEmpty(), "the component created no host");
+        for (VertxWebsocketHost host : hosts) {
+            assertFalse(host.isServerStarted(), message);
+        }
     }
 
     private boolean isRegistryEmpty() {
@@ -159,7 +170,7 @@ class VertxWebsocketSharedHostStartStopRaceTest extends VertxWebSocketTestSuppor
         @Override
         protected VertxWebsocketHost createVertxWebsocketHost(
                 VertxWebsocketHostConfiguration hostConfiguration, VertxWebsocketHostKey hostKey) {
-            return new VertxWebsocketHost(getCamelContext(), hostConfiguration, hostKey) {
+            VertxWebsocketHost host = new VertxWebsocketHost(getCamelContext(), hostConfiguration, hostKey) {
                 @Override
                 public void connect(VertxWebsocketConsumer consumer) {
                     if (consumer == pauseConnectOf) {
@@ -174,6 +185,8 @@ class VertxWebsocketSharedHostStartStopRaceTest extends VertxWebSocketTestSuppor
                     super.connect(consumer);
                 }
             };
+            hosts.add(host);
+            return host;
         }
     }
 }

@@ -2876,6 +2876,10 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         doWriteAttribute(jo, "allowEmptyDirectory", def.getAllowEmptyDirectory(), null);
         doWriteAttribute(jo, "preservePathElements", def.getPreservePathElements(), null);
         doWriteAttribute(jo, "maxDecompressedSize", def.getMaxDecompressedSize(), "1073741824");
+        doWriteAttribute(jo, "password", def.getPassword(), null);
+        doWriteAttribute(jo, "encryptionMethod", def.getEncryptionMethod(), "AES");
+        doWriteAttribute(jo, "aesKeyStrength", def.getAesKeyStrength(), "256");
+        doWriteAttribute(jo, "allowUnencrypted", def.getAllowUnencrypted(), "false");
         return jo;
     }
     protected JsonObject doWriteDeadLetterChannelDefinition(DeadLetterChannelDefinition def) {

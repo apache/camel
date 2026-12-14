@@ -57,6 +57,11 @@ class ElementComparator<E> implements SequenceElementComparator<Element<E>> {
     }
 
     @Override
+    public void checkValid(Element<E> o1) {
+        comparator.checkValid(o1.getObject());
+    }
+
+    @Override
     public String toString() {
         return comparator.toString();
     }

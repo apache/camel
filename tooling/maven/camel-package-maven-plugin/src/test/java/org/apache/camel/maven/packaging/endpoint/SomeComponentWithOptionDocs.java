@@ -14,21 +14,28 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.alibaba.oss.constants;
+package org.apache.camel.maven.packaging.endpoint;
 
-import org.junit.jupiter.api.Test;
+import org.apache.camel.spi.Metadata;
 
-import static org.assertj.core.api.Assertions.assertThat;
+/**
+ * Component options, which the generator reads from the setters, with the description in Javadoc only (CAMEL-28308).
+ */
+public class SomeComponentWithOptionDocs {
 
-class OSSOperationsTest {
-    @Test
-    void testOperations() {
-        assertThat(OSSOperations.LIST_BUCKETS).isEqualTo("listBuckets");
-        assertThat(OSSOperations.LIST_OBJECTS).isEqualTo("listObjects");
-        assertThat(OSSOperations.PUT_OBJECT).isEqualTo("putObject");
-        assertThat(OSSOperations.GET_OBJECT).isEqualTo("getObject");
-        assertThat(OSSOperations.DELETE_OBJECT).isEqualTo("deleteObject");
-        assertThat(OSSOperations.COPY_OBJECT).isEqualTo("copyObject");
-        assertThat(OSSOperations.HEAD_OBJECT).isEqualTo("headObject");
+    @Metadata
+    private String javadocOnly;
+    @Metadata(description = "In the annotation.")
+    private String annotated;
+
+    /**
+     * A component option described in the Javadoc of the setter.
+     */
+    public void setJavadocOnly(String javadocOnly) {
+        this.javadocOnly = javadocOnly;
+    }
+
+    public void setAnnotated(String annotated) {
+        this.annotated = annotated;
     }
 }

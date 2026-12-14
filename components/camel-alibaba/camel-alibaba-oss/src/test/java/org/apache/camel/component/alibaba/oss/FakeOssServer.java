@@ -96,6 +96,13 @@ final class FakeOssServer implements AutoCloseable {
                + "&region=" + REGION + "&accessKey=" + ACCESS_KEY_ID + "&secretKey=" + ACCESS_KEY_SECRET;
     }
 
+    /**
+     * The address of the server, as the endpoint option of a client takes it.
+     */
+    String address() {
+        return "http://127.0.0.1:" + server.getAddress().getPort();
+    }
+
     void putObject(String bucketName, String key, byte[] content) {
         bucket(bucketName).put(key, new StoredObject(content, content.length));
     }

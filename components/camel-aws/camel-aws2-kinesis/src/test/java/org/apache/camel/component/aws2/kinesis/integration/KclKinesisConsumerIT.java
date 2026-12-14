@@ -38,6 +38,7 @@ public class KclKinesisConsumerIT extends CamelTestSupport {
     @EndpointInject("mock:result")
     private MockEndpoint result;
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
 

@@ -26,19 +26,36 @@ import org.jspecify.annotations.Nullable;
  */
 public class GcpVaultConfiguration extends VaultConfiguration {
 
-    @Metadata(security = "secret")
+    @Metadata(security = "secret",
+              description = "The JSON key file of the service account to authenticate with, loaded as a resource: from the"
+                            + " classpath by default, or from the file system with the file: prefix.")
     private @Nullable String serviceAccountKey;
-    @Metadata(required = true)
+
+    @Metadata(required = true, description = "The GCP Project ID")
     private @Nullable String projectId;
-    @Metadata
+
+    @Metadata(description = "Whether to authenticate with the Application Default Credentials of the Google Cloud client"
+                            + " libraries, when serviceAccountKey is not set. Requires projectId.")
     private boolean useDefaultInstance;
-    @Metadata
+
+    @Metadata(description = "The name of the Google Cloud Pub/Sub subscription, in the project in projectId, that receives"
+                            + " the Secret Manager events, for the secret refresh.")
     private @Nullable String subscriptionName;
-    @Metadata
+
+    @Metadata(description = "Whether to reload the CamelContext when a secret is updated in Google Secret Manager (a"
+                            + " SECRET_UPDATE or SECRET_VERSION_ADD event). Camel receives the events from the Google Cloud"
+                            + " Pub/Sub subscription in subscriptionName.")
     private boolean refreshEnabled;
-    @Metadata(defaultValue = "30000")
+
+    @Metadata(defaultValue = "30000",
+              description = "The period (millis) between the checks that the Google Cloud Pub/Sub subscriber of the secret"
+                            + " refresh is running; Camel starts a new subscriber when it has failed. The events trigger the"
+                            + " reload when they arrive.")
     private long refreshPeriod = 30000;
-    @Metadata
+
+    @Metadata(description = "The secrets whose updates trigger the reload, separated by comma: a secret matches when its"
+                            + " name contains the value, or matches it as a wildcard or regular expression pattern. The"
+                            + " secrets that the gcp: property placeholders have read are checked as well.")
     private @Nullable String secrets;
 
     public @Nullable String getServiceAccountKey() {

@@ -35,6 +35,7 @@ public class TagRecognitionWithImageUrlAndMockClientTest extends CamelTestSuppor
     @BindToRegistry("imageClient")
     ImageClientMock imageClient = new ImageClientMock(null);
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

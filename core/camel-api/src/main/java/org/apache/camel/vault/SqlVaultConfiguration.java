@@ -26,21 +26,31 @@ import org.jspecify.annotations.Nullable;
  */
 public class SqlVaultConfiguration extends VaultConfiguration {
 
-    @Metadata
+    @Metadata(description = "The name of the DataSource bean in the registry to read the secrets with. When it is not set,"
+                            + " the url, username, password and driverClassName are used to connect to the database.")
     private @Nullable String dataSource;
-    @Metadata
+
+    @Metadata(description = "The JDBC url of the database, used when no dataSource is set. Do not put credentials in the url"
+                            + " (it is not masked): set them with username and password.")
     private @Nullable String url;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret", description = "The user to connect to the database with, used when no dataSource is set")
     private @Nullable String username;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret", description = "The password of the user, used when no dataSource is set")
     private @Nullable String password;
-    @Metadata
+
+    @Metadata(description = "The class name of the JDBC driver, used when no dataSource is set and the driver is not found"
+                            + " from the url")
     private @Nullable String driverClassName;
-    @Metadata(required = true)
+
+    @Metadata(required = true, description = "The table that holds the secrets, optionally with its schema (schema.table)")
     private @Nullable String table;
-    @Metadata(required = true)
+
+    @Metadata(required = true, description = "The column of the table with the name (key) of the secret")
     private @Nullable String keyColumn;
-    @Metadata(required = true)
+
+    @Metadata(required = true, description = "The column of the table with the value of the secret")
     private @Nullable String valueColumn;
 
     public @Nullable String getDataSource() {

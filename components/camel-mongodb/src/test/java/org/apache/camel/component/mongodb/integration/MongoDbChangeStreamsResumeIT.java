@@ -38,6 +38,7 @@ public class MongoDbChangeStreamsResumeIT extends AbstractMongoDbITSupport imple
     private MongoCollection<Document> mongoCollection;
 
     @AfterEach
+    @Override
     protected void doPostSetup() {
         super.doPostSetup();
 

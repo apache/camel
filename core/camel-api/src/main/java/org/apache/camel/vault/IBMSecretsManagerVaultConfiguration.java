@@ -26,25 +26,45 @@ import org.jspecify.annotations.Nullable;
  */
 public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
 
-    @Metadata(required = true, security = "secret")
+    @Metadata(required = true, security = "secret",
+              description = "The IBM Cloud API key that Camel authenticates to IBM Secrets Manager with, through IBM Cloud"
+                            + " IAM.")
     private @Nullable String token;
-    @Metadata(required = true)
+
+    @Metadata(required = true, description = "Service URL to access IBM Secrets Manager vault")
     private @Nullable String serviceUrl;
-    @Metadata
+
+    @Metadata(description = "Whether to reload the CamelContext when a secret is rotated in IBM Secrets Manager (a"
+                            + " secret_rotated event). Camel receives the events from the IBM Event Streams topic in"
+                            + " eventStreamTopic.")
     private boolean refreshEnabled;
-    @Metadata
+
+    @Metadata(description = "The secrets whose updates trigger the reload, separated by comma: a secret matches when its"
+                            + " name contains the value, or matches it as a wildcard or regular expression pattern. The"
+                            + " secrets that the ibm: property placeholders have read are checked as well.")
     private @Nullable String secrets;
-    @Metadata
+
+    @Metadata(description = "The IBM Event Streams topic to consume the IBM Secrets Manager events from, for the secret"
+                            + " refresh.")
     private @Nullable String eventStreamTopic;
-    @Metadata
+
+    @Metadata(description = "The bootstrap servers of IBM Event Streams, separated by comma.")
     private @Nullable String eventStreamBootstrapServers;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The user name for the SASL PLAIN login to IBM Event Streams. When not set: token.")
     private @Nullable String eventStreamUsername;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The password for the SASL PLAIN login to IBM Event Streams, such as the API key of its service"
+                            + " credentials.")
     private @Nullable String eventStreamPassword;
-    @Metadata
+
+    @Metadata(description = "The consumer group ID of the IBM Event Streams consumer of the secret refresh.")
     private @Nullable String eventStreamGroupId;
-    @Metadata(defaultValue = "3000")
+
+    @Metadata(defaultValue = "3000",
+              description = "The longest time (millis) that one poll of the IBM Event Streams consumer waits for events.")
     private long eventStreamConsumerPollTimeout = 3000;
 
     public @Nullable String getToken() {

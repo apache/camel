@@ -16,6 +16,8 @@
  */
 package org.apache.camel.maven.packaging;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.List;
@@ -26,6 +28,7 @@ import org.apache.camel.maven.packaging.endpoint.SomeApiWithOptionalOnTheField;
 import org.apache.camel.maven.packaging.endpoint.SomeApiWithOptionalPerMethod;
 import org.apache.camel.maven.packaging.endpoint.SomeApiWithoutParameters;
 import org.apache.camel.maven.packaging.endpoint.SomeComponentWithBooleanOptions;
+import org.apache.camel.maven.packaging.endpoint.SomeComponentWithOptionDocs;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpoint;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointExtendingBodyTypes;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointUsingEnumConstants;
@@ -41,6 +44,7 @@ import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithFilter;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithHeaderClassHierarchy;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithHeaderInterfaceHierarchy;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithJavadocAsDescription;
+import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithOptionDocs;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithoutHeaders;
 import org.apache.camel.maven.packaging.endpoint.SomeExtendingEndpoint;
 import org.apache.camel.maven.packaging.endpoint.SomeInternalRemoteEndpoint;
@@ -54,6 +58,8 @@ import org.apache.camel.tooling.model.ComponentModel.EndpointHeaderModel;
 import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugin.MojoFailureException;
+import org.apache.maven.plugin.logging.SystemStreamLog;
 import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -189,6 +195,106 @@ class EndpointSchemaGeneratorMojoTest {
         assertEquals("header", headerEmpty.getKind());
         assertEquals("no-description", headerEmpty.getName());
         assertEquals("Some description about NO_DESCRIPTION.", headerEmpty.getDescription());
+    }
+
+    @Test
+    void testHeaderWithJavadocAsDescriptionIsReported() {
+        mojo.addEndpointHeaders(model, SomeEndpointWithJavadocAsDescription.class.getAnnotation(UriEndpoint.class), "some");
+        assertEquals(1, mojo.optionDocs.javadocOnlyCount());
+        MojoFailureException e = assertThrows(MojoFailureException.class,
+                () -> mojo.optionDocs.complete(new SystemStreamLog(), true, false));
+        assertTrue(e.getMessage().contains(SomeEndpointWithJavadocAsDescription.class.getName() + ": header NO_DESCRIPTION"),
+                e.getMessage());
+    }
+
+    @Test
+    void testOnlyHeaderWithJavadocAsDescriptionIsReported() {
+        mojo.optionDocsReport = true;
+        mojo.addEndpointHeaders(model, SomeEndpoint.class.getAnnotation(UriEndpoint.class), "some");
+        // KEY_FULL has its description in the annotation, KEY_EMPTY has none at all
+        assertEquals(1, mojo.optionDocs.javadocOnlyCount());
+        assertEquals(0, mojo.optionDocs.differentCount());
+        MojoFailureException e = assertThrows(MojoFailureException.class,
+                () -> mojo.optionDocs.complete(new SystemStreamLog(), true, false));
+        assertTrue(e.getMessage().contains("header KEY_EMPTY_WITH_JAVA_DOC"), e.getMessage());
+    }
+
+    @Test
+    void testEndpointOptionsWithJavadocAsDescriptionAreReported() {
+        // CAMEL-28308: the description comes from the annotation, else from Javadoc, and the report says which
+        mojo.findClassProperties(model, SomeEndpointWithOptionDocs.class, Set.of(), "", null, null, false);
+        List<ComponentModel.EndpointOptionModel> options = model.getEndpointOptions();
+        assertEquals("A path option described in the Javadoc of the field.", option(options, "javadocPath").getDescription());
+        assertEquals("An option described in the Javadoc of the setter.", option(options, "javadocSetter").getDescription());
+        assertEquals("Short text.", option(options, "differentText").getDescription());
+        assertEquals(2, mojo.optionDocs.javadocOnlyCount());
+        // the texts are only compared in report mode
+        assertEquals(0, mojo.optionDocs.differentCount());
+
+        MojoFailureException e = assertThrows(MojoFailureException.class,
+                () -> mojo.optionDocs.complete(new SystemStreamLog(), true, false));
+        String name = SomeEndpointWithOptionDocs.class.getName();
+        assertTrue(e.getMessage().contains(name + ": javadocPath (" + name + "#javadocPath)"), e.getMessage());
+        assertTrue(e.getMessage().contains(name + ": javadocSetter (" + name + "#setJavadocSetter)"), e.getMessage());
+    }
+
+    @Test
+    void testEndpointOptionsWithDifferentTextsAreReported() {
+        mojo.optionDocsReport = true;
+        mojo.findClassProperties(model, SomeEndpointWithOptionDocs.class, Set.of(), "", null, null, false);
+        assertEquals(2, mojo.optionDocs.javadocOnlyCount());
+        // only differentText: sameText differs only by its period, and annotationOnly has no Javadoc
+        assertEquals(1, mojo.optionDocs.differentCount());
+    }
+
+    @Test
+    void testOptionFieldsWithJavadocAreReported() {
+        // CAMEL-28308: the Javadoc of an option field is a second copy of the description of its annotation
+        mojo.optionDocsStrict = true;
+        mojo.findClassProperties(model, SomeEndpointWithOptionDocs.class, Set.of(), "", null, null, false);
+        assertEquals(2, mojo.optionDocs.fieldJavadocCount());
+
+        MojoFailureException e = assertThrows(MojoFailureException.class,
+                () -> mojo.optionDocs.complete(new SystemStreamLog(), true, false));
+        String name = SomeEndpointWithOptionDocs.class.getName();
+        assertTrue(e.getMessage().contains("    " + name + "#fieldJavadoc"), e.getMessage());
+        assertTrue(e.getMessage().contains("    " + name + "#javadocPath"), e.getMessage());
+    }
+
+    @Test
+    void testOptionFieldsWithJavadocAreOnlyCheckedInStrictOrReportMode() {
+        mojo.findClassProperties(model, SomeEndpointWithOptionDocs.class, Set.of(), "", null, null, false);
+        assertEquals(0, mojo.optionDocs.fieldJavadocCount());
+    }
+
+    @Test
+    void testSettersGetTheJavadocOfTheAnnotation() throws Exception {
+        mojo.findClassProperties(model, SomeEndpointWithOptionDocs.class, Set.of(), "", null, null, false);
+        Path file = mojo.sourceRoots.get(0).resolve(SomeEndpointWithOptionDocs.class.getName().replace('.', '/') + ".java");
+        String out = mojo.optionJavadoc.update(Files.readString(file));
+        assertTrue(out.contains("     * Short text.\n     */\n    public void setDifferentText("), out);
+        assertFalse(out.contains("A longer and more complete text than the annotation has."), out);
+        // the description of this option is the Javadoc itself
+        assertTrue(
+                out.contains(
+                        "     * An option described in the Javadoc of the setter.\n     */\n    public void setJavadocSetter("),
+                out);
+        // a setter of a component without Javadoc gets one
+        assertTrue(out.contains("    /**\n     * Only in the annotation.\n     */\n    public void setAnnotationOnly("), out);
+    }
+
+    @Test
+    void testComponentOptionWithJavadocAsDescriptionIsReported() {
+        mojo.findComponentClassProperties(model, SomeComponentWithOptionDocs.class, "", null, null);
+        List<ComponentModel.ComponentOptionModel> options = model.getComponentOptions();
+        assertEquals("A component option described in the Javadoc of the setter.",
+                option(options, "javadocOnly").getDescription());
+        assertEquals("In the annotation.", option(options, "annotated").getDescription());
+        assertEquals(1, mojo.optionDocs.javadocOnlyCount());
+    }
+
+    private static <T extends BaseOptionModel> T option(List<T> options, String name) {
+        return options.stream().filter(o -> name.equals(o.getName())).findFirst().orElseThrow();
     }
 
     @ParameterizedTest

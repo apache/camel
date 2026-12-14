@@ -29,19 +29,36 @@ public class ChaosConfigurationProperties implements BootstrapCloseable {
 
     private MainConfigurationProperties parent;
 
-    @Metadata
+    @Metadata(description = "Whether to install the hooks of camel-chaos, which do nothing until a rule is added. The"
+                            + " default is false, and true with profile dev. With profile prod chaos stays off, also when this"
+                            + " is true.")
     private Boolean enabled;
-    @Metadata
+
+    @Metadata(description = "The seed of the random draws of the rules. Without it a seed is picked at startup, and shown in"
+                            + " the report.")
     private Long seed;
-    @Metadata(security = "insecure:dev")
+
+    @Metadata(security = "insecure:dev",
+              description = "Rules to add at startup, in the one-line text form of a rule, separated by semicolons.")
     private String rules;
-    @Metadata(security = "insecure:dev")
+
+    @Metadata(security = "insecure:dev",
+              description = "A scenario to load at startup: a file with one rule per line, # comments and an optional seed="
+                            + " line (such as test/chaos/outage.chaos), or classpath:name. Its rules are added before the"
+                            + " rules option, and its seed is used unless the seed option is set.")
     private String scenario;
-    @Metadata
+
+    @Metadata(description = "A file to write the chaos report to as JSON when the CamelContext stops, such as"
+                            + " target/chaos-report.json.")
     private String reportFile;
-    @Metadata(defaultValue = "10m")
+
+    @Metadata(defaultValue = "10m",
+              description = "The longest time a rule runs: a rule without an until duration ends after it, and a longer"
+                            + " until duration or delay is rejected when the rule is added.")
     private String maxDuration = "10m";
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true",
+              description = "Whether to log the chaos report when the CamelContext stops, if any rule was added.")
     private boolean reportOnShutdown = true;
 
     public ChaosConfigurationProperties(MainConfigurationProperties parent) {
