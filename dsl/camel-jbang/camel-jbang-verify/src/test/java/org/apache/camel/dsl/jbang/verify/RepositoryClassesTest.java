@@ -64,32 +64,32 @@ class RepositoryClassesTest {
     }
 
     @Test
-    void takesAClassItDoesNotKnowAsPersistent() {
+    void takesAClassItDoesNotKnowAsEither() {
         Repository repository = RepositoryClasses.repository("keys",
                 List.of(new DeclaredBean("keys", "com.foo.MemoryIdempotentRepository", "its @Bean method")));
 
-        assertThat(repository).isEqualTo(Repository.persistent("keys")
-                .assumed("class MemoryIdempotentRepository, from its @Bean method, is not one the model knows"));
+        assertThat(repository).isEqualTo(Repository.either(
+                "keys", "class MemoryIdempotentRepository, from its @Bean method, is not one the model knows"));
     }
 
     @Test
-    void takesARepositoryWhoseAnswerDependsOnItsConfigurationAsPersistent() {
+    void takesARepositoryWhoseAnswerDependsOnItsConfigurationAsEither() {
         Repository repository = RepositoryClasses.repository("keys", List.of(new DeclaredBean(
                 "keys", "org.apache.camel.processor.idempotent.hazelcast.HazelcastIdempotentRepository",
                 "its @Bean method")));
 
-        assertThat(repository.persistent()).isTrue();
+        assertThat(repository.either()).isTrue();
         String expected = "class HazelcastIdempotentRepository, from its @Bean method; a crash empties it when this JVM is"
                           + " the only Hazelcast member that holds its data, without a map store or persistence";
         assertThat(repository.assumption()).isEqualTo(expected);
     }
 
     @Test
-    void takesABeanTheRouteFilesDoNotDeclareAsPersistent() {
+    void takesABeanTheRouteFilesDoNotDeclareAsEither() {
         assertThat(RepositoryClasses.repository("#keys", List.of())).isEqualTo(
-                Repository.persistent("keys").assumed("its bean is not declared in the route files"));
+                Repository.either("keys", "its bean is not declared in the route files"));
         assertThat(RepositoryClasses.repository("keys", List.of(BeanReader.xmlBean("keys", null)))).isEqualTo(
-                Repository.persistent("keys").assumed("its bean element gives no class"));
+                Repository.either("keys", "its bean element gives no class"));
     }
 
     @Test
@@ -117,6 +117,46 @@ class RepositoryClassesTest {
         List<DeclaredBean> beans = List.of(BeanReader.xmlBean("keys", MEMORY_AGGREGATION));
         assertThat(RepositoryClasses.repository("#keys", beans, "step 1"))
                 .isEqualTo(RepositoryClasses.repository("#keys", beans, "step 2"));
+    }
+
+    @Test
+    void findsTheOneBeanOfATypeReference() {
+        List<DeclaredBean> beans = List.of(
+                new DeclaredBean("emf", "jakarta.persistence.EntityManagerFactory", "its @Produces method"),
+                new DeclaredBean(
+                        "jpaIdempotentRepository", "org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository",
+                        "its @Produces method"));
+
+        Repository byInterface = RepositoryClasses.repository("#type:org.apache.camel.spi.IdempotentRepository", beans);
+        Repository byClass = RepositoryClasses.repository("#type:JpaMessageIdRepository", beans);
+
+        // the bean by its name, so it shares its keys with a step that names it
+        assertThat(byInterface.name()).isEqualTo("jpaIdempotentRepository");
+        assertThat(byInterface).isEqualTo(RepositoryClasses.repository("jpaIdempotentRepository", beans)
+                .assumed("class JpaMessageIdRepository, from its @Produces method, the one bean of type"
+                         + " IdempotentRepository; its database is not in the route files"));
+        assertThat(byClass.name()).isEqualTo("jpaIdempotentRepository");
+        assertThat(byClass.persistent()).isTrue();
+        assertThat(byClass.either()).isFalse();
+    }
+
+    @Test
+    void keepsATypeReferenceWithoutOneBeanOfItsTypeUnknown() {
+        String reference = "#type:org.apache.camel.spi.IdempotentRepository";
+        List<DeclaredBean> two = List.of(
+                new DeclaredBean("first", "JpaMessageIdRepository", "its @Produces method"),
+                BeanReader.xmlBean("second", "org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository"));
+
+        for (List<DeclaredBean> beans : List.of(List.<DeclaredBean> of(), two)) {
+            Repository repository = RepositoryClasses.repository(reference, beans);
+
+            assertThat(repository).isEqualTo(Repository.either(reference,
+                    "class IdempotentRepository, from the #type: reference, is not one the model knows"));
+        }
+        // a later declaration of a name replaces the earlier one, so there is one bean of the type
+        List<DeclaredBean> replaced = List.of(two.get(0), BeanReader.xmlBean("first", MEMORY_AGGREGATION));
+        assertThat(RepositoryClasses.repository(reference, replaced).name()).isEqualTo(reference);
+        assertThat(RepositoryClasses.repository("#type:AggregationRepository", replaced).name()).isEqualTo("first");
     }
 
     @Test

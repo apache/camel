@@ -507,6 +507,90 @@ class BeanReaderTest {
     }
 
     @Test
+    void readsTheClassOfAKnownStaticFactory() {
+        String source = """
+                import static org.apache.camel.support.processor.idempotent.FileIdempotentRepository.fileIdempotentRepository;
+
+                import java.io.File;
+
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.spi.IdempotentRepository;
+                import org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository;
+
+                public class Repositories {
+
+                    @BindToRegistry
+                    public IdempotentRepository returned() {
+                        return MemoryIdempotentRepository.memoryIdempotentRepository(200);
+                    }
+
+                    @BindToRegistry
+                    public IdempotentRepository declared() {
+                        IdempotentRepository repository = MemoryIdempotentRepository.memoryIdempotentRepositoryFifo(10);
+                        return repository;
+                    }
+
+                    @BindToRegistry
+                    IdempotentRepository field = MemoryIdempotentRepository.memoryIdempotentRepository();
+
+                    @BindToRegistry
+                    IdempotentRepository staticImport = fileIdempotentRepository(new File("keys.dat"));
+
+                    @BindToRegistry
+                    IdempotentRepository qualified
+                            = org.apache.camel.support.processor.idempotent.FileIdempotentRepository
+                                    .fileIdempotentRepository("keys.dat", 100);
+
+                    @BindToRegistry
+                    IdempotentRepository otherMethod = MemoryIdempotentRepository.create();
+
+                    @BindToRegistry
+                    IdempotentRepository otherClass = Repositories.memoryIdempotentRepository();
+
+                    @BindToRegistry
+                    IdempotentRepository callOnIt = MemoryIdempotentRepository.memoryIdempotentRepository().wrapped();
+                }
+                """;
+        String file = "org.apache.camel.support.processor.idempotent.FileIdempotentRepository";
+        String declared = "org.apache.camel.spi.IdempotentRepository";
+        assertThat(BeanReader.readJava(source)).extracting(DeclaredBean::name, DeclaredBean::type).containsExactly(
+                tuple("returned", MEMORY),
+                tuple("declared", MEMORY),
+                tuple("field", MEMORY),
+                tuple("staticImport", file),
+                tuple("qualified", file),
+                tuple("otherMethod", declared),
+                tuple("otherClass", declared),
+                tuple("callOnIt", declared));
+    }
+
+    @Test
+    void letsAMethodOfTheSourceShadowAStaticImport() {
+        // the call is to the method of the source, not to the factory of the static import (JLS 15.12.1)
+        String source
+                = """
+                        import static org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository.memoryIdempotentRepository;
+
+                        import org.apache.camel.BindToRegistry;
+                        import org.apache.camel.spi.IdempotentRepository;
+
+                        public class Repositories {
+
+                            @BindToRegistry
+                            public IdempotentRepository keys() {
+                                return memoryIdempotentRepository(200);
+                            }
+
+                            static IdempotentRepository memoryIdempotentRepository(int size) {
+                                return new JdbcMessageIdRepository();
+                            }
+                        }
+                        """;
+        assertThat(BeanReader.readJava(source)).extracting(DeclaredBean::type)
+                .containsExactly("org.apache.camel.spi.IdempotentRepository");
+    }
+
+    @Test
     void takesTheDeclaredTypeWhenTheReturnsDiffer() {
         String source = """
                 public class Config {

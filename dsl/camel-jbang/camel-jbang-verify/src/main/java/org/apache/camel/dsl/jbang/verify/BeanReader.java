@@ -44,10 +44,13 @@ import java.util.Set;
  * </ul>
  * The class of the bean is read from the source only for these exact shapes: a method whose body is
  * {@code return new X(...);}, or the declaration {@code T x = new X(...);} then only calls {@code x.setY(...);} that do
- * not assign {@code x} then {@code return x;}, and a field whose initializer is {@code new X(...)}. Any other body
- * (branches, loops, a switch, a lambda, an anonymous class, a builder, a call on the new object, an assignment of a
- * field) gives the declared type. An array type stays an array. A name given by a constant, not a string, is not known,
- * and that bean is skipped.
+ * not assign {@code x} then {@code return x;}, and a field whose initializer is {@code new X(...)}. In each of them,
+ * {@code new X(...)} may also be a call of a static factory that always returns an instance of its class, from a short
+ * list (such as {@code MemoryIdempotentRepository.memoryIdempotentRepository(200)} or
+ * {@code FileIdempotentRepository.fileIdempotentRepository(file)}), written with its class or by a static import. Any
+ * other body (branches, loops, a switch, a lambda, an anonymous class, a builder, a call on the new object, an
+ * assignment of a field) gives the declared type. An array type stays an array. A name given by a constant, not a
+ * string, is not known, and that bean is skipped.
  * <p>
  * The reader is a small scanner of its own: it skips comments, strings and text blocks, and looks only at annotated
  * members, so the rest of the source may be anything the compiler takes. The route methods are read by
@@ -62,6 +65,23 @@ public final class BeanReader {
             "public", "protected", "private", "static", "final", "abstract", "synchronized", "native", "transient",
             "volatile", "strictfp", "default", "sealed");
     private static final Set<String> TYPE_KEYWORDS = Set.of("class", "interface", "enum", "record");
+    /** The words a call may follow, which a method declaration does not. */
+    private static final Set<String> STATEMENT_WORDS = Set.of(
+            "return", "new", "throw", "yield", "case", "else", "assert", "do", "await");
+    /**
+     * The static factory methods of the repository classes that always return an instance of the class that declares
+     * them, by that class.
+     */
+    private static final Map<String, Set<String>> FACTORIES = Map.of(
+            "org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository",
+            Set.of("memoryIdempotentRepository", "memoryIdempotentRepositoryFifo"),
+            "org.apache.camel.support.processor.idempotent.FileIdempotentRepository",
+            Set.of("fileIdempotentRepository"),
+            "org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository", Set.of("jpaMessageIdRepository"),
+            "org.apache.camel.component.redis.processor.idempotent.SpringRedisIdempotentRepository",
+            Set.of("redisIdempotentRepository"),
+            "org.apache.camel.support.KeyValueIdempotentRepository", Set.of("keyValueIdempotentRepository"),
+            "org.apache.camel.support.KeyValueAggregationRepository", Set.of("keyValueAggregationRepository"));
 
     private BeanReader() {
     }
@@ -245,6 +265,8 @@ public final class BeanReader {
 
         private final List<Token> tokens;
         private final Map<String, String> imports = new HashMap<>();
+        /** The class of each method a single static import names, by the name of the method. */
+        private final Map<String, String> staticImports = new HashMap<>();
         private final List<String> wildcards = new ArrayList<>();
         private final List<DeclaredBean> beans = new ArrayList<>();
 
@@ -285,15 +307,21 @@ public final class BeanReader {
         private int importDeclaration(int i) {
             StringBuilder name = new StringBuilder();
             boolean isStatic = at(i).isWord("static");
+            if (isStatic) {
+                i++;
+            }
             while (i < tokens.size() && !at(i).is(";")) {
                 name.append(at(i).text());
                 i++;
             }
             String qualified = name.toString();
-            if (!isStatic && qualified.endsWith(".*")) {
+            int dot = qualified.lastIndexOf('.');
+            if (isStatic && !qualified.endsWith(".*") && dot > 0) {
+                staticImports.put(qualified.substring(dot + 1), qualified.substring(0, dot));
+            } else if (!isStatic && qualified.endsWith(".*")) {
                 wildcards.add(qualified.substring(0, qualified.length() - 1));
             } else if (!isStatic) {
-                imports.put(qualified.substring(qualified.lastIndexOf('.') + 1), qualified);
+                imports.put(qualified.substring(dot + 1), qualified);
             }
             return i + 1;
         }
@@ -452,15 +480,18 @@ public final class BeanReader {
             return start == body.size() ? statements : null;
         }
 
-        /** The class of an expression that is exactly {@code new X<...>(...)}, or null. */
-        private static String exactNew(List<Token> expression) {
+        /**
+         * The class of an expression that is exactly {@code new X<...>(...)} or a call of a known static factory
+         * {@code X.factory(...)}, or null.
+         */
+        private String exactNew(List<Token> expression) {
             if (expression.isEmpty() || !expression.get(expression.size() - 1).is(")")) {
                 return null;
             }
             List<Token> terminated = new ArrayList<>(expression);
             terminated.add(new Token(Kind.SYMBOL, ";"));
             String found = newExpression(terminated, 0, ";");
-            // the arguments of the new close at the end of the expression, and nothing follows them
+            // the arguments of the new or of the factory close at the end of the expression, and nothing follows them
             int open = terminated.indexOf(new Token(Kind.SYMBOL, "("));
             return found != null && open >= 0 && matching(terminated, open, "(", ")") == expression.size() - 1
                     ? found : null;
@@ -504,20 +535,33 @@ public final class BeanReader {
         }
 
         /**
-         * The class of {@code new X<...>(...)} at {@code i} when the expression ends there, with one of {@code ends}
-         * right after its arguments; null otherwise (a call on the new object, an anonymous class, anything else).
+         * The class of {@code new X<...>(...)}, or of a call of a known static factory {@code X.factory(...)} (or
+         * {@code factory(...)} by a static import), at {@code i} when the expression ends there, with one of
+         * {@code ends} right after its arguments; null otherwise (a call on the new object, an anonymous class, any
+         * other call, anything else).
          */
-        private static String newExpression(List<Token> list, int i, String... ends) {
-            if (i + 1 >= list.size() || !list.get(i).isWord("new") || list.get(i + 1).kind() != Kind.IDENT) {
+        private String newExpression(List<Token> list, int i, String... ends) {
+            if (i >= list.size() || list.get(i).kind() != Kind.IDENT) {
                 return null;
             }
-            String name = qualifiedName(list, i + 1);
-            int j = i + 1 + 2 * (int) name.chars().filter(c -> c == '.').count() + 1;
-            if (j < list.size() && list.get(j).is("<")) {
+            boolean isNew = list.get(i).isWord("new");
+            if (isNew && (i + 1 >= list.size() || list.get(i + 1).kind() != Kind.IDENT)) {
+                return null;
+            }
+            int start = isNew ? i + 1 : i;
+            String name = qualifiedName(list, start);
+            int j = start + 2 * (int) name.chars().filter(c -> c == '.').count() + 1;
+            if (isNew && j < list.size() && list.get(j).is("<")) {
                 j = matching(list, j, "<", ">") + 1;
             }
             if (j >= list.size() || !list.get(j).is("(")) {
                 return null;
+            }
+            if (!isNew) {
+                name = factoryClass(name);
+                if (name == null) {
+                    return null;
+                }
             }
             int close = matching(list, j, "(", ")");
             if (close + 1 < list.size() && List.of(ends).contains(list.get(close + 1).text())
@@ -525,6 +569,48 @@ public final class BeanReader {
                 return name;
             }
             return null;
+        }
+
+        /**
+         * The class of a call {@code X.factory} or {@code factory} (by a static import) when it is one of the known
+         * factories, else null. The class is as the source writes it, or as its static import names it.
+         */
+        private String factoryClass(String call) {
+            int dot = call.lastIndexOf('.');
+            String method = call.substring(dot + 1);
+            // a method of that name declared in the source shadows the static import (JLS 15.12.1)
+            String owner = dot < 0 ? (declaresMethod(method) ? null : staticImports.get(method)) : call.substring(0, dot);
+            if (owner == null) {
+                return null;
+            }
+            String resolved = resolve(owner);
+            for (Map.Entry<String, Set<String>> factory : FACTORIES.entrySet()) {
+                String className = factory.getKey();
+                boolean sameClass = resolved.indexOf('.') >= 0
+                        ? className.equals(resolved)
+                        : className.substring(className.lastIndexOf('.') + 1).equals(resolved);
+                if (sameClass && factory.getValue().contains(method)) {
+                    return owner;
+                }
+            }
+            return null;
+        }
+
+        /**
+         * Whether the source declares a method of that name: the name, then {@code (}, after a type (a name that is not
+         * a keyword of a statement, {@code >} or {@code ]}), not after {@code return}, {@code =}, {@code .}, {@code (}
+         * or {@code ,}, as a call is.
+         */
+        private boolean declaresMethod(String name) {
+            for (int i = 1; i + 1 < tokens.size(); i++) {
+                Token previous = tokens.get(i - 1);
+                boolean afterType = previous.kind() == Kind.IDENT && !STATEMENT_WORDS.contains(previous.text())
+                        || previous.is(">") || previous.is("]");
+                if (tokens.get(i).isWord(name) && tokens.get(i + 1).is("(") && afterType) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /** The qualified name that starts at {@code i}, as written. */

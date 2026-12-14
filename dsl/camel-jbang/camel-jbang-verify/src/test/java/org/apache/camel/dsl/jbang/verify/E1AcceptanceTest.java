@@ -101,4 +101,75 @@ class E1AcceptanceTest {
                           memory repository   at least once: the keys are gone after a crash, so A can be sent again
                         """);
     }
+
+    @Test
+    void takesTheWorseOfTheTwoAnswersForAHazelcastRepository() {
+        // a Hazelcast repository without a map store is emptied by a crash, with one it is not: the route files do
+        // not say which, so the verdicts are the worse of the two, and the route has no guarantee
+        String source = """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.processor.idempotent.hazelcast.HazelcastIdempotentRepository;
+
+                public class Repositories {
+
+                    @BindToRegistry
+                    public HazelcastIdempotentRepository keys(HazelcastInstance hazelcast) {
+                        return new HazelcastIdempotentRepository(hazelcast, "keys");
+                    }
+                }
+                """;
+        VerifyRoute route = VerifyRoute.of(
+                new FileConsumerModel("target/input-files"),
+                LocalStep.log(),
+                new IdempotentConsumerModel(
+                        "${body}",
+                        RepositoryClasses.repository("keys", BeanReader.readJava(source)),
+                        LocalStep.log(),
+                        new RemoteSend("http:costly-api-call").label("the API")));
+
+        Result result = Verifier.check(route, BOUNDS);
+
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.FAILED);
+        assertThat(result.guarantee()).isEqualTo("none");
+        assertThat(TextReport.render(route, BOUNDS)).isEqualTo(
+                """
+                        Route    file:target/input-files -> log -> idempotentConsumer(${body}) -> log -> http:costly-api-call
+                        Models   file, idempotentConsumer (Camel 4.25.0); http:costly-api-call is a remote send
+                        Assumed  keys is persistent or in memory, both are checked (class HazelcastIdempotentRepository, from its
+                                 @BindToRegistry method; a crash empties it when this JVM is the only Hazelcast member that holds its data,
+                                 without a map store or persistence)
+                                 idempotentConsumer eager=true (default), removeOnFailure=true (default)
+                        Bounds   3 files (2 with the same body), at most 1 crash, at most 1 failed call
+
+                        NoLoss              FAILED   counterexample below
+                        NoDuplicateEffect   FAILED   counterexample below
+
+                        Guarantee: none. A file can be moved to .camel before the API gets its body (with keys persistent), and the keys are
+                        gone after a crash, so A can be sent again (with keys in memory).
+
+                        How NoLoss fails (with keys persistent):
+                          1. f1 (body A) is read. Key A is stored. The API is called with A. f1 is moved to .camel.
+                          2. f2 (body A) is read. Key A is stored already, by f1, whose call happened: f2 is skipped as a duplicate (an
+                             intended drop) and moved to .camel.
+                          3. f3 (body B) is read. Key B is stored (eager=true).
+                          4. The JVM crashes before the API call. f3 stays in the inbox.
+                          5. The application starts again. f3 is read again.
+                          6. Key B is stored already, by f3 before the crash, whose call never happened: f3 is skipped as a duplicate and
+                             moved to .camel.
+                          The API never got B, and no step meant to drop it. No error was logged.
+
+                        How NoDuplicateEffect fails (with keys in memory):
+                          1. f1 (body A) is read. Key A is stored. The API is called with A.
+                          2. The JVM crashes. f1 stays in the inbox. The keys in keys are gone.
+                          3. The application starts again. f1 is read again.
+                          4. Key A is stored. The API is called with A.
+                          So f1 calls the API twice.
+
+                        Other settings, same bounds:
+                          eager=false           at least once: a crash after the call and before the key is stored calls the API twice
+                          persistent repository at most once: a file can be moved to .camel before the API gets its body
+                          memory repository     at least once: the keys are gone after a crash, so A can be sent again
+                        """);
+    }
 }

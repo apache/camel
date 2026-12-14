@@ -16,7 +16,9 @@
  */
 package org.apache.camel.dsl.jbang.verify;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -27,9 +29,9 @@ import java.util.Optional;
  * answers true for every configuration, persistent when its state is in a file, a database or a server outside the JVM,
  * and "depends on its configuration" when its answer reads the configuration (a cache with a disk tier or not, the
  * {@code KeyValueRepository} it wraps). A class that is not in the list, or whose answer depends on its configuration,
- * is taken as persistent, and the report prints that as an assumption. The idempotent consumer model checks the other
- * answer as one of the other settings of the step; the file consumer model does not yet, and the aggregator model is to
- * come.
+ * gives a repository that may be either ({@link Repository#either(String, String)}): {@link Verifier} checks both
+ * answers, for the idempotent consumer and for the {@code idempotentRepository} of the file consumer, and each verdict
+ * is the worse of the two. The aggregator model is to come, and must do the same for its repository.
  */
 public final class RepositoryClasses {
 
@@ -64,6 +66,8 @@ public final class RepositoryClasses {
         }
     }
 
+    private static final String IDEMPOTENT_REPOSITORY = "org.apache.camel.spi.IdempotentRepository";
+    private static final String AGGREGATION_REPOSITORY = "org.apache.camel.spi.AggregationRepository";
     private static final String DATABASE = "its database is not in the route files";
     private static final String KAFKA
             = "its Kafka topic is not in the route files, and it keeps the last 1000 keys by default, the model keeps"
@@ -201,7 +205,13 @@ public final class RepositoryClasses {
      * The repository that an option of a step names, as {@link #repository(String, List)}, for the step {@code step}.
      * Camel creates a new instance for each {@code #class:} reference, and the model matches repositories by name, so
      * the repository of a {@code #class:} reference is named by the reference as written and the step, and is its own.
-     * A bean by its name, or a {@code #type:} reference, is the same bean for every step.
+     * A bean by its name is the same bean for every step.
+     * <p>
+     * A {@code #type:X} reference is a lookup of the one bean of type X in the registry. When exactly one of the beans
+     * the route files declare is of type X, as far as this list tells (its class is X, or X is
+     * {@code IdempotentRepository} or {@code AggregationRepository} and its class is one of the list of that kind), the
+     * repository is that bean, by its name, so it shares its keys with a step that names the bean. Otherwise it is
+     * named by the reference, with class X.
      *
      * @param step what names the step apart from the other steps of the routes, such as its position; null to name a
      *             {@code #class:} repository by the reference alone
@@ -213,10 +223,14 @@ public final class RepositoryClasses {
         DeclaredBean bean = null;
         if (name.startsWith("class:") || name.startsWith("type:")) {
             String kind = name.substring(0, name.indexOf(':'));
-            name = kind.equals("class") && step != null ? reference + " of " + step : reference;
-            bean = new DeclaredBean(
-                    name, BeanReader.className(reference.startsWith("#") ? reference : "#" + reference),
-                    "the #" + kind + ": reference");
+            String type = BeanReader.className(reference.startsWith("#") ? reference : "#" + reference);
+            bean = kind.equals("type") ? single(type, beans) : null;
+            if (bean == null) {
+                name = kind.equals("class") && step != null ? reference + " of " + step : reference;
+                bean = new DeclaredBean(name, type, "the #" + kind + ": reference");
+            } else {
+                name = bean.name();
+            }
         } else {
             for (DeclaredBean b : beans) {
                 if (b.name().equals(name)) {
@@ -225,21 +239,62 @@ public final class RepositoryClasses {
             }
         }
         if (bean == null) {
-            return Repository.persistent(name).assumed("its bean is not declared in the route files");
+            return Repository.either(name, "its bean is not declared in the route files");
         }
         if (bean.type() == null) {
-            return Repository.persistent(name).assumed(bean.source() + " gives no class");
+            return Repository.either(name, bean.source() + " gives no class");
         }
         String found = "class " + bean.simpleType() + ", from " + bean.source();
         Entry entry = find(bean.type()).orElse(null);
         if (entry == null) {
-            return Repository.persistent(name).assumed(found + ", is not one the model knows");
+            return Repository.either(name, found + ", is not one the model knows");
         }
         String text = entry.note() != null ? found + "; " + entry.note() : found;
         if (entry.storage() == Storage.MEMORY) {
             // a crash empties it: known from the route files, unless the class has a limit the model does not have
             return entry.note() != null ? Repository.memory(name).assumed(text) : Repository.memory(name);
+        } else if (entry.storage() == Storage.CONFIGURED) {
+            return Repository.either(name, text);
         }
         return Repository.persistent(name).assumed(text);
+    }
+
+    /**
+     * The one declared bean of type {@code type}, as far as this list tells, with the source that says it was found by
+     * its type; null when there is none or more than one. A later bean with the same name replaces an earlier one.
+     */
+    private static DeclaredBean single(String type, List<DeclaredBean> beans) {
+        if (type == null) {
+            return null;
+        }
+        Map<String, DeclaredBean> byName = new LinkedHashMap<>();
+        beans.forEach(b -> byName.put(b.name(), b));
+        List<DeclaredBean> found = byName.values().stream().filter(b -> isOfType(b.type(), type)).toList();
+        if (found.size() != 1) {
+            return null;
+        }
+        DeclaredBean bean = found.get(0);
+        String simple = type.substring(type.lastIndexOf('.') + 1);
+        return new DeclaredBean(bean.name(), bean.type(), bean.source() + ", the one bean of type " + simple);
+    }
+
+    private static boolean isOfType(String beanType, String type) {
+        if (beanType == null) {
+            return false;
+        }
+        if (sameClass(beanType, type)) {
+            return true;
+        }
+        Entry entry = find(beanType).orElse(null);
+        return entry != null && (entry.kind() == Kind.IDEMPOTENT && sameClass(type, IDEMPOTENT_REPOSITORY)
+                || entry.kind() == Kind.AGGREGATION && sameClass(type, AGGREGATION_REPOSITORY));
+    }
+
+    /** Whether two names are of the same class: equal, or with the same simple name when one has no package. */
+    private static boolean sameClass(String a, String b) {
+        if (a.indexOf('.') >= 0 && b.indexOf('.') >= 0) {
+            return a.equals(b);
+        }
+        return a.substring(a.lastIndexOf('.') + 1).equals(b.substring(b.lastIndexOf('.') + 1));
     }
 }
