@@ -163,7 +163,11 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
             String security = null;
             String insecureValue = null;
             if (as != null) {
-                defaultValue = as.getStringValue("defaultValue");
+                // the default of the annotation, else the initializer of the field
+                String annotationDefault = as.getStringValue("defaultValue");
+                if (annotationDefault != null) {
+                    defaultValue = annotationDefault;
+                }
                 secret = "true".equals(as.getStringValue("secret"));
                 required = "true".equals(as.getStringValue("required"));
                 security = as.getStringValue("security");

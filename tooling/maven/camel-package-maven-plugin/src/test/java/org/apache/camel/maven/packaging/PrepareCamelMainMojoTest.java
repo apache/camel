@@ -71,11 +71,13 @@ public class PrepareCamelMainMojoTest {
         List<MainModel.MainOptionModel> list = PrepareCamelMainMojo.parseConfigurationSource(
                 file.toFile(), PrepareCamelMainMojoTest::loadClass, report, true, javadoc);
 
-        assertEquals(3, list.size());
+        assertEquals(4, list.size());
         // a description of two string literals, read from the compiled class
         assertEquals("The name of the application.", option(list, "name").getDescription());
         assertEquals("The port to connect to.", option(list, "port").getDescription());
         assertEquals("The host to connect to.", option(list, "host").getDescription());
+        // @Metadata without a default keeps the default of the initializer
+        assertEquals(true, option(list, "enabled").getDefaultValue());
         assertEquals(1, report.javadocOnlyCount());
         assertEquals(1, report.differentCount());
 

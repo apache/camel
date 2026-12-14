@@ -29,6 +29,8 @@ public class MyMainDocsConfiguration {
     private int port;
     @Metadata(description = "The host to connect to.")
     private String host;
+    @Metadata(description = "Whether to connect.")
+    private boolean enabled = true;
 
     public String getName() {
         return name;
@@ -58,6 +60,14 @@ public class MyMainDocsConfiguration {
 
     public void setHost(String host) {
         this.host = host;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 
     /**
