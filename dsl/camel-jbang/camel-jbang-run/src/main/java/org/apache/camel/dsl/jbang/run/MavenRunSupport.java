@@ -24,7 +24,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -34,6 +37,7 @@ import org.apache.camel.dsl.jbang.run.common.LogFileReader;
 import org.apache.camel.dsl.jbang.run.common.PreviousRun;
 import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.apache.camel.dsl.jbang.run.export.ExportRequest;
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Model;
@@ -497,14 +501,70 @@ final class MavenRunSupport {
         return args;
     }
 
-    private static List<String> existingProjectJvmArgs(
-            RunRequest request, String appName, String portKey, Printer printer) {
+    /**
+     * The environment variables the exported Quarkus project is run with, without {@code --dev}: the execution limits
+     * and chaos (see {@link #quarkusRunEnvironment(RunRequest, List, Printer)}).
+     */
+    static Map<String, String> exportedQuarkusRunEnvironment(RunRequest request, Printer printer) {
+        List<String> properties = new ArrayList<>(durationLimitArgs(request));
+        properties.addAll(projectChaosJvmArgs(request));
+        return quarkusRunEnvironment(request, properties, printer);
+    }
+
+    /**
+     * The environment variables an existing Quarkus project is run with, without {@code --dev}: logging to file, the
+     * profile, the name, the port and properties, the execution limits and chaos (see
+     * {@link #quarkusRunEnvironment(RunRequest, List, Printer)}).
+     */
+    static Map<String, String> existingQuarkusRunEnvironment(RunRequest request, String appName, Printer printer) {
+        List<String> properties = new ArrayList<>(quarkusLogFileJvmArgs(appName));
+        properties.addAll(existingProjectProperties(request, appName, "quarkus.http.port"));
+        properties.addAll(projectChaosJvmArgs(request));
+        return quarkusRunEnvironment(request, properties, printer);
+    }
+
+    /**
+     * The given {@code -D} system properties as environment variables, which the application that {@code quarkus:run}
+     * starts inherits, and Quarkus reads as configuration: {@code camel.main.name} is {@code CAMEL_MAIN_NAME}. The goal
+     * has no parameter for JVM arguments, only {@code quarkus:dev} has ({@code jvm.args}), so {@code --jvm-args} and
+     * {@code --jfr} are warned about (CAMEL-28393).
+     */
+    private static Map<String, String> quarkusRunEnvironment(
+            RunRequest request, List<String> properties, Printer printer) {
+        if (request.jvmArgs != null && !request.jvmArgs.isBlank()) {
+            printer.printWarn("--jvm-args is ignored, as Quarkus only supports it with --dev");
+        }
+        if (request.jfrEnabled()) {
+            printer.printWarn("--jfr is ignored, as Quarkus only supports it with --dev");
+        }
+        Map<String, String> env = new LinkedHashMap<>();
+        for (String property : properties) {
+            String key = StringHelper.before(property, "=", property).substring("-D".length()).trim();
+            // a property without a value is true, as with -D of Maven
+            String value = StringHelper.after(property, "=", "true");
+            env.put(key.replaceAll("[^A-Za-z0-9]", "_").toUpperCase(Locale.ENGLISH),
+                    StringHelper.removeLeadingAndEndingQuotes(value));
+        }
+        return env;
+    }
+
+    /**
+     * The {@code -D} system properties an existing Quarkus or Spring Boot project is run with: the profile, the name,
+     * and those of {@link #existingProjectSystemProperties(RunRequest, String)}.
+     */
+    private static List<String> existingProjectProperties(RunRequest request, String appName, String portKey) {
         List<String> args = new ArrayList<>();
         if (request.profile != null && !"prod".equals(request.profile)) {
             args.add("-Dcamel.main.profile=" + request.profile);
         }
         args.add("-Dcamel.main.name=" + appName);
         args.addAll(existingProjectSystemProperties(request, portKey));
+        return args;
+    }
+
+    private static List<String> existingProjectJvmArgs(
+            RunRequest request, String appName, String portKey, Printer printer) {
+        List<String> args = new ArrayList<>(existingProjectProperties(request, appName, portKey));
         String jfrArg = jfrJvmArgs(request, printer);
         if (jfrArg != null) {
             args.add(jfrArg);

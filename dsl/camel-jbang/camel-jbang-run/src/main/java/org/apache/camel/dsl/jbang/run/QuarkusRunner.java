@@ -33,6 +33,8 @@ import org.apache.maven.model.Model;
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.QUARKUS_LOG_FILE_FORMAT;
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.addDependency;
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.existingQuarkusJvmArgs;
+import static org.apache.camel.dsl.jbang.run.MavenRunSupport.existingQuarkusRunEnvironment;
+import static org.apache.camel.dsl.jbang.run.MavenRunSupport.exportedQuarkusRunEnvironment;
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.exportedRunJvmArgs;
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.keepLeftoverRunLog;
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.keepRunLog;
@@ -117,9 +119,11 @@ final class QuarkusRunner {
         mvnCmd.add("--quiet");
         mvnCmd.add("--file");
         mvnCmd.add(runDirPath.toRealPath().resolve("pom.xml").toString());
-        String quarkusRunJvmArgs = exportedRunJvmArgs(request, printer());
-        if (quarkusRunJvmArgs != null) {
-            mvnCmd.add("-Djvm.args=" + quarkusRunJvmArgs);
+        if (request.dev) {
+            String quarkusRunJvmArgs = exportedRunJvmArgs(request, printer());
+            if (quarkusRunJvmArgs != null) {
+                mvnCmd.add("-Djvm.args=" + quarkusRunJvmArgs);
+            }
         }
         if (request.console) {
             // the console extension only exposes the console in dev and test mode, and camel run without --dev is
@@ -132,6 +136,10 @@ final class QuarkusRunner {
 
         ProcessBuilder pb = new ProcessBuilder();
         pb.command(mvnCmd);
+        if (!request.dev) {
+            // jvm.args is only for quarkus:dev
+            pb.environment().putAll(exportedQuarkusRunEnvironment(request, printer()));
+        }
         pb.inheritIO(); // run in foreground (with IO so logs are visible)
         Process p = runner.getContext().startProcess(pb);
         processRef.set(p);
@@ -176,7 +184,9 @@ final class QuarkusRunner {
         cmd.add("--quiet");
         cmd.add("--file");
         cmd.add(tempPom.toString());
-        cmd.add("-Djvm.args=" + String.join(" ", existingQuarkusJvmArgs(request, appName, printer())));
+        if (request.dev) {
+            cmd.add("-Djvm.args=" + String.join(" ", existingQuarkusJvmArgs(request, appName, printer())));
+        }
         cmd.add("-DskipTests");
         cmd.add("package");
         cmd.add("quarkus:" + (request.dev ? "dev" : "run"));
@@ -186,6 +196,10 @@ final class QuarkusRunner {
         ProcessBuilder pb = new ProcessBuilder();
         pb.command(cmd);
         pb.directory(projectDir.toFile());
+        if (!request.dev) {
+            // jvm.args is only for quarkus:dev
+            pb.environment().putAll(existingQuarkusRunEnvironment(request, appName, printer()));
+        }
         pb.inheritIO();
         Process p = runner.getContext().startProcess(pb);
         processRef.set(p);
