@@ -166,8 +166,6 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Whether polling CyberArk Conjur for secret changes is enabled.
-     *
      * @since 4.25
      */
     public boolean isRefreshEnabled() {
@@ -184,8 +182,6 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Gets the poll period in milliseconds for checking tracked CyberArk Conjur secrets.
-     *
      * @since 4.25
      */
     public long getRefreshPeriod() {
