@@ -818,13 +818,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         this.fetchMinBytes = fetchMinBytes;
     }
 
-    /**
-     * The maximum amount of data the server should return for a fetch request. This is not an absolute maximum, if the
-     * first message in the first non-empty partition of the fetch is larger than this value, the message will still be
-     * returned to ensure that the consumer can make progress. The maximum message size accepted by the broker is
-     * defined via message.max.bytes (broker config) or max.message.bytes (topic config). Note that the consumer
-     * performs multiple fetches in parallel.
-     */
     public Integer getFetchMaxBytes() {
         return fetchMaxBytes;
     }
@@ -1527,12 +1520,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         this.batchingIntervalMs = batchingIntervalMs;
     }
 
-    /**
-     * Whether Kafka read-process-write exactly-once mode is enabled. On a source endpoint this disables the independent
-     * commit manager; on a producer endpoint it includes source offsets in the Kafka producer transaction.
-     *
-     * @return true when exactly-once mode is enabled
-     */
     public boolean isExactlyOnce() {
         return exactlyOnce;
     }
