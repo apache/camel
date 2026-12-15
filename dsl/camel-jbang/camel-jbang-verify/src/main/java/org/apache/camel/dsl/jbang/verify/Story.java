@@ -309,10 +309,13 @@ final class Story {
         VerifyMessage m = run.violation().message();
         RemoteSend effect = run.violation().effect();
         return switch (property) {
-            case NO_DUPLICATE_EFFECT -> twice(run, m, effect) != null
-                    ? "So " + effect.label() + " gets " + m.name() + " twice, in one call with "
-                      + group(twice(run, m, effect).m()) + "."
-                    : "So " + m.name() + " " + effect.twice() + ".";
+            case NO_DUPLICATE_EFFECT -> {
+                Event.Done done = twice(run, m, effect);
+                yield done != null
+                        ? "So " + effect.label() + " gets " + m.name() + " twice, in one call with " + group(done.m())
+                          + "."
+                        : "So " + m.name() + " " + effect.twice() + ".";
+            }
             case GROUP_COMPLETES -> "So " + group(m) + " was dropped before it was completed.";
             case NO_LOSS -> lossEnding(run, m, effect);
         };
