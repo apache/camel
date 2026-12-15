@@ -200,10 +200,15 @@ public final class CamelUpdate implements Update {
                                                + " to download them",
                         e);
             }
+            // the repositories the releases cannot be listed from, otherwise the ones the download cannot reach
+            List<String> unlisted = releases.unlistedRepositories();
             throw new CamelUpdateException(
                     "Cannot download the Camel upgrade recipes " + gav + ", and the releases of the recipes cannot be"
-                                           + " looked up either" + unreachableMessage(unreachable,
-                                                   RecipesReleases.unreachableRepositories(e)),
+                                           + " looked up either"
+                                           + (unlisted.isEmpty()
+                                                   ? unreachableMessage(unreachable, List.of())
+                                                   : " (the releases cannot be listed from these Maven repositories: "
+                                                     + String.join(", ", unlisted) + ")"),
                     e);
         }
         if (available.isEmpty() && notFound instanceof DownloadException) {

@@ -29,6 +29,8 @@ import java.util.stream.Collectors;
 
 import org.apache.camel.dsl.jbang.core.commands.CamelCommandBaseTestSupport;
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
+import org.apache.camel.dsl.jbang.core.commands.exceptionhandler.CliExecutionExceptionHandler;
+import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
 import org.apache.camel.main.download.DownloadException;
@@ -43,6 +45,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 public class UpdateListTest extends CamelCommandBaseTestSupport {
 
@@ -177,18 +180,47 @@ public class UpdateListTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    public void theSpringBootVersionOfAReleaseOfTheRecipesOnlyIsTheOneOfTheFirstReleaseOfItsMinorRelease() throws Exception {
+        release("camel-upgrade-recipes", "4.14.0.1", Map.of());
+        release("camel-spring-boot-upgrade-recipes", "4.14.0.1", null);
+        springBootOfCamelSpringBoot.put("4.14.0", "3.5.4");
+        // a later patch release, the only one that a repository lists, such as with --repo
+        camelSpringBootVersions.add(new String[] { "4.14.9", null });
+        springBootOfCamelSpringBoot.put("4.14.9", "3.5.16");
+
+        assertThat(command("--json").doCall()).isZero();
+
+        JsonArray rows = (JsonArray) Jsoner.deserialize(printer.getStdout());
+        assertThat(rows.stream().map(JsonObject.class::cast)
+                .filter(r -> "spring-boot".equals(r.getString("runtime")))
+                .map(r -> r.getString("camelVersion") + " " + r.getString("runtimeVersion")))
+                .containsExactly("4.14.0.1 3.5.4");
+    }
+
+    @Test
     public void theReleasesCannotBeListed() throws Exception {
+        // every metadata lookup fails: the failure lists the repositories, without marking the ones that cannot be
+        // reached, and the message has their URLs
         MavenResolutionException cause = new MavenResolutionException("Could not transfer metadata");
-        cause.getRepositories().add("https://user:secret@repo.example.com/secret-token/maven2 (not reachable)");
+        cause.getRepositories().add("https://repo1.maven.org/maven2");
+        cause.getRepositories().add("https://user:secret@repo.example.com:8443/secret-token/maven2?token=secret");
         releasesFailure = new DownloadException(
-                "Cannot resolve available versions in https://user:secret@repo.example.com/secret-token/maven2", cause);
+                "Cannot resolve available versions in " + String.join(", ", cause.getRepositories()), cause);
+        UpdateList command = command("--json");
 
-        assertThat(command("--json").doCall()).isEqualTo(CliExitCode.FAILURE);
+        Throwable failure = catchThrowable(command::doCall);
 
-        assertThat(printer.getStderr())
-                .contains("Cannot list the releases of the Camel upgrade recipes (these Maven repositories cannot be"
-                          + " reached: https://repo.example.com)")
-                .doesNotContain("secret");
+        // a failure without the exception, whose message has the repository URLs
+        assertThat(failure).isInstanceOf(CliException.class).hasNoCause()
+                .hasMessage("Cannot list the releases of the Camel upgrade recipes (the releases cannot be listed from"
+                            + " these Maven repositories: https://repo1.maven.org, https://repo.example.com:8443)");
+        // with --json, an error document on stdout
+        assertThat(new CliExecutionExceptionHandler(new CamelJBangMain().withPrinter(printer)).handle(failure, command))
+                .isEqualTo(CliExitCode.FAILURE);
+        JsonObject error = (JsonObject) Jsoner.deserialize(printer.getStdout().strip());
+        assertThat(error.getString("status")).isEqualTo("error");
+        assertThat(error.getString("message")).startsWith("Cannot list the releases").doesNotContain("secret");
+        assertThat(printer.getStderr()).doesNotContain("secret");
     }
 
     @Test
