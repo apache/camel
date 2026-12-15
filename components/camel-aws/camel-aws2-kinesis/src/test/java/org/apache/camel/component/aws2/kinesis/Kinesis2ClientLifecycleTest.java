@@ -239,6 +239,7 @@ class Kinesis2ClientLifecycleTest {
             configuration.setStreamName("stream");
             configuration.setApplicationName("app");
             configuration.setAmazonKinesisClient(kinesisClient);
+            configuration.setUseKclConsumers(true);
 
             // Provide DynamoDB and CloudWatch clients on the configuration
             DynamoDbAsyncClient providedDynamo = mock(DynamoDbAsyncClient.class);
@@ -246,13 +247,31 @@ class Kinesis2ClientLifecycleTest {
             configuration.setDynamoDbAsyncClient(providedDynamo);
             configuration.setCloudWatchAsyncClient(providedCW);
 
+            // Provide an async Kinesis client so the endpoint exposes one
+            configuration.setAmazonKinesisAsyncClient(mock(KinesisAsyncClient.class));
+
             Kinesis2Endpoint endpoint = new Kinesis2Endpoint("aws2-kinesis:stream", configuration, component);
             endpoint.start();
 
             KclKinesis2Consumer consumer = new KclKinesis2Consumer(endpoint, processor);
 
-            // Consumer was not started, so createdDynamoDbClient and createdCloudWatchClient are null.
-            // doStop() should NOT close the provided clients.
+            // Actually start the consumer so doStart() exercises the auxiliary-client branches
+            consumer.doStart();
+
+            // Because DynamoDB and CloudWatch clients were provided, doStart() must NOT
+            // have created its own — the createdDynamoDbClient / createdCloudWatchClient
+            // fields must remain null.
+            Field createdDynamo = KclKinesis2Consumer.class.getDeclaredField("createdDynamoDbClient");
+            createdDynamo.setAccessible(true);
+            assertNull(createdDynamo.get(consumer),
+                    "createdDynamoDbClient must be null when a DynamoDB client is provided");
+
+            Field createdCW = KclKinesis2Consumer.class.getDeclaredField("createdCloudWatchClient");
+            createdCW.setAccessible(true);
+            assertNull(createdCW.get(consumer),
+                    "createdCloudWatchClient must be null when a CloudWatch client is provided");
+
+            // Stop the consumer — provided clients must NOT be closed
             consumer.doStop();
 
             verify(providedDynamo, never()).close();

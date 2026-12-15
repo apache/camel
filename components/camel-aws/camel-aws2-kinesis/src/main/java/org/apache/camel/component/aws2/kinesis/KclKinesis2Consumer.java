@@ -88,7 +88,8 @@ public class KclKinesis2Consumer extends DefaultConsumer {
 
         if (kinesisAsyncClient == null) {
             throw new IllegalArgumentException(
-                    "KCL consumer requires an async Kinesis client. Provide amazonKinesisAsyncClient on the endpoint.");
+                    "KCL consumer requires an async Kinesis client."
+                                               + " The endpoint should have created one; if this error fires, please report it as a bug.");
         }
         Kinesis2Configuration configuration = getEndpoint().getConfiguration();
         if (ObjectHelper.isEmpty(getEndpoint().getConfiguration().getDynamoDbAsyncClient())) {
