@@ -237,6 +237,7 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The OAuth 2.0 scopes, which set the permissions of the application on
          * the user account, separated by comma. See
