@@ -197,14 +197,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.secretsEngine = secretsEngine;
     }
 
-    /**
-     * How to log in to HashiCorp Vault: token (a fixed token), approle (a role ID and a secret ID), kubernetes (the
-     * service account token of the pod), jwt (a JWT, such as a workload identity token), cert (the TLS client
-     * certificate of the keyStore), aws-iam (the AWS credentials of the application), azure-msi (the Azure managed
-     * identity), gcp-gce (the service account of the Google Compute Engine instance) or gcp-iam (a JWT signed for a
-     * Google service account, with the Google credentials of the application). The token is renewed before it expires,
-     * and the endpoint logs in again when the token can no longer be renewed.
-     */
     public String getAuthentication() {
         return authentication;
     }
@@ -233,9 +225,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.token = token;
     }
 
-    /**
-     * The role ID of the AppRole, for the approle login
-     */
     public String getRoleId() {
         return roleId;
     }
@@ -247,9 +236,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.roleId = roleId;
     }
 
-    /**
-     * The secret ID of the AppRole, for the approle login
-     */
     public String getSecretId() {
         return secretId;
     }
@@ -261,12 +247,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.secretId = secretId;
     }
 
-    /**
-     * The HashiCorp Vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi, gcp-gce and gcp-iam
-     * logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as
-     * the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the
-     * certificate.
-     */
     public String getRole() {
         return role;
     }
@@ -281,10 +261,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.role = role;
     }
 
-    /**
-     * The JWT to log in with, for the jwt and kubernetes logins. For a JWT that is replaced over time, such as a
-     * projected service account token, use jwtFile instead.
-     */
     public String getJwt() {
         return jwt;
     }
@@ -297,10 +273,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.jwt = jwt;
     }
 
-    /**
-     * The file to read the JWT from at every login, for the jwt and kubernetes logins. The kubernetes login reads
-     * /var/run/secrets/kubernetes.io/serviceaccount/token when neither jwt nor jwtFile is set.
-     */
     public String getJwtFile() {
         return jwtFile;
     }
@@ -313,11 +285,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.jwtFile = jwtFile;
     }
 
-    /**
-     * The path the login method is mounted at in HashiCorp Vault (without auth/), when it is not the default path of
-     * the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or gcp (for gcp-gce
-     * and gcp-iam)
-     */
     public String getAuthMountPath() {
         return authMountPath;
     }
@@ -331,11 +298,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.authMountPath = authMountPath;
     }
 
-    /**
-     * The file with the certificates to trust for the TLS connection to HashiCorp Vault, such as the CA certificate of
-     * a private CA: a PKCS12 or JKS trust store, or PEM certificates. When not set, the JVM trusts the certificate as
-     * for any other TLS connection.
-     */
     public String getTrustStore() {
         return trustStore;
     }
@@ -349,9 +311,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.trustStore = trustStore;
     }
 
-    /**
-     * The password of the trust store, when it is a PKCS12 or JKS trust store
-     */
     public String getTrustStorePassword() {
         return trustStorePassword;
     }
@@ -363,11 +322,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.trustStorePassword = trustStorePassword;
     }
 
-    /**
-     * The file with the TLS client certificate and its private key, which the endpoint presents to HashiCorp Vault: for
-     * the cert login, or for a Vault that requires client certificates. A PKCS12 or JKS key store, or PEM with the
-     * certificate and its unencrypted private key, in PKCS#8 or, for an RSA key, in PKCS#1.
-     */
     public String getKeyStore() {
         return keyStore;
     }
@@ -381,9 +335,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.keyStore = keyStore;
     }
 
-    /**
-     * The password of the key store and of its private key, when it is a PKCS12 or JKS key store
-     */
     public String getKeyStorePassword() {
         return keyStorePassword;
     }
@@ -395,12 +346,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.keyStorePassword = keyStorePassword;
     }
 
-    /**
-     * The TLS configuration of the connection to HashiCorp Vault, as a JSSE SSLContextParameters, instead of trustStore
-     * and keyStore: its trust managers verify the certificate of Vault, and its key managers give the client
-     * certificate, for the cert login or for a Vault that requires client certificates. It cannot be set together with
-     * trustStore or keyStore.
-     */
     public SSLContextParameters getSslContextParameters() {
         return sslContextParameters;
     }
@@ -415,10 +360,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.sslContextParameters = sslContextParameters;
     }
 
-    /**
-     * The value of the X-Vault-AWS-IAM-Server-ID header of the aws-iam login, when the AWS login of HashiCorp Vault
-     * requires one (iam_server_id_header_value)
-     */
     public String getAwsIamServerId() {
         return awsIamServerId;
     }
@@ -431,11 +372,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.awsIamServerId = awsIamServerId;
     }
 
-    /**
-     * The AWS region the aws-iam login signs its request for, which must be the region of awsStsEndpoint. When not set:
-     * us-east-1 with the global endpoint, else the region of the AWS SDK default region chain (such as the AWS_REGION
-     * environment variable).
-     */
     public String getAwsRegion() {
         return awsRegion;
     }
@@ -449,10 +385,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.awsRegion = awsRegion;
     }
 
-    /**
-     * The AWS STS endpoint of the aws-iam login, which the AWS login of HashiCorp Vault must accept (its sts_endpoint).
-     * When not set, the global endpoint https://sts.amazonaws.com/.
-     */
     public String getAwsStsEndpoint() {
         return awsStsEndpoint;
     }
@@ -465,10 +397,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.awsStsEndpoint = awsStsEndpoint;
     }
 
-    /**
-     * The resource (audience) of the managed identity token of the azure-msi login, which must be the resource of the
-     * Azure login of HashiCorp Vault
-     */
     public String getAzureResource() {
         return azureResource;
     }
@@ -481,10 +409,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.azureResource = azureResource;
     }
 
-    /**
-     * The client ID of a user-assigned managed identity, for the azure-msi login. When not set, the system-assigned
-     * managed identity.
-     */
     public String getAzureClientId() {
         return azureClientId;
     }
@@ -497,10 +421,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.azureClientId = azureClientId;
     }
 
-    /**
-     * The service account to sign the JWT of the gcp-iam login as: its email address or its unique ID. It can be left
-     * out when the credentials are a service account key, which names its service account.
-     */
     public String getGcpServiceAccountId() {
         return gcpServiceAccountId;
     }
@@ -513,11 +433,6 @@ public class HashicorpVaultConfiguration implements Cloneable {
         this.gcpServiceAccountId = gcpServiceAccountId;
     }
 
-    /**
-     * The file with the Google credentials of the gcp-iam login: a service account key, or an external account
-     * configuration (workload identity federation). When not set, the credentials of the Google default chain
-     * (Application Default Credentials), such as the workload identity of GKE.
-     */
     public String getGcpCredentialsFile() {
         return gcpCredentialsFile;
     }
