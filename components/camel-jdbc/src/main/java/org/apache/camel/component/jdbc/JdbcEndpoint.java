@@ -178,6 +178,11 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return dataSourceName;
     }
 
+    /**
+     * The name of the javax.sql.DataSource to look up in the registry. With the name dataSource or default, when the
+     * registry has no bean of that name, the only DataSource of the registry is used (creating the endpoint fails when
+     * there is none or more than one). Not used when the dataSource option of the component is set.
+     */
     public void setDataSourceName(String dataSourceName) {
         this.dataSourceName = dataSourceName;
     }
@@ -186,6 +191,12 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return readSize;
     }
 
+    /**
+     * The maximum number of rows to read from the java.sql.ResultSet into the List body with outputType=SelectList; the
+     * rows after that are not read. 0 means no limit. It is not used with SelectOne or StreamList, nor for the
+     * generated keys, and it is not passed to the java.sql.Statement: use statement.maxRows to have the database return
+     * fewer rows.
+     */
     public void setReadSize(int readSize) {
         this.readSize = readSize;
     }
@@ -196,7 +207,7 @@ public class JdbcEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * Whether transactions are in use.
+     * Has no effect. To take part in a Spring transaction, use the spring-jdbc component.
      *
      * @deprecated not used: the producer does not read this option. The producer takes part in a Spring transaction
      *             through the connection of the data source with the Spring JDBC component.
@@ -210,6 +221,17 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return resetAutoCommit;
     }
 
+    /**
+     * Whether the producer runs each statement in a transaction of its own on the java.sql.Connection. When true, it
+     * turns off the auto-commit mode of the connection (Connection.setAutoCommit(false)) if it is on, commits after the
+     * statement, or rolls back when it fails, and then restores the auto-commit mode; it also commits when the
+     * connection was not in auto-commit mode. With outputType=StreamList the commit, or the rollback when the exchange
+     * fails, happens when the exchange is done. When false, the producer neither changes the auto-commit mode nor
+     * commits or rolls back: the auto-commit mode of the connection, or a transaction manager (XA or Spring), ends the
+     * transaction. A connection that takes part in a transaction of the connectionStrategy (such as a Spring
+     * transaction with the spring-jdbc component) is always left to its transaction manager. Set it to false also for a
+     * driver that does not support changing the auto-commit mode.
+     */
     public void setResetAutoCommit(boolean resetAutoCommit) {
         this.resetAutoCommit = resetAutoCommit;
     }
@@ -229,6 +251,13 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return parameters;
     }
 
+    /**
+     * Properties to set on each java.sql.Statement (or PreparedStatement) before it runs, by the name of its setter,
+     * for example statement.maxRows (Statement.setMaxRows, the most rows the database returns, 0 = no limit),
+     * statement.fetchSize (Statement.setFetchSize, the number of rows the driver fetches at a time, a hint, 0 = the
+     * driver decides) or statement.queryTimeout (Statement.setQueryTimeout, in seconds, 0 = no limit). A name that is
+     * not a property of the statement is ignored.
+     */
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters;
     }
@@ -237,6 +266,12 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return useJDBC4ColumnNameAndLabelSemantics;
     }
 
+    /**
+     * How to get the column names, which are the keys of the row Maps and the values of the CamelJdbcColumnNames
+     * header. When true, with ResultSetMetaData.getColumnLabel (JDBC 4.0: the alias of the AS clause, or else the
+     * column name). When false, also with getColumnLabel, but falling back to ResultSetMetaData.getColumnName when the
+     * driver throws an SQLException from getColumnLabel.
+     */
     public void setUseJDBC4ColumnNameAndLabelSemantics(boolean useJDBC4ColumnNameAndLabelSemantics) {
         this.useJDBC4ColumnNameAndLabelSemantics = useJDBC4ColumnNameAndLabelSemantics;
     }
@@ -245,6 +280,11 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return prepareStatementStrategy;
     }
 
+    /**
+     * A custom JdbcPrepareStatementStrategy, used with useHeadersAsParameters=true, that turns the query into the SQL
+     * to prepare (the default replaces the named parameters :?name with ? placeholders) and sets the values of its
+     * parameters on the PreparedStatement (the default with PreparedStatement.setObject).
+     */
     public void setPrepareStatementStrategy(JdbcPrepareStatementStrategy prepareStatementStrategy) {
         this.prepareStatementStrategy = prepareStatementStrategy;
     }
@@ -253,6 +293,10 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return allowNamedParameters;
     }
 
+    /**
+     * Whether to replace the named parameters (:?name) of the query with ? placeholders before the PreparedStatement is
+     * created. When false, the query reaches the driver unchanged. Only used with useHeadersAsParameters=true.
+     */
     public void setAllowNamedParameters(boolean allowNamedParameters) {
         this.allowNamedParameters = allowNamedParameters;
     }
@@ -261,6 +305,12 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return useHeadersAsParameters;
     }
 
+    /**
+     * Whether to run the query as a java.sql.PreparedStatement and set the values of its parameters from the message:
+     * the named parameters (:?name) from the Map in the CamelJdbcParameters header, or else from the message headers of
+     * the same names, and plain ? placeholders, in order, only from the CamelJdbcParameters header (a List). When
+     * false, the query runs as a plain java.sql.Statement, without parameters.
+     */
     public void setUseHeadersAsParameters(boolean useHeadersAsParameters) {
         this.useHeadersAsParameters = useHeadersAsParameters;
     }
@@ -269,6 +319,13 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return outputType;
     }
 
+    /**
+     * The body the producer returns for the ResultSet of a select. SelectList: a List with a Map of the column names
+     * and values (or an outputClass bean) per row. SelectOne: the one row (a Map, an outputClass bean, or the value of
+     * its only column), null when there is no row, and an SQLDataException when there is more than one. StreamList: an
+     * Iterator that reads the rows from the open ResultSet, which is closed, with its Statement and Connection, when
+     * the exchange is done.
+     */
     public void setOutputType(JdbcOutputType outputType) {
         this.outputType = outputType;
     }
@@ -277,6 +334,11 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return outputClass;
     }
 
+    /**
+     * The fully qualified name of a class to create for each row instead of a Map, with any outputType. The class is
+     * created with its no-argument constructor, and each column sets the property whose name beanRowMapper maps the
+     * column name to; a column without such a property fails the exchange.
+     */
     public void setOutputClass(String outputClass) {
         this.outputClass = outputClass;
     }
@@ -285,6 +347,11 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return beanRowMapper;
     }
 
+    /**
+     * A custom BeanRowMapper that maps a column name to the name of the outputClass property to set. The default
+     * lower-cases the name, drops underscores and dashes, and upper-cases the letter after them: CUST_ID becomes
+     * custId.
+     */
     public void setBeanRowMapper(BeanRowMapper beanRowMapper) {
         this.beanRowMapper = beanRowMapper;
     }
@@ -293,6 +360,12 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return this.useGetBytesForBlob;
     }
 
+    /**
+     * Whether to read the BLOB columns with ResultSet.getBytes, as a byte[], instead of with ResultSet.getBlob, as a
+     * java.sql.Blob, which can be read only while the connection is open: the producer closes it before the route
+     * continues (with outputType=StreamList when the exchange is done). Some databases, such as Oracle, need it. CLOB
+     * columns are always read as a java.sql.Clob.
+     */
     public void setUseGetBytesForBlob(boolean useGetBytesForBlob) {
         this.useGetBytesForBlob = useGetBytesForBlob;
     }
@@ -301,6 +374,12 @@ public class JdbcEndpoint extends DefaultEndpoint {
         return connectionStrategy;
     }
 
+    /**
+     * A custom ConnectionStrategy that gets the java.sql.Connection from the DataSource (the default calls
+     * DataSource.getConnection()) and tells whether the connection takes part in a transaction: the producer does not
+     * commit or roll back such a connection, and gives it back with ConnectionStrategy.releaseConnection (the default
+     * closes it). Do not set it with the spring-jdbc component, whose strategy takes part in Spring transactions.
+     */
     public void setConnectionStrategy(ConnectionStrategy connectionStrategy) {
         this.connectionStrategy = connectionStrategy;
     }
