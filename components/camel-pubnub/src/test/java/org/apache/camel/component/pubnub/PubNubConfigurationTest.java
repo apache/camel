@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.pubnub;
 
+import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
@@ -59,6 +60,20 @@ public class PubNubConfigurationTest extends CamelTestSupport {
         assertEquals("PUBLISH", endpoint.getConfiguration().getOperation());
         assertEquals("authKey", endpoint.getConfiguration().getAuthKey());
         assertFalse(endpoint.getConfiguration().isSecure());
+    }
+
+    @Test
+    public void startEndpointWithoutUuid() {
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint("pubnub:xxx?subscribeKey=mysubkey", PubNubEndpoint.class));
+        assertTrue(e.getMessage().contains("uuid"));
+    }
+
+    @Test
+    public void startEndpointWithoutSubscribeKey() {
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint("pubnub:xxx?uuid=myuuid", PubNubEndpoint.class));
+        assertTrue(e.getMessage().contains("subscribeKey"));
     }
 
     @Test

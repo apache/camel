@@ -31,6 +31,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.util.ObjectHelper;
 
 /**
  * Send and receive messages over PubNub channels.
@@ -135,6 +136,8 @@ public class PubNubEndpoint extends DefaultEndpoint {
     }
 
     private PubNub getInstance() throws PubNubException {
+        ObjectHelper.notNullOrEmpty(configuration.getUuid(), "uuid");
+        ObjectHelper.notNullOrEmpty(configuration.getSubscribeKey(), "subscribeKey");
         PNConfiguration.Builder builder
                 = PNConfiguration.builder(new UserId(configuration.getUuid()), configuration.getSubscribeKey())
                         .secure(configuration.isSecure());
