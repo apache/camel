@@ -2376,6 +2376,9 @@ Google Calendar sync-token API, which reads one page per poll by design.
 `methodName` was not configured (due to `ObjectHelper.isNotEmpty(boolean)` always returning `true`
 for a Boolean). It now returns `null` when either option is absent, matching the documented contract.
 
+`GoogleCalendarStreamEndpoint.getServiceUrl()` likewise now returns `null` when `user` is not
+configured.
+
 === camel-mongodb - consumer validation, writeConcern, findDistinct, the change stream token and dynamic indexes
 
 * A tailable consumer (the default `consumerType`) now fails to start without `tailTrackIncreasingField`, and with
