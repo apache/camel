@@ -264,33 +264,27 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
                          + "leaving the new version pending");
                 return;
             }
-            if (reload != null) {
-                // Do not issue another expensive full-context reload after the retry budget is exhausted. The
-                // versions map is deliberately not advanced, so the new Vault version remains pending.
-                if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
-                    return;
-                }
-                lastReloadTime = Instant.now();
-                if (!reload(reload)) {
-                    failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
-                    if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
-                        LOG.error("The HashiCorp Vault secret refresh retry limit of {} failed reload attempts was reached. "
-                                  + "The new version remains pending; restart CamelContext after correcting the cause.",
-                                SecretRotationRetryPolicy.getMaxReloadAttempts());
-                    } else if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
-                        LOG.warn("Reloading CamelContext after an update of Hashicorp Vault secrets failed "
-                                 + "(consecutive attempt {}). The detected update remains pending and will be retried "
-                                 + "on the next refresh cycle.",
-                                failedReloads);
-                    }
-                    return;
-                }
-                failedReloads = 0;
-            } else {
-                LOG.warn("A Hashicorp Vault secret update was detected but no ContextReloadStrategy is available; "
-                         + "keeping it pending");
+            // Do not issue another expensive full-context reload after the retry budget is exhausted. The
+            // versions map is deliberately not advanced, so the new Vault version remains pending.
+            if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
                 return;
             }
+            lastReloadTime = Instant.now();
+            if (!reload(reload)) {
+                failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
+                if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+                    LOG.error("The HashiCorp Vault secret refresh retry limit of {} failed reload attempts was reached. "
+                              + "The new version remains pending; restart CamelContext after correcting the cause.",
+                            SecretRotationRetryPolicy.getMaxReloadAttempts());
+                } else if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
+                    LOG.warn("Reloading CamelContext after an update of Hashicorp Vault secrets failed "
+                             + "(consecutive attempt {}). The detected update remains pending and will be retried "
+                             + "on the next refresh cycle.",
+                            failedReloads);
+                }
+                return;
+            }
+            failedReloads = 0;
         }
         versionsMap.putAll(newVersions);
     }

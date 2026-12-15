@@ -2504,6 +2504,9 @@ deleted, an Event Hubs checkpoint or Kafka offset is not advanced, and a Pub/Sub
 correcting the failure, restart the CamelContext to re-arm refresh retries. See the security guide for provider-specific
 notification and checkpoint behavior.
 
+For IBM Secrets Manager, the Event Streams refresh consumer now disables Kafka auto-commit (`enable.auto.commit=false`) and commits offsets manually after each successfully processed record. This replaces the previous auto-commit behavior. When a secret refresh reload fails, the affected
+offset is left uncommitted and the consumer seeks back to that record for retry.
+
 === camel-box - the sslContextParameters option is used
 
 The `sslContextParameters` option of the box component and endpoint was never read, so the connections to Box always

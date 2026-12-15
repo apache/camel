@@ -49,6 +49,10 @@ public interface ReloadStrategy extends StaticService, CamelContextAware {
      * before and after the reload. Implementations that serialize reloads should override this method and return the
      * result of the reload performed under their serialization lock. This avoids one concurrent reload's failure being
      * attributed to another caller.
+     * <p>
+     * The default implementation synchronizes on this strategy instance; it is not a shared or global lock.
+     * Implementations that already use an internal lock, or require a different serialization policy, should override
+     * this method and perform the reload and success check under their own lock.
      *
      * @param  source source that triggers the reloading.
      * @return        {@code true} when this invocation completed successfully; {@code false} otherwise.

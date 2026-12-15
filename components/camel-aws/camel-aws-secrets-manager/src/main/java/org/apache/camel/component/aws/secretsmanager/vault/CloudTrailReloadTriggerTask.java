@@ -556,33 +556,27 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
                          + "leaving the CloudTrail update pending");
                 return;
             }
-            if (reload != null) {
-                // Once the retry limit is reached, do not issue another expensive full-context reload. markSeen is
-                // deliberately not run, so CloudTrail events and SQS notifications remain pending for task restart.
-                if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
-                    return;
-                }
-                lastReloadTime = Instant.now();
-                if (!reload(reload)) {
-                    failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
-                    if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
-                        LOG.error("The AWS secret refresh retry limit of {} failed reload attempts was reached. "
-                                  + "The update remains pending; restart CamelContext after correcting the cause.",
-                                SecretRotationRetryPolicy.getMaxReloadAttempts());
-                    } else if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
-                        LOG.warn("Reloading CamelContext after an update of AWS secrets failed "
-                                 + "(consecutive attempt {}). The detected update remains pending and will be retried "
-                                 + "on the next refresh cycle.",
-                                failedReloads);
-                    }
-                    return;
-                }
-                failedReloads = 0;
-            } else {
-                LOG.warn("A AWS secret update was detected but no ContextReloadStrategy is available; "
-                         + "keeping it pending");
+            // Once the retry limit is reached, do not issue another expensive full-context reload. markSeen is
+            // deliberately not run, so CloudTrail events and SQS notifications remain pending for task restart.
+            if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
                 return;
             }
+            lastReloadTime = Instant.now();
+            if (!reload(reload)) {
+                failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
+                if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+                    LOG.error("The AWS secret refresh retry limit of {} failed reload attempts was reached. "
+                              + "The update remains pending; restart CamelContext after correcting the cause.",
+                            SecretRotationRetryPolicy.getMaxReloadAttempts());
+                } else if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
+                    LOG.warn("Reloading CamelContext after an update of AWS secrets failed "
+                             + "(consecutive attempt {}). The detected update remains pending and will be retried "
+                             + "on the next refresh cycle.",
+                            failedReloads);
+                }
+                return;
+            }
+            failedReloads = 0;
         }
         if (markSeen != null) {
             markSeen.run();
