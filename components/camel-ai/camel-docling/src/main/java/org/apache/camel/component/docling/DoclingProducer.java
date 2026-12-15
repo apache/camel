@@ -1964,15 +1964,22 @@ public class DoclingProducer extends DefaultProducer {
                                       + " header to specify an output directory.");
             }
 
-            // Warn when the input came from a temp file and the output would be placed next to it,
+            // Fail early when the input came from a temp file and the output would be placed next to it,
             // because the temp input directory is deleted when the exchange completes.
             if (!configuration.isContentInBody() && !useHeaderOutputDir
                     && Boolean.TRUE.equals(exchange.getProperty(TEMP_INPUT_PROPERTY, Boolean.class))) {
-                LOG.warn("contentInBody=false with a temp input (String/byte[]/InputStream body): "
-                         + "the output file will be placed next to the temp input file, which is deleted "
-                         + "when the exchange completes. Use contentInBody=true or set the {} header.",
-                        DoclingHeaders.OUTPUT_FILE_PATH);
+                throw new IOException(
+                        "contentInBody=false with a temp input (String/byte[]/InputStream body): "
+                                      + "the output file would be placed next to the temp input file, which is deleted "
+                                      + "when the exchange completes. "
+                                      + "Either set contentInBody=true to get the content in the message body, "
+                                      + "or use the " + DoclingHeaders.OUTPUT_FILE_PATH
+                                      + " header to specify an output directory.");
             }
+
+            // Remove the temp-input marker so a later call on the same exchange with a File body
+            // does not see a stale value.
+            exchange.removeProperty(TEMP_INPUT_PROPERTY);
 
             List<String> command = buildDoclingCommand(inputPath, outputFormat, exchange, tempOutputDir.toString());
 
@@ -2024,10 +2031,11 @@ public class DoclingProducer extends DefaultProducer {
             boolean finished = process.waitFor(configuration.getProcessTimeout(), TimeUnit.MILLISECONDS);
 
             if (!finished) {
-                // Kill the process tree before joining the reader threads: a hung process keeps
-                // stdout/stderr open, so joining first would block for the full join timeout.
+                // Capture descendants before destroying the parent; once the parent is dead its
+                // children are reparented to init and no longer appear as descendants.
+                List<ProcessHandle> kids = process.descendants().toList();
                 process.destroyForcibly();
-                process.descendants().forEach(ProcessHandle::destroyForcibly);
+                kids.forEach(ProcessHandle::destroyForcibly);
             }
 
             // Wait for stream readers to finish (with a bounded wait to avoid hanging).

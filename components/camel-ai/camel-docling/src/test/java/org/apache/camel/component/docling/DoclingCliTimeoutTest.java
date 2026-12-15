@@ -17,11 +17,14 @@
 package org.apache.camel.component.docling;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.builder.RouteBuilder;
@@ -33,6 +36,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 /**
  * Verifies the timeout-and-kill ordering fix: {@code destroyForcibly()} must run <em>before</em> joining the stream
@@ -64,27 +68,30 @@ class DoclingCliTimeoutTest extends CamelTestSupport {
     // --------------------------------------------------- timeout kill-before-join
 
     @Test
-    void timeoutKillsProcessBeforeJoiningReaderThreads() throws Exception {
-        // A script that sleeps forever; the producer timeout is 2 seconds.
-        // Before the fix, the joins (5 s each) ran before destroyForcibly,
-        // so the method would take >= 12 seconds. With the fix it should return in well under 10 s.
+    void timeoutKillsProcessTree() throws Exception {
+        // A script that forks a long sleep, records its PID, and waits.
+        // After the timeout the producer kills the process tree; we verify the sleep is dead.
+        Path pidFile = tempDir.resolve("sleep.pid");
         Path script = createScript("slow.sh",
-                "#!/bin/bash\nsleep 300\n");
+                "#!/bin/bash\n"
+                                              + "sleep 300 & echo $! > \"" + pidFile + "\"; wait\n");
 
         Path inputFile = tempDir.resolve("input.pdf");
         Files.writeString(inputFile, "dummy");
 
-        long start = System.currentTimeMillis();
         assertThatThrownBy(() -> template.requestBody("direct:timeout", inputFile.toString()))
                 .isInstanceOf(CamelExecutionException.class)
                 .cause()
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("timed out");
-        long elapsed = System.currentTimeMillis() - start;
 
-        // With the fix the total wall time should be roughly processTimeout (2 s) + join (5 s) + overhead,
-        // well under 15 seconds. Before the fix it was processTimeout + 2×join + overhead ≈ 12+ seconds.
-        assertThat(elapsed).isLessThan(15_000L);
+        // The PID file must exist (the script ran far enough to fork)
+        assertThat(pidFile).exists();
+        long sleepPid = Long.parseLong(Files.readString(pidFile).trim());
+
+        // Verify the child process (sleep 300) was killed by the fix
+        await().atMost(5, TimeUnit.SECONDS)
+                .until(() -> ProcessHandle.of(sleepPid).map(h -> !h.isAlive()).orElse(true));
     }
 
     // ------------------------------------------------- header output path + workingDirectory
@@ -104,7 +111,7 @@ class DoclingCliTimeoutTest extends CamelTestSupport {
         String result = template.requestBodyAndHeaders(
                 "direct:header-output",
                 inputFile.toString(),
-                java.util.Map.of(
+                Map.of(
                         DoclingHeaders.OUTPUT_FILE_PATH, relativeOutputDir,
                         DoclingHeaders.INPUT_FILE_PATH, inputFile.toString()),
                 String.class);
@@ -125,6 +132,23 @@ class DoclingCliTimeoutTest extends CamelTestSupport {
                 .hasMessageContaining("Cannot use contentInBody=false with URL input");
     }
 
+    // ------------------------------------------------- temp-input data-loss prevention
+
+    @Test
+    void tempInputWithContentInBodyFalseFailsBeforeProcessStart() {
+        // When the body is a String/byte[]/InputStream, the input is written to a temp file
+        // that is deleted when the exchange completes. With contentInBody=false and no header
+        // output directory, the output would be placed next to the temp file and then deleted.
+        // The fix throws early to prevent silent data loss.
+        byte[] body = "dummy content".getBytes(StandardCharsets.UTF_8);
+
+        assertThatThrownBy(() -> template.requestBody("direct:no-content-in-body-bytes", body))
+                .isInstanceOf(CamelExecutionException.class)
+                .cause()
+                .isInstanceOf(IOException.class)
+                .hasMessageContaining("contentInBody=false with a temp input");
+    }
+
     // ----------------------------------------------- header output + contentInBody=false
 
     @Test
@@ -141,7 +165,7 @@ class DoclingCliTimeoutTest extends CamelTestSupport {
         String result = template.requestBodyAndHeaders(
                 "direct:header-output-no-content",
                 inputFile.toString(),
-                java.util.Map.of(
+                Map.of(
                         DoclingHeaders.OUTPUT_FILE_PATH, relativeOutputDir,
                         DoclingHeaders.INPUT_FILE_PATH, inputFile.toString()),
                 String.class);
@@ -191,6 +215,11 @@ class DoclingCliTimeoutTest extends CamelTestSupport {
                         .to("docling:convert?operation=CONVERT_TO_MARKDOWN"
                             + "&contentInBody=false"
                             + "&allowUrlSource=true"
+                            + "&doclingCommand=" + slowScript);
+
+                from("direct:no-content-in-body-bytes")
+                        .to("docling:convert?operation=CONVERT_TO_MARKDOWN"
+                            + "&contentInBody=false"
                             + "&doclingCommand=" + slowScript);
 
                 from("direct:header-output-no-content")
