@@ -478,7 +478,7 @@ public interface JmsComponentBuilderFactory {
          * queue. If this option is false, and you stop the JMS route, then
          * messages may be rejected. In this case, the JMS broker would have to
          * attempt redeliveries, which yet again may be rejected, and eventually
-         * the message may be moved at a dead letter queue on the JMS broker. To
+         * the message may be moved to a dead letter queue on the JMS broker. To
          * avoid this, it's recommended to enable this option.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
@@ -1694,7 +1694,7 @@ public interface JmsComponentBuilderFactory {
         
         /**
          * When sending, specifies whether message IDs should be added. This is
-         * just a hint to the JMS Broker. If the JMS provider accepts this hint,
+         * just a hint to the JMS broker. If the JMS provider accepts this hint,
          * these messages must have the message ID set to null; if the provider
          * ignores the hint, the message ID must be set to its normal unique
          * value.
@@ -1734,7 +1734,7 @@ public interface JmsComponentBuilderFactory {
         
         /**
          * Specifies whether timestamps should be enabled by default on sending
-         * messages. This is just a hint to the JMS Broker. If the JMS provider
+         * messages. This is just a hint to the JMS broker. If the JMS provider
          * accepts this hint, these messages must have the timestamp set to
          * zero; if the provider ignores the hint, the timestamp must be set to
          * its normal value.
