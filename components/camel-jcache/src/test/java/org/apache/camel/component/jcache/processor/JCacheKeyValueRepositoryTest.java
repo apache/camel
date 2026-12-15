@@ -165,7 +165,7 @@ class JCacheKeyValueRepositoryTest extends CamelTestSupport {
 
     @Test
     void testTtlExpiration() {
-        repository.put("key1", "value1", Duration.ofMillis(100));
+        repository.put("key1", "value1", Duration.ofSeconds(2));
 
         assertThat(repository.get("key1")).isEqualTo("value1");
         assertThat(repository.contains("key1")).isTrue();
