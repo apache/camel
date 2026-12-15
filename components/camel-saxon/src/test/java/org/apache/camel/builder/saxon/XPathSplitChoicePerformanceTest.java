@@ -56,7 +56,7 @@ public class XPathSplitChoicePerformanceTest extends CamelTestSupport {
     private final StopWatch watch = new StopWatch();
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         createDataFile(LOG, size);
     }
 

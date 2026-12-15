@@ -857,6 +857,20 @@ camel run my-route.yaml --observe
 camel cmd span my-route
 ----
 
+=== Tokenizer EIP and camel-langchain4j-tokenizer - deprecated
+
+The xref:components:eips:tokenizer-eip.adoc[Tokenizer EIP] (`.tokenize(tokenizer()...)` in Java, `tokenizer` in XML
+and YAML) and the `camel-langchain4j-tokenizer` module are deprecated, and will be removed in a future release. Use
+the new Chunk EIP (`.chunk(chunker()...)` in Java, `chunker` in XML and YAML) of the new `camel-langchain4j-chunker`
+module instead, which packs the parts of the text into segments of at most `maxSegmentSize` with an overlap, and can
+parse documents such as PDF files. The page of the Chunk EIP has a migration table.
+
+Routes that use the Tokenizer EIP keep working, with the same results. The implementation of the Tokenizer EIP moved,
+in the same package, to `camel-langchain4j-chunker`, and `camel-langchain4j-tokenizer` is now an empty module that
+depends on `camel-langchain4j-chunker`: either dependency runs the Tokenizer EIP. The Tokenizer EIP still needs the
+LangChain4j module of its `tokenizerType` (`langchain4j-open-ai`, `langchain4j-azure-open-ai` or
+`langchain4j-community-dashscope`) when it sets a `modelName`.
+
 === camel-azure-schema-registry - deprecated
 
 The `camel-azure-schema-registry` component is deprecated, and will be removed in a future release. Its only class,
@@ -2901,3 +2915,9 @@ on host port `8080`. This means they can run at the same time as each other and 
 * pulsar: the admin (HTTP) port is on host port `8089` (was `8080`)
 
 The port inside the container is still `8080`. Use the new host port to connect to these services from the host.
+
+=== camel-hazelcast - upgraded Hazelcast from 5.4.0 to 5.7.0
+
+Since Hazelcast 5.5, the CP Subsystem (`IAtomicLong`, `FencedLock`, etc.) is an Enterprise feature,
+so application code using CP structures on the same `HazelcastInstance` with Hazelcast Community Edition will now fail.
+Running cluster members of different minor versions during a rolling upgrade is also an Enterprise-only feature.

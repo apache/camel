@@ -1491,7 +1491,7 @@ public class XmlSignatureTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         setUpKeys("RSA", 1024);
     }
 

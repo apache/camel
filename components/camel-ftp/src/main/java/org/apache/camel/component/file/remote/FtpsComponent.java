@@ -101,6 +101,9 @@ public class FtpsComponent extends FtpComponent implements SSLContextParametersA
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether an ftps endpoint without sslContextParameters uses the global SSL context parameters of the CamelContext.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

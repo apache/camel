@@ -37,12 +37,12 @@ class NettyHttpBasicAuthConstraintRolesTest extends BaseNettyTestSupport {
     private static final String GUEST = "Basic Z3Vlc3Q6c2VjcmV0";
 
     @Override
-    protected void doPreSetup() {
+    protected void setupResources() {
         System.setProperty("java.security.auth.login.config", "src/test/resources/myjaas.config");
     }
 
     @Override
-    protected void doPostTearDown() {
+    protected void cleanupResources() {
         System.clearProperty("java.security.auth.login.config");
     }
 

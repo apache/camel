@@ -72,7 +72,7 @@ class ThriftProducerClientAuthenticationTest extends CamelTestSupport {
 
     @Override
     @SuppressWarnings({ "unchecked", "rawtypes" })
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         // Build an SSLContext that knows the server's key (for TLS) and the trust store (to verify client certs)
         char[] password = SECURITY_STORE_PASSWORD.toCharArray();
 

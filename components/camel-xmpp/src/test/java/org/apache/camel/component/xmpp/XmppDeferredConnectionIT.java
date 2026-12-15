@@ -39,8 +39,8 @@ public class XmppDeferredConnectionIT extends XmppBaseContainerTest {
      * Ensures that the XMPP server instance is created and 'stopped' before the camel routes are initialized
      */
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         try {
             xmppServer.start();
 

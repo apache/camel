@@ -46,7 +46,7 @@ public abstract class JmsExclusiveTestSupport extends JmsCommonTestSupport {
      * Set up the Broker
      */
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         preTestCleanup();
         loadTestProperties();
 

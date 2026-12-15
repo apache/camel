@@ -807,10 +807,9 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
 
     /**
      * Whether to eager validate that broker host:port is valid and can be DNS resolved to known host during starting
-     * this consumer. If the validation fails, then an exception is thrown, which makes Camel fail fast.
-     *
-     * Disabling this will postpone the validation after the consumer is started, and Camel will keep re-connecting in
-     * case of validation or DNS resolution error.
+     * this consumer. If the validation fails, then an exception is thrown, which makes Camel fail fast. Disabling this
+     * will postpone the validation after the consumer is started, and Camel will keep re-connecting in case of
+     * validation or DNS resolution error.
      */
     public void setPreValidateHostAndPort(boolean preValidateHostAndPort) {
         this.preValidateHostAndPort = preValidateHostAndPort;
@@ -846,9 +845,7 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
 
     /**
      * URL of the Kafka brokers to use. The format is host1:port1,host2:port2, and the list can be a subset of brokers
-     * or a VIP pointing to a subset of brokers.
-     * <p/>
-     * This option is known as <tt>bootstrap.servers</tt> in the Kafka documentation.
+     * or a VIP pointing to a subset of brokers. This option is known as bootstrap.servers in the Kafka documentation.
      */
     public void setBrokers(String brokers) {
         this.brokers = brokers;
@@ -1083,9 +1080,7 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
      * are evaluated in order, and the first rule that matches a principal name is used to map it to a short name. Any
      * later rules in the list are ignored. By default, principal names made of a username, a hostname and a Kerberos
      * realm are mapped to the username. For more details on the format, please see the Security Authorization and ACLs
-     * documentation (at the Apache Kafka project website).
-     *
-     * Multiple values can be separated by comma
+     * documentation (at the Apache Kafka project website). Multiple values can be separated by comma
      */
     public void setKerberosPrincipalToLocalRules(String kerberosPrincipalToLocalRules) {
         this.kerberosPrincipalToLocalRules = kerberosPrincipalToLocalRules;
@@ -1221,8 +1216,8 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
     }
 
     /**
-     * The Simple Authentication and Security Layer (SASL) Mechanism used. For the valid values see <a href=
-     * "http://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml">http://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml</a>
+     * The Simple Authentication and Security Layer (SASL) Mechanism used. For the valid values see
+     * http://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml
      */
     public void setSaslMechanism(String saslMechanism) {
         this.saslMechanism = saslMechanism;
@@ -1234,7 +1229,7 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
 
     /**
      * Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule
-     * required username="USERNAME" password="PASSWORD";
+     * required username=USERNAME password=PASSWORD;
      */
     public void setSaslJaasConfig(String saslJaasConfig) {
         this.saslJaasConfig = saslJaasConfig;
@@ -1246,15 +1241,9 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
 
     /**
      * Simplified authentication type to use. This provides an easier way to configure Kafka authentication without
-     * manually setting securityProtocol, saslMechanism, and saslJaasConfig.
-     * <p>
-     * When set, the appropriate security settings are automatically derived based on the authentication type. This is
-     * optional - you can still use the traditional approach with explicit securityProtocol, saslMechanism, and
-     * saslJaasConfig properties.
-     * </p>
-     * <p>
-     * Supported values: NONE, PLAIN, SCRAM_SHA_256, SCRAM_SHA_512, SSL, OAUTH, AWS_MSK_IAM, KERBEROS
-     * </p>
+     * manually setting securityProtocol, saslMechanism, and saslJaasConfig. When set, the appropriate security settings
+     * are automatically derived. Note: This is optional. You can still use the traditional approach with explicit
+     * securityProtocol, saslMechanism, and saslJaasConfig properties.
      *
      * @param saslAuthType the authentication type to use
      */
@@ -1356,10 +1345,10 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
     }
 
     /**
-     * SSL configuration using a Camel {@link SSLContextParameters} object. When configured, Camel uses its own SSL
-     * engine factory and the SSL context from these parameters for Kafka TLS connections. This takes precedence over
-     * the Kafka SSL endpoint options and `ssl.*` additional properties. The sslEndpointAlgorithm option still controls
-     * broker hostname verification.
+     * SSL configuration using a Camel SSLContextParameters object. When configured, Camel creates Kafka TLS engines
+     * with its own SslEngineFactory and this SSL context. It takes precedence over the other SSL endpoint options and
+     * additionalProperties entries whose names start with ssl.; only sslEndpointAlgorithm remains applicable for broker
+     * hostname verification.
      */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
@@ -1550,7 +1539,7 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
     }
 
     /**
-     * To use a custom HeaderFilterStrategy to filter header to and from the Camel message.
+     * To use a custom HeaderFilterStrategy to filter header to and from Camel message.
      */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
@@ -1562,7 +1551,7 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
     }
 
     /**
-     * Sets custom KafkaHeaderDeserializer for deserialization kafka headers values to camel headers values.
+     * To use a custom KafkaHeaderDeserializer to deserialize kafka headers values
      *
      * @param headerDeserializer custom kafka header deserializer to be used
      */
@@ -1573,12 +1562,13 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
     /**
      * Sets additional properties for either kafka consumer or kafka producer in case they can't be set directly on the
      * camel configurations (e.g.: new Kafka properties that are not reflected yet in Camel configurations), the
-     * properties have to be prefixed with `additionalProperties.`., e.g.:
-     * `additionalProperties.transactional.id=12345&additionalProperties.schema.registry.url=http://localhost:8811/avro`.
-     * If the properties are set in the `application.properties` file, they must be prefixed with
-     * `camel.component.kafka.additional-properties` (`camel.component.kafka-share.additional-properties` for the Kafka
-     * Share component) and the property enclosed in square brackets, like this example:
-     * `camel.component.kafka.additional-properties[delivery.timeout.ms]=15000`.
+     * properties have to be prefixed with additionalProperties., e.g.:
+     * additionalProperties.transactional.id=12345&amp;additionalProperties.schema.registry.url=http://localhost:8811/avro.
+     * If the properties are set in the application.properties file, they must be prefixed with
+     * camel.component.kafka.additional-properties (camel.component.kafka-share.additional-properties for the Kafka
+     * Share component) followed by the property name enclosed in square brackets, for example the delivery.timeout.ms
+     * property in square brackets. When sslContextParameters is configured, additional properties whose names start
+     * with ssl. are ignored because that SSL context configures the complete TLS engine.
      */
     public void setAdditionalProperties(Map<String, Object> additionalProperties) {
         this.additionalProperties = additionalProperties;

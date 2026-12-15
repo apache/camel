@@ -27,7 +27,7 @@ public class AvroNettySpringProducerTest extends AvroNettyProducerTest {
     private AbstractApplicationContext applicationContext;
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         IOHelper.close(applicationContext);
     }
 

@@ -126,6 +126,10 @@ public class SpiffeEndpoint extends DefaultEndpoint {
         return label;
     }
 
+    /**
+     * Free text to tell several spiffe endpoints apart, for example spiffe:mint and spiffe:verify. The component does
+     * not use the value.
+     */
     public void setLabel(String label) {
         this.label = label;
     }

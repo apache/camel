@@ -152,7 +152,10 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
     }
 
     /**
-     * Sets the known_hosts file, so that the SFTP endpoint can do host key verification.
+     * Sets the known_hosts file, so that the SFTP endpoint can do host key verification. When several of
+     * knownHostsFile, knownHostsUri and knownHosts are set, only one is used: the sftp component uses knownHostsFile,
+     * otherwise knownHosts, otherwise knownHostsUri; the mina-sftp component uses knownHosts, otherwise knownHostsUri,
+     * otherwise knownHostsFile.
      */
     public void setKnownHostsFile(String knownHostsFile) {
         this.knownHostsFile = knownHostsFile;
@@ -164,7 +167,7 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
 
     /**
      * Sets the known_hosts file (loaded from classpath by default), so that the SFTP endpoint can do host key
-     * verification.
+     * verification. See knownHostsFile for when several known hosts options are set.
      */
     public void setKnownHostsUri(String knownHostsUri) {
         this.knownHostsUri = knownHostsUri;
@@ -174,6 +177,10 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return useUserKnownHostsFile;
     }
 
+    /**
+     * If knownHostsFile has not been explicitly configured, then use the host file from
+     * System.getProperty(user.home)/.ssh/known_hosts
+     */
     public void setUseUserKnownHostsFile(boolean useUserKnownHostsFile) {
         this.useUserKnownHostsFile = useUserKnownHostsFile;
     }
@@ -182,6 +189,10 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return autoCreateKnownHostsFile;
     }
 
+    /**
+     * If knownHostsFile does not exist, then attempt to auto-create the path and file (beware that the file will be
+     * created by the current user of the running Java process, which may not have file permission).
+     */
     public void setAutoCreateKnownHostsFile(boolean autoCreateKnownHostsFile) {
         this.autoCreateKnownHostsFile = autoCreateKnownHostsFile;
     }
@@ -191,7 +202,8 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
     }
 
     /**
-     * Sets the known_hosts from the byte array, so that the SFTP endpoint can do host key verification.
+     * Sets the known_hosts from the byte array, so that the SFTP endpoint can do host key verification. See
+     * knownHostsFile for when several known hosts options are set.
      */
     public void setKnownHosts(byte[] knownHosts) {
         this.knownHosts = knownHosts;
@@ -202,7 +214,8 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
     }
 
     /**
-     * Sets whether to use strict host key checking.
+     * Sets whether to use strict host key checking. Setting this to 'no' (the default) disables host key verification
+     * and makes SFTP connections vulnerable to man-in-the-middle attacks. Use 'yes' in production environments.
      */
     public void setStrictHostKeyChecking(String strictHostKeyChecking) {
         this.strictHostKeyChecking = strictHostKeyChecking;
@@ -212,6 +225,9 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return privateKeyFile;
     }
 
+    /**
+     * The private key file, for public key authentication.
+     */
     public void setPrivateKeyFile(String privateKeyFile) {
         this.privateKeyFile = privateKeyFile;
     }
@@ -220,6 +236,9 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return privateKeyUri;
     }
 
+    /**
+     * The private key (loaded from classpath by default), for public key authentication.
+     */
     public void setPrivateKeyUri(String privateKeyUri) {
         this.privateKeyUri = privateKeyUri;
     }
@@ -228,6 +247,9 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return privateKey;
     }
 
+    /**
+     * The private key as a byte array, for public key authentication.
+     */
     public void setPrivateKey(byte[] privateKey) {
         this.privateKey = privateKey;
     }
@@ -236,6 +258,10 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return privateKeyPassphrase;
     }
 
+    /**
+     * The passphrase of the private key of privateKeyFile, privateKeyUri or privateKey, when the private key is
+     * encrypted.
+     */
     public void setPrivateKeyPassphrase(String privateKeyFilePassphrase) {
         this.privateKeyPassphrase = privateKeyFilePassphrase;
     }
@@ -277,6 +303,9 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return keyPair;
     }
 
+    /**
+     * A key pair of the public and private key, for public key authentication.
+     */
     public void setKeyPair(KeyPair keyPair) {
         this.keyPair = keyPair;
     }
@@ -285,6 +314,11 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return serverAliveInterval;
     }
 
+    /**
+     * The interval in milliseconds for sending keep-alive messages to the server. 0 (the default) turns it off; for
+     * sftp, soTimeout then applies instead. For sftp, JSch sends a keep-alive message when the server sent nothing
+     * during this interval. For mina-sftp, a keep-alive message is sent at each interval.
+     */
     public void setServerAliveInterval(int serverAliveInterval) {
         this.serverAliveInterval = serverAliveInterval;
     }
@@ -293,6 +327,11 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return serverAliveCountMax;
     }
 
+    /**
+     * The number of keep-alive messages that may be sent without receiving anything back from the server. When this
+     * number is reached, the connection is closed. For mina-sftp, it only applies when serverAliveInterval is greater
+     * than 0, and 0 means no limit.
+     */
     public void setServerAliveCountMax(int serverAliveCountMax) {
         this.serverAliveCountMax = serverAliveCountMax;
     }
@@ -301,6 +340,9 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return chmod;
     }
 
+    /**
+     * The permissions to set on each file that the producer uploads, as an octal number, for example 640.
+     */
     public void setChmod(String chmod) {
         this.chmod = chmod;
     }
@@ -309,6 +351,9 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return chmodDirectory;
     }
 
+    /**
+     * The permissions to set on each directory that Camel creates on the server, as an octal number, for example 750.
+     */
     public void setChmodDirectory(String chmodDirectory) {
         this.chmodDirectory = chmodDirectory;
     }
@@ -317,6 +362,11 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return compression;
     }
 
+    /**
+     * Whether to compress the data with zlib, if the server supports it. 0 (the default) turns compression off. For
+     * sftp, the value is the compression level, from 1 (fastest) to 9 (best compression), and another value fails when
+     * the endpoint is created. The mina-sftp component ignores the level: any value greater than 0 enables compression.
+     */
     public void setCompression(int compression) {
         this.compression = compression;
     }
@@ -325,6 +375,10 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return preferredAuthentications;
     }
 
+    /**
+     * The authentication methods to try, as a comma-separated list in order of preference, for example
+     * publickey,password. When not set, the default list of the SSH library is used.
+     */
     public void setPreferredAuthentications(String pAuthentications) {
         this.preferredAuthentications = pAuthentications;
     }
@@ -333,6 +387,10 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return publicKeyAcceptedAlgorithms;
     }
 
+    /**
+     * The public key algorithms that are accepted for public key authentication, as a comma-separated list. When not
+     * set, the default list of the SSH library is used.
+     */
     public void setPublicKeyAcceptedAlgorithms(String publicKeyAcceptedAlgorithms) {
         this.publicKeyAcceptedAlgorithms = publicKeyAcceptedAlgorithms;
     }
@@ -341,6 +399,9 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return filenameEncoding;
     }
 
+    /**
+     * The character encoding of the file names on the server, such as UTF-8 (the default).
+     */
     public void setFilenameEncoding(String filenameEncoding) {
         this.filenameEncoding = filenameEncoding;
     }
@@ -349,6 +410,10 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return bindAddress;
     }
 
+    /**
+     * The address (host name or IP address) of the local network interface that the connection binds to. The mina-sftp
+     * component also accepts a local port, as host:port.
+     */
     public void setBindAddress(String bindAddress) {
         this.bindAddress = bindAddress;
     }
@@ -357,6 +422,11 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
         return bulkRequests;
     }
 
+    /**
+     * For sftp, the number of requests that JSch may have outstanding at any one time during a file transfer (the JSch
+     * default is 16). Increasing this value may slightly improve the transfer speed, but uses more memory. The
+     * mina-sftp component turns it into a buffer size of this number times 32 KB.
+     */
     public void setBulkRequests(Integer bulkRequests) {
         this.bulkRequests = bulkRequests;
     }

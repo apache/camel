@@ -52,7 +52,7 @@ class AzureStorageQueueCloudEventDataTypeTransformerRouteTest extends CamelTestS
     private final QueueClient queueClient = mock(QueueClient.class);
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         when(serviceClient.getQueueClient("orders")).thenReturn(queueClient);
         AtomicBoolean received = new AtomicBoolean();
         when(queueClient.receiveMessages(any(), any(), any(), any())).thenAnswer(invocation -> {

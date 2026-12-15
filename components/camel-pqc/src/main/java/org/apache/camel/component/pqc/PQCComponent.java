@@ -52,7 +52,7 @@ public class PQCComponent extends HealthCheckComponent {
 
     private static final Logger LOG = LoggerFactory.getLogger(PQCComponent.class);
 
-    @Metadata
+    @Metadata(description = "Component configuration")
     private PQCConfiguration configuration = new PQCConfiguration();
     @Metadata(label = "advanced", defaultValue = "false",
               description = "Whether to start a background scheduler that rotates the keys of the keyLifecycleManager"
@@ -562,6 +562,12 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationSchedulerEnabled;
     }
 
+    /**
+     * Whether to start a background scheduler that rotates the keys of the keyLifecycleManager set on the component.
+     * When the component has none, each keyLifecycleManager set on the endpoints gets a scheduler (created with the
+     * first endpoint that uses that manager). On each check it rotates the ACTIVE and PENDING_ROTATION keys that reach
+     * keyRotationMaxAge or keyRotationMaxUsage, or whose metadata marks them for rotation.
+     */
     public void setKeyRotationSchedulerEnabled(boolean keyRotationSchedulerEnabled) {
         this.keyRotationSchedulerEnabled = keyRotationSchedulerEnabled;
     }
@@ -570,6 +576,10 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationCheckInterval;
     }
 
+    /**
+     * How often the key rotation scheduler checks the keys, when keyRotationSchedulerEnabled is true. Must be positive.
+     * The first check runs one interval after the component starts.
+     */
     public void setKeyRotationCheckInterval(long keyRotationCheckInterval) {
         this.keyRotationCheckInterval = keyRotationCheckInterval;
     }
@@ -578,6 +588,10 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationMaxAge;
     }
 
+    /**
+     * When the scheduler is enabled, rotate keys older than this age: a key older than this age is rotated at the next
+     * check. If not set, age is not used as a rotation signal.
+     */
     public void setKeyRotationMaxAge(long keyRotationMaxAge) {
         this.keyRotationMaxAge = keyRotationMaxAge;
     }
@@ -586,6 +600,11 @@ public class PQCComponent extends HealthCheckComponent {
         return keyRotationMaxUsage;
     }
 
+    /**
+     * When the scheduler is enabled, rotate keys whose recorded usage count reaches this value. The usage count of a
+     * key grows with each sign and hybridSign operation that names it in the CamelPQCKeyId header. 0 disables
+     * usage-based rotation.
+     */
     public void setKeyRotationMaxUsage(long keyRotationMaxUsage) {
         this.keyRotationMaxUsage = keyRotationMaxUsage;
     }

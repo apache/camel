@@ -48,8 +48,8 @@ public class SshKexPreferenceTest extends SshComponentTestSupport {
     private final List<String> negotiatedKex = new CopyOnWriteArrayList<>();
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         sshd.addSessionListener(new SessionListener() {
             @Override
             public void sessionEvent(Session session, Event event) {

@@ -70,6 +70,9 @@ public class DockerComponent extends DefaultComponent {
         return endpoint;
     }
 
+    /**
+     * The shared configuration of the component, which each endpoint copies and then applies its own options to.
+     */
     public void setConfiguration(DockerConfiguration configuration) {
         this.configuration = configuration;
     }

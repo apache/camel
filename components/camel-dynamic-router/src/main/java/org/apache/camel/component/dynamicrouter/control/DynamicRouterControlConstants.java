@@ -181,7 +181,8 @@ public final class DynamicRouterControlConstants {
     public static final String ALLOW_PREDICATE_FROM_MESSAGE_PROPERTY = "allowPredicateFromMessage";
 
     /**
-     * Header name for the control action.
+     * The control action to perform: subscribe, unsubscribe, update, list or statistics. It overrides the controlAction
+     * of the endpoint URI.
      */
     @Metadata(description = "The control action to perform: subscribe, unsubscribe, update, list or statistics. It"
                             + " overrides the controlAction of the endpoint URI.",
@@ -189,7 +190,8 @@ public final class DynamicRouterControlConstants {
     public static final String CONTROL_ACTION_HEADER = "CamelDynamicRouterControlAction";
 
     /**
-     * Header name for the subscribe channel.
+     * The channel of the subscription, or for list and statistics the channel whose subscriptions to return. It
+     * overrides the subscribeChannel option.
      */
     @Metadata(description = "The channel of the subscription, or for list and statistics the channel whose"
                             + " subscriptions to return. It overrides the subscribeChannel option.",
@@ -197,7 +199,7 @@ public final class DynamicRouterControlConstants {
     public static final String CONTROL_SUBSCRIBE_CHANNEL = "CamelDynamicRouterSubscribeChannel";
 
     /**
-     * Header name for the subscription ID.
+     * The ID of the subscription to add, update or remove. It overrides the subscriptionId option.
      */
     @Metadata(description = "The ID of the subscription to add, update or remove. It overrides the subscriptionId"
                             + " option.",
@@ -205,7 +207,8 @@ public final class DynamicRouterControlConstants {
     public static final String CONTROL_SUBSCRIPTION_ID = "CamelDynamicRouterSubscriptionId";
 
     /**
-     * Header name for the destination URI.
+     * The endpoint URI that the Dynamic Router sends the exchanges that match the predicate of the subscription to. It
+     * overrides the destinationUri option.
      */
     @Metadata(description = "The endpoint URI that the Dynamic Router sends the exchanges that match the predicate of"
                             + " the subscription to. It overrides the destinationUri option.",
@@ -213,7 +216,7 @@ public final class DynamicRouterControlConstants {
     public static final String CONTROL_DESTINATION_URI = "CamelDynamicRouterDestinationUri";
 
     /**
-     * Header name for the routing priority.
+     * The priority of the subscription, where the lowest number is evaluated first. It overrides the priority option.
      */
     @Metadata(description = "The priority of the subscription, where the lowest number is evaluated first. It overrides"
                             + " the priority option.",
@@ -221,7 +224,8 @@ public final class DynamicRouterControlConstants {
     public static final String CONTROL_PRIORITY = "CamelDynamicRouterPriority";
 
     /**
-     * Header name for the predicate.
+     * The predicate expression of the subscription. It is rejected unless the endpoint has allowPredicateFromMessage
+     * enabled.
      */
     @Metadata(description = "The predicate expression of the subscription. It is rejected unless the endpoint has"
                             + " allowPredicateFromMessage enabled.",
@@ -229,7 +233,8 @@ public final class DynamicRouterControlConstants {
     public static final String CONTROL_PREDICATE = "CamelDynamicRouterPredicate";
 
     /**
-     * Header name for the predicate bean reference.
+     * The name of a Predicate bean in the registry to use as the predicate of the subscription. It takes precedence
+     * over a predicate expression.
      */
     @Metadata(description = "The name of a Predicate bean in the registry to use as the predicate of the subscription."
                             + " It takes precedence over a predicate expression.",
@@ -237,7 +242,8 @@ public final class DynamicRouterControlConstants {
     public static final String CONTROL_PREDICATE_BEAN = "CamelDynamicRouterPredicateBean";
 
     /**
-     * Header name for the predicate expression language.
+     * The name of the language of the predicate expression. It is rejected unless the endpoint has
+     * allowPredicateFromMessage enabled.
      */
     @Metadata(description = "The name of the language of the predicate expression. It is rejected unless the endpoint"
                             + " has allowPredicateFromMessage enabled.",

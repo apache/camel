@@ -343,6 +343,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         }
     }
 
+    /**
+     * A custom HttpClient for the producer, instead of the one that the endpoint builds. The options that configure the
+     * HttpClient (such as the timeouts, the connection pool, TLS, authentication, proxy, cookieStore, oauthProfile and
+     * httpActivityListener) are not applied to it. The endpoint closes it when it stops.
+     */
     public void setHttpClient(HttpClient httpClient) {
         lock.lock();
         try {
@@ -562,6 +567,12 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return clientBuilder;
     }
 
+    /**
+     * A custom HttpClientBuilder from which the endpoint builds its HttpClient, instead of the builder that the
+     * component creates. The settings that the component makes on its builder are then not applied: the httpClient.
+     * options, the timeouts other than soTimeout, the *Disabled options, and the redirect handling that is off without
+     * followRedirects (HttpClient follows redirects by default).
+     */
     public void setClientBuilder(HttpClientBuilder clientBuilder) {
         this.clientBuilder = clientBuilder;
     }
@@ -570,6 +581,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return httpClientConfigurer;
     }
 
+    /**
+     * A custom HttpClientConfigurer that is called with the HttpClientBuilder of the endpoint before the HttpClient is
+     * built, for example to configure authentication. It replaces the httpClientConfigurer of the component; the
+     * configuration for the auth, proxy and oauth2 options is still applied.
+     */
     public void setHttpClientConfigurer(HttpClientConfigurer httpClientConfigurer) {
         this.httpClientConfigurer = httpClientConfigurer;
     }
@@ -578,6 +594,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return httpContext;
     }
 
+    /**
+     * A custom HttpContext, instead of the one of the component. Each request runs in a new context that has this one
+     * as parent: HttpClient reads attributes from it (such as an AuthCache, a CookieStore or a user token), but the
+     * attributes set during a request are not kept in it.
+     */
     public void setHttpContext(HttpContext httpContext) {
         this.httpContext = httpContext;
     }
@@ -586,6 +607,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return clientConnectionManager;
     }
 
+    /**
+     * A custom HttpClientConnectionManager for this endpoint, instead of the connection pool that the component creates
+     * for it. The options for the connection pool, the TLS and the sockets (such as maxTotalConnections,
+     * sslContextParameters and soTimeout) are then not applied. The endpoint closes it when it stops.
+     */
     public void setClientConnectionManager(HttpClientConnectionManager clientConnectionManager) {
         this.clientConnectionManager = clientConnectionManager;
     }
@@ -594,6 +620,10 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return clearExpiredCookies;
     }
 
+    /**
+     * Whether to remove the expired cookies from the cookieStore before each request, so that the store does not keep
+     * growing. Not done when the component has cookieManagementDisabled or the endpoint has bridgeEndpoint.
+     */
     public void setClearExpiredCookies(boolean clearExpiredCookies) {
         this.clearExpiredCookies = clearExpiredCookies;
     }
@@ -602,6 +632,9 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return deleteWithBody;
     }
 
+    /**
+     * Whether an HTTP DELETE request sends the message body. By default a DELETE request has no body.
+     */
     public void setDeleteWithBody(boolean deleteWithBody) {
         this.deleteWithBody = deleteWithBody;
     }
@@ -610,6 +643,9 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return getWithBody;
     }
 
+    /**
+     * Whether an HTTP GET request sends the message body. By default a GET request has no body.
+     */
     public void setGetWithBody(boolean getWithBody) {
         this.getWithBody = getWithBody;
     }
@@ -618,6 +654,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return cookieStore;
     }
 
+    /**
+     * A custom CookieStore that keeps the cookies of the HTTP responses and sends them with the next requests. By
+     * default each endpoint has its own BasicCookieStore, in memory, shared by all its messages. With bridgeEndpoint or
+     * a cookieHandler, the endpoint keeps no cookies and does not use it.
+     */
     public void setCookieStore(CookieStore cookieStore) {
         this.cookieStore = cookieStore;
     }
@@ -633,6 +674,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return authenticationPreemptive;
     }
 
+    /**
+     * If this option is true, camel-http sends the Basic credentials or the Bearer token with the first request,
+     * without waiting for the server to ask for them with a 401 response. The request fails when no credentials are
+     * configured.
+     */
     public void setAuthenticationPreemptive(boolean authenticationPreemptive) {
         this.authenticationPreemptive = authenticationPreemptive;
     }
@@ -641,6 +687,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return httpClientOptions;
     }
 
+    /**
+     * Options of the HttpClient as key/value pairs with the httpClient. prefix, such as httpClient.maxRedirects=5 or
+     * httpClient.expectContinueEnabled=true. Each option sets the property of that name on the HttpClientBuilder or,
+     * when it has none, on the RequestConfig.Builder. An unknown option fails the creation of the endpoint.
+     */
     public void setHttpClientOptions(Map<String, Object> httpClientOptions) {
         this.httpClientOptions = httpClientOptions;
     }
@@ -649,6 +700,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return httpConnectionOptions;
     }
 
+    /**
+     * Socket options for the connections of the endpoint as key/value pairs with the httpConnection. prefix, such as
+     * httpConnection.tcpNoDelay=true or httpConnection.soKeepAlive=true. Each option sets the property of that name on
+     * the SocketConfig.Builder. Not applied with a custom clientConnectionManager.
+     */
     public void setHttpConnectionOptions(Map<String, Object> httpConnectionOptions) {
         this.httpConnectionOptions = httpConnectionOptions;
     }
@@ -657,6 +713,12 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return useSystemProperties;
     }
 
+    /**
+     * Whether HttpClient takes its defaults from the JVM system properties: the proxy (http.proxyHost, https.proxyHost
+     * and http.nonProxyHosts, through the default ProxySelector), the User-Agent (http.agent), connection reuse
+     * (http.keepAlive), the credentials of the default java.net.Authenticator and, without sslContextParameters, the
+     * key store and trust store of the TLS connections (javax.net.ssl.*).
+     */
     public void setUseSystemProperties(boolean useSystemProperties) {
         this.useSystemProperties = useSystemProperties;
     }
@@ -665,6 +727,10 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return maxTotalConnections;
     }
 
+    /**
+     * The maximum number of connections in the connection pool of this endpoint, instead of the value of the component.
+     * A request that finds no free connection waits up to connectionRequestTimeout.
+     */
     public void setMaxTotalConnections(int maxTotalConnections) {
         this.maxTotalConnections = maxTotalConnections;
     }
@@ -673,6 +739,10 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return connectionsPerRoute;
     }
 
+    /**
+     * The maximum number of connections to the same route (the scheme, host and port of the target, and the proxy) in
+     * the connection pool of this endpoint, instead of the value of the component.
+     */
     public void setConnectionsPerRoute(int connectionsPerRoute) {
         this.connectionsPerRoute = connectionsPerRoute;
     }
@@ -681,6 +751,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return x509HostnameVerifier;
     }
 
+    /**
+     * The HostnameVerifier that checks the host name in the certificate of the server, after the TLS handshake, instead
+     * of the one of the component (DefaultHostnameVerifier by default). NoopHostnameVerifier turns the check off, which
+     * is insecure. Not used with hostnameVerificationPolicy BUILTIN.
+     */
     public void setX509HostnameVerifier(HostnameVerifier x509HostnameVerifier) {
         this.x509HostnameVerifier = x509HostnameVerifier;
     }
@@ -689,6 +764,13 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return hostnameVerificationPolicy;
     }
 
+    /**
+     * How the host name in the certificate of the server is verified. CLIENT (the default) uses only
+     * x509HostnameVerifier, after the TLS handshake, so a NoopHostnameVerifier turns the check off. BUILTIN uses only
+     * the check of the JSSE provider (the JDK), during the handshake, and ignores x509HostnameVerifier. BOTH runs the
+     * JSSE check and then x509HostnameVerifier, so a NoopHostnameVerifier cannot turn the check off. BOTH is the safer
+     * choice when no custom verifier is needed.
+     */
     public void setHostnameVerificationPolicy(HostnameVerificationPolicy hostnameVerificationPolicy) {
         this.hostnameVerificationPolicy = hostnameVerificationPolicy;
     }
@@ -697,6 +779,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return sslContextParameters;
     }
 
+    /**
+     * The SSLContextParameters (key store, trust store, protocols and cipher suites) for the TLS connections of this
+     * endpoint, instead of those of the component. With it, the endpoint uses https, also when its URI starts with
+     * http. Not applied with a custom clientConnectionManager.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -733,6 +820,10 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         this.responseTimeout = responseTimeout;
     }
 
+    /**
+     * The value of the Host header of the request, instead of the host and port of the request URI. preserveHostHeader,
+     * when the message has a Host header, takes precedence.
+     */
     public void setCustomHostHeader(String customHostHeader) {
         this.customHostHeader = customHostHeader;
     }
@@ -745,6 +836,10 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return skipRequestHeaders;
     }
 
+    /**
+     * Whether to send none of the message headers as HTTP request headers, for an HTTP service that must not receive
+     * custom headers. The Content-Type header is still used for the request body.
+     */
     public void setSkipRequestHeaders(boolean skipRequestHeaders) {
         this.skipRequestHeaders = skipRequestHeaders;
     }
@@ -753,6 +848,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return skipControlHeaders;
     }
 
+    /**
+     * Whether to ignore the Camel control headers of the message: CamelHttpUri, CamelHttpPath, CamelHttpQuery,
+     * CamelHttpRawQuery, CamelRestHttpUri, CamelRestHttpQuery, CamelHttpMethod and CamelHttpProtocolVersion. Such
+     * headers, left by a previous HTTP component, would otherwise change the URI or the method of the request.
+     */
     public void setSkipControlHeaders(boolean skipControlHeaders) {
         this.skipControlHeaders = skipControlHeaders;
     }
@@ -761,6 +861,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return followRedirects;
     }
 
+    /**
+     * Whether HttpClient follows redirect responses (3xx with a Location header) to the new location. By default a
+     * redirect is not followed: the redirect response is the result, which fails with HttpOperationFailedException
+     * (with the redirect location) when throwExceptionOnFailure is enabled.
+     */
     public void setFollowRedirects(boolean followRedirects) {
         this.followRedirects = followRedirects;
     }
@@ -769,6 +874,10 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return skipResponseHeaders;
     }
 
+    /**
+     * Whether to not map the HTTP response headers to message headers. The CamelHttpResponseCode and
+     * CamelHttpResponseText headers are still set.
+     */
     public void setSkipResponseHeaders(boolean skipResponseHeaders) {
         this.skipResponseHeaders = skipResponseHeaders;
     }
@@ -777,6 +886,10 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return userAgent;
     }
 
+    /**
+     * The User-Agent header that HttpClient adds to the requests that do not have one already, for example from a
+     * User-Agent message header.
+     */
     public void setUserAgent(String userAgent) {
         this.userAgent = userAgent;
     }
@@ -785,6 +898,10 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return httpActivityListener;
     }
 
+    /**
+     * A custom HttpActivityListener that is called when a request is sent and when its response is received, for
+     * example to log the HTTP traffic. It is not called with a custom httpClient.
+     */
     public void setHttpActivityListener(HttpActivityListener httpActivityListener) {
         this.httpActivityListener = httpActivityListener;
     }
@@ -793,6 +910,10 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return logHttpActivity;
     }
 
+    /**
+     * Whether to log each HTTP request and response with a LoggingHttpActivityListener, when no httpActivityListener is
+     * set. To choose what is logged, set a LoggingHttpActivityListener of your own as httpActivityListener.
+     */
     public void setLogHttpActivity(boolean logHttpActivity) {
         this.logHttpActivity = logHttpActivity;
     }
@@ -801,6 +922,12 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return multipartUpload;
     }
 
+    /**
+     * Whether to send the message body as a multipart/form-data request with a single part, named by
+     * multipartUploadName, for example to upload a file. The part is text for a String body and binary otherwise. To
+     * send several parts, set an HttpEntity built with org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder as
+     * the body, which is sent as it is.
+     */
     public void setMultipartUpload(boolean multipartUpload) {
         this.multipartUpload = multipartUpload;
     }
@@ -809,6 +936,9 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return multipartUploadName;
     }
 
+    /**
+     * The name of the part in the multipart/form-data request when multipartUpload is enabled.
+     */
     public void setMultipartUploadName(String multipartUploadName) {
         this.multipartUploadName = multipartUploadName;
     }
@@ -817,6 +947,11 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         return contentTypeCharsetEnabled;
     }
 
+    /**
+     * Whether to add the charset of the CamelCharsetName header or exchange property to the Content-Type of a String
+     * message body, when the Content-Type has no charset. The body is encoded with the charset of the Content-Type, or
+     * UTF-8. When false, CamelCharsetName is not used.
+     */
     public void setContentTypeCharsetEnabled(boolean contentTypeCharsetEnabled) {
         this.contentTypeCharsetEnabled = contentTypeCharsetEnabled;
     }
@@ -912,14 +1047,10 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
     }
 
     /**
-     * The name of a camel-oauth profile to use for outgoing requests.
-     * <p>
-     * When set, a bearer token is resolved per HTTP request using the named profile (properties under
-     * {@code camel.oauth.<profileName>.*}) and injected as an {@code Authorization: Bearer} header. Requires
-     * camel-oauth on the classpath.
-     * <p>
-     * The token is only attached to requests directed at the endpoint's own authority; redirects to a different host or
-     * port do not receive it.
+     * The name of a camel-oauth profile to use for outgoing requests. When set, a bearer token is resolved per HTTP
+     * request using the named profile (properties under camel.oauth.NAME.*) and injected as an Authorization: Bearer
+     * header. Requires camel-oauth on the classpath. The token is only attached to requests directed at the endpoint's
+     * own authority; redirects to a different host or port do not receive it.
      */
     public void setOauthProfile(String oauthProfile) {
         this.oauthProfile = oauthProfile;

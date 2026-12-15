@@ -25,23 +25,39 @@ import org.apache.camel.spi.Metadata;
  */
 public final class ScpConstants {
 
+    /**
+     * The name of the file to write, relative to the directory of the endpoint, as a String or an Expression. The
+     * fileName option is used instead when it is set, unless the header is an Expression. Without either, the producer
+     * uses a name generated from the message ID.
+     */
     @Metadata(label = "producer",
               description = "The name of the file to write, relative to the directory of the endpoint, as a String or"
                             + " an Expression. The fileName option is used instead when it is set, unless the header is an"
                             + " Expression. Without either, the producer uses a name generated from the message ID.",
               javaType = "String", important = true)
     public static final String FILE_NAME = Exchange.FILE_NAME;
+    /**
+     * A name that the producer uses instead of the CamelFileName header, as a String or an Expression, only once: the
+     * producer removes this header after writing the file. The fileName option still takes precedence over a String.
+     */
     @Metadata(label = "producer",
               description = "A name that the producer uses instead of the CamelFileName header, as a String or an"
                             + " Expression, only once: the producer removes this header after writing the file. The"
                             + " fileName option still takes precedence over a String.",
               javaType = "Object")
     public static final String OVERRULE_FILE_NAME = Exchange.OVERRULE_FILE_NAME;
+    /**
+     * The path and name of the file that the producer wrote: the directory of the endpoint followed by the file name.
+     */
     @Metadata(label = "producer",
               description = "The path and name of the file that the producer wrote: the directory of the endpoint"
                             + " followed by the file name.",
               javaType = "String")
     public static final String FILE_NAME_PRODUCED = Exchange.FILE_NAME_PRODUCED;
+    /**
+     * The checksum of the file that the producer wrote, as a hexadecimal String, computed with the algorithm of the
+     * checksumFileAlgorithm option. Only set when that option is set.
+     */
     @Metadata(label = "producer",
               description = "The checksum of the file that the producer wrote, as a hexadecimal String, computed with"
                             + " the algorithm of the checksumFileAlgorithm option. Only set when that option is set.",

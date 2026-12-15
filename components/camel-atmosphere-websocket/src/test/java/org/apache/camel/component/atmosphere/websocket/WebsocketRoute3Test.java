@@ -39,7 +39,7 @@ public class WebsocketRoute3Test extends WebsocketCamelRouterTestSupport {
 
     @Test
     void testWebsocketSingleClientForReader() throws Exception {
-        WebsocketTestClient wsclient = new WebsocketTestClient("ws://localhost:" + PORT + "/hola3");
+        WebsocketTestClient wsclient = new WebsocketTestClient("ws://localhost:" + port + "/hola3");
         wsclient.connect();
 
         wsclient.sendTextMessage("Cerveza");
@@ -53,7 +53,7 @@ public class WebsocketRoute3Test extends WebsocketCamelRouterTestSupport {
 
     @Test
     void testWebsocketSingleClientForInputStream() throws Exception {
-        WebsocketTestClient wsclient = new WebsocketTestClient("ws://localhost:" + PORT + "/hola3");
+        WebsocketTestClient wsclient = new WebsocketTestClient("ws://localhost:" + port + "/hola3");
         wsclient.connect();
 
         wsclient.sendBytesMessage("Cerveza".getBytes("UTF-8"));

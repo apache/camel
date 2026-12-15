@@ -62,7 +62,7 @@ public class ICalDataFormatTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         java.util.TimeZone.setDefault(defaultTimeZone);
     }
 

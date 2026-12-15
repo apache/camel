@@ -78,6 +78,10 @@ public class ServiceBusComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of this component start from: each endpoint uses a copy of it, with the
+     * options of its URI set on top.
+     */
     public void setConfiguration(ServiceBusConfiguration configuration) {
         this.configuration = configuration;
     }

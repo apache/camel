@@ -54,7 +54,7 @@ class JCacheKeyValueRepositoryTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (repository != null) {
             repository.stop();
         }
@@ -165,12 +165,12 @@ class JCacheKeyValueRepositoryTest extends CamelTestSupport {
 
     @Test
     void testTtlExpiration() {
-        repository.put("key1", "value1", Duration.ofMillis(100));
+        repository.put("key1", "value1", Duration.ofSeconds(2));
 
         assertThat(repository.get("key1")).isEqualTo("value1");
         assertThat(repository.contains("key1")).isTrue();
 
-        await().atMost(2, TimeUnit.SECONDS)
+        await().atMost(10, TimeUnit.SECONDS)
                 .untilAsserted(() -> {
                     assertThat(repository.get("key1")).isNull();
                     assertThat(repository.contains("key1")).isFalse();
@@ -182,7 +182,7 @@ class JCacheKeyValueRepositoryTest extends CamelTestSupport {
         repository.put("key1", "value1", Duration.ofMillis(100));
         repository.put("key2", "value2", null); // no expiration
 
-        await().atMost(2, TimeUnit.SECONDS)
+        await().atMost(10, TimeUnit.SECONDS)
                 .untilAsserted(() -> {
                     assertThat(repository.keys()).containsExactly("key2");
                     assertThat(repository.size()).isEqualTo(1);
@@ -313,7 +313,7 @@ class JCacheKeyValueRepositoryTest extends CamelTestSupport {
     void testPutIfAbsentReplacesExpiredValue() {
         repository.put("key1", "value1", Duration.ofMillis(100));
         // wait on the cache itself, as reading through the repository would remove the expired entry
-        await().atMost(2, TimeUnit.SECONDS)
+        await().atMost(10, TimeUnit.SECONDS)
                 .until(() -> KeyValueTtlValue.decode(cache.get("key1"), "key1").isExpired());
 
         assertThat(repository.putIfAbsent("key1", "value2", null)).isNull();

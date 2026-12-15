@@ -34,7 +34,7 @@ public class HttpStreamCacheFileStopIssueTest extends BaseJettyTest {
     private final String body = "12345678901234567890123456789012345678901234567890";
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         deleteDirectory("target/cachedir");
         createDirectory("target/cachedir");
     }

@@ -31,7 +31,7 @@ import static org.apache.camel.component.jetty.BaseJettyTest.SSL_SYSPROPS;
 public class HttpsRouteSetupWithSystemPropsTest extends HttpsRouteTest {
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         // ensure jsse clients can validate the self signed dummy localhost
         // cert,
         // use the server keystore as the trust store for these tests

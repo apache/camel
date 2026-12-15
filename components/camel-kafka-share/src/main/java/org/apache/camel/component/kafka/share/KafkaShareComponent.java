@@ -28,7 +28,8 @@ import org.apache.camel.util.PropertiesHelper;
 @Component("kafka-share")
 public class KafkaShareComponent extends AbstractKafkaComponent {
 
-    @Metadata
+    @Metadata(description = "Allows to pre-configure the Kafka share component with common options that the "
+                            + "endpoints will reuse.")
     private KafkaShareConfiguration configuration = new KafkaShareConfiguration();
     @Metadata(autowired = true, label = "advanced",
               description = "A custom factory that creates the Kafka ShareConsumer of each consumer thread, and the Admin client"
@@ -84,6 +85,11 @@ public class KafkaShareComponent extends AbstractKafkaComponent {
         return kafkaShareClientFactory;
     }
 
+    /**
+     * A custom factory that creates the Kafka ShareConsumer of each consumer thread, and the Admin client that sets the
+     * shareAutoOffsetReset group configuration, for example to create clients with logic that extends the Kafka
+     * clients.
+     */
     public void setKafkaShareClientFactory(KafkaShareClientFactory kafkaShareClientFactory) {
         this.kafkaShareClientFactory = kafkaShareClientFactory;
     }

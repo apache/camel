@@ -42,7 +42,8 @@ public class PulsarComponent extends DefaultComponent {
               description = "A factory that creates the PulsarMessageReceipt set in the message_receipt header when"
                             + " allowManualAcknowledgement is enabled, to provide an implementation other than the default.")
     private PulsarMessageReceiptFactory pulsarMessageReceiptFactory = new DefaultPulsarMessageReceiptFactory();
-    @Metadata
+    @Metadata(description = "Allows to pre-configure the Pulsar component with common options that the endpoints "
+                            + "will reuse.")
     private PulsarConfiguration configuration = new PulsarConfiguration();
 
     public PulsarComponent() {
@@ -94,6 +95,10 @@ public class PulsarComponent extends DefaultComponent {
         return autoConfiguration;
     }
 
+    /**
+     * An AutoConfiguration that, when an endpoint is created, creates its tenant and namespace with the Pulsar admin
+     * client if they do not exist yet. A failure is only logged.
+     */
     public void setAutoConfiguration(AutoConfiguration autoConfiguration) {
         this.autoConfiguration = autoConfiguration;
     }
@@ -102,6 +107,10 @@ public class PulsarComponent extends DefaultComponent {
         return pulsarClient;
     }
 
+    /**
+     * The Pulsar client that all the endpoints use. When set, the endpoints do not create a client of their own, and
+     * serviceUrl, the authentication options and the TLS options are not used.
+     */
     public void setPulsarClient(PulsarClient pulsarClient) {
         this.pulsarClient = pulsarClient;
     }
@@ -110,6 +119,10 @@ public class PulsarComponent extends DefaultComponent {
         return pulsarMessageReceiptFactory;
     }
 
+    /**
+     * A factory that creates the PulsarMessageReceipt set in the message_receipt header when allowManualAcknowledgement
+     * is enabled, to provide an implementation other than the default.
+     */
     public void setPulsarMessageReceiptFactory(PulsarMessageReceiptFactory pulsarMessageReceiptFactory) {
         this.pulsarMessageReceiptFactory = pulsarMessageReceiptFactory;
     }

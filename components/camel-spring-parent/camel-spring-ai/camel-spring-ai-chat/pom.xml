@@ -33,6 +33,10 @@
     <name>Camel :: Spring AI :: Chat</name>
     <description>Camel Spring AI Chat component</description>
 
+    <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
+    </properties>
+
     <dependencies>
         <!-- Camel dependencies -->
         <dependency>

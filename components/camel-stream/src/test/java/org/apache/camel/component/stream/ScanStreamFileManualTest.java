@@ -35,7 +35,7 @@ public class ScanStreamFileManualTest extends CamelTestSupport {
     private File file;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         deleteDirectory("target/stream");
         createDirectory("target/stream");
 

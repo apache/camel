@@ -176,14 +176,14 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
         this.configuration = configuration;
     }
 
-    /**
-     * Whether to auto-discover ConnectionFactory from the registry, if no connection factory has been configured. If
-     * only one instance of ConnectionFactory is found then it will be used. This is enabled by default.
-     */
     public boolean isAllowAutoWiredConnectionFactory() {
         return allowAutoWiredConnectionFactory;
     }
 
+    /**
+     * Whether to auto-discover ConnectionFactory from the registry, if no connection factory has been configured. If
+     * only one instance of ConnectionFactory is found then it will be used. This is enabled by default.
+     */
     public void setAllowAutoWiredConnectionFactory(boolean allowAutoWiredConnectionFactory) {
         this.allowAutoWiredConnectionFactory = allowAutoWiredConnectionFactory;
     }
@@ -192,6 +192,10 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
         return allowAutoWiredDestinationResolver;
     }
 
+    /**
+     * Whether to auto-discover a DestinationResolver (and a TemporaryQueueResolver) from the registry, if none has been
+     * configured. If only one instance is found then it will be used. This is enabled by default.
+     */
     public void setAllowAutoWiredDestinationResolver(boolean allowAutoWiredDestinationResolver) {
         this.allowAutoWiredDestinationResolver = allowAutoWiredDestinationResolver;
     }
@@ -212,6 +216,10 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
         return includeCorrelationIDAsBytes;
     }
 
+    /**
+     * Whether a received JMS message gets the JMSCorrelationIDAsBytes header, holding its JMSCorrelationID as a byte
+     * array.
+     */
     public void setIncludeCorrelationIDAsBytes(boolean includeCorrelationIDAsBytes) {
         this.includeCorrelationIDAsBytes = includeCorrelationIDAsBytes;
     }

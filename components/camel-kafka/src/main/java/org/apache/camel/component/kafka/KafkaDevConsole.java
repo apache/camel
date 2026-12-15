@@ -41,6 +41,10 @@ public class KafkaDevConsole extends AbstractDevConsole {
 
     private static final long COMMITTED_TIMEOUT = 10000;
 
+    /**
+     * Whether to include the committed offsets of the partitions assigned to each worker. This asks the Kafka broker
+     * and waits up to the poll timeout, at most 10 seconds
+     */
     @Metadata(label = "query",
               description = "Whether to include the committed offsets of the partitions assigned to each worker. This asks the Kafka broker and waits up to the poll timeout, at most 10 seconds",
               defaultValue = "false", javaType = "java.lang.Boolean")

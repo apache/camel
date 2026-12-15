@@ -4,7 +4,7 @@
     "name": "langChain4jSentenceTokenizer",
     "title": "LangChain4J Tokenizer with sentence splitter",
     "description": "Splits text into chunks by sentence boundaries, using LangChain4j's sentence tokenizer for AI text processing",
-    "deprecated": false,
+    "deprecated": true,
     "firstVersion": "4.8.0",
     "label": "eip,transformation,ai",
     "javaType": "org.apache.camel.model.tokenizer.LangChain4jSentenceTokenizerDefinition",

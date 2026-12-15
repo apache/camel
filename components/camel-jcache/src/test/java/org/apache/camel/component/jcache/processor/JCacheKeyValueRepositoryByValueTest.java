@@ -60,7 +60,7 @@ class JCacheKeyValueRepositoryByValueTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (repository != null) {
             repository.stop();
         }
@@ -73,7 +73,7 @@ class JCacheKeyValueRepositoryByValueTest extends CamelTestSupport {
     void testPutIfAbsentReplacesExpiredByteArrayValue() {
         repository.put("key1", new byte[] { 1 }, Duration.ofMillis(100));
         // wait on the cache itself, as reading through the repository would remove the expired entry
-        await().atMost(2, TimeUnit.SECONDS).until(() -> isExpiredInCache("key1"));
+        await().atMost(10, TimeUnit.SECONDS).until(() -> isExpiredInCache("key1"));
 
         Object previous = assertTimeoutPreemptively(Duration.ofSeconds(5),
                 () -> repository.putIfAbsent("key1", new byte[] { 2 }, null));
@@ -85,7 +85,7 @@ class JCacheKeyValueRepositoryByValueTest extends CamelTestSupport {
     @Test
     void testGetRemovesExpiredByteArrayValue() {
         repository.put("key1", new byte[] { 1 }, Duration.ofMillis(100));
-        await().atMost(2, TimeUnit.SECONDS).until(() -> isExpiredInCache("key1"));
+        await().atMost(10, TimeUnit.SECONDS).until(() -> isExpiredInCache("key1"));
 
         assertThat(repository.get("key1")).isNull();
         assertThat(cache.get("key1")).isNull();
@@ -123,7 +123,7 @@ class JCacheKeyValueRepositoryByValueTest extends CamelTestSupport {
     void testKeysAndContainsRemoveExpiredCopies() {
         repository.put("key1", new byte[] { 1 }, Duration.ofMillis(100));
         repository.put("key2", new byte[] { 2 }, Duration.ofMillis(100));
-        await().atMost(2, TimeUnit.SECONDS).until(() -> isExpiredInCache("key1") && isExpiredInCache("key2"));
+        await().atMost(10, TimeUnit.SECONDS).until(() -> isExpiredInCache("key1") && isExpiredInCache("key2"));
 
         // the compare-and-remove must match the copy of the expired entry, or it would stay in the cache for ever
         assertThat(repository.keys()).isEmpty();

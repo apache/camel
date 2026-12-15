@@ -31,6 +31,10 @@
     <name>Camel :: Kafka :: Common</name>
     <description>Camel Kafka common shared code</description>
 
+    <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
+    </properties>
+
     <dependencies>
 
         <!-- camel -->
@@ -78,7 +82,8 @@
 
     <build>
         <plugins>
-            <!-- This module is a shared library, not a Camel component -->
+            <!-- This module is a shared library, not a Camel component. Only the Javadoc of its options and
+                 headers is generated from their annotations, in strict mode (CAMEL-28308) -->
             <plugin>
                 <groupId>org.apache.camel</groupId>
                 <artifactId>camel-package-maven-plugin</artifactId>
@@ -90,6 +95,14 @@
                     <execution>
                         <id>generate-postcompile</id>
                         <phase>none</phase>
+                    </execution>
+                    <execution>
+                        <id>option-javadoc</id>
+                        <goals>
+                            <goal>jandex</goal>
+                            <goal>generate-endpoint-schema</goal>
+                        </goals>
+                        <phase>process-classes</phase>
                     </execution>
                 </executions>
             </plugin>

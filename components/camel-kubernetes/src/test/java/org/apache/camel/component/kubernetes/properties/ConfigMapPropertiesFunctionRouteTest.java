@@ -84,7 +84,7 @@ public class ConfigMapPropertiesFunctionRouteTest extends KubernetesTestSupport 
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (client != null && cm != null) {
             try {
                 client.resource(cm).delete();

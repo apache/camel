@@ -16,6 +16,7 @@
  */
 package org.apache.camel.maven.packaging;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -48,6 +49,8 @@ import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithOptionDocs;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithoutHeaders;
 import org.apache.camel.maven.packaging.endpoint.SomeExtendingEndpoint;
 import org.apache.camel.maven.packaging.endpoint.SomeInternalRemoteEndpoint;
+import org.apache.camel.maven.packaging.endpoint.SomeSharedComponent;
+import org.apache.camel.maven.packaging.endpoint.SomeSharedConfiguration;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.tooling.model.ApiMethodModel;
 import org.apache.camel.tooling.model.ApiModel;
@@ -61,6 +64,7 @@ import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.logging.SystemStreamLog;
 import org.apache.maven.project.MavenProject;
+import org.jboss.jandex.Indexer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -281,6 +285,41 @@ class EndpointSchemaGeneratorMojoTest {
                 out);
         // a setter of a component without Javadoc gets one
         assertTrue(out.contains("    /**\n     * Only in the annotation.\n     */\n    public void setAnnotationOnly("), out);
+    }
+
+    @Test
+    void testOptionsAndHeadersOfASharedModuleGetTheJavadocOfTheAnnotation() throws Exception {
+        Indexer indexer = new Indexer();
+        indexer.indexClass(SomeSharedComponent.class);
+        indexer.indexClass(SomeSharedConfiguration.class);
+        mojo.indexView = indexer.complete();
+        mojo.optionDocsStrict = true;
+        mojo.addModuleOptionJavadoc();
+
+        String component = mojo.optionJavadoc.update(source(SomeSharedComponent.class));
+        // a @Metadata field of a component is a component option
+        assertTrue(component.contains(
+                "    /**\n     * A component option of the shared module.\n     */\n    public void setComponentOption("),
+                component);
+        assertTrue(component.contains("    }\n\n    public void setSkipped("), component);
+
+        String configuration = mojo.optionJavadoc.update(source(SomeSharedConfiguration.class));
+        assertTrue(configuration.contains(
+                "    /**\n     * An endpoint option of the shared module.\n     */\n    public void setEndpointOption("),
+                configuration);
+        // a String constant with @Metadata is a header
+        assertTrue(configuration.contains(
+                "    /**\n     * A header without Javadoc.\n     */\n    @Metadata(description = \"A header without Javadoc.\")"),
+                configuration);
+        assertFalse(configuration.contains("     * Not a header.\n"), configuration);
+        // a @Metadata field of a class that is not a component is not an option
+        assertFalse(configuration.contains("     * Not a component, so not an option.\n"), configuration);
+        // the field with Javadoc fails the strict mode
+        assertEquals(1, mojo.optionDocs.fieldJavadocCount());
+    }
+
+    private String source(Class<?> type) throws IOException {
+        return Files.readString(mojo.sourceRoots.get(0).resolve(type.getName().replace('.', '/') + ".java"));
     }
 
     @Test

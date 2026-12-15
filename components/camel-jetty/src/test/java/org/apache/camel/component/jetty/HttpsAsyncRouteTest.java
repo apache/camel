@@ -69,7 +69,7 @@ public class HttpsAsyncRouteTest extends HttpsRouteTest {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         restoreSystemProperties();
     }
 

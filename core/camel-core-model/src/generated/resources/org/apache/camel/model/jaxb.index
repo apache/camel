@@ -6,6 +6,7 @@ BeanFactoryDefinition
 CacheDefinition
 CatchDefinition
 ChoiceDefinition
+ChunkDefinition
 CircuitBreakerDefinition
 ClaimCheckDefinition
 ClaimCheckOperation

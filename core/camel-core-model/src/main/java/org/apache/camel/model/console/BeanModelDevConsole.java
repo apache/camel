@@ -37,17 +37,28 @@ import org.apache.camel.util.json.Jsoner;
             description = "Lists the beans declared in the DSL with their type, factory settings and properties, as declared and as read from the bean instance")
 public class BeanModelDevConsole extends AbstractDevConsole {
 
+    /**
+     * Only lists the beans whose name matches: exactly, by a pattern ending with *, or by a regular expression (case
+     * insensitive)
+     */
     @Metadata(label = "query",
               description = "Only lists the beans whose name matches: exactly, by a pattern ending with *, or by a regular expression (case insensitive)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Whether to read the property values from the bean instance in the registry; the properties declared in the DSL
+     * are always listed
+     */
     @Metadata(label = "query",
               description = "Whether to read the property values from the bean instance in the registry; the properties declared in the DSL are always listed",
               defaultValue = "true",
               javaType = "java.lang.Boolean")
     public static final String PROPERTIES = "properties";
 
+    /**
+     * Whether to include the properties whose value is null
+     */
     @Metadata(label = "query", description = "Whether to include the properties whose value is null", defaultValue = "true",
               javaType = "java.lang.Boolean")
     public static final String NULLS = "nulls";
