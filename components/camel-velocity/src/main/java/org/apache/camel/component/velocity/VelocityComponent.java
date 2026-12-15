@@ -37,7 +37,7 @@ public class VelocityComponent extends DefaultComponent {
     private boolean allowTemplateFromHeader;
     @Metadata(description = "Sets whether the context map should allow access to all details. By default only the "
                             + "message body and headers can be accessed. This option can be enabled for full access "
-                            + "to the current Exchange and CamelContext. Doing so impose a potential security risk as "
+                            + "to the current Exchange and CamelContext. Doing so imposes a potential security risk as "
                             + "this opens access to the full power of CamelContext API.")
     private boolean allowContextMapAll;
     @Metadata(label = "advanced", autowired = true,
@@ -93,8 +93,8 @@ public class VelocityComponent extends DefaultComponent {
 
     /**
      * Sets whether the context map should allow access to all details. By default only the message body and headers can
-     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose
-     * a potential security risk as this opens access to the full power of CamelContext API.
+     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so
+     * imposes a potential security risk as this opens access to the full power of CamelContext API.
      */
     public void setAllowContextMapAll(boolean allowContextMapAll) {
         this.allowContextMapAll = allowContextMapAll;
