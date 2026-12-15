@@ -120,7 +120,9 @@ public class DoclingProducer extends DefaultProducer {
     /**
      * Exchange property set to {@code true} by {@link #getInputPath(Exchange)} when the input was written to a temp
      * file (String, byte[] or InputStream body). Used by {@link #executeDoclingCommand(String, String, Exchange)} to
-     * warn when {@code contentInBody=false} would place the output in the temp input directory.
+     * fail when {@code contentInBody=false} would place the output in the temp input directory, which is deleted when
+     * the exchange completes. The property is cleared at the start of every {@link #getInputPath} call so it always
+     * reflects the current call, not a previous one on the same exchange.
      */
     static final String TEMP_INPUT_PROPERTY = "DoclingTempInput";
 
@@ -1698,6 +1700,11 @@ public class DoclingProducer extends DefaultProducer {
     }
 
     private String getInputPath(Exchange exchange) throws InvalidPayloadException, IOException {
+        // Clear any stale temp-input marker from a previous call on the same exchange.
+        // Without this, a docling-serve call with a byte[] body sets the marker, and a later
+        // CLI call on the same exchange with contentInBody=false and a file path header would
+        // incorrectly see the stale marker and throw.
+        exchange.removeProperty(TEMP_INPUT_PROPERTY);
         String inputPath = exchange.getIn().getHeader(DoclingHeaders.INPUT_FILE_PATH, String.class);
 
         if (inputPath != null) {

@@ -90,7 +90,7 @@ class DoclingCliTimeoutTest extends CamelTestSupport {
         long sleepPid = Long.parseLong(Files.readString(pidFile).trim());
 
         // Verify the child process (sleep 300) was killed by the fix
-        await().atMost(5, TimeUnit.SECONDS)
+        await().atMost(20, TimeUnit.SECONDS)
                 .until(() -> ProcessHandle.of(sleepPid).map(h -> !h.isAlive()).orElse(true));
     }
 

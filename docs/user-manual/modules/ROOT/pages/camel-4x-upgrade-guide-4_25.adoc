@@ -843,3 +843,17 @@ returns the first global route configuration.
   characters such as `@`, `:`, `/` and `%` reach the server as they are. If you percent-encoded them yourself to
   work around this, for example `password=RAW(p%40ss)` for the password `p@ss`, set the plain value now
   (`password=RAW(p@ss)`): an encoded value is encoded again and fails to authenticate.
+
+=== camel-docling - temp inputs with contentInBody=false now fail
+
+With the docling CLI and `contentInBody=false` (the default), passing a `String`, `byte[]` or `InputStream` as the
+message body now throws an `IOException` instead of returning a path to the output file.
+
+In previous releases the output was placed next to the temp input file and the path was returned in the exchange body.
+The path was readable until the exchange completed, when the temp input directory was deleted. Routes that read the
+returned path before the exchange completed worked by coincidence.
+
+To migrate:
+
+* Set `contentInBody=true` to get the converted content directly in the exchange body, or
+* Set the `CamelDoclingOutputFilePath` header to an explicit output directory where the file is kept after the exchange completes.
