@@ -672,4 +672,25 @@ class BeanReaderTest {
         assertThat(BeanReader.xmlBean("repo", null).type()).isNull();
         assertThat(BeanReader.xmlBean("repo", " ").type()).isNull();
     }
+
+    @Test
+    void theClassOfAnExpressionThatCreatesAnObject() {
+        assertThat(BeanReader.classOf("new com.acme.Repo(1, \"x\")")).isEqualTo("com.acme.Repo");
+        assertThat(BeanReader.classOf("new MemoryIdempotentRepository<>()")).isEqualTo("MemoryIdempotentRepository");
+        assertThat(BeanReader.classOf("MemoryIdempotentRepository.memoryIdempotentRepository(200)"))
+                .isEqualTo("org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository");
+        assertThat(BeanReader.classOf("fileIdempotentRepository(new File(\"x\"))"))
+                .isEqualTo("org.apache.camel.support.processor.idempotent.FileIdempotentRepository");
+        // not the class of a call that only names a new object in its arguments, nor a variable
+        assertThat(BeanReader.classOf("wrap(new MemoryIdempotentRepository())")).isNull();
+        assertThat(BeanReader.classOf("com.acme.Other.memoryIdempotentRepository(1)")).isNull();
+        assertThat(BeanReader.classOf("repo")).isNull();
+        // an anonymous subclass, or what a call on the new object returns, is not an instance of the class named
+        assertThat(BeanReader.classOf("new MemoryIdempotentRepository() { }")).isNull();
+        assertThat(BeanReader.classOf("new com.acme.Repo<>(\"a)\") {}")).isNull();
+        assertThat(BeanReader.classOf("new com.acme.Factory().repository()")).isNull();
+        assertThat(BeanReader.classOf("MemoryIdempotentRepository.memoryIdempotentRepository(200).toString()"))
+                .isNull();
+        assertThat(BeanReader.classOf("new com.acme.Repo(\")\")")).isEqualTo("com.acme.Repo");
+    }
 }

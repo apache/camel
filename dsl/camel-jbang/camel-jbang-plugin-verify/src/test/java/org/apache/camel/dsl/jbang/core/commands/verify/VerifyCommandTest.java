@@ -1,0 +1,1130 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.dsl.jbang.core.commands.verify;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
+import org.apache.camel.dsl.jbang.core.common.CliException;
+import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
+import org.apache.camel.dsl.jbang.run.common.StringPrinter;
+import org.apache.camel.dsl.jbang.verify.AggregatorModel;
+import org.apache.camel.dsl.jbang.verify.BeanReader;
+import org.apache.camel.dsl.jbang.verify.Bounds;
+import org.apache.camel.dsl.jbang.verify.DirectCallModel;
+import org.apache.camel.dsl.jbang.verify.DirectConsumerModel;
+import org.apache.camel.dsl.jbang.verify.ExternalConsumerModel;
+import org.apache.camel.dsl.jbang.verify.FileConsumerModel;
+import org.apache.camel.dsl.jbang.verify.FilterModel;
+import org.apache.camel.dsl.jbang.verify.IdempotentConsumerModel;
+import org.apache.camel.dsl.jbang.verify.LocalStep;
+import org.apache.camel.dsl.jbang.verify.Property;
+import org.apache.camel.dsl.jbang.verify.RemoteSend;
+import org.apache.camel.dsl.jbang.verify.Repository;
+import org.apache.camel.dsl.jbang.verify.RepositoryClasses;
+import org.apache.camel.dsl.jbang.verify.Result;
+import org.apache.camel.dsl.jbang.verify.Result.Verdict;
+import org.apache.camel.dsl.jbang.verify.SedaConsumerModel;
+import org.apache.camel.dsl.jbang.verify.SedaProducerModel;
+import org.apache.camel.dsl.jbang.verify.SplitModel;
+import org.apache.camel.dsl.jbang.verify.TextReport;
+import org.apache.camel.dsl.jbang.verify.Verifier;
+import org.apache.camel.dsl.jbang.verify.VerifyIntegration;
+import org.apache.camel.dsl.jbang.verify.VerifyMessage;
+import org.apache.camel.dsl.jbang.verify.VerifyRoute;
+import org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository;
+import org.apache.camel.util.json.JsonArray;
+import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * The acceptance routes of phase 1 of {@code design/verify.adoc}, E1, E2, E4 (in the XML DSL) and E7, read from their
+ * route files by {@code camel verify}: the report is the one of the same routes built by hand, as the tests of the
+ * verify module build them (without the labels those give the remote sends), with the same verdicts and states.
+ */
+class VerifyCommandTest {
+
+    private static final String DIR = "src/test/resources/verify/";
+
+    private StringPrinter printer;
+
+    private int verify(String... args) throws Exception {
+        printer = new StringPrinter();
+        VerifyCommand cmd = new CamelJBangMain().withPrinter(printer).command(new VerifyCommand());
+        CommandLineTestHelper.parse(cmd, args);
+        return cmd.doCall();
+    }
+
+    private static Result check(VerifyIntegration routes, Bounds bounds) {
+        return Verifier.check(routes, bounds);
+    }
+
+    private static JsonArray array(Object json, String key) {
+        return (JsonArray) ((JsonObject) json).get(key);
+    }
+
+    private static String source(String file) throws Exception {
+        return Files.readString(Path.of(DIR + file));
+    }
+
+    @Test
+    void readsE1AsTheDesignHasIt() throws Exception {
+        VerifyRoute e1 = VerifyRoute.of(
+                new FileConsumerModel("target/input-files"),
+                LocalStep.log(),
+                new IdempotentConsumerModel(
+                        "${body}",
+                        RepositoryClasses.repository("jpaIdempotentRepository",
+                                BeanReader.readJava(source("JpaIdempotentRoute.java"))),
+                        LocalStep.log(),
+                        new RemoteSend("http:costly-api-call")));
+        Bounds bounds = Bounds.of(new VerifyMessage("f1", "A"), new VerifyMessage("f2", "A"), new VerifyMessage("f3", "B"));
+
+        // the default bounds of the command are those of the design: three files, two with the same body
+        assertThat(verify(DIR + "JpaIdempotentRoute.java")).isEqualTo(1);
+        assertThat(printer.getOutput().strip()).isEqualTo(TextReport.render(e1, bounds).strip());
+        assertThat(printer.getOutput())
+                .contains("Guarantee: at most once. A file can be moved to .camel before http:costly-api-call gets its"
+                          + " body.")
+                .contains("4. The JVM crashes before the call to http:costly-api-call. f3 stays in the inbox.");
+        Result result = check(VerifyIntegration.of(e1), bounds);
+        assertThat(result.states()).isEqualTo(808);
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+    }
+
+    @Test
+    void readsE2WithItsSplitDirectAndSedaRoutes() throws Exception {
+        AggregatorModel aggregator = new AggregatorModel(
+                "${body.genre}", LocalStep.log(),
+                new SedaProducerModel("processed")).option("completionInterval", "5000");
+        VerifyIntegration e2 = VerifyIntegration.of(
+                VerifyRoute.of(
+                        new FileConsumerModel("{{csv.location}}").option("delay", "1000"),
+                        LocalStep.log(),
+                        new LocalStep("unmarshal(bindyCsv)"),
+                        new SplitModel("${body}", new DirectCallModel("aggregateBooks"))),
+                VerifyRoute.of(new DirectConsumerModel("aggregateBooks"), LocalStep.setHeader("BookGenre"), aggregator),
+                VerifyRoute.of(
+                        new SedaConsumerModel("processed"),
+                        new LocalStep("marshal(bindyCsv)"),
+                        LocalStep.setHeader("CamelFileName"),
+                        new RemoteSend("sftp://{{ftp.username}}@{{ftp.host}}:{{ftp.port}}/uploads/books"),
+                        LocalStep.log()));
+        Bounds bounds = Bounds.of(new VerifyMessage("f1", "A").withParts(2)).withCrashes(0).withStops(1)
+                .withFailedCalls(0);
+
+        assertThat(verify(DIR + "BookRoute.java", "--bodies=A", "--records=2", "--crashes=0", "--stops=1",
+                "--failed-calls=0")).isEqualTo(1);
+        assertThat(printer.getOutput().strip()).isEqualTo(TextReport.render(e2, bounds).strip());
+        Result result = check(e2, bounds);
+        assertThat(result.states()).isEqualTo(232);
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        assertThat(result.verdict(Property.GROUP_COMPLETES)).isEqualTo(Verdict.FAILED);
+    }
+
+    @Test
+    void readsE4FromTheXmlDsl() throws Exception {
+        VerifyIntegration e4 = VerifyIntegration.of(VerifyRoute.of(
+                new ExternalConsumerModel(
+                        "stream:in?promptMessage=Enter a number to be added (STOP to end):&promptDelay=1000"),
+                new AggregatorModel(
+                        "constant(true)",
+                        new LocalStep("transform(The result is: ${body})"),
+                        new RemoteSend("stream:out"))
+                        .option("completionPredicate", "${body} contains 'STOP'")
+                        .option("eagerCheckCompletion", "true")
+                        .repository(Repository.memory("myRepo"))));
+        Bounds bounds = Bounds.of(new VerifyMessage("m1", "1"), new VerifyMessage("m2", "2"),
+                new VerifyMessage("m3", "STOP")).withCrashes(0).withStops(1).withFailedCalls(0);
+
+        assertThat(verify(DIR + "aggregate.xml", "--bodies=1,2,STOP", "--crashes=0", "--stops=1", "--failed-calls=0"))
+                .isEqualTo(1);
+        assertThat(printer.getOutput().strip()).isEqualTo(TextReport.render(e4, bounds).strip());
+        // the class of the bean of the XML DSL says that a crash or a stop empties the repository
+        assertThat(printer.getOutput()).doesNotContain("myRepo is persistent");
+        Result result = check(e4, bounds);
+        assertThat(result.states()).isEqualTo(61);
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        assertThat(result.verdict(Property.GROUP_COMPLETES)).isEqualTo(Verdict.FAILED);
+    }
+
+    @Test
+    void readsE7WithTheTimeoutOfItsNestedSendFromAProperty() throws Exception {
+        Bounds bounds = Bounds.of(new VerifyMessage("r1", "1")).withCrashes(0).withFailedCalls(0);
+        for (String timeout : List.of("0", "30000")) {
+            VerifyIntegration e7 = VerifyIntegration.of(
+                    VerifyRoute.of(new ExternalConsumerModel("mina:tcp://localhost:9876?sync=true").inOut(),
+                            new SedaProducerModel("input")),
+                    VerifyRoute.of(new SedaConsumerModel("input"),
+                            FilterModel.headerAbsent("nested", LocalStep.setHeader("nested"),
+                                    new SedaProducerModel("input").option("timeout", timeout)),
+                            LocalStep.bean("bean:processInput"),
+                            LocalStep.bean("bean:createResponse")));
+
+            int code = verify(DIR + "RequestReplyRoute.java", "--bodies=1", "--crashes=0", "--failed-calls=0",
+                    "--prop=nested.timeout=" + timeout);
+            assertThat(printer.getOutput().strip()).isEqualTo(TextReport.render(e7, bounds).strip());
+            Result result = check(e7, bounds);
+            assertThat(result.states()).isEqualTo(9);
+            Verdict deadlock = "0".equals(timeout) ? Verdict.FAILED : Verdict.OK;
+            assertThat(result.verdict(Property.NO_DEADLOCK)).isEqualTo(deadlock);
+            assertThat(code).isEqualTo("0".equals(timeout) ? 1 : 0);
+        }
+        assertThat(printer.getOutput()).contains("How NoDeadlock holds by the timeouts:");
+    }
+
+    @Test
+    void aPlaceholderThatDoesNotResolveIsNotCheckedAndFailsOnlyWithStrict() throws Exception {
+        assertThat(verify(DIR + "RequestReplyRoute.java", "--bodies=1", "--crashes=0", "--failed-calls=0"))
+                .isZero();
+        assertThat(printer.getOutput())
+                .contains("Limits   seda:input?timeout={{nested.timeout}}: timeout={{nested.timeout}}: not a duration")
+                .contains("NoDeadlock          n/a      not checked");
+        assertThat(verify(DIR + "RequestReplyRoute.java", "--bodies=1", "--crashes=0", "--failed-calls=0",
+                "--strict")).isEqualTo(1);
+    }
+
+    @Test
+    void readsThePlaceholdersFromApplicationPropertiesNextToTheFiles(@TempDir Path dir) throws Exception {
+        Files.copy(Path.of(DIR + "RequestReplyRoute.java"), dir.resolve("RequestReplyRoute.java"));
+        Files.writeString(dir.resolve("application.properties"), "nested.timeout=0\n");
+
+        // a directory is read with the files in it
+        assertThat(verify(dir.toString(), "--bodies=1", "--crashes=0", "--failed-calls=0")).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("seda:input?timeout=0 ->").contains("NoDeadlock          FAILED");
+        // --prop wins
+        assertThat(verify(dir.toString(), "--bodies=1", "--crashes=0", "--failed-calls=0",
+                "--prop=nested.timeout=30000")).isZero();
+    }
+
+    @Test
+    void checksOnlyThePropertiesAsked() throws Exception {
+        assertThat(verify(DIR + "JpaIdempotentRoute.java", "--check=NoDuplicateEffect")).isZero();
+        assertThat(printer.getOutput()).contains("NoDuplicateEffect   ok").doesNotContain("NoLoss    ")
+                .doesNotContain("How it happens");
+        assertThatThrownBy(() -> verify(DIR + "JpaIdempotentRoute.java", "--check=NoMistake"))
+                .isInstanceOf(CliException.class).hasMessageContaining("Unknown property: NoMistake");
+    }
+
+    @Test
+    void printsJson() throws Exception {
+        assertThat(verify(DIR + "JpaIdempotentRoute.java", "--json")).isEqualTo(1);
+        JsonObject out = (JsonObject) Jsoner.deserialize(printer.getOutput());
+        JsonArray reports = array(out, "reports");
+        assertThat(reports).hasSize(1);
+        JsonObject report = (JsonObject) reports.get(0);
+        assertThat(report.getString("input")).isEqualTo("JpaIdempotentRoute.java: file:target/input-files");
+        assertThat(array(report, "routes")).containsExactly(
+                "file:target/input-files -> log -> idempotentConsumer(${body}) -> log -> http:costly-api-call");
+        assertThat(report.getInteger("states")).isEqualTo(808);
+        assertThat(report.getString("guarantee")).isEqualTo("at most once");
+        JsonObject bounds = report.getMap("bounds");
+        assertThat(bounds.getString("text")).isEqualTo("3 files (2 with the same body), at most 1 crash, at most 1"
+                                                       + " failed call");
+        assertThat(bounds.getInteger("crashes")).isEqualTo(1);
+        JsonArray properties = array(report, "properties");
+        JsonObject noLoss = (JsonObject) properties.get(0);
+        assertThat(noLoss.getString("property")).isEqualTo("NoLoss");
+        assertThat(noLoss.getString("verdict")).isEqualTo("FAILED");
+        // a step on one line, however long
+        assertThat(array(noLoss, "steps")).hasSize(7).contains(
+                "2. f2 (body A) is read. Key A is stored already, by f1, whose call happened: f2 is skipped as a"
+                                                               + " duplicate (an intended drop) and moved to .camel.",
+                "http:costly-api-call never got B, and no step meant to drop it. No error was logged.");
+        JsonArray settings = array(report, "otherSettings");
+        assertThat(settings).hasSize(2);
+        assertThat(((JsonObject) settings.get(0)).getString("setting")).isEqualTo("eager=false");
+        assertThat(array(out, "notChecked")).isEmpty();
+    }
+
+    @Test
+    void checksEachRouteThatReadsMessagesWithTheRoutesItReaches(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("Routes.java"), """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class Routes extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        from("file:a").to("seda:shared");
+                        from("file:b").to("http:b");
+                        from("seda:shared").to("http:a");
+                        from("seda:orphan").to("http:c");
+                    }
+                }
+                """);
+
+        assertThat(verify(dir.resolve("Routes.java").toString(), "--json")).isEqualTo(1);
+        JsonObject out = (JsonObject) Jsoner.deserialize(printer.getOutput());
+        JsonArray reports = array(out, "reports");
+        assertThat(reports).hasSize(2);
+        assertThat(array(reports.get(0), "routes"))
+                .containsExactly("file:a -> seda:shared", "seda:shared -> http:a");
+        assertThat(array(reports.get(1), "routes")).containsExactly("file:b -> http:b");
+        assertThat(array(out, "notChecked")).containsExactly(
+                "Routes.java: the route of seda:orphan: no route that reads messages from outside sends to it");
+        // a route that is not checked fails the check only with --strict
+        assertThat(verify(dir.resolve("Routes.java").toString(), "--check=GroupCompletes")).isZero();
+        assertThat(printer.getOutput()).contains("Not checked:");
+        assertThat(verify(dir.resolve("Routes.java").toString(), "--check=GroupCompletes", "--strict")).isEqualTo(1);
+    }
+
+    @Test
+    void printsTheUriOfAConsumerAsCamelLogsIt(@TempDir Path dir) throws Exception {
+        Path routes = dir.resolve("Routes.java");
+        Files.writeString(routes, """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class Routes extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        from("sftp://scott@host/in?password=tiger&delay=5000").to("http:b?apiKey=abc");
+                    }
+                }
+                """);
+
+        verify(routes.toString());
+        assertThat(printer.getOutput())
+                .contains("Route    sftp://scott@host/in?password=xxxxxx&delay=5000 -> http:b")
+                .doesNotContain("tiger").doesNotContain("abc");
+    }
+
+    @Test
+    void failsWhenThereIsNoRouteFile(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("notes.txt"), "no routes");
+
+        assertThatThrownBy(() -> verify(dir.toString())).isInstanceOf(CliException.class)
+                .hasMessageContaining("No Java or XML DSL route files");
+        assertThatThrownBy(() -> verify(dir.resolve("missing.java").toString())).isInstanceOf(CliException.class)
+                .hasMessageContaining("File not found");
+    }
+
+    @Test
+    void readsTheSendOfARouteAndItsExchangePattern(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("application.properties"), """
+                camel.component.seda.queueSize=2
+                camel.component.seda.defaultBlockWhenFull=true
+                """);
+        Path routes = dir.resolve("Routes.java");
+        Files.writeString(routes, """
+                import org.apache.camel.ExchangePattern;
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class Routes extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        from("platform-http:/orders")
+                            .to(ExchangePattern.InOnly, "seda:a")
+                            .to(ExchangePattern.InOnly, "seda:b?exchangePattern=InOut&size=5")
+                            .to("seda:c?queueFactory=#priority");
+                        from("seda:a").to("http:a");
+                        from("seda:b?size=5").to("http:b");
+                        from("seda:c").choice().when(simple("${body} == 'x'")).to("http:c").end();
+                    }
+                }
+                """);
+
+        verify(routes.toString(), "--json");
+        JsonObject report = (JsonObject) array(Jsoner.deserialize(printer.getOutput()), "reports").get(0);
+        assertThat(array(report, "routes")).containsExactly(
+                "platform-http:/orders -> seda:a?size=2&blockWhenFull=true (InOnly) ->"
+                                                            + " seda:b?size=5&blockWhenFull=true (InOut) ->"
+                                                            + " seda:c?queueFactory=#priority&size=2&blockWhenFull=true",
+                "seda:a?size=2 -> http:a", "seda:b?size=5 -> http:b", "seda:c?size=2 -> choice");
+        assertThat(array(report, "limits")).anySatisfy(l -> assertThat((String) l).contains(
+                "queueFactory=#priority: a queue the endpoint does not make itself"))
+                .anySatisfy(l -> assertThat((String) l).isEqualTo("choice: no model of verify covers it yet"));
+        assertThat(report.getString("guarantee")).isEqualTo("not checked");
+    }
+
+    @Test
+    void namesTheMessagesByTheirInput() throws Exception {
+        VerifyCommand command = new VerifyCommand();
+        command.messages = 4;
+        assertThat(command.bounds("m").messages()).extracting(VerifyMessage::name, VerifyMessage::body)
+                .map(t -> t.toList().toString()).containsExactly("[m1, A]", "[m2, A]", "[m3, B]", "[m4, C]");
+    }
+
+    private String route(Path dir, String body) throws Exception {
+        Path file = dir.resolve("R.java");
+        Files.writeString(file, """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                %s
+                    }
+                }
+                """.formatted(body.indent(8)));
+        return file.toString();
+    }
+
+    @Test
+    void errorHandlingAndInterceptorsOutsideTheRouteAreLimits(@TempDir Path dir) throws Exception {
+        String file = route(dir, """
+                onException(Exception.class).handled(true);
+                interceptSendToEndpoint("http:*").skipSendToOriginalEndpoint().to("log:skip");
+                onCompletion().to("http:done");
+                interceptFrom().to("log:in");
+                from("file:in").to("http:api");
+                """);
+
+        assertThat(verify(file)).isZero();
+        assertThat(printer.getOutput())
+                // the route line has only the steps of the route
+                .contains("Route    file:in -> http:api\n")
+                .contains("Limits   onException of the route builder: it applies to all its routes")
+                .contains("interceptSendToEndpoint of the route builder")
+                .contains("onCompletion of the route builder")
+                .contains("interceptFrom of the route builder")
+                .contains("NoLoss              n/a");
+        assertThat(verify(file, "--strict")).isEqualTo(1);
+
+        for (String handler : List.of(
+                "errorHandler(deadLetterChannel(\"log:dead\"));\nfrom(\"file:in\").to(\"http:api\");",
+                "from(\"file:in\").errorHandler(noErrorHandler()).to(\"http:api\");")) {
+            assertThat(verify(route(dir, handler))).isZero();
+            assertThat(printer.getOutput())
+                    .contains("Limits   errorHandler of the route or its builder: the models have the default error"
+                              + " handler only");
+        }
+        assertThat(verify(route(dir, "from(\"file:in\").routeConfigurationId(\"cfg\").to(\"http:api\");"))).isZero();
+        assertThat(printer.getOutput()).contains("Limits   routeConfigurationId=cfg: the onException, onCompletion");
+    }
+
+    @Test
+    void anErrorHandlerOfTheXmlDslIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("r.xml");
+        Files.writeString(file, """
+                <camel>
+                    <bean name="dlc" type="org.apache.camel.builder.DeadLetterChannelBuilder"/>
+                    <route errorHandlerRef="dlc">
+                        <from uri="file:in"/>
+                        <to uri="http:api"/>
+                    </route>
+                </camel>
+                """);
+
+        assertThat(verify(file.toString())).isZero();
+        assertThat(printer.getOutput()).contains("Limits   errorHandler of the route or its builder");
+    }
+
+    @Test
+    void aWireTapIsNotASend(@TempDir Path dir) throws Exception {
+        assertThat(verify(route(dir, "from(\"file:in\").wireTap(\"http:tap\").to(\"http:api\");"))).isZero();
+        assertThat(printer.getOutput())
+                .contains("Route    file:in -> wireTap(http:tap) -> http:api")
+                .contains("Limits   wireTap(http:tap): a wire tap sends a copy of the message on another thread");
+    }
+
+    @Test
+    void yamlRoutesAreNotReadAndMayConfigureTheOthers(@TempDir Path dir) throws Exception {
+        route(dir, "from(\"file:in\").to(\"http:api\");");
+        Files.writeString(dir.resolve("config.camel.yaml"), "- routeConfiguration:\n    onException: []\n");
+
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput())
+                .contains("Limits   config.camel.yaml: YAML files are not read by verify yet, and one may hold routes or"
+                          + " a route configuration")
+                .contains("Not checked:\n  config.camel.yaml: YAML files are not read by verify yet");
+        assertThat(verify(dir.toString(), "--strict")).isEqualTo(1);
+
+        Files.delete(dir.resolve("R.java"));
+        assertThatThrownBy(() -> verify(dir.toString())).isInstanceOf(CliException.class)
+                .hasMessageContaining("(YAML routes are not read by verify yet)");
+    }
+
+    @Test
+    void optionsGivenAsObjectsAreReadOrLimits(@TempDir Path dir) throws Exception {
+        // the aggregation strategy of a split, and an executor service, change what the split does
+        assertThat(verify(route(dir, """
+                from("file:in").split(body(), new MyStrategy()).to("http:api");
+                """))).isZero();
+        assertThat(printer.getOutput()).contains("new MyStrategy(): an object created in the route, which verify cannot"
+                                                 + " read");
+        assertThat(verify(route(dir, """
+                from("file:in").split(body()).executorService(java.util.concurrent.Executors.newFixedThreadPool(2))
+                    .to("http:api");
+                """))).isZero();
+        assertThat(printer.getOutput()).contains("Limits   split(${body}): executorService: ");
+        // a repository of a class the model does not know could be persistent or not: both answers
+        assertThat(verify(route(dir, """
+                from("file:in").aggregate(header("k")).aggregationRepository(new MyRepo()).completionSize(2)
+                    .to("http:api");
+                """))).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits")
+                .contains("Assumed  #class:MyRepo of aggregate(${header.k}) of route 1 is persistent or in memory");
+        // the aggregation strategy is an assumption of the aggregator model, in either form
+        assertThat(verify(route(dir, """
+                from("file:in").aggregate(header("k"), new MyStrategy()).completionSize(2).to("http:api");
+                """))).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits");
+        // a repository object of a class of the list is read by its class
+        assertThat(verify(route(dir, """
+                from("file:in")
+                    .idempotentConsumer(body(), new org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository())
+                    .to("http:api");
+                """))).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits")
+                .contains("#class:org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository of")
+                .contains("is in memory");
+    }
+
+    @Test
+    void namesARemoteSystemWithoutItsSecretsAndApartFromAnother(@TempDir Path dir) throws Exception {
+        String file = route(dir, """
+                from("file:in").to("sftp://bob:tiger@host/dir?password=tiger").to("http:api?op=a").to("http:api?op=b");
+                """);
+
+        verify(file);
+        assertThat(printer.getOutput()).doesNotContain("tiger")
+                .contains("Route    file:in -> sftp://bob:xxxxxx@host/dir -> http:api?op=a -> http:api?op=b")
+                .contains("sftp://bob:xxxxxx@host/dir, http:api?op=a and http:api?op=b are remote sends");
+        verify(file, "--json");
+        assertThat(printer.getOutput()).doesNotContain("tiger").contains("bob:xxxxxx@host");
+    }
+
+    @Test
+    void aCallThatDoesNotFailOnAnErrorStatusIsALimit(@TempDir Path dir) throws Exception {
+        assertThat(verify(route(dir, "from(\"file:in\").to(\"https:api?throwExceptionOnFailure=false\");"))).isZero();
+        assertThat(printer.getOutput()).contains("Limits   https:api: throwExceptionOnFailure=false: a failed call may"
+                                                 + " not fail the exchange");
+    }
+
+    @Test
+    void resolvesOnlyThePlaceholdersOfTheProperties(@TempDir Path dir) throws Exception {
+        String file = route(dir, """
+                from("file:in?noop={{env:NOOP:false}}").to("seda:a?size={{?size}}&timeout={{t:0}}");
+                from("seda:a").to("http:api");
+                """);
+
+        // a function of the properties component reads what is outside the files, so it stays
+        verify(file, "--prop=size=5");
+        assertThat(printer.getOutput())
+                .contains("file:in?noop={{env:NOOP:false}} -> seda:a?size=5&timeout=0")
+                .contains("noop={{env:NOOP:false}}: not true or false");
+        verify(file);
+        assertThat(printer.getOutput()).contains("seda:a?size={{?size}}&timeout=0");
+    }
+
+    @Test
+    void theGuaranteeNeedsBothOfItsProperties() throws Exception {
+        verify(DIR + "JpaIdempotentRoute.java", "--check=NoLoss");
+        assertThat(printer.getOutput()).doesNotContain("Guarantee").doesNotContain("Other settings");
+        verify(DIR + "JpaIdempotentRoute.java", "--check=NoLoss", "--json");
+        assertThat(printer.getOutput()).doesNotContain("guarantee");
+    }
+
+    @Test
+    void saysWhenNoStepHasAModel(@TempDir Path dir) throws Exception {
+        verify(route(dir, "from(\"timer:t\").to(\"http:api\");"));
+        assertThat(printer.getOutput()).contains("Models   http:api is a remote send\n")
+                .contains("A message can be lost before");
+    }
+
+    @Test
+    void whatTheParserDoesNotReadOutsideTheRoutesIsALimitOfAllOfThem(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        Files.writeString(file, """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        configureErrors();
+                        from("file:a").to("http:a");
+                        from("file:b").to("http:b");
+                    }
+
+                    private void configureErrors() {
+                        errorHandler(deadLetterChannel("log:dead"));
+                    }
+                }
+                """);
+
+        assertThat(verify(file.toString(), "--json")).isZero();
+        JsonArray reports = array(Jsoner.deserialize(printer.getOutput()), "reports");
+        assertThat(reports).hasSize(2).allSatisfy(r -> assertThat(array(r, "limits")).singleElement().asString()
+                .startsWith("R.java: configureErrors() (line 6): not a DSL method"));
+    }
+
+    @Test
+    void aFailureOptionOfAnyHttpSendIsReadOrALimit(@TempDir Path dir) throws Exception {
+        for (String send : List.of(
+                "toD(\"http:api/${header.id}?throwExceptionOnFailure=false\")",
+                "to(\"undertow:http://host/api?throwExceptionOnFailure=false\")",
+                "to(\"vertx-http:http://host/api?throwExceptionOnFailure=false\")")) {
+            assertThat(verify(route(dir, "from(\"file:in\")." + send + ";"))).isZero();
+            assertThat(printer.getOutput()).contains(": throwExceptionOnFailure=false: a failed call may not fail");
+        }
+        assertThat(verify(route(dir, "from(\"file:in\").to(\"http:api?throwExceptionOnFailure={{teof}}\");"))).isZero();
+        assertThat(printer.getOutput()).contains("throwExceptionOnFailure={{teof}}: a failed call may not fail");
+        assertThat(verify(route(dir, "from(\"file:in\").to(\"http:api?throwExceptionOnFailure={{teof}}\");"),
+                "--prop=teof=true")).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits");
+        // on the URI whatever the catalog says, as a component may hand it on: rest gives it to http
+        for (String send : List.of("jms:q", "rest:get:hello?host=http://localhost:8080&producerComponentName=http")) {
+            String uri = send + (send.contains("?") ? "&" : "?") + "throwExceptionOnFailure=false";
+            assertThat(verify(route(dir, "from(\"file:in\").to(\"" + uri + "\");"))).as(send).isZero();
+            assertThat(printer.getOutput()).as(send).contains(": throwExceptionOnFailure=false: a failed call may not");
+        }
+    }
+
+    @Test
+    void readsTheClassOfARepositoryObjectAsTheSourceWritesIt(@TempDir Path dir) throws Exception {
+        // not the class of Camel with the same simple name: both answers
+        assertThat(verify(route(dir, """
+                from("file:in").idempotentConsumer(body(), new com.acme.MemoryIdempotentRepository()).to("http:api");
+                """))).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("#class:com.acme.MemoryIdempotentRepository of")
+                .contains("both are checked (class MemoryIdempotentRepository, from the #class: reference, is not one");
+        // a known static factory
+        verify(route(dir, """
+                from("file:in")
+                    .idempotentConsumer(body(), MemoryIdempotentRepository.memoryIdempotentRepository(200))
+                    .to("http:api");
+                """));
+        assertThat(printer.getOutput())
+                .contains("#class:org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository of")
+                .contains("is in memory");
+        // a variable is a bean that the route files do not declare
+        verify(route(dir, """
+                from("file:in").idempotentConsumer(body(), repo).to("http:api");
+                """));
+        assertThat(printer.getOutput()).contains("Assumed  repo is persistent or in memory, both are checked");
+    }
+
+    @Test
+    void everyYamlFileStopsTheCheckButTheConfigurationOfARuntime(@TempDir Path dir) throws Exception {
+        route(dir, "from(\"file:in\").to(\"http:api\");");
+        Files.writeString(dir.resolve("application.yml"), "server:\n  port: 8080\n");
+
+        assertThat(verify(dir.toString())).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Not checked").contains("NoDuplicateEffect   FAILED");
+
+        // any other YAML file, whatever it looks like, may hold routes
+        for (String yaml : List.of(
+                "\uFEFF- route:\n    from:\n      uri: file:x\n", "[{route: {from: {uri: \"file:x\"}}}]\n",
+                "kind: ConfigMap\ndata:\n  routes.yaml: |\n    - route:\n", "# only a comment\n")) {
+            Files.writeString(dir.resolve("routes.yaml"), yaml);
+            assertThat(verify(dir.toString())).isZero();
+            assertThat(printer.getOutput()).contains("Limits   routes.yaml: YAML files are not read by verify yet");
+        }
+        Files.delete(dir.resolve("routes.yaml"));
+        // the Camel settings of a runtime in YAML are not read
+        Files.writeString(dir.resolve("application.yml"),
+                "camel:\n  component:\n    http:\n      throw-exception-on-failure: false\n");
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("Limits   application.yml: Camel settings in YAML are not read");
+    }
+
+    @Test
+    void filesThatAreNotRoutesStopTheCheckWhenTheyMayConfigureCamel(@TempDir Path dir) throws Exception {
+        route(dir, "from(\"file:in\").to(\"http:api\");");
+        // a bean of the routes is taken as the models say
+        Files.writeString(dir.resolve("MyProcessor.java"), """
+                public class MyProcessor implements org.apache.camel.Processor {
+                    public void process(org.apache.camel.Exchange exchange) {
+                    }
+                }
+                """);
+        assertThat(verify(dir.toString())).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits");
+
+        Files.writeString(dir.resolve("Config.java"), """
+                public class Config implements org.apache.camel.main.CamelConfiguration {
+                    public void configure(org.apache.camel.CamelContext context) {
+                    }
+                }
+                """);
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("Limits   Config.java: a Java class that is not a route builder");
+        Files.delete(dir.resolve("Config.java"));
+
+        Files.writeString(dir.resolve("camel-context.xml"), """
+                <beans xmlns="http://www.springframework.org/schema/beans">
+                    <camelContext xmlns="http://camel.apache.org/schema/spring"/>
+                </beans>
+                """);
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("Limits   camel-context.xml: an XML file with Camel content");
+        Files.delete(dir.resolve("camel-context.xml"));
+
+        // a properties file that is not read: the one next to the first file is
+        Files.createDirectories(dir.resolve("conf"));
+        Files.writeString(dir.resolve("conf/application.properties"), "camel.component.http.throwExceptionOnFailure=false\n");
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("Limits   application.properties: a properties file in the directories"
+                                                 + " given that is not read");
+        assertThat(verify(dir.toString(), "--properties=" + dir.resolve("conf/application.properties"))).isZero();
+        assertThat(printer.getOutput())
+                .contains("camel.component.http.throwExceptionOnFailure=false: a failed call may not fail the exchange");
+    }
+
+    @Test
+    void statementsOfTheRouteBuilderThatAreNotRoutesAreLimitsOfAllRoutes(@TempDir Path dir) throws Exception {
+        for (String statement : List.of(
+                "super.configure();", "ErrorConfig.apply(this);", "org.acme.ErrorConfig.apply(this);",
+                "errors.apply(this);", "new ErrorConfig().apply(this);", "Object o = helper(this);",
+                "getContext().getComponent(\"http\").setLazyStartProducer(true);", "if (helper()) { }")) {
+            Path other = dir.resolve("Other.java");
+            Files.writeString(other, """
+                    import org.apache.camel.builder.RouteBuilder;
+
+                    public class Other extends RouteBuilder {
+                        public void configure() {
+                            from("file:b").to("http:b");
+                        }
+                    }
+                    """);
+            route(dir, statement + "\nfrom(\"file:a\").to(\"http:a\");");
+            assertThat(verify(dir.toString())).as(statement).isZero();
+            // the routes of the other file too, as the statement may configure the CamelContext
+            assertThat(printer.getOutput()).as(statement).doesNotContain("FAILED")
+                    .doesNotContain("  ok  ").contains("Limits   R.java: ");
+        }
+        // plain values and blocks are no reason to stop
+        route(dir, """
+                String uri = "file:" + "a";
+                int count = 2;
+                if (count > 1) {
+                    from(uri).to("http:a");
+                }
+                """);
+        assertThat(verify(dir.resolve("R.java").toString())).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits");
+    }
+
+    @Test
+    void aSchemeThatIsNotALiteralIsNotModelled(@TempDir Path dir) throws Exception {
+        for (String send : List.of(
+                "toD(\"${header.scheme}:api?throwExceptionOnFailure=false\")", "toD(\"{{scheme}}:api\")",
+                "to(\"{{target}}\")")) {
+            assertThat(verify(route(dir, "from(\"file:in\")." + send + ";"))).as(send).isZero();
+            assertThat(printer.getOutput()).as(send).contains("NoLoss              n/a");
+        }
+        assertThat(printer.getOutput()).contains("to({{target}}): the scheme is not a literal");
+        assertThat(verify(route(dir, "from(\"file:in\").to(\"{{target}}\");"), "--prop=target=http:api")).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits");
+        assertThat(verify(route(dir, "from(\"{{input}}\").to(\"http:api\");"))).isZero();
+        assertThat(printer.getOutput()).contains("from({{input}}): the scheme is not a literal");
+    }
+
+    @Test
+    void whatMayKeepAFailedCallFromFailingIsALimit(@TempDir Path dir) throws Exception {
+        // a component the catalog does not know is a limit, whatever its options
+        assertThat(verify(route(dir, "from(\"file:in\").to(\"acme-http:api\");"))).isZero();
+        assertThat(printer.getOutput())
+                .contains("acme-http:api: a component the catalog does not know, so verify does not know what it does");
+        assertThat(verify(route(dir, "from(\"file:in\").to(\"http:api?okStatusCodeRange=200-599\");"))).isZero();
+        assertThat(printer.getOutput()).contains("okStatusCodeRange=200-599: a failed call may not fail");
+        // the option of the component
+        String file = route(dir, "from(\"file:in\").to(\"graphql:http://host/api\");");
+        assertThat(verify(file, "--prop=camel.component.graphql.throw-exception-on-failure=false")).isZero();
+        assertThat(printer.getOutput())
+                .contains("camel.component.graphql.throwExceptionOnFailure=false: a failed call may not fail");
+        assertThat(verify(file, "--prop=camel.component.graphql.throwExceptionOnFailure=true")).isEqualTo(1);
+        // a bean with the name of the component may be the component
+        assertThat(verify(file, "--prop=camel.beans.graphql=#class:com.acme.MyGraphql")).isZero();
+        assertThat(printer.getOutput()).contains("camel.beans.graphql: a bean with the name of the component");
+    }
+
+    @Test
+    void optionsAndSettingsTheModelsDoNotReadAreLimits(@TempDir Path dir) throws Exception {
+        for (String route : List.of(
+                "from(\"file:in?bridgeErrorHandler=true\").to(\"http:api\");",
+                "from(\"file:in\").to(\"seda:q?concurrentConsumers=2\");\nfrom(\"seda:q\").to(\"http:api\");",
+                "from(\"file:in\").to(\"direct:d?exchangePattern=InOnly\");\nfrom(\"direct:d\").to(\"http:api\");",
+                "from(\"file:in\").to(\"http:api\").disabled();",
+                "from(\"file:in\").autoStartup(false).to(\"http:api\");",
+                "from(\"file:in\").toD(\"http:api\").ignoreInvalidEndpoint();",
+                "from(\"file:in\").to(\"http:api\").variableSend(\"v\");")) {
+            assertThat(verify(route(dir, route))).as(route).isZero();
+            assertThat(printer.getOutput()).as(route).contains("Limits").doesNotContain("FAILED");
+        }
+        assertThat(verify(route(dir, "from(\"file:in\").to(\"http:api\");"),
+                "--prop=camel.component.file.bridgeErrorHandler=true")).isZero();
+        assertThat(printer.getOutput()).contains("camel.component.file.bridgeErrorHandler=true: an option of the file"
+                                                 + " component");
+    }
+
+    @Test
+    void anAnonymousRepositoryClassIsNotTheClassItExtends(@TempDir Path dir) throws Exception {
+        assertThat(verify(route(dir, """
+                from("file:in")
+                    .idempotentConsumer(body(),
+                        new org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository() { })
+                    .to("http:api");
+                """))).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("MemoryIdempotentRepository(){} is persistent or in memory,")
+                .contains("both are checked");
+    }
+
+    @Test
+    void componentsThatHandTheMessageToRoutesOfTheSameCamelAreNotRemoteSends(@TempDir Path dir) throws Exception {
+        for (String route : List.of(
+                "from(\"file:in\").to(\"kamelet:my-sink\");", "from(\"file:in\").to(\"ref:myEndpoint\");",
+                "from(\"file:in\").to(\"controlbus:route?routeId=x&action=stop\");",
+                "from(\"file:in\").to(\"stub:http:api\");", "from(\"file:in\").toD(\"kamelet:${header.k}\");",
+                "from(\"kamelet:source\").to(\"http:api\");")) {
+            assertThat(verify(route(dir, route))).as(route).isZero();
+            assertThat(printer.getOutput()).as(route).contains("Limits").contains("NoLoss              n/a");
+        }
+        assertThat(printer.getOutput()).contains("from(kamelet:source): a kamelet runs the route of its template");
+        // a mock endpoint only keeps the messages of a test
+        assertThat(verify(route(dir, "from(\"file:in\").to(\"mock:out\");"))).isZero();
+        assertThat(printer.getOutput()).doesNotContain("Limits").contains("NoLoss              ok");
+    }
+
+    @Test
+    void optionsOfASendToDirectThatActWithoutAConsumerAreLimits(@TempDir Path dir) throws Exception {
+        for (String option : List.of("failIfNoConsumers=false", "block=false", "timeout=10")) {
+            assertThat(verify(route(dir, "from(\"file:in\").to(\"direct:a?" + option + "\");\n"
+                                         + "from(\"direct:a\").to(\"http:api\");")))
+                    .as(option).isZero();
+            assertThat(printer.getOutput()).as(option).contains("direct:a: " + option + ": the direct model has the"
+                                                                + " default");
+        }
+        assertThat(verify(route(dir, "from(\"file:in\").to(\"direct:a?failIfNoConsumers=true&synchronous=true\");\n"
+                                     + "from(\"direct:a\").to(\"http:api\");")))
+                .isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits");
+    }
+
+    @Test
+    void aProjectIsReadAsItsRuntimeReadsIt(@TempDir Path dir) throws Exception {
+        Path java = Files.createDirectories(dir.resolve("src/main/java/org/acme"));
+        Path resources = Files.createDirectories(dir.resolve("src/main/resources"));
+        Files.writeString(java.resolve("R.java"), """
+                package org.acme;
+
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        // only a log line, "RouteBuilder" in a comment and a string is not code
+                        log.info("starting the RouteBuilder");
+                        System.out.println("starting");
+                        from("file:in").to("http:api");
+                    }
+                }
+                """);
+        // a main class that only runs Camel Main with the route builder, and a bean that names Component in a comment
+        Files.writeString(java.resolve("MyApp.java"), """
+                package org.acme;
+
+                import org.apache.camel.main.Main;
+
+                public class MyApp {
+                    public static void main(String[] args) throws Exception {
+                        Main main = new Main();
+                        main.configure().addRoutesBuilder(R.class);
+                        main.run(args);
+                    }
+                }
+                """);
+        Files.writeString(java.resolve("MyBean.java"), """
+                package org.acme;
+
+                /** A Component of the system, as a "CamelContext" would say. */
+                public class MyBean {
+                }
+                """);
+        Files.writeString(resources.resolve("application.properties"), "camel.main.name=demo\nhttp.host=api\n");
+        for (Path given : List.of(dir, dir.resolve("src"), dir.resolve("src/main"), dir.resolve("src/main/java"))) {
+            assertThat(verify(given.toString())).as(given.toString()).isEqualTo(1);
+            assertThat(printer.getOutput()).as(given.toString()).doesNotContain("Limits");
+        }
+        // a setting of Camel Main that may change which routes run
+        Files.writeString(resources.resolve("application.properties"), "camel.main.routes-include-pattern=camel/*\n");
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput())
+                .contains("Limits   camel.main.routes-include-pattern: a setting of Camel that verify does not read");
+        Files.writeString(resources.resolve("application.properties"), "camel.main.name=demo\n");
+        // a main class that does more, or adds a route builder that is not read
+        for (String statement : List.of(
+                "main.configure().addRoutesBuilder(Other.class);", "main.bind(\"x\", new MyBean());")) {
+            Files.writeString(java.resolve("MyApp.java"), """
+                    package org.acme;
+
+                    import org.apache.camel.main.Main;
+
+                    public class MyApp {
+                        public static void main(String[] args) throws Exception {
+                            Main main = new Main();
+                            main.configure().addRoutesBuilder(R.class);
+                            %s
+                            main.run(args);
+                        }
+                    }
+                    """.formatted(statement));
+            assertThat(verify(dir.toString())).as(statement).isZero();
+            assertThat(printer.getOutput()).as(statement).contains("Limits   MyApp.java: a Java class that is not a"
+                                                                   + " route builder");
+        }
+        // a logging call that runs a method of the builder is a statement that is not read
+        Files.writeString(java.resolve("MyApp.java"), "package org.acme;\n");
+        Files.writeString(java.resolve("R.java"), Files.readString(java.resolve("R.java"))
+                .replace("log.info(\"starting the RouteBuilder\");", "log.info(helper());"));
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("Limits   R.java: log.info(helper());");
+    }
+
+    @Test
+    void anObjectMadeByAMethodOfTheBuilderIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        Files.writeString(file, """
+                import static %s.memoryIdempotentRepository;
+
+                import org.apache.camel.Processor;
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        from("file:other").to("http:other");
+                        from("file:in").process(helper()).to("http:api");
+                    }
+
+                    Processor helper() {
+                        onException(Exception.class).handled(true);
+                        return exchange -> {
+                        };
+                    }
+                }
+                """.formatted(MemoryIdempotentRepository.class.getName()));
+        // the method runs while the routes are built, and may change any of them
+        assertThat(verify(file.toString())).isZero();
+        assertThat(printer.getOutput()).contains("helper(): not a DSL method").doesNotContain("FAILED")
+                .doesNotContain("  ok  ")
+                .contains("Limits   R.java: helper() (line 10): code of the route builder that runs while the routes");
+        // a method imported by name is not one of the builder, and a lambda runs when a message comes
+        Files.writeString(file, Files.readString(file)
+                .replace(".process(helper())",
+                        ".idempotentConsumer(body(), memoryIdempotentRepository(200)).process(e -> helper())"));
+        assertThat(verify(file.toString())).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits");
+    }
+
+    @Test
+    void settingsThatNameCamelAreLimitsButAFewThatChangeNothing(@TempDir Path dir) throws Exception {
+        String file = route(dir, "from(\"file:in\").to(\"http:api\");");
+        for (String setting : List.of(
+                "camel.beans.audit=#class:com.acme.SwallowingInterceptStrategy",
+                "camel.component.properties.location=file:/etc/app/override.properties",
+                "camel.component.Properties.location=file:/etc/app/override.properties", "camel.main.tracing=true",
+                "camel.main.DURATIONMAXSECONDS=5", "camel.main.duration-max-seconds=5", "camel.management.sendEnabled=true",
+                "camel.server.mcpEnabled=true", "camel.debug.enabled=true", "camel.routecontroller.enabled=true",
+                "quarkus.camel.routes-discovery.exclude-patterns=x", "%dev.greeting=hello", "camel.springboot.name=x")) {
+            String key = setting.substring(0, setting.indexOf('='));
+            assertThat(verify(file, "--prop=" + setting)).as(setting).isZero();
+            assertThat(printer.getOutput()).as(setting).contains("Limits   " + key + ": a setting of Camel that verify")
+                    .doesNotContain(setting.substring(setting.indexOf('=')));
+        }
+        assertThat(verify(file, "--prop=camel.main.name=demo", "--prop=camel.main.duration-max-messages=0",
+                "--prop=camel.component.seda.queueSize=2", "--prop=greeting=hello")).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits");
+    }
+
+    @Test
+    void aComponentTheCatalogDoesNotKnowAndBrowseAreLimits(@TempDir Path dir) throws Exception {
+        for (String route : List.of(
+                "from(\"file:in\").to(\"vm:x\");", "from(\"file:in\").toD(\"acme:x\");",
+                "from(\"acme:x\").to(\"http:api\");", "from(\"file:in\").to(\"browse:x\");",
+                "from(\"browse:x\").to(\"http:api\");")) {
+            assertThat(verify(route(dir, route))).as(route).isZero();
+            assertThat(printer.getOutput()).as(route).contains("Limits").contains("NoLoss              n/a");
+        }
+        assertThat(printer.getOutput()).contains("from(browse:x): the browse component hands messages between routes");
+    }
+
+    @Test
+    void onlyALoggerLogsAndAFieldThatRunsCodeIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        for (String field : List.of(
+                "", "private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(R.class);")) {
+            Files.writeString(file, """
+                    import org.apache.camel.builder.RouteBuilder;
+
+                    public class R extends RouteBuilder {
+                        %s
+
+                        @Override
+                        public void configure() {
+                            log.info("starting");
+                            from("file:in").to("http:api");
+                        }
+                    }
+                    """.formatted(field));
+            assertThat(verify(file.toString())).as(field).isEqualTo(1);
+            assertThat(printer.getOutput()).as(field).doesNotContain("Limits");
+        }
+        for (String[] code : List.of(
+                // a field named log that is not a logger
+                new String[] { "private final Helper log = new Helper();", "log.info(\"starting\");" },
+                // a lambda a logger may call at once
+                new String[] { "", "log.info(\"x {}\", () -> 1);" },
+                // a field whose value runs code when the builder is made, used or not
+                new String[] { "private final Helper h = new Helper(this);", "" })) {
+            Files.writeString(file, """
+                    import org.apache.camel.builder.RouteBuilder;
+
+                    public class R extends RouteBuilder {
+                        %s
+
+                        @Override
+                        public void configure() {
+                            %s
+                            from("file:in").to("http:api");
+                        }
+                    }
+                    """.formatted(code[0], code[1]));
+            assertThat(verify(file.toString())).as(code[0] + code[1]).isZero();
+            assertThat(printer.getOutput()).as(code[0] + code[1]).contains("Limits   R.java: ");
+        }
+    }
+
+    @Test
+    void anAnonymousClassAndAnExpressionOfTheDslAreNoCodeOfTheBuilder(@TempDir Path dir) throws Exception {
+        for (String object : List.of(
+                "new org.apache.camel.Processor() {\n    public void process(org.apache.camel.Exchange e) throws"
+                                     + " Exception {\n        e.getIn().setBody(\"x\");\n    }\n}",
+                "new com.acme.MyProcessor(header(\"x\"))",
+                "new com.acme.Names() {\n    java.util.List<String>names() {\n        return null;\n    }\n}")) {
+            assertThat(verify(route(dir, "from(\"file:in\").process(" + object + ").to(\"http:api\");")))
+                    .as(object).isEqualTo(1);
+            assertThat(printer.getOutput()).as(object).doesNotContain("Limits");
+        }
+        for (String object : List.of(
+                "new com.acme.MyProcessor(getContext())", "new com.acme.MyProcessor(this)",
+                "new org.apache.camel.Processor() {\n    { helper(); }\n    public void process(org.apache.camel.Exchange"
+                                                                                            + " e) {\n    }\n}",
+                "new com.acme.Init() {\n    public void init() {\n    }\n}.init()")) {
+            assertThat(verify(route(dir, "from(\"file:in\").process(" + object + ").to(\"http:api\");")))
+                    .as(object).isZero();
+            assertThat(printer.getOutput()).as(object).contains("code of the route builder that runs");
+        }
+    }
+
+    @Test
+    void aMethodOfTheSourceOrOfTheBuilderHidesOneImportedOrOfTheDsl(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        for (String[] code : List.of(
+                new String[] { "import static com.acme.Util.getContext;", "new com.acme.P(getContext())", "" },
+                new String[] {
+                        "import static com.acme.Util.helper;", "new com.acme.P(helper())",
+                        "Object helper() {\n    return null;\n}" },
+                new String[] { "", "new com.acme.P(header(1))", "Object header(int n) {\n    return null;\n}" })) {
+            Files.writeString(file, """
+                    %s
+                    import org.apache.camel.builder.RouteBuilder;
+
+                    public class R extends RouteBuilder {
+                        @Override
+                        public void configure() {
+                            from("file:in").process(%s).to("http:api");
+                        }
+
+                    %s
+                    }
+                    """.formatted(code[0], code[1], code[2].indent(4)));
+            assertThat(verify(file.toString())).as(code[1]).isZero();
+            assertThat(printer.getOutput()).as(code[1]).contains("code of the route builder that runs");
+        }
+    }
+
+    @Test
+    void aConstructorAnInitializerOrASuperclassOutsideCamelIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        for (String[] code : List.of(
+                new String[] { "RouteBuilder", "public R() {\n    errorHandler(deadLetterChannel(\"log:dead\"));\n}" },
+                new String[] { "RouteBuilder", "{\n    onException(Exception.class).handled(true);\n}" },
+                new String[] { "RouteBuilder", "static {\n    System.setProperty(\"a\", \"b\");\n}" },
+                new String[] { "com.acme.MyBase", "" },
+                new String[] {
+                        "RouteBuilder", "private final String name;\n\npublic R() {\n    super();\n"
+                                        + "    this.name = \"r\";\n}" })) {
+            Files.writeString(file, """
+                    import org.apache.camel.builder.RouteBuilder;
+
+                    public class R extends %s {
+                    %s
+                        @Override
+                        public void configure() {
+                            from("file:in").to("http:api");
+                        }
+                    }
+                    """.formatted(code[0], code[1].indent(4)));
+            boolean plain = code[1].contains("super()");
+            assertThat(verify(file.toString())).as(code[1]).isEqualTo(plain ? 1 : 0);
+            if (!plain) {
+                assertThat(printer.getOutput()).as(code[1]).contains("Limits   R.java:");
+            }
+        }
+        assertThat(printer.getOutput()).contains(
+                "Assumed  http:api keeps a message once the send to it returns (options that make a send return");
+    }
+
+    @Test
+    void aMainClassAddsTheRouteBuilderOfItsPackageOrImport(@TempDir Path dir) throws Exception {
+        Path java = Files.createDirectories(dir.resolve("org/acme"));
+        Files.writeString(java.resolve("R.java"), """
+                package org.acme;
+
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """);
+        for (String[] main : List.of(
+                new String[] { "package org.acme;", "R.class" },
+                new String[] { "package org.app;\nimport org.acme.R;", "R.class" },
+                new String[] { "package org.app;", "org.acme.R.class" },
+                new String[] { "package org.app;\nimport com.other.R;", "R.class" },
+                new String[] { "package org.app;\nimport org.acme.*;", "R.class" },
+                new String[] { "package org.acme;\nimport com.other.*;", "R.class" },
+                new String[] { "package org.app;", "R.class" })) {
+            Files.writeString(java.resolve("MyApp.java"), """
+                    %s
+                    import org.apache.camel.main.Main;
+
+                    public class MyApp {
+                        public static void main(String[] args) throws Exception {
+                            Main main = new Main();
+                            main.configure().addRoutesBuilder(%s);
+                            main.run(args);
+                        }
+                    }
+                    """.formatted(main[0], main[1]));
+            boolean same
+                    = !main[0].contains("com.other.R") && !(main[0].equals("package org.app;") && main[1].equals("R.class"));
+            assertThat(verify(dir.toString())).as(main[0] + " " + main[1]).isEqualTo(same ? 1 : 0);
+        }
+    }
+}

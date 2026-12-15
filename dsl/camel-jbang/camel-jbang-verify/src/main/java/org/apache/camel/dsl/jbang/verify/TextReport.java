@@ -17,7 +17,6 @@
 package org.apache.camel.dsl.jbang.verify;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,60 +42,60 @@ public final class TextReport {
     }
 
     public static String render(VerifyIntegration integration, Bounds bounds) {
-        Program program = new Program(integration, bounds, Map.of());
-        Result result = Verifier.check(integration, bounds);
+        return render(integration, bounds, Set.of(Property.values()));
+    }
+
+    /**
+     * The report, with the verdict lines and the stories of the given properties only, as {@code --check} asks.
+     */
+    public static String render(VerifyIntegration integration, Bounds bounds, Set<Property> check) {
+        return render(Report.check(integration, bounds), check);
+    }
+
+    static String render(Report checked, Set<Property> check) {
+        Result result = checked.result();
         List<String> out = new ArrayList<>();
-        List<String> routes = integration.routes().stream().map(VerifyRoute::text).toList();
-        field(out, routes.size() == 1 ? "Route" : "Routes", routes);
-        field(out, "Models", List.of(models(program)));
-        // distinct: the file consumer and an idempotent consumer may name the same repository
-        field(out, "Assumed", program.models().stream().flatMap(m -> m.assumptions().stream()).distinct().toList());
+        field(out, checked.routes().size() == 1 ? "Route" : "Routes", checked.routes());
+        field(out, "Models", List.of(checked.models()));
+        field(out, "Assumed", checked.assumed());
         field(out, "Limits", result.limitations());
-        field(out, "Bounds", List.of(bounds.text(program.input().noun())));
+        field(out, "Bounds", List.of(checked.bounds().text(checked.noun())));
         out.add("");
         List<Property> failed = new ArrayList<>();
         for (Property property : result.properties()) {
+            if (!check.contains(property)) {
+                continue;
+            }
             Verdict verdict = result.verdict(property);
             out.add(String.format("%-20s%-9s%s", property.title(), word(verdict), text(verdict, result)));
             if (verdict == Verdict.FAILED) {
                 failed.add(property);
             }
         }
-        out.add("");
-        out.addAll(Story.wrap(
-                "Guarantee: " + result.guarantee() + ". " + Story.capitalize(result.explanation()) + ".", "", ""));
+        boolean guarantee = Report.guarantee(check);
+        if (guarantee) {
+            out.add("");
+            out.addAll(Story.wrap(
+                    "Guarantee: " + result.guarantee() + ". " + Story.capitalize(result.explanation()) + ".", "", ""));
+        }
         for (Property property : failed) {
             out.add("");
             String condition = result.condition(property) != null ? " (" + result.condition(property) + ")" : "";
             out.add((failed.size() == 1 ? "How it happens" : "How " + property.title() + " fails") + condition + ":");
             out.addAll(result.story(property));
         }
-        if (!result.timedOut().isEmpty()) {
+        if (check.contains(Property.NO_DEADLOCK) && !result.timedOut().isEmpty()) {
             out.add("");
             out.add("How NoDeadlock holds by the timeouts:");
             out.addAll(result.timedOut());
         }
-        if (result.verdict(Property.NO_LOSS) != Verdict.NOT_CHECKED) {
-            otherSettings(out, integration, bounds, program, result);
+        if (guarantee) {
+            otherSettings(out, checked.settings());
         }
         return String.join("\n", out) + "\n";
     }
 
-    private static void otherSettings(
-            List<String> out, VerifyIntegration integration, Bounds bounds, Program program, Result result) {
-        // a list, not a map: two steps may have a setting with the same label
-        List<Map.Entry<String, Result>> settings = new ArrayList<>();
-        for (Model model : program.models()) {
-            if (!(model instanceof Step step)) {
-                continue;
-            }
-            for (Step.Variant variant : step.variants()) {
-                settings.add(Map.entry(variant.label(),
-                        Verifier.check(integration, bounds, Map.of(step, variant.step()))));
-            }
-        }
-        // each answer for the repositories that may be persistent or in memory
-        settings.addAll(result.answers().entrySet());
+    private static void otherSettings(List<String> out, List<Map.Entry<String, Result>> settings) {
         if (settings.isEmpty()) {
             return;
         }
@@ -111,33 +110,13 @@ public final class TextReport {
         }
     }
 
-    private static String models(Program program) {
-        Set<String> names = new LinkedHashSet<>();
-        List<String> remote = new ArrayList<>();
-        for (Model model : program.models()) {
-            if (model.name() != null) {
-                names.add(model.name());
-            } else if (model instanceof RemoteSend send) {
-                remote.add(send.text());
-            }
-        }
-        String line = String.join(", ", names) + " (Camel " + Model.CAMEL_VERSION + ")";
-        if (remote.size() == 1) {
-            line += "; " + remote.get(0) + " is a remote send";
-        } else if (remote.size() > 1) {
-            line += "; " + String.join(", ", remote.subList(0, remote.size() - 1)) + " and "
-                    + remote.get(remote.size() - 1) + " are remote sends";
-        }
-        return line;
-    }
-
     private static void field(List<String> out, String name, List<String> entries) {
         for (int i = 0; i < entries.size(); i++) {
             out.addAll(Story.wrap(entries.get(i), i == 0 ? String.format("%-9s", name) : INDENT, INDENT));
         }
     }
 
-    private static String word(Verdict verdict) {
+    static String word(Verdict verdict) {
         return switch (verdict) {
             case OK -> "ok";
             case FAILED -> "FAILED";
@@ -146,7 +125,7 @@ public final class TextReport {
         };
     }
 
-    private static String text(Verdict verdict, Result result) {
+    static String text(Verdict verdict, Result result) {
         return switch (verdict) {
             case OK -> "no counterexample within these bounds";
             case FAILED -> "counterexample below";

@@ -411,12 +411,15 @@ The code leaves some choices of these models open, and phase 1 makes them so:
   such a route is a limitation rule, as the copies would share its group or its key.
 
 The base model keeps a short list of local producers, so that a send to them is not taken as a remote effect that is not
-idempotent: `log`, `mock` and `stub`, and `direct` and `seda`, which hand the message to a route whose steps carry its
-effect. A bean (the `bean` EIP, or a `bean:` or `class:` endpoint) and a custom processor are taken as local too. That
-is an assumption, since either can write to a database or call a service: each bean or processor step is printed on an
-"Assumed" line. In phase 1 the verdict is the one for a local bean, also in a block such as `aggregate(...).bean(...)`.
-Checking the other answer too, with the verdict line showing the worse of the two, comes with the way to mark a bean
-(see <<Open questions>>). Any other producer without a model of its own (the file producer has one) is a remote send.
+idempotent: `log` and `mock`, and `direct` and `seda`, which hand the message to a route whose steps carry its effect. A
+producer that hands the message to routes of the same Camel without a model, or changes them (`kamelet`, `ref`,
+`controlbus`, `stub`, `browse` and the other in-memory queues), and a component the catalog does not know, are
+limitation rules, not remote sends. A bean (the `bean` EIP, or a `bean:` or `class:` endpoint) and a custom processor
+are taken as local too. That is an assumption, since either can write to a database or call a service: each bean or
+processor step is printed on an "Assumed" line. In phase 1 the verdict is the one for a local bean, also in a block such
+as `aggregate(...).bean(...)`. Checking the other answer too, with the verdict line showing the worse of the two, comes
+with the way to mark a bean (see <<Open questions>>). Any other producer without a model of its own (the file producer
+has one) is a remote send.
 
 === What cannot be known from the files
 
@@ -643,34 +646,61 @@ Bounds   3 files (2 with the same body), at most 1 crash, at most 1 failed call
 NoLoss              FAILED   counterexample below
 NoDuplicateEffect   ok       no counterexample within these bounds
 
-Guarantee: at most once. A file can be moved to .camel before the API gets its body.
+Guarantee: at most once. A file can be moved to .camel before http:costly-api-call gets its body.
 
 How it happens:
-  1. f1 (body A) is read. Key A is stored. The API is called with A. f1 is moved to .camel.
+  1. f1 (body A) is read. Key A is stored. http:costly-api-call is called with A. f1 is moved to .camel.
   2. f2 (body A) is read. Key A is stored already, by f1, whose call happened: f2 is skipped as a duplicate (an
      intended drop) and moved to .camel.
   3. f3 (body B) is read. Key B is stored (eager=true).
-  4. The JVM crashes before the API call. f3 stays in the inbox.
+  4. The JVM crashes before the call to http:costly-api-call. f3 stays in the inbox.
   5. The application starts again. f3 is read again.
   6. Key B is stored already, by f3 before the crash, whose call never happened: f3 is skipped as a duplicate and
      moved to .camel.
-  The API never got B, and no step meant to drop it. No error was logged.
+  http:costly-api-call never got B, and no step meant to drop it. No error was logged.
 
 Other settings, same bounds:
-  eager=false         at least once: a crash after the call and before the key is stored calls the API twice
+  eager=false         at least once: a crash after the call and before the key is stored calls http:costly-api-call
+                      twice
   memory repository   at least once: the keys are gone after a crash, so A can be sent again
 ----
 
-This is the route of E1 as the example has it; the verdicts and the run are those of the spike model, and the layout is
-a proposal. In phase 1 `verify` reads the class of the repository from the method that declares the bean in the same
-source (here `@Produces @Named`); `LwJavaParser` reads only the route methods (`configure()`, `configuration()` and the
-lambdas of `LambdaRouteBuilder`) today, so this is a small reader of its own. When a bean is not declared in the route
-files, its class is an assumption and both answers are printed.
+This is the route of E1 as the example has it, and the output of `camel verify` on it. A remote send is named by its URI
+without the options (with them when two sends differ only there), as the route files give no other name. In phase 1
+`verify` reads the class of the repository from the method that declares the bean in the same source (here `@Produces
+@Named`); `LwJavaParser` reads only the route methods (`configure()`, `configuration()` and the lambdas of
+`LambdaRouteBuilder`) today, so this is a small reader of its own. When a bean is not declared in the route files, its
+class is an assumption and both answers are printed.
 
 * `camel verify <files>` reads the route files that `camel validate` reads into the model. Options: `--check` to check
-  some of the properties, `--crashes`, `--stops` and `--messages` for the bounds, `--properties` and `--prop` for
-  placeholder values as for `camel run`, `--camel-version` and `--runtime` as for `camel validate` (for the catalog
-  defaults in phase 1, and the model versions from phase 2), `--strict`, and `--json`.
+  some of the properties, `--messages` (or `--bodies`), `--records`, `--crashes`, `--stops`, `--failed-calls` and
+  `--state-limit` for the bounds, `--properties` and `--prop` for placeholder values as for `camel run` (and
+  `application.properties` next to the first file), `--strict`, and `--json`. `--camel-version` and `--runtime` as for
+  `camel validate` come with the model versions of phase 2; until then the models and the catalog defaults are those of
+  the Camel version of the CLI.
+* Each route that reads messages from outside (a file consumer, or a consumer without a model) is checked with the
+  routes it reaches through `direct` and `seda`, with the bounds given. A route that none of them reaches is listed as
+  not checked. The reader denies by default: what it does not know to leave the routes as the models have them is a
+  limitation rule, so the routes it applies to are not checked. That is an EIP that no model covers, an object of the
+  route that the parser does not create (an aggregation strategy, a processor or a bean are assumptions instead, and a
+  repository is read by its class) or that a method of the route builder makes, a statement of the route builder that is
+  not a route chain, a local variable of plain values or a call of a logger (a helper method or class given the builder,
+  `super.configure()`, a setting of the CamelContext, a field whose value runs code, a constructor or initializer that
+  runs code, a superclass other than the route builders of Camel, which `LwJavaParser` keeps as the ignored statements
+  of its result), an error handler, an `onException`, `onCompletion` or interceptor of the route
+  builder, a route configuration, an endpoint whose scheme is not a literal, an option of a file, seda or direct
+  endpoint or component that the model does not read, a send to or a route from a component that hands messages between
+  routes of the same Camel (`kamelet`, `ref`, `controlbus`, `stub`, `browse`), a component the catalog does not know, a
+  setting whose key names Camel or a profile (but the options of the components other than the properties component, and
+  the name, description and default duration settings of Camel Main), a remote send that may not fail the exchange when
+  the call fails (`throwExceptionOnFailure`, `okStatusCodeRange`, on the URI whatever the component, or of the
+  component), a bean with the name of a component, a step or route option that changes whether it runs, and a file in
+  the set that verify does not read and that may change the routes (any YAML file but the configuration of a runtime
+  without Camel keys, a Java class that may configure the CamelContext in its code, other than a main class that only
+  runs Camel Main with the route builders read, Spring XML, a properties file that is not read).
+* A remote send that returns is taken as kept by the remote system, which the Assumed line says: the options that make
+  a send return before that (`requestRequiredAcks=0` of Kafka, `deliveryPersistent=false` of JMS) come with the models
+  of those components.
 * The exit code is 1 when a property fails, as `camel validate` returns, and, with `--strict`, when one is not checked
   or the state limit is reached. So it can run in CI.
 * The JSON has, per route and property, the verdict, the bounds, the assumptions and the steps of the run, so the TUI,
@@ -712,7 +742,10 @@ Each phase is its own pull requests after this document.
   Acceptance: E1, E2, E4 and E7, with E4 written in the XML DSL. The conformance tests of the four models come first,
   in pull requests of their own, as they need no verify module. The first pull request of the verify module is then
   the search, the file and idempotent consumer models and the text output, accepted on E1; the Java bean reader, the
-  aggregator and `seda` models, E2, E4 and E7, and the JSON output follow.
+  aggregator and `seda` models, E2, E4 and E7, and the JSON output follow. The command is the plugin
+  `camel-jbang-plugin-verify` (installed on first use, as `camel generate` is), which reads the routes with
+  `RouteModel` into the models of `camel-jbang-verify`; E1, E2, E4 and E7 are accepted from their route files through
+  the command, with the same reports as the routes built by hand.
 . *Phase 2.* YAML routes read into the same model, bean classes resolved in the route model for the whole project,
   the kafka model tested with the Kafka world (E3), version ranges starting with CAMEL-26603, the models for JMS,
   transactions, the SQL and JDBC repositories and two instances (E5, E6), and the facts of the models proposed for
@@ -784,7 +817,9 @@ Each has a proposed answer; the maintainers decide.
 * Where it lives. Proposed: with the name above, the command in `camel-jbang-plugin-validate`, and the search and
   the models in a module of their own (the verify module of this document), reading the route model of
   camel-jbang-core. With the name `camel verify`, a plugin `camel-jbang-plugin-verify` next to
-  `camel-jbang-plugin-validate`. The other choice is camel-jbang-core, next to the Good to know engine.
+  `camel-jbang-plugin-validate`. The other choice is camel-jbang-core, next to the Good to know engine. The first
+  pull request of the command uses the working name in `camel-jbang-plugin-verify`; as the command only reads the
+  route files and calls the verify module, moving it under `camel validate` is a move of two classes.
 * Where the models live. Proposed: in the verify module for phase 1, and next to their components once the shape is
   stable, as `@Facts` and the DST worlds are, so a component author sees the model next to the code. Their conformance
   tests are in the component modules from the start (see <<Keeping the models honest>>).

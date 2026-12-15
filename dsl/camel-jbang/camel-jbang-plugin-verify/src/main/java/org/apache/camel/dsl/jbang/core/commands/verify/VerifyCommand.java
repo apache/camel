@@ -1,0 +1,520 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.dsl.jbang.core.commands.verify;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import org.aesh.command.CommandDefinition;
+import org.aesh.command.option.Arguments;
+import org.aesh.command.option.Option;
+import org.aesh.command.option.OptionList;
+import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.core.commands.CamelCommand;
+import org.apache.camel.dsl.jbang.core.commands.ai.RouteAssist;
+import org.apache.camel.dsl.jbang.core.common.CliException;
+import org.apache.camel.dsl.jbang.core.common.JsonOutput;
+import org.apache.camel.dsl.jbang.verify.Bounds;
+import org.apache.camel.dsl.jbang.verify.Property;
+import org.apache.camel.dsl.jbang.verify.Report;
+import org.apache.camel.dsl.jbang.verify.Result.Verdict;
+import org.apache.camel.dsl.jbang.verify.VerifyMessage;
+
+/**
+ * Checks the routes of an integration against crashes, graceful stops, restarts and failed calls, without running them:
+ * {@code design/verify.adoc} (CAMEL-28215). The Java and XML DSL sources are read as {@code camel validate} reads them,
+ * into the models of the verify module, and each route that reads messages from outside is checked with the routes it
+ * reaches, within the bounds given. The exit code is 1 when a property fails, and with {@code --strict} also when one
+ * is not checked or has no verdict.
+ */
+@CommandDefinition(name = "verify",
+                   description = "Check routes against crashes, graceful stops and failed calls, without running them"
+                                 + " (Preview)",
+                   generateHelp = true, sortOptions = true)
+public class VerifyCommand extends CamelCommand {
+
+    /** The configuration file of a runtime: application.yaml, application-dev.yml. */
+    private static final Pattern APPLICATION_YAML = Pattern.compile("application([-.][\\w.-]*)?\\.ya?ml");
+    /** A key of Camel in a YAML file: camel: as a key, or a dotted camel.component.http... key. */
+    private static final Pattern CAMEL_KEY = Pattern.compile("(?m)^\\s*[\"']?camel(\\.|[\"']?\\s*:)");
+    /**
+     * What a Java class that is not a route builder names when it may change the routes: the CamelContext, its registry
+     * and components, the beans of a runtime, or the route builder.
+     */
+    private static final Pattern CONTEXT_CODE = Pattern.compile(
+            "CamelContext|getContext\\s*\\(|CamelConfiguration|BindToRegistry|@Configuration|@Bean\\b|@Produces"
+                                                                + "|@Named|@Component|@Singleton|@ApplicationScoped|RouteBuilder"
+                                                                + "|RoutesBuilder|RouteConfiguration|\\bComponent\\b"
+                                                                + "|Registry|PropertiesComponent|ErrorHandler");
+    /** The code of a Java class without comments, strings and text blocks, which name nothing that runs. */
+    private static final Pattern NOT_CODE = Pattern.compile(
+            "//[^\\n]*|/\\*.*?\\*/|\"\"\"(\\\\.|[^\\\\])*?\"\"\"|\"(\\\\.|[^\"\\\\\\n])*\"|'(\\\\.|[^'\\\\\\n])*'",
+            Pattern.DOTALL);
+    /** A class with only a main method that runs Camel Main with route builders: its statements, as group 1. */
+    private static final Pattern MAIN_CLASS = Pattern.compile(
+            "(?:package\\s+[\\w.]+\\s*;)?\\s*(?:import\\s+[\\w.]+(?:\\.\\*)?\\s*;\\s*)*(?:public\\s+)?(?:final\\s+)?class\\s+\\w+\\s*\\{"
+                                                              + "\\s*public\\s+static\\s+void\\s+main\\s*\\(\\s*(?:final\\s+)?String\\s*"
+                                                              + "(?:\\[\\s*]|\\.\\.\\.)\\s*\\w+\\s*\\)\\s*(?:throws\\s+[\\w.,\\s]+)?\\{"
+                                                              + "([^{}]*)}\\s*}\\s*",
+            Pattern.DOTALL);
+    /** {@code Main main = new Main();}: a Camel Main of no class, which scans no package. */
+    private static final Pattern NEW_MAIN = Pattern.compile(
+            "(?:final\\s+)?(?:var|Main|org\\.apache\\.camel\\.main\\.Main)\\s+(\\w+)\\s*=\\s*new\\s+"
+                                                            + "(?:org\\.apache\\.camel\\.main\\.)?Main\\s*\\(\\s*\\)");
+    /** {@code main.configure().addRoutesBuilder(R.class)} or {@code new R()}: group 1 the variable, 2 the class. */
+    private static final Pattern ADD_BUILDER = Pattern.compile(
+            "(\\w+)\\s*(?:\\.\\s*configure\\s*\\(\\s*\\))?\\s*\\.\\s*addRoutesBuilder\\s*\\(\\s*(?:new\\s+)?"
+                                                               + "([\\w.]+?)\\s*(?:\\.\\s*class|\\(\\s*\\))\\s*\\)");
+    /** The package of a Java source. */
+    private static final Pattern PACKAGE = Pattern.compile("^\\s*package\\s+([\\w.]+)\\s*;");
+    /** An import of the classes of a package: the package as group 1. */
+    private static final Pattern WILDCARD_IMPORT = Pattern.compile("import\\s+([\\w.]+)\\.\\*\\s*;");
+    /** An import of a class: the class as group 1, its simple name as group 3. */
+    private static final Pattern IMPORT = Pattern.compile("import\\s+(([\\w.]+\\.)?(\\w+))\\s*;");
+    /** {@code main.run(args)}. */
+    private static final Pattern RUN = Pattern.compile("(\\w+)\\s*\\.\\s*run\\s*\\(\\s*\\w*\\s*\\)");
+    /** What an XML file that is not an XML DSL source has when it may hold Camel routes or beans. */
+    private static final Pattern CAMEL_XML = Pattern.compile("camel\\.apache\\.org/schema|class=[\"']org\\.apache\\.camel\\.");
+
+    @Arguments(required = true, description = "The Java and XML DSL route files, or directories with them",
+               paramLabel = "files")
+    List<String> files = new ArrayList<>();
+
+    @Option(name = "messages", defaultValue = "3",
+            description = "The messages the input reads (the first two have the same body)")
+    int messages = 3;
+
+    @Option(name = "bodies",
+            description = "The bodies of the messages the input reads, separated by commas, in place of --messages")
+    String bodies;
+
+    @Option(name = "records", defaultValue = "1", description = "The records a split makes of each message")
+    int records = 1;
+
+    @Option(name = "crashes", defaultValue = "1", description = "The crashes of the JVM, at most")
+    int crashes = 1;
+
+    @Option(name = "stops", defaultValue = "0", description = "The graceful stops of the application, at most")
+    int stops;
+
+    @Option(name = "failed-calls", defaultValue = "1", description = "The failed remote calls, at most")
+    int failedCalls = 1;
+
+    @Option(name = "state-limit", defaultValue = "100000",
+            description = "The states the search visits at most; past it a property has no verdict")
+    int stateLimit = Bounds.DEFAULT_STATE_LIMIT;
+
+    @Option(name = "check",
+            description = "The properties to check, separated by commas: NoLoss, NoDuplicateEffect, NoDeadlock,"
+                          + " GroupCompletes (all by default)")
+    String check;
+
+    @Option(name = "properties",
+            description = "Comma separated list of properties files for the property placeholders, as for camel run"
+                          + " (application.properties next to the first file is read too; environment variables"
+                          + " and placeholder functions such as env: are not)")
+    String propertiesFiles;
+
+    @OptionList(name = "prop", aliases = { "property" }, valueSeparator = OptionList.NO_SEPARATOR,
+                description = "Additional properties for the property placeholders (override existing)")
+    String[] property;
+
+    @Option(name = "strict", hasValue = false,
+            description = "Exit with 1 also when a property is not checked or has no verdict, or a route is not"
+                          + " checked")
+    boolean strict;
+
+    @Option(name = "json", hasValue = false,
+            description = "Output in JSON format: per route that reads messages, the verdicts, the bounds, the"
+                          + " assumptions and the steps of each run")
+    boolean jsonOutput;
+
+    @Override
+    public Integer doCall() throws Exception {
+        Set<Property> properties = properties(check);
+        List<Path> sources = sources(files);
+        Values values = values(sources);
+        RouteReader reader = new RouteReader(values.values(), new DefaultCamelCatalog());
+        int read = 0;
+        int yaml = 0;
+        // the classes of the route builders read, which a main class may add
+        Set<String> builders = new HashSet<>();
+        Map<String, String> others = new LinkedHashMap<>();
+        for (Path source : sources) {
+            Path dir = source.toAbsolutePath().getParent();
+            try {
+                String name = source.getFileName().toString();
+                String content = Files.readString(source);
+                if (reader.add(name, content, RouteAssist.javaSources(dir))) {
+                    read++;
+                    if (name.endsWith(".java")) {
+                        builders.add(qualified(NOT_CODE.matcher(content).replaceAll(" "),
+                                name.substring(0, name.length() - ".java".length())));
+                    }
+                } else {
+                    others.put(name, content);
+                }
+            } catch (IllegalArgumentException e) {
+                throw CliException.failure("Cannot read " + e.getMessage());
+            }
+        }
+        for (Map.Entry<String, String> other : others.entrySet()) {
+            String name = other.getKey();
+            String why = notRead(name, other.getValue(), builders);
+            if (why != null) {
+                yaml += yaml(name) && !APPLICATION_YAML.matcher(name.toLowerCase(Locale.ROOT)).matches() ? 1 : 0;
+                reader.notRead(name, why);
+            }
+        }
+        for (Path unread : unreadProperties(files, values.loaded())) {
+            reader.notRead(unread.getFileName().toString(), "a properties file in the directories given that is not"
+                                                            + " read (give it with --properties), so its settings are"
+                                                            + " not in the models");
+        }
+        if (read == 0) {
+            throw CliException.fileNotFound("No Java or XML DSL route files to verify in: " + String.join(", ", files)
+                                            + (yaml > 0 ? " (YAML routes are not read by verify yet)" : ""));
+        }
+        RouteReader.Read routes = reader.read();
+        if (routes.groups().isEmpty()) {
+            throw CliException.fileNotFound("No route that reads messages from outside in: " + String.join(", ", files));
+        }
+        boolean failed = false;
+        boolean open = !routes.skipped().isEmpty();
+        List<Object> json = new ArrayList<>();
+        StringBuilder text = new StringBuilder();
+        for (RouteReader.Group group : routes.groups()) {
+            Report report = Report.check(group.integration(), bounds(group.prefix()));
+            for (Property p : report.result().properties()) {
+                if (properties.contains(p)) {
+                    Verdict verdict = report.result().verdict(p);
+                    failed |= verdict == Verdict.FAILED;
+                    open |= verdict == Verdict.NOT_CHECKED || verdict == Verdict.UNKNOWN;
+                }
+            }
+            if (jsonOutput) {
+                Map<String, Object> one = new LinkedHashMap<>();
+                one.put("input", group.input());
+                one.putAll(report.json(properties));
+                json.add(one);
+            } else {
+                if (!text.isEmpty()) {
+                    text.append('\n');
+                }
+                text.append(report.text(properties));
+            }
+        }
+        if (jsonOutput) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("reports", json);
+            out.put("notChecked", routes.skipped());
+            JsonOutput.print(printer(), out);
+        } else {
+            // the reports end with a new line, which println adds
+            printer().println(text.toString().stripTrailing());
+            if (!routes.skipped().isEmpty()) {
+                printer().println("");
+                printer().println("Not checked:");
+                routes.skipped().forEach(s -> printer().println("  " + s));
+            }
+        }
+        return failed || strict && open ? 1 : 0;
+    }
+
+    private static Set<Property> properties(String check) {
+        if (check == null || check.isBlank()) {
+            return EnumSet.allOf(Property.class);
+        }
+        Set<Property> set = EnumSet.noneOf(Property.class);
+        for (String name : check.split(",")) {
+            String n = name.strip();
+            Property p = Stream.of(Property.values()).filter(v -> v.title().equalsIgnoreCase(n)).findFirst()
+                    .orElseThrow(() -> CliException.usage("Unknown property: " + n + " (use NoLoss, NoDuplicateEffect,"
+                                                          + " NoDeadlock or GroupCompletes)"));
+            set.add(p);
+        }
+        return set;
+    }
+
+    /**
+     * The bounds of the options, with the names of the messages of the input: f1 for a file, r1 for a request, m1 for
+     * another message.
+     */
+    Bounds bounds(String prefix) {
+        List<String> list = new ArrayList<>();
+        if (bodies != null) {
+            for (String body : bodies.split(",")) {
+                list.add(body.strip());
+            }
+        } else {
+            if (messages < 1 || messages > 26) {
+                throw CliException.usage("--messages must be from 1 to 26, got: " + messages);
+            }
+            for (int i = 0; i < messages; i++) {
+                // the first two have the same body, so an idempotent consumer on the body sees a duplicate
+                list.add(String.valueOf((char) ('A' + Math.max(0, i - 1))));
+            }
+        }
+        if (records < 1 || crashes < 0 || stops < 0 || failedCalls < 0 || stateLimit < 1) {
+            throw CliException.usage("--records and --state-limit must be at least 1, and --crashes, --stops and"
+                                     + " --failed-calls at least 0");
+        }
+        List<VerifyMessage> read = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            read.add(new VerifyMessage(prefix + (i + 1), list.get(i)).withParts(records));
+        }
+        return new Bounds(read, crashes, stops, failedCalls, stateLimit);
+    }
+
+    /**
+     * Why a file that is not a Java or XML DSL source is not read, when it may change the routes; null for a file known
+     * not to:
+     * <ul>
+     * <li>every YAML file, which may hold routes, a route configuration or a Camel K resource, except the
+     * application.yaml of a runtime without Camel keys;</li>
+     * <li>a Java class that names the CamelContext, its registry, components or beans, or the route builder in its code
+     * (not in its comments and strings), as it may configure them, but for a main class that only runs Camel Main with
+     * route builders that are read; any other class is a bean of the routes, which the models take as they say;</li>
+     * <li>an XML file with the namespace of Camel or a class of Camel, such as Spring XML with a camelContext;</li>
+     * <li>any other file given by its name, such as a properties file (which {@code --properties} reads).</li>
+     * </ul>
+     */
+    static String notRead(String name, String content, Set<String> builders) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        if (yaml(lower)) {
+            if (!APPLICATION_YAML.matcher(lower).matches()) {
+                return "YAML files are not read by verify yet, and one may hold routes or a route configuration";
+            }
+            return CAMEL_KEY.matcher(content).find()
+                    ? "Camel settings in YAML are not read by verify (give them in a properties file with --properties)"
+                    : null;
+        }
+        if (lower.endsWith(".java")) {
+            String code = NOT_CODE.matcher(content).replaceAll(" ");
+            return CONTEXT_CODE.matcher(code).find() && !runsMain(code, builders)
+                    ? "a Java class that is not a route builder, and may configure the CamelContext, its components or"
+                      + " beans, or the routes, which verify does not read"
+                    : null;
+        }
+        if (lower.endsWith(".xml")) {
+            return CAMEL_XML.matcher(content).find()
+                    ? "an XML file with Camel content that is not an XML DSL source (such as Spring XML), which verify"
+                      + " does not read"
+                    : null;
+        }
+        // a file given by its name that is none of these: a properties file, or routes in another language
+        return lower.endsWith(".properties")
+                ? "a properties file given as a route file, which is not read (give it with --properties)"
+                : "not a Java, XML or YAML file, which verify does not read";
+    }
+
+    /**
+     * Whether the code of a class is only a main method that runs Camel Main ({@code new Main()}, without a class whose
+     * package it would scan) with route builders of the files read (the same class, by its package and name), and
+     * nothing else: it adds no route and no setting that verify does not read (the application.properties it reads is
+     * read by verify too).
+     */
+    static boolean runsMain(String code, Set<String> builders) {
+        Matcher m = MAIN_CLASS.matcher(code);
+        if (!m.matches() || !code.contains("org.apache.camel.main.Main")) {
+            return false;
+        }
+        String main = null;
+        boolean added = false;
+        for (String statement : m.group(1).split(";")) {
+            String s = statement.strip();
+            Matcher created = NEW_MAIN.matcher(s);
+            Matcher add = ADD_BUILDER.matcher(s);
+            Matcher run = RUN.matcher(s);
+            if (s.isEmpty()) {
+                continue;
+            }
+            if (main == null && created.matches()) {
+                main = created.group(1);
+            } else if (main != null && add.matches() && add.group(1).equals(main)
+                    && builders.contains(builderClass(code, add.group(2), builders))) {
+                added = true;
+            } else if (main == null || !run.matches() || !run.group(1).equals(main)) {
+                return false;
+            }
+        }
+        return added;
+    }
+
+    /** The class of a name in a source: as imported, or of the package of the source; a qualified name as it is. */
+    static String builderClass(String code, String name, Set<String> builders) {
+        if (name.contains(".")) {
+            return name;
+        }
+        Matcher imports = IMPORT.matcher(code);
+        while (imports.find()) {
+            if (imports.group(3).equals(name)) {
+                return imports.group(1);
+            }
+        }
+        String own = qualified(code, name);
+        if (builders.contains(own)) {
+            return own;
+        }
+        // import com.acme.*: a class of that package, which one of its own package hides
+        Matcher wildcards = WILDCARD_IMPORT.matcher(code);
+        while (wildcards.find()) {
+            if (builders.contains(wildcards.group(1) + "." + name)) {
+                return wildcards.group(1) + "." + name;
+            }
+        }
+        return own;
+    }
+
+    /** A class of the package of a source. */
+    private static String qualified(String code, String name) {
+        Matcher pkg = PACKAGE.matcher(code);
+        return pkg.find() ? pkg.group(1) + "." + name : name;
+    }
+
+    /**
+     * The properties files in the directories given that are not read: their settings may change the routes, as a
+     * runtime reads them.
+     */
+    private static List<Path> unreadProperties(List<String> files, List<Path> loaded) throws IOException {
+        List<Path> unread = new ArrayList<>();
+        Set<Path> read = new HashSet<>();
+        for (Path p : loaded) {
+            read.add(p.toAbsolutePath().normalize());
+        }
+        for (String f : files) {
+            Path p = Path.of(f);
+            if (Files.isDirectory(p)) {
+                try (Stream<Path> walk = Files.walk(p)) {
+                    walk.filter(Files::isRegularFile)
+                            .filter(x -> x.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".properties"))
+                            .filter(x -> !read.contains(x.toAbsolutePath().normalize()))
+                            .sorted().forEach(unread::add);
+                }
+            }
+        }
+        return unread;
+    }
+
+    private static boolean yaml(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".yaml") || lower.endsWith(".yml");
+    }
+
+    /**
+     * The files given, with the Java and XML files of the directories given.
+     */
+    private static List<Path> sources(List<String> files) throws IOException {
+        List<Path> sources = new ArrayList<>();
+        for (String f : files) {
+            Path p = Path.of(f);
+            if (Files.isDirectory(p)) {
+                try (Stream<Path> walk = Files.walk(p)) {
+                    walk.filter(Files::isRegularFile)
+                            .filter(x -> {
+                                String name = x.getFileName().toString().toLowerCase(Locale.ROOT);
+                                return name.endsWith(".java") || name.endsWith(".xml") || yaml(name);
+                            })
+                            .sorted().forEach(sources::add);
+                }
+            } else if (Files.isRegularFile(p)) {
+                sources.add(p);
+            } else {
+                throw CliException.fileNotFound("File not found: " + f);
+            }
+        }
+        return sources;
+    }
+
+    /**
+     * The values of the property placeholders: the application.properties next to the first file and of a project given
+     * as a directory, the files of --properties, then --prop.
+     */
+    private Values values(List<Path> sources) throws IOException {
+        Map<String, String> values = new LinkedHashMap<>();
+        List<Path> files = new ArrayList<>();
+        if (!sources.isEmpty()) {
+            Path dir = sources.get(0).toAbsolutePath().getParent();
+            Path app = dir != null ? dir.resolve("application.properties") : null;
+            if (app != null && Files.isRegularFile(app)) {
+                files.add(app.toAbsolutePath().normalize());
+            }
+        }
+        // the application.properties of the project of the files given (a project, src or src/main directory, or a
+        // file below src/main), as a runtime reads it from the classpath
+        for (String f : this.files) {
+            Path d = Path.of(f).toAbsolutePath().normalize();
+            List<Path> dirs = new ArrayList<>(
+                    List.of(d.resolve("src/main/resources"), d.resolve("main/resources"),
+                            d.resolve("resources"), d));
+            for (Path up = d; up != null; up = up.getParent()) {
+                dirs.add(up.resolve("resources"));
+            }
+            for (Path r : dirs) {
+                Path app = r.normalize().resolve("application.properties");
+                if (r.normalize().endsWith(Path.of("src", "main", "resources")) && Files.isRegularFile(app)
+                        && !files.contains(app)) {
+                    files.add(app);
+                }
+            }
+        }
+        if (propertiesFiles != null) {
+            for (String f : propertiesFiles.split(",")) {
+                Path p = Path.of(f.strip());
+                if (!Files.isRegularFile(p)) {
+                    throw CliException.fileNotFound("Properties file not found: " + f.strip());
+                }
+                files.add(p);
+            }
+        }
+        for (Path f : files) {
+            Properties props = new Properties();
+            try (Reader r = Files.newBufferedReader(f)) {
+                props.load(r);
+            }
+            props.stringPropertyNames().forEach(k -> values.put(k, props.getProperty(k)));
+        }
+        if (property != null) {
+            for (String p : property) {
+                int eq = p.indexOf('=');
+                if (eq <= 0) {
+                    throw CliException.usage("--prop must be key=value, got: " + p);
+                }
+                values.put(p.substring(0, eq).strip(), p.substring(eq + 1));
+            }
+        }
+        return new Values(values, files);
+    }
+
+    /** The values of the property placeholders, and the properties files they were read from. */
+    private record Values(Map<String, String> values, List<Path> loaded) {
+    }
+}

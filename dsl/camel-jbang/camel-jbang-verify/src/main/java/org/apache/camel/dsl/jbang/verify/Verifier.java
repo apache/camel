@@ -87,10 +87,11 @@ public final class Verifier {
         Program program = new Program(integration, bounds, replace, inMemory);
         List<String> limitations = new ArrayList<>(program.limitations());
         for (Model model : program.models()) {
-            model.limitations().forEach(rule -> limitations.add(model.text() + ": " + rule));
+            model.limitations().forEach(rule -> limitations.add(model.text().isEmpty() ? rule : model.text() + ": " + rule));
         }
         if (!limitations.isEmpty()) {
-            return new Result(program, limitations, null, bounds.stateLimit());
+            // a rule of two steps with the same text, such as the onException of a route builder on each of its routes
+            return new Result(program, limitations.stream().distinct().toList(), null, bounds.stateLimit());
         }
         return new Result(program, List.of(), new Search(program, bounds).run(), bounds.stateLimit());
     }

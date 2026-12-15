@@ -22,6 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import org.apache.camel.dsl.jbang.verify.Event.Down;
 import org.apache.camel.dsl.jbang.verify.Search.Run;
@@ -41,6 +42,9 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
 final class Story {
 
     static final int WIDTH = 118;
+
+    /** An endpoint URI at the start of a text: a scheme of letters, digits and dashes, and a colon. */
+    private static final Pattern URI_FIRST = Pattern.compile("[a-z][a-z0-9+.-]*:[^ ]");
 
     private enum Kind {
         READ,
@@ -260,8 +264,12 @@ final class Story {
                 }
             }
         }
-        String where = moved != null ? moved : "skipped by its consumer";
-        return "a file can be " + where + " before " + (effect != null ? effect.gets() : "it reaches the end of its route");
+        String before = " before " + (effect != null ? effect.gets() : "it reaches the end of its route");
+        if (moved != null) {
+            return "a file can be " + moved + before;
+        }
+        String noun = program.input().noun();
+        return "file".equals(noun) ? "a file can be skipped by its consumer" + before : "a " + noun + " can be lost" + before;
     }
 
     /**
@@ -554,7 +562,14 @@ final class Story {
         };
     }
 
+    /**
+     * The text with a capital first letter, unless it starts with an endpoint URI ({@code http:api is called}), which
+     * keeps its scheme as written.
+     */
     static String capitalize(String text) {
+        if (URI_FIRST.matcher(text).lookingAt()) {
+            return text;
+        }
         return Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 

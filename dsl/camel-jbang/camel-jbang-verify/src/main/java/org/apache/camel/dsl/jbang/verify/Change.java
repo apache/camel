@@ -599,7 +599,7 @@ final class Change {
         Exchange x = x();
         int id = id();
         // the copy has the exchange pattern of the send: with waitForTaskToComplete=Always an InOnly copy is waited for
-        boolean inOut = x.inOut() || producer.sendsInOut();
+        boolean inOut = producer.copyInOut(x.inOut());
         int replyTo = waitsForReply ? ++waits : 0;
         boolean handOver = !waitsForReply && x.part() == null;
         List<Completion> handed = handOver ? x.completions() : List.of();

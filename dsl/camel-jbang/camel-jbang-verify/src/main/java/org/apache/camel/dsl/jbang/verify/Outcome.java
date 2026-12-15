@@ -181,8 +181,8 @@ final class Outcome {
 
     /**
      * The exchange that waits while no step of the routes can run, or null: for a reply, or for room in a full queue
-     * ({@code blockWhenFull} without {@code offerTimeout}). With the steps other than the timeouts, it tells a state
-     * where only the timeouts can run.
+     * ({@code blockWhenFull} with an {@code offerTimeout} of 0). With the steps other than the timeouts, it tells a
+     * state where only the timeouts can run.
      */
     Violation waiting(State s, int steps) {
         if (!s.up() || s.stopping() || steps > 0) {
@@ -199,13 +199,13 @@ final class Outcome {
     /**
      * The exchanges that wait for good whatever else runs, in the order of the state. Such an exchange waits without a
      * bound on a queue: for a reply with a {@code timeout} of 0 or less, or for room in a full queue
-     * ({@code blockWhenFull} without {@code offerTimeout}). And only threads that such waits hold could end its wait:
-     * the thread that took its request, or, while its request is in the queue or the queue is full, every consumer
-     * thread of the queue. A full queue also gets room when the wait of the sender of one of its requests runs out, as
-     * that request leaves it, so a send that waits for room there is not held. A thread is held when the exchange it
-     * runs is such an exchange. This is the largest set of exchanges that meets this, so it holds the waits without a
-     * bound that form a cycle, and those that wait on such a cycle. While the application runs, no step takes an
-     * exchange out of it: no consumer thread of their queues is free, no request leaves a full one of them, and no
+     * ({@code blockWhenFull} with an {@code offerTimeout} of 0). And only threads that such waits hold could end its
+     * wait: the thread that took its request, or, while its request is in the queue or the queue is full, every
+     * consumer thread of the queue. A full queue also gets room when the wait of the sender of one of its requests runs
+     * out, as that request leaves it, so a send that waits for room there is not held. A thread is held when the
+     * exchange it runs is such an exchange. This is the largest set of exchanges that meets this, so it holds the waits
+     * without a bound that form a cycle, and those that wait on such a cycle. While the application runs, no step takes
+     * an exchange out of it: no consumer thread of their queues is free, no request leaves a full one of them, and no
      * reply comes to them; so other steps can only add to it, and only a crash or a stop ends it.
      */
     List<Exchange> stuck(State s) {

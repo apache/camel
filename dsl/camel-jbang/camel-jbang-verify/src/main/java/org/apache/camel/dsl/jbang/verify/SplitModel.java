@@ -36,7 +36,8 @@ public final class SplitModel extends Step {
 
     private static final List<String> NOT_MODELLED = List.of(
             "parallelProcessing", "streaming", "stopOnException", "shareUnitOfWork", "aggregationStrategy", "timeout",
-            "executorService", "onPrepare");
+            "executorService", "onPrepare", "group", "errorThreshold", "maxFailedRecords", "resumeStrategy",
+            "watermarkKey", "watermarkExpression");
 
     private final String expression;
     private final Options options;

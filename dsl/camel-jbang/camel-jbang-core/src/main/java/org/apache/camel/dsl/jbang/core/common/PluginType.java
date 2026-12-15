@@ -29,6 +29,8 @@ public enum PluginType {
     EDIT("edit", "edit", "Edit Camel files with suggestions", "4.12.0", null, "ASF"),
     TEST("test", "test", "Manage tests for Camel applications", "4.14.0", null, "ASF", "export"),
     VALIDATE("validate", "validate", "Validate Camel routes", "4.18.0", null, "ASF"),
+    VERIFY("verify", "verify", "Check routes against crashes, graceful stops and failed calls (Preview)", "4.25.0", null,
+           "ASF"),
     MCP("mcp", "mcp", "MCP server for AI coding assistants", "4.21.0", null, "ASF"),
     TUI("tui", "tui", "Terminal UI for developing and understanding Camel integrations", "4.20.0", null, "ASF");
 

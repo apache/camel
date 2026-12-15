@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Reads the beans that the route files declare, with their class, without compiling or loading anything.
@@ -83,7 +85,33 @@ public final class BeanReader {
             "org.apache.camel.support.KeyValueIdempotentRepository", Set.of("keyValueIdempotentRepository"),
             "org.apache.camel.support.KeyValueAggregationRepository", Set.of("keyValueAggregationRepository"));
 
+    private static final Pattern NEW_CALL = Pattern.compile("^new\\s+([\\w.$]+)\\s*(?:<[^()]*>)?\\s*\\(");
+    private static final Pattern FACTORY_CALL = Pattern.compile("^(?:([\\w.$]+)\\.)?(\\w+)\\s*\\(");
+
     private BeanReader() {
+    }
+
+    /** Whether the parenthesis at {@code open} closes at the end of the text, so the call is the whole expression. */
+    private static boolean wholeCall(String text, int open) {
+        int depth = 0;
+        char quote = 0;
+        for (int i = open; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (quote != 0) {
+                if (c == '\\') {
+                    i++;
+                } else if (c == quote) {
+                    quote = 0;
+                }
+            } else if (c == '"' || c == '\'') {
+                quote = c;
+            } else if (c == '(') {
+                depth++;
+            } else if (c == ')' && --depth == 0) {
+                return text.substring(i + 1).isBlank();
+            }
+        }
+        return false;
     }
 
     /**
@@ -94,6 +122,38 @@ public final class BeanReader {
             return List.of();
         }
         return new Scan(tokenize(source)).beans();
+    }
+
+    /**
+     * The class of an expression that creates an object, as a route passes it to a step: {@code new X(...)}, or a call
+     * of a known static factory that always returns an instance of its class ({@code X.factory(...)}, or
+     * {@code factory(...)} by a static import), with the class as the source writes it (with its package or not), or
+     * the full name of the class of the factory. Null for anything else, such as a variable, an anonymous class
+     * ({@code new X() { ... }}) or a call on the new object ({@code new X().y()}).
+     */
+    public static String classOf(String expression) {
+        if (expression == null) {
+            return null;
+        }
+        String text = expression.strip();
+        Matcher m = NEW_CALL.matcher(text);
+        if (m.find()) {
+            // new X(...) { ... } is an anonymous subclass of X, and new X(...).y() what y returns: not an X
+            return wholeCall(text, m.end() - 1) ? m.group(1) : null;
+        }
+        m = FACTORY_CALL.matcher(text);
+        if (m.find() && wholeCall(text, m.end() - 1)) {
+            String type = m.group(1);
+            String method = m.group(2);
+            for (Map.Entry<String, Set<String>> f : FACTORIES.entrySet()) {
+                boolean sameClass = type == null || f.getKey().equals(type)
+                        || type.indexOf('.') < 0 && f.getKey().endsWith("." + type);
+                if (sameClass && f.getValue().contains(method)) {
+                    return f.getKey();
+                }
+            }
+        }
+        return null;
     }
 
     /**

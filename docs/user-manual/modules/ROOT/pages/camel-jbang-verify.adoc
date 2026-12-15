@@ -1,0 +1,349 @@
+= Camel CLI - Verify (Preview)
+
+`camel verify` checks routes against crashes, graceful stops, restarts and failed calls, without running them. It
+reads the Java and XML DSL route files that `camel validate` reads, builds a model of each route from what Camel does
+for its endpoints and EIPs, and searches every order of events within small bounds: a few messages, at most one crash,
+at most one failed call. When a property fails, it prints the run that breaks it, step by step.
+
+The command is provided by the `verify` plugin, which a Camel CLI installed with JBang adds the first time you run
+`camel verify`. To add it ahead of time:
+
+[source,bash]
+----
+camel plugin add verify
+----
+
+NOTE: This command is a preview. The models and the output may change from one release to the next.
+
+== The properties
+
+[cols="1m,3",options="header"]
+|===
+| Property | Holds when
+
+| NoLoss
+| Every message that the input reads reaches the end of a route, or a step meant to drop it, also after a crash or a
+stop and a restart.
+
+| NoDuplicateEffect
+| No remote call is made twice with the same message.
+
+| NoDeadlock
+| No send waits for good for a reply that cannot come.
+
+| GroupCompletes
+| Every aggregation group is completed, and none is dropped before it is.
+|===
+
+A property that a route cannot break is not printed: GroupCompletes only for a route with an aggregator, NoDeadlock
+only for a route with a `seda` send that waits.
+
+== Checking routes
+
+[source,bash]
+----
+$ camel verify JpaIdempotentRoute.java
+
+Route    file:target/input-files -> log -> idempotentConsumer(${body}) -> log -> http:costly-api-call
+Models   file, idempotentConsumer (Camel 4.25.0); http:costly-api-call is a remote send
+Assumed  jpaIdempotentRepository is persistent (class JpaMessageIdRepository, from its @Produces method; its database
+         is not in the route files)
+         idempotentConsumer eager=true (default), removeOnFailure=true (default)
+         http:costly-api-call keeps a message once the send to it returns (options that make a send return before
+         that, such as requestRequiredAcks=0 of kafka or deliveryPersistent=false of jms, are not checked)
+Bounds   3 files (2 with the same body), at most 1 crash, at most 1 failed call
+
+NoLoss              FAILED   counterexample below
+NoDuplicateEffect   ok       no counterexample within these bounds
+
+Guarantee: at most once. A file can be moved to .camel before http:costly-api-call gets its body.
+
+How it happens:
+  1. f1 (body A) is read. Key A is stored. http:costly-api-call is called with A. f1 is moved to .camel.
+  2. f2 (body A) is read. Key A is stored already, by f1, whose call happened: f2 is skipped as a duplicate (an
+     intended drop) and moved to .camel.
+  3. f3 (body B) is read. Key B is stored (eager=true).
+  4. The JVM crashes before the call to http:costly-api-call. f3 stays in the inbox.
+  5. The application starts again. f3 is read again.
+  6. Key B is stored already, by f3 before the crash, whose call never happened: f3 is skipped as a duplicate and
+     moved to .camel.
+  http:costly-api-call never got B, and no step meant to drop it. No error was logged.
+
+Other settings, same bounds:
+  eager=false         at least once: a crash after the call and before the key is stored calls http:costly-api-call
+                      twice
+  memory repository   at least once: the keys are gone after a crash, so A can be sent again
+----
+
+The report says what it read and what it assumed:
+
+* *Route* or *Routes*: the routes checked together. Each route that reads messages from outside (a file consumer, or
+  any consumer without a model) is checked with the routes it reaches through `direct` and `seda`. A route that no such
+  route reaches is listed under *Not checked*.
+* *Models*: the models used, for the Camel version of the CLI. A send to a component without a model is a remote send:
+  a call that can fail, and that has an effect outside Camel. It is named by its URI without the options, or with them
+  when two sends differ only there, and with the values that Camel masks in its logs, such as a password, masked.
+* *Assumed*: what the files do not say, such as whether a repository is persistent, and the defaults of the options.
+  A remote send that returns is taken as kept by the remote system: an option that makes a send return before that,
+  such as `requestRequiredAcks=0` of Kafka or `deliveryPersistent=false` of JMS, is not checked yet.
+  A repository is read from the bean that the route files declare: a method or field with `@BindToRegistry`,
+  `@Produces`, `@Named` or `@Bean` in a Java source, or a `bean` of the XML DSL with its `type`.
+* *Limits*: what no model covers yet. A route with one is not checked, and its properties are `n/a`.
+* *Other settings*: the guarantee the same routes would have with another setting of an option that decides it.
+
+You can give several files, or a directory, which is read with the Java, XML and YAML files in it. What verify does not
+read, and what may change the routes, is listed under *Not checked*, and is a limit of every route, as it may hold a
+route configuration or configure a component that the routes of all files use:
+
+* every YAML file, as YAML routes are not read yet. Only the `application.yaml` (or `application-dev.yml` and the
+  like) of a runtime is left out, when it has no `camel` keys; Camel settings in YAML are not read, so give them in a
+  properties file with `--properties`;
+* a Java class that is not a route builder and names the `CamelContext`, its registry, a component or the beans of a
+  runtime (`CamelConfiguration`, `@BindToRegistry`, `@Bean`, `@Produces` and the like) in its code, not in its comments
+  or strings, as it may configure them. A main class that only creates a Camel `Main` (`new Main()`), adds route
+  builders of the files read (the same class, by its package and name, as its imports name it) and runs it is not a
+  limit. Other classes are the
+  beans of the routes, which the models take as the report says;
+* an XML file with Camel content that is not an XML DSL source, such as Spring XML with a `camelContext`;
+* a properties file in the directories given that is not read (see Property placeholders below);
+* a file given by its name that is none of these, such as a properties file, which `--properties` reads.
+
+[source,bash]
+----
+camel verify src/main/java/org/acme/routes
+----
+
+The beans and configuration classes of Spring Boot and Quarkus (`@Configuration`, `@Bean`, `@ApplicationScoped`,
+`@Produces`, `@Component`) are limits too, as verify cannot tell what they do to the `CamelContext`. So give verify the
+route files, or the directory of the route builders, rather than the whole source tree of such a project, and give the
+settings the routes use with `--properties`:
+
+[source,bash]
+----
+camel verify src/main/java/org/acme/routes --properties=src/main/resources/application.properties
+----
+
+== Models
+
+[cols="1m,3",options="header"]
+|===
+| Step | Model
+
+| file
+| The file consumer: when a file is moved or deleted, and whether it is read again after a crash, from the options
+of the endpoint.
+
+| idempotentConsumer
+| The idempotent consumer with its repository and its options, such as `eager` and `removeOnFailure`.
+
+| aggregate
+| The aggregator with its repository, its completions and what it does on a stop (`completeAllOnStop`,
+`forceCompletionOnStop`).
+
+| seda
+| The queue, its consumer threads, the size and the wait for the reply of a send, from the options of the endpoint
+and the defaults of the component (`camel.component.seda.queueSize`, `defaultBlockWhenFull` and so on), and the
+exchange pattern of the send (`exchangePattern` on the URI, which wins over `to(ExchangePattern.InOnly, ...)`).
+
+| split, filter, direct
+| The split into records, a filter on a header or a predicate, and the call of a `direct` route.
+
+| log, setHeader, setBody, transform, marshal, unmarshal, bean, process
+| Local steps, which only change the message. A bean is taken as local, without a side effect, and the report says so.
+|===
+
+These are limits for now, so the routes they apply to are not checked:
+
+* any other EIP, such as `choice`, `multicast`, `wireTap` or an `onException` in the route;
+* the `onException`, `onCompletion`, `intercept`, `interceptFrom` and `interceptSendToEndpoint` of a route builder,
+  which apply to all its routes;
+* an error handler of a route or its builder (`errorHandler(...)`, `errorHandlerRef`), a route configuration, and a
+  `routeConfigurationId`;
+* an option of a model given as an object, such as `split(body(), new MyStrategy())`, and an object of the route that
+  the Java parser does not create. An aggregation strategy, a processor and a bean are assumptions instead, and a
+  repository object is read by its class (`new X(...)` or a known factory such as `memoryIdempotentRepository(200)`);
+* a statement of a route builder that is not a route: a call of a helper method or of a helper class given the builder
+  (`configureErrors()`, `ErrorConfig.apply(this)`), `super.configure()`, a setting of the `CamelContext`
+  (`getContext().getComponent(...)`), a local variable made by a call (`Foo foo = helper(this)`), a condition that
+  calls a method, a field of the class whose value runs code when the builder is made
+  (`Helper h = new Helper(this)`), a constructor or an initializer block, static or not, that does more than call
+  `super(...)` or `this(...)` and assign plain values (`public R() { errorHandler(...); }`), and a superclass other than
+  `RouteBuilder`, `EndpointRouteBuilder` and the route configuration builders of Camel (`class R extends MyBase`), whose
+  constructor, fields and methods are not read. The Java parser reads only route chains, local variables and fields of
+  plain values (literals, names, lambdas, `new` without a class body, expressions of the DSL that the class does not
+  declare a method of the same name for, a logger from `getLogger`), the blocks of `if`, `for`, `switch` and `try`,
+  `break`, `continue`, `return` and `throw`, and a logging call of plain values (not a lambda) on `System.out`,
+  `System.err`, the `log` of `RouteBuilder`, or a field or local whose type is `org.slf4j.Logger`,
+  `java.util.logging.Logger`, `org.apache.logging.log4j.Logger` or `System.Logger`, as imported by name or with `*`, or
+  a `var` made by `getLogger`. Anything else may change the routes, of its file or, through the `CamelContext`, of all
+  files, so it is a limit of every route;
+* an object of a step that runs code of the route builder while the routes are built: a call of a method of the builder
+  (`process(helper())`), or the builder or its context given to an object (`new X(this)`, `new X(getContext())`,
+  `Helper.make(this)`), or a call on an anonymous class as it is made (`new X() { ... }.init()`). It may change any
+  route, so it is a limit of every route. These are not: a lambda or a method reference (`process(e -> helper(e))`), a
+  method imported by name (`import static ...`) unless the class or `RouteBuilder` has a method of that name, an
+  expression of the DSL (`new X(header("a"))`) unless the class declares a method of that name, `new X(...)` or a
+  static factory with plain values, and the methods of an anonymous class
+  (`new Processor() { public void process(Exchange e) { ... } }`), which run when a message comes. An initializer of
+  an anonymous class is judged as the object is;
+* a send to a component that hands the message to routes of the same Camel or changes them, rather than to a system
+  outside: `kamelet`, `ref`, `controlbus`, `dynamic-router`, `stub`, `browse` and the in-memory queues between routes
+  (`disruptor`, `spring-event`, `reactive-streams`, `vertx`), and a route that reads from one of them
+  (`from("kamelet:source")`). A `mock` endpoint only keeps the messages of a test, so it is a local step;
+* a component the catalog does not know (such as `vm`, which Camel no longer has, or a component of the project), as a
+  send or as the input of a route, as verify does not know whether it is a remote send;
+* an endpoint whose scheme is not a literal, such as `to("{{target}}")` with a placeholder that does not resolve, or
+  `toD("${header.scheme}:api")`, as the scheme decides the model;
+* an option of a file, seda or direct endpoint that its model does not read, other than those that only choose which
+  files are read and when (`include`, `delay`, `recursive` and the like), and an option of these components in the
+  properties (`camel.component.file.bridgeErrorHandler`), other than the defaults of seda endpoints. On a send to
+  `direct`, `block`, `timeout` and `failIfNoConsumers` act when no route reads the endpoint, so a value other than the
+  default is a limit;
+* a setting in the properties whose key names Camel (`camel.main.`, `camel.beans.`, `camel.server.`,
+  `camel.management.`, `camel.debug.`, `camel.routecontroller.`, `camel.springboot.`, `quarkus.camel.` and any other key
+  with `camel` in it), and any key of a profile (`%dev.`, `%prod.`), as it may change which routes run, what runs around
+  them (a bean of Camel Main such as an `InterceptStrategy` or a `RoutePolicyFactory` applies to all routes), or how
+  they stop. Only these are not limits: the options of the components (`camel.component.`, but for
+  `camel.component.properties.`, which says where the properties come from), `camel.main.name`,
+  `camel.main.description`, and `camel.main.duration-max-messages`, `duration-max-seconds` and
+  `duration-max-idle-seconds` at their default 0;
+* a remote send that may not fail the exchange when the call fails: `throwExceptionOnFailure` set to anything but
+  true, or `okStatusCodeRange` set to anything but `200-299`, on the URI whatever the component (`rest` hands them to
+  its HTTP component), or as an option of a component that has it in the properties
+  (`camel.component.http.throwExceptionOnFailure`);
+* a bean with the name of a component the routes use (a `bean` of the XML DSL, a bean of the Java source, or
+  `camel.beans.http` in the properties), as Camel then uses the bean as the component;
+* a step with `disabled`, a send with `variableSend` or `variableReceive`, a `toD` with `ignoreInvalidEndpoint` or
+  `allowedSchemes`, an aggregator with `ignoreInvalidCorrelationKeys`, and a route with `autoStartup`, a
+  `precondition`, a route policy, `shutdownRoute` or `shutdownRunningTask`, `inputType` or `outputType`.
+
+== Bounds
+
+[cols="1m,1,3",options="header"]
+|===
+| Option | Default | Meaning
+
+| --messages
+| 3
+| The messages the input reads. The first two have the same body, so a duplicate is among them.
+
+| --bodies
+|
+| The bodies of the messages, separated by commas, in place of `--messages`. For example `--bodies=1,2,STOP`.
+
+| --records
+| 1
+| The records that a split makes of each message.
+
+| --crashes
+| 1
+| The crashes of the JVM, at most.
+
+| --stops
+| 0
+| The graceful stops, at most. A stop can complete in time or run out of its shutdown timeout.
+
+| --failed-calls
+| 1
+| The remote calls that fail, at most.
+
+| --state-limit
+| 100000
+| The states the search visits at most. Past it, a property has no verdict.
+|===
+
+The bounds are small on purpose: most of the runs that break a property need only two or three messages and one
+fault. A property that holds within the bounds is printed as `ok`, with no counterexample within these bounds, which is
+not a proof for more messages or more faults.
+
+== Property placeholders
+
+Placeholders such as `{{csv.location}}`, `{{key:default}}` and `{{?key}}` are resolved from `application.properties`
+next to the first route file, and from `src/main/resources/application.properties` of a project when the project, its
+`src` or `src/main` directory, or a file below `src/main` is given (as the runtime reads it from the classpath), then
+from the files of `--properties`, then from `--prop`. The same properties give the
+options of the components that verify reads (`camel.component.seda.queueSize`,
+`camel.component.http.throwExceptionOnFailure`). Any other properties file in the directories given is a limit of every
+route, as a runtime may read it:
+
+[source,bash]
+----
+camel verify RequestReplyRoute.java --prop=nested.timeout=0
+----
+
+A placeholder that cannot be resolved is kept, and so is a function of the properties component, such as
+`{{env:NAME}}` or `{{sys:name}}`: environment variables and system properties are not read, nor are the environment
+variables that override the configuration of Camel Main. Where the value decides a model, such as the `timeout` of a
+`seda` send, it is a limit, so the route is not checked until the value is given.
+
+== Choosing the properties
+
+`--check` checks only the properties given. The guarantee and the other settings are printed only when both NoLoss and
+NoDuplicateEffect are checked, as the guarantee is the answer of both:
+
+[source,bash]
+----
+camel verify JpaIdempotentRoute.java --check=NoDuplicateEffect
+----
+
+== Exit codes and CI
+
+[cols="1m,3",options="header"]
+|===
+| Code | When
+
+| 0
+| No property checked failed.
+
+| 1
+| A property failed, or a route file cannot be read. With `--strict` also when a property is not checked, has no
+verdict within the state limit, or a route is not checked.
+
+| 2
+| An unknown option or property, or a bound out of range.
+
+| 66
+| A file is not found, or there are no Java or XML DSL routes that read messages.
+|===
+
+So `camel verify --strict src/main/java` can run in CI. See xref:camel-jbang-exit-codes.adoc[Exit Codes and Output].
+
+== JSON output
+
+`--json` prints, per route that reads messages, what the text has as data: the routes, the models, the assumptions,
+the limits, the bounds, the states searched and the time, and per property the verdict and the steps of the run, one
+step per line. The routes that are not checked are listed under `notChecked`.
+
+[source,bash]
+----
+$ camel verify JpaIdempotentRoute.java --json
+{
+  "reports": [
+    {
+      "input": "JpaIdempotentRoute.java: file:target/input-files",
+      "routes": [ "file:target/input-files -> log -> idempotentConsumer(${body}) -> log -> http:costly-api-call" ],
+      ...
+      "properties": [
+        { "property": "NoLoss", "verdict": "FAILED", "text": "counterexample below", "steps": [ "1. f1 (body A) is read. ..." ] },
+        { "property": "NoDuplicateEffect", "verdict": "OK", "text": "no counterexample within these bounds" }
+      ],
+      "guarantee": "at most once",
+      ...
+    }
+  ],
+  "notChecked": []
+}
+----
+
+== Not yet
+
+* YAML routes, Camel settings in YAML, the rest DSL, route templates and the routes made from them are not read yet.
+* Some code and settings that leave the routes as they are are still limits, as verify does not read what they do: a
+  call of a method or class in `configure()` other than logging on a logger, a constructor or an initializer that
+  calls a method, a superclass of the project (`class R extends MyBase`), a field of an anonymous class or a logger not
+  made by `getLogger`, a Java class that names the `CamelContext` or a component in its code (the beans and
+  configuration of Spring Boot and Quarkus, a `Main` that does more than add route builders), a component of the project
+  that the catalog does not know, and any setting that names Camel but the few above, such as tracing or JMX. Give the
+  route files only, as above, to check routes that such code does not change.
+* The models of Kafka, JMS, transactions and the SQL and JDBC repositories follow, with the options of a send that
+  make it return before the remote system keeps the message, as does the choice of the Camel version of the models.

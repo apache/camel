@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.assist;
 
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -32,6 +33,7 @@ import org.apache.camel.model.BeanFactoryDefinition;
 import org.apache.camel.model.RouteConfigurationDefinition;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RouteTemplateDefinition;
+import org.apache.camel.model.RoutesDefinition;
 import org.apache.camel.model.app.BeansDefinition;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.xml.in.ModelParser;
@@ -96,9 +98,12 @@ public final class RouteModel {
     private final boolean templates;
     private final List<Bean> beans;
     private final List<Unread> unread;
+    private final List<String> builderWide;
+    private final List<Unread> notRoutes;
 
     private RouteModel(Dsl dsl, List<RouteDefinition> routes, List<RouteConfigurationDefinition> routeConfigurations,
-                       List<RestDefinition> rests, boolean templates, List<Bean> beans, List<Unread> unread) {
+                       List<RestDefinition> rests, boolean templates, List<Bean> beans, List<Unread> unread,
+                       List<String> builderWide, List<Unread> notRoutes) {
         this.dsl = dsl;
         this.routes = routes;
         this.routeConfigurations = routeConfigurations;
@@ -106,6 +111,8 @@ public final class RouteModel {
         this.templates = templates;
         this.beans = beans;
         this.unread = unread;
+        this.builderWide = builderWide;
+        this.notRoutes = notRoutes;
     }
 
     public Dsl dsl() {
@@ -144,6 +151,50 @@ public final class RouteModel {
     /** What was not read, in source order. */
     public List<Unread> unread() {
         return unread;
+    }
+
+    /**
+     * What the route builder of a Java source, or the routes element of an XML source, gives all its routes, which is
+     * not in {@link #routes()}: {@code onException}, {@code onCompletion}, {@code intercept}, {@code interceptFrom} and
+     * {@code interceptSendToEndpoint}, by their names, once each. An {@code errorHandler} of the builder is on each of
+     * its routes ({@link RouteDefinition#isErrorHandlerFactorySet()}).
+     */
+    public List<String> builderWide() {
+        return builderWide;
+    }
+
+    /**
+     * The statements of a Java route builder that are not a route and were not read, in source order: a setting of the
+     * CamelContext ({@code getContext().addComponent(...)}), a helper class given the builder
+     * ({@code ErrorConfig.apply(this)}), {@code super.configure()}. They are not in {@link #unread()}, as no route is
+     * partial because of them, but running them could change the routes (an error handler for all of them). For an XML
+     * source, the component scanning of its beans.
+     */
+    public List<Unread> notRoutes() {
+        return notRoutes;
+    }
+
+    private static List<String> builderWide(RoutesDefinition routes) {
+        List<String> wide = new ArrayList<>();
+        if (routes == null) {
+            return wide;
+        }
+        if (!routes.getOnExceptions().isEmpty()) {
+            wide.add("onException");
+        }
+        if (!routes.getOnCompletions().isEmpty()) {
+            wide.add("onCompletion");
+        }
+        if (!routes.getIntercepts().isEmpty()) {
+            wide.add("intercept");
+        }
+        if (!routes.getInterceptFroms().isEmpty()) {
+            wide.add("interceptFrom");
+        }
+        if (!routes.getInterceptSendTos().isEmpty()) {
+            wide.add("interceptSendToEndpoint");
+        }
+        return wide;
     }
 
     /** The DSL of a file by its name and content, or null when it is not a Java or XML DSL source. */
@@ -193,15 +244,27 @@ public final class RouteModel {
             }
         }
         List<Unread> unread = new ArrayList<>();
+        List<Unread> notRoutes = new ArrayList<>();
         for (JavaParseResult.Unresolved u : result.unresolved()) {
-            if (!JavaParseResult.configuresTheContext(u)) {
+            if (result.ignored().stream().anyMatch(i -> i.line() == u.line() && i.text().equals(u.text()))) {
+                // a statement that is no route, such as a call of a helper method: below
+                continue;
+            }
+            if (JavaParseResult.configuresTheContext(u)) {
                 // a statement that sets up the CamelContext (components, beans) is not a part of a route
+                notRoutes.add(new Unread(u.line(), u.text(), u.reason(), false));
+            } else {
                 unread.add(new Unread(u.line(), u.text(), u.reason(), false));
             }
         }
+        for (JavaParseResult.Unresolved u : result.ignored()) {
+            notRoutes.add(new Unread(u.line(), u.text(), u.reason(), false));
+        }
+        notRoutes.sort(Comparator.comparingInt(Unread::line));
         return new RouteModel(
                 Dsl.JAVA, routes, result.routeConfigurations().getRouteConfigurations(),
-                result.rests().getRests(), !result.routeTemplates().getRouteTemplates().isEmpty(), List.of(), unread);
+                result.rests().getRests(), !result.routeTemplates().getRouteTemplates().isEmpty(), List.of(), unread,
+                builderWide(result.routes()), notRoutes);
     }
 
     private static RouteModel readXml(String content) {
@@ -212,6 +275,8 @@ public final class RouteModel {
         List<RestDefinition> rests = new ArrayList<>();
         List<Bean> declared = new ArrayList<>();
         List<Unread> unread = new ArrayList<>();
+        List<String> wide = new ArrayList<>();
+        List<Unread> notRoutes = new ArrayList<>();
         boolean templates = false;
         try {
             ModelParser parser = new ModelParser(new StringReader(content), namespace);
@@ -231,6 +296,12 @@ public final class RouteModel {
                         for (BeanFactoryDefinition<?> b : beans.getBeans()) {
                             declared.add(new Bean(b.getName(), b.getType()));
                         }
+                        if (!beans.getComponentScanning().isEmpty()) {
+                            notRoutes.add(new Unread(
+                                    0, "componentScanning", "beans of the classes found in a package,"
+                                                            + " which are not read",
+                                    false));
+                        }
                     }
                 }
                 case "routeConfigurations", "routeConfiguration" -> parser.parseRouteConfigurationsDefinition()
@@ -247,7 +318,10 @@ public final class RouteModel {
                     }
                 }
                 case "rests", "rest" -> parser.parseRestsDefinition().ifPresent(r -> rests.addAll(r.getRests()));
-                default -> parser.parseRoutesDefinition().ifPresent(r -> routes.addAll(r.getRoutes()));
+                default -> parser.parseRoutesDefinition().ifPresent(r -> {
+                    routes.addAll(r.getRoutes());
+                    wide.addAll(builderWide(r));
+                });
             }
         } catch (XmlPullParserLocationException e) {
             // an element or attribute the XML DSL does not have: the XML DSL refuses the file the same way
@@ -257,7 +331,7 @@ public final class RouteModel {
         } catch (Exception e) {
             unread.add(new Unread(0, null, firstLine(e), true));
         }
-        return new RouteModel(Dsl.XML, routes, configurations, rests, templates, declared, unread);
+        return new RouteModel(Dsl.XML, routes, configurations, rests, templates, declared, unread, wide, notRoutes);
     }
 
     private static String firstLine(Throwable e) {

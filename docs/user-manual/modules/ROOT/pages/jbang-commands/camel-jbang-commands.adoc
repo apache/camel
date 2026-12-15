@@ -66,4 +66,5 @@ These commands are provided by plugins. A plugin is installed with `camel plugin
 | xref:jbang-commands/camel-jbang-test.adoc[camel test] | `test` | Manage tests for Camel applications
 | xref:jbang-commands/camel-jbang-tui.adoc[camel tui] | `tui` | Terminal UI to monitor and manage running Camel integrations
 | xref:jbang-commands/camel-jbang-validate.adoc[camel validate] | `validate` | Validate Camel source code
+| xref:jbang-commands/camel-jbang-verify.adoc[camel verify] | `verify` | Check routes against crashes, graceful stops and failed calls, without running them (Preview)
 |===

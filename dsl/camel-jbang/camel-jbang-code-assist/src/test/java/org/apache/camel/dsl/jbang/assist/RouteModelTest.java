@@ -116,4 +116,50 @@ class RouteModelTest {
         assertThat(javaModel.routes()).hasSize(1);
         assertThat(javaModel.beans()).isEmpty();
     }
+
+    @Test
+    void whatTheRouteBuilderGivesAllItsRoutes() {
+        String java = """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        onException(Exception.class).handled(true);
+                        interceptSendToEndpoint("http:*").to("log:sent");
+                        onCompletion().to("log:done");
+                        errorHandler(deadLetterChannel("log:dead"));
+                        from("file:in").to("http:api");
+                    }
+                }
+                """;
+        RouteModel model = RouteModel.read("R.java", java, catalog, Map.of());
+        assertThat(model.builderWide()).containsExactly("onException", "onCompletion", "interceptSendToEndpoint");
+        // the error handler of the builder is on each route
+        assertThat(model.routes()).singleElement().matches(r -> r.isErrorHandlerFactorySet());
+        assertThat(RouteModel.read("R.java", java.replaceAll("(?m)^ +(onException|intercept|onCompletion|errorHandler).*$",
+                ""), catalog, Map.of()).builderWide()).isEmpty();
+    }
+
+    @Test
+    void theStatementsOfTheRouteBuilderThatAreNotRoutes() {
+        String java = """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        ErrorConfig.apply(this);
+                        getContext().addComponent("acme", null);
+                        configureErrors();
+                        from("file:in").to("http:api");
+                    }
+                }
+                """;
+        RouteModel model = RouteModel.read("R.java", java, catalog, Map.of());
+        assertThat(model.notRoutes()).extracting(RouteModel.Unread::line).containsExactly(6, 7, 8);
+        // not a part of a route, so no route is partial because of them
+        assertThat(model.unread()).isEmpty();
+        assertThat(model.routes()).hasSize(1);
+    }
 }
