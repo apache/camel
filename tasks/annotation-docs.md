@@ -51,7 +51,8 @@ header constants). An option counts as described when one of its annotations has
    Javadoc, so the module stays done. It also writes the description of each option into the Javadoc of its setter
    and of each header into the Javadoc of its constant, and adds the Javadoc when it is missing. It replaces only the
    description part and keeps tags such as `@deprecated`. The getter of an option with a setter has no Javadoc of its
-   own: the build removes it, with its tags (an option without a setter keeps the Javadoc of its getter). The reason
+   own: the build removes it, with its tags but `@since`, which the public API of `core/camel-api` has on each
+   method (an option without a setter keeps the Javadoc of its getter). The reason
    of a deprecation goes in `@Metadata(deprecationNote = "...")` of the field: the build fails on a getter whose
    `@deprecated` tag has a text that the field has not as `deprecationNote`, until it is moved there. Do not edit that
    Javadoc by hand: change the annotation and build again.

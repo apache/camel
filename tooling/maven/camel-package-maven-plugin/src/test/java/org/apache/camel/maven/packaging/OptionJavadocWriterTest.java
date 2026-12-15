@@ -269,13 +269,17 @@ class OptionJavadocWriterTest {
 
         String out = writer.update(source);
 
-        // the whole Javadoc of a getter goes, its tags too
+        // the whole Javadoc of a getter goes, its tags too, but @since (written as the formatter does once it is no
+        // longer aligned with @return)
         assertThat(out).doesNotContain("The old text of the getter").doesNotContain("@return the name")
-                .doesNotContain("@since").doesNotContain("Whether it is enabled.").doesNotContain("The old size")
+                .doesNotContain("Whether it is enabled.").doesNotContain("The old size")
                 .doesNotContain("use something else");
         assertThat(out).contains("""
                     private String other;
 
+                    /**
+                     * @since 4.23
+                     */
                     public String getName() {
                 """);
         assertThat(out).contains("""

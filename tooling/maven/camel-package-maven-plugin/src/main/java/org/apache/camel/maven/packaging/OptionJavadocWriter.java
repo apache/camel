@@ -69,10 +69,10 @@ import org.apache.camel.tooling.util.Strings;
  * <p>
  * The getters of an option that has a setter have no Javadoc of their own, as it would drift from the description: the
  * Javadoc of the getter ({@code getXxx()} or {@code isXxx()} of the class of the setter, which returns the type of the
- * parameter of the setter) is removed, with its block tags. The reason of a deprecation belongs in the
- * {@code deprecationNote} of the annotation of the option: a getter whose {@code @deprecated} tag has a text, while the
- * field of the option has no {@code deprecationNote}, keeps its Javadoc, and is listed by
- * {@link #deprecatedWithoutNote()}.
+ * parameter of the setter) is removed, with its block tags, except {@code @since}, which the public API of camel-api
+ * has on each method. The reason of a deprecation belongs in the {@code deprecationNote} of the annotation of the
+ * option: a getter whose {@code @deprecated} tag has a text, while the field of the option has no
+ * {@code deprecationNote}, keeps its Javadoc, and is listed by {@link #deprecatedWithoutNote()}.
  */
 public final class OptionJavadocWriter {
 
@@ -432,8 +432,8 @@ public final class OptionJavadocWriter {
 
     /**
      * Replaces the description of the Javadoc before the member that starts at the position, or adds a Javadoc. Without
-     * a description, removes the Javadoc of a getter, unless its {@code @deprecated} tag has a text and the option has
-     * no {@code deprecationNote}.
+     * a description, removes the Javadoc of a getter but its {@code @since} tag, unless its {@code @deprecated} tag has
+     * a text and the option has no {@code deprecationNote}.
      *
      * @param  noted whether the option of a getter has a {@code deprecationNote}, or {@code null} if not known
      * @return       {@code false} if the Javadoc of the getter is kept for a {@code @deprecated} text that the option
@@ -471,8 +471,13 @@ public final class OptionJavadocWriter {
                     // the reason of the deprecation would be lost: it is to move into the deprecationNote first
                     return noted == null;
                 }
-                // the whole comment, with its lines, up to the line of the member
-                sb.delete(commentLineStart, lineStart);
+                List<String> since = sinceTags(tags);
+                if (since.isEmpty()) {
+                    // the whole comment, with its lines, up to the line of the member
+                    sb.delete(commentLineStart, lineStart);
+                } else {
+                    sb.replace(commentStart, end, javadoc(indent, null, since).substring(indent.length()));
+                }
             } else {
                 sb.replace(commentStart, end, javadoc(indent, description, tags).substring(indent.length()));
             }
@@ -529,6 +534,21 @@ public final class OptionJavadocWriter {
             tags.remove(tags.size() - 1);
         }
         return tags;
+    }
+
+    /**
+     * The {@code @since} tags, with one space after the tag as the formatter writes a tag that is not aligned with
+     * another.
+     */
+    static List<String> sinceTags(List<String> tags) {
+        List<String> since = new ArrayList<>();
+        for (String tag : tags) {
+            String s = tag.strip();
+            if (s.startsWith("@since") && !s.substring("@since".length()).isBlank()) {
+                since.add("@since " + s.substring("@since".length()).strip());
+            }
+        }
+        return since;
     }
 
     /**
