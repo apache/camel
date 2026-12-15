@@ -20,6 +20,11 @@ import org.apache.camel.spi.Metadata;
 
 public interface SshConstants {
 
+    /**
+     * The user name that the producer logs in with, instead of the username option. Used only when
+     * allowUsernameAndPasswordFromHeaders=true; otherwise ignored. It applies to every kind of authentication: with
+     * certResource or keyPairProvider, the configured key logs in as this user.
+     */
     @Metadata(label = "producer",
               description = "The user name that the producer logs in with, instead of the username option. Used only"
                             + " when allowUsernameAndPasswordFromHeaders=true; otherwise ignored. It applies to every kind"
@@ -27,14 +32,27 @@ public interface SshConstants {
                             + " this user.",
               javaType = "String")
     String USERNAME_HEADER = "CamelSshUsername";
+    /**
+     * The password that the producer uses for password authentication, instead of the password option. Used only when
+     * allowUsernameAndPasswordFromHeaders=true; otherwise ignored. It is not used when certResource or keyPairProvider
+     * is set.
+     */
     @Metadata(label = "producer",
               description = "The password that the producer uses for password authentication, instead of the password"
                             + " option. Used only when allowUsernameAndPasswordFromHeaders=true; otherwise ignored. It is"
                             + " not used when certResource or keyPairProvider is set.",
               javaType = "String", secret = true)
     String PASSWORD_HEADER = "CamelSshPassword";
+    /**
+     * The standard error of the command, as an InputStream.
+     */
     @Metadata(description = "The standard error of the command, as an InputStream.", javaType = "InputStream")
     String STDERR = "CamelSshStderr";
+    /**
+     * The exit status of the command. By convention, a value other than 0 means that the command failed, but the
+     * exchange does not fail for it. With channelType=shell it is usually null, as the shell is still running when the
+     * output is read.
+     */
     @Metadata(description = "The exit status of the command. By convention, a value other than 0 means that the command"
                             + " failed, but the exchange does not fail for it. With channelType=shell it is usually null, as"
                             + " the shell is still running when the output is read.",

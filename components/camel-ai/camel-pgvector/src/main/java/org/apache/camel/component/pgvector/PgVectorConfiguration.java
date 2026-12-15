@@ -59,6 +59,9 @@ public class PgVectorConfiguration implements Cloneable {
         return action;
     }
 
+    /**
+     * The action to perform. The CamelPgVectorAction header, when set, wins over this option.
+     */
     public void setAction(PgVectorAction action) {
         this.action = action;
     }
@@ -67,6 +70,10 @@ public class PgVectorConfiguration implements Cloneable {
         return dataSource;
     }
 
+    /**
+     * The javax.sql.DataSource of the PostgreSQL database. The endpoint fails to start when no DataSource is set or
+     * autowired. The producer takes a new connection from it for each message, so a pooling DataSource is recommended.
+     */
     public void setDataSource(DataSource dataSource) {
         this.dataSource = dataSource;
     }
@@ -75,6 +82,11 @@ public class PgVectorConfiguration implements Cloneable {
         return dimension;
     }
 
+    /**
+     * The number of dimensions of the embedding column that CREATE_TABLE creates, as vector(n). It must match the size
+     * of the vectors of the embedding model, as PostgreSQL rejects a vector of another size. The other actions do not
+     * use it.
+     */
     public void setDimension(int dimension) {
         this.dimension = dimension;
     }
@@ -83,6 +95,11 @@ public class PgVectorConfiguration implements Cloneable {
         return distanceType;
     }
 
+    /**
+     * The distance function of SIMILARITY_SEARCH and of the HNSW index that CREATE_INDEX creates: COSINE (cosine
+     * distance), EUCLIDEAN (L2 distance) or INNER_PRODUCT (the negative inner product, so the closest records have the
+     * lowest distance). A search uses the index only when both use the same distance type.
+     */
     public void setDistanceType(PgVectorDistanceType distanceType) {
         this.distanceType = distanceType;
     }

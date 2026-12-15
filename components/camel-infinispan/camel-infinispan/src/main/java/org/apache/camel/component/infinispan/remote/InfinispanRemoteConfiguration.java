@@ -138,6 +138,11 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return cacheContainerConfiguration;
     }
 
+    /**
+     * The org.infinispan.client.hotrod.configuration.Configuration of the RemoteCacheManager that Camel creates when
+     * cacheContainer is not set. When set, the hosts, secure, username, password, saslMechanism, securityRealm,
+     * securityServerName, configurationUri and configurationProperties options are not used.
+     */
     public void setCacheContainerConfiguration(Configuration cacheContainerConfiguration) {
         this.cacheContainerConfiguration = cacheContainerConfiguration;
     }
@@ -146,6 +151,12 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return cacheContainer;
     }
 
+    /**
+     * To use a custom org.infinispan.client.hotrod.RemoteCacheManager. When set or autowired, Camel does not create a
+     * RemoteCacheManager, so the hosts, secure, username, password, saslMechanism, securityRealm, securityServerName,
+     * cacheContainerConfiguration, configurationUri and configurationProperties options are not used, and Camel does
+     * not stop it.
+     */
     public void setCacheContainer(RemoteCacheManager cacheContainer) {
         this.cacheContainer = cacheContainer;
     }
@@ -154,6 +165,11 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return hosts;
     }
 
+    /**
+     * The Hot Rod servers to connect to, as host or host:port separated by semicolons, for example
+     * server1:11222;server2:11222. The port defaults to 11222. Required unless cacheContainer or
+     * cacheContainerConfiguration is set, and not used then.
+     */
     public void setHosts(String hosts) {
         this.hosts = hosts;
     }
@@ -162,6 +178,11 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return secure;
     }
 
+    /**
+     * Whether the Hot Rod client authenticates with the Infinispan server, with the username and password options,
+     * which are then required, and the saslMechanism, securityRealm and securityServerName options. Not used when
+     * cacheContainer or cacheContainerConfiguration is set.
+     */
     public void setSecure(boolean secure) {
         this.secure = secure;
     }
@@ -170,6 +191,9 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return username;
     }
 
+    /**
+     * The username to authenticate with the Infinispan server. Only used when secure is true.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -178,6 +202,9 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return password;
     }
 
+    /**
+     * The password to authenticate with the Infinispan server. Only used when secure is true.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -186,6 +213,10 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return saslMechanism;
     }
 
+    /**
+     * The SASL mechanism of the authentication, for example SCRAM-SHA-512. If not set, the Hot Rod client uses
+     * SCRAM-SHA-256. Only used when secure is true.
+     */
     public void setSaslMechanism(String saslMechanism) {
         this.saslMechanism = saslMechanism;
     }
@@ -194,6 +225,10 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return securityRealm;
     }
 
+    /**
+     * The name of the security realm of the user. If not set, the Hot Rod client uses default. Only used when secure is
+     * true.
+     */
     public void setSecurityRealm(String securityRealm) {
         this.securityRealm = securityRealm;
     }
@@ -202,6 +237,10 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return securityServerName;
     }
 
+    /**
+     * The server name of the SASL authentication. If not set, the Hot Rod client uses infinispan. Only used when secure
+     * is true.
+     */
     public void setSecurityServerName(String securityServerName) {
         this.securityServerName = securityServerName;
     }
@@ -210,6 +249,12 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return configurationProperties;
     }
 
+    /**
+     * Hot Rod client configuration properties for the RemoteCacheManager that Camel creates, for example
+     * socket_timeout=15000. The prefix infinispan.client.hotrod. is added to a key that does not have it. They take
+     * precedence over the properties of the configurationUri file. Not used when cacheContainer or
+     * cacheContainerConfiguration is set.
+     */
     public void setConfigurationProperties(Map<String, String> configurationProperties) {
         this.configurationProperties = configurationProperties;
     }
@@ -229,6 +274,12 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return eventTypes;
     }
 
+    /**
+     * The comma-separated names of the Hot Rod client event types that the consumer passes on to the route:
+     * CLIENT_CACHE_ENTRY_CREATED, CLIENT_CACHE_ENTRY_MODIFIED, CLIENT_CACHE_ENTRY_REMOVED, CLIENT_CACHE_ENTRY_EXPIRED
+     * and CLIENT_CACHE_FAILOVER. If not set, the consumer passes on all of them. Not used when customListener or
+     * queryBuilder is set.
+     */
     public void setEventTypes(String eventTypes) {
         this.eventTypes = eventTypes;
     }
@@ -237,6 +288,12 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return customListener;
     }
 
+    /**
+     * To use a custom listener, a subclass of
+     * org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener annotated with the Hot Rod
+     * &#64;ClientListener annotation, that the consumer registers on the cache in place of its own listener. The
+     * eventTypes option is not used then. Not used when queryBuilder is set.
+     */
     public void setCustomListener(InfinispanRemoteCustomListener customListener) {
         this.customListener = customListener;
     }
@@ -249,6 +306,10 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return flags;
     }
 
+    /**
+     * A comma-separated list of names of org.infinispan.client.hotrod.Flag, for example FORCE_RETURN_VALUE, that the
+     * endpoint applies to each cache that it uses.
+     */
     public void setFlags(String flagsAsString) {
         String[] flagsArray = flagsAsString.split(",");
         this.flags = new Flag[flagsArray.length];
@@ -258,6 +319,10 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         }
     }
 
+    /**
+     * A comma-separated list of names of org.infinispan.client.hotrod.Flag, for example FORCE_RETURN_VALUE, that the
+     * endpoint applies to each cache that it uses.
+     */
     public void setFlags(Flag... flags) {
         this.flags = flags;
     }
@@ -266,6 +331,11 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return flags != null && flags.length > 0;
     }
 
+    /**
+     * The number of dimensions of the vector embeddings, which must be equal to the dimension of the embedding model
+     * that creates them. It is used in the schema and the default embeddingStoreTypeName. Required, and greater than 0,
+     * when the embedding store is enabled.
+     */
     public void setEmbeddingStoreDimension(int embeddingStoreDimension) {
         this.embeddingStoreDimension = embeddingStoreDimension;
     }
@@ -274,6 +344,10 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return embeddingStoreDimension;
     }
 
+    /**
+     * The similarity function of the vector field in the schema of the embedding type, which the kNN query uses to
+     * compare the embeddings.
+     */
     public void setEmbeddingStoreVectorSimilarity(VectorSimilarity embeddingStoreVectorSimilarity) {
         this.embeddingStoreVectorSimilarity = embeddingStoreVectorSimilarity;
     }
@@ -282,6 +356,13 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return embeddingStoreVectorSimilarity;
     }
 
+    /**
+     * Whether to set up the embedding store, which stores the vector embeddings of camel-langchain4j-embeddings in the
+     * cache and searches them with a kNN query. Camel then requires embeddingStoreDimension, sets the ProtoStream
+     * marshaller of the embedding type on the RemoteCacheManager that it creates, and registers the schema of the
+     * embedding type (see embeddingStoreRegisterSchema). Only takes effect when camel-langchain4j-embeddings is on the
+     * classpath.
+     */
     public void setEmbeddingStoreEnabled(boolean embeddingStoreEnabled) {
         this.embeddingStoreEnabled = embeddingStoreEnabled;
     }
@@ -290,6 +371,10 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return embeddingStoreEnabled;
     }
 
+    /**
+     * Whether Camel registers the Protobuf schema of the embedding type on the Infinispan server when it starts. Set it
+     * to false when the schema is already registered. Only used when the embedding store is enabled.
+     */
     public void setEmbeddingStoreRegisterSchema(boolean embeddingStoreRegisterSchema) {
         this.embeddingStoreRegisterSchema = embeddingStoreRegisterSchema;
     }
@@ -298,6 +383,10 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return embeddingStoreRegisterSchema;
     }
 
+    /**
+     * The k of the kNN query of the embedding store: the number of nearest embeddings that the QUERY operation returns
+     * for the vector query of the infinispan:embeddings transformer.
+     */
     public void setEmbeddingStoreDistance(int embeddingStoreDistance) {
         this.embeddingStoreDistance = embeddingStoreDistance;
     }
@@ -306,6 +395,11 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return embeddingStoreDistance;
     }
 
+    /**
+     * The name of the Protobuf message type of the embeddings, which the schema, the marshaller and the kNN query use.
+     * If not set, it is CamelInfinispanRemoteEmbedding followed by the embeddingStoreDimension, for example
+     * CamelInfinispanRemoteEmbedding384.
+     */
     public void setEmbeddingStoreTypeName(String embeddingStoreTypeName) {
         this.embeddingStoreTypeName = embeddingStoreTypeName;
     }
@@ -318,6 +412,11 @@ public class InfinispanRemoteConfiguration extends InfinispanConfiguration imple
         return embeddingStoreSchemaRegistrationTimeout;
     }
 
+    /**
+     * How long Camel retries, once a second, to register the schema of the embedding type while the Infinispan server
+     * is not ready, for example when Camel and the server start at the same time. Camel fails to start when the time
+     * runs out.
+     */
     public void setEmbeddingStoreSchemaRegistrationTimeout(Duration embeddingStoreSchemaRegistrationTimeout) {
         this.embeddingStoreSchemaRegistrationTimeout = embeddingStoreSchemaRegistrationTimeout;
     }

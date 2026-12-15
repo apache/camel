@@ -41,7 +41,7 @@ public interface BraintreeComponentBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-braintree
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static BraintreeComponentBuilder braintree() {
         return new BraintreeComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface BraintreeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default BraintreeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface BraintreeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default BraintreeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -107,8 +107,8 @@ public interface BraintreeComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default BraintreeComponentBuilder configuration(org.apache.camel.component.braintree.BraintreeConfiguration configuration) {
             doSetProperty("configuration", configuration);

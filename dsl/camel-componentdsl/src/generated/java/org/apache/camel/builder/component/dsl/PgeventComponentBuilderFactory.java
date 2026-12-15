@@ -41,7 +41,7 @@ public interface PgeventComponentBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-pgevent
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PgeventComponentBuilder pgevent() {
         return new PgeventComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface PgeventComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default PgeventComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -97,8 +97,8 @@ public interface PgeventComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default PgeventComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -119,8 +119,8 @@ public interface PgeventComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PgeventComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

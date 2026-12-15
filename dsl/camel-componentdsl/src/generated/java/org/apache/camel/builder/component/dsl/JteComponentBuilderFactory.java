@@ -39,7 +39,7 @@ public interface JteComponentBuilderFactory {
      * Since: 4.4
      * Maven coordinates: org.apache.camel:camel-jte
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JteComponentBuilder jte() {
         return new JteComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface JteComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowContextMapAll the value to set
-         * @return the dsl builder
+         * &#64;param allowContextMapAll the value to set
+         * &#64;return the dsl builder
          */
         default JteComponentBuilder allowContextMapAll(boolean allowContextMapAll) {
             doSetProperty("allowContextMapAll", allowContextMapAll);
@@ -86,8 +86,8 @@ public interface JteComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default JteComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -103,8 +103,8 @@ public interface JteComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default JteComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -126,8 +126,8 @@ public interface JteComponentBuilderFactory {
          * Default: Plain
          * Group: producer
          * 
-         * @param contentType the value to set
-         * @return the dsl builder
+         * &#64;param contentType the value to set
+         * &#64;return the dsl builder
          */
         default JteComponentBuilder contentType(gg.jte.ContentType contentType) {
             doSetProperty("contentType", contentType);
@@ -151,8 +151,8 @@ public interface JteComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JteComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -174,8 +174,8 @@ public interface JteComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param preCompile the value to set
-         * @return the dsl builder
+         * &#64;param preCompile the value to set
+         * &#64;return the dsl builder
          */
         default JteComponentBuilder preCompile(boolean preCompile) {
             doSetProperty("preCompile", preCompile);
@@ -197,8 +197,8 @@ public interface JteComponentBuilderFactory {
          * Default: jte-classes
          * Group: producer
          * 
-         * @param workDir the value to set
-         * @return the dsl builder
+         * &#64;param workDir the value to set
+         * &#64;return the dsl builder
          */
         default JteComponentBuilder workDir(java.lang.String workDir) {
             doSetProperty("workDir", workDir);
@@ -219,8 +219,8 @@ public interface JteComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JteComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

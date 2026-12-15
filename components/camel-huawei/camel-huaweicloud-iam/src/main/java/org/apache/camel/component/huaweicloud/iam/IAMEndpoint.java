@@ -161,6 +161,10 @@ public class IAMEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs: listUsers, getUser, updateUser, listGroups, getGroupUsers or
+     * updateGroup. The CamelHwCloudIamOperation exchange property replaces this option.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -169,6 +173,10 @@ public class IAMEndpoint extends DefaultEndpoint {
         return region;
     }
 
+    /**
+     * The region ID of IAM, for example cn-north-4. The producer uses it to find the endpoint of IAM, and fails to
+     * start the client when the Huawei Cloud SDK does not know the region for IAM.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -177,6 +185,10 @@ public class IAMEndpoint extends DefaultEndpoint {
         return proxyHost;
     }
 
+    /**
+     * The host name or IP address of the proxy server. The producer uses a proxy only when this option and the
+     * proxyPort option are set.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -185,6 +197,10 @@ public class IAMEndpoint extends DefaultEndpoint {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy server. The producer uses a proxy only when this option is above 0 and the proxyHost option
+     * is set.
+     */
     public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -193,6 +209,10 @@ public class IAMEndpoint extends DefaultEndpoint {
         return proxyUser;
     }
 
+    /**
+     * The user name to authenticate with the proxy server. It is used only when the proxyHost and proxyPort options are
+     * set.
+     */
     public void setProxyUser(String proxyUser) {
         this.proxyUser = proxyUser;
     }
@@ -201,6 +221,10 @@ public class IAMEndpoint extends DefaultEndpoint {
         return proxyPassword;
     }
 
+    /**
+     * The password to authenticate with the proxy server. It is used only when the proxyHost, proxyPort and proxyUser
+     * options are set.
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
@@ -209,6 +233,10 @@ public class IAMEndpoint extends DefaultEndpoint {
         return ignoreSslVerification;
     }
 
+    /**
+     * Whether to skip the verification of the TLS certificate of the server. This makes the connection insecure: use it
+     * only for testing.
+     */
     public void setIgnoreSslVerification(boolean ignoreSslVerification) {
         this.ignoreSslVerification = ignoreSslVerification;
     }
@@ -217,6 +245,10 @@ public class IAMEndpoint extends DefaultEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When set, its accessKey
+     * and its secretKey replace the accessKey and secretKey options.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -225,6 +257,9 @@ public class IAMEndpoint extends DefaultEndpoint {
         return accessKey;
     }
 
+    /**
+     * The access key ID (AK) of the Huawei Cloud credentials. Not used when the serviceKeys option is set.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -233,6 +268,9 @@ public class IAMEndpoint extends DefaultEndpoint {
         return secretKey;
     }
 
+    /**
+     * The secret access key (SK) of the Huawei Cloud credentials. Not used when the serviceKeys option is set.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -241,6 +279,10 @@ public class IAMEndpoint extends DefaultEndpoint {
         return userId;
     }
 
+    /**
+     * The ID of the IAM user for getUser and updateUser, which fail without it. The CamelHwCloudIamUserId exchange
+     * property replaces this option.
+     */
     public void setUserId(String userId) {
         this.userId = userId;
     }
@@ -249,6 +291,10 @@ public class IAMEndpoint extends DefaultEndpoint {
         return groupId;
     }
 
+    /**
+     * The ID of the user group for getGroupUsers and updateGroup, which fail without it. The CamelHwCloudIamGroupId
+     * exchange property replaces this option.
+     */
     public void setGroupId(String groupId) {
         this.groupId = groupId;
     }

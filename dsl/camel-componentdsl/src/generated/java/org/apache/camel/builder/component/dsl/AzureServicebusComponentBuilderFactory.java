@@ -39,7 +39,7 @@ public interface AzureServicebusComponentBuilderFactory {
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-azure-servicebus
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureServicebusComponentBuilder azureServicebus() {
         return new AzureServicebusComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param amqpRetryOptions the value to set
-         * @return the dsl builder
+         * &#64;param amqpRetryOptions the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder amqpRetryOptions(com.azure.core.amqp.AmqpRetryOptions amqpRetryOptions) {
             doSetProperty("amqpRetryOptions", amqpRetryOptions);
@@ -82,8 +82,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: AMQP
          * Group: common
          * 
-         * @param amqpTransportType the value to set
-         * @return the dsl builder
+         * &#64;param amqpTransportType the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder amqpTransportType(com.azure.core.amqp.AmqpTransportType amqpTransportType) {
             doSetProperty("amqpTransportType", amqpTransportType);
@@ -100,8 +100,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientOptions the value to set
-         * @return the dsl builder
+         * &#64;param clientOptions the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder clientOptions(com.azure.core.util.ClientOptions clientOptions) {
             doSetProperty("clientOptions", clientOptions);
@@ -118,8 +118,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder configuration(org.apache.camel.component.azure.servicebus.ServiceBusConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -141,8 +141,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -161,8 +161,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param proxyOptions the value to set
-         * @return the dsl builder
+         * &#64;param proxyOptions the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder proxyOptions(com.azure.core.amqp.ProxyOptions proxyOptions) {
             doSetProperty("proxyOptions", proxyOptions);
@@ -181,8 +181,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: queue
          * Group: common
          * 
-         * @param serviceBusType the value to set
-         * @return the dsl builder
+         * &#64;param serviceBusType the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder serviceBusType(org.apache.camel.component.azure.servicebus.ServiceBusType serviceBusType) {
             doSetProperty("serviceBusType", serviceBusType);
@@ -209,8 +209,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -231,8 +231,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param enableDeadLettering the value to set
-         * @return the dsl builder
+         * &#64;param enableDeadLettering the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder enableDeadLettering(boolean enableDeadLettering) {
             doSetProperty("enableDeadLettering", enableDeadLettering);
@@ -256,8 +256,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: 300000
          * Group: consumer
          * 
-         * @param maxAutoLockRenewDuration the value to set
-         * @return the dsl builder
+         * &#64;param maxAutoLockRenewDuration the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder maxAutoLockRenewDuration(long maxAutoLockRenewDuration) {
             doSetProperty("maxAutoLockRenewDuration", maxAutoLockRenewDuration);
@@ -278,8 +278,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param maxConcurrentCalls the value to set
-         * @return the dsl builder
+         * &#64;param maxConcurrentCalls the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder maxConcurrentCalls(int maxConcurrentCalls) {
             doSetProperty("maxConcurrentCalls", maxConcurrentCalls);
@@ -297,8 +297,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param maxConcurrentSessions the value to set
-         * @return the dsl builder
+         * &#64;param maxConcurrentSessions the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder maxConcurrentSessions(int maxConcurrentSessions) {
             doSetProperty("maxConcurrentSessions", maxConcurrentSessions);
@@ -316,8 +316,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param prefetchCount the value to set
-         * @return the dsl builder
+         * &#64;param prefetchCount the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder prefetchCount(int prefetchCount) {
             doSetProperty("prefetchCount", prefetchCount);
@@ -337,8 +337,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param processorClient the value to set
-         * @return the dsl builder
+         * &#64;param processorClient the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder processorClient(com.azure.messaging.servicebus.ServiceBusProcessorClient processorClient) {
             doSetProperty("processorClient", processorClient);
@@ -361,8 +361,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: PEEK_LOCK
          * Group: consumer
          * 
-         * @param serviceBusReceiveMode the value to set
-         * @return the dsl builder
+         * &#64;param serviceBusReceiveMode the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder serviceBusReceiveMode(com.azure.messaging.servicebus.models.ServiceBusReceiveMode serviceBusReceiveMode) {
             doSetProperty("serviceBusReceiveMode", serviceBusReceiveMode);
@@ -382,8 +382,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param sessionEnabled the value to set
-         * @return the dsl builder
+         * &#64;param sessionEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder sessionEnabled(boolean sessionEnabled) {
             doSetProperty("sessionEnabled", sessionEnabled);
@@ -405,8 +405,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: -1
          * Group: consumer
          * 
-         * @param sessionIdleTimeout the value to set
-         * @return the dsl builder
+         * &#64;param sessionIdleTimeout the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder sessionIdleTimeout(long sessionIdleTimeout) {
             doSetProperty("sessionIdleTimeout", sessionIdleTimeout);
@@ -425,8 +425,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param subQueue the value to set
-         * @return the dsl builder
+         * &#64;param subQueue the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder subQueue(com.azure.messaging.servicebus.models.SubQueue subQueue) {
             doSetProperty("subQueue", subQueue);
@@ -443,8 +443,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param subscriptionName the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionName the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder subscriptionName(java.lang.String subscriptionName) {
             doSetProperty("subscriptionName", subscriptionName);
@@ -463,8 +463,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param binary the value to set
-         * @return the dsl builder
+         * &#64;param binary the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder binary(boolean binary) {
             doSetProperty("binary", binary);
@@ -488,8 +488,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -509,8 +509,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: sendMessages
          * Group: producer
          * 
-         * @param producerOperation the value to set
-         * @return the dsl builder
+         * &#64;param producerOperation the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder producerOperation(org.apache.camel.component.azure.servicebus.ServiceBusProducerOperationDefinition producerOperation) {
             doSetProperty("producerOperation", producerOperation);
@@ -529,8 +529,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param scheduledEnqueueTime the value to set
-         * @return the dsl builder
+         * &#64;param scheduledEnqueueTime the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder scheduledEnqueueTime(java.time.OffsetDateTime scheduledEnqueueTime) {
             doSetProperty("scheduledEnqueueTime", scheduledEnqueueTime);
@@ -549,8 +549,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param senderClient the value to set
-         * @return the dsl builder
+         * &#64;param senderClient the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder senderClient(com.azure.messaging.servicebus.ServiceBusSenderClient senderClient) {
             doSetProperty("senderClient", senderClient);
@@ -569,8 +569,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param serviceBusTransactionContext the value to set
-         * @return the dsl builder
+         * &#64;param serviceBusTransactionContext the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder serviceBusTransactionContext(com.azure.messaging.servicebus.ServiceBusTransactionContext serviceBusTransactionContext) {
             doSetProperty("serviceBusTransactionContext", serviceBusTransactionContext);
@@ -586,8 +586,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param sessionId the value to set
-         * @return the dsl builder
+         * &#64;param sessionId the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder sessionId(java.lang.String sessionId) {
             doSetProperty("sessionId", sessionId);
@@ -608,8 +608,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -628,8 +628,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param connectionString the value to set
-         * @return the dsl builder
+         * &#64;param connectionString the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder connectionString(java.lang.String connectionString) {
             doSetProperty("connectionString", connectionString);
@@ -651,8 +651,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * Default: CONNECTION_STRING
          * Group: security
          * 
-         * @param credentialType the value to set
-         * @return the dsl builder
+         * &#64;param credentialType the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder credentialType(org.apache.camel.component.azure.common.CredentialType credentialType) {
             doSetProperty("credentialType", credentialType);
@@ -669,8 +669,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param fullyQualifiedNamespace the value to set
-         * @return the dsl builder
+         * &#64;param fullyQualifiedNamespace the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder fullyQualifiedNamespace(java.lang.String fullyQualifiedNamespace) {
             doSetProperty("fullyQualifiedNamespace", fullyQualifiedNamespace);
@@ -689,8 +689,8 @@ public interface AzureServicebusComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param tokenCredential the value to set
-         * @return the dsl builder
+         * &#64;param tokenCredential the value to set
+         * &#64;return the dsl builder
          */
         default AzureServicebusComponentBuilder tokenCredential(com.azure.core.credential.TokenCredential tokenCredential) {
             doSetProperty("tokenCredential", tokenCredential);

@@ -73,6 +73,10 @@ public class MyBatisComponent extends HealthCheckComponent {
         return sqlSessionFactory;
     }
 
+    /**
+     * The org.apache.ibatis.session.SqlSessionFactory that opens the MyBatis sessions of all the endpoints of this
+     * component. If not set or autowired, the component builds one from the file of the configurationUri option.
+     */
     public void setSqlSessionFactory(SqlSessionFactory sqlSessionFactory) {
         this.sqlSessionFactory = sqlSessionFactory;
     }
@@ -81,6 +85,11 @@ public class MyBatisComponent extends HealthCheckComponent {
         return configurationUri;
     }
 
+    /**
+     * The location of the MyBatis XML configuration file, which the component reads to build the SqlSessionFactory when
+     * the sqlSessionFactory option is not set. It is loaded from the classpath, or prefix it with file: or http: for
+     * another location.
+     */
     public void setConfigurationUri(String configurationUri) {
         this.configurationUri = configurationUri;
     }

@@ -1,0 +1,448 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.dsl.jbang.core.commands.update;
+
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Properties;
+import java.util.Set;
+
+import org.apache.maven.artifact.versioning.ArtifactVersion;
+import org.apache.maven.artifact.versioning.ComparableVersion;
+import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
+import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
+import org.apache.maven.artifact.versioning.Restriction;
+import org.apache.maven.artifact.versioning.VersionRange;
+import org.apache.maven.model.BuildBase;
+import org.apache.maven.model.Dependency;
+import org.apache.maven.model.Model;
+import org.apache.maven.model.ModelBase;
+import org.apache.maven.model.Parent;
+import org.apache.maven.model.Plugin;
+import org.apache.maven.model.Profile;
+import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
+
+/**
+ * The Camel version of a Maven project, read from its pom.xml, the pom.xml of its modules and of its parents in the
+ * project, without Maven and without downloading anything. These are the versions that the upgrade recipes change: the
+ * Camel and Camel Spring Boot dependencies, BOMs, plugins and parents, and the version properties that the LTS recipes
+ * set, with the profiles that are active by default. A version that is not in these files (such as in a parent pom from
+ * a Maven repository, or in a profile that is activated otherwise) is not seen.
+ */
+final class ProjectCamelVersion {
+
+    // the properties that the LTS recipes set to the Camel version
+    private static final List<String> VERSION_PROPERTIES
+            = List.of("camel.version", "camel-spring-boot.version", "camel-spring-boot-version", "camel.springboot.version");
+    private static final Set<String> CAMEL_GROUP_IDS = Set.of("org.apache.camel", "org.apache.camel.springboot");
+    private static final Set<String> CAMEL_BOMS = Set.of("camel-bom", "camel-spring-boot-bom");
+    // how many poms of a chain are looked at with and without their profiles that are active by default (the profiles
+    // of the other ones are active, as by default)
+    private static final int MAX_PROFILE_POMS = 4;
+    // how deep the modules and the parents are followed
+    private static final int MAX_DEPTH = 10;
+
+    /**
+     * A Camel version of the project.
+     *
+     * @param version   the version; for a version range, the newest version it allows (its upper bound), as Maven takes
+     *                  the newest release in the range, or its lower bound when it has no upper bound
+     * @param where     where it is, such as {@code org.apache.camel:camel-bom in pom.xml}
+     * @param range     the version range, such as {@code [4.18.0,4.22.2]}, or null for a version
+     * @param unbounded whether the version range has no upper bound, such as {@code [4.18.0,)}: the project can use a
+     *                  newer Camel release than any version
+     */
+    record Found(String version, String where, String range, boolean unbounded) {
+
+        Found(String version, String where) {
+            this(version, where, null, false);
+        }
+
+        /** Whether the project can use a newer Camel version than the given one, which would downgrade it. */
+        boolean isNewerThan(String other) {
+            return unbounded || new ComparableVersion(version).compareTo(new ComparableVersion(other)) > 0;
+        }
+
+        /** The version, such as 4.22.3, or the version range, such as [4.18.0,4.22.2]. */
+        String describe() {
+            return range != null ? range : version;
+        }
+    }
+
+    // a pom.xml of the project
+    private record Pom(Model model, Path path) {
+    }
+
+    private final Path root;
+    private final Set<Path> visited = new HashSet<>();
+    private final List<Found> found = new ArrayList<>();
+
+    private ProjectCamelVersion(Path root) {
+        this.root = root;
+    }
+
+    /**
+     * The newest Camel version of the project, or empty when the pom.xml has none (or cannot be read).
+     *
+     * @param pom the pom.xml of the project
+     */
+    static Optional<Found> detect(Path pom) {
+        Path dir = pom.toAbsolutePath().normalize().getParent();
+        ProjectCamelVersion detector = new ProjectCamelVersion(dir);
+        detector.scan(pom.toAbsolutePath().normalize(), 0);
+        Found answer = null;
+        for (Found f : detector.found) {
+            // a range without an upper bound is newer than any version
+            if (answer == null || !answer.unbounded()
+                    && (f.unbounded()
+                            || new ComparableVersion(f.version()).compareTo(new ComparableVersion(answer.version())) > 0)) {
+                answer = f;
+            }
+        }
+        return Optional.ofNullable(answer);
+    }
+
+    private void scan(Path pom, int depth) {
+        if (depth > MAX_DEPTH || !visited.add(pom)) {
+            return;
+        }
+        Model model = load(pom);
+        if (model == null) {
+            return;
+        }
+        // the pom and its parents in the project, which it inherits the declarations of
+        List<Pom> chain = chain(new Pom(model, pom));
+        // Maven uses the profiles that are active by default of a pom unless another profile of this pom is active,
+        // which depends on the build (JDK, properties, ...): the project is looked at with each combination of the
+        // poms of the chain that use them
+        List<Path> profilePoms = chain.stream()
+                .filter(p -> bases(p.model(), true).size() > 1)
+                .map(Pom::path)
+                .toList();
+        List<Path> withProfiles = profilePoms.subList(0, Math.min(profilePoms.size(), MAX_PROFILE_POMS));
+        List<Path> alwaysActive = profilePoms.subList(withProfiles.size(), profilePoms.size());
+        // the modules, also the ones of the profiles, with their names resolved (such as <module>${app.dir}</module>)
+        Set<Path> modules = new LinkedHashSet<>();
+        for (int mask = 0; mask < 1 << withProfiles.size(); mask++) {
+            Set<Path> active = new HashSet<>(alwaysActive);
+            for (int i = 0; i < withProfiles.size(); i++) {
+                if ((mask & 1 << i) != 0) {
+                    active.add(withProfiles.get(i));
+                }
+            }
+            scan(chain, active);
+
+            Properties properties = properties(chain, active);
+            for (ModelBase base : bases(model, active.contains(pom))) {
+                for (String module : base.getModules()) {
+                    String name = resolve(properties, module);
+                    if (!name.contains("${")) {
+                        Path path = pom.getParent().resolve(separators(name)).normalize();
+                        modules.add(Files.isDirectory(path) ? path.resolve("pom.xml") : path);
+                    }
+                }
+            }
+        }
+        for (Path module : modules) {
+            if (Files.isRegularFile(module)) {
+                scan(module, depth + 1);
+            }
+        }
+    }
+
+    /**
+     * Looks at the pom and its parents.
+     *
+     * @param chain  the pom and its parents in the project
+     * @param active the poms of the chain whose profiles that are active by default are used
+     */
+    private void scan(List<Pom> chain, Set<Path> active) {
+        Properties properties = properties(chain, active);
+        for (String key : VERSION_PROPERTIES) {
+            String value = properties.getProperty(key);
+            if (value != null) {
+                add(resolve(properties, value), "property " + key, file(definedIn(chain, key, active)));
+            }
+        }
+        for (Pom p : chain) {
+            String file = file(p);
+            Parent parent = p.model().getParent();
+            if (parent != null && CAMEL_GROUP_IDS.contains(parent.getGroupId())) {
+                add(resolve(properties, parent.getVersion()), "parent " + parent.getGroupId() + ":" + parent.getArtifactId(),
+                        file);
+            }
+            // the declarations of the parents with the properties of this pom, as Maven interpolates them
+            for (ModelBase base : bases(p.model(), active.contains(p.path()))) {
+                if (base.getDependencyManagement() != null) {
+                    dependencies(base.getDependencyManagement().getDependencies(), properties, file);
+                }
+                dependencies(base.getDependencies(), properties, file);
+                BuildBase build = base instanceof Model m ? m.getBuild() : ((Profile) base).getBuild();
+                if (build != null) {
+                    plugins(build.getPlugins(), properties, file);
+                    if (build.getPluginManagement() != null) {
+                        plugins(build.getPluginManagement().getPlugins(), properties, file);
+                    }
+                }
+            }
+        }
+    }
+
+    private String file(Pom pom) {
+        return root.relativize(pom.path()).toString();
+    }
+
+    private void dependencies(List<Dependency> dependencies, Properties properties, String file) {
+        for (Dependency d : dependencies) {
+            String g = resolve(properties, d.getGroupId());
+            String a = resolve(properties, d.getArtifactId());
+            // a vendor build of a Camel BOM has a group id of its own
+            if (g != null && (CAMEL_GROUP_IDS.contains(g) || (CAMEL_BOMS.contains(a) && g.contains("camel")))) {
+                add(resolve(properties, d.getVersion()), g + ":" + a, file);
+            }
+        }
+    }
+
+    private void plugins(List<Plugin> plugins, Properties properties, String file) {
+        for (Plugin p : plugins) {
+            String g = resolve(properties, p.getGroupId());
+            if (CAMEL_GROUP_IDS.contains(g)) {
+                add(resolve(properties, p.getVersion()), g + ":" + resolve(properties, p.getArtifactId()), file);
+            }
+        }
+    }
+
+    private void add(String version, String what, String file) {
+        if (version == null) {
+            return;
+        }
+        String spec = version.trim();
+        if (spec.startsWith("[") || spec.startsWith("(")) {
+            List<Restriction> restrictions;
+            try {
+                restrictions = VersionRange.createFromVersionSpec(spec).getRestrictions();
+            } catch (InvalidVersionSpecificationException e) {
+                return;
+            }
+            Restriction first = restrictions.get(0);
+            Restriction last = restrictions.get(restrictions.size() - 1);
+            if (restrictions.size() == 1 && first.getLowerBound() != null
+                    && first.getLowerBound().equals(first.getUpperBound())) {
+                // an exact version constraint, such as [4.22.3], is the version
+                spec = first.getLowerBound().toString();
+            } else {
+                // a range, such as [4.18.0,4.22.2] or [4.22.0,4.22.1],[4.22.3,4.23.0): Maven takes the newest release it
+                // allows, up to the upper bound of its last restriction (they are in order), or any newer release
+                // without one, such as [4.18.0,)
+                ArtifactVersion bound = last.getUpperBound() != null ? last.getUpperBound() : first.getLowerBound();
+                if (bound != null && isVersion(bound.toString())) {
+                    found.add(new Found(bound.toString(), what + " in " + file, spec, last.getUpperBound() == null));
+                }
+                return;
+            }
+        }
+        // only a version: not a property that cannot be resolved
+        if (isVersion(spec)) {
+            found.add(new Found(spec, what + " in " + file));
+        }
+    }
+
+    private static boolean isVersion(String version) {
+        return !version.isEmpty() && Character.isDigit(version.charAt(0)) && !version.contains("${");
+    }
+
+    /**
+     * The pom and its parents in the project (by relativePath, ../pom.xml by default), as far as the pom at the
+     * relative path is the parent.
+     */
+    private static List<Pom> chain(Pom pom) {
+        List<Pom> chain = new ArrayList<>();
+        chain.add(pom);
+        Set<Path> seen = new HashSet<>();
+        seen.add(pom.path());
+        Pom current = pom;
+        for (int i = 0; i < MAX_DEPTH && current.model().getParent() != null; i++) {
+            Parent parent = current.model().getParent();
+            String relativePath = parent.getRelativePath();
+            if (relativePath == null || relativePath.isBlank()) {
+                break;
+            }
+            Path path = current.path().getParent().resolve(separators(relativePath)).normalize();
+            if (Files.isDirectory(path)) {
+                path = path.resolve("pom.xml");
+            }
+            if (!Files.isRegularFile(path) || !seen.add(path)) {
+                break;
+            }
+            Model parentModel = load(path);
+            if (parentModel == null || !isParent(parent, parentModel)) {
+                // Maven takes the parent from a Maven repository then
+                break;
+            }
+            current = new Pom(parentModel, path);
+            chain.add(current);
+        }
+        return chain;
+    }
+
+    // whether the pom is the parent: the same group id, artifact id and version
+    private static boolean isParent(Parent parent, Model model) {
+        String groupId = model.getGroupId() != null || model.getParent() == null
+                ? model.getGroupId() : model.getParent().getGroupId();
+        String version = model.getVersion() != null || model.getParent() == null
+                ? model.getVersion() : model.getParent().getVersion();
+        if (!Objects.equals(parent.getGroupId(), groupId) || !Objects.equals(parent.getArtifactId(), model.getArtifactId())
+                || parent.getVersion() == null || version == null) {
+            return false;
+        }
+        if (parent.getVersion().equals(version)) {
+            // also the same CI friendly version, such as ${revision}, which comes from outside the poms
+            return true;
+        }
+        // a version with a property of the pom at the relative path, such as ${revision}
+        String resolved = resolve(model.getProperties(), version);
+        if (parent.getVersion().equals(resolved)) {
+            return true;
+        }
+        // a version range of the parent, such as [1.0,2.0)
+        if (!resolved.contains("${") && (parent.getVersion().startsWith("[") || parent.getVersion().startsWith("("))) {
+            try {
+                return VersionRange.createFromVersionSpec(parent.getVersion())
+                        .containsVersion(new DefaultArtifactVersion(resolved));
+            } catch (InvalidVersionSpecificationException e) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /** The pom, and its profiles that are active by default when asked. */
+    private static List<ModelBase> bases(Model model, boolean profiles) {
+        List<ModelBase> answer = new ArrayList<>();
+        answer.add(model);
+        if (profiles) {
+            for (Profile profile : model.getProfiles()) {
+                if (profile.getActivation() != null && profile.getActivation().isActiveByDefault()) {
+                    answer.add(profile);
+                }
+            }
+        }
+        return answer;
+    }
+
+    /**
+     * The properties of the first pom of the chain: the ones of its parents under its own, the ones of the profiles
+     * that are active by default over the ones of their pom, and the project ones, such as project.version.
+     */
+    private static Properties properties(List<Pom> chain, Set<Path> active) {
+        Properties answer = new Properties();
+        for (int i = chain.size() - 1; i >= 0; i--) {
+            for (ModelBase base : bases(chain.get(i).model(), active.contains(chain.get(i).path()))) {
+                answer.putAll(base.getProperties());
+            }
+        }
+        Model model = chain.get(0).model();
+        Parent parent = model.getParent();
+        String groupId = model.getGroupId() != null || parent == null ? model.getGroupId() : parent.getGroupId();
+        String version = model.getVersion() != null || parent == null ? model.getVersion() : parent.getVersion();
+        setIfNotNull(answer, groupId, "project.groupId", "pom.groupId");
+        setIfNotNull(answer, model.getArtifactId(), "project.artifactId", "pom.artifactId");
+        setIfNotNull(answer, version, "project.version", "pom.version");
+        if (version != null) {
+            // the deprecated ${version}, unless a property has this name
+            answer.putIfAbsent("version", version);
+        }
+        if (parent != null) {
+            setIfNotNull(answer, parent.getGroupId(), "project.parent.groupId", "pom.parent.groupId");
+            setIfNotNull(answer, parent.getArtifactId(), "project.parent.artifactId", "pom.parent.artifactId");
+            setIfNotNull(answer, parent.getVersion(), "project.parent.version", "pom.parent.version");
+            // the deprecated ${parent.version} and so on, unless a property has this name
+            putIfNotNull(answer, parent.getGroupId(), "parent.groupId");
+            putIfNotNull(answer, parent.getArtifactId(), "parent.artifactId");
+            putIfNotNull(answer, parent.getVersion(), "parent.version");
+        }
+        return answer;
+    }
+
+    private static void putIfNotNull(Properties properties, String value, String key) {
+        if (value != null) {
+            properties.putIfAbsent(key, value);
+        }
+    }
+
+    // a path of a pom, such as a module or the relative path of the parent, with / or \ as Maven reads it on any OS
+    private static String separators(String path) {
+        return path.replace('\\', '/');
+    }
+
+    private static void setIfNotNull(Properties properties, String value, String... keys) {
+        if (value != null) {
+            for (String key : keys) {
+                properties.setProperty(key, value);
+            }
+        }
+    }
+
+    // the pom of the chain, or its profile, that sets the property as it is
+    private static Pom definedIn(List<Pom> chain, String key, Set<Path> active) {
+        for (Pom pom : chain) {
+            List<ModelBase> bases = bases(pom.model(), active.contains(pom.path()));
+            // a profile over its pom
+            for (int i = bases.size() - 1; i >= 0; i--) {
+                if (bases.get(i).getProperties().containsKey(key)) {
+                    return pom;
+                }
+            }
+        }
+        return chain.get(0);
+    }
+
+    /** The value with its ${name} properties resolved, as far as the properties have them. */
+    private static String resolve(Properties properties, String value) {
+        // a few levels of ${a} -> ${b} -> value; a property that refers to itself (or a cycle) stops there
+        for (int i = 0; i < MAX_DEPTH && value != null; i++) {
+            int start = value.indexOf("${");
+            int end = start < 0 ? -1 : value.indexOf('}', start);
+            if (end < 0) {
+                break;
+            }
+            String resolved = properties.getProperty(value.substring(start + 2, end));
+            if (resolved == null) {
+                break;
+            }
+            value = value.substring(0, start) + resolved + value.substring(end + 1);
+        }
+        return value;
+    }
+
+    private static Model load(Path pom) {
+        // with the encoding of the XML declaration of the pom, as Maven reads it
+        try (InputStream is = Files.newInputStream(pom)) {
+            return new MavenXpp3Reader().read(is, false);
+        } catch (Exception e) {
+            // not a pom that can be read
+            return null;
+        }
+    }
+}

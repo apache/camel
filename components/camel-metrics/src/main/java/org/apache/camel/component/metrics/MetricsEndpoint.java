@@ -129,6 +129,11 @@ public class MetricsEndpoint extends DefaultEndpoint {
         return action;
     }
 
+    /**
+     * For the timer type: start starts a timer and stores it on the exchange, and stop stops the timer that start
+     * stored on the same exchange and records the elapsed time. If no action is set, the producer logs a warning and
+     * does nothing. The CamelMetricsTimerAction header replaces this option.
+     */
     public void setAction(MetricsTimerAction action) {
         this.action = action;
     }
@@ -137,6 +142,10 @@ public class MetricsEndpoint extends DefaultEndpoint {
         return mark;
     }
 
+    /**
+     * For the meter type: the number of events to mark on the meter. If not set, the meter marks one event. The
+     * CamelMetricsMeterMark header replaces this option.
+     */
     public void setMark(Long mark) {
         this.mark = mark;
     }
@@ -145,6 +154,10 @@ public class MetricsEndpoint extends DefaultEndpoint {
         return value;
     }
 
+    /**
+     * For the histogram type: the value to add to the histogram. If not set, the producer logs a warning and does not
+     * update the histogram. The CamelMetricsHistogramValue header replaces this option.
+     */
     public void setValue(Long value) {
         this.value = value;
     }
@@ -153,6 +166,11 @@ public class MetricsEndpoint extends DefaultEndpoint {
         return increment;
     }
 
+    /**
+     * For the counter type: the amount to add to the counter. It wins over the decrement option, and if neither is set
+     * the counter is incremented by one. The CamelMetricsCounterIncrement header replaces this option, and a
+     * CamelMetricsCounterDecrement header wins over it.
+     */
     public void setIncrement(Long increment) {
         this.increment = increment;
     }
@@ -161,6 +179,10 @@ public class MetricsEndpoint extends DefaultEndpoint {
         return decrement;
     }
 
+    /**
+     * For the counter type: the amount to subtract from the counter, used only when no increment is set by the option
+     * or the CamelMetricsCounterIncrement header. The CamelMetricsCounterDecrement header replaces this option.
+     */
     public void setDecrement(Long decrement) {
         this.decrement = decrement;
     }
@@ -169,6 +191,11 @@ public class MetricsEndpoint extends DefaultEndpoint {
         return subject;
     }
 
+    /**
+     * For the gauge type: the object that the gauge returns as its value, for example a bean reference. The producer
+     * registers the gauge with it when the producer starts, and the CamelMetricsGaugeSubject header replaces the value
+     * of the gauge.
+     */
     public void setSubject(Object subject) {
         this.subject = subject;
     }

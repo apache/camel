@@ -64,6 +64,10 @@ public class BonitaComponent extends DefaultComponent implements SSLContextParam
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Enable usage of global SSL context parameters, for the endpoints with the https protocol that have no
+     * sslContextParameters of their own.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

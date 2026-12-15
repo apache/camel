@@ -39,7 +39,7 @@ public interface ClasComponentBuilderFactory {
      * Since: 2.4
      * Maven coordinates: org.apache.camel:camel-bean
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ClasComponentBuilder clas() {
         return new ClasComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface ClasComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ClasComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -88,8 +88,8 @@ public interface ClasComponentBuilderFactory {
          * Default: Singleton
          * Group: producer
          * 
-         * @param scope the value to set
-         * @return the dsl builder
+         * &#64;param scope the value to set
+         * &#64;return the dsl builder
          */
         default ClasComponentBuilder scope(org.apache.camel.BeanScope scope) {
             doSetProperty("scope", scope);
@@ -110,8 +110,8 @@ public interface ClasComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ClasComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -130,8 +130,8 @@ public interface ClasComponentBuilderFactory {
          * Default: 1000
          * Group: advanced
          * 
-         * @param beanInfoCacheSize the value to set
-         * @return the dsl builder
+         * &#64;param beanInfoCacheSize the value to set
+         * &#64;return the dsl builder
          */
         default ClasComponentBuilder beanInfoCacheSize(int beanInfoCacheSize) {
             doSetProperty("beanInfoCacheSize", beanInfoCacheSize);

@@ -121,10 +121,20 @@ public class SchematronEndpoint extends DefaultEndpoint {
         return path;
     }
 
+    /**
+     * The location of the Schematron rules file, which is compiled to XSLT once, when the endpoint starts. It is loaded
+     * from the classpath by default; use the file:, http: or ref: prefix for another location. When it cannot be loaded
+     * that way, it is read as a path in the file system. Not used when the rules option is set.
+     */
     public void setPath(String path) {
         this.path = path;
     }
 
+    /**
+     * Whether to throw a SchematronValidationException, which fails the exchange, when the SVRL report has a failed
+     * assert (svrl:failed-assert). By default, the validation status and the report are set as headers and routing
+     * continues. A successful report (svrl:successful-report) is not a failure.
+     */
     public void setAbort(boolean abort) {
         this.abort = abort;
     }
@@ -137,10 +147,21 @@ public class SchematronEndpoint extends DefaultEndpoint {
         return rules;
     }
 
+    /**
+     * The compiled Schematron rules to use instead of loading the rules from the path: a javax.xml.transform.Templates
+     * of the XSLT stylesheet that the ISO Schematron pipeline produces from the rules, which must output an SVRL
+     * report.
+     */
     public void setRules(Templates rules) {
         this.rules = rules;
     }
 
+    /**
+     * A custom javax.xml.transform.URIResolver that resolves the files referenced by the rules, such as sch:include,
+     * when the rules are compiled. The component first looks up each URI among the ISO Schematron XSLT stylesheets it
+     * ships, and calls this resolver for the others. The rules are read without a base URI, so an sch:include of
+     * another file fails unless this resolver resolves it.
+     */
     public void setUriResolver(URIResolver uriResolver) {
         this.uriResolver = uriResolver;
     }

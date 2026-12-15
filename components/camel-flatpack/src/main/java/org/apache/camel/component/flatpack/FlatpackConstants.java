@@ -20,6 +20,10 @@ import org.apache.camel.spi.Metadata;
 
 public final class FlatpackConstants {
 
+    /**
+     * The index of the row, starting at 0, in each message the consumer receives with splitRows=true. With
+     * splitRows=false, the number of rows in the DataSet.
+     */
     @Metadata(label = "producer",
               description = "The index of the row, starting at 0, in each message the consumer receives with"
                             + " splitRows=true. With splitRows=false, the number of rows in the DataSet.",

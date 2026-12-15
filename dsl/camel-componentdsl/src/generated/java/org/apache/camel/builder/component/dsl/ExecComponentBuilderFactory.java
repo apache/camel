@@ -39,7 +39,7 @@ public interface ExecComponentBuilderFactory {
      * Since: 2.3
      * Maven coordinates: org.apache.camel:camel-exec
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ExecComponentBuilder exec() {
         return new ExecComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface ExecComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ExecComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -87,8 +87,8 @@ public interface ExecComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default ExecComponentBuilder timeout(long timeout) {
             doSetProperty("timeout", timeout);
@@ -105,8 +105,8 @@ public interface ExecComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param workingDir the value to set
-         * @return the dsl builder
+         * &#64;param workingDir the value to set
+         * &#64;return the dsl builder
          */
         default ExecComponentBuilder workingDir(java.lang.String workingDir) {
             doSetProperty("workingDir", workingDir);
@@ -130,8 +130,8 @@ public interface ExecComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param allowControlHeaders the value to set
-         * @return the dsl builder
+         * &#64;param allowControlHeaders the value to set
+         * &#64;return the dsl builder
          */
         default ExecComponentBuilder allowControlHeaders(boolean allowControlHeaders) {
             doSetProperty("allowControlHeaders", allowControlHeaders);
@@ -152,8 +152,8 @@ public interface ExecComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ExecComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -171,8 +171,8 @@ public interface ExecComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param binding the value to set
-         * @return the dsl builder
+         * &#64;param binding the value to set
+         * &#64;return the dsl builder
          */
         default ExecComponentBuilder binding(org.apache.camel.component.exec.ExecBinding binding) {
             doSetProperty("binding", binding);
@@ -192,8 +192,8 @@ public interface ExecComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param commandExecutor the value to set
-         * @return the dsl builder
+         * &#64;param commandExecutor the value to set
+         * &#64;return the dsl builder
          */
         default ExecComponentBuilder commandExecutor(org.apache.camel.component.exec.ExecCommandExecutor commandExecutor) {
             doSetProperty("commandExecutor", commandExecutor);

@@ -32,10 +32,6 @@
     <name>Camel :: Mock</name>
     <description>Camel Mock component</description>
 
-    <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
-    </properties>
-
     <dependencies>
 
         <dependency>

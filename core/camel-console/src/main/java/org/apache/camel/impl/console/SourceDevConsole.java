@@ -43,11 +43,18 @@ import org.apache.camel.util.json.JsonRecordSupport;
 @DevConsole(name = "source", description = "Shows the source file each route was loaded from, with line numbers")
 public class SourceDevConsole extends AbstractDevConsole {
 
+    /**
+     * Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern
+     * (exact, wildcard such as foo* or regular expression)
+     */
     @Metadata(label = "query",
               description = "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Maximum number of routes to show
+     */
     @Metadata(label = "query", description = "Maximum number of routes to show",
               javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";

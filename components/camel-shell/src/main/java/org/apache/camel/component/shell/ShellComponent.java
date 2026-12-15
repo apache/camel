@@ -140,6 +140,10 @@ public class ShellComponent extends DefaultComponent {
         return showBanner;
     }
 
+    /**
+     * Whether to print the banner (from bannerResource, in bold yellow) to the terminal when the component starts,
+     * before the first prompt. The terminal screen is cleared at startup either way.
+     */
     public void setShowBanner(boolean showBanner) {
         this.showBanner = showBanner;
     }
@@ -148,6 +152,11 @@ public class ShellComponent extends DefaultComponent {
         return bannerResource;
     }
 
+    /**
+     * The name of the classpath resource with the banner text, read as UTF-8, for example mybanner.txt. Only the
+     * classpath is searched: do not use a classpath: prefix or a leading slash. If the resource is not found, a WARN is
+     * logged and no banner is printed.
+     */
     public void setBannerResource(String bannerResource) {
         this.bannerResource = bannerResource;
     }

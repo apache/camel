@@ -28,20 +28,41 @@ public final class KeystoneConstants extends OpenstackConstants {
     public static final String USERS = "users";
     public static final String GROUPS = "groups";
 
+    /**
+     * The description of the region, domain, project, user or group.
+     */
     @Metadata(description = "The description of the region, domain, project, user or group.", javaType = "String")
     public static final String DESCRIPTION = "CamelOpenstackKeystoneDescription";
+    /**
+     * ID of the domain.
+     */
     @Metadata(label = "group project user", description = "ID of the domain.", javaType = "String")
     public static final String DOMAIN_ID = "CamelOpenstackKeystoneDomainId";
+    /**
+     * The parent project ID.
+     */
     @Metadata(label = "project", description = "The parent project ID.", javaType = "String")
     public static final String PARENT_ID = "CamelOpenstackKeystoneParentId";
 
+    /**
+     * User's password.
+     */
     @Metadata(label = "user", description = "User's password.", javaType = "String")
     public static final String PASSWORD = "CamelOpenstackKeystonePassword";
+    /**
+     * User's email.
+     */
     @Metadata(label = "user", description = "User's email.", javaType = "String")
     public static final String EMAIL = "CamelOpenstackKeystoneEmail";
 
+    /**
+     * ID of the user.
+     */
     @Metadata(label = "group", description = "ID of the user.", javaType = "String")
     public static final String USER_ID = "CamelOpenstackKeystoneUserId";
+    /**
+     * ID of the group.
+     */
     @Metadata(label = "group", description = "ID of the group.", javaType = "String")
     public static final String GROUP_ID = "CamelOpenstackKeystoneGroupId";
 

@@ -44,6 +44,9 @@ import org.apache.camel.util.json.JsonRecordSupport;
             description = "Lists the files of the source directory of camel run --source-dir, with their size and last modified time, and optionally their content")
 public class SourceDirDevConsole extends AbstractDevConsole {
 
+    /**
+     * Whether to include the content of each file, line by line
+     */
     @Metadata(label = "query", description = "Whether to include the content of each file, line by line",
               javaType = "java.lang.Boolean")
     public static final String SOURCE = "source";

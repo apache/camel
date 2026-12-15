@@ -60,6 +60,10 @@ public class XmlVerifierComponent extends DefaultComponent {
         return verifierConfiguration;
     }
 
+    /**
+     * A shared XmlVerifierConfiguration that the endpoints of the component start from: the component copies it for
+     * each new endpoint and then sets the options of the endpoint URI on the copy.
+     */
     public void setVerifierConfiguration(XmlVerifierConfiguration verifierConfiguration) {
         this.verifierConfiguration = verifierConfiguration;
     }

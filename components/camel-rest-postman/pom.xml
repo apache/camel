@@ -33,7 +33,6 @@
     <description>Camel REST support using Postman Collections</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <firstVersion>4.23.0</firstVersion>
         <label>rest,api,http</label>
     </properties>

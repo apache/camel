@@ -65,6 +65,11 @@ public class GitHub2Component extends HealthCheckComponent {
         return oauthToken;
     }
 
+    /**
+     * The GitHub token that authenticates the API requests, sent in the Authorization header: a personal access token
+     * (classic or fine-grained), an OAuth app token or a GitHub App installation token. Required, on the component or
+     * on the endpoint.
+     */
     public void setOauthToken(String oauthToken) {
         this.oauthToken = oauthToken;
     }
@@ -73,6 +78,10 @@ public class GitHub2Component extends HealthCheckComponent {
         return apiUrl;
     }
 
+    /**
+     * The URL of the GitHub REST API. Set it for GitHub Enterprise Server, such as https://github.example.com/api/v3.
+     * If not set, https://api.github.com is used.
+     */
     public void setApiUrl(String apiUrl) {
         this.apiUrl = apiUrl;
     }

@@ -219,6 +219,9 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return projectId;
     }
 
+    /**
+     * The ID of the Google Cloud project of the topic or subscription.
+     */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
     }
@@ -227,6 +230,9 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return loggerId;
     }
 
+    /**
+     * The name of the logger that the endpoint, the producer and the consumer log with, instead of their class names.
+     */
     public void setLoggerId(String loggerId) {
         this.loggerId = loggerId;
     }
@@ -236,6 +242,10 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return authenticate;
     }
 
+    /**
+     * Whether to send credentials to Pub/Sub. Set it to false to connect without credentials, as the Pub/Sub emulator
+     * expects.
+     */
     public void setAuthenticate(boolean authenticate) {
         this.authenticate = authenticate;
     }
@@ -245,6 +255,11 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return serviceAccountKey;
     }
 
+    /**
+     * The service account key (JSON key file) to use as credentials for the publisher and the subscriber. It is loaded
+     * from the classpath by default, but you can prefix it with classpath:, file:, or http: to load the resource from
+     * different systems. When not set, the Application Default Credentials are used.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -253,6 +268,10 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return destinationName;
     }
 
+    /**
+     * The name of the topic for the producer, or of the subscription for the consumer. It is the short name, such as
+     * my-topic or my-subscription, not the full resource name that starts with projects/.
+     */
     public void setDestinationName(String destinationName) {
         this.destinationName = destinationName;
     }
@@ -261,6 +280,10 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return concurrentConsumers;
     }
 
+    /**
+     * The number of subscribers that get messages from the subscription in parallel. Each one opens its own streaming
+     * pull, or with synchronousPull, sends its own pull requests.
+     */
     public void setConcurrentConsumers(Integer concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -269,6 +292,10 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of messages that a pull request returns (Pub/Sub may return fewer). Must be a positive number.
+     * Only used with synchronousPull.
+     */
     public void setMaxMessagesPerPoll(Integer maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -277,6 +304,11 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return includeAllGoogleProperties;
     }
 
+    /**
+     * Whether to include all Google headers when mapping between the Pub/Sub message attributes and the Camel message
+     * headers. Setting this to true includes properties such as x-goog. Not used when a custom headerFilterStrategy is
+     * set.
+     */
     public void setIncludeAllGoogleProperties(Boolean includeAllGoogleProperties) {
         this.includeAllGoogleProperties = includeAllGoogleProperties;
     }
@@ -285,6 +317,11 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return ackMode;
     }
 
+    /**
+     * How the consumer acknowledges the messages it receives. AUTO acknowledges (acks) a message when its exchange
+     * completes, and negatively acknowledges (nacks) it when the exchange fails. NONE leaves it to the route, which
+     * calls ack or nack on the GooglePubsubAcknowledge in the CamelGooglePubsubAcknowledge header.
+     */
     public void setAckMode(GooglePubsubConstants.AckMode ackMode) {
         this.ackMode = ackMode;
     }
@@ -293,6 +330,11 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return maxAckExtensionPeriod;
     }
 
+    /**
+     * The maximum period, in seconds, for which the subscriber extends the ack deadline of a message that is not
+     * acknowledged yet. After it, Pub/Sub may deliver the message again. 0 disables the extension, and a negative value
+     * is rejected. Not used with synchronousPull.
+     */
     public void setMaxAckExtensionPeriod(int maxAckExtensionPeriod) {
         this.maxAckExtensionPeriod = maxAckExtensionPeriod;
     }
@@ -301,6 +343,14 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return maxDeliveryAttempts;
     }
 
+    /**
+     * The maximum number of delivery attempts for each message. When set to a positive value, the consumer will
+     * automatically nack any message whose delivery attempt count is greater than or equal to this value, allowing
+     * Pub/Sub to route it to the dead-letter topic without processing it. This prevents infinite redelivery loops when
+     * short retry delays are configured. If not explicitly set and the subscription has a dead-letter policy, the value
+     * is automatically fetched from the subscription configuration at consumer startup. Set to 0 to disable
+     * enforcement.
+     */
     public void setMaxDeliveryAttempts(int maxDeliveryAttempts) {
         this.maxDeliveryAttempts = maxDeliveryAttempts;
         this.maxDeliveryAttemptsExplicitlySet = true;
@@ -314,6 +364,11 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return serializer;
     }
 
+    /**
+     * A custom GooglePubsubSerializer to use for serializing message payloads in the producer. It is used only for a
+     * body that is not a String or a byte array and that the type converter cannot convert to a byte array. By default,
+     * Java serialization is used.
+     */
     public void setSerializer(GooglePubsubSerializer serializer) {
         this.serializer = serializer;
     }
@@ -322,6 +377,11 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return this.messageOrderingEnabled;
     }
 
+    /**
+     * Whether the publisher publishes the messages that have the same ordering key (the CamelGooglePubsubOrderingKey
+     * header) in order. When disabled, publishing a message with an ordering key fails. The subscription must have
+     * message ordering enabled to deliver them in order.
+     */
     public void setMessageOrderingEnabled(boolean messageOrderingEnabled) {
         this.messageOrderingEnabled = messageOrderingEnabled;
     }
@@ -330,6 +390,11 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return retry;
     }
 
+    /**
+     * The RetrySettings (com.google.api.gax.retrying.RetrySettings) of the publisher, which control how it retries a
+     * publish request that failed with a retryable error. When not set, the default retry settings of the Pub/Sub
+     * client library are used.
+     */
     public void setRetry(RetrySettings retry) {
         this.retry = retry;
     }
@@ -338,6 +403,11 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return synchronousPull;
     }
 
+    /**
+     * Whether to get the messages with pull requests of up to maxMessagesPerPoll messages each, instead of with the
+     * streaming pull of the asynchronous subscriber. The synchronous pull does not extend the ack deadline of the
+     * messages.
+     */
     public void setSynchronousPull(Boolean synchronousPull) {
         this.synchronousPull = synchronousPull;
     }
@@ -346,6 +416,12 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return this.pubsubEndpoint;
     }
 
+    /**
+     * The Pub/Sub service endpoint that the producer publishes to, as host:port, such as the regional endpoint
+     * us-east1-pubsub.googleapis.com:443. With messageOrderingEnabled, set it to a regional endpoint, as Pub/Sub keeps
+     * the order only of the messages published to the same region; a warning is logged when it is not set. When not
+     * set, the global endpoint of the Pub/Sub client library is used.
+     */
     public void setPubsubEndpoint(String pubsubEndpoint) {
         this.pubsubEndpoint = pubsubEndpoint;
     }
@@ -376,6 +452,9 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
         return headerFilterStrategy;
     }
 
+    /**
+     * To use a custom HeaderFilterStrategy to filter headers to and from Camel message.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;

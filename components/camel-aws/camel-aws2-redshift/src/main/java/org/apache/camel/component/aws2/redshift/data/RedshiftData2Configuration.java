@@ -108,6 +108,11 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return awsRedshiftDataClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.redshiftdata.RedshiftDataClient. When this option is set or
+     * autowired, the endpoint does not build a client of its own, so the credentials, region, proxy and endpoint
+     * override options are not used. The endpoint does not close a client that is set or autowired.
+     */
     public void setAwsRedshiftDataClient(RedshiftDataClient awsRedshiftDataClient) {
         this.awsRedshiftDataClient = awsRedshiftDataClient;
     }
@@ -116,6 +121,10 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials. The client uses it with secretKey as static credentials, or with
+     * secretKey and sessionToken when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -124,6 +133,9 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, which the client uses together with accessKey.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -132,6 +144,10 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example from assuming an IAM role. The client uses it only
+     * when useSessionCredentials is true, together with accessKey and secretKey.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -140,6 +156,11 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return region;
     }
 
+    /**
+     * The AWS region of the Redshift Data API, as a lowercase region ID such as eu-west-1, which is the value of
+     * Region.EU_WEST_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, such as
+     * the aws.region system property or the AWS_REGION environment variable.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -148,6 +169,10 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsRedshiftDataOperation header replaces this option. If
+     * neither is set, the exchange fails.
+     */
     public void setOperation(RedshiftData2Operations operation) {
         this.operation = operation;
     }
@@ -156,6 +181,9 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the client uses to connect to the proxy. It is used only when proxyHost and proxyPort are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -164,6 +192,10 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the client sends its requests through. The proxy is used only when proxyPort is
+     * set as well.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -172,6 +204,10 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the client sends its requests through. The proxy is used only when proxyHost is set as
+     * well.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -180,6 +216,11 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return pojoRequest;
     }
 
+    /**
+     * Whether the message body is the request of the AWS SDK for the operation, such as an ExecuteStatementRequest for
+     * executeStatement, which the producer sends as it is. If true, the headers are not used and a body of another type
+     * fails the exchange.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -188,6 +229,10 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client trusts all TLS certificates without validating them. It applies to every connection of
+     * the client, also when the endpoint is not overridden.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -196,6 +241,10 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return overrideEndpoint;
     }
 
+    /**
+     * Whether the client sends its requests to the URI of uriEndpointOverride instead of the endpoint of the AWS
+     * region. Without uriEndpointOverride this option has no effect.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -204,10 +253,19 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI that the client sends its requests to, for example http://localhost:4566 for a local emulator. It is used
+     * only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether the client loads the credentials with the default credentials provider chain of the AWS SDK, which looks
+     * in system properties, environment variables, the profile files, and the container and instance metadata. It takes
+     * precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(Boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -220,6 +278,11 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether the client loads the credentials from a profile of the AWS config and credentials files, the one that
+     * profileCredentialsName names. It takes precedence over useSessionCredentials, accessKey and secretKey, but not
+     * over useDefaultCredentialsProvider.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -228,6 +291,10 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return useSessionCredentials;
     }
 
+    /**
+     * Whether the client uses temporary session credentials made of accessKey, secretKey and sessionToken, for example
+     * after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -236,6 +303,11 @@ public class RedshiftData2Configuration implements Cloneable, AwsCommonConfigura
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile that the client loads when useProfileCredentialsProvider is true. If not set, the AWS SDK
+     * uses the profile that the AWS_PROFILE environment variable or the aws.profile system property names, or else the
+     * profile named default.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

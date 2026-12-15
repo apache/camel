@@ -59,6 +59,14 @@ public class ThymeleafComponent extends DefaultComponent {
         return allowContextMapAll;
     }
 
+    /**
+     * Whether the template gets the whole Exchange in its context. The template always gets body, header, headers,
+     * variable, variables and exception; with true it also gets exchange, in and request (the message), out and
+     * response (the message, for InOut), exchangeProperty, exchangeProperties and camelContext. Use request rather than
+     * in, as in is a keyword of the OGNL expressions of Thymeleaf. This gives the template the full CamelContext API,
+     * which is a security risk when the template is not trusted. This is the default for all endpoints of the
+     * component.
+     */
     public void setAllowContextMapAll(boolean allowContextMapAll) {
         this.allowContextMapAll = allowContextMapAll;
     }
@@ -67,6 +75,14 @@ public class ThymeleafComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the CamelThymeleafResourceUri and CamelThymeleafTemplate headers can replace the template of the
+     * endpoint. CamelThymeleafResourceUri gives another resource URI, which Camel renders with an endpoint of the same
+     * options; CamelThymeleafTemplate is passed to the template engine as the template, read as template text by the
+     * STRING and DEFAULT resolvers and as a template name by the others. Camel removes both headers. Enable it only
+     * when the message senders are trusted, as whoever sets these headers chooses the template that runs. This is the
+     * default for all endpoints of the component.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }

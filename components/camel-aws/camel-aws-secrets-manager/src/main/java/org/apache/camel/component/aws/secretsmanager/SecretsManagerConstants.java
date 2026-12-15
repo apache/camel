@@ -22,48 +22,93 @@ import org.apache.camel.spi.Metadata;
  * Constants used in Camel AWS Secrets Manager module
  */
 public interface SecretsManagerConstants {
+    /**
+     * The operation that the producer performs, as the name of one of the operations of the operation option, such as
+     * getSecret. It replaces the operation option.
+     */
     @Metadata(description = "The operation that the producer performs, as the name of one of the operations of the"
                             + " operation option, such as getSecret. It replaces the operation option.",
               javaType = "String")
     String OPERATION = "CamelAwsSecretsManagerOperation";
+    /**
+     * The maximum number of secrets that listSecrets returns, from 1 to 100. The producer returns one page only: when
+     * there are more secrets, the ListSecretsResponse in the body has a next token, which the producer does not follow.
+     */
     @Metadata(description = "The maximum number of secrets that listSecrets returns, from 1 to 100. The producer returns"
                             + " one page only: when there are more secrets, the ListSecretsResponse in the body has a next"
                             + " token, which the producer does not follow.",
               javaType = "Integer")
     String MAX_RESULTS = "CamelAwsSecretsManagerMaxResults";
+    /**
+     * The name of the secret to create, required by createSecret. Secrets Manager accepts up to 512 characters in a
+     * name: ASCII letters, digits, the characters /_+=.- and the at sign.
+     */
     @Metadata(description = "The name of the secret to create, required by createSecret. Secrets Manager accepts up to"
                             + " 512 characters in a name: ASCII letters, digits, the characters /_+=.- and the at sign.",
               javaType = "String")
     String SECRET_NAME = "CamelAwsSecretsManagerSecretName";
+    /**
+     * The description of the secret, for createSecret and updateSecret.
+     */
     @Metadata(description = "The description of the secret, for createSecret and updateSecret.", javaType = "String")
     String SECRET_DESCRIPTION = "CamelAwsSecretsManagerSecretDescription";
+    /**
+     * The name or the ARN of the secret to work on, required by every operation but listSecrets, createSecret and
+     * batchGetSecret.
+     */
     @Metadata(description = "The name or the ARN of the secret to work on, required by every operation but listSecrets,"
                             + " createSecret and batchGetSecret.",
               javaType = "String")
     String SECRET_ID = "CamelAwsSecretsManagerSecretId";
+    /**
+     * The names or ARNs of the secrets that batchGetSecret gets, separated by commas without spaces, up to 20 secrets.
+     * Required by batchGetSecret.
+     */
     @Metadata(description = "The names or ARNs of the secrets that batchGetSecret gets, separated by commas without spaces,"
                             + " up to 20 secrets. Required by batchGetSecret.",
               javaType = "String")
     String SECRET_IDS = "CamelAwsSecretsManagerSecretIds";
+    /**
+     * The ARN of the Lambda function that rotates the secret, for rotateSecret. If not set, Secrets Manager rotates the
+     * secret with the rotation that is already configured on it, and fails when there is none.
+     */
     @Metadata(description = "The ARN of the Lambda function that rotates the secret, for rotateSecret. If not set, Secrets"
                             + " Manager rotates the secret with the rotation that is already configured on it, and fails when"
                             + " there is none.",
               javaType = "String")
     String LAMBDA_ROTATION_FUNCTION_ARN = "CamelAwsSecretsManagerLambdaRotationFunctionArn";
+    /**
+     * The version id of the secret value that getSecret returned. Without pojoRequest, getSecret gets the version with
+     * the AWSCURRENT staging label. The producer sets this header and does not read it.
+     */
     @Metadata(description = "The version id of the secret value that getSecret returned. Without pojoRequest, getSecret"
                             + " gets the version with the AWSCURRENT staging label. The producer sets this header and does"
                             + " not read it.",
               javaType = "String")
     String SECRET_VERSION_ID = "CamelAwsSecretsManagerSecretVersionId";
+    /**
+     * The version ids of the secret values that batchGetSecret returned, in the same order as the values in the message
+     * body. The producer sets this header and does not read it.
+     */
     @Metadata(description = "The version ids of the secret values that batchGetSecret returned, in the same order as the"
                             + " values in the message body. The producer sets this header and does not read it.",
               javaType = "List<String>")
     String SECRET_VERSION_IDS = "CamelAwsSecretsManagerSecretVersionIds";
+    /**
+     * The AWS regions to replicate the secret to, as region IDs such as eu-west-1 separated by commas without spaces.
+     * Required by replicateSecretToRegions. Each replica is encrypted with the AWS managed key aws/secretsmanager of
+     * its region.
+     */
     @Metadata(description = "The AWS regions to replicate the secret to, as region IDs such as eu-west-1 separated by commas"
                             + " without spaces. Required by replicateSecretToRegions. Each replica is encrypted with the AWS"
                             + " managed key aws/secretsmanager of its region.",
               javaType = "String")
     String SECRET_REPLICATION_REGIONS = "CamelAwsSecretsManagerSecretReplicationRegions";
+    /**
+     * Whether deleteSecret deletes the secret at once, without a recovery window, so that it cannot be restored. If not
+     * true, Secrets Manager schedules the deletion after a recovery window of 30 days, during which restoreSecret can
+     * cancel it.
+     */
     @Metadata(description = "Whether deleteSecret deletes the secret at once, without a recovery window, so that it cannot"
                             + " be restored. If not true, Secrets Manager schedules the deletion after a recovery window of"
                             + " 30 days, during which restoreSecret can cancel it.",

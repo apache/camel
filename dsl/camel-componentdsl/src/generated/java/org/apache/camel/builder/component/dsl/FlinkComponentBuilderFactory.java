@@ -41,7 +41,7 @@ public interface FlinkComponentBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-flink
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FlinkComponentBuilder flink() {
         return new FlinkComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface FlinkComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param dataSetCallback the value to set
-         * @return the dsl builder
+         * &#64;param dataSetCallback the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default FlinkComponentBuilder dataSetCallback(org.apache.camel.component.flink.DataSetCallback dataSetCallback) {
@@ -80,8 +80,8 @@ public interface FlinkComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param dataStream the value to set
-         * @return the dsl builder
+         * &#64;param dataStream the value to set
+         * &#64;return the dsl builder
          */
         default FlinkComponentBuilder dataStream(org.apache.flink.streaming.api.datastream.DataStream dataStream) {
             doSetProperty("dataStream", dataStream);
@@ -97,8 +97,8 @@ public interface FlinkComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param dataStreamCallback the value to set
-         * @return the dsl builder
+         * &#64;param dataStreamCallback the value to set
+         * &#64;return the dsl builder
          */
         default FlinkComponentBuilder dataStreamCallback(org.apache.camel.component.flink.DataStreamCallback dataStreamCallback) {
             doSetProperty("dataStreamCallback", dataStreamCallback);
@@ -122,8 +122,8 @@ public interface FlinkComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default FlinkComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -144,8 +144,8 @@ public interface FlinkComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default FlinkComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

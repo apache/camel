@@ -39,7 +39,7 @@ public interface RssComponentBuilderFactory {
      * Since: 2.0
      * Maven coordinates: org.apache.camel:camel-rss
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RssComponentBuilder rss() {
         return new RssComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface RssComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default RssComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -92,8 +92,8 @@ public interface RssComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default RssComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

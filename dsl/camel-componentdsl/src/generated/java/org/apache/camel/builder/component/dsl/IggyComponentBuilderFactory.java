@@ -41,7 +41,7 @@ public interface IggyComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-iggy
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IggyComponentBuilder iggy() {
         return new IggyComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface IggyComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param autoCreateStream the value to set
-         * @return the dsl builder
+         * &#64;param autoCreateStream the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder autoCreateStream(boolean autoCreateStream) {
             doSetProperty("autoCreateStream", autoCreateStream);
@@ -84,8 +84,8 @@ public interface IggyComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param autoCreateTopic the value to set
-         * @return the dsl builder
+         * &#64;param autoCreateTopic the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder autoCreateTopic(boolean autoCreateTopic) {
             doSetProperty("autoCreateTopic", autoCreateTopic);
@@ -101,8 +101,8 @@ public interface IggyComponentBuilderFactory {
          * Default: TCP
          * Group: common
          * 
-         * @param clientTransport the value to set
-         * @return the dsl builder
+         * &#64;param clientTransport the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder clientTransport(java.lang.String clientTransport) {
             doSetProperty("clientTransport", clientTransport);
@@ -120,8 +120,8 @@ public interface IggyComponentBuilderFactory {
          * Default: None
          * Group: common
          * 
-         * @param compressionAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param compressionAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder compressionAlgorithm(org.apache.iggy.topic.CompressionAlgorithm compressionAlgorithm) {
             doSetProperty("compressionAlgorithm", compressionAlgorithm);
@@ -137,8 +137,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder configuration(org.apache.camel.component.iggy.IggyConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -154,8 +154,8 @@ public interface IggyComponentBuilderFactory {
          * Default: localhost
          * Group: common
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -172,8 +172,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param iggyHeaderOptions the value to set
-         * @return the dsl builder
+         * &#64;param iggyHeaderOptions the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder iggyHeaderOptions(java.util.Map<java.lang.String, java.lang.String> iggyHeaderOptions) {
             doSetProperty("iggyHeaderOptions", iggyHeaderOptions);
@@ -188,8 +188,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param maxTopicSize the value to set
-         * @return the dsl builder
+         * &#64;param maxTopicSize the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder maxTopicSize(java.lang.Long maxTopicSize) {
             doSetProperty("maxTopicSize", maxTopicSize);
@@ -205,8 +205,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param messageExpiry the value to set
-         * @return the dsl builder
+         * &#64;param messageExpiry the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder messageExpiry(java.lang.Long messageExpiry) {
             doSetProperty("messageExpiry", messageExpiry);
@@ -222,8 +222,8 @@ public interface IggyComponentBuilderFactory {
          * Default: 1
          * Group: common
          * 
-         * @param partitionsCount the value to set
-         * @return the dsl builder
+         * &#64;param partitionsCount the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder partitionsCount(java.lang.Long partitionsCount) {
             doSetProperty("partitionsCount", partitionsCount);
@@ -241,8 +241,8 @@ public interface IggyComponentBuilderFactory {
          * Default: 8090
          * Group: common
          * 
-         * @param port the value to set
-         * @return the dsl builder
+         * &#64;param port the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder port(int port) {
             doSetProperty("port", port);
@@ -260,8 +260,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param streamId the value to set
-         * @return the dsl builder
+         * &#64;param streamId the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder streamId(java.lang.Long streamId) {
             doSetProperty("streamId", streamId);
@@ -276,8 +276,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param streamName the value to set
-         * @return the dsl builder
+         * &#64;param streamName the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder streamName(java.lang.String streamName) {
             doSetProperty("streamName", streamName);
@@ -296,8 +296,8 @@ public interface IggyComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param autoCommit the value to set
-         * @return the dsl builder
+         * &#64;param autoCommit the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder autoCommit(boolean autoCommit) {
             doSetProperty("autoCommit", autoCommit);
@@ -324,8 +324,8 @@ public interface IggyComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -340,8 +340,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param consumerGroupName the value to set
-         * @return the dsl builder
+         * &#64;param consumerGroupName the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder consumerGroupName(java.lang.String consumerGroupName) {
             doSetProperty("consumerGroupName", consumerGroupName);
@@ -360,8 +360,8 @@ public interface IggyComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param consumersCount the value to set
-         * @return the dsl builder
+         * &#64;param consumersCount the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default IggyComponentBuilder consumersCount(int consumersCount) {
@@ -377,8 +377,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param partitionId the value to set
-         * @return the dsl builder
+         * &#64;param partitionId the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder partitionId(java.lang.Long partitionId) {
             doSetProperty("partitionId", partitionId);
@@ -395,8 +395,8 @@ public interface IggyComponentBuilderFactory {
          * Default: 10
          * Group: consumer
          * 
-         * @param pollBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param pollBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder pollBatchSize(java.lang.Long pollBatchSize) {
             doSetProperty("pollBatchSize", pollBatchSize);
@@ -415,8 +415,8 @@ public interface IggyComponentBuilderFactory {
          * Default: next
          * Group: consumer
          * 
-         * @param pollingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param pollingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder pollingStrategy(java.lang.String pollingStrategy) {
             doSetProperty("pollingStrategy", pollingStrategy);
@@ -433,8 +433,8 @@ public interface IggyComponentBuilderFactory {
          * Default: 30000
          * Group: consumer
          * 
-         * @param shutdownTimeout the value to set
-         * @return the dsl builder
+         * &#64;param shutdownTimeout the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder shutdownTimeout(int shutdownTimeout) {
             doSetProperty("shutdownTimeout", shutdownTimeout);
@@ -449,8 +449,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param startingOffset the value to set
-         * @return the dsl builder
+         * &#64;param startingOffset the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder startingOffset(java.lang.Long startingOffset) {
             doSetProperty("startingOffset", startingOffset);
@@ -474,8 +474,8 @@ public interface IggyComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -497,8 +497,8 @@ public interface IggyComponentBuilderFactory {
          * Default: balanced
          * Group: producer
          * 
-         * @param partitioning the value to set
-         * @return the dsl builder
+         * &#64;param partitioning the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder partitioning(org.apache.iggy.message.Partitioning partitioning) {
             doSetProperty("partitioning", partitioning);
@@ -519,8 +519,8 @@ public interface IggyComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -536,8 +536,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -555,8 +555,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -572,8 +572,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param tlsCertificatePath the value to set
-         * @return the dsl builder
+         * &#64;param tlsCertificatePath the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder tlsCertificatePath(java.lang.String tlsCertificatePath) {
             doSetProperty("tlsCertificatePath", tlsCertificatePath);
@@ -589,8 +589,8 @@ public interface IggyComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param tlsEnabled the value to set
-         * @return the dsl builder
+         * &#64;param tlsEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder tlsEnabled(boolean tlsEnabled) {
             doSetProperty("tlsEnabled", tlsEnabled);
@@ -609,8 +609,8 @@ public interface IggyComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -626,8 +626,8 @@ public interface IggyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default IggyComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

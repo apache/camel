@@ -38,6 +38,11 @@ public class SpringAiEmbeddingsConfiguration implements Cloneable {
         return embeddingModel;
     }
 
+    /**
+     * The Spring AI EmbeddingModel that computes the embeddings, such as OllamaEmbeddingModel or OpenAiEmbeddingModel.
+     * The EmbeddingRequest carries empty EmbeddingOptions, so the model and the dimensions are those of the default
+     * options of the EmbeddingModel. When not set, the single EmbeddingModel in the registry is used.
+     */
     public void setEmbeddingModel(EmbeddingModel embeddingModel) {
         this.embeddingModel = embeddingModel;
     }

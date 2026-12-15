@@ -117,6 +117,13 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return chatOperation;
     }
 
+    /**
+     * What the producer sends to the chat model. CHAT_SINGLE_MESSAGE sends the body as one message: a ChatMessage as it
+     * is, any other body as the text of a UserMessage. CHAT_SINGLE_MESSAGE_WITH_PROMPT fills the PromptTemplate in the
+     * CamelLangChain4jChatPromptTemplate header with the variables of the Map body, and sends the result as a
+     * UserMessage. CHAT_MULTIPLE_MESSAGES sends the List of ChatMessage in the body in one request, such as a
+     * SystemMessage and the conversation so far.
+     */
     public void setChatOperation(LangChain4jChatOperations chatOperation) {
         this.chatOperation = chatOperation;
     }
@@ -125,6 +132,11 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return chatModel;
     }
 
+    /**
+     * The LangChain4j ChatModel that answers the messages, such as an OpenAiChatModel or OllamaChatModel bean.
+     * Autowired when the registry has exactly one ChatModel. When it is not set, the model is created from provider or
+     * customProvider; with neither, the producer fails to start.
+     */
     public void setChatModel(ChatModel chatModel) {
         this.chatModel = chatModel;
     }
@@ -133,6 +145,10 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return responseFormat;
     }
 
+    /**
+     * The LangChain4j response format to request from the model. Supply a ResponseFormat bean, for example one
+     * containing a JSON Schema, by referencing it from the endpoint (responseFormat=#myResponseFormat).
+     */
     public void setResponseFormat(ResponseFormat responseFormat) {
         this.responseFormat = responseFormat;
     }
@@ -141,6 +157,11 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return jsonSchema;
     }
 
+    /**
+     * A JSON schema (a JSON object) that the answer must follow (structured output), sent as a JSON response format.
+     * Inline JSON, or a resource such as resource:classpath:schema.json. Camel does not validate the answer against it.
+     * Cannot be combined with responseFormat.
+     */
     public void setJsonSchema(String jsonSchema) {
         this.jsonSchema = jsonSchema;
     }
@@ -149,6 +170,13 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return provider;
     }
 
+    /**
+     * The LangChain4j provider of the chat model, to create the model from the options here (modelName, baseUrl,
+     * apiKey, temperature, timeout, and provider-specific model.* properties) instead of a ChatModel bean. The
+     * LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, ...) must be on the classpath; the Camel
+     * CLI downloads it. Endpoints with the same model options share one model. Ignored when chatModel is set, also when
+     * it is autowired. For a provider not listed, set customProvider instead.
+     */
     public void setProvider(String provider) {
         this.provider = provider;
     }
@@ -157,6 +185,11 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return customProvider;
     }
 
+    /**
+     * The fully qualified class name of the LangChain4j chat model class of a provider that is not listed in provider
+     * (dev.langchain4j.model.jlama.JlamaChatModel), created from the options here through its static builder() as a
+     * listed provider is. Set either provider or customProvider; setting both fails.
+     */
     public void setCustomProvider(String customProvider) {
         this.customProvider = customProvider;
     }
@@ -165,6 +198,10 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return modelName;
     }
 
+    /**
+     * The name of the model at the provider (qwen2.5, gpt-4o-mini, ...), when the model is created from the provider.
+     * It is set under the name that the builder of the provider uses for it, such as modelId on Hugging Face.
+     */
     public void setModelName(String modelName) {
         this.modelName = modelName;
     }
@@ -173,6 +210,10 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return baseUrl;
     }
 
+    /**
+     * The URL of the provider's API (http://localhost:11434 for a local Ollama), when the model is created from the
+     * provider. Ollama has no default and needs it; OpenAI uses https://api.openai.com/v1 when it is not set.
+     */
     public void setBaseUrl(String baseUrl) {
         this.baseUrl = baseUrl;
     }
@@ -181,6 +222,10 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return apiKey;
     }
 
+    /**
+     * The API key or access token of the provider, when the model is created from the provider (set as accessToken on
+     * Hugging Face and gitHubToken on GitHub Models). Setting it for a provider that has none, such as Ollama, fails.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -189,6 +234,11 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return temperature;
     }
 
+    /**
+     * The sampling temperature of the model, when the model is created from the provider: lower values give more
+     * focused and repeatable answers, higher values more varied ones. The accepted range depends on the provider (0.0
+     * to 2.0 on OpenAI). The provider's default when not set.
+     */
     public void setTemperature(Double temperature) {
         this.temperature = temperature;
     }
@@ -197,6 +247,11 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return timeout;
     }
 
+    /**
+     * The timeout of the HTTP requests to the provider (30s, 2m), when the model is created from the provider. OpenAI
+     * and Ollama use it as both the connect and the read timeout; when it is not set, they wait 15 seconds to connect
+     * and 60 seconds for the answer.
+     */
     public void setTimeout(Duration timeout) {
         this.timeout = timeout;
     }
@@ -205,6 +260,11 @@ public class LangChain4jChatConfiguration implements Cloneable {
         return modelProperties;
     }
 
+    /**
+     * Provider-specific properties of the model, set on the model's builder as they are (model.numPredict=512 for
+     * Ollama, model.maxTokens=1024 for OpenAI), when the model is created from the provider. A property that the
+     * builder does not have fails when the endpoint is created.
+     */
     public void setModelProperties(Map<String, Object> modelProperties) {
         this.modelProperties = modelProperties;
     }

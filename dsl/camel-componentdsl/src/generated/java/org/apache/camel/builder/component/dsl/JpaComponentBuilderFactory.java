@@ -41,7 +41,7 @@ public interface JpaComponentBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-jpa
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JpaComponentBuilder jpa() {
         return new JpaComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface JpaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param aliases the value to set
-         * @return the dsl builder
+         * &#64;param aliases the value to set
+         * &#64;return the dsl builder
          */
         default JpaComponentBuilder aliases(java.util.Map<java.lang.String, java.lang.Class<java.lang.Object>> aliases) {
             doSetProperty("aliases", aliases);
@@ -81,8 +81,8 @@ public interface JpaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param entityManagerFactory the value to set
-         * @return the dsl builder
+         * &#64;param entityManagerFactory the value to set
+         * &#64;return the dsl builder
          */
         default JpaComponentBuilder entityManagerFactory(jakarta.persistence.EntityManagerFactory entityManagerFactory) {
             doSetProperty("entityManagerFactory", entityManagerFactory);
@@ -102,8 +102,8 @@ public interface JpaComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param joinTransaction the value to set
-         * @return the dsl builder
+         * &#64;param joinTransaction the value to set
+         * &#64;return the dsl builder
          */
         default JpaComponentBuilder joinTransaction(boolean joinTransaction) {
             doSetProperty("joinTransaction", joinTransaction);
@@ -123,8 +123,8 @@ public interface JpaComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param sharedEntityManager the value to set
-         * @return the dsl builder
+         * &#64;param sharedEntityManager the value to set
+         * &#64;return the dsl builder
          */
         default JpaComponentBuilder sharedEntityManager(boolean sharedEntityManager) {
             doSetProperty("sharedEntityManager", sharedEntityManager);
@@ -142,8 +142,8 @@ public interface JpaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param transactionStrategy the value to set
-         * @return the dsl builder
+         * &#64;param transactionStrategy the value to set
+         * &#64;return the dsl builder
          */
         default JpaComponentBuilder transactionStrategy(org.apache.camel.component.jpa.TransactionStrategy transactionStrategy) {
             doSetProperty("transactionStrategy", transactionStrategy);
@@ -170,8 +170,8 @@ public interface JpaComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default JpaComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -195,8 +195,8 @@ public interface JpaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JpaComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -217,8 +217,8 @@ public interface JpaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JpaComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -235,8 +235,8 @@ public interface JpaComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JpaComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -255,8 +255,8 @@ public interface JpaComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JpaComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);

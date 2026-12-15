@@ -34,7 +34,6 @@
     <description>Camel Hibernate Component</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <firstVersion>4.24.0</firstVersion>
         <label>database</label>
         <supportLevel>Preview</supportLevel>

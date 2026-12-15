@@ -133,6 +133,12 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
         return advancedOptions;
     }
 
+    /**
+     * Whether the URI parameters that are neither properties of the Kamelet nor options of this endpoint are also
+     * appended to the endpoint the Kamelet wraps, overriding the same option in its URI: the endpoint the route of a
+     * source Kamelet consumes from, or the one top-level to() endpoint of a sink or action Kamelet. Creating the route
+     * fails when a sink or action Kamelet has no such endpoint or several, or uses toD, enrich or pollEnrich
+     */
     public void setAdvancedOptions(boolean advancedOptions) {
         this.advancedOptions = advancedOptions;
     }
@@ -141,6 +147,14 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
         return noErrorHandler;
     }
 
+    /**
+     * Whether the route of the Kamelet runs without an error handler. By default the route of the Kamelet uses a copy
+     * of the error handler (and the route configuration) of the route that uses the Kamelet, so its redeliveries and
+     * dead letter channel apply inside the Kamelet as well; it has no error handler when the step that uses the Kamelet
+     * is not wrapped in an error handler, or when that route is itself the route of a Kamelet. When true, an exception
+     * in a source Kamelet is handled by the consumer of the Kamelet route (most consumers log it), and an exception in
+     * a sink or action Kamelet fails the exchange, which returns to the calling route
+     */
     public void setNoErrorHandler(boolean noErrorHandler) {
         this.noErrorHandler = noErrorHandler;
     }
@@ -149,6 +163,11 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
         return block;
     }
 
+    /**
+     * Whether the producer waits, up to the timeout, for the consumer of the Kamelet endpoint when it has none, such as
+     * while the route that consumes from it is not started yet, or is suspended or stopped. When false, or when the
+     * timeout passes, failIfNoConsumers decides what happens to the message
+     */
     public void setBlock(boolean block) {
         this.block = block;
     }
@@ -157,6 +176,10 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
         return timeout;
     }
 
+    /**
+     * The time in milliseconds the producer waits for a consumer when block is enabled. A value of 0 or less does not
+     * wait
+     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -165,6 +188,11 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
         return failIfNoConsumers;
     }
 
+    /**
+     * Whether the producer fails the exchange with a KameletConsumerNotAvailableException when the Kamelet endpoint has
+     * no active consumer (after waiting, when block is enabled). When false, the message is not sent, and the exchange
+     * continues unchanged
+     */
     public void setFailIfNoConsumers(boolean failIfNoConsumers) {
         this.failIfNoConsumers = failIfNoConsumers;
     }
@@ -196,6 +224,14 @@ public class KameletEndpoint extends DefaultEndpoint implements AfterPropertiesC
         return location;
     }
 
+    /**
+     * Where to load this Kamelet from, instead of the location of the component. It is read only when the CamelContext
+     * has no route template with the name of the Kamelet yet. A location with a file extension is loaded as that file,
+     * for example file:/etc/camel/my-source.kamelet.yaml; other locations are directories with a file named after the
+     * Kamelet, such as timer-source.kamelet.yaml. Uses the resource syntax (classpath:, file:, http: and so on,
+     * classpath when there is no scheme), without wildcards. Several locations can be separated by comma, and the first
+     * that exists is used
+     */
     public void setLocation(String location) {
         this.location = location;
     }

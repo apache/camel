@@ -43,7 +43,7 @@ public interface DisruptorComponentBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-disruptor
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DisruptorComponentBuilder disruptor() {
         return new DisruptorComponentBuilderImpl();
@@ -66,8 +66,8 @@ public interface DisruptorComponentBuilderFactory {
          * Default: 1024
          * Group: common
          * 
-         * @param bufferSize the value to set
-         * @return the dsl builder
+         * &#64;param bufferSize the value to set
+         * &#64;return the dsl builder
          */
         default DisruptorComponentBuilder bufferSize(int bufferSize) {
             doSetProperty("bufferSize", bufferSize);
@@ -94,8 +94,8 @@ public interface DisruptorComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DisruptorComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -112,8 +112,8 @@ public interface DisruptorComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param defaultConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param defaultConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default DisruptorComponentBuilder defaultConcurrentConsumers(int defaultConcurrentConsumers) {
             doSetProperty("defaultConcurrentConsumers", defaultConcurrentConsumers);
@@ -131,8 +131,8 @@ public interface DisruptorComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param defaultMultipleConsumers the value to set
-         * @return the dsl builder
+         * &#64;param defaultMultipleConsumers the value to set
+         * &#64;return the dsl builder
          */
         default DisruptorComponentBuilder defaultMultipleConsumers(boolean defaultMultipleConsumers) {
             doSetProperty("defaultMultipleConsumers", defaultMultipleConsumers);
@@ -151,8 +151,8 @@ public interface DisruptorComponentBuilderFactory {
          * Default: Blocking
          * Group: consumer
          * 
-         * @param defaultWaitStrategy the value to set
-         * @return the dsl builder
+         * &#64;param defaultWaitStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DisruptorComponentBuilder defaultWaitStrategy(org.apache.camel.component.disruptor.DisruptorWaitStrategy defaultWaitStrategy) {
             doSetProperty("defaultWaitStrategy", defaultWaitStrategy);
@@ -170,8 +170,8 @@ public interface DisruptorComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param defaultBlockWhenFull the value to set
-         * @return the dsl builder
+         * &#64;param defaultBlockWhenFull the value to set
+         * &#64;return the dsl builder
          */
         default DisruptorComponentBuilder defaultBlockWhenFull(boolean defaultBlockWhenFull) {
             doSetProperty("defaultBlockWhenFull", defaultBlockWhenFull);
@@ -190,8 +190,8 @@ public interface DisruptorComponentBuilderFactory {
          * Default: Multi
          * Group: producer
          * 
-         * @param defaultProducerType the value to set
-         * @return the dsl builder
+         * &#64;param defaultProducerType the value to set
+         * &#64;return the dsl builder
          */
         default DisruptorComponentBuilder defaultProducerType(org.apache.camel.component.disruptor.DisruptorProducerType defaultProducerType) {
             doSetProperty("defaultProducerType", defaultProducerType);
@@ -215,8 +215,8 @@ public interface DisruptorComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DisruptorComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -237,8 +237,8 @@ public interface DisruptorComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DisruptorComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

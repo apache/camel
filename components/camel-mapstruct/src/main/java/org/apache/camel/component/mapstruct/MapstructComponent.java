@@ -58,6 +58,11 @@ public class MapstructComponent extends DefaultComponent {
         return mapStructConverter;
     }
 
+    /**
+     * A custom MapStructMapperFinder that finds the MapStruct mappers and registers their mapping methods as Camel type
+     * converters, for example for a runtime where classpath scanning does not work. When set, the component does not
+     * create the default finder and does not pass the mapperPackageName option to it.
+     */
     public void setMapStructConverter(MapStructMapperFinder mapStructConverter) {
         this.mapStructConverter = mapStructConverter;
     }
@@ -66,6 +71,12 @@ public class MapstructComponent extends DefaultComponent {
         return mapperPackageName;
     }
 
+    /**
+     * The packages (separated by comma, sub packages included) that Camel scans on startup for MapStruct mappers: only
+     * the interfaces and abstract classes whose name ends with Mapper are used. For each one, Camel gets the generated
+     * implementation with Mappers.getMapper and registers every public mapping method with one parameter and a
+     * non-primitive return type as a Camel type converter from the parameter type to the return type.
+     */
     public void setMapperPackageName(String mapperPackageName) {
         this.mapperPackageName = mapperPackageName;
     }

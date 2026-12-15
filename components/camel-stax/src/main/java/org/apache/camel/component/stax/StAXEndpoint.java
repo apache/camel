@@ -64,6 +64,11 @@ public class StAXEndpoint extends ProcessorEndpoint {
         return contentHandlerClass;
     }
 
+    /**
+     * The fully qualified class name of the org.xml.sax.ContentHandler that receives the parse events. The producer
+     * creates a new instance per message with the no-argument constructor and sets it as the message body after the
+     * parse. Use the #beanName syntax to use one ContentHandler bean from the registry for all messages instead.
+     */
     public void setContentHandlerClass(String contentHandlerClass) {
         this.contentHandlerClass = contentHandlerClass;
     }

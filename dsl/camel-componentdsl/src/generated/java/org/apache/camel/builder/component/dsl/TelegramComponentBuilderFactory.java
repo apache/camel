@@ -39,7 +39,7 @@ public interface TelegramComponentBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-telegram
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TelegramComponentBuilder telegram() {
         return new TelegramComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface TelegramComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default TelegramComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -95,8 +95,8 @@ public interface TelegramComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default TelegramComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -117,8 +117,8 @@ public interface TelegramComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TelegramComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -136,8 +136,8 @@ public interface TelegramComponentBuilderFactory {
          * Default: https://api.telegram.org
          * Group: advanced
          * 
-         * @param baseUri the value to set
-         * @return the dsl builder
+         * &#64;param baseUri the value to set
+         * &#64;return the dsl builder
          */
         default TelegramComponentBuilder baseUri(java.lang.String baseUri) {
             doSetProperty("baseUri", baseUri);
@@ -154,8 +154,8 @@ public interface TelegramComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param client the value to set
-         * @return the dsl builder
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
          */
         default TelegramComponentBuilder client(java.net.http.HttpClient client) {
             doSetProperty("client", client);
@@ -172,8 +172,8 @@ public interface TelegramComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TelegramComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -192,8 +192,8 @@ public interface TelegramComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TelegramComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -208,8 +208,8 @@ public interface TelegramComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param authorizationToken the value to set
-         * @return the dsl builder
+         * &#64;param authorizationToken the value to set
+         * &#64;return the dsl builder
          */
         default TelegramComponentBuilder authorizationToken(java.lang.String authorizationToken) {
             doSetProperty("authorizationToken", authorizationToken);

@@ -77,6 +77,9 @@ public class XmlSignerEndpoint extends DefaultEndpoint {
         return name;
     }
 
+    /**
+     * The name of the endpoint, chosen freely to tell endpoints apart. The component does not use it otherwise.
+     */
     public void setName(String name) {
         this.name = name;
     }

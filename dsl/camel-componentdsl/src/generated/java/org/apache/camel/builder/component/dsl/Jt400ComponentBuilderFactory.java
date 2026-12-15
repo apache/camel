@@ -43,7 +43,7 @@ public interface Jt400ComponentBuilderFactory {
      * Since: 1.5
      * Maven coordinates: org.apache.camel:camel-jt400
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Jt400ComponentBuilder jt400() {
         return new Jt400ComponentBuilderImpl();
@@ -74,8 +74,8 @@ public interface Jt400ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Jt400ComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -99,8 +99,8 @@ public interface Jt400ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Jt400ComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -121,8 +121,8 @@ public interface Jt400ComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Jt400ComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -142,8 +142,8 @@ public interface Jt400ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param connectionPool the value to set
-         * @return the dsl builder
+         * &#64;param connectionPool the value to set
+         * &#64;return the dsl builder
          */
         default Jt400ComponentBuilder connectionPool(com.ibm.as400.access.AS400ConnectionPool connectionPool) {
             doSetProperty("connectionPool", connectionPool);
@@ -160,8 +160,8 @@ public interface Jt400ComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Jt400ComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -180,8 +180,8 @@ public interface Jt400ComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Jt400ComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);

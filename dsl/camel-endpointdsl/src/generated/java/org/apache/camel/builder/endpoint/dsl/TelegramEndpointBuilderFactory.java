@@ -1087,11 +1087,11 @@ public interface TelegramEndpointBuilderFactory {
         }
 
         /**
-         * The identifier of the chat, or the username of a channel, to which
-         * the producer sends a message. It is used when neither the message in
-         * the body nor the CamelTelegramChatId header sets a chat id. The
-         * consumer sets the CamelTelegramChatId header of every message it
-         * receives from a chat.
+         * The identifier of the chat, or the &#64;username of a channel, to
+         * which the producer sends a message. It is used when neither the
+         * message in the body nor the CamelTelegramChatId header sets a chat
+         * id. The consumer sets the CamelTelegramChatId header of every message
+         * it receives from a chat.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

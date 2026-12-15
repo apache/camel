@@ -34,8 +34,11 @@ import org.apache.camel.tooling.maven.MavenGav;
 
 public class CamelUpdateMixin {
 
-    @Argument(paramLabel = "version", required = true,
-              description = "The version to which the Camel project should be updated.")
+    @Argument(paramLabel = "version",
+              description = "The version to which the Camel project should be updated: a release of the Camel upgrade"
+                            + " recipes, or a patch release of an LTS line that their LTS recipes update to"
+                            + " (camel update list shows them). The default is the Camel version of the Camel CLI;"
+                            + " required with --runtime=quarkus.")
     String version;
 
     @Option(name = "open-rewrite-version", aliases = { "openRewriteVersion" },

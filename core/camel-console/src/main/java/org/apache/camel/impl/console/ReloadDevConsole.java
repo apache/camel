@@ -54,12 +54,20 @@ public class ReloadDevConsole extends AbstractDevConsole {
             @Metadata(description = "The reload status, reloading/success/failed (only present when triggering a reload)") String status) {
     }
 
+    /**
+     * Whether to trigger a reload now by every reload strategy, such as reloading the routes or the changed source
+     * files
+     */
     @Metadata(label = "query",
               description = "Whether to trigger a reload now by every reload strategy, such as reloading the routes or the changed source files",
               javaType = "java.lang.Boolean",
               defaultValue = "false")
     public static final String RELOAD = "reload";
 
+    /**
+     * Whether to wait for the reload to complete, up to 30 seconds per reload strategy, and report whether it failed
+     * (only used together with reload)
+     */
     @Metadata(label = "query",
               description = "Whether to wait for the reload to complete, up to 30 seconds per reload strategy, and report whether it failed (only used together with reload)",
               javaType = "java.lang.Boolean",

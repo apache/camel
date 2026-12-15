@@ -41,7 +41,7 @@ public interface MilvusComponentBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-milvus
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MilvusComponentBuilder milvus() {
         return new MilvusComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface MilvusComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param action the value to set
-         * @return the dsl builder
+         * &#64;param action the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder action(org.apache.camel.component.milvus.MilvusAction action) {
             doSetProperty("action", action);
@@ -80,8 +80,8 @@ public interface MilvusComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder configuration(org.apache.camel.component.milvus.MilvusConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -98,8 +98,8 @@ public interface MilvusComponentBuilderFactory {
          * Default: localhost
          * Group: producer
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -123,8 +123,8 @@ public interface MilvusComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -141,8 +141,8 @@ public interface MilvusComponentBuilderFactory {
          * Default: 19530
          * Group: producer
          * 
-         * @param port the value to set
-         * @return the dsl builder
+         * &#64;param port the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder port(int port) {
             doSetProperty("port", port);
@@ -159,8 +159,8 @@ public interface MilvusComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder timeout(long timeout) {
             doSetProperty("timeout", timeout);
@@ -181,8 +181,8 @@ public interface MilvusComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -199,8 +199,8 @@ public interface MilvusComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param caPemPath the value to set
-         * @return the dsl builder
+         * &#64;param caPemPath the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder caPemPath(java.lang.String caPemPath) {
             doSetProperty("caPemPath", caPemPath);
@@ -216,8 +216,8 @@ public interface MilvusComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientKeyPath the value to set
-         * @return the dsl builder
+         * &#64;param clientKeyPath the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder clientKeyPath(java.lang.String clientKeyPath) {
             doSetProperty("clientKeyPath", clientKeyPath);
@@ -233,8 +233,8 @@ public interface MilvusComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientPemPath the value to set
-         * @return the dsl builder
+         * &#64;param clientPemPath the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder clientPemPath(java.lang.String clientPemPath) {
             doSetProperty("clientPemPath", clientPemPath);
@@ -255,8 +255,8 @@ public interface MilvusComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param secure the value to set
-         * @return the dsl builder
+         * &#64;param secure the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder secure(boolean secure) {
             doSetProperty("secure", secure);
@@ -274,8 +274,8 @@ public interface MilvusComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serverName the value to set
-         * @return the dsl builder
+         * &#64;param serverName the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder serverName(java.lang.String serverName) {
             doSetProperty("serverName", serverName);
@@ -292,8 +292,8 @@ public interface MilvusComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serverPemPath the value to set
-         * @return the dsl builder
+         * &#64;param serverPemPath the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder serverPemPath(java.lang.String serverPemPath) {
             doSetProperty("serverPemPath", serverPemPath);
@@ -310,8 +310,8 @@ public interface MilvusComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param token the value to set
-         * @return the dsl builder
+         * &#64;param token the value to set
+         * &#64;return the dsl builder
          */
         default MilvusComponentBuilder token(java.lang.String token) {
             doSetProperty("token", token);

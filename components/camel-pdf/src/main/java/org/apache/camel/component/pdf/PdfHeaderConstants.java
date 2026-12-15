@@ -19,6 +19,12 @@ package org.apache.camel.component.pdf;
 import org.apache.camel.spi.Metadata;
 
 public final class PdfHeaderConstants {
+    /**
+     * The PDFBox ProtectionPolicy to encrypt the PDF document of the create and append operations with, such as a
+     * StandardProtectionPolicy (owner password, user password and AccessPermission). The create operation uses only a
+     * StandardProtectionPolicy and ignores any other type; append also takes a PublicKeyProtectionPolicy (encryption
+     * for the certificates of the recipients). Not used by the extractText and merge operations.
+     */
     @Metadata(description = """
             The PDFBox ProtectionPolicy to encrypt the PDF document of the create and append operations with, such as a \
             StandardProtectionPolicy (owner password, user password and AccessPermission). The create operation uses \
@@ -26,6 +32,13 @@ public final class PdfHeaderConstants {
             (encryption for the certificates of the recipients). Not used by the extractText and merge operations.""",
               javaType = "org.apache.pdfbox.pdmodel.encryption.ProtectionPolicy")
     public static final String PROTECTION_POLICY_HEADER_NAME = "CamelPdfProtectionPolicy";
+    /**
+     * The PDF document that the append operation writes the text of the message body to, on new pages at the end.
+     * Required for append, and not used by the other operations. A PDFBox PDDocument, or a byte[], InputStream, File,
+     * Path or ByteArrayOutputStream with the PDF, which the type converter of this component loads without a password.
+     * The operation closes the document after it saves the result. When the document is encrypted, the result is not
+     * encrypted, unless the CamelPdfProtectionPolicy header is set.
+     */
     @Metadata(description = """
             The PDF document that the append operation writes the text of the message body to, on new pages at the \
             end. Required for append, and not used by the other operations. A PDFBox PDDocument, or a byte[], \
@@ -34,6 +47,10 @@ public final class PdfHeaderConstants {
             is encrypted, the result is not encrypted, unless the CamelPdfProtectionPolicy header is set.""",
               javaType = "org.apache.pdfbox.pdmodel.PDDocument")
     public static final String PDF_DOCUMENT_HEADER_NAME = "CamelPdfDocument";
+    /**
+     * Not used: a PDFBox DecryptionMaterial (such as a StandardDecryptionMaterial with the password) that was meant to
+     * decrypt the PDF document. The component never reads this header.
+     */
     @Metadata(description = """
             Not used: a PDFBox DecryptionMaterial (such as a StandardDecryptionMaterial with the password) that was \
             meant to decrypt the PDF document. The component never reads this header.""",
@@ -45,6 +62,11 @@ public final class PdfHeaderConstants {
     @Deprecated
     public static final String DECRYPTION_MATERIAL_HEADER_NAME = "CamelPdfDecryptionMaterial";
 
+    /**
+     * The PDF files that the merge operation merges into one document, in the order of the list: a java.util.List of at
+     * least two elements, each a java.io.File or a java.nio.file.Path. Required for merge, and not used by the other
+     * operations.
+     */
     @Metadata(description = """
             The PDF files that the merge operation merges into one document, in the order of the list: a java.util.List \
             of at least two elements, each a java.io.File or a java.nio.file.Path. Required for merge, and not used by \

@@ -54,7 +54,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.21
      * Maven coordinates: org.apache.camel:camel-a2a
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static A2aComponentBuilderFactory.A2aComponentBuilder a2a() {
         return A2aComponentBuilderFactory.a2a();
@@ -68,7 +68,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-activemq
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ActivemqComponentBuilderFactory.ActivemqComponentBuilder activemq() {
         return ActivemqComponentBuilderFactory.activemq();
@@ -82,7 +82,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.7
      * Maven coordinates: org.apache.camel:camel-activemq6
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Activemq6ComponentBuilderFactory.Activemq6ComponentBuilder activemq6() {
         return Activemq6ComponentBuilderFactory.activemq6();
@@ -96,7 +96,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.25
      * Maven coordinates: org.apache.camel:camel-ai-guardrail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AiGuardrailComponentBuilderFactory.AiGuardrailComponentBuilder aiGuardrail() {
         return AiGuardrailComponentBuilderFactory.aiGuardrail();
@@ -110,7 +110,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-ai-prompt
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AiPromptComponentBuilderFactory.AiPromptComponentBuilder aiPrompt() {
         return AiPromptComponentBuilderFactory.aiPrompt();
@@ -124,7 +124,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-ai-resource
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AiResourceComponentBuilderFactory.AiResourceComponentBuilder aiResource() {
         return AiResourceComponentBuilderFactory.aiResource();
@@ -138,7 +138,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.22
      * Maven coordinates: org.apache.camel:camel-ai-tool
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AiToolComponentBuilderFactory.AiToolComponentBuilder aiTool() {
         return AiToolComponentBuilderFactory.aiTool();
@@ -151,7 +151,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-alibaba-eventbridge
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AlibabaEventbridgeComponentBuilderFactory.AlibabaEventbridgeComponentBuilder alibabaEventbridge() {
         return AlibabaEventbridgeComponentBuilderFactory.alibabaEventbridge();
@@ -164,7 +164,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-alibaba-fc
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AlibabaFcComponentBuilderFactory.AlibabaFcComponentBuilder alibabaFc() {
         return AlibabaFcComponentBuilderFactory.alibabaFc();
@@ -178,7 +178,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-alibaba-kms
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AlibabaKmsComponentBuilderFactory.AlibabaKmsComponentBuilder alibabaKms() {
         return AlibabaKmsComponentBuilderFactory.alibabaKms();
@@ -192,7 +192,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-alibaba-mns
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AlibabaMnsComponentBuilderFactory.AlibabaMnsComponentBuilder alibabaMns() {
         return AlibabaMnsComponentBuilderFactory.alibabaMns();
@@ -205,7 +205,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-alibaba-oss
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AlibabaOssComponentBuilderFactory.AlibabaOssComponentBuilder alibabaOss() {
         return AlibabaOssComponentBuilderFactory.alibabaOss();
@@ -218,7 +218,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-alibaba-ots
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AlibabaOtsComponentBuilderFactory.AlibabaOtsComponentBuilder alibabaOts() {
         return AlibabaOtsComponentBuilderFactory.alibabaOts();
@@ -232,7 +232,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-alibaba-sls
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AlibabaSlsComponentBuilderFactory.AlibabaSlsComponentBuilder alibabaSls() {
         return AlibabaSlsComponentBuilderFactory.alibabaSls();
@@ -245,7 +245,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-alibaba-sms
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AlibabaSmsComponentBuilderFactory.AlibabaSmsComponentBuilder alibabaSms() {
         return AlibabaSmsComponentBuilderFactory.alibabaSms();
@@ -258,7 +258,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.2
      * Maven coordinates: org.apache.camel:camel-amqp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AmqpComponentBuilderFactory.AmqpComponentBuilder amqp() {
         return AmqpComponentBuilderFactory.amqp();
@@ -272,7 +272,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-apicurio-registry
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ApicurioRegistryComponentBuilderFactory.ApicurioRegistryComponentBuilder apicurioRegistry() {
         return ApicurioRegistryComponentBuilderFactory.apicurioRegistry();
@@ -286,7 +286,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-arangodb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ArangodbComponentBuilderFactory.ArangodbComponentBuilder arangodb() {
         return ArangodbComponentBuilderFactory.arangodb();
@@ -299,7 +299,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.22
      * Maven coordinates: org.apache.camel:camel-as2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static As2ComponentBuilderFactory.As2ComponentBuilder as2() {
         return As2ComponentBuilderFactory.as2();
@@ -313,7 +313,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-asterisk
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AsteriskComponentBuilderFactory.AsteriskComponentBuilder asterisk() {
         return AsteriskComponentBuilderFactory.asterisk();
@@ -328,7 +328,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-atmosphere-websocket
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AtmosphereWebsocketComponentBuilderFactory.AtmosphereWebsocketComponentBuilder atmosphereWebsocket() {
         return AtmosphereWebsocketComponentBuilderFactory.atmosphereWebsocket();
@@ -341,7 +341,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.2
      * Maven coordinates: org.apache.camel:camel-atom
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AtomComponentBuilderFactory.AtomComponentBuilder atom() {
         return AtomComponentBuilderFactory.atom();
@@ -354,7 +354,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-avro-rpc
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AvroComponentBuilderFactory.AvroComponentBuilder avro() {
         return AvroComponentBuilderFactory.avro();
@@ -368,7 +368,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-aws-bedrock
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AwsBedrockComponentBuilderFactory.AwsBedrockComponentBuilder awsBedrock() {
         return AwsBedrockComponentBuilderFactory.awsBedrock();
@@ -382,7 +382,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-aws-bedrock
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AwsBedrockAgentComponentBuilderFactory.AwsBedrockAgentComponentBuilder awsBedrockAgent() {
         return AwsBedrockAgentComponentBuilderFactory.awsBedrockAgent();
@@ -396,7 +396,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-aws-bedrock
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AwsBedrockAgentRuntimeComponentBuilderFactory.AwsBedrockAgentRuntimeComponentBuilder awsBedrockAgentRuntime() {
         return AwsBedrockAgentRuntimeComponentBuilderFactory.awsBedrockAgentRuntime();
@@ -409,7 +409,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.19
      * Maven coordinates: org.apache.camel:camel-aws-cloudtrail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AwsCloudtrailComponentBuilderFactory.AwsCloudtrailComponentBuilder awsCloudtrail() {
         return AwsCloudtrailComponentBuilderFactory.awsCloudtrail();
@@ -423,7 +423,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.3
      * Maven coordinates: org.apache.camel:camel-aws-config
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AwsConfigComponentBuilderFactory.AwsConfigComponentBuilder awsConfig() {
         return AwsConfigComponentBuilderFactory.awsConfig();
@@ -436,7 +436,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-aws-parameter-store
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AwsParameterStoreComponentBuilderFactory.AwsParameterStoreComponentBuilder awsParameterStore() {
         return AwsParameterStoreComponentBuilderFactory.awsParameterStore();
@@ -450,7 +450,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.9
      * Maven coordinates: org.apache.camel:camel-aws-secrets-manager
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AwsSecretsManagerComponentBuilderFactory.AwsSecretsManagerComponentBuilder awsSecretsManager() {
         return AwsSecretsManagerComponentBuilderFactory.awsSecretsManager();
@@ -463,7 +463,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.18
      * Maven coordinates: org.apache.camel:camel-aws-security-hub
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AwsSecurityHubComponentBuilderFactory.AwsSecurityHubComponentBuilder awsSecurityHub() {
         return AwsSecurityHubComponentBuilderFactory.awsSecurityHub();
@@ -477,7 +477,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.4
      * Maven coordinates: org.apache.camel:camel-aws2-athena
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2AthenaComponentBuilderFactory.Aws2AthenaComponentBuilder aws2Athena() {
         return Aws2AthenaComponentBuilderFactory.aws2Athena();
@@ -492,7 +492,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.18
      * Maven coordinates: org.apache.camel:camel-aws2-comprehend
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2ComprehendComponentBuilderFactory.Aws2ComprehendComponentBuilder aws2Comprehend() {
         return Aws2ComprehendComponentBuilderFactory.aws2Comprehend();
@@ -505,7 +505,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-cw
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2CwComponentBuilderFactory.Aws2CwComponentBuilder aws2Cw() {
         return Aws2CwComponentBuilderFactory.aws2Cw();
@@ -518,7 +518,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-ddb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2DdbComponentBuilderFactory.Aws2DdbComponentBuilder aws2Ddb() {
         return Aws2DdbComponentBuilderFactory.aws2Ddb();
@@ -531,7 +531,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-ddb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2DdbstreamComponentBuilderFactory.Aws2DdbstreamComponentBuilder aws2Ddbstream() {
         return Aws2DdbstreamComponentBuilderFactory.aws2Ddbstream();
@@ -545,7 +545,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-ec2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2Ec2ComponentBuilderFactory.Aws2Ec2ComponentBuilder aws2Ec2() {
         return Aws2Ec2ComponentBuilderFactory.aws2Ec2();
@@ -559,7 +559,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-ecs
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2EcsComponentBuilderFactory.Aws2EcsComponentBuilder aws2Ecs() {
         return Aws2EcsComponentBuilderFactory.aws2Ecs();
@@ -573,7 +573,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-eks
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2EksComponentBuilderFactory.Aws2EksComponentBuilder aws2Eks() {
         return Aws2EksComponentBuilderFactory.aws2Eks();
@@ -587,7 +587,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.6
      * Maven coordinates: org.apache.camel:camel-aws2-eventbridge
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2EventbridgeComponentBuilderFactory.Aws2EventbridgeComponentBuilder aws2Eventbridge() {
         return Aws2EventbridgeComponentBuilderFactory.aws2Eventbridge();
@@ -601,7 +601,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-iam
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2IamComponentBuilderFactory.Aws2IamComponentBuilder aws2Iam() {
         return Aws2IamComponentBuilderFactory.aws2Iam();
@@ -614,7 +614,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.2
      * Maven coordinates: org.apache.camel:camel-aws2-kinesis
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2KinesisComponentBuilderFactory.Aws2KinesisComponentBuilder aws2Kinesis() {
         return Aws2KinesisComponentBuilderFactory.aws2Kinesis();
@@ -627,7 +627,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.2
      * Maven coordinates: org.apache.camel:camel-aws2-kinesis
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2KinesisFirehoseComponentBuilderFactory.Aws2KinesisFirehoseComponentBuilder aws2KinesisFirehose() {
         return Aws2KinesisFirehoseComponentBuilderFactory.aws2KinesisFirehose();
@@ -641,7 +641,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-kms
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2KmsComponentBuilderFactory.Aws2KmsComponentBuilder aws2Kms() {
         return Aws2KmsComponentBuilderFactory.aws2Kms();
@@ -654,7 +654,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.2
      * Maven coordinates: org.apache.camel:camel-aws2-lambda
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2LambdaComponentBuilderFactory.Aws2LambdaComponentBuilder aws2Lambda() {
         return Aws2LambdaComponentBuilderFactory.aws2Lambda();
@@ -667,7 +667,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-mq
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2MqComponentBuilderFactory.Aws2MqComponentBuilder aws2Mq() {
         return Aws2MqComponentBuilderFactory.aws2Mq();
@@ -681,7 +681,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-msk
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2MskComponentBuilderFactory.Aws2MskComponentBuilder aws2Msk() {
         return Aws2MskComponentBuilderFactory.aws2Msk();
@@ -695,7 +695,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.18
      * Maven coordinates: org.apache.camel:camel-aws2-polly
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2PollyComponentBuilderFactory.Aws2PollyComponentBuilder aws2Polly() {
         return Aws2PollyComponentBuilderFactory.aws2Polly();
@@ -709,7 +709,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.1
      * Maven coordinates: org.apache.camel:camel-aws2-redshift
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2RedshiftDataComponentBuilderFactory.Aws2RedshiftDataComponentBuilder aws2RedshiftData() {
         return Aws2RedshiftDataComponentBuilderFactory.aws2RedshiftData();
@@ -724,7 +724,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-aws2-rekognition
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2RekognitionComponentBuilderFactory.Aws2RekognitionComponentBuilder aws2Rekognition() {
         return Aws2RekognitionComponentBuilderFactory.aws2Rekognition();
@@ -737,7 +737,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.2
      * Maven coordinates: org.apache.camel:camel-aws2-s3
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2S3ComponentBuilderFactory.Aws2S3ComponentBuilder aws2S3() {
         return Aws2S3ComponentBuilderFactory.aws2S3();
@@ -751,7 +751,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-aws2-s3-vectors
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2S3VectorsComponentBuilderFactory.Aws2S3VectorsComponentBuilder aws2S3Vectors() {
         return Aws2S3VectorsComponentBuilderFactory.aws2S3Vectors();
@@ -764,7 +764,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-ses
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2SesComponentBuilderFactory.Aws2SesComponentBuilder aws2Ses() {
         return Aws2SesComponentBuilderFactory.aws2Ses();
@@ -777,7 +777,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-sns
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2SnsComponentBuilderFactory.Aws2SnsComponentBuilder aws2Sns() {
         return Aws2SnsComponentBuilderFactory.aws2Sns();
@@ -791,7 +791,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-sqs
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2SqsComponentBuilderFactory.Aws2SqsComponentBuilder aws2Sqs() {
         return Aws2SqsComponentBuilderFactory.aws2Sqs();
@@ -805,7 +805,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.0
      * Maven coordinates: org.apache.camel:camel-aws2-step-functions
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2StepFunctionsComponentBuilderFactory.Aws2StepFunctionsComponentBuilder aws2StepFunctions() {
         return Aws2StepFunctionsComponentBuilderFactory.aws2StepFunctions();
@@ -819,7 +819,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-aws2-sts
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2StsComponentBuilderFactory.Aws2StsComponentBuilder aws2Sts() {
         return Aws2StsComponentBuilderFactory.aws2Sts();
@@ -833,7 +833,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.15
      * Maven coordinates: org.apache.camel:camel-aws2-textract
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2TextractComponentBuilderFactory.Aws2TextractComponentBuilder aws2Textract() {
         return Aws2TextractComponentBuilderFactory.aws2Textract();
@@ -848,7 +848,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.1
      * Maven coordinates: org.apache.camel:camel-aws2-timestream
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2TimestreamComponentBuilderFactory.Aws2TimestreamComponentBuilder aws2Timestream() {
         return Aws2TimestreamComponentBuilderFactory.aws2Timestream();
@@ -863,7 +863,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.15
      * Maven coordinates: org.apache.camel:camel-aws2-transcribe
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2TranscribeComponentBuilderFactory.Aws2TranscribeComponentBuilder aws2Transcribe() {
         return Aws2TranscribeComponentBuilderFactory.aws2Transcribe();
@@ -877,7 +877,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-translate
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2TranslateComponentBuilderFactory.Aws2TranslateComponentBuilder aws2Translate() {
         return Aws2TranslateComponentBuilderFactory.aws2Translate();
@@ -891,7 +891,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.10
      * Maven coordinates: org.apache.camel:camel-azure-cosmosdb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureCosmosdbComponentBuilderFactory.AzureCosmosdbComponentBuilder azureCosmosdb() {
         return AzureCosmosdbComponentBuilderFactory.azureCosmosdb();
@@ -904,7 +904,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-azure-eventgrid
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureEventgridComponentBuilderFactory.AzureEventgridComponentBuilder azureEventgrid() {
         return AzureEventgridComponentBuilderFactory.azureEventgrid();
@@ -917,7 +917,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-azure-eventhubs
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureEventhubsComponentBuilderFactory.AzureEventhubsComponentBuilder azureEventhubs() {
         return AzureEventhubsComponentBuilderFactory.azureEventhubs();
@@ -930,7 +930,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.22
      * Maven coordinates: org.apache.camel:camel-azure-files
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureFilesComponentBuilderFactory.AzureFilesComponentBuilder azureFiles() {
         return AzureFilesComponentBuilderFactory.azureFiles();
@@ -943,7 +943,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-azure-functions
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureFunctionsComponentBuilderFactory.AzureFunctionsComponentBuilder azureFunctions() {
         return AzureFunctionsComponentBuilderFactory.azureFunctions();
@@ -957,7 +957,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-azure-iothub
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureIothubComponentBuilderFactory.AzureIothubComponentBuilder azureIothub() {
         return AzureIothubComponentBuilderFactory.azureIothub();
@@ -970,7 +970,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.17
      * Maven coordinates: org.apache.camel:camel-azure-key-vault
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureKeyVaultComponentBuilderFactory.AzureKeyVaultComponentBuilder azureKeyVault() {
         return AzureKeyVaultComponentBuilderFactory.azureKeyVault();
@@ -983,7 +983,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-azure-servicebus
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureServicebusComponentBuilderFactory.AzureServicebusComponentBuilder azureServicebus() {
         return AzureServicebusComponentBuilderFactory.azureServicebus();
@@ -996,7 +996,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.3
      * Maven coordinates: org.apache.camel:camel-azure-storage-blob
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureStorageBlobComponentBuilderFactory.AzureStorageBlobComponentBuilder azureStorageBlob() {
         return AzureStorageBlobComponentBuilderFactory.azureStorageBlob();
@@ -1009,7 +1009,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.8
      * Maven coordinates: org.apache.camel:camel-azure-storage-datalake
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureStorageDatalakeComponentBuilderFactory.AzureStorageDatalakeComponentBuilder azureStorageDatalake() {
         return AzureStorageDatalakeComponentBuilderFactory.azureStorageDatalake();
@@ -1023,7 +1023,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.3
      * Maven coordinates: org.apache.camel:camel-azure-storage-queue
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureStorageQueueComponentBuilderFactory.AzureStorageQueueComponentBuilder azureStorageQueue() {
         return AzureStorageQueueComponentBuilderFactory.azureStorageQueue();
@@ -1037,7 +1037,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-bean
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static BeanComponentBuilderFactory.BeanComponentBuilder bean() {
         return BeanComponentBuilderFactory.bean();
@@ -1051,7 +1051,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.3
      * Maven coordinates: org.apache.camel:camel-bean-validator
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static BeanValidatorComponentBuilderFactory.BeanValidatorComponentBuilder beanValidator() {
         return BeanValidatorComponentBuilderFactory.beanValidator();
@@ -1064,7 +1064,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-bonita
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static BonitaComponentBuilderFactory.BonitaComponentBuilder bonita() {
         return BonitaComponentBuilderFactory.bonita();
@@ -1078,7 +1078,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-box
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static BoxComponentBuilderFactory.BoxComponentBuilder box() {
         return BoxComponentBuilderFactory.box();
@@ -1092,7 +1092,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-braintree
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static BraintreeComponentBuilderFactory.BraintreeComponentBuilder braintree() {
         return BraintreeComponentBuilderFactory.braintree();
@@ -1106,7 +1106,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.3
      * Maven coordinates: org.apache.camel:camel-browse
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static BrowseComponentBuilderFactory.BrowseComponentBuilder browse() {
         return BrowseComponentBuilderFactory.browse();
@@ -1119,7 +1119,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-caffeine
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CaffeineCacheComponentBuilderFactory.CaffeineCacheComponentBuilder caffeineCache() {
         return CaffeineCacheComponentBuilderFactory.caffeineCache();
@@ -1133,7 +1133,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-caffeine
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CaffeineLoadcacheComponentBuilderFactory.CaffeineLoadcacheComponentBuilder caffeineLoadcache() {
         return CaffeineLoadcacheComponentBuilderFactory.caffeineLoadcache();
@@ -1147,7 +1147,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-camunda
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CamundaComponentBuilderFactory.CamundaComponentBuilder camunda() {
         return CamundaComponentBuilderFactory.camunda();
@@ -1162,7 +1162,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-cedar
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CedarComponentBuilderFactory.CedarComponentBuilder cedar() {
         return CedarComponentBuilderFactory.cedar();
@@ -1176,7 +1176,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-chatscript
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ChatscriptComponentBuilderFactory.ChatscriptComponentBuilder chatscript() {
         return ChatscriptComponentBuilderFactory.chatscript();
@@ -1189,7 +1189,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-chunk
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ChunkComponentBuilderFactory.ChunkComponentBuilder chunk() {
         return ChunkComponentBuilderFactory.chunk();
@@ -1204,7 +1204,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-test-citrus
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CitrusComponentBuilderFactory.CitrusComponentBuilder citrus() {
         return CitrusComponentBuilderFactory.citrus();
@@ -1217,7 +1217,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.4
      * Maven coordinates: org.apache.camel:camel-bean
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ClasComponentBuilderFactory.ClasComponentBuilder clas() {
         return ClasComponentBuilderFactory.clas();
@@ -1231,7 +1231,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.22
      * Maven coordinates: org.apache.camel:camel-clickhouse
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ClickhouseComponentBuilderFactory.ClickhouseComponentBuilder clickhouse() {
         return ClickhouseComponentBuilderFactory.clickhouse();
@@ -1244,7 +1244,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.9
      * Maven coordinates: org.apache.camel:camel-clickup
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ClickupComponentBuilderFactory.ClickupComponentBuilder clickup() {
         return ClickupComponentBuilderFactory.clickup();
@@ -1257,7 +1257,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-cm-sms
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CmSmsComponentBuilderFactory.CmSmsComponentBuilder cmSms() {
         return CmSmsComponentBuilderFactory.cmSms();
@@ -1271,7 +1271,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-coap
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CoapComponentBuilderFactory.CoapComponentBuilder coap() {
         return CoapComponentBuilderFactory.coap();
@@ -1285,7 +1285,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-coap
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CoapTcpComponentBuilderFactory.CoapTcpComponentBuilder coapTcp() {
         return CoapTcpComponentBuilderFactory.coapTcp();
@@ -1299,7 +1299,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-coap
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CoapsComponentBuilderFactory.CoapsComponentBuilder coaps() {
         return CoapsComponentBuilderFactory.coaps();
@@ -1313,7 +1313,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-coap
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CoapsTcpComponentBuilderFactory.CoapsTcpComponentBuilder coapsTcp() {
         return CoapsTcpComponentBuilderFactory.coapsTcp();
@@ -1327,7 +1327,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.0
      * Maven coordinates: org.apache.camel:camel-cometd
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CometdComponentBuilderFactory.CometdComponentBuilder cometd() {
         return CometdComponentBuilderFactory.cometd();
@@ -1341,7 +1341,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.0
      * Maven coordinates: org.apache.camel:camel-cometd
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CometdsComponentBuilderFactory.CometdsComponentBuilder cometds() {
         return CometdsComponentBuilderFactory.cometds();
@@ -1355,7 +1355,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-consul
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ConsulComponentBuilderFactory.ConsulComponentBuilder consul() {
         return ConsulComponentBuilderFactory.consul();
@@ -1368,7 +1368,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.11
      * Maven coordinates: org.apache.camel:camel-controlbus
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ControlbusComponentBuilderFactory.ControlbusComponentBuilder controlbus() {
         return ControlbusComponentBuilderFactory.controlbus();
@@ -1382,7 +1382,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-couchbase
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CouchbaseComponentBuilderFactory.CouchbaseComponentBuilder couchbase() {
         return CouchbaseComponentBuilderFactory.couchbase();
@@ -1396,7 +1396,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.11
      * Maven coordinates: org.apache.camel:camel-couchdb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CouchdbComponentBuilderFactory.CouchdbComponentBuilder couchdb() {
         return CouchdbComponentBuilderFactory.couchdb();
@@ -1409,7 +1409,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-cassandraql
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CqlComponentBuilderFactory.CqlComponentBuilder cql() {
         return CqlComponentBuilderFactory.cql();
@@ -1423,7 +1423,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-cron
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CronComponentBuilderFactory.CronComponentBuilder cron() {
         return CronComponentBuilderFactory.cron();
@@ -1437,7 +1437,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.3
      * Maven coordinates: org.apache.camel:camel-crypto
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CryptoComponentBuilderFactory.CryptoComponentBuilder crypto() {
         return CryptoComponentBuilderFactory.crypto();
@@ -1451,7 +1451,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-cxf-soap
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CxfComponentBuilderFactory.CxfComponentBuilder cxf() {
         return CxfComponentBuilderFactory.cxf();
@@ -1465,7 +1465,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.0
      * Maven coordinates: org.apache.camel:camel-cxf-rest
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CxfrsComponentBuilderFactory.CxfrsComponentBuilder cxfrs() {
         return CxfrsComponentBuilderFactory.cxfrs();
@@ -1478,7 +1478,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-cyberark-vault
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CyberarkVaultComponentBuilderFactory.CyberarkVaultComponentBuilder cyberarkVault() {
         return CyberarkVaultComponentBuilderFactory.cyberarkVault();
@@ -1493,7 +1493,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.12
      * Maven coordinates: org.apache.camel:camel-dapr
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DaprComponentBuilderFactory.DaprComponentBuilder dapr() {
         return DaprComponentBuilderFactory.dapr();
@@ -1507,7 +1507,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-dataformat
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DataformatComponentBuilderFactory.DataformatComponentBuilder dataformat() {
         return DataformatComponentBuilderFactory.dataformat();
@@ -1521,7 +1521,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.3
      * Maven coordinates: org.apache.camel:camel-dataset
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DatasetComponentBuilderFactory.DatasetComponentBuilder dataset() {
         return DatasetComponentBuilderFactory.dataset();
@@ -1535,7 +1535,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.3
      * Maven coordinates: org.apache.camel:camel-dataset
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DatasetTestComponentBuilderFactory.DatasetTestComponentBuilder datasetTest() {
         return DatasetTestComponentBuilderFactory.datasetTest();
@@ -1549,7 +1549,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.17
      * Maven coordinates: org.apache.camel:camel-debezium-db2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumDb2ComponentBuilderFactory.DebeziumDb2ComponentBuilder debeziumDb2() {
         return DebeziumDb2ComponentBuilderFactory.debeziumDb2();
@@ -1563,7 +1563,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-debezium-mongodb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumMongodbComponentBuilderFactory.DebeziumMongodbComponentBuilder debeziumMongodb() {
         return DebeziumMongodbComponentBuilderFactory.debeziumMongodb();
@@ -1577,7 +1577,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-debezium-mysql
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumMysqlComponentBuilderFactory.DebeziumMysqlComponentBuilder debeziumMysql() {
         return DebeziumMysqlComponentBuilderFactory.debeziumMysql();
@@ -1591,7 +1591,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.17
      * Maven coordinates: org.apache.camel:camel-debezium-oracle
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumOracleComponentBuilderFactory.DebeziumOracleComponentBuilder debeziumOracle() {
         return DebeziumOracleComponentBuilderFactory.debeziumOracle();
@@ -1605,7 +1605,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-debezium-postgres
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumPostgresComponentBuilderFactory.DebeziumPostgresComponentBuilder debeziumPostgres() {
         return DebeziumPostgresComponentBuilderFactory.debeziumPostgres();
@@ -1619,7 +1619,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-debezium-sqlserver
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumSqlserverComponentBuilderFactory.DebeziumSqlserverComponentBuilder debeziumSqlserver() {
         return DebeziumSqlserverComponentBuilderFactory.debeziumSqlserver();
@@ -1633,7 +1633,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.11
      * Maven coordinates: org.apache.camel:camel-dfdl
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DfdlComponentBuilderFactory.DfdlComponentBuilder dfdl() {
         return DfdlComponentBuilderFactory.dfdl();
@@ -1647,7 +1647,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.0
      * Maven coordinates: org.apache.camel:camel-dhis2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Dhis2ComponentBuilderFactory.Dhis2ComponentBuilder dhis2() {
         return Dhis2ComponentBuilderFactory.dhis2();
@@ -1660,7 +1660,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-direct
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DirectComponentBuilderFactory.DirectComponentBuilder direct() {
         return DirectComponentBuilderFactory.direct();
@@ -1675,7 +1675,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-disruptor
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DisruptorComponentBuilderFactory.DisruptorComponentBuilder disruptor() {
         return DisruptorComponentBuilderFactory.disruptor();
@@ -1690,7 +1690,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-disruptor
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DisruptorVmComponentBuilderFactory.DisruptorVmComponentBuilder disruptorVm() {
         return DisruptorVmComponentBuilderFactory.disruptorVm();
@@ -1704,7 +1704,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.3
      * Maven coordinates: org.apache.camel:camel-djl
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DjlComponentBuilderFactory.DjlComponentBuilder djl() {
         return DjlComponentBuilderFactory.djl();
@@ -1718,7 +1718,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-dns
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DnsComponentBuilderFactory.DnsComponentBuilder dns() {
         return DnsComponentBuilderFactory.dns();
@@ -1732,7 +1732,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-docker
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DockerComponentBuilderFactory.DockerComponentBuilder docker() {
         return DockerComponentBuilderFactory.docker();
@@ -1747,7 +1747,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.15
      * Maven coordinates: org.apache.camel:camel-docling
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DoclingComponentBuilderFactory.DoclingComponentBuilder docling() {
         return DoclingComponentBuilderFactory.docling();
@@ -1760,7 +1760,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-drill
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DrillComponentBuilderFactory.DrillComponentBuilder drill() {
         return DrillComponentBuilderFactory.drill();
@@ -1773,7 +1773,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-dropbox
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DropboxComponentBuilderFactory.DropboxComponentBuilder dropbox() {
         return DropboxComponentBuilderFactory.dropbox();
@@ -1787,7 +1787,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.22
      * Maven coordinates: org.apache.camel:camel-duckdb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DuckdbComponentBuilderFactory.DuckdbComponentBuilder duckdb() {
         return DuckdbComponentBuilderFactory.duckdb();
@@ -1801,7 +1801,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.15
      * Maven coordinates: org.apache.camel:camel-dynamic-router
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DynamicRouterComponentBuilderFactory.DynamicRouterComponentBuilder dynamicRouter() {
         return DynamicRouterComponentBuilderFactory.dynamicRouter();
@@ -1815,7 +1815,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.4
      * Maven coordinates: org.apache.camel:camel-dynamic-router
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DynamicRouterControlComponentBuilderFactory.DynamicRouterControlComponentBuilder dynamicRouterControl() {
         return DynamicRouterControlComponentBuilderFactory.dynamicRouterControl();
@@ -1829,7 +1829,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-ehcache
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static EhcacheComponentBuilderFactory.EhcacheComponentBuilder ehcache() {
         return EhcacheComponentBuilderFactory.ehcache();
@@ -1843,7 +1843,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.19
      * Maven coordinates: org.apache.camel:camel-elasticsearch
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ElasticsearchComponentBuilderFactory.ElasticsearchComponentBuilder elasticsearch() {
         return ElasticsearchComponentBuilderFactory.elasticsearch();
@@ -1858,7 +1858,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.3
      * Maven coordinates: org.apache.camel:camel-elasticsearch-rest-client
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ElasticsearchRestClientComponentBuilderFactory.ElasticsearchRestClientComponentBuilder elasticsearchRestClient() {
         return ElasticsearchRestClientComponentBuilderFactory.elasticsearchRestClient();
@@ -1872,7 +1872,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-event
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static EventComponentBuilderFactory.EventComponentBuilder event() {
         return EventComponentBuilderFactory.event();
@@ -1885,7 +1885,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.3
      * Maven coordinates: org.apache.camel:camel-exec
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ExecComponentBuilderFactory.ExecComponentBuilder exec() {
         return ExecComponentBuilderFactory.exec();
@@ -1900,7 +1900,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-fhir
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FhirComponentBuilderFactory.FhirComponentBuilder fhir() {
         return FhirComponentBuilderFactory.fhir();
@@ -1913,7 +1913,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-file
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FileComponentBuilderFactory.FileComponentBuilder file() {
         return FileComponentBuilderFactory.file();
@@ -1927,7 +1927,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-file-watch
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FileWatchComponentBuilderFactory.FileWatchComponentBuilder fileWatch() {
         return FileWatchComponentBuilderFactory.fileWatch();
@@ -1941,7 +1941,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.4
      * Maven coordinates: org.apache.camel:camel-flatpack
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FlatpackComponentBuilderFactory.FlatpackComponentBuilder flatpack() {
         return FlatpackComponentBuilderFactory.flatpack();
@@ -1955,7 +1955,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-flink
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FlinkComponentBuilderFactory.FlinkComponentBuilder flink() {
         return FlinkComponentBuilderFactory.flink();
@@ -1969,7 +1969,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.9
      * Maven coordinates: org.apache.camel:camel-flowable
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FlowableComponentBuilderFactory.FlowableComponentBuilder flowable() {
         return FlowableComponentBuilderFactory.flowable();
@@ -1983,7 +1983,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-fop
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FopComponentBuilderFactory.FopComponentBuilder fop() {
         return FopComponentBuilderFactory.fop();
@@ -1997,7 +1997,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-freemarker
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FreemarkerComponentBuilderFactory.FreemarkerComponentBuilder freemarker() {
         return FreemarkerComponentBuilderFactory.freemarker();
@@ -2010,7 +2010,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.1
      * Maven coordinates: org.apache.camel:camel-ftp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FtpComponentBuilderFactory.FtpComponentBuilder ftp() {
         return FtpComponentBuilderFactory.ftp();
@@ -2023,7 +2023,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.2
      * Maven coordinates: org.apache.camel:camel-ftp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FtpsComponentBuilderFactory.FtpsComponentBuilder ftps() {
         return FtpsComponentBuilderFactory.ftps();
@@ -2037,7 +2037,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-geocoder
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GeocoderComponentBuilderFactory.GeocoderComponentBuilder geocoder() {
         return GeocoderComponentBuilderFactory.geocoder();
@@ -2051,7 +2051,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-git
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GitComponentBuilderFactory.GitComponentBuilder git() {
         return GitComponentBuilderFactory.git();
@@ -2066,7 +2066,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.18
      * Maven coordinates: org.apache.camel:camel-github2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Github2ComponentBuilderFactory.Github2ComponentBuilder github2() {
         return Github2ComponentBuilderFactory.github2();
@@ -2079,7 +2079,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-google-bigquery
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleBigqueryComponentBuilderFactory.GoogleBigqueryComponentBuilder googleBigquery() {
         return GoogleBigqueryComponentBuilderFactory.googleBigquery();
@@ -2092,7 +2092,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-google-bigquery
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleBigquerySqlComponentBuilderFactory.GoogleBigquerySqlComponentBuilder googleBigquerySql() {
         return GoogleBigquerySqlComponentBuilderFactory.googleBigquerySql();
@@ -2106,7 +2106,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-google-calendar
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleCalendarComponentBuilderFactory.GoogleCalendarComponentBuilder googleCalendar() {
         return GoogleCalendarComponentBuilderFactory.googleCalendar();
@@ -2120,7 +2120,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-google-calendar
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleCalendarStreamComponentBuilderFactory.GoogleCalendarStreamComponentBuilder googleCalendarStream() {
         return GoogleCalendarStreamComponentBuilderFactory.googleCalendarStream();
@@ -2133,7 +2133,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-google-drive
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleDriveComponentBuilderFactory.GoogleDriveComponentBuilder googleDrive() {
         return GoogleDriveComponentBuilderFactory.googleDrive();
@@ -2147,7 +2147,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-google-firestore
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleFirestoreComponentBuilderFactory.GoogleFirestoreComponentBuilder googleFirestore() {
         return GoogleFirestoreComponentBuilderFactory.googleFirestore();
@@ -2160,7 +2160,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.9
      * Maven coordinates: org.apache.camel:camel-google-functions
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleFunctionsComponentBuilderFactory.GoogleFunctionsComponentBuilder googleFunctions() {
         return GoogleFunctionsComponentBuilderFactory.googleFunctions();
@@ -2174,7 +2174,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-google-mail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleMailComponentBuilderFactory.GoogleMailComponentBuilder googleMail() {
         return GoogleMailComponentBuilderFactory.googleMail();
@@ -2188,7 +2188,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.22
      * Maven coordinates: org.apache.camel:camel-google-mail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleMailStreamComponentBuilderFactory.GoogleMailStreamComponentBuilder googleMailStream() {
         return GoogleMailStreamComponentBuilderFactory.googleMailStream();
@@ -2202,7 +2202,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-google-pubsub
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GooglePubsubComponentBuilderFactory.GooglePubsubComponentBuilder googlePubsub() {
         return GooglePubsubComponentBuilderFactory.googlePubsub();
@@ -2215,7 +2215,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.16
      * Maven coordinates: org.apache.camel:camel-google-secret-manager
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleSecretManagerComponentBuilderFactory.GoogleSecretManagerComponentBuilder googleSecretManager() {
         return GoogleSecretManagerComponentBuilderFactory.googleSecretManager();
@@ -2228,7 +2228,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-google-sheets
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleSheetsComponentBuilderFactory.GoogleSheetsComponentBuilder googleSheets() {
         return GoogleSheetsComponentBuilderFactory.googleSheets();
@@ -2242,7 +2242,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-google-sheets
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleSheetsStreamComponentBuilderFactory.GoogleSheetsStreamComponentBuilder googleSheetsStream() {
         return GoogleSheetsStreamComponentBuilderFactory.googleSheetsStream();
@@ -2255,7 +2255,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-google-speech-to-text
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleSpeechToTextComponentBuilderFactory.GoogleSpeechToTextComponentBuilder googleSpeechToText() {
         return GoogleSpeechToTextComponentBuilderFactory.googleSpeechToText();
@@ -2269,7 +2269,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.9
      * Maven coordinates: org.apache.camel:camel-google-storage
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleStorageComponentBuilderFactory.GoogleStorageComponentBuilder googleStorage() {
         return GoogleStorageComponentBuilderFactory.googleStorage();
@@ -2283,7 +2283,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-google-text-to-speech
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleTextToSpeechComponentBuilderFactory.GoogleTextToSpeechComponentBuilder googleTextToSpeech() {
         return GoogleTextToSpeechComponentBuilderFactory.googleTextToSpeech();
@@ -2297,7 +2297,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-google-vertexai
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleVertexaiComponentBuilderFactory.GoogleVertexaiComponentBuilder googleVertexai() {
         return GoogleVertexaiComponentBuilderFactory.googleVertexai();
@@ -2311,7 +2311,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-google-vision
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleVisionComponentBuilderFactory.GoogleVisionComponentBuilder googleVision() {
         return GoogleVisionComponentBuilderFactory.googleVision();
@@ -2324,7 +2324,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-graphql
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GraphqlComponentBuilderFactory.GraphqlComponentBuilder graphql() {
         return GraphqlComponentBuilderFactory.graphql();
@@ -2338,7 +2338,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-grpc
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GrpcComponentBuilderFactory.GrpcComponentBuilder grpc() {
         return GrpcComponentBuilderFactory.grpc();
@@ -2352,7 +2352,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.18
      * Maven coordinates: org.apache.camel:camel-hashicorp-vault
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HashicorpVaultComponentBuilderFactory.HashicorpVaultComponentBuilder hashicorpVault() {
         return HashicorpVaultComponentBuilderFactory.hashicorpVault();
@@ -2365,7 +2365,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastInstanceComponentBuilderFactory.HazelcastInstanceComponentBuilder hazelcastInstance() {
         return HazelcastInstanceComponentBuilderFactory.hazelcastInstance();
@@ -2379,7 +2379,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastListComponentBuilderFactory.HazelcastListComponentBuilder hazelcastList() {
         return HazelcastListComponentBuilderFactory.hazelcastList();
@@ -2393,7 +2393,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastMapComponentBuilderFactory.HazelcastMapComponentBuilder hazelcastMap() {
         return HazelcastMapComponentBuilderFactory.hazelcastMap();
@@ -2407,7 +2407,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastMultimapComponentBuilderFactory.HazelcastMultimapComponentBuilder hazelcastMultimap() {
         return HazelcastMultimapComponentBuilderFactory.hazelcastMultimap();
@@ -2420,7 +2420,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastPncounterComponentBuilderFactory.HazelcastPncounterComponentBuilder hazelcastPncounter() {
         return HazelcastPncounterComponentBuilderFactory.hazelcastPncounter();
@@ -2434,7 +2434,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastQueueComponentBuilderFactory.HazelcastQueueComponentBuilder hazelcastQueue() {
         return HazelcastQueueComponentBuilderFactory.hazelcastQueue();
@@ -2448,7 +2448,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastReplicatedmapComponentBuilderFactory.HazelcastReplicatedmapComponentBuilder hazelcastReplicatedmap() {
         return HazelcastReplicatedmapComponentBuilderFactory.hazelcastReplicatedmap();
@@ -2462,7 +2462,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastRingbufferComponentBuilderFactory.HazelcastRingbufferComponentBuilder hazelcastRingbuffer() {
         return HazelcastRingbufferComponentBuilderFactory.hazelcastRingbuffer();
@@ -2476,7 +2476,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastSedaComponentBuilderFactory.HazelcastSedaComponentBuilder hazelcastSeda() {
         return HazelcastSedaComponentBuilderFactory.hazelcastSeda();
@@ -2490,7 +2490,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastSetComponentBuilderFactory.HazelcastSetComponentBuilder hazelcastSet() {
         return HazelcastSetComponentBuilderFactory.hazelcastSet();
@@ -2504,7 +2504,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastTopicComponentBuilderFactory.HazelcastTopicComponentBuilder hazelcastTopic() {
         return HazelcastTopicComponentBuilderFactory.hazelcastTopic();
@@ -2518,7 +2518,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-hibernate
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HibernateComponentBuilderFactory.HibernateComponentBuilder hibernate() {
         return HibernateComponentBuilderFactory.hibernate();
@@ -2532,7 +2532,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-hivemq
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HivemqComponentBuilderFactory.HivemqComponentBuilder hivemq() {
         return HivemqComponentBuilderFactory.hivemq();
@@ -2545,7 +2545,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.3
      * Maven coordinates: org.apache.camel:camel-http
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HttpComponentBuilderFactory.HttpComponentBuilder http() {
         return HttpComponentBuilderFactory.http();
@@ -2558,7 +2558,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.3
      * Maven coordinates: org.apache.camel:camel-http
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HttpsComponentBuilderFactory.HttpsComponentBuilder https() {
         return HttpsComponentBuilderFactory.https();
@@ -2573,7 +2573,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-huggingface
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HuggingfaceComponentBuilderFactory.HuggingfaceComponentBuilder huggingface() {
         return HuggingfaceComponentBuilderFactory.huggingface();
@@ -2587,7 +2587,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-dms
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudDmsComponentBuilderFactory.HwcloudDmsComponentBuilder hwcloudDms() {
         return HwcloudDmsComponentBuilderFactory.hwcloudDms();
@@ -2602,7 +2602,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.15
      * Maven coordinates: org.apache.camel:camel-huaweicloud-frs
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudFrsComponentBuilderFactory.HwcloudFrsComponentBuilder hwcloudFrs() {
         return HwcloudFrsComponentBuilderFactory.hwcloudFrs();
@@ -2615,7 +2615,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.11
      * Maven coordinates: org.apache.camel:camel-huaweicloud-functiongraph
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudFunctiongraphComponentBuilderFactory.HwcloudFunctiongraphComponentBuilder hwcloudFunctiongraph() {
         return HwcloudFunctiongraphComponentBuilderFactory.hwcloudFunctiongraph();
@@ -2629,7 +2629,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.11
      * Maven coordinates: org.apache.camel:camel-huaweicloud-iam
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudIamComponentBuilderFactory.HwcloudIamComponentBuilder hwcloudIam() {
         return HwcloudIamComponentBuilderFactory.hwcloudIam();
@@ -2643,7 +2643,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-imagerecognition
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudImagerecognitionComponentBuilderFactory.HwcloudImagerecognitionComponentBuilder hwcloudImagerecognition() {
         return HwcloudImagerecognitionComponentBuilderFactory.hwcloudImagerecognition();
@@ -2657,7 +2657,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-obs
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudObsComponentBuilderFactory.HwcloudObsComponentBuilder hwcloudObs() {
         return HwcloudObsComponentBuilderFactory.hwcloudObs();
@@ -2671,7 +2671,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.8
      * Maven coordinates: org.apache.camel:camel-huaweicloud-smn
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudSmnComponentBuilderFactory.HwcloudSmnComponentBuilder hwcloudSmn() {
         return HwcloudSmnComponentBuilderFactory.hwcloudSmn();
@@ -2684,7 +2684,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.16
      * Maven coordinates: org.apache.camel:camel-ibm-cos
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmCosComponentBuilderFactory.IbmCosComponentBuilder ibmCos() {
         return IbmCosComponentBuilderFactory.ibmCos();
@@ -2698,7 +2698,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.11
      * Maven coordinates: org.apache.camel:camel-ibm-secrets-manager
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmSecretsManagerComponentBuilderFactory.IbmSecretsManagerComponentBuilder ibmSecretsManager() {
         return IbmSecretsManagerComponentBuilderFactory.ibmSecretsManager();
@@ -2712,7 +2712,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.16
      * Maven coordinates: org.apache.camel:camel-ibm-watson-discovery
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonDiscoveryComponentBuilderFactory.IbmWatsonDiscoveryComponentBuilder ibmWatsonDiscovery() {
         return IbmWatsonDiscoveryComponentBuilderFactory.ibmWatsonDiscovery();
@@ -2726,7 +2726,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.16
      * Maven coordinates: org.apache.camel:camel-ibm-watson-language
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonLanguageComponentBuilderFactory.IbmWatsonLanguageComponentBuilder ibmWatsonLanguage() {
         return IbmWatsonLanguageComponentBuilderFactory.ibmWatsonLanguage();
@@ -2740,7 +2740,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-ibm-watson-speech-to-text
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonSpeechToTextComponentBuilderFactory.IbmWatsonSpeechToTextComponentBuilder ibmWatsonSpeechToText() {
         return IbmWatsonSpeechToTextComponentBuilderFactory.ibmWatsonSpeechToText();
@@ -2754,7 +2754,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-ibm-watson-text-to-speech
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonTextToSpeechComponentBuilderFactory.IbmWatsonTextToSpeechComponentBuilder ibmWatsonTextToSpeech() {
         return IbmWatsonTextToSpeechComponentBuilderFactory.ibmWatsonTextToSpeech();
@@ -2769,7 +2769,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.18
      * Maven coordinates: org.apache.camel:camel-ibm-watsonx-ai
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonxAiComponentBuilderFactory.IbmWatsonxAiComponentBuilder ibmWatsonxAi() {
         return IbmWatsonxAiComponentBuilderFactory.ibmWatsonxAi();
@@ -2783,7 +2783,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-ibm-watsonx-data
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonxDataComponentBuilderFactory.IbmWatsonxDataComponentBuilder ibmWatsonxData() {
         return IbmWatsonxDataComponentBuilderFactory.ibmWatsonxData();
@@ -2797,7 +2797,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-iggy
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IggyComponentBuilderFactory.IggyComponentBuilder iggy() {
         return IggyComponentBuilderFactory.iggy();
@@ -2811,7 +2811,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-ignite
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IgniteCacheComponentBuilderFactory.IgniteCacheComponentBuilder igniteCache() {
         return IgniteCacheComponentBuilderFactory.igniteCache();
@@ -2824,7 +2824,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-ignite
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IgniteComputeComponentBuilderFactory.IgniteComputeComponentBuilder igniteCompute() {
         return IgniteComputeComponentBuilderFactory.igniteCompute();
@@ -2838,7 +2838,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-ignite
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IgniteEventsComponentBuilderFactory.IgniteEventsComponentBuilder igniteEvents() {
         return IgniteEventsComponentBuilderFactory.igniteEvents();
@@ -2852,7 +2852,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-ignite
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IgniteIdgenComponentBuilderFactory.IgniteIdgenComponentBuilder igniteIdgen() {
         return IgniteIdgenComponentBuilderFactory.igniteIdgen();
@@ -2865,7 +2865,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-ignite
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IgniteMessagingComponentBuilderFactory.IgniteMessagingComponentBuilder igniteMessaging() {
         return IgniteMessagingComponentBuilderFactory.igniteMessaging();
@@ -2878,7 +2878,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-ignite
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IgniteQueueComponentBuilderFactory.IgniteQueueComponentBuilder igniteQueue() {
         return IgniteQueueComponentBuilderFactory.igniteQueue();
@@ -2891,7 +2891,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-ignite
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IgniteSetComponentBuilderFactory.IgniteSetComponentBuilder igniteSet() {
         return IgniteSetComponentBuilderFactory.igniteSet();
@@ -2905,7 +2905,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-mail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ImapComponentBuilderFactory.ImapComponentBuilder imap() {
         return ImapComponentBuilderFactory.imap();
@@ -2919,7 +2919,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-mail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ImapsComponentBuilderFactory.ImapsComponentBuilder imaps() {
         return ImapsComponentBuilderFactory.imaps();
@@ -2933,7 +2933,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.13
      * Maven coordinates: org.apache.camel:camel-infinispan
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static InfinispanComponentBuilderFactory.InfinispanComponentBuilder infinispan() {
         return InfinispanComponentBuilderFactory.infinispan();
@@ -2947,7 +2947,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.13
      * Maven coordinates: org.apache.camel:camel-infinispan-embedded
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static InfinispanEmbeddedComponentBuilderFactory.InfinispanEmbeddedComponentBuilder infinispanEmbedded() {
         return InfinispanEmbeddedComponentBuilderFactory.infinispanEmbedded();
@@ -2960,7 +2960,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-influxdb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static InfluxdbComponentBuilderFactory.InfluxdbComponentBuilder influxdb() {
         return InfluxdbComponentBuilderFactory.influxdb();
@@ -2973,7 +2973,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.20
      * Maven coordinates: org.apache.camel:camel-influxdb2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Influxdb2ComponentBuilderFactory.Influxdb2ComponentBuilder influxdb2() {
         return Influxdb2ComponentBuilderFactory.influxdb2();
@@ -2987,7 +2987,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-jcache
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JcacheComponentBuilderFactory.JcacheComponentBuilder jcache() {
         return JcacheComponentBuilderFactory.jcache();
@@ -3001,7 +3001,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.3
      * Maven coordinates: org.apache.camel:camel-jcr
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JcrComponentBuilderFactory.JcrComponentBuilder jcr() {
         return JcrComponentBuilderFactory.jcr();
@@ -3015,7 +3015,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.2
      * Maven coordinates: org.apache.camel:camel-jdbc
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JdbcComponentBuilderFactory.JdbcComponentBuilder jdbc() {
         return JdbcComponentBuilderFactory.jdbc();
@@ -3028,7 +3028,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.2
      * Maven coordinates: org.apache.camel:camel-jetty
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JettyComponentBuilderFactory.JettyComponentBuilder jetty() {
         return JettyComponentBuilderFactory.jetty();
@@ -3041,7 +3041,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.13
      * Maven coordinates: org.apache.camel:camel-jgroups
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JgroupsComponentBuilderFactory.JgroupsComponentBuilder jgroups() {
         return JgroupsComponentBuilderFactory.jgroups();
@@ -3055,7 +3055,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.24
      * Maven coordinates: org.apache.camel:camel-jgroups-raft
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JgroupsRaftComponentBuilderFactory.JgroupsRaftComponentBuilder jgroupsRaft() {
         return JgroupsRaftComponentBuilderFactory.jgroupsRaft();
@@ -3069,7 +3069,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-jira
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JiraComponentBuilderFactory.JiraComponentBuilder jira() {
         return JiraComponentBuilderFactory.jira();
@@ -3082,7 +3082,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-jms
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JmsComponentBuilderFactory.JmsComponentBuilder jms() {
         return JmsComponentBuilderFactory.jms();
@@ -3096,7 +3096,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.6
      * Maven coordinates: org.apache.camel:camel-jmx
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JmxComponentBuilderFactory.JmxComponentBuilder jmx() {
         return JmxComponentBuilderFactory.jmx();
@@ -3109,7 +3109,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-jolt
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JoltComponentBuilderFactory.JoltComponentBuilder jolt() {
         return JoltComponentBuilderFactory.jolt();
@@ -3123,7 +3123,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-jooq
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JooqComponentBuilderFactory.JooqComponentBuilder jooq() {
         return JooqComponentBuilderFactory.jooq();
@@ -3137,7 +3137,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-jpa
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JpaComponentBuilderFactory.JpaComponentBuilder jpa() {
         return JpaComponentBuilderFactory.jpa();
@@ -3150,7 +3150,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-jslt
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JsltComponentBuilderFactory.JsltComponentBuilder jslt() {
         return JsltComponentBuilderFactory.jslt();
@@ -3164,7 +3164,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-json-validator
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JsonValidatorComponentBuilderFactory.JsonValidatorComponentBuilder jsonValidator() {
         return JsonValidatorComponentBuilderFactory.jsonValidator();
@@ -3177,7 +3177,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-jsonata
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JsonataComponentBuilderFactory.JsonataComponentBuilder jsonata() {
         return JsonataComponentBuilderFactory.jsonata();
@@ -3192,7 +3192,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.5
      * Maven coordinates: org.apache.camel:camel-jt400
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Jt400ComponentBuilderFactory.Jt400ComponentBuilder jt400() {
         return Jt400ComponentBuilderFactory.jt400();
@@ -3205,7 +3205,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.4
      * Maven coordinates: org.apache.camel:camel-jte
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JteComponentBuilderFactory.JteComponentBuilder jte() {
         return JteComponentBuilderFactory.jte();
@@ -3218,7 +3218,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.13
      * Maven coordinates: org.apache.camel:camel-kafka
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KafkaComponentBuilderFactory.KafkaComponentBuilder kafka() {
         return KafkaComponentBuilderFactory.kafka();
@@ -3232,7 +3232,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-kafka-share
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KafkaShareComponentBuilderFactory.KafkaShareComponentBuilder kafkaShare() {
         return KafkaShareComponentBuilderFactory.kafkaShare();
@@ -3246,7 +3246,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.8
      * Maven coordinates: org.apache.camel:camel-kamelet
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KameletComponentBuilderFactory.KameletComponentBuilder kamelet() {
         return KameletComponentBuilderFactory.kamelet();
@@ -3260,7 +3260,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.15
      * Maven coordinates: org.apache.camel:camel-keycloak
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KeycloakComponentBuilderFactory.KeycloakComponentBuilder keycloak() {
         return KeycloakComponentBuilderFactory.keycloak();
@@ -3274,7 +3274,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.15
      * Maven coordinates: org.apache.camel:camel-knative
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KnativeComponentBuilderFactory.KnativeComponentBuilder knative() {
         return KnativeComponentBuilderFactory.knative();
@@ -3289,7 +3289,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.10
      * Maven coordinates: org.apache.camel:camel-kserve
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KserveComponentBuilderFactory.KserveComponentBuilder kserve() {
         return KserveComponentBuilderFactory.kserve();
@@ -3303,7 +3303,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesConfigMapsComponentBuilderFactory.KubernetesConfigMapsComponentBuilder kubernetesConfigMaps() {
         return KubernetesConfigMapsComponentBuilderFactory.kubernetesConfigMaps();
@@ -3316,7 +3316,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.3
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesCronjobComponentBuilderFactory.KubernetesCronjobComponentBuilder kubernetesCronjob() {
         return KubernetesCronjobComponentBuilderFactory.kubernetesCronjob();
@@ -3330,7 +3330,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.7
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesCustomResourcesComponentBuilderFactory.KubernetesCustomResourcesComponentBuilder kubernetesCustomResources() {
         return KubernetesCustomResourcesComponentBuilderFactory.kubernetesCustomResources();
@@ -3344,7 +3344,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesDeploymentsComponentBuilderFactory.KubernetesDeploymentsComponentBuilder kubernetesDeployments() {
         return KubernetesDeploymentsComponentBuilderFactory.kubernetesDeployments();
@@ -3358,7 +3358,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.20
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesEventsComponentBuilderFactory.KubernetesEventsComponentBuilder kubernetesEvents() {
         return KubernetesEventsComponentBuilderFactory.kubernetesEvents();
@@ -3372,7 +3372,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesHpaComponentBuilderFactory.KubernetesHpaComponentBuilder kubernetesHpa() {
         return KubernetesHpaComponentBuilderFactory.kubernetesHpa();
@@ -3385,7 +3385,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesJobComponentBuilderFactory.KubernetesJobComponentBuilder kubernetesJob() {
         return KubernetesJobComponentBuilderFactory.kubernetesJob();
@@ -3399,7 +3399,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesNamespacesComponentBuilderFactory.KubernetesNamespacesComponentBuilder kubernetesNamespaces() {
         return KubernetesNamespacesComponentBuilderFactory.kubernetesNamespaces();
@@ -3412,7 +3412,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesNodesComponentBuilderFactory.KubernetesNodesComponentBuilder kubernetesNodes() {
         return KubernetesNodesComponentBuilderFactory.kubernetesNodes();
@@ -3425,7 +3425,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesPersistentVolumesComponentBuilderFactory.KubernetesPersistentVolumesComponentBuilder kubernetesPersistentVolumes() {
         return KubernetesPersistentVolumesComponentBuilderFactory.kubernetesPersistentVolumes();
@@ -3438,7 +3438,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesPersistentVolumesClaimsComponentBuilderFactory.KubernetesPersistentVolumesClaimsComponentBuilder kubernetesPersistentVolumesClaims() {
         return KubernetesPersistentVolumesClaimsComponentBuilderFactory.kubernetesPersistentVolumesClaims();
@@ -3451,7 +3451,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesPodsComponentBuilderFactory.KubernetesPodsComponentBuilder kubernetesPods() {
         return KubernetesPodsComponentBuilderFactory.kubernetesPods();
@@ -3465,7 +3465,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesReplicationControllersComponentBuilderFactory.KubernetesReplicationControllersComponentBuilder kubernetesReplicationControllers() {
         return KubernetesReplicationControllersComponentBuilderFactory.kubernetesReplicationControllers();
@@ -3478,7 +3478,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesResourcesQuotaComponentBuilderFactory.KubernetesResourcesQuotaComponentBuilder kubernetesResourcesQuota() {
         return KubernetesResourcesQuotaComponentBuilderFactory.kubernetesResourcesQuota();
@@ -3491,7 +3491,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesSecretsComponentBuilderFactory.KubernetesSecretsComponentBuilder kubernetesSecrets() {
         return KubernetesSecretsComponentBuilderFactory.kubernetesSecrets();
@@ -3504,7 +3504,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesServiceAccountsComponentBuilderFactory.KubernetesServiceAccountsComponentBuilder kubernetesServiceAccounts() {
         return KubernetesServiceAccountsComponentBuilderFactory.kubernetesServiceAccounts();
@@ -3518,7 +3518,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesServicesComponentBuilderFactory.KubernetesServicesComponentBuilder kubernetesServices() {
         return KubernetesServicesComponentBuilderFactory.kubernetesServices();
@@ -3532,7 +3532,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-kudu
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KuduComponentBuilderFactory.KuduComponentBuilder kudu() {
         return KuduComponentBuilderFactory.kudu();
@@ -3546,7 +3546,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.14
      * Maven coordinates: org.apache.camel:camel-langchain4j-agent
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jAgentComponentBuilderFactory.Langchain4jAgentComponentBuilder langchain4jAgent() {
         return Langchain4jAgentComponentBuilderFactory.langchain4jAgent();
@@ -3561,7 +3561,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-langchain4j-chat
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jChatComponentBuilderFactory.Langchain4jChatComponentBuilder langchain4jChat() {
         return Langchain4jChatComponentBuilderFactory.langchain4jChat();
@@ -3576,7 +3576,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-langchain4j-embeddings
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jEmbeddingsComponentBuilderFactory.Langchain4jEmbeddingsComponentBuilder langchain4jEmbeddings() {
         return Langchain4jEmbeddingsComponentBuilderFactory.langchain4jEmbeddings();
@@ -3590,7 +3590,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.14
      * Maven coordinates: org.apache.camel:camel-langchain4j-embeddingstore
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jEmbeddingstoreComponentBuilderFactory.Langchain4jEmbeddingstoreComponentBuilder langchain4jEmbeddingstore() {
         return Langchain4jEmbeddingstoreComponentBuilderFactory.langchain4jEmbeddingstore();
@@ -3605,7 +3605,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-langchain4j-ingest
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jIngestComponentBuilderFactory.Langchain4jIngestComponentBuilder langchain4jIngest() {
         return Langchain4jIngestComponentBuilderFactory.langchain4jIngest();
@@ -3619,7 +3619,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-langchain4j-web-search
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jWebSearchComponentBuilderFactory.Langchain4jWebSearchComponentBuilder langchain4jWebSearch() {
         return Langchain4jWebSearchComponentBuilderFactory.langchain4jWebSearch();
@@ -3632,7 +3632,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.5
      * Maven coordinates: org.apache.camel:camel-language
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LanguageComponentBuilderFactory.LanguageComponentBuilder language() {
         return LanguageComponentBuilderFactory.language();
@@ -3645,7 +3645,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.5
      * Maven coordinates: org.apache.camel:camel-ldap
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LdapComponentBuilderFactory.LdapComponentBuilder ldap() {
         return LdapComponentBuilderFactory.ldap();
@@ -3658,7 +3658,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-ldif
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LdifComponentBuilderFactory.LdifComponentBuilder ldif() {
         return LdifComponentBuilderFactory.ldif();
@@ -3673,7 +3673,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-openai
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LlmComponentBuilderFactory.LlmComponentBuilder llm() {
         return LlmComponentBuilderFactory.llm();
@@ -3687,7 +3687,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.1
      * Maven coordinates: org.apache.camel:camel-log
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LogComponentBuilderFactory.LogComponentBuilder log() {
         return LogComponentBuilderFactory.log();
@@ -3701,7 +3701,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.1
      * Maven coordinates: org.apache.camel:camel-printer
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LprComponentBuilderFactory.LprComponentBuilder lpr() {
         return LprComponentBuilderFactory.lpr();
@@ -3715,7 +3715,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.2
      * Maven coordinates: org.apache.camel:camel-lucene
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LuceneComponentBuilderFactory.LuceneComponentBuilder lucene() {
         return LuceneComponentBuilderFactory.lucene();
@@ -3729,7 +3729,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-lumberjack
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LumberjackComponentBuilderFactory.LumberjackComponentBuilder lumberjack() {
         return LumberjackComponentBuilderFactory.lumberjack();
@@ -3743,7 +3743,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.19
      * Maven coordinates: org.apache.camel:camel-mapstruct
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MapstructComponentBuilderFactory.MapstructComponentBuilder mapstruct() {
         return MapstructComponentBuilderFactory.mapstruct();
@@ -3757,7 +3757,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-master
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MasterComponentBuilderFactory.MasterComponentBuilder master() {
         return MasterComponentBuilderFactory.master();
@@ -3771,7 +3771,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-metrics
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MetricsComponentBuilderFactory.MetricsComponentBuilder metrics() {
         return MetricsComponentBuilderFactory.metrics();
@@ -3785,7 +3785,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.22
      * Maven coordinates: org.apache.camel:camel-micrometer
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MicrometerComponentBuilderFactory.MicrometerComponentBuilder micrometer() {
         return MicrometerComponentBuilderFactory.micrometer();
@@ -3799,7 +3799,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.25
      * Maven coordinates: org.apache.camel:camel-microsoft-teams
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MicrosoftTeamsComponentBuilderFactory.MicrosoftTeamsComponentBuilder microsoftTeams() {
         return MicrosoftTeamsComponentBuilderFactory.microsoftTeams();
@@ -3812,7 +3812,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.15
      * Maven coordinates: org.apache.camel:camel-milo
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MiloBrowseComponentBuilderFactory.MiloBrowseComponentBuilder miloBrowse() {
         return MiloBrowseComponentBuilderFactory.miloBrowse();
@@ -3826,7 +3826,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-milo
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MiloClientComponentBuilderFactory.MiloClientComponentBuilder miloClient() {
         return MiloClientComponentBuilderFactory.miloClient();
@@ -3840,7 +3840,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-milo
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MiloServerComponentBuilderFactory.MiloServerComponentBuilder miloServer() {
         return MiloServerComponentBuilderFactory.miloServer();
@@ -3854,7 +3854,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-milvus
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MilvusComponentBuilderFactory.MilvusComponentBuilder milvus() {
         return MilvusComponentBuilderFactory.milvus();
@@ -3868,7 +3868,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-mina
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MinaComponentBuilderFactory.MinaComponentBuilder mina() {
         return MinaComponentBuilderFactory.mina();
@@ -3881,7 +3881,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.18
      * Maven coordinates: org.apache.camel:camel-mina-sftp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MinaSftpComponentBuilderFactory.MinaSftpComponentBuilder minaSftp() {
         return MinaSftpComponentBuilderFactory.minaSftp();
@@ -3895,7 +3895,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-minio
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MinioComponentBuilderFactory.MinioComponentBuilder minio() {
         return MinioComponentBuilderFactory.minio();
@@ -3909,7 +3909,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-mllp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MllpComponentBuilderFactory.MllpComponentBuilder mllp() {
         return MllpComponentBuilderFactory.mllp();
@@ -3923,7 +3923,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-mock
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MockComponentBuilderFactory.MockComponentBuilder mock() {
         return MockComponentBuilderFactory.mock();
@@ -3937,7 +3937,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-mongodb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MongodbComponentBuilderFactory.MongodbComponentBuilder mongodb() {
         return MongodbComponentBuilderFactory.mongodb();
@@ -3951,7 +3951,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-mongodb-gridfs
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MongodbGridfsComponentBuilderFactory.MongodbGridfsComponentBuilder mongodbGridfs() {
         return MongodbGridfsComponentBuilderFactory.mongodbGridfs();
@@ -3966,7 +3966,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-mtconnect
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MtconnectComponentBuilderFactory.MtconnectComponentBuilder mtconnect() {
         return MtconnectComponentBuilderFactory.mtconnect();
@@ -3980,7 +3980,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-mustache
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MustacheComponentBuilderFactory.MustacheComponentBuilder mustache() {
         return MustacheComponentBuilderFactory.mustache();
@@ -3993,7 +3993,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-mvel
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MvelComponentBuilderFactory.MvelComponentBuilder mvel() {
         return MvelComponentBuilderFactory.mvel();
@@ -4007,7 +4007,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-mybatis
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MybatisComponentBuilderFactory.MybatisComponentBuilder mybatis() {
         return MybatisComponentBuilderFactory.mybatis();
@@ -4021,7 +4021,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.22
      * Maven coordinates: org.apache.camel:camel-mybatis
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MybatisBeanComponentBuilderFactory.MybatisBeanComponentBuilder mybatisBean() {
         return MybatisBeanComponentBuilderFactory.mybatisBean();
@@ -4035,7 +4035,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-nats
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static NatsComponentBuilderFactory.NatsComponentBuilder nats() {
         return NatsComponentBuilderFactory.nats();
@@ -4049,7 +4049,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.10
      * Maven coordinates: org.apache.camel:camel-neo4j
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Neo4jComponentBuilderFactory.Neo4jComponentBuilder neo4j() {
         return Neo4jComponentBuilderFactory.neo4j();
@@ -4062,7 +4062,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-netty
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static NettyComponentBuilderFactory.NettyComponentBuilder netty() {
         return NettyComponentBuilderFactory.netty();
@@ -4075,7 +4075,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-netty-http
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static NettyHttpComponentBuilderFactory.NettyHttpComponentBuilder nettyHttp() {
         return NettyHttpComponentBuilderFactory.nettyHttp();
@@ -4088,7 +4088,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-oaipmh
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OaipmhComponentBuilderFactory.OaipmhComponentBuilder oaipmh() {
         return OaipmhComponentBuilderFactory.oaipmh();
@@ -4102,7 +4102,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-odata
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OdataComponentBuilderFactory.OdataComponentBuilder odata() {
         return OdataComponentBuilderFactory.odata();
@@ -4115,7 +4115,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-olingo2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Olingo2ComponentBuilderFactory.Olingo2ComponentBuilder olingo2() {
         return Olingo2ComponentBuilderFactory.olingo2();
@@ -4129,7 +4129,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-olingo4
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Olingo4ComponentBuilderFactory.Olingo4ComponentBuilder olingo4() {
         return Olingo4ComponentBuilderFactory.olingo4();
@@ -4143,7 +4143,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-once
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OnceComponentBuilderFactory.OnceComponentBuilder once() {
         return OnceComponentBuilderFactory.once();
@@ -4157,7 +4157,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-opa
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpaComponentBuilderFactory.OpaComponentBuilder opa() {
         return OpaComponentBuilderFactory.opa();
@@ -4172,7 +4172,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-openai
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenaiComponentBuilderFactory.OpenaiComponentBuilder openai() {
         return OpenaiComponentBuilderFactory.openai();
@@ -4186,7 +4186,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-openfeature
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenfeatureComponentBuilderFactory.OpenfeatureComponentBuilder openfeature() {
         return OpenfeatureComponentBuilderFactory.openfeature();
@@ -4200,7 +4200,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-openfga
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenfgaComponentBuilderFactory.OpenfgaComponentBuilder openfga() {
         return OpenfgaComponentBuilderFactory.openfga();
@@ -4214,7 +4214,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.0
      * Maven coordinates: org.apache.camel:camel-opensearch
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpensearchComponentBuilderFactory.OpensearchComponentBuilder opensearch() {
         return OpensearchComponentBuilderFactory.opensearch();
@@ -4227,7 +4227,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenshiftBuildConfigsComponentBuilderFactory.OpenshiftBuildConfigsComponentBuilder openshiftBuildConfigs() {
         return OpenshiftBuildConfigsComponentBuilderFactory.openshiftBuildConfigs();
@@ -4240,7 +4240,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenshiftBuildsComponentBuilderFactory.OpenshiftBuildsComponentBuilder openshiftBuilds() {
         return OpenshiftBuildsComponentBuilderFactory.openshiftBuilds();
@@ -4254,7 +4254,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.18
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenshiftDeploymentconfigsComponentBuilderFactory.OpenshiftDeploymentconfigsComponentBuilder openshiftDeploymentconfigs() {
         return OpenshiftDeploymentconfigsComponentBuilderFactory.openshiftDeploymentconfigs();
@@ -4267,7 +4267,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-openstack
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenstackCinderComponentBuilderFactory.OpenstackCinderComponentBuilder openstackCinder() {
         return OpenstackCinderComponentBuilderFactory.openstackCinder();
@@ -4280,7 +4280,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-openstack
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenstackGlanceComponentBuilderFactory.OpenstackGlanceComponentBuilder openstackGlance() {
         return OpenstackGlanceComponentBuilderFactory.openstackGlance();
@@ -4294,7 +4294,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-openstack
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenstackKeystoneComponentBuilderFactory.OpenstackKeystoneComponentBuilder openstackKeystone() {
         return OpenstackKeystoneComponentBuilderFactory.openstackKeystone();
@@ -4307,7 +4307,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-openstack
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenstackNeutronComponentBuilderFactory.OpenstackNeutronComponentBuilder openstackNeutron() {
         return OpenstackNeutronComponentBuilderFactory.openstackNeutron();
@@ -4320,7 +4320,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-openstack
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenstackNovaComponentBuilderFactory.OpenstackNovaComponentBuilder openstackNova() {
         return OpenstackNovaComponentBuilderFactory.openstackNova();
@@ -4334,7 +4334,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-openstack
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenstackSwiftComponentBuilderFactory.OpenstackSwiftComponentBuilder openstackSwift() {
         return OpenstackSwiftComponentBuilderFactory.openstackSwift();
@@ -4348,7 +4348,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-opentelemetry-metrics
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpentelemetryMetricsComponentBuilderFactory.OpentelemetryMetricsComponentBuilder opentelemetryMetrics() {
         return OpentelemetryMetricsComponentBuilderFactory.opentelemetryMetrics();
@@ -4361,7 +4361,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.13
      * Maven coordinates: org.apache.camel:camel-optaplanner
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OptaplannerComponentBuilderFactory.OptaplannerComponentBuilder optaplanner() {
         return OptaplannerComponentBuilderFactory.optaplanner();
@@ -4375,7 +4375,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-paho
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PahoComponentBuilderFactory.PahoComponentBuilder paho() {
         return PahoComponentBuilderFactory.paho();
@@ -4389,7 +4389,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.8
      * Maven coordinates: org.apache.camel:camel-paho-mqtt5
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PahoMqtt5ComponentBuilderFactory.PahoMqtt5ComponentBuilder pahoMqtt5() {
         return PahoMqtt5ComponentBuilderFactory.pahoMqtt5();
@@ -4403,7 +4403,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-pdf
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PdfComponentBuilderFactory.PdfComponentBuilder pdf() {
         return PdfComponentBuilderFactory.pdf();
@@ -4417,7 +4417,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-pg-replication-slot
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PgReplicationSlotComponentBuilderFactory.PgReplicationSlotComponentBuilder pgReplicationSlot() {
         return PgReplicationSlotComponentBuilderFactory.pgReplicationSlot();
@@ -4431,7 +4431,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-pgevent
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PgeventComponentBuilderFactory.PgeventComponentBuilder pgevent() {
         return PgeventComponentBuilderFactory.pgevent();
@@ -4445,7 +4445,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-pgvector
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PgvectorComponentBuilderFactory.PgvectorComponentBuilder pgvector() {
         return PgvectorComponentBuilderFactory.pgvector();
@@ -4459,7 +4459,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.6
      * Maven coordinates: org.apache.camel:camel-pinecone
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PineconeComponentBuilderFactory.PineconeComponentBuilder pinecone() {
         return PineconeComponentBuilderFactory.pinecone();
@@ -4473,7 +4473,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-platform-http
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PlatformHttpComponentBuilderFactory.PlatformHttpComponentBuilder platformHttp() {
         return PlatformHttpComponentBuilderFactory.platformHttp();
@@ -4487,7 +4487,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.20
      * Maven coordinates: org.apache.camel:camel-plc4x
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Plc4xComponentBuilderFactory.Plc4xComponentBuilder plc4x() {
         return Plc4xComponentBuilderFactory.plc4x();
@@ -4501,7 +4501,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-mail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Pop3ComponentBuilderFactory.Pop3ComponentBuilder pop3() {
         return Pop3ComponentBuilderFactory.pop3();
@@ -4515,7 +4515,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-mail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Pop3sComponentBuilderFactory.Pop3sComponentBuilder pop3s() {
         return Pop3sComponentBuilderFactory.pop3s();
@@ -4529,7 +4529,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.12
      * Maven coordinates: org.apache.camel:camel-pqc
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PqcComponentBuilderFactory.PqcComponentBuilder pqc() {
         return PqcComponentBuilderFactory.pqc();
@@ -4542,7 +4542,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-pubnub
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PubnubComponentBuilderFactory.PubnubComponentBuilder pubnub() {
         return PubnubComponentBuilderFactory.pubnub();
@@ -4555,7 +4555,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.24
      * Maven coordinates: org.apache.camel:camel-pulsar
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PulsarComponentBuilderFactory.PulsarComponentBuilder pulsar() {
         return PulsarComponentBuilderFactory.pulsar();
@@ -4569,7 +4569,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-qdrant
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static QdrantComponentBuilderFactory.QdrantComponentBuilder qdrant() {
         return QdrantComponentBuilderFactory.qdrant();
@@ -4583,7 +4583,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-quartz
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static QuartzComponentBuilderFactory.QuartzComponentBuilder quartz() {
         return QuartzComponentBuilderFactory.quartz();
@@ -4597,7 +4597,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.1
      * Maven coordinates: org.apache.camel:camel-quickfix
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static QuickfixComponentBuilderFactory.QuickfixComponentBuilder quickfix() {
         return QuickfixComponentBuilderFactory.quickfix();
@@ -4611,7 +4611,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-reactive-streams
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ReactiveStreamsComponentBuilderFactory.ReactiveStreamsComponentBuilder reactiveStreams() {
         return ReactiveStreamsComponentBuilderFactory.reactiveStreams();
@@ -4625,7 +4625,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.2
      * Maven coordinates: org.apache.camel:camel-ref
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RefComponentBuilderFactory.RefComponentBuilder ref() {
         return RefComponentBuilderFactory.ref();
@@ -4638,7 +4638,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-rest
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RestEndpointComponentBuilderFactory.RestEndpointComponentBuilder restEndpoint() {
         return RestEndpointComponentBuilderFactory.restEndpoint();
@@ -4652,7 +4652,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-rest
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RestApiComponentBuilderFactory.RestApiComponentBuilder restApi() {
         return RestApiComponentBuilderFactory.restApi();
@@ -4667,7 +4667,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-rest-openapi
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RestOpenapiComponentBuilderFactory.RestOpenapiComponentBuilder restOpenapi() {
         return RestOpenapiComponentBuilderFactory.restOpenapi();
@@ -4681,7 +4681,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-rest-postman
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RestPostmanComponentBuilderFactory.RestPostmanComponentBuilder restPostman() {
         return RestPostmanComponentBuilderFactory.restPostman();
@@ -4695,7 +4695,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-robotframework
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RobotframeworkComponentBuilderFactory.RobotframeworkComponentBuilder robotframework() {
         return RobotframeworkComponentBuilderFactory.robotframework();
@@ -4708,7 +4708,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.20
      * Maven coordinates: org.apache.camel:camel-rocketmq
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RocketmqComponentBuilderFactory.RocketmqComponentBuilder rocketmq() {
         return RocketmqComponentBuilderFactory.rocketmq();
@@ -4721,7 +4721,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.0
      * Maven coordinates: org.apache.camel:camel-rss
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RssComponentBuilderFactory.RssComponentBuilder rss() {
         return RssComponentBuilderFactory.rss();
@@ -4735,7 +4735,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.21
      * Maven coordinates: org.apache.camel:camel-saga
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SagaComponentBuilderFactory.SagaComponentBuilder saga() {
         return SagaComponentBuilderFactory.saga();
@@ -4750,7 +4750,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-salesforce
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SalesforceComponentBuilderFactory.SalesforceComponentBuilder salesforce() {
         return SalesforceComponentBuilderFactory.salesforce();
@@ -4763,7 +4763,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-sap-netweaver
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SapNetweaverComponentBuilderFactory.SapNetweaverComponentBuilder sapNetweaver() {
         return SapNetweaverComponentBuilderFactory.sapNetweaver();
@@ -4777,7 +4777,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-scheduler
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SchedulerComponentBuilderFactory.SchedulerComponentBuilder scheduler() {
         return SchedulerComponentBuilderFactory.scheduler();
@@ -4791,7 +4791,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-schematron
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SchematronComponentBuilderFactory.SchematronComponentBuilder schematron() {
         return SchematronComponentBuilderFactory.schematron();
@@ -4804,7 +4804,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-jsch
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ScpComponentBuilderFactory.ScpComponentBuilder scp() {
         return ScpComponentBuilderFactory.scp();
@@ -4818,7 +4818,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.1
      * Maven coordinates: org.apache.camel:camel-seda
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SedaComponentBuilderFactory.SedaComponentBuilder seda() {
         return SedaComponentBuilderFactory.seda();
@@ -4832,7 +4832,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-servicenow
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ServicenowComponentBuilderFactory.ServicenowComponentBuilder servicenow() {
         return ServicenowComponentBuilderFactory.servicenow();
@@ -4846,7 +4846,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.0
      * Maven coordinates: org.apache.camel:camel-servlet
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ServletComponentBuilderFactory.ServletComponentBuilder servlet() {
         return ServletComponentBuilderFactory.servlet();
@@ -4860,7 +4860,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.1
      * Maven coordinates: org.apache.camel:camel-ftp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SftpComponentBuilderFactory.SftpComponentBuilder sftp() {
         return SftpComponentBuilderFactory.sftp();
@@ -4874,7 +4874,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.21
      * Maven coordinates: org.apache.camel:camel-shell
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ShellComponentBuilderFactory.ShellComponentBuilder shell() {
         return ShellComponentBuilderFactory.shell();
@@ -4888,7 +4888,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.11
      * Maven coordinates: org.apache.camel:camel-sjms
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SjmsComponentBuilderFactory.SjmsComponentBuilder sjms() {
         return SjmsComponentBuilderFactory.sjms();
@@ -4902,7 +4902,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-sjms2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Sjms2ComponentBuilderFactory.Sjms2ComponentBuilder sjms2() {
         return Sjms2ComponentBuilderFactory.sjms2();
@@ -4916,7 +4916,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-slack
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SlackComponentBuilderFactory.SlackComponentBuilder slack() {
         return SlackComponentBuilderFactory.slack();
@@ -4929,7 +4929,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.3
      * Maven coordinates: org.apache.camel:camel-smb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SmbComponentBuilderFactory.SmbComponentBuilder smb() {
         return SmbComponentBuilderFactory.smb();
@@ -4943,7 +4943,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.7
      * Maven coordinates: org.apache.camel:camel-smooks
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SmooksComponentBuilderFactory.SmooksComponentBuilder smooks() {
         return SmooksComponentBuilderFactory.smooks();
@@ -4957,7 +4957,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.2
      * Maven coordinates: org.apache.camel:camel-smpp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SmppComponentBuilderFactory.SmppComponentBuilder smpp() {
         return SmppComponentBuilderFactory.smpp();
@@ -4971,7 +4971,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.2
      * Maven coordinates: org.apache.camel:camel-smpp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SmppsComponentBuilderFactory.SmppsComponentBuilder smpps() {
         return SmppsComponentBuilderFactory.smpps();
@@ -4985,7 +4985,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-mail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SmtpComponentBuilderFactory.SmtpComponentBuilder smtp() {
         return SmtpComponentBuilderFactory.smtp();
@@ -4999,7 +4999,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-mail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SmtpsComponentBuilderFactory.SmtpsComponentBuilder smtps() {
         return SmtpsComponentBuilderFactory.smtps();
@@ -5013,7 +5013,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.1
      * Maven coordinates: org.apache.camel:camel-snmp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SnmpComponentBuilderFactory.SnmpComponentBuilder snmp() {
         return SnmpComponentBuilderFactory.snmp();
@@ -5026,7 +5026,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-solr
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SolrComponentBuilderFactory.SolrComponentBuilder solr() {
         return SolrComponentBuilderFactory.solr();
@@ -5040,7 +5040,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-spiffe
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpiffeComponentBuilderFactory.SpiffeComponentBuilder spiffe() {
         return SpiffeComponentBuilderFactory.spiffe();
@@ -5053,7 +5053,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.3
      * Maven coordinates: org.apache.camel:camel-splunk-hec
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SplunkHecComponentBuilderFactory.SplunkHecComponentBuilder splunkHec() {
         return SplunkHecComponentBuilderFactory.splunkHec();
@@ -5067,7 +5067,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-spring-ai-chat
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringAiChatComponentBuilderFactory.SpringAiChatComponentBuilder springAiChat() {
         return SpringAiChatComponentBuilderFactory.springAiChat();
@@ -5080,7 +5080,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-spring-ai-embeddings
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringAiEmbeddingsComponentBuilderFactory.SpringAiEmbeddingsComponentBuilder springAiEmbeddings() {
         return SpringAiEmbeddingsComponentBuilderFactory.springAiEmbeddings();
@@ -5093,7 +5093,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-spring-ai-image
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringAiImageComponentBuilderFactory.SpringAiImageComponentBuilder springAiImage() {
         return SpringAiImageComponentBuilderFactory.springAiImage();
@@ -5106,7 +5106,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-spring-ai-vector-store
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringAiVectorStoreComponentBuilderFactory.SpringAiVectorStoreComponentBuilder springAiVectorStore() {
         return SpringAiVectorStoreComponentBuilderFactory.springAiVectorStore();
@@ -5119,7 +5119,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-spring-batch
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringBatchComponentBuilderFactory.SpringBatchComponentBuilder springBatch() {
         return SpringBatchComponentBuilderFactory.springBatch();
@@ -5133,7 +5133,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.4
      * Maven coordinates: org.apache.camel:camel-spring
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringEventComponentBuilderFactory.SpringEventComponentBuilder springEvent() {
         return SpringEventComponentBuilderFactory.springEvent();
@@ -5148,7 +5148,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.10
      * Maven coordinates: org.apache.camel:camel-spring-jdbc
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringJdbcComponentBuilderFactory.SpringJdbcComponentBuilder springJdbc() {
         return SpringJdbcComponentBuilderFactory.springJdbc();
@@ -5162,7 +5162,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.11
      * Maven coordinates: org.apache.camel:camel-spring-ldap
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringLdapComponentBuilderFactory.SpringLdapComponentBuilder springLdap() {
         return SpringLdapComponentBuilderFactory.springLdap();
@@ -5175,7 +5175,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.8
      * Maven coordinates: org.apache.camel:camel-spring-rabbitmq
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringRabbitmqComponentBuilderFactory.SpringRabbitmqComponentBuilder springRabbitmq() {
         return SpringRabbitmqComponentBuilderFactory.springRabbitmq();
@@ -5189,7 +5189,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.11
      * Maven coordinates: org.apache.camel:camel-spring-redis
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringRedisComponentBuilderFactory.SpringRedisComponentBuilder springRedis() {
         return SpringRedisComponentBuilderFactory.springRedis();
@@ -5203,7 +5203,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.6
      * Maven coordinates: org.apache.camel:camel-spring-ws
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringWsComponentBuilderFactory.SpringWsComponentBuilder springWs() {
         return SpringWsComponentBuilderFactory.springWs();
@@ -5216,7 +5216,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.4
      * Maven coordinates: org.apache.camel:camel-sql
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SqlComponentBuilderFactory.SqlComponentBuilder sql() {
         return SqlComponentBuilderFactory.sql();
@@ -5229,7 +5229,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-sql
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SqlStoredComponentBuilderFactory.SqlStoredComponentBuilder sqlStored() {
         return SqlStoredComponentBuilderFactory.sqlStored();
@@ -5242,7 +5242,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-ssh
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SshComponentBuilderFactory.SshComponentBuilder ssh() {
         return SshComponentBuilderFactory.ssh();
@@ -5256,7 +5256,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-state-store
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StateStoreComponentBuilderFactory.StateStoreComponentBuilder stateStore() {
         return StateStoreComponentBuilderFactory.stateStore();
@@ -5270,7 +5270,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.9
      * Maven coordinates: org.apache.camel:camel-stax
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StaxComponentBuilderFactory.StaxComponentBuilder stax() {
         return StaxComponentBuilderFactory.stax();
@@ -5284,7 +5284,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.8
      * Maven coordinates: org.apache.camel:camel-stitch
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StitchComponentBuilderFactory.StitchComponentBuilder stitch() {
         return StitchComponentBuilderFactory.stitch();
@@ -5298,7 +5298,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.3
      * Maven coordinates: org.apache.camel:camel-stream
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StreamComponentBuilderFactory.StreamComponentBuilder stream() {
         return StreamComponentBuilderFactory.stream();
@@ -5312,7 +5312,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.2
      * Maven coordinates: org.apache.camel:camel-stringtemplate
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StringTemplateComponentBuilderFactory.StringTemplateComponentBuilder stringTemplate() {
         return StringTemplateComponentBuilderFactory.stringTemplate();
@@ -5326,7 +5326,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-stripe
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StripeComponentBuilderFactory.StripeComponentBuilder stripe() {
         return StripeComponentBuilderFactory.stripe();
@@ -5340,7 +5340,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-stub
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StubComponentBuilderFactory.StubComponentBuilder stub() {
         return StubComponentBuilderFactory.stub();
@@ -5354,7 +5354,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-tahu
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TahuEdgeComponentBuilderFactory.TahuEdgeComponentBuilder tahuEdge() {
         return TahuEdgeComponentBuilderFactory.tahuEdge();
@@ -5368,7 +5368,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-tahu
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TahuHostComponentBuilderFactory.TahuHostComponentBuilder tahuHost() {
         return TahuHostComponentBuilderFactory.tahuHost();
@@ -5381,7 +5381,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-telegram
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TelegramComponentBuilderFactory.TelegramComponentBuilder telegram() {
         return TelegramComponentBuilderFactory.telegram();
@@ -5395,7 +5395,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.10
      * Maven coordinates: org.apache.camel:camel-tensorflow-serving
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TensorflowServingComponentBuilderFactory.TensorflowServingComponentBuilder tensorflowServing() {
         return TensorflowServingComponentBuilderFactory.tensorflowServing();
@@ -5408,7 +5408,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-thrift
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ThriftComponentBuilderFactory.ThriftComponentBuilder thrift() {
         return ThriftComponentBuilderFactory.thrift();
@@ -5421,7 +5421,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.1
      * Maven coordinates: org.apache.camel:camel-thymeleaf
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ThymeleafComponentBuilderFactory.ThymeleafComponentBuilder thymeleaf() {
         return ThymeleafComponentBuilderFactory.thymeleaf();
@@ -5435,7 +5435,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-tika
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TikaComponentBuilderFactory.TikaComponentBuilder tika() {
         return TikaComponentBuilderFactory.tika();
@@ -5448,7 +5448,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-timer
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TimerComponentBuilderFactory.TimerComponentBuilder timer() {
         return TimerComponentBuilderFactory.timer();
@@ -5463,7 +5463,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-twilio
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TwilioComponentBuilderFactory.TwilioComponentBuilder twilio() {
         return TwilioComponentBuilderFactory.twilio();
@@ -5476,7 +5476,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-twitter
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TwitterDirectmessageComponentBuilderFactory.TwitterDirectmessageComponentBuilder twitterDirectmessage() {
         return TwitterDirectmessageComponentBuilderFactory.twitterDirectmessage();
@@ -5489,7 +5489,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-twitter
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TwitterSearchComponentBuilderFactory.TwitterSearchComponentBuilder twitterSearch() {
         return TwitterSearchComponentBuilderFactory.twitterSearch();
@@ -5503,7 +5503,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-twitter
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TwitterTimelineComponentBuilderFactory.TwitterTimelineComponentBuilder twitterTimeline() {
         return TwitterTimelineComponentBuilderFactory.twitterTimeline();
@@ -5517,7 +5517,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-typesafe-ai
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TypesafeAiComponentBuilderFactory.TypesafeAiComponentBuilder typesafeAi() {
         return TypesafeAiComponentBuilderFactory.typesafeAi();
@@ -5531,7 +5531,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-undertow
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static UndertowComponentBuilderFactory.UndertowComponentBuilder undertow() {
         return UndertowComponentBuilderFactory.undertow();
@@ -5545,7 +5545,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.1
      * Maven coordinates: org.apache.camel:camel-validator
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ValidatorComponentBuilderFactory.ValidatorComponentBuilder validator() {
         return ValidatorComponentBuilderFactory.validator();
@@ -5559,7 +5559,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.2
      * Maven coordinates: org.apache.camel:camel-velocity
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static VelocityComponentBuilderFactory.VelocityComponentBuilder velocity() {
         return VelocityComponentBuilderFactory.velocity();
@@ -5572,7 +5572,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-vertx
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static VertxComponentBuilderFactory.VertxComponentBuilder vertx() {
         return VertxComponentBuilderFactory.vertx();
@@ -5585,7 +5585,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-vertx-http
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static VertxHttpComponentBuilderFactory.VertxHttpComponentBuilder vertxHttp() {
         return VertxHttpComponentBuilderFactory.vertxHttp();
@@ -5599,7 +5599,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-vertx-mqtt
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static VertxMqttComponentBuilderFactory.VertxMqttComponentBuilder vertxMqtt() {
         return VertxMqttComponentBuilderFactory.vertxMqtt();
@@ -5613,7 +5613,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-vertx-websocket
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static VertxWebsocketComponentBuilderFactory.VertxWebsocketComponentBuilder vertxWebsocket() {
         return VertxWebsocketComponentBuilderFactory.vertxWebsocket();
@@ -5627,7 +5627,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.4
      * Maven coordinates: org.apache.camel:camel-wasm
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WasmComponentBuilderFactory.WasmComponentBuilder wasm() {
         return WasmComponentBuilderFactory.wasm();
@@ -5640,7 +5640,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-weather
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WeatherComponentBuilderFactory.WeatherComponentBuilder weather() {
         return WeatherComponentBuilderFactory.weather();
@@ -5654,7 +5654,7 @@ public interface ComponentsBuilderFactory {
      * Since: 4.12
      * Maven coordinates: org.apache.camel:camel-weaviate
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WeaviateComponentBuilderFactory.WeaviateComponentBuilder weaviate() {
         return WeaviateComponentBuilderFactory.weaviate();
@@ -5668,7 +5668,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.22
      * Maven coordinates: org.apache.camel:camel-web3j
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Web3jComponentBuilderFactory.Web3jComponentBuilder web3j() {
         return Web3jComponentBuilderFactory.web3j();
@@ -5682,7 +5682,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-webhook
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WebhookComponentBuilderFactory.WebhookComponentBuilder webhook() {
         return WebhookComponentBuilderFactory.webhook();
@@ -5695,7 +5695,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.19
      * Maven coordinates: org.apache.camel:camel-whatsapp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WhatsappComponentBuilderFactory.WhatsappComponentBuilder whatsapp() {
         return WhatsappComponentBuilderFactory.whatsapp();
@@ -5709,7 +5709,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.21
      * Maven coordinates: org.apache.camel:camel-wordpress
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WordpressComponentBuilderFactory.WordpressComponentBuilder wordpress() {
         return WordpressComponentBuilderFactory.wordpress();
@@ -5723,7 +5723,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-workday
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WorkdayComponentBuilderFactory.WorkdayComponentBuilder workday() {
         return WorkdayComponentBuilderFactory.workday();
@@ -5737,7 +5737,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.21
      * Maven coordinates: org.apache.camel:camel-xchange
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XchangeComponentBuilderFactory.XchangeComponentBuilder xchange() {
         return XchangeComponentBuilderFactory.xchange();
@@ -5750,7 +5750,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-xj
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XjComponentBuilderFactory.XjComponentBuilder xj() {
         return XjComponentBuilderFactory.xj();
@@ -5764,7 +5764,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-xmlsecurity
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XmlsecuritySignComponentBuilderFactory.XmlsecuritySignComponentBuilder xmlsecuritySign() {
         return XmlsecuritySignComponentBuilderFactory.xmlsecuritySign();
@@ -5778,7 +5778,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-xmlsecurity
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XmlsecurityVerifyComponentBuilderFactory.XmlsecurityVerifyComponentBuilder xmlsecurityVerify() {
         return XmlsecurityVerifyComponentBuilderFactory.xmlsecurityVerify();
@@ -5792,7 +5792,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-xmpp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XmppComponentBuilderFactory.XmppComponentBuilder xmpp() {
         return XmppComponentBuilderFactory.xmpp();
@@ -5805,7 +5805,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-saxon
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XqueryComponentBuilderFactory.XqueryComponentBuilder xquery() {
         return XqueryComponentBuilderFactory.xquery();
@@ -5818,7 +5818,7 @@ public interface ComponentsBuilderFactory {
      * Since: 1.3
      * Maven coordinates: org.apache.camel:camel-xslt
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XsltComponentBuilderFactory.XsltComponentBuilder xslt() {
         return XsltComponentBuilderFactory.xslt();
@@ -5832,7 +5832,7 @@ public interface ComponentsBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-xslt-saxon
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XsltSaxonComponentBuilderFactory.XsltSaxonComponentBuilder xsltSaxon() {
         return XsltSaxonComponentBuilderFactory.xsltSaxon();
@@ -5846,7 +5846,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-zendesk
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ZendeskComponentBuilderFactory.ZendeskComponentBuilder zendesk() {
         return ZendeskComponentBuilderFactory.zendesk();
@@ -5859,7 +5859,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.9
      * Maven coordinates: org.apache.camel:camel-zookeeper
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ZookeeperComponentBuilderFactory.ZookeeperComponentBuilder zookeeper() {
         return ZookeeperComponentBuilderFactory.zookeeper();
@@ -5874,7 +5874,7 @@ public interface ComponentsBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-zookeeper-master
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ZookeeperMasterComponentBuilderFactory.ZookeeperMasterComponentBuilder zookeeperMaster() {
         return ZookeeperMasterComponentBuilderFactory.zookeeperMaster();

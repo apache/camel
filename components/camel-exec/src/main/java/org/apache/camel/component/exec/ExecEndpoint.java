@@ -136,6 +136,11 @@ public class ExecEndpoint extends DefaultEndpoint {
         return executable;
     }
 
+    /**
+     * The executable to run: a command name, which the operating system looks up in the system path, or the file path
+     * of the executable. The command does not run in a shell, so a shell built-in command such as echo needs the shell
+     * as the executable, for example cmd with args=/C echo hello on Windows.
+     */
     public void setExecutable(String executable) {
         StringHelper.notEmpty(executable, "executable");
         this.executable = executable;
@@ -145,6 +150,11 @@ public class ExecEndpoint extends DefaultEndpoint {
         return args;
     }
 
+    /**
+     * The arguments to pass to the executable, separated by spaces. An argument enclosed in single or double quotes is
+     * kept as one argument, even if it contains spaces, and the quotes are removed. The arguments are passed to the
+     * process as they are: there is no shell, so wildcards, variables and redirections are not expanded.
+     */
     public void setArgs(String args) {
         this.args = args;
     }
@@ -153,6 +163,11 @@ public class ExecEndpoint extends DefaultEndpoint {
         return workingDir;
     }
 
+    /**
+     * The working directory of the command. A relative path is resolved against the working directory of the JVM. When
+     * not set, the command runs in the working directory of the JVM. The execution fails with an ExecException when the
+     * directory does not exist.
+     */
     public void setWorkingDir(String dir) {
         this.workingDir = dir;
     }
@@ -161,6 +176,12 @@ public class ExecEndpoint extends DefaultEndpoint {
         return timeout;
     }
 
+    /**
+     * The timeout, in milliseconds, for the command to finish. When the timeout is reached, the process is destroyed
+     * (Process.destroy()) and the message continues with the exit value of the destroyed process: no exception is
+     * raised unless exitValues is set and does not contain that value. The value must be positive. When not set, there
+     * is no timeout.
+     */
     public void setTimeout(long timeout) {
         if (timeout <= 0) {
             throw new IllegalArgumentException("The timeout must be a positive long!");
@@ -172,6 +193,12 @@ public class ExecEndpoint extends DefaultEndpoint {
         return exitValues;
     }
 
+    /**
+     * Comma-separated list of the exit values that count as success, for example 0,1. When the process exits with
+     * another value, the exchange fails with an ExecException that holds the standard output, the standard error and
+     * the exit value. When not set, the exit value is not checked: the message continues with any exit value, which is
+     * in the CamelExecExitValue header.
+     */
     public void setExitValues(String exitValues) {
         this.exitValues = exitValues;
     }
@@ -180,6 +207,12 @@ public class ExecEndpoint extends DefaultEndpoint {
         return outFile;
     }
 
+    /**
+     * The path of a file, written by the command, whose content is the output of the command: the ExecResult in the
+     * message body then converts to the content of this file instead of the standard output (stdout). A relative path
+     * is resolved against the working directory of the JVM, not against workingDir. The file is read when the body is
+     * converted, and the conversion fails if the file does not exist.
+     */
     public void setOutFile(String outFile) {
         StringHelper.notEmpty(outFile, "outFile");
         this.outFile = outFile;
@@ -189,6 +222,12 @@ public class ExecEndpoint extends DefaultEndpoint {
         return commandExecutor;
     }
 
+    /**
+     * A custom org.apache.camel.component.exec.ExecCommandExecutor that runs the command. When not set, a new default
+     * executor is created for each message: it runs the command with the Apache Commons Exec DefaultExecutor, reads the
+     * standard output and the standard error into memory, and registers a JVM shutdown hook while the command runs, so
+     * that the process is destroyed when the JVM exits.
+     */
     public void setCommandExecutor(ExecCommandExecutor commandExecutor) {
         this.commandExecutor = commandExecutor;
     }
@@ -197,6 +236,10 @@ public class ExecEndpoint extends DefaultEndpoint {
         return binding;
     }
 
+    /**
+     * A custom org.apache.camel.component.exec.ExecBinding that creates the command from the message and the endpoint
+     * options, and writes the ExecResult to the message. The default is DefaultExecBinding.
+     */
     public void setBinding(ExecBinding binding) {
         this.binding = binding;
     }
@@ -205,6 +248,10 @@ public class ExecEndpoint extends DefaultEndpoint {
         return useStderrOnEmptyStdout;
     }
 
+    /**
+     * Whether the ExecResult in the message body converts to the standard error (stderr) of the command when the
+     * command wrote nothing to the standard output (stdout). Has no effect when outFile is set.
+     */
     public void setUseStderrOnEmptyStdout(boolean useStderrOnEmptyStdout) {
         this.useStderrOnEmptyStdout = useStderrOnEmptyStdout;
     }
@@ -213,6 +260,10 @@ public class ExecEndpoint extends DefaultEndpoint {
         return commandLogLevel;
     }
 
+    /**
+     * The logging level of the log lines that show the command before it runs and its exit value after it ran. A
+     * non-zero exit value is also logged at ERROR level, whatever this level is.
+     */
     public void setCommandLogLevel(LoggingLevel commandLogLevel) {
         this.commandLogLevel = commandLogLevel;
     }
@@ -221,6 +272,14 @@ public class ExecEndpoint extends DefaultEndpoint {
         return allowControlHeaders;
     }
 
+    /**
+     * Whether the CamelExecCommandExecutable, CamelExecCommandArgs, CamelExecCommandOutFile,
+     * CamelExecCommandWorkingDir, CamelExecCommandTimeout, CamelExecExitValues, CamelExecUseStderrOnEmptyStdout and
+     * CamelExecCommandLogLevel headers override the matching endpoint options. When false (the default since Camel
+     * 4.20), these headers are ignored and left on the message, and a WARN is logged once per endpoint. When true,
+     * these headers are used and removed from the message. Enable only when the route sets these headers itself, not
+     * when they can come from an untrusted sender.
+     */
     public void setAllowControlHeaders(boolean allowControlHeaders) {
         this.allowControlHeaders = allowControlHeaders;
     }

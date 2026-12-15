@@ -41,7 +41,7 @@ public interface Olingo4ComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-olingo4
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Olingo4ComponentBuilder olingo4() {
         return new Olingo4ComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface Olingo4ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder configuration(org.apache.camel.component.olingo4.Olingo4Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -79,8 +79,8 @@ public interface Olingo4ComponentBuilderFactory {
          * Default: 30000
          * Group: common
          * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectTimeout the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder connectTimeout(int connectTimeout) {
             doSetProperty("connectTimeout", connectTimeout);
@@ -101,8 +101,8 @@ public interface Olingo4ComponentBuilderFactory {
          * Default: application/json;charset=utf-8
          * Group: common
          * 
-         * @param contentType the value to set
-         * @return the dsl builder
+         * &#64;param contentType the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder contentType(java.lang.String contentType) {
             doSetProperty("contentType", contentType);
@@ -123,8 +123,8 @@ public interface Olingo4ComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param filterAlreadySeen the value to set
-         * @return the dsl builder
+         * &#64;param filterAlreadySeen the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder filterAlreadySeen(boolean filterAlreadySeen) {
             doSetProperty("filterAlreadySeen", filterAlreadySeen);
@@ -141,8 +141,8 @@ public interface Olingo4ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param httpHeaders the value to set
-         * @return the dsl builder
+         * &#64;param httpHeaders the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder httpHeaders(java.util.Map<java.lang.String, java.lang.String> httpHeaders) {
             doSetProperty("httpHeaders", httpHeaders);
@@ -159,8 +159,8 @@ public interface Olingo4ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param proxy the value to set
-         * @return the dsl builder
+         * &#64;param proxy the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder proxy(org.apache.http.HttpHost proxy) {
             doSetProperty("proxy", proxy);
@@ -176,8 +176,8 @@ public interface Olingo4ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceUri the value to set
-         * @return the dsl builder
+         * &#64;param serviceUri the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder serviceUri(java.lang.String serviceUri) {
             doSetProperty("serviceUri", serviceUri);
@@ -195,8 +195,8 @@ public interface Olingo4ComponentBuilderFactory {
          * Default: 30000
          * Group: common
          * 
-         * @param socketTimeout the value to set
-         * @return the dsl builder
+         * &#64;param socketTimeout the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder socketTimeout(int socketTimeout) {
             doSetProperty("socketTimeout", socketTimeout);
@@ -223,8 +223,8 @@ public interface Olingo4ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -242,8 +242,8 @@ public interface Olingo4ComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param splitResult the value to set
-         * @return the dsl builder
+         * &#64;param splitResult the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder splitResult(boolean splitResult) {
             doSetProperty("splitResult", splitResult);
@@ -267,8 +267,8 @@ public interface Olingo4ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -289,8 +289,8 @@ public interface Olingo4ComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -308,8 +308,8 @@ public interface Olingo4ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpAsyncClientBuilder the value to set
-         * @return the dsl builder
+         * &#64;param httpAsyncClientBuilder the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder httpAsyncClientBuilder(org.apache.http.impl.nio.client.HttpAsyncClientBuilder httpAsyncClientBuilder) {
             doSetProperty("httpAsyncClientBuilder", httpAsyncClientBuilder);
@@ -327,8 +327,8 @@ public interface Olingo4ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpClientBuilder the value to set
-         * @return the dsl builder
+         * &#64;param httpClientBuilder the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder httpClientBuilder(org.apache.http.impl.client.HttpClientBuilder httpClientBuilder) {
             doSetProperty("httpClientBuilder", httpClientBuilder);
@@ -346,8 +346,8 @@ public interface Olingo4ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -364,8 +364,8 @@ public interface Olingo4ComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default Olingo4ComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

@@ -41,7 +41,7 @@ public interface GoogleVisionComponentBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-google-vision
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleVisionComponentBuilder googleVision() {
         return new GoogleVisionComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface GoogleVisionComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVisionComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface GoogleVisionComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVisionComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

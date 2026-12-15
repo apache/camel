@@ -111,6 +111,11 @@ public class MicrometerComponent extends DefaultComponent {
         return metricsRegistry;
     }
 
+    /**
+     * The Micrometer MeterRegistry to use. If not set, Camel uses the MeterRegistry bean named metricsRegistry or the
+     * only MeterRegistry bean in the registry (a CompositeMeterRegistry is preferred), or else creates a
+     * SimpleMeterRegistry.
+     */
     public void setMetricsRegistry(MeterRegistry metricsRegistry) {
         this.metricsRegistry = metricsRegistry;
     }

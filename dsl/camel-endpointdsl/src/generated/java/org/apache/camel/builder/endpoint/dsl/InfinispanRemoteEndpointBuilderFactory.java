@@ -105,7 +105,7 @@ public interface InfinispanRemoteEndpointBuilderFactory {
         }
         /**
          * To use a custom listener, a subclass of
-         * org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener annotated with the Hot Rod ClientListener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes option is not used then. Not used when queryBuilder is set.
+         * org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener annotated with the Hot Rod &#64;ClientListener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes option is not used then. Not used when queryBuilder is set.
          * 
          * The option is a:
          * <code>org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener</code> type.
@@ -121,7 +121,7 @@ public interface InfinispanRemoteEndpointBuilderFactory {
         }
         /**
          * To use a custom listener, a subclass of
-         * org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener annotated with the Hot Rod ClientListener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes option is not used then. Not used when queryBuilder is set.
+         * org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener annotated with the Hot Rod &#64;ClientListener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes option is not used then. Not used when queryBuilder is set.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener</code> type.

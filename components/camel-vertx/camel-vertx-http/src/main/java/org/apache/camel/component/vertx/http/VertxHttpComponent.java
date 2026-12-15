@@ -314,6 +314,10 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return vertx;
     }
 
+    /**
+     * To use an existing Vert.x instance. When not set, the single Vertx in the registry is used, otherwise the
+     * component creates its own instance and closes it when it stops.
+     */
     public void setVertx(Vertx vertx) {
         this.vertx = vertx;
     }
@@ -322,6 +326,9 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return vertxOptions;
     }
 
+    /**
+     * The options of the Vert.x instance that the component creates, when it does not use an existing one.
+     */
     public void setVertxOptions(VertxOptions vertxOptions) {
         this.vertxOptions = vertxOptions;
     }
@@ -333,6 +340,10 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return vertxHttpBinding;
     }
 
+    /**
+     * A custom VertxHttpBinding that controls how the Camel message is turned into the Vert.x HTTP request, and the
+     * HTTP response into the Camel message. Used by the endpoints that do not set it.
+     */
     public void setVertxHttpBinding(VertxHttpBinding vertxHttpBinding) {
         this.vertxHttpBinding = vertxHttpBinding;
     }
@@ -342,6 +353,10 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Enable usage of global SSL context parameters. Used for https:// addresses only: an http:// address is called
+     * without TLS.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -351,6 +366,12 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return allowJavaSerializedObject;
     }
 
+    /**
+     * Whether to allow Java serialization with the content type application/x-java-serialized-object: a request body
+     * with this content type is sent as a serialized Java object, and a response with this content type is deserialized
+     * into a Java object. This is disabled by default. If you enable this, be aware that Java will deserialize the data
+     * of the response, which can be a security risk.
+     */
     public void setAllowJavaSerializedObject(boolean allowJavaSerializedObject) {
         this.allowJavaSerializedObject = allowJavaSerializedObject;
     }
@@ -359,10 +380,18 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return responsePayloadAsByteArray;
     }
 
+    /**
+     * Whether to set the response body as a byte[]. When false, the body is the io.vertx.core.buffer.Buffer of Vert.x.
+     * Used as the default of the endpoints.
+     */
     public void setResponsePayloadAsByteArray(boolean responsePayloadAsByteArray) {
         this.responsePayloadAsByteArray = responsePayloadAsByteArray;
     }
 
+    /**
+     * The host name of the proxy server. Used by the endpoints that do not set it. The proxy options are not applied
+     * when webClientOptions is set.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -371,6 +400,10 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return proxyHost;
     }
 
+    /**
+     * The port of the proxy server. Used by the endpoints that do not set it. Vert.x uses 3128 when a proxy is
+     * configured without a port.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -379,6 +412,9 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return proxyPort;
     }
 
+    /**
+     * The proxy server username if authentication is required.
+     */
     public void setProxyUsername(String proxyUsername) {
         this.proxyUsername = proxyUsername;
     }
@@ -387,6 +423,9 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return proxyUsername;
     }
 
+    /**
+     * The proxy server password if authentication is required.
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
@@ -395,6 +434,9 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return proxyPassword;
     }
 
+    /**
+     * The type of the proxy server. Used by the endpoints that do not set it. Vert.x uses HTTP when not set.
+     */
     public void setProxyType(ProxyType proxyType) {
         this.proxyType = proxyType;
     }
@@ -403,6 +445,9 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return proxyType;
     }
 
+    /**
+     * The user name to use for basic authentication. Used by the endpoints that do not set it.
+     */
     public void setBasicAuthUsername(String basicAuthUsername) {
         this.basicAuthUsername = basicAuthUsername;
     }
@@ -411,6 +456,9 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return basicAuthUsername;
     }
 
+    /**
+     * The password to use for basic authentication. Used by the endpoints that do not set it.
+     */
     public void setBasicAuthPassword(String basicAuthPassword) {
         this.basicAuthPassword = basicAuthPassword;
     }
@@ -419,6 +467,9 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return basicAuthPassword;
     }
 
+    /**
+     * The bearer token to use for bearer token authentication. Used by the endpoints that do not set it.
+     */
     public void setBearerToken(String bearerToken) {
         this.bearerToken = bearerToken;
     }
@@ -431,6 +482,10 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return sslContextParameters;
     }
 
+    /**
+     * To configure security using SSLContextParameters. Used for https:// addresses only: an http:// address is called
+     * without TLS.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -439,10 +494,19 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         return webClientOptions;
     }
 
+    /**
+     * Custom options of the Vert.x WebClient, used by the endpoints that do not set them. When set, the connectTimeout,
+     * useCompression, tracingPolicy and proxy options are not applied: set them on these options instead.
+     */
     public void setWebClientOptions(WebClientOptions webClientOptions) {
         this.webClientOptions = webClientOptions;
     }
 
+    /**
+     * The tracing policy used by the HTTP client when integrating with observability frameworks such as OpenTelemetry.
+     * If not specified the HTTP client applies a default tracing policy of PROPAGATE. Used by the endpoints that do not
+     * set it. Not applied when webClientOptions is set.
+     */
     public void setTracingPolicy(TracingPolicy tracingPolicy) {
         this.tracingPolicy = tracingPolicy;
     }

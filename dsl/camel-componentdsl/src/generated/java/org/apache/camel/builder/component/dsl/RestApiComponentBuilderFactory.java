@@ -41,7 +41,7 @@ public interface RestApiComponentBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-rest
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RestApiComponentBuilder restApi() {
         return new RestApiComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface RestApiComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default RestApiComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -90,8 +90,8 @@ public interface RestApiComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param consumerComponentName the value to set
-         * @return the dsl builder
+         * &#64;param consumerComponentName the value to set
+         * &#64;return the dsl builder
          */
         default RestApiComponentBuilder consumerComponentName(java.lang.String consumerComponentName) {
             doSetProperty("consumerComponentName", consumerComponentName);
@@ -112,8 +112,8 @@ public interface RestApiComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default RestApiComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

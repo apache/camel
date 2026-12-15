@@ -41,7 +41,7 @@ public interface DatasetTestComponentBuilderFactory {
      * Since: 1.3
      * Maven coordinates: org.apache.camel:camel-dataset
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DatasetTestComponentBuilder datasetTest() {
         return new DatasetTestComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface DatasetTestComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DatasetTestComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -88,8 +88,8 @@ public interface DatasetTestComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param log the value to set
-         * @return the dsl builder
+         * &#64;param log the value to set
+         * &#64;return the dsl builder
          */
         default DatasetTestComponentBuilder log(boolean log) {
             doSetProperty("log", log);
@@ -110,8 +110,8 @@ public interface DatasetTestComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DatasetTestComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -129,8 +129,8 @@ public interface DatasetTestComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param exchangeFormatter the value to set
-         * @return the dsl builder
+         * &#64;param exchangeFormatter the value to set
+         * &#64;return the dsl builder
          */
         default DatasetTestComponentBuilder exchangeFormatter(org.apache.camel.spi.ExchangeFormatter exchangeFormatter) {
             doSetProperty("exchangeFormatter", exchangeFormatter);

@@ -2111,8 +2111,8 @@ public interface CouchbaseEndpointBuilderFactory {
 
         /**
          * The key of the view row, as text: a key that is not a string, such as
-         * the compound key [2024, orders], as its JSON text. Only with
-         * useView=true.
+         * the compound key [2024, &quot;orders&quot;], as its JSON text. Only
+         * with useView=true.
          * 
          * The option is a: {@code String} type.
          * 

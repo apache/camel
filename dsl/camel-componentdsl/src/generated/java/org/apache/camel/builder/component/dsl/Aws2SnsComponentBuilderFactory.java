@@ -39,7 +39,7 @@ public interface Aws2SnsComponentBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-sns
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2SnsComponentBuilder aws2Sns() {
         return new Aws2SnsComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param autoCreateTopic the value to set
-         * @return the dsl builder
+         * &#64;param autoCreateTopic the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder autoCreateTopic(boolean autoCreateTopic) {
             doSetProperty("autoCreateTopic", autoCreateTopic);
@@ -83,8 +83,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param batchEnabled the value to set
-         * @return the dsl builder
+         * &#64;param batchEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder batchEnabled(boolean batchEnabled) {
             doSetProperty("batchEnabled", batchEnabled);
@@ -101,8 +101,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder configuration(org.apache.camel.component.aws2.sns.Sns2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -119,8 +119,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param kmsMasterKeyId the value to set
-         * @return the dsl builder
+         * &#64;param kmsMasterKeyId the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder kmsMasterKeyId(java.lang.String kmsMasterKeyId) {
             doSetProperty("kmsMasterKeyId", kmsMasterKeyId);
@@ -144,8 +144,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -166,8 +166,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: useExchangeId
          * Group: producer
          * 
-         * @param messageDeduplicationIdStrategy the value to set
-         * @return the dsl builder
+         * &#64;param messageDeduplicationIdStrategy the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder messageDeduplicationIdStrategy(java.lang.String messageDeduplicationIdStrategy) {
             doSetProperty("messageDeduplicationIdStrategy", messageDeduplicationIdStrategy);
@@ -186,8 +186,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param messageGroupIdStrategy the value to set
-         * @return the dsl builder
+         * &#64;param messageGroupIdStrategy the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder messageGroupIdStrategy(java.lang.String messageGroupIdStrategy) {
             doSetProperty("messageGroupIdStrategy", messageGroupIdStrategy);
@@ -204,8 +204,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param messageStructure the value to set
-         * @return the dsl builder
+         * &#64;param messageStructure the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder messageStructure(java.lang.String messageStructure) {
             doSetProperty("messageStructure", messageStructure);
@@ -223,8 +223,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -244,8 +244,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param policy the value to set
-         * @return the dsl builder
+         * &#64;param policy the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder policy(java.lang.String policy) {
             doSetProperty("policy", policy);
@@ -261,8 +261,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param queueArn the value to set
-         * @return the dsl builder
+         * &#64;param queueArn the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder queueArn(java.lang.String queueArn) {
             doSetProperty("queueArn", queueArn);
@@ -280,8 +280,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -299,8 +299,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param serverSideEncryptionEnabled the value to set
-         * @return the dsl builder
+         * &#64;param serverSideEncryptionEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder serverSideEncryptionEnabled(boolean serverSideEncryptionEnabled) {
             doSetProperty("serverSideEncryptionEnabled", serverSideEncryptionEnabled);
@@ -317,8 +317,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param subject the value to set
-         * @return the dsl builder
+         * &#64;param subject the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder subject(java.lang.String subject) {
             doSetProperty("subject", subject);
@@ -336,8 +336,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param subscribeSNStoSQS the value to set
-         * @return the dsl builder
+         * &#64;param subscribeSNStoSQS the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder subscribeSNStoSQS(boolean subscribeSNStoSQS) {
             doSetProperty("subscribeSNStoSQS", subscribeSNStoSQS);
@@ -353,8 +353,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -373,8 +373,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param amazonSNSClient the value to set
-         * @return the dsl builder
+         * &#64;param amazonSNSClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder amazonSNSClient(software.amazon.awssdk.services.sns.SnsClient amazonSNSClient) {
             doSetProperty("amazonSNSClient", amazonSNSClient);
@@ -395,8 +395,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -413,8 +413,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -433,8 +433,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -450,8 +450,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -466,8 +466,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -486,8 +486,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -504,8 +504,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -522,8 +522,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -540,8 +540,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -558,8 +558,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -578,8 +578,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -599,8 +599,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -619,8 +619,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -639,8 +639,8 @@ public interface Aws2SnsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SnsComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

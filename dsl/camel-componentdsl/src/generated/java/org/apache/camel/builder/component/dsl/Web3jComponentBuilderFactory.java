@@ -41,7 +41,7 @@ public interface Web3jComponentBuilderFactory {
      * Since: 2.22
      * Maven coordinates: org.apache.camel:camel-web3j
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Web3jComponentBuilder web3j() {
         return new Web3jComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param addresses the value to set
-         * @return the dsl builder
+         * &#64;param addresses the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder addresses(java.lang.String addresses) {
             doSetProperty("addresses", addresses);
@@ -80,8 +80,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder configuration(org.apache.camel.component.web3j.Web3jConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -98,8 +98,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param fromAddress the value to set
-         * @return the dsl builder
+         * &#64;param fromAddress the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder fromAddress(java.lang.String fromAddress) {
             doSetProperty("fromAddress", fromAddress);
@@ -119,8 +119,8 @@ public interface Web3jComponentBuilderFactory {
          * Default: latest
          * Group: common
          * 
-         * @param fromBlock the value to set
-         * @return the dsl builder
+         * &#64;param fromBlock the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder fromBlock(java.lang.String fromBlock) {
             doSetProperty("fromBlock", fromBlock);
@@ -139,8 +139,8 @@ public interface Web3jComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param fullTransactionObjects the value to set
-         * @return the dsl builder
+         * &#64;param fullTransactionObjects the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder fullTransactionObjects(boolean fullTransactionObjects) {
             doSetProperty("fullTransactionObjects", fullTransactionObjects);
@@ -156,8 +156,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param gasLimit the value to set
-         * @return the dsl builder
+         * &#64;param gasLimit the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder gasLimit(java.math.BigInteger gasLimit) {
             doSetProperty("gasLimit", gasLimit);
@@ -179,8 +179,8 @@ public interface Web3jComponentBuilderFactory {
          * Default: transaction
          * Group: common
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder operation(java.lang.String operation) {
             doSetProperty("operation", operation);
@@ -196,8 +196,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param privateFor the value to set
-         * @return the dsl builder
+         * &#64;param privateFor the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder privateFor(java.lang.String privateFor) {
             doSetProperty("privateFor", privateFor);
@@ -216,8 +216,8 @@ public interface Web3jComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param quorumAPI the value to set
-         * @return the dsl builder
+         * &#64;param quorumAPI the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder quorumAPI(boolean quorumAPI) {
             doSetProperty("quorumAPI", quorumAPI);
@@ -234,8 +234,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param toAddress the value to set
-         * @return the dsl builder
+         * &#64;param toAddress the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder toAddress(java.lang.String toAddress) {
             doSetProperty("toAddress", toAddress);
@@ -255,8 +255,8 @@ public interface Web3jComponentBuilderFactory {
          * Default: latest
          * Group: common
          * 
-         * @param toBlock the value to set
-         * @return the dsl builder
+         * &#64;param toBlock the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder toBlock(java.lang.String toBlock) {
             doSetProperty("toBlock", toBlock);
@@ -275,8 +275,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param topics the value to set
-         * @return the dsl builder
+         * &#64;param topics the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder topics(java.lang.String topics) {
             doSetProperty("topics", topics);
@@ -295,8 +295,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param web3j the value to set
-         * @return the dsl builder
+         * &#64;param web3j the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder web3j(org.web3j.protocol.Web3j web3j) {
             doSetProperty("web3j", web3j);
@@ -323,8 +323,8 @@ public interface Web3jComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -341,8 +341,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param address the value to set
-         * @return the dsl builder
+         * &#64;param address the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder address(java.lang.String address) {
             doSetProperty("address", address);
@@ -365,8 +365,8 @@ public interface Web3jComponentBuilderFactory {
          * Default: latest
          * Group: producer
          * 
-         * @param atBlock the value to set
-         * @return the dsl builder
+         * &#64;param atBlock the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder atBlock(java.lang.String atBlock) {
             doSetProperty("atBlock", atBlock);
@@ -384,8 +384,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param blockHash the value to set
-         * @return the dsl builder
+         * &#64;param blockHash the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder blockHash(java.lang.String blockHash) {
             doSetProperty("blockHash", blockHash);
@@ -400,8 +400,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -420,8 +420,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param data the value to set
-         * @return the dsl builder
+         * &#64;param data the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder data(java.lang.String data) {
             doSetProperty("data", data);
@@ -436,8 +436,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param databaseName the value to set
-         * @return the dsl builder
+         * &#64;param databaseName the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder databaseName(java.lang.String databaseName) {
             doSetProperty("databaseName", databaseName);
@@ -453,8 +453,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param filterId the value to set
-         * @return the dsl builder
+         * &#64;param filterId the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder filterId(java.math.BigInteger filterId) {
             doSetProperty("filterId", filterId);
@@ -469,8 +469,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param gasPrice the value to set
-         * @return the dsl builder
+         * &#64;param gasPrice the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder gasPrice(java.math.BigInteger gasPrice) {
             doSetProperty("gasPrice", gasPrice);
@@ -485,8 +485,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param hashrate the value to set
-         * @return the dsl builder
+         * &#64;param hashrate the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder hashrate(java.lang.String hashrate) {
             doSetProperty("hashrate", hashrate);
@@ -501,8 +501,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param headerPowHash the value to set
-         * @return the dsl builder
+         * &#64;param headerPowHash the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder headerPowHash(java.lang.String headerPowHash) {
             doSetProperty("headerPowHash", headerPowHash);
@@ -520,8 +520,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param index the value to set
-         * @return the dsl builder
+         * &#64;param index the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder index(java.math.BigInteger index) {
             doSetProperty("index", index);
@@ -536,8 +536,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keyName the value to set
-         * @return the dsl builder
+         * &#64;param keyName the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder keyName(java.lang.String keyName) {
             doSetProperty("keyName", keyName);
@@ -561,8 +561,8 @@ public interface Web3jComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -576,8 +576,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param mixDigest the value to set
-         * @return the dsl builder
+         * &#64;param mixDigest the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder mixDigest(java.lang.String mixDigest) {
             doSetProperty("mixDigest", mixDigest);
@@ -595,8 +595,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param nonce the value to set
-         * @return the dsl builder
+         * &#64;param nonce the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder nonce(java.lang.String nonce) {
             doSetProperty("nonce", nonce);
@@ -611,8 +611,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param position the value to set
-         * @return the dsl builder
+         * &#64;param position the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder position(java.math.BigInteger position) {
             doSetProperty("position", position);
@@ -626,8 +626,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param priority the value to set
-         * @return the dsl builder
+         * &#64;param priority the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder priority(java.math.BigInteger priority) {
             doSetProperty("priority", priority);
@@ -643,8 +643,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param sha3HashOfDataToSign the value to set
-         * @return the dsl builder
+         * &#64;param sha3HashOfDataToSign the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder sha3HashOfDataToSign(java.lang.String sha3HashOfDataToSign) {
             doSetProperty("sha3HashOfDataToSign", sha3HashOfDataToSign);
@@ -659,8 +659,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param signedTransactionData the value to set
-         * @return the dsl builder
+         * &#64;param signedTransactionData the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder signedTransactionData(java.lang.String signedTransactionData) {
             doSetProperty("signedTransactionData", signedTransactionData);
@@ -675,8 +675,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param sourceCode the value to set
-         * @return the dsl builder
+         * &#64;param sourceCode the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder sourceCode(java.lang.String sourceCode) {
             doSetProperty("sourceCode", sourceCode);
@@ -691,8 +691,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param transactionHash the value to set
-         * @return the dsl builder
+         * &#64;param transactionHash the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder transactionHash(java.lang.String transactionHash) {
             doSetProperty("transactionHash", transactionHash);
@@ -707,8 +707,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param ttl the value to set
-         * @return the dsl builder
+         * &#64;param ttl the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder ttl(java.math.BigInteger ttl) {
             doSetProperty("ttl", ttl);
@@ -723,8 +723,8 @@ public interface Web3jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param value the value to set
-         * @return the dsl builder
+         * &#64;param value the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder value(java.math.BigInteger value) {
             doSetProperty("value", value);
@@ -745,8 +745,8 @@ public interface Web3jComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Web3jComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

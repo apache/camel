@@ -371,6 +371,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return connectionFactory;
     }
 
+    /**
+     * The Spring AMQP ConnectionFactory to connect to RabbitMQ with, such as a CachingConnectionFactory. It must be set
+     * on the component or the endpoint; the component uses the single ConnectionFactory in the registry when there is
+     * one.
+     */
     public void setConnectionFactory(ConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
     }
@@ -379,6 +384,12 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return queues;
     }
 
+    /**
+     * The names of the queues, separated by comma. The consumer consumes from them, and auto-declare declares them and
+     * binds them to the exchange. The producer sends to the exchange, not to the queues: it only declares them, with
+     * autoDeclareProducer. A polling consumer (pollEnrich) receives from a single queue. Without queues, the consumer
+     * consumes a queue with a generated name (spring.gen-...), which autoDeclare declares.
+     */
     public void setQueues(String queues) {
         this.queues = queues;
     }
@@ -387,6 +398,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return autoStartup;
     }
 
+    /**
+     * Whether the consumer starts its listener container, and so consumes messages, when it starts. If false, the
+     * listener container is started later, when the consumer is resumed.
+     */
     public void setAutoStartup(boolean autoStartup) {
         this.autoStartup = autoStartup;
     }
@@ -395,6 +410,13 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return autoDeclare;
     }
 
+    /**
+     * Whether the consumer declares the exchange (of the exchangeType), its queues and their bindings to the exchange
+     * with the routing key, and the dead letter exchange and queue when they are configured, when it starts, and again
+     * on every new connection of the connection factory (except with a CachingConnectionFactory in CONNECTION cache
+     * mode). The exchange and the queues are durable and not auto-delete, unless the args option says otherwise. The
+     * amqpAdmin of the component declares them, else a RabbitAdmin that Camel creates.
+     */
     public void setAutoDeclare(boolean autoDeclare) {
         this.autoDeclare = autoDeclare;
     }
@@ -403,6 +425,12 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return autoDeclareProducer;
     }
 
+    /**
+     * Whether the producer declares the exchange, the queues and their bindings, and the dead letter exchange and queue
+     * when they are configured, when it starts, as autoDeclare does for the consumer. Without the queues option, it
+     * declares a durable queue with a generated name: use skipDeclareQueue and skipBindQueue to declare the exchange
+     * only.
+     */
     public void setAutoDeclareProducer(boolean autoDeclareProducer) {
         this.autoDeclareProducer = autoDeclareProducer;
     }
@@ -411,6 +439,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return skipDeclareExchange;
     }
 
+    /**
+     * Whether auto-declare (autoDeclare, autoDeclareProducer) skips declaring the exchange and declares only the queues
+     * and their bindings, for an exchange that exists already.
+     */
     public void setSkipDeclareExchange(boolean skipDeclareExchange) {
         this.skipDeclareExchange = skipDeclareExchange;
     }
@@ -419,6 +451,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return skipDeclareQueue;
     }
 
+    /**
+     * Whether auto-declare (autoDeclare, autoDeclareProducer) skips declaring the queues, for queues that exist
+     * already. They are still bound to the exchange, unless skipBindQueue is true.
+     */
     public void setSkipDeclareQueue(boolean skipDeclareQueue) {
         this.skipDeclareQueue = skipDeclareQueue;
     }
@@ -427,6 +463,9 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return skipBindQueue;
     }
 
+    /**
+     * Whether auto-declare (autoDeclare, autoDeclareProducer) skips binding the queues to the exchange.
+     */
     public void setSkipBindQueue(boolean skipBindQueue) {
         this.skipBindQueue = skipBindQueue;
     }
@@ -435,6 +474,14 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return asyncConsumer;
     }
 
+    /**
+     * Whether the consumer processes the exchange asynchronously, with the asynchronous routing engine. When the route
+     * continues on another thread, the listener container then takes the next message while the previous one is still
+     * being processed, so the messages may be processed out of order, and it acknowledges the message (acknowledgeMode
+     * AUTO) before its processing is done, so that a failure is not retried or rejected but handled by the exception
+     * handler of the consumer. If false (the default), the exchange is fully processed before the next message is
+     * taken.
+     */
     public void setAsyncConsumer(boolean asyncConsumer) {
         this.asyncConsumer = asyncConsumer;
     }
@@ -443,6 +490,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return routingKey;
     }
 
+    /**
+     * The routing key. The producer sends the messages with it, unless the CamelSpringRabbitmqRoutingOverrideKey header
+     * is set, and auto-declare binds the queues to the exchange with it. With the default exchange, it is the name of
+     * the queue to send to. The default is empty, which suits a fanout or headers exchange.
+     */
     public void setRoutingKey(String routingKey) {
         this.routingKey = routingKey;
     }
@@ -451,6 +503,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return testConnectionOnStartup;
     }
 
+    /**
+     * Whether the consumers and producers test the connection to RabbitMQ when they start, by opening a connection with
+     * the connection factory: if that fails, the start fails, so that Camel does not start without a connection to
+     * RabbitMQ. Without it, a consumer starts while RabbitMQ is not available and keeps trying to connect.
+     */
     public void setTestConnectionOnStartup(boolean testConnectionOnStartup) {
         this.testConnectionOnStartup = testConnectionOnStartup;
     }
@@ -459,6 +516,13 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return messageConverter;
     }
 
+    /**
+     * A custom Spring AMQP MessageConverter that converts the message body to and from the body of a RabbitMQ message
+     * (org.springframework.amqp.core.Message). The default converter turns a received message with a text content type
+     * into a String, decoded with its content encoding, and any other message into a byte array; it sends a String as
+     * text, converts any other body to a byte array with the type converters, and never serializes or deserializes Java
+     * objects.
+     */
     public void setMessageConverter(MessageConverter messageConverter) {
         this.messageConverter = messageConverter;
     }
@@ -467,6 +531,12 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return messagePropertiesConverter;
     }
 
+    /**
+     * A custom MessagePropertiesConverter of this component that maps the Camel message headers to and from the
+     * MessageProperties of a RabbitMQ message (org.springframework.amqp.core.MessageProperties). The default maps the
+     * CamelSpringRabbitmq headers to the message properties, and the other headers that the header filter strategy
+     * allows to the headers of the RabbitMQ message.
+     */
     public void setMessagePropertiesConverter(MessagePropertiesConverter messagePropertiesConverter) {
         this.messagePropertiesConverter = messagePropertiesConverter;
     }
@@ -475,6 +545,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return exchangeType;
     }
 
+    /**
+     * The type of the exchange that auto-declare (autoDeclare, autoDeclareProducer) declares: direct, fanout, headers
+     * or topic.
+     */
     public void setExchangeType(String exchangeType) {
         this.exchangeType = exchangeType;
     }
@@ -483,6 +557,14 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return args;
     }
 
+    /**
+     * The arguments of the elements that are auto-declared and of the consumers, each with the prefix of its element:
+     * arg.exchange., arg.queue. and arg.binding. for the exchange, the queues and their bindings; arg.dlq.exchange.,
+     * arg.dlq.queue. and arg.dlq.binding. for the dead letter exchange, queue and binding; and arg.consumer. for the
+     * consumer arguments of basic.consume. The keys durable and autoDelete of the exchange, and durable, autoDelete and
+     * exclusive of a queue, set these flags (durable is true by default, the others false); the other keys are sent as
+     * arguments, such as arg.queue.x-message-ttl=60000 for a message TTL of 60 seconds.
+     */
     public void setArgs(Map<String, Object> args) {
         this.args = args;
     }
@@ -491,6 +573,13 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return acknowledgeMode;
     }
 
+    /**
+     * How the listener container acknowledges the messages. AUTO (the default) acknowledges a message when the route
+     * processed it, and when the route failed after the retries, rejects or drops it (see rejectAndDontRequeue). MANUAL
+     * leaves it to the route, which acknowledges with basicAck on the Channel of the CamelSpringRabbitmqChannel
+     * exchange property and the CamelSpringRabbitmqDeliveryTag header. NONE consumes with auto-ack: RabbitMQ considers
+     * each message acknowledged as soon as it delivers it.
+     */
     public void setAcknowledgeMode(AcknowledgeMode acknowledgeMode) {
         this.acknowledgeMode = acknowledgeMode;
     }
@@ -499,6 +588,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return exclusive;
     }
 
+    /**
+     * Whether the consumers are exclusive (the exclusive flag of basic.consume): RabbitMQ then lets no other consumer
+     * consume from the queue. Requires concurrentConsumers 1. For an exclusive queue, use arg.queue.exclusive=true
+     * instead.
+     */
     public void setExclusive(boolean exclusive) {
         this.exclusive = exclusive;
     }
@@ -507,6 +601,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return noLocal;
     }
 
+    /**
+     * Whether the consumers are no-local (the no-local flag of basic.consume), so that they do not receive the messages
+     * published on the same connection. RabbitMQ does not implement this flag and ignores it.
+     */
     public void setNoLocal(boolean noLocal) {
         this.noLocal = noLocal;
     }
@@ -515,6 +613,12 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return deadLetterExchange;
     }
 
+    /**
+     * The name of the dead letter exchange. Auto-declare (autoDeclare, autoDeclareProducer) declares it, of the
+     * deadLetterExchangeType, and declares the queues with it as their x-dead-letter-exchange argument, so that
+     * RabbitMQ dead-letters to it the messages that are rejected without requeue (see rejectAndDontRequeue) or that
+     * expire. Without auto-declare, this option is not used.
+     */
     public void setDeadLetterExchange(String deadLetterExchange) {
         this.deadLetterExchange = deadLetterExchange;
     }
@@ -523,6 +627,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return deadLetterQueue;
     }
 
+    /**
+     * The name of the dead letter queue, which auto-declare declares as a durable queue and binds to the
+     * deadLetterExchange with the deadLetterRoutingKey. Only used together with deadLetterExchange.
+     */
     public void setDeadLetterQueue(String deadLetterQueue) {
         this.deadLetterQueue = deadLetterQueue;
     }
@@ -531,6 +639,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return deadLetterRoutingKey;
     }
 
+    /**
+     * The routing key for the dead letter exchange (the x-dead-letter-routing-key of the consumer queue). An
+     * auto-declared deadLetterQueue is bound to the dead letter exchange with this routing key: it is required for a
+     * direct or topic dead letter exchange, and not needed for a fanout or headers one.
+     */
     public void setDeadLetterRoutingKey(String deadLetterRoutingKey) {
         this.deadLetterRoutingKey = deadLetterRoutingKey;
     }
@@ -539,6 +652,9 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return deadLetterExchangeType;
     }
 
+    /**
+     * The type of the dead letter exchange that auto-declare declares: direct, fanout, headers or topic.
+     */
     public void setDeadLetterExchangeType(String deadLetterExchangeType) {
         this.deadLetterExchangeType = deadLetterExchangeType;
     }
@@ -547,6 +663,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return disableReplyTo;
     }
 
+    /**
+     * Whether to ignore the reply-to of the messages. The consumer then sends no reply to a message that has a
+     * reply-to, for example because another part of the route sends the reply. The producer then sends an InOut
+     * exchange as InOnly, without waiting for a reply.
+     */
     public void setDisableReplyTo(boolean disableReplyTo) {
         this.disableReplyTo = disableReplyTo;
     }
@@ -555,6 +676,12 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return replyTimeout;
     }
 
+    /**
+     * The time in milliseconds that the producer waits for the reply to a request/reply (InOut) message, which it
+     * receives with RabbitMQ direct reply-to. When no reply arrives in time, the exchange fails with an
+     * AmqpReplyTimeoutException. 0 or a negative value waits forever: beware that every reply that never arrives then
+     * leaks memory.
+     */
     public void setReplyTimeout(long replyTimeout) {
         this.replyTimeout = replyTimeout;
     }
@@ -563,6 +690,12 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return confirmTimeout;
     }
 
+    /**
+     * The time in milliseconds that the producer waits for RabbitMQ to confirm a message sent InOnly, when it waits for
+     * publisher confirms (see confirm). When no confirm arrives in time, the exchange fails with an
+     * AmqpTimeoutException; a message that RabbitMQ negatively acknowledges fails too. 0 or a negative value waits
+     * forever.
+     */
     public void setConfirmTimeout(long confirmTimeout) {
         this.confirmTimeout = confirmTimeout;
     }
@@ -571,6 +704,12 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return confirm;
     }
 
+    /**
+     * Whether the producer waits for RabbitMQ to confirm each message sent InOnly (publisher confirms), up to the
+     * confirmTimeout: auto waits when the connection factory has publisher confirms (simple or correlated), enabled
+     * always waits and needs a connection factory with publisher confirms, and disabled never waits. A message sent
+     * InOut is not confirmed.
+     */
     public void setConfirm(String confirm) {
         this.confirm = confirm;
     }
@@ -579,6 +718,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return usePublisherConnection;
     }
 
+    /**
+     * Whether to send the messages on the publisher connection of the connection factory, a separate connection from
+     * the one of the consumers, so that a publisher that RabbitMQ blocks does not block the consumers. The consumer
+     * sends its replies this way too.
+     */
     public void setUsePublisherConnection(boolean usePublisherConnection) {
         this.usePublisherConnection = usePublisherConnection;
     }
@@ -587,6 +731,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return allowNullBody;
     }
 
+    /**
+     * Whether to allow sending a message with a null body, which is then sent with an empty body. If false, the default
+     * message converter fails to send a null body with a MessageConversionException.
+     */
     public void setAllowNullBody(boolean allowNullBody) {
         this.allowNullBody = allowNullBody;
     }
@@ -595,6 +743,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return synchronous;
     }
 
+    /**
+     * Whether the consumer processes each exchange synchronously, also when asyncConsumer is enabled. The producer does
+     * not use this option.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
@@ -603,6 +755,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return prefetchCount;
     }
 
+    /**
+     * The prefetch count (basic.qos) of each consumer: how many unacknowledged messages RabbitMQ sends to a consumer at
+     * a time. A high value improves throughput; after a reconnect, up to this many messages per consumer may be
+     * delivered again. Not used with acknowledgeMode NONE. The default is the prefetchCount of the component, 250.
+     */
     public void setPrefetchCount(Integer prefetchCount) {
         this.prefetchCount = prefetchCount;
     }
@@ -611,6 +768,12 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return messageListenerContainerType;
     }
 
+    /**
+     * The type of the Spring AMQP listener container: DMLC (DirectMessageListenerContainer) calls the route on a thread
+     * of the RabbitMQ client, with concurrentConsumers consumers per queue; SMLC (SimpleMessageListenerContainer) calls
+     * it on its own consumer threads, each consuming from all the queues, and can add consumers up to
+     * maxConcurrentConsumers.
+     */
     public void setMessageListenerContainerType(String messageListenerContainerType) {
         this.messageListenerContainerType = messageListenerContainerType;
     }
@@ -619,6 +782,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return concurrentConsumers;
     }
 
+    /**
+     * The number of consumers: with DMLC, the consumers per queue; with SMLC, the consumers that each consume from all
+     * the queues. With more than one consumer, the messages are not processed in order. The default is the
+     * concurrentConsumers of the component, 1.
+     */
     public void setConcurrentConsumers(Integer concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -627,6 +795,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return maxConcurrentConsumers;
     }
 
+    /**
+     * The maximum number of consumers, up to which a SimpleMessageListenerContainer (SMLC) adds consumers when the load
+     * increases. Not used with DMLC. If not set, the number of consumers stays at concurrentConsumers.
+     */
     public void setMaxConcurrentConsumers(Integer maxConcurrentConsumers) {
         this.maxConcurrentConsumers = maxConcurrentConsumers;
     }
@@ -635,6 +807,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return retry;
     }
 
+    /**
+     * A custom StatelessRetryOperationsInterceptor, such as one built with RetryInterceptorBuilder.stateless(), that
+     * the listener container uses to retry a message that the route failed to process. When it is set,
+     * maximumRetryAttempts, retryDelay and rejectAndDontRequeue are not used.
+     */
     public void setRetry(StatelessRetryOperationsInterceptor retry) {
         this.retry = retry;
     }
@@ -643,6 +820,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return maximumRetryAttempts;
     }
 
+    /**
+     * How many times the consumer retries a message that the route failed to process. The retries run in the listener
+     * container, without a redelivery by RabbitMQ. The first try is not counted, so 5 means up to 6 tries; 0 or less
+     * means no retry. After the last try, rejectAndDontRequeue decides what happens to the message.
+     */
     public void setMaximumRetryAttempts(int maximumRetryAttempts) {
         this.maximumRetryAttempts = maximumRetryAttempts;
     }
@@ -651,6 +833,11 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return retryDelay;
     }
 
+    /**
+     * The delay in milliseconds between the retries of a message that the route failed to process (see
+     * maximumRetryAttempts), the same for every retry. A value of 0 or less does not remove the delay: the default
+     * delay of Spring, 1000 milliseconds, is used then.
+     */
     public void setRetryDelay(int retryDelay) {
         this.retryDelay = retryDelay;
     }
@@ -659,6 +846,12 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         return rejectAndDontRequeue;
     }
 
+    /**
+     * What the consumer does with a message that the route still failed to process after the retries. If true, it
+     * rejects the message without requeue, so that RabbitMQ dead-letters it when the queue has a dead letter exchange
+     * (see deadLetterExchange), and discards it otherwise. If false, Spring AMQP logs and drops the message: it is
+     * acknowledged (with acknowledgeMode AUTO), not requeued.
+     */
     public void setRejectAndDontRequeue(boolean rejectAndDontRequeue) {
         this.rejectAndDontRequeue = rejectAndDontRequeue;
     }

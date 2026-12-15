@@ -52,6 +52,10 @@ public class WatsonxDataComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints share. Each endpoint starts from a copy of it, and its URI options override
+     * the copied values.
+     */
     public void setConfiguration(WatsonxDataConfiguration configuration) {
         this.configuration = configuration;
     }

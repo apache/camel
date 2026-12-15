@@ -41,7 +41,7 @@ public interface HashicorpVaultComponentBuilderFactory {
      * Since: 3.18
      * Maven coordinates: org.apache.camel:camel-hashicorp-vault
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HashicorpVaultComponentBuilder hashicorpVault() {
         return new HashicorpVaultComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface HashicorpVaultComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HashicorpVaultComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface HashicorpVaultComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HashicorpVaultComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -109,8 +109,8 @@ public interface HashicorpVaultComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default HashicorpVaultComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

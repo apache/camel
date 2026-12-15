@@ -41,7 +41,7 @@ public interface PqcComponentBuilderFactory {
      * Since: 4.12
      * Maven coordinates: org.apache.camel:camel-pqc
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PqcComponentBuilder pqc() {
         return new PqcComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder configuration(org.apache.camel.component.pqc.PQCConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -85,8 +85,8 @@ public interface PqcComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -102,8 +102,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder operation(org.apache.camel.component.pqc.PQCOperations operation) {
             doSetProperty("operation", operation);
@@ -124,8 +124,8 @@ public interface PqcComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -143,8 +143,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param classicalKEMAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param classicalKEMAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder classicalKEMAlgorithm(java.lang.String classicalKEMAlgorithm) {
             doSetProperty("classicalKEMAlgorithm", classicalKEMAlgorithm);
@@ -161,8 +161,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param classicalKeyAgreement the value to set
-         * @return the dsl builder
+         * &#64;param classicalKeyAgreement the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder classicalKeyAgreement(javax.crypto.KeyAgreement classicalKeyAgreement) {
             doSetProperty("classicalKeyAgreement", classicalKeyAgreement);
@@ -178,8 +178,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param classicalKeyPair the value to set
-         * @return the dsl builder
+         * &#64;param classicalKeyPair the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder classicalKeyPair(java.security.KeyPair classicalKeyPair) {
             doSetProperty("classicalKeyPair", classicalKeyPair);
@@ -199,8 +199,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param classicalSignatureAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param classicalSignatureAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder classicalSignatureAlgorithm(java.lang.String classicalSignatureAlgorithm) {
             doSetProperty("classicalSignatureAlgorithm", classicalSignatureAlgorithm);
@@ -217,8 +217,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param classicalSigner the value to set
-         * @return the dsl builder
+         * &#64;param classicalSigner the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder classicalSigner(java.security.Signature classicalSigner) {
             doSetProperty("classicalSigner", classicalSigner);
@@ -236,8 +236,8 @@ public interface PqcComponentBuilderFactory {
          * Default: HKDF-SHA256
          * Group: advanced
          * 
-         * @param hybridKdfAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param hybridKdfAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder hybridKdfAlgorithm(java.lang.String hybridKdfAlgorithm) {
             doSetProperty("hybridKdfAlgorithm", hybridKdfAlgorithm);
@@ -256,8 +256,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param keyEncapsulationAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param keyEncapsulationAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder keyEncapsulationAlgorithm(java.lang.String keyEncapsulationAlgorithm) {
             doSetProperty("keyEncapsulationAlgorithm", keyEncapsulationAlgorithm);
@@ -275,8 +275,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param keyGenerator the value to set
-         * @return the dsl builder
+         * &#64;param keyGenerator the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder keyGenerator(javax.crypto.KeyGenerator keyGenerator) {
             doSetProperty("keyGenerator", keyGenerator);
@@ -296,8 +296,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param keyLifecycleManager the value to set
-         * @return the dsl builder
+         * &#64;param keyLifecycleManager the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder keyLifecycleManager(org.apache.camel.component.pqc.lifecycle.KeyLifecycleManager keyLifecycleManager) {
             doSetProperty("keyLifecycleManager", keyLifecycleManager);
@@ -317,8 +317,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param keyPair the value to set
-         * @return the dsl builder
+         * &#64;param keyPair the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder keyPair(java.security.KeyPair keyPair) {
             doSetProperty("keyPair", keyPair);
@@ -335,8 +335,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param keyPairAlias the value to set
-         * @return the dsl builder
+         * &#64;param keyPairAlias the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder keyPairAlias(java.lang.String keyPairAlias) {
             doSetProperty("keyPairAlias", keyPairAlias);
@@ -354,8 +354,8 @@ public interface PqcComponentBuilderFactory {
          * Default: 3600000
          * Group: advanced
          * 
-         * @param keyRotationCheckInterval the value to set
-         * @return the dsl builder
+         * &#64;param keyRotationCheckInterval the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder keyRotationCheckInterval(long keyRotationCheckInterval) {
             doSetProperty("keyRotationCheckInterval", keyRotationCheckInterval);
@@ -371,8 +371,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param keyRotationMaxAge the value to set
-         * @return the dsl builder
+         * &#64;param keyRotationMaxAge the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder keyRotationMaxAge(long keyRotationMaxAge) {
             doSetProperty("keyRotationMaxAge", keyRotationMaxAge);
@@ -389,8 +389,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param keyRotationMaxUsage the value to set
-         * @return the dsl builder
+         * &#64;param keyRotationMaxUsage the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder keyRotationMaxUsage(long keyRotationMaxUsage) {
             doSetProperty("keyRotationMaxUsage", keyRotationMaxUsage);
@@ -412,8 +412,8 @@ public interface PqcComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param keyRotationSchedulerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param keyRotationSchedulerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder keyRotationSchedulerEnabled(boolean keyRotationSchedulerEnabled) {
             doSetProperty("keyRotationSchedulerEnabled", keyRotationSchedulerEnabled);
@@ -433,8 +433,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param keyStore the value to set
-         * @return the dsl builder
+         * &#64;param keyStore the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder keyStore(java.security.KeyStore keyStore) {
             doSetProperty("keyStore", keyStore);
@@ -449,8 +449,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param keyStorePassword the value to set
-         * @return the dsl builder
+         * &#64;param keyStorePassword the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder keyStorePassword(java.lang.String keyStorePassword) {
             doSetProperty("keyStorePassword", keyStorePassword);
@@ -473,8 +473,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param parameterSpec the value to set
-         * @return the dsl builder
+         * &#64;param parameterSpec the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder parameterSpec(java.lang.String parameterSpec) {
             doSetProperty("parameterSpec", parameterSpec);
@@ -493,8 +493,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param signatureAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param signatureAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder signatureAlgorithm(java.lang.String signatureAlgorithm) {
             doSetProperty("signatureAlgorithm", signatureAlgorithm);
@@ -512,8 +512,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param signer the value to set
-         * @return the dsl builder
+         * &#64;param signer the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder signer(java.security.Signature signer) {
             doSetProperty("signer", signer);
@@ -535,8 +535,8 @@ public interface PqcComponentBuilderFactory {
          * Default: 0.1
          * Group: advanced
          * 
-         * @param statefulKeyWarningThreshold the value to set
-         * @return the dsl builder
+         * &#64;param statefulKeyWarningThreshold the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder statefulKeyWarningThreshold(double statefulKeyWarningThreshold) {
             doSetProperty("statefulKeyWarningThreshold", statefulKeyWarningThreshold);
@@ -555,8 +555,8 @@ public interface PqcComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param storeExtractedSecretKeyAsHeader the value to set
-         * @return the dsl builder
+         * &#64;param storeExtractedSecretKeyAsHeader the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder storeExtractedSecretKeyAsHeader(boolean storeExtractedSecretKeyAsHeader) {
             doSetProperty("storeExtractedSecretKeyAsHeader", storeExtractedSecretKeyAsHeader);
@@ -577,8 +577,8 @@ public interface PqcComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param strictKeyLifecycle the value to set
-         * @return the dsl builder
+         * &#64;param strictKeyLifecycle the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder strictKeyLifecycle(boolean strictKeyLifecycle) {
             doSetProperty("strictKeyLifecycle", strictKeyLifecycle);
@@ -594,8 +594,8 @@ public interface PqcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param symmetricKeyAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param symmetricKeyAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder symmetricKeyAlgorithm(java.lang.String symmetricKeyAlgorithm) {
             doSetProperty("symmetricKeyAlgorithm", symmetricKeyAlgorithm);
@@ -616,8 +616,8 @@ public interface PqcComponentBuilderFactory {
          * Default: 256
          * Group: advanced
          * 
-         * @param symmetricKeyLength the value to set
-         * @return the dsl builder
+         * &#64;param symmetricKeyLength the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder symmetricKeyLength(int symmetricKeyLength) {
             doSetProperty("symmetricKeyLength", symmetricKeyLength);
@@ -634,8 +634,8 @@ public interface PqcComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -654,8 +654,8 @@ public interface PqcComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -676,8 +676,8 @@ public interface PqcComponentBuilderFactory {
          * Default: false
          * Group: security (advanced)
          * 
-         * @param allowSharedStatefulKey the value to set
-         * @return the dsl builder
+         * &#64;param allowSharedStatefulKey the value to set
+         * &#64;return the dsl builder
          */
         default PqcComponentBuilder allowSharedStatefulKey(boolean allowSharedStatefulKey) {
             doSetProperty("allowSharedStatefulKey", allowSharedStatefulKey);

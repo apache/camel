@@ -24,21 +24,43 @@ import org.apache.camel.spi.Metadata;
 public final class MicrometerConstants {
 
     public static final String HEADER_PREFIX = "CamelMetrics";
+    /**
+     * The timer action, start or stop, which overrides the action option.
+     */
     @Metadata(description = "The timer action, start or stop, which overrides the action option.",
               javaType = "org.apache.camel.component.micrometer.MicrometerTimerAction")
     public static final String HEADER_TIMER_ACTION = HEADER_PREFIX + "TimerAction";
+    /**
+     * The value to record in the distribution summary, which overrides the value option.
+     */
     @Metadata(description = "The value to record in the distribution summary, which overrides the value option.",
               javaType = "Double")
     public static final String HEADER_HISTOGRAM_VALUE = HEADER_PREFIX + "HistogramValue";
+    /**
+     * The amount to subtract from the counter, which overrides the decrement option.
+     */
     @Metadata(description = "The amount to subtract from the counter, which overrides the decrement option.",
               javaType = "Double")
     public static final String HEADER_COUNTER_DECREMENT = HEADER_PREFIX + "CounterDecrement";
+    /**
+     * The amount to add to the counter, which overrides the increment option.
+     */
     @Metadata(description = "The amount to add to the counter, which overrides the increment option.", javaType = "Double")
     public static final String HEADER_COUNTER_INCREMENT = HEADER_PREFIX + "CounterIncrement";
+    /**
+     * The name of the meter, which overrides the metricsName in the URI.
+     */
     @Metadata(description = "The name of the meter, which overrides the metricsName in the URI.", javaType = "String")
     public static final String HEADER_METRIC_NAME = HEADER_PREFIX + "Name";
+    /**
+     * The description of the meter, which overrides the metricsDescription option.
+     */
     @Metadata(description = "The description of the meter, which overrides the metricsDescription option.", javaType = "String")
     public static final String HEADER_METRIC_DESCRIPTION = HEADER_PREFIX + "Description";
+    /**
+     * To augment meter tags defined as URI parameters. The tags from the header are used as given; use the tags URI
+     * parameters for Simple expressions.
+     */
     @Metadata(description = "To augment meter tags defined as URI parameters. The tags from the header are used as given;"
                             + " use the tags URI parameters for Simple expressions.",
               javaType = "java.lang.Iterable<io.micrometer.core.instrument.Tag>")

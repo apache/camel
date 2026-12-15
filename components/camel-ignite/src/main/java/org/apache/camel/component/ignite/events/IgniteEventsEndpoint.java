@@ -119,6 +119,9 @@ public class IgniteEventsEndpoint extends AbstractIgniteEndpoint {
         return endpointId;
     }
 
+    /**
+     * An identifier of the endpoint, not used by the component: it only tells endpoints apart.
+     */
     public void setEndpointId(String endpointId) {
         this.endpointId = endpointId;
     }
@@ -127,6 +130,12 @@ public class IgniteEventsEndpoint extends AbstractIgniteEndpoint {
         return events;
     }
 
+    /**
+     * The event types to listen to: the names of EventType constants, separated by commas without spaces, such as
+     * EVT_CACHE_OBJECT_PUT,EVT_CACHE_OBJECT_REMOVED. EVTS_ALL is all event types; other EVTS_ groups are not supported,
+     * and unknown names are ignored. Ignite records only the event types that its IgniteConfiguration includes
+     * (includeEventTypes).
+     */
     public void setEvents(String events) {
         this.events = events;
     }
@@ -160,6 +169,10 @@ public class IgniteEventsEndpoint extends AbstractIgniteEndpoint {
         return clusterGroupExpression;
     }
 
+    /**
+     * A ClusterGroupExpression that returns the ClusterGroup of the IgniteEvents (Ignite.events(ClusterGroup)). It has
+     * no effect: the consumer listens with IgniteEvents.localListen, which receives the events of the local node only.
+     */
     public void setClusterGroupExpression(ClusterGroupExpression clusterGroupExpression) {
         this.clusterGroupExpression = clusterGroupExpression;
     }

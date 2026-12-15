@@ -41,7 +41,7 @@ public interface DynamicRouterControlComponentBuilderFactory {
      * Since: 4.4
      * Maven coordinates: org.apache.camel:camel-dynamic-router
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DynamicRouterControlComponentBuilder dynamicRouterControl() {
         return new DynamicRouterControlComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface DynamicRouterControlComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DynamicRouterControlComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface DynamicRouterControlComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DynamicRouterControlComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

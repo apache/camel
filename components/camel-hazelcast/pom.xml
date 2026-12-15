@@ -32,7 +32,6 @@
     <description>Camel HazelCast based work queue implementation</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <camel.surefire.fork.vmargs>--add-opens java.base/sun.nio.ch=ALL-UNNAMED</camel.surefire.fork.vmargs>
     </properties>
 

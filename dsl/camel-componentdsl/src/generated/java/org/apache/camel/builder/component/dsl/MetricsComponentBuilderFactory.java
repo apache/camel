@@ -41,7 +41,7 @@ public interface MetricsComponentBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-metrics
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MetricsComponentBuilder metrics() {
         return new MetricsComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface MetricsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MetricsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface MetricsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MetricsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -111,8 +111,8 @@ public interface MetricsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param metricRegistry the value to set
-         * @return the dsl builder
+         * &#64;param metricRegistry the value to set
+         * &#64;return the dsl builder
          */
         default MetricsComponentBuilder metricRegistry(com.codahale.metrics.MetricRegistry metricRegistry) {
             doSetProperty("metricRegistry", metricRegistry);

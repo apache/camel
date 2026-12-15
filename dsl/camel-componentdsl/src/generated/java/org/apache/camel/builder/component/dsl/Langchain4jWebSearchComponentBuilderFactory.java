@@ -41,7 +41,7 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-langchain4j-web-search
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jWebSearchComponentBuilder langchain4jWebSearch() {
         return new Langchain4jWebSearchComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param additionalParams the value to set
-         * @return the dsl builder
+         * &#64;param additionalParams the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder additionalParams(java.util.Map<java.lang.String, java.lang.Object> additionalParams) {
             doSetProperty("additionalParams", additionalParams);
@@ -80,8 +80,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder configuration(org.apache.camel.component.langchain4j.web.search.LangChain4jWebSearchConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -97,8 +97,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param geoLocation the value to set
-         * @return the dsl builder
+         * &#64;param geoLocation the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder geoLocation(java.lang.String geoLocation) {
             doSetProperty("geoLocation", geoLocation);
@@ -113,8 +113,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param language the value to set
-         * @return the dsl builder
+         * &#64;param language the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder language(java.lang.String language) {
             doSetProperty("language", language);
@@ -138,8 +138,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -157,8 +157,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * Default: 1
          * Group: producer
          * 
-         * @param maxResults the value to set
-         * @return the dsl builder
+         * &#64;param maxResults the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder maxResults(java.lang.Integer maxResults) {
             doSetProperty("maxResults", maxResults);
@@ -181,8 +181,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * Default: CONTENT
          * Group: producer
          * 
-         * @param resultType the value to set
-         * @return the dsl builder
+         * &#64;param resultType the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder resultType(org.apache.camel.component.langchain4j.web.search.LangChain4jWebSearchResultType resultType) {
             doSetProperty("resultType", resultType);
@@ -198,8 +198,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param safeSearch the value to set
-         * @return the dsl builder
+         * &#64;param safeSearch the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder safeSearch(java.lang.Boolean safeSearch) {
             doSetProperty("safeSearch", safeSearch);
@@ -214,8 +214,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param startIndex the value to set
-         * @return the dsl builder
+         * &#64;param startIndex the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder startIndex(java.lang.Integer startIndex) {
             doSetProperty("startIndex", startIndex);
@@ -230,8 +230,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param startPage the value to set
-         * @return the dsl builder
+         * &#64;param startPage the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder startPage(java.lang.Integer startPage) {
             doSetProperty("startPage", startPage);
@@ -252,8 +252,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param webSearchEngine the value to set
-         * @return the dsl builder
+         * &#64;param webSearchEngine the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder webSearchEngine(dev.langchain4j.web.search.WebSearchEngine webSearchEngine) {
             doSetProperty("webSearchEngine", webSearchEngine);
@@ -274,8 +274,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -294,8 +294,8 @@ public interface Langchain4jWebSearchComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param webSearchRequest the value to set
-         * @return the dsl builder
+         * &#64;param webSearchRequest the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jWebSearchComponentBuilder webSearchRequest(dev.langchain4j.web.search.WebSearchRequest webSearchRequest) {
             doSetProperty("webSearchRequest", webSearchRequest);

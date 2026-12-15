@@ -45,11 +45,12 @@ public interface RestPostmanEndpointBuilderFactory {
             return (AdvancedRestPostmanEndpointConsumerBuilder) this;
         }
         /**
-         * The base path of the API, for example /v2, in front of the path of
-         * every request, and the path the consumer serves the requests under.
-         * If not set, the context path of the REST configuration is used, or
-         * else the path that the host of the request URL carries, such as /v1
-         * when {{baseUrl}} is https://api.example.com/v1.
+         * The base path of the API, for example &quot;/v2&quot;, in front of
+         * the path of every request, and the path the consumer serves the
+         * requests under. If not set, the context path of the REST
+         * configuration is used, or else the path that the host of the request
+         * URL carries, such as /v1 when {{baseUrl}} is
+         * https://api.example.com/v1.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -714,11 +715,12 @@ public interface RestPostmanEndpointBuilderFactory {
         }
 
         /**
-         * The base path of the API, for example /v2, in front of the path of
-         * every request, and the path the consumer serves the requests under.
-         * If not set, the context path of the REST configuration is used, or
-         * else the path that the host of the request URL carries, such as /v1
-         * when {{baseUrl}} is https://api.example.com/v1.
+         * The base path of the API, for example &quot;/v2&quot;, in front of
+         * the path of every request, and the path the consumer serves the
+         * requests under. If not set, the context path of the REST
+         * configuration is used, or else the path that the host of the request
+         * URL carries, such as /v1 when {{baseUrl}} is
+         * https://api.example.com/v1.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1287,11 +1289,12 @@ public interface RestPostmanEndpointBuilderFactory {
         }
 
         /**
-         * The base path of the API, for example /v2, in front of the path of
-         * every request, and the path the consumer serves the requests under.
-         * If not set, the context path of the REST configuration is used, or
-         * else the path that the host of the request URL carries, such as /v1
-         * when {{baseUrl}} is https://api.example.com/v1.
+         * The base path of the API, for example &quot;/v2&quot;, in front of
+         * the path of every request, and the path the consumer serves the
+         * requests under. If not set, the context path of the REST
+         * configuration is used, or else the path that the host of the request
+         * URL carries, such as /v1 when {{baseUrl}} is
+         * https://api.example.com/v1.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

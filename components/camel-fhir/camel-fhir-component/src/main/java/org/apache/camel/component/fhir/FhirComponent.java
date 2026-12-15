@@ -87,6 +87,10 @@ public class FhirComponent extends AbstractApiComponent<FhirApiName, FhirConfigu
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints: the options set in it apply to every endpoint, unless the endpoint
+     * sets them.
+     */
     @Override
     public void setConfiguration(FhirConfiguration configuration) {
         this.configuration = configuration;

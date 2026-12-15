@@ -92,9 +92,10 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
     protected File outFolder;
     /**
      * Whether the build fails when an option takes its description from the Javadoc of its setter instead of the
-     * description of the {@code @Metadata} of its field (CAMEL-28308). Strict mode also writes the Javadoc.
+     * description of the {@code @Metadata} of its field (CAMEL-28308). On by default. Strict mode also writes the
+     * Javadoc.
      */
-    @Parameter(property = OptionDocsReport.STRICT_PROPERTY, defaultValue = "false")
+    @Parameter(property = OptionDocsReport.STRICT_PROPERTY, defaultValue = "true")
     protected boolean optionDocsStrict;
     /**
      * Whether to list each option that takes its description from Javadoc, and those whose annotation and Javadoc have

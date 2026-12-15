@@ -224,11 +224,11 @@ public interface QuartzEndpointBuilderFactory {
         }
         /**
          * Whether to use a stateful job, which Quartz does not run concurrently
-         * (DisallowConcurrentExecution) and whose JobDataMap it stores again
-         * after each run (PersistJobDataAfterExecution): a fire waits until the
-         * previous run of the job has completed. By default, the job runs again
-         * in another thread of the scheduler when the trigger fires before the
-         * previous run has completed.
+         * (&#64;DisallowConcurrentExecution) and whose JobDataMap it stores
+         * again after each run (&#64;PersistJobDataAfterExecution): a fire
+         * waits until the previous run of the job has completed. By default,
+         * the job runs again in another thread of the scheduler when the
+         * trigger fires before the previous run has completed.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -244,11 +244,11 @@ public interface QuartzEndpointBuilderFactory {
         }
         /**
          * Whether to use a stateful job, which Quartz does not run concurrently
-         * (DisallowConcurrentExecution) and whose JobDataMap it stores again
-         * after each run (PersistJobDataAfterExecution): a fire waits until the
-         * previous run of the job has completed. By default, the job runs again
-         * in another thread of the scheduler when the trigger fires before the
-         * previous run has completed.
+         * (&#64;DisallowConcurrentExecution) and whose JobDataMap it stores
+         * again after each run (&#64;PersistJobDataAfterExecution): a fire
+         * waits until the previous run of the job has completed. By default,
+         * the job runs again in another thread of the scheduler when the
+         * trigger fires before the previous run has completed.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

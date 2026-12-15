@@ -39,7 +39,7 @@ public interface SqlStoredComponentBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-sql
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SqlStoredComponentBuilder sqlStored() {
         return new SqlStoredComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface SqlStoredComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param dataSource the value to set
-         * @return the dsl builder
+         * &#64;param dataSource the value to set
+         * &#64;return the dsl builder
          */
         default SqlStoredComponentBuilder dataSource(javax.sql.DataSource dataSource) {
             doSetProperty("dataSource", dataSource);
@@ -84,8 +84,8 @@ public interface SqlStoredComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SqlStoredComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -106,8 +106,8 @@ public interface SqlStoredComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SqlStoredComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -126,8 +126,8 @@ public interface SqlStoredComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param serviceLocationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param serviceLocationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SqlStoredComponentBuilder serviceLocationEnabled(boolean serviceLocationEnabled) {
             doSetProperty("serviceLocationEnabled", serviceLocationEnabled);
@@ -147,8 +147,8 @@ public interface SqlStoredComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default SqlStoredComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);

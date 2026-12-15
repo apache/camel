@@ -53,6 +53,9 @@ public class ZendeskConfiguration {
         return methodName;
     }
 
+    /**
+     * The method of the Zendesk client to call, such as getTicket or createTicket.
+     */
     public void setMethodName(ZendeskApiMethod methodName) {
         this.methodName = methodName;
     }
@@ -61,6 +64,9 @@ public class ZendeskConfiguration {
         return serverUrl;
     }
 
+    /**
+     * The URL of the Zendesk account, such as https://yourcompany.zendesk.com. The client adds /api/v2 to it.
+     */
     public void setServerUrl(String url) {
         this.serverUrl = url;
     }
@@ -69,6 +75,10 @@ public class ZendeskConfiguration {
         return username;
     }
 
+    /**
+     * The email address of the Zendesk user, sent with password or token in basic authentication. Not used with
+     * oauthToken.
+     */
     public void setUsername(String user) {
         this.username = user;
     }
@@ -77,6 +87,10 @@ public class ZendeskConfiguration {
         return token;
     }
 
+    /**
+     * The Zendesk API token, sent with username as username/token in basic authentication. Not used when password or
+     * oauthToken is set.
+     */
     public void setToken(String token) {
         this.token = token;
     }
@@ -85,6 +99,10 @@ public class ZendeskConfiguration {
         return oauthToken;
     }
 
+    /**
+     * The OAuth access token, sent as a bearer token without username. Not used when password is set; takes precedence
+     * over token.
+     */
     public void setOauthToken(String token) {
         this.oauthToken = token;
     }
@@ -93,6 +111,10 @@ public class ZendeskConfiguration {
         return password;
     }
 
+    /**
+     * The password of the Zendesk user, sent with username in basic authentication. Takes precedence over oauthToken
+     * and token.
+     */
     public void setPassword(String password) {
         this.password = password;
     }

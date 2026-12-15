@@ -33,7 +33,6 @@
     <description>Camel Eclipse Paho support for MQTT v5</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <skipITs.s390x>true</skipITs.s390x>
         <!-- the DST tests load the byte code agent of camel-test-dst when the JVM starts (see test-dst.adoc) -->
         <camel.surefire.fork.additional-vmargs>"-javaagent:${net.bytebuddy:byte-buddy-agent:jar}"</camel.surefire.fork.additional-vmargs>

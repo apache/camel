@@ -65,6 +65,10 @@ public class SecretsManagerComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its
+     * own URI options replace the values.
+     */
     public void setConfiguration(SecretsManagerConfiguration configuration) {
         this.configuration = configuration;
     }

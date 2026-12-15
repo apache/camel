@@ -62,6 +62,10 @@ public class RedshiftData2Component extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the component copies to each endpoint that it creates, so that the endpoints share its
+     * values.
+     */
     public void setConfiguration(RedshiftData2Configuration configuration) {
         this.configuration = configuration;
     }

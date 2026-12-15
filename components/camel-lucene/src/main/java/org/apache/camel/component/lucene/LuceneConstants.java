@@ -20,12 +20,23 @@ import org.apache.camel.spi.Metadata;
 
 public final class LuceneConstants {
 
+    /**
+     * The query that the query operation runs against the index, in the syntax of the Lucene classic QueryParser:
+     * terms, phrases in quotes, wildcards, boolean operators and field:term. A term without a field searches the
+     * contents field, and the query text is analyzed with the analyzer of the endpoint. Required by the query
+     * operation.
+     */
     @Metadata(description = "The query that the query operation runs against the index, in the syntax of the Lucene"
                             + " classic QueryParser: terms, phrases in quotes, wildcards, boolean operators and"
                             + " field:term. A term without a field searches the contents field, and the query text is"
                             + " analyzed with the analyzer of the endpoint. Required by the query operation.",
               javaType = "String")
     public static final String HEADER_QUERY = "CamelLuceneQuery";
+    /**
+     * Set to true to include the Lucene Document of each hit, with all its stored fields, in the result of the query
+     * operation (the document of each Hit). Without it, a Hit holds only the score, the document number and the
+     * contents field.
+     */
     @Metadata(description = "Set to true to include the Lucene Document of each hit, with all its stored fields, in"
                             + " the result of the query operation (the document of each Hit). Without it, a Hit holds only"
                             + " the score, the document number and the contents field.",

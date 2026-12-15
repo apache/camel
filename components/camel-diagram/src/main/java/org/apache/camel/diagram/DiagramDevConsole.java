@@ -39,53 +39,91 @@ public class DiagramDevConsole extends AbstractDevConsole {
             @Metadata(description = "The rendered diagram as a base64-encoded PNG image (only present for a non-text theme)") String image) {
     }
 
+    /**
+     * Filters the routes matching by route id, route uri, and source location
+     */
     @Metadata(label = "query", description = "Filters the routes matching by route id, route uri, and source location",
               defaultValue = "*", javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * The theme: dark, light or transparent for an image, ascii or unicode for text. In the JSON output ascii and
+     * unicode give text, the others a PNG image
+     */
     @Metadata(label = "query",
               description = "The theme: dark, light or transparent for an image, ascii or unicode for text. In the JSON output ascii and unicode give text, the others a PNG image",
               defaultValue = "transparent", javaType = "java.lang.String", enums = "dark,light,transparent,ascii,unicode")
     public static final String THEME = "theme";
 
+    /**
+     * The font size of a PNG image
+     */
     @Metadata(label = "query", description = "The font size of a PNG image", defaultValue = "12",
               javaType = "java.lang.Integer")
     public static final String FONT_SIZE = "fontSize";
 
+    /**
+     * The node width in pixels
+     */
     @Metadata(label = "query", description = "The node width in pixels", defaultValue = "180",
               javaType = "java.lang.Integer")
     public static final String NODE_WIDTH = "nodeWidth";
 
+    /**
+     * What the nodes of a route diagram show: code (the step as written in the DSL), description (the description of
+     * the step, or its code when it has none) or both. Not used in topology mode or in the html format
+     */
     @Metadata(label = "query",
               description = "What the nodes of a route diagram show: code (the step as written in the DSL), description (the description of the step, or its code when it has none) or both. Not used in topology mode or in the html format",
               defaultValue = "code",
               javaType = "java.lang.String", enums = "code,description,both")
     public static final String NODE_LABEL = "nodeLabel";
 
+    /**
+     * Whether to include live metric counters
+     */
     @Metadata(label = "query", description = "Whether to include live metric counters", defaultValue = "true",
               javaType = "java.lang.Boolean")
     public static final String METRIC = "metric";
 
+    /**
+     * Whether the html and png output reloads every 5 seconds
+     */
     @Metadata(label = "query", description = "Whether the html and png output reloads every 5 seconds",
               defaultValue = "true",
               javaType = "java.lang.Boolean")
     public static final String AUTO_REFRESH = "autoRefresh";
 
+    /**
+     * What to draw: route (the steps of each route) or topology (the routes and how they connect)
+     */
     @Metadata(label = "query",
               description = "What to draw: route (the steps of each route) or topology (the routes and how they connect)",
               defaultValue = "route",
               javaType = "java.lang.String", enums = "route,topology")
     public static final String MODE = "mode";
 
+    /**
+     * The output format: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode
+     * (box-drawing characters). The JSON output uses the theme instead
+     */
     @Metadata(label = "query",
               description = "The output format: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters). The JSON output uses the theme instead",
               defaultValue = "html", javaType = "java.lang.String", enums = "html,png,text,ascii,unicode")
     public static final String FORMAT = "format";
 
+    /**
+     * Whether to include external systems (kafka, http, etc.) in topology mode
+     */
     @Metadata(label = "query", description = "Whether to include external systems (kafka, http, etc.) in topology mode",
               defaultValue = "true", javaType = "java.lang.Boolean")
     public static final String EXTERNAL = "external";
 
+    /**
+     * Whether to draw the error handling. In route mode the onException clauses of each route are drawn in a frame
+     * below its steps, with where its failures go (otherwise only the steps of the route are drawn). In topology mode
+     * the routes reached only on error are drawn in a frame below the other routes.
+     */
     @Metadata(label = "query",
               description = "Whether to draw the error handling. In route mode the onException clauses of each route are drawn in a frame below its steps, with where its failures go (otherwise only the steps of the route are drawn). In topology mode the routes reached only on error are drawn in a frame below the other routes.",
               defaultValue = "false", javaType = "java.lang.Boolean")

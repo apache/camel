@@ -39,7 +39,7 @@ public interface GoogleFunctionsComponentBuilderFactory {
      * Since: 3.9
      * Maven coordinates: org.apache.camel:camel-google-functions
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleFunctionsComponentBuilder googleFunctions() {
         return new GoogleFunctionsComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface GoogleFunctionsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFunctionsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface GoogleFunctionsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFunctionsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

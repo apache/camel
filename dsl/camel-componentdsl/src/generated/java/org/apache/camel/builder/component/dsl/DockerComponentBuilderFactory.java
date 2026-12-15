@@ -41,7 +41,7 @@ public interface DockerComponentBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-docker
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DockerComponentBuilder docker() {
         return new DockerComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface DockerComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder configuration(org.apache.camel.component.docker.DockerConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -76,8 +76,8 @@ public interface DockerComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param email the value to set
-         * @return the dsl builder
+         * &#64;param email the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder email(java.lang.String email) {
             doSetProperty("email", email);
@@ -97,8 +97,8 @@ public interface DockerComponentBuilderFactory {
          * Default: localhost
          * Group: common
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -115,8 +115,8 @@ public interface DockerComponentBuilderFactory {
          * Default: 2375
          * Group: common
          * 
-         * @param port the value to set
-         * @return the dsl builder
+         * &#64;param port the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder port(java.lang.Integer port) {
             doSetProperty("port", port);
@@ -138,8 +138,8 @@ public interface DockerComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param requestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder requestTimeout(java.lang.Integer requestTimeout) {
             doSetProperty("requestTimeout", requestTimeout);
@@ -166,8 +166,8 @@ public interface DockerComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -191,8 +191,8 @@ public interface DockerComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -213,8 +213,8 @@ public interface DockerComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -234,8 +234,8 @@ public interface DockerComponentBuilderFactory {
          * Default: com.github.dockerjava.netty.NettyDockerCmdExecFactory
          * Group: advanced
          * 
-         * @param cmdExecFactory the value to set
-         * @return the dsl builder
+         * &#64;param cmdExecFactory the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder cmdExecFactory(java.lang.String cmdExecFactory) {
             doSetProperty("cmdExecFactory", cmdExecFactory);
@@ -252,8 +252,8 @@ public interface DockerComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param followRedirectFilter the value to set
-         * @return the dsl builder
+         * &#64;param followRedirectFilter the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default DockerComponentBuilder followRedirectFilter(boolean followRedirectFilter) {
@@ -271,8 +271,8 @@ public interface DockerComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param loggingFilter the value to set
-         * @return the dsl builder
+         * &#64;param loggingFilter the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default DockerComponentBuilder loggingFilter(boolean loggingFilter) {
@@ -291,8 +291,8 @@ public interface DockerComponentBuilderFactory {
          * Default: 100
          * Group: advanced
          * 
-         * @param maxPerRouteConnections the value to set
-         * @return the dsl builder
+         * &#64;param maxPerRouteConnections the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder maxPerRouteConnections(java.lang.Integer maxPerRouteConnections) {
             doSetProperty("maxPerRouteConnections", maxPerRouteConnections);
@@ -310,8 +310,8 @@ public interface DockerComponentBuilderFactory {
          * Default: 100
          * Group: advanced
          * 
-         * @param maxTotalConnections the value to set
-         * @return the dsl builder
+         * &#64;param maxTotalConnections the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder maxTotalConnections(java.lang.Integer maxTotalConnections) {
             doSetProperty("maxTotalConnections", maxTotalConnections);
@@ -329,8 +329,8 @@ public interface DockerComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param parameters the value to set
-         * @return the dsl builder
+         * &#64;param parameters the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder parameters(java.util.Map<java.lang.String, java.lang.Object> parameters) {
             doSetProperty("parameters", parameters);
@@ -346,8 +346,8 @@ public interface DockerComponentBuilderFactory {
          * Default: https://index.docker.io/v1/
          * Group: advanced
          * 
-         * @param serverAddress the value to set
-         * @return the dsl builder
+         * &#64;param serverAddress the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder serverAddress(java.lang.String serverAddress) {
             doSetProperty("serverAddress", serverAddress);
@@ -366,8 +366,8 @@ public interface DockerComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param socket the value to set
-         * @return the dsl builder
+         * &#64;param socket the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder socket(boolean socket) {
             doSetProperty("socket", socket);
@@ -393,8 +393,8 @@ public interface DockerComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allowConnectionAndCredentialsFromHeaders the value to set
-         * @return the dsl builder
+         * &#64;param allowConnectionAndCredentialsFromHeaders the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder allowConnectionAndCredentialsFromHeaders(boolean allowConnectionAndCredentialsFromHeaders) {
             doSetProperty("allowConnectionAndCredentialsFromHeaders", allowConnectionAndCredentialsFromHeaders);
@@ -410,8 +410,8 @@ public interface DockerComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param certPath the value to set
-         * @return the dsl builder
+         * &#64;param certPath the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder certPath(java.lang.String certPath) {
             doSetProperty("certPath", certPath);
@@ -425,8 +425,8 @@ public interface DockerComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -445,8 +445,8 @@ public interface DockerComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param secure the value to set
-         * @return the dsl builder
+         * &#64;param secure the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder secure(boolean secure) {
             doSetProperty("secure", secure);
@@ -465,8 +465,8 @@ public interface DockerComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param tlsVerify the value to set
-         * @return the dsl builder
+         * &#64;param tlsVerify the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder tlsVerify(boolean tlsVerify) {
             doSetProperty("tlsVerify", tlsVerify);
@@ -480,8 +480,8 @@ public interface DockerComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default DockerComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

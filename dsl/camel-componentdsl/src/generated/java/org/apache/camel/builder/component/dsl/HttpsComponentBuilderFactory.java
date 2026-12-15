@@ -39,7 +39,7 @@ public interface HttpsComponentBuilderFactory {
      * Since: 2.3
      * Maven coordinates: org.apache.camel:camel-http
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HttpsComponentBuilder https() {
         return new HttpsComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -87,8 +87,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param logHttpActivity the value to set
-         * @return the dsl builder
+         * &#64;param logHttpActivity the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder logHttpActivity(boolean logHttpActivity) {
             doSetProperty("logHttpActivity", logHttpActivity);
@@ -109,8 +109,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param skipControlHeaders the value to set
-         * @return the dsl builder
+         * &#64;param skipControlHeaders the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder skipControlHeaders(boolean skipControlHeaders) {
             doSetProperty("skipControlHeaders", skipControlHeaders);
@@ -128,8 +128,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param skipRequestHeaders the value to set
-         * @return the dsl builder
+         * &#64;param skipRequestHeaders the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder skipRequestHeaders(boolean skipRequestHeaders) {
             doSetProperty("skipRequestHeaders", skipRequestHeaders);
@@ -147,8 +147,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param skipResponseHeaders the value to set
-         * @return the dsl builder
+         * &#64;param skipResponseHeaders the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder skipResponseHeaders(boolean skipResponseHeaders) {
             doSetProperty("skipResponseHeaders", skipResponseHeaders);
@@ -167,8 +167,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: true
          * Group: producer (advanced)
          * 
-         * @param contentTypeCharsetEnabled the value to set
-         * @return the dsl builder
+         * &#64;param contentTypeCharsetEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder contentTypeCharsetEnabled(boolean contentTypeCharsetEnabled) {
             doSetProperty("contentTypeCharsetEnabled", contentTypeCharsetEnabled);
@@ -186,8 +186,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param cookieStore the value to set
-         * @return the dsl builder
+         * &#64;param cookieStore the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder cookieStore(org.apache.hc.client5.http.cookie.CookieStore cookieStore) {
             doSetProperty("cookieStore", cookieStore);
@@ -207,8 +207,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: true
          * Group: producer (advanced)
          * 
-         * @param copyHeaders the value to set
-         * @return the dsl builder
+         * &#64;param copyHeaders the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder copyHeaders(boolean copyHeaders) {
             doSetProperty("copyHeaders", copyHeaders);
@@ -228,8 +228,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param followRedirects the value to set
-         * @return the dsl builder
+         * &#64;param followRedirects the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder followRedirects(boolean followRedirects) {
             doSetProperty("followRedirects", followRedirects);
@@ -247,8 +247,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param httpActivityListener the value to set
-         * @return the dsl builder
+         * &#64;param httpActivityListener the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder httpActivityListener(org.apache.camel.component.http.HttpActivityListener httpActivityListener) {
             doSetProperty("httpActivityListener", httpActivityListener);
@@ -268,8 +268,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: 8192
          * Group: producer (advanced)
          * 
-         * @param responsePayloadStreamingThreshold the value to set
-         * @return the dsl builder
+         * &#64;param responsePayloadStreamingThreshold the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder responsePayloadStreamingThreshold(int responsePayloadStreamingThreshold) {
             doSetProperty("responsePayloadStreamingThreshold", responsePayloadStreamingThreshold);
@@ -284,8 +284,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param userAgent the value to set
-         * @return the dsl builder
+         * &#64;param userAgent the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder userAgent(java.lang.String userAgent) {
             doSetProperty("userAgent", userAgent);
@@ -308,8 +308,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param allowJavaSerializedObject the value to set
-         * @return the dsl builder
+         * &#64;param allowJavaSerializedObject the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder allowJavaSerializedObject(boolean allowJavaSerializedObject) {
             doSetProperty("allowJavaSerializedObject", allowJavaSerializedObject);
@@ -331,8 +331,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param authCachingDisabled the value to set
-         * @return the dsl builder
+         * &#64;param authCachingDisabled the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder authCachingDisabled(boolean authCachingDisabled) {
             doSetProperty("authCachingDisabled", authCachingDisabled);
@@ -354,8 +354,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param automaticRetriesDisabled the value to set
-         * @return the dsl builder
+         * &#64;param automaticRetriesDisabled the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder automaticRetriesDisabled(boolean automaticRetriesDisabled) {
             doSetProperty("automaticRetriesDisabled", automaticRetriesDisabled);
@@ -376,8 +376,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -398,8 +398,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param clientConnectionManager the value to set
-         * @return the dsl builder
+         * &#64;param clientConnectionManager the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder clientConnectionManager(org.apache.hc.client5.http.io.HttpClientConnectionManager clientConnectionManager) {
             doSetProperty("clientConnectionManager", clientConnectionManager);
@@ -420,8 +420,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param connectionIdleTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectionIdleTimeout the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder connectionIdleTimeout(long connectionIdleTimeout) {
             doSetProperty("connectionIdleTimeout", connectionIdleTimeout);
@@ -439,8 +439,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: 20
          * Group: advanced
          * 
-         * @param connectionsPerRoute the value to set
-         * @return the dsl builder
+         * &#64;param connectionsPerRoute the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder connectionsPerRoute(int connectionsPerRoute) {
             doSetProperty("connectionsPerRoute", connectionsPerRoute);
@@ -461,8 +461,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param connectionStateDisabled the value to set
-         * @return the dsl builder
+         * &#64;param connectionStateDisabled the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder connectionStateDisabled(boolean connectionStateDisabled) {
             doSetProperty("connectionStateDisabled", connectionStateDisabled);
@@ -479,8 +479,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param connectionTimeToLive the value to set
-         * @return the dsl builder
+         * &#64;param connectionTimeToLive the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder connectionTimeToLive(long connectionTimeToLive) {
             doSetProperty("connectionTimeToLive", connectionTimeToLive);
@@ -499,8 +499,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param contentCompressionDisabled the value to set
-         * @return the dsl builder
+         * &#64;param contentCompressionDisabled the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder contentCompressionDisabled(boolean contentCompressionDisabled) {
             doSetProperty("contentCompressionDisabled", contentCompressionDisabled);
@@ -519,8 +519,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param cookieManagementDisabled the value to set
-         * @return the dsl builder
+         * &#64;param cookieManagementDisabled the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder cookieManagementDisabled(boolean cookieManagementDisabled) {
             doSetProperty("cookieManagementDisabled", cookieManagementDisabled);
@@ -538,8 +538,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param defaultUserAgentDisabled the value to set
-         * @return the dsl builder
+         * &#64;param defaultUserAgentDisabled the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder defaultUserAgentDisabled(boolean defaultUserAgentDisabled) {
             doSetProperty("defaultUserAgentDisabled", defaultUserAgentDisabled);
@@ -558,8 +558,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpBinding the value to set
-         * @return the dsl builder
+         * &#64;param httpBinding the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder httpBinding(org.apache.camel.http.common.HttpBinding httpBinding) {
             doSetProperty("httpBinding", httpBinding);
@@ -577,8 +577,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpClientConfigurer the value to set
-         * @return the dsl builder
+         * &#64;param httpClientConfigurer the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder httpClientConfigurer(org.apache.camel.component.http.HttpClientConfigurer httpClientConfigurer) {
             doSetProperty("httpClientConfigurer", httpClientConfigurer);
@@ -598,8 +598,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param httpConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder httpConfiguration(org.apache.camel.http.common.HttpConfiguration httpConfiguration) {
             doSetProperty("httpConfiguration", httpConfiguration);
@@ -618,8 +618,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpContext the value to set
-         * @return the dsl builder
+         * &#64;param httpContext the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder httpContext(org.apache.hc.core5.http.protocol.HttpContext httpContext) {
             doSetProperty("httpContext", httpContext);
@@ -638,8 +638,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: 200
          * Group: advanced
          * 
-         * @param maxTotalConnections the value to set
-         * @return the dsl builder
+         * &#64;param maxTotalConnections the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder maxTotalConnections(int maxTotalConnections) {
             doSetProperty("maxTotalConnections", maxTotalConnections);
@@ -657,8 +657,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param redirectHandlingDisabled the value to set
-         * @return the dsl builder
+         * &#64;param redirectHandlingDisabled the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder redirectHandlingDisabled(boolean redirectHandlingDisabled) {
             doSetProperty("redirectHandlingDisabled", redirectHandlingDisabled);
@@ -679,8 +679,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param useSystemProperties the value to set
-         * @return the dsl builder
+         * &#64;param useSystemProperties the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder useSystemProperties(boolean useSystemProperties) {
             doSetProperty("useSystemProperties", useSystemProperties);
@@ -703,8 +703,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: 2000
          * Group: advanced
          * 
-         * @param validateAfterInactivity the value to set
-         * @return the dsl builder
+         * &#64;param validateAfterInactivity the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder validateAfterInactivity(long validateAfterInactivity) {
             doSetProperty("validateAfterInactivity", validateAfterInactivity);
@@ -721,8 +721,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -737,8 +737,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param nonProxyHosts the value to set
-         * @return the dsl builder
+         * &#64;param nonProxyHosts the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder nonProxyHosts(java.lang.String nonProxyHosts) {
             doSetProperty("nonProxyHosts", nonProxyHosts);
@@ -754,8 +754,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyAuthDomain the value to set
-         * @return the dsl builder
+         * &#64;param proxyAuthDomain the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder proxyAuthDomain(java.lang.String proxyAuthDomain) {
             doSetProperty("proxyAuthDomain", proxyAuthDomain);
@@ -770,8 +770,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyAuthHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyAuthHost the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default HttpsComponentBuilder proxyAuthHost(java.lang.String proxyAuthHost) {
@@ -789,8 +789,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyAuthMethod the value to set
-         * @return the dsl builder
+         * &#64;param proxyAuthMethod the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder proxyAuthMethod(java.lang.String proxyAuthMethod) {
             doSetProperty("proxyAuthMethod", proxyAuthMethod);
@@ -805,8 +805,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyAuthNtHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyAuthNtHost the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder proxyAuthNtHost(java.lang.String proxyAuthNtHost) {
             doSetProperty("proxyAuthNtHost", proxyAuthNtHost);
@@ -821,8 +821,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyAuthPassword the value to set
-         * @return the dsl builder
+         * &#64;param proxyAuthPassword the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder proxyAuthPassword(java.lang.String proxyAuthPassword) {
             doSetProperty("proxyAuthPassword", proxyAuthPassword);
@@ -837,8 +837,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyAuthPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyAuthPort the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default HttpsComponentBuilder proxyAuthPort(java.lang.Integer proxyAuthPort) {
@@ -857,8 +857,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: http
          * Group: proxy
          * 
-         * @param proxyAuthScheme the value to set
-         * @return the dsl builder
+         * &#64;param proxyAuthScheme the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder proxyAuthScheme(java.lang.String proxyAuthScheme) {
             doSetProperty("proxyAuthScheme", proxyAuthScheme);
@@ -873,8 +873,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyAuthUsername the value to set
-         * @return the dsl builder
+         * &#64;param proxyAuthUsername the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder proxyAuthUsername(java.lang.String proxyAuthUsername) {
             doSetProperty("proxyAuthUsername", proxyAuthUsername);
@@ -889,8 +889,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -904,8 +904,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -925,8 +925,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param deserializationFilter the value to set
-         * @return the dsl builder
+         * &#64;param deserializationFilter the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder deserializationFilter(java.lang.String deserializationFilter) {
             doSetProperty("deserializationFilter", deserializationFilter);
@@ -950,8 +950,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: CLIENT
          * Group: security
          * 
-         * @param hostnameVerificationPolicy the value to set
-         * @return the dsl builder
+         * &#64;param hostnameVerificationPolicy the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder hostnameVerificationPolicy(org.apache.hc.client5.http.ssl.HostnameVerificationPolicy hostnameVerificationPolicy) {
             doSetProperty("hostnameVerificationPolicy", hostnameVerificationPolicy);
@@ -969,8 +969,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -988,8 +988,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -1007,8 +1007,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param x509HostnameVerifier the value to set
-         * @return the dsl builder
+         * &#64;param x509HostnameVerifier the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder x509HostnameVerifier(javax.net.ssl.HostnameVerifier x509HostnameVerifier) {
             doSetProperty("x509HostnameVerifier", x509HostnameVerifier);
@@ -1029,8 +1029,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: 180000
          * Group: timeout
          * 
-         * @param connectionRequestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectionRequestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder connectionRequestTimeout(long connectionRequestTimeout) {
             doSetProperty("connectionRequestTimeout", connectionRequestTimeout);
@@ -1048,8 +1048,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: 180000
          * Group: timeout
          * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectTimeout the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder connectTimeout(long connectTimeout) {
             doSetProperty("connectTimeout", connectTimeout);
@@ -1066,8 +1066,8 @@ public interface HttpsComponentBuilderFactory {
          * 
          * Group: timeout
          * 
-         * @param responseTimeout the value to set
-         * @return the dsl builder
+         * &#64;param responseTimeout the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder responseTimeout(long responseTimeout) {
             doSetProperty("responseTimeout", responseTimeout);
@@ -1087,8 +1087,8 @@ public interface HttpsComponentBuilderFactory {
          * Default: 180000
          * Group: timeout
          * 
-         * @param soTimeout the value to set
-         * @return the dsl builder
+         * &#64;param soTimeout the value to set
+         * &#64;return the dsl builder
          */
         default HttpsComponentBuilder soTimeout(long soTimeout) {
             doSetProperty("soTimeout", soTimeout);

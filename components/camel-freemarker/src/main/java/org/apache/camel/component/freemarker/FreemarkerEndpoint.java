@@ -112,10 +112,26 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelFreemarkerResourceUri, CamelFreemarkerTemplate and CamelFreemarkerDataModel
+     * headers. If false, the producer ignores all three headers. A template from a header uses the SAFER class resolver
+     * of FreeMarker for the ?new built-in, unless the Configuration has a class resolver other than the default, and
+     * can do all else that FreeMarker allows, such as calling the methods of the objects in the data model and
+     * including other templates. The CamelFreemarkerResourceUri header can name any resource, such as a file or an http
+     * URL, and selects only the template: the options of the endpoint stay as they are. Enable it only when the route
+     * sets these headers, not a message sender.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
 
+    /**
+     * The name of the character encoding (charset) that FreeMarker uses to read the template of resourceUri, for
+     * example UTF-8. If not set, FreeMarker uses the default encoding of the Configuration, which is the default
+     * charset of the JVM unless set otherwise. Only used for a resourceUri without a scheme: the producer reads a
+     * resourceUri with a scheme, such as classpath: or file:, with the default charset of the JVM. Not used for the
+     * CamelFreemarkerTemplate header, which is already text.
+     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }
@@ -128,6 +144,13 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
         return templateUpdateDelay;
     }
 
+    /**
+     * The number of seconds after which FreeMarker checks again whether a cached template changed, and reloads it if so
+     * (the template update delay of the Configuration). 0 or less keeps the delay of the Configuration, which is 5
+     * seconds unless set otherwise. Only used when contentCache is true, and only for a resourceUri without a scheme:
+     * the producer reads a resourceUri with a scheme, such as classpath: or file:, once and does not check it for
+     * changes. Not applied to a Configuration that the configuration option of the endpoint sets.
+     */
     public void setTemplateUpdateDelay(int templateUpdateDelay) {
         this.templateUpdateDelay = templateUpdateDelay;
     }
@@ -136,6 +159,11 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
         return configuration;
     }
 
+    /**
+     * The freemarker.template.Configuration that the endpoint uses, in place of the copy of the Configuration of the
+     * component. FreeMarker uses it as it is: the templateUpdateDelay and localizedLookup options, and the template
+     * cache that contentCache=false turns off, are not applied to it.
+     */
     public void setConfiguration(Configuration configuration) {
         this.configuration = configuration;
     }

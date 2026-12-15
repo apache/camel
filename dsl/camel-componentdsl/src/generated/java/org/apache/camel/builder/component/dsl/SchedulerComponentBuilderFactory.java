@@ -41,7 +41,7 @@ public interface SchedulerComponentBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-scheduler
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SchedulerComponentBuilder scheduler() {
         return new SchedulerComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface SchedulerComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default SchedulerComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -92,8 +92,8 @@ public interface SchedulerComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param includeMetadata the value to set
-         * @return the dsl builder
+         * &#64;param includeMetadata the value to set
+         * &#64;return the dsl builder
          */
         default SchedulerComponentBuilder includeMetadata(boolean includeMetadata) {
             doSetProperty("includeMetadata", includeMetadata);
@@ -114,8 +114,8 @@ public interface SchedulerComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SchedulerComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -132,8 +132,8 @@ public interface SchedulerComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SchedulerComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -152,8 +152,8 @@ public interface SchedulerComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SchedulerComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -171,8 +171,8 @@ public interface SchedulerComponentBuilderFactory {
          * Default: 1
          * Group: scheduler
          * 
-         * @param poolSize the value to set
-         * @return the dsl builder
+         * &#64;param poolSize the value to set
+         * &#64;return the dsl builder
          */
         default SchedulerComponentBuilder poolSize(int poolSize) {
             doSetProperty("poolSize", poolSize);

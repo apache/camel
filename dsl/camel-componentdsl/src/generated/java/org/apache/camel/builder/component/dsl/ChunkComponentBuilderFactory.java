@@ -39,7 +39,7 @@ public interface ChunkComponentBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-chunk
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ChunkComponentBuilder chunk() {
         return new ChunkComponentBuilderImpl();
@@ -55,16 +55,16 @@ public interface ChunkComponentBuilderFactory {
          * Sets whether the context map should allow access to all details. By
          * default only the message body and headers can be accessed. This
          * option can be enabled for full access to the current Exchange and
-         * CamelContext. Doing so impose a potential security risk as this opens
-         * access to the full power of CamelContext API.
+         * CamelContext. Doing so imposes a potential security risk as this
+         * opens access to the full power of CamelContext API.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
          * Default: false
          * Group: producer
          * 
-         * @param allowContextMapAll the value to set
-         * @return the dsl builder
+         * &#64;param allowContextMapAll the value to set
+         * &#64;return the dsl builder
          */
         default ChunkComponentBuilder allowContextMapAll(boolean allowContextMapAll) {
             doSetProperty("allowContextMapAll", allowContextMapAll);
@@ -84,8 +84,8 @@ public interface ChunkComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default ChunkComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -101,8 +101,8 @@ public interface ChunkComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default ChunkComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -126,8 +126,8 @@ public interface ChunkComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ChunkComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -148,8 +148,8 @@ public interface ChunkComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ChunkComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

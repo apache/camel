@@ -73,6 +73,11 @@ public class JiraConfiguration implements Cloneable {
         return verificationCode;
     }
 
+    /**
+     * The OAuth 1.0a verification code (oauth_verifier) that Jira showed when the user authorized the request token,
+     * for OAuth authentication with the consumerKey, privateKey and accessToken options. Not used when the username
+     * option is set.
+     */
     public void setVerificationCode(String verificationCode) {
         this.verificationCode = verificationCode;
     }
@@ -81,6 +86,10 @@ public class JiraConfiguration implements Cloneable {
         return consumerKey;
     }
 
+    /**
+     * The consumer key of the OAuth 1.0a application link in Jira, for OAuth authentication with the privateKey,
+     * verificationCode and accessToken options. Not used when the username option is set.
+     */
     public void setConsumerKey(String consumerKey) {
         this.consumerKey = consumerKey;
     }
@@ -89,6 +98,11 @@ public class JiraConfiguration implements Cloneable {
         return privateKey;
     }
 
+    /**
+     * The RSA private key of the OAuth 1.0a consumer, as Base64-encoded PKCS#8 without the PEM header and footer. The
+     * component signs each request with it (RSA-SHA1), for OAuth authentication. Not used when the username option is
+     * set.
+     */
     public void setPrivateKey(String privateKey) {
         this.privateKey = privateKey;
     }
@@ -97,6 +111,11 @@ public class JiraConfiguration implements Cloneable {
         return accessToken;
     }
 
+    /**
+     * The access token. If none of the consumerKey, privateKey and verificationCode options is set, the component sends
+     * it as a personal access token in a Bearer Authorization header. Otherwise it is the OAuth 1.0a access token. Not
+     * used when the username option is set.
+     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -105,6 +124,10 @@ public class JiraConfiguration implements Cloneable {
         return jiraUrl;
     }
 
+    /**
+     * The URL of the Jira server, for example https://jira.example.com, to which the component sends its REST API
+     * requests.
+     */
     public void setJiraUrl(String jiraUrl) {
         this.jiraUrl = jiraUrl;
     }
@@ -113,6 +136,10 @@ public class JiraConfiguration implements Cloneable {
         return delay;
     }
 
+    /**
+     * The time between two polls of the consumer, in milliseconds unless the timeUnit option sets another unit. The
+     * producer does not use it.
+     */
     public void setDelay(Integer delay) {
         this.delay = delay;
     }
@@ -121,6 +148,10 @@ public class JiraConfiguration implements Cloneable {
         return username;
     }
 
+    /**
+     * The username for basic authentication, which is the email address of the account on Jira Cloud. If set, the
+     * component uses basic authentication with the password option, and does not use the accessToken and OAuth options.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -129,6 +160,9 @@ public class JiraConfiguration implements Cloneable {
         return password;
     }
 
+    /**
+     * The password for basic authentication, or an API token on Jira Cloud. Only used when the username option is set.
+     */
     public void setPassword(String password) {
         this.password = password;
     }

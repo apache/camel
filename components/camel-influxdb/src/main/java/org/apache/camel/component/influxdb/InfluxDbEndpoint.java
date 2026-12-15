@@ -155,6 +155,11 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
         return databaseName;
     }
 
+    /**
+     * The name of the database that the producer writes points to and runs queries on. The camelInfluxDB.databaseName
+     * header replaces this option. If neither is set, the database set on the InfluxDB client is used. A BatchPoints
+     * body carries its own database.
+     */
     public void setDatabaseName(String databaseName) {
         this.databaseName = databaseName;
     }
@@ -163,6 +168,12 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
         return retentionPolicy;
     }
 
+    /**
+     * The name of the retention policy that the producer writes a single point to. InfluxDB takes the value as the name
+     * of a policy of the database, so the default works only on a database with a policy named default (InfluxDB 1.0
+     * and later name the policy they create autogen). The camelInfluxDB.RetentionPolicy header replaces this option. A
+     * BatchPoints body carries its own retention policy.
+     */
     public void setRetentionPolicy(String retentionPolicy) {
         this.retentionPolicy = retentionPolicy;
     }
@@ -171,6 +182,10 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
         return connectionBean;
     }
 
+    /**
+     * The name of the org.influxdb.InfluxDB client bean in the registry that the endpoint uses. The bean is not looked
+     * up when the influxDB component option is set or autowired: that client is used instead.
+     */
     public void setConnectionBean(String connectionBean) {
         this.connectionBean = connectionBean;
     }
@@ -179,6 +194,11 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
         return batch;
     }
 
+    /**
+     * Whether the insert operation writes an org.influxdb.dto.BatchPoints body in one request, instead of a single
+     * org.influxdb.dto.Point. The database and the retention policy of the BatchPoints are used, not the databaseName
+     * and retentionPolicy options or their headers.
+     */
     public void setBatch(boolean batch) {
         this.batch = batch;
     }
@@ -187,6 +207,11 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs: insert writes the body to InfluxDB, query runs the query and gives its
+     * QueryResult as the body, and ping gives the Pong of the server as the body. The value is not case-sensitive, and
+     * another value fails the start of the endpoint.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -195,6 +220,10 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
         return query;
     }
 
+    /**
+     * The InfluxQL query that the query operation runs. The camelInfluxDB.query header replaces this option, and the
+     * query operation fails if neither is set.
+     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -203,6 +232,11 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
         return checkDatabaseExistence;
     }
 
+    /**
+     * Whether to run SHOW DATABASES when the endpoint starts, to check that the database of the databaseName option
+     * exists. It has an effect only together with autoCreateDatabase: on its own a missing database is neither reported
+     * nor created.
+     */
     public void setCheckDatabaseExistence(boolean checkDatabaseExistence) {
         this.checkDatabaseExistence = checkDatabaseExistence;
     }
@@ -211,6 +245,10 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
         return autoCreateDatabase;
     }
 
+    /**
+     * Whether to create the database of the databaseName option when the endpoint starts and the database does not
+     * exist. It is used only when checkDatabaseExistence is true.
+     */
     public void setAutoCreateDatabase(boolean autoCreateDatabase) {
         this.autoCreateDatabase = autoCreateDatabase;
     }

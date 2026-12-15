@@ -137,6 +137,12 @@ public class FreemarkerComponent extends DefaultComponent {
         }
     }
 
+    /**
+     * The freemarker.template.Configuration for the endpoints of the component, each of which uses a copy (clone) of
+     * it. If not set, the component creates one with incompatible improvements 2.3.34 and a template loader that loads
+     * the templates through Camel, from the classpath unless the name has a scheme such as file:, and applies
+     * localizedLookup.
+     */
     public void setConfiguration(Configuration configuration) {
         this.configuration = configuration;
     }
@@ -145,6 +151,13 @@ public class FreemarkerComponent extends DefaultComponent {
         return contentCache;
     }
 
+    /**
+     * Whether the endpoints of the component cache their template, unless the contentCache option of the endpoint says
+     * otherwise. The producer reads a resourceUri with a scheme, such as classpath: or file:, once and keeps its
+     * content. A resourceUri without a scheme is loaded by FreeMarker, whose template cache checks whether the template
+     * changed once templateUpdateDelay has passed. If false, FreeMarker caches no templates and the producer reads the
+     * template on each exchange.
+     */
     public void setContentCache(boolean contentCache) {
         this.contentCache = contentCache;
     }
@@ -153,6 +166,15 @@ public class FreemarkerComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelFreemarkerResourceUri, CamelFreemarkerTemplate and CamelFreemarkerDataModel
+     * headers. If false, the producer ignores all three headers. A template from a header uses the SAFER class resolver
+     * of FreeMarker for the ?new built-in, unless the Configuration has a class resolver other than the default, and
+     * can do all else that FreeMarker allows, such as calling the methods of the objects in the data model and
+     * including other templates. The CamelFreemarkerResourceUri header can name any resource, such as a file or an http
+     * URL, and selects only the template: the options of the endpoint stay as they are. Enable it only when the route
+     * sets these headers, not a message sender.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -161,6 +183,12 @@ public class FreemarkerComponent extends DefaultComponent {
         return allowContextMapAll;
     }
 
+    /**
+     * Whether the data model that the producer builds from the exchange also has the exchange, in, request, out,
+     * response, exchangeProperty, exchangeProperties and camelContext entries. If false, it has only the body, header,
+     * headers, variable, variables and exception entries. Enabling it gives the template the whole Exchange and
+     * CamelContext API. The default for the endpoints of the component.
+     */
     public void setAllowContextMapAll(boolean allowContextMapAll) {
         this.allowContextMapAll = allowContextMapAll;
     }
@@ -169,6 +197,12 @@ public class FreemarkerComponent extends DefaultComponent {
         return localizedLookup;
     }
 
+    /**
+     * Whether FreeMarker looks for a localized variant of a template first: for foo.ftl and the locale en_US, the
+     * default locale of the JVM, it tries foo_en_US.ftl, foo_en.ftl and then foo.ftl. Only for the templates that
+     * FreeMarker loads, which are a resourceUri without a scheme and the templates of #include and #import. Not used
+     * when the configuration option is set.
+     */
     public void setLocalizedLookup(boolean localizedLookup) {
         this.localizedLookup = localizedLookup;
     }

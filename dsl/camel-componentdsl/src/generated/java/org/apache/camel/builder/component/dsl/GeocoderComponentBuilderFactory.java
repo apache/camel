@@ -41,7 +41,7 @@ public interface GeocoderComponentBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-geocoder
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GeocoderComponentBuilder geocoder() {
         return new GeocoderComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface GeocoderComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GeocoderComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface GeocoderComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GeocoderComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -109,8 +109,8 @@ public interface GeocoderComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param geoApiContext the value to set
-         * @return the dsl builder
+         * &#64;param geoApiContext the value to set
+         * &#64;return the dsl builder
          */
         default GeocoderComponentBuilder geoApiContext(com.google.maps.GeoApiContext geoApiContext) {
             doSetProperty("geoApiContext", geoApiContext);

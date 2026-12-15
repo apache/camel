@@ -231,6 +231,10 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return type;
     }
 
+    /**
+     * What the consumer polls (commit, pullRequest, pullRequestComment, tag or event) or what the producer does
+     * (pullRequestComment, closePullRequest, pullRequestState, pullRequestFiles, getCommitFile or createIssue).
+     */
     public void setType(GitHub2Type type) {
         this.type = type;
     }
@@ -239,6 +243,10 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return branchName;
     }
 
+    /**
+     * The branch whose commits the commit consumer polls, such as main. Required for the commit consumer, and not used
+     * by the other types.
+     */
     public void setBranchName(String branchName) {
         this.branchName = branchName;
     }
@@ -247,6 +255,10 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return commitMessageAsBody;
     }
 
+    /**
+     * Whether the commit consumer sets the commit message as the body (true), or the org.kohsuke.github.GHCommit
+     * (false).
+     */
     public void setCommitMessageAsBody(boolean commitMessageAsBody) {
         this.commitMessageAsBody = commitMessageAsBody;
     }
@@ -255,6 +267,11 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return startingSha;
     }
 
+    /**
+     * Where the commit consumer starts: last routes only the commits that are pushed after the consumer started,
+     * beginning routes up to the 100 newest commits of the branch on the first poll, and a commit SHA routes the
+     * commits that come after that commit on the branch. Applies again each time the consumer starts.
+     */
     public void setStartingSha(String startingSha) {
         this.startingSha = startingSha;
     }
@@ -263,6 +280,11 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return oauthToken;
     }
 
+    /**
+     * The GitHub token that authenticates the API requests, sent in the Authorization header: a personal access token
+     * (classic or fine-grained), an OAuth app token or a GitHub App installation token. Required, on the component or
+     * on the endpoint.
+     */
     public void setOauthToken(String oauthToken) {
         this.oauthToken = oauthToken;
     }
@@ -271,6 +293,9 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return repoOwner;
     }
 
+    /**
+     * The owner of the repository: the login of a user or of an organization.
+     */
     public void setRepoOwner(String repoOwner) {
         this.repoOwner = repoOwner;
     }
@@ -279,6 +304,9 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return repoName;
     }
 
+    /**
+     * The name of the repository, without the owner.
+     */
     public void setRepoName(String repoName) {
         this.repoName = repoName;
     }
@@ -287,6 +315,10 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return state;
     }
 
+    /**
+     * The state of the commit status that the pullRequestState producer creates. GitHub rejects the request when it is
+     * not set.
+     */
     public void setState(String state) {
         this.state = state;
     }
@@ -295,6 +327,9 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return targetUrl;
     }
 
+    /**
+     * The URL that the commit status of the pullRequestState producer links to, such as the page of a build.
+     */
     public void setTargetUrl(String targetUrl) {
         this.targetUrl = targetUrl;
     }
@@ -303,6 +338,10 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return encoding;
     }
 
+    /**
+     * The charset of the content of the file for the getCommitFile producer (the default charset of the JVM if not
+     * set).
+     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }
@@ -311,6 +350,10 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return eventFetchStrategy;
     }
 
+    /**
+     * A custom strategy that fetches the events for the event consumer. By default the consumer lists the events of the
+     * repository (GET /repos/{owner}/{repo}/events).
+     */
     public void setEventFetchStrategy(GitHub2EventFetchStrategy eventFetchStrategy) {
         this.eventFetchStrategy = eventFetchStrategy;
     }
@@ -319,6 +362,10 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         return apiUrl;
     }
 
+    /**
+     * The URL of the GitHub REST API. Set it for GitHub Enterprise Server, such as https://github.example.com/api/v3.
+     * If not set, https://api.github.com is used.
+     */
     public void setApiUrl(String apiUrl) {
         this.apiUrl = apiUrl;
     }

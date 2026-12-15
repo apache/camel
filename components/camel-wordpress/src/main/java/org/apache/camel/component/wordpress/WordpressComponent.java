@@ -52,6 +52,9 @@ public class WordpressComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The configuration whose values are the defaults of every endpoint of this component.
+     */
     public void setConfiguration(WordpressConfiguration configuration) {
         this.configuration = configuration;
     }

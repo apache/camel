@@ -96,6 +96,12 @@ public class RedisConfiguration {
         return command;
     }
 
+    /**
+     * The Redis command that the producer runs, such as GET, SET or HSET. The CamelRedis.Command header replaces this
+     * option for a message. The consumer needs SUBSCRIBE or PSUBSCRIBE and fails to start with any other command,
+     * including the default SET. The producer fails a message with SUBSCRIBE, PSUBSCRIBE or a server command that it
+     * does not run, such as AUTH, FLUSHDB, INFO or SELECT.
+     */
     public void setCommand(Command command) {
         this.command = command;
     }
@@ -104,6 +110,10 @@ public class RedisConfiguration {
         return port;
     }
 
+    /**
+     * The port of the Redis server. The endpoint connects to it with the JedisConnectionFactory that it creates when
+     * connectionFactory is not set, and does not use it otherwise. If not set, 6379 is used.
+     */
     public void setPort(Integer port) {
         this.port = port;
     }
@@ -112,6 +122,10 @@ public class RedisConfiguration {
         return host;
     }
 
+    /**
+     * The host name or IP address of the Redis server. The endpoint connects to it with the JedisConnectionFactory that
+     * it creates when connectionFactory is not set, and does not use it otherwise. If not set, localhost is used.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -120,6 +134,12 @@ public class RedisConfiguration {
         return redisTemplate != null ? redisTemplate : createDefaultTemplate();
     }
 
+    /**
+     * The org.springframework.data.redis.core.RedisTemplate that the producer runs the commands with, which also
+     * decides how keys and values are serialized. If not set, the redisTemplate of the component is used, and if that
+     * is not set either, the endpoint creates a RedisTemplate from connectionFactory and serializer. The consumer does
+     * not use it.
+     */
     public void setRedisTemplate(RedisTemplate<?, ?> redisTemplate) {
         this.redisTemplate = redisTemplate;
     }
@@ -128,6 +148,11 @@ public class RedisConfiguration {
         return listenerContainer != null ? listenerContainer : createDefaultListenerContainer();
     }
 
+    /**
+     * The org.springframework.data.redis.listener.RedisMessageListenerContainer that the consumer subscribes to the
+     * channels with. If not set, the endpoint creates and starts one on connectionFactory, and destroys it when the
+     * endpoint shuts down.
+     */
     public void setListenerContainer(RedisMessageListenerContainer listenerContainer) {
         this.listenerContainer = listenerContainer;
     }
@@ -136,10 +161,21 @@ public class RedisConfiguration {
         return channels;
     }
 
+    /**
+     * The channels that the consumer subscribes to, separated by comma. With the PSUBSCRIBE command they are patterns,
+     * such as news.*, and with SUBSCRIBE channel names. Required by the consumer. The producer does not use it: PUBLISH
+     * takes the channel from the CamelRedis.Channel header.
+     */
     public void setChannels(String channels) {
         this.channels = channels;
     }
 
+    /**
+     * The org.springframework.data.redis.connection.RedisConnectionFactory that connects to Redis. The endpoint uses it
+     * for the RedisTemplate and the listener container that it creates, and then does not use host and port. If not
+     * set, the endpoint creates a JedisConnectionFactory for host and port, and destroys it when the endpoint shuts
+     * down.
+     */
     public void setConnectionFactory(RedisConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
     }
@@ -152,6 +188,12 @@ public class RedisConfiguration {
         return serializer != null ? serializer : createDefaultSerializer();
     }
 
+    /**
+     * The org.springframework.data.redis.serializer.RedisSerializer for keys and values. The endpoint sets it as the
+     * default serializer of the RedisTemplate that it creates, and the consumer deserializes the body of each message
+     * with it. If not set, a JdkSerializationRedisSerializer is used, which stores keys and values in Java serialized
+     * form: use a StringRedisSerializer to work with text. The producer does not use it when a redisTemplate is set.
+     */
     public void setSerializer(RedisSerializer<?> serializer) {
         this.serializer = serializer;
     }
@@ -160,6 +202,14 @@ public class RedisConfiguration {
         return deserializationFilter;
     }
 
+    /**
+     * An ObjectInputFilter pattern, in jdk.serialFilter syntax, that the default JdkSerializationRedisSerializer
+     * applies when it deserializes a value: the body of a message that the consumer receives, and a value that the
+     * producer reads with the RedisTemplate that the endpoint creates. If not set, the JVM-wide jdk.serialFilter is
+     * used when present, otherwise a default filter that rejects java.net.**, allows only java.**, javax.** and
+     * org.apache.camel.**, and limits the depth, references and size of the object graph. Not used when serializer is
+     * set.
+     */
     public void setDeserializationFilter(String deserializationFilter) {
         this.deserializationFilter = deserializationFilter;
     }

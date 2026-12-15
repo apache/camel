@@ -41,7 +41,7 @@ public interface HivemqComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-hivemq
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HivemqComponentBuilder hivemq() {
         return new HivemqComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface HivemqComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param cleanStart the value to set
-         * @return the dsl builder
+         * &#64;param cleanStart the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder cleanStart(boolean cleanStart) {
             doSetProperty("cleanStart", cleanStart);
@@ -87,8 +87,8 @@ public interface HivemqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -105,8 +105,8 @@ public interface HivemqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder configuration(org.apache.camel.component.hivemq.HiveMQConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -122,8 +122,8 @@ public interface HivemqComponentBuilderFactory {
          * Default: localhost
          * Group: common
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -140,8 +140,8 @@ public interface HivemqComponentBuilderFactory {
          * Default: MQTT_5_0
          * Group: common
          * 
-         * @param mqttVersion the value to set
-         * @return the dsl builder
+         * &#64;param mqttVersion the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder mqttVersion(com.hivemq.client.mqtt.MqttVersion mqttVersion) {
             doSetProperty("mqttVersion", mqttVersion);
@@ -158,8 +158,8 @@ public interface HivemqComponentBuilderFactory {
          * Default: 1883
          * Group: common
          * 
-         * @param port the value to set
-         * @return the dsl builder
+         * &#64;param port the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder port(int port) {
             doSetProperty("port", port);
@@ -181,8 +181,8 @@ public interface HivemqComponentBuilderFactory {
          * Default: AT_LEAST_ONCE
          * Group: common
          * 
-         * @param qos the value to set
-         * @return the dsl builder
+         * &#64;param qos the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder qos(com.hivemq.client.mqtt.datatypes.MqttQos qos) {
             doSetProperty("qos", qos);
@@ -200,8 +200,8 @@ public interface HivemqComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param retained the value to set
-         * @return the dsl builder
+         * &#64;param retained the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder retained(boolean retained) {
             doSetProperty("retained", retained);
@@ -228,8 +228,8 @@ public interface HivemqComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -253,8 +253,8 @@ public interface HivemqComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -275,8 +275,8 @@ public interface HivemqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -291,8 +291,8 @@ public interface HivemqComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -311,8 +311,8 @@ public interface HivemqComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param ssl the value to set
-         * @return the dsl builder
+         * &#64;param ssl the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder ssl(boolean ssl) {
             doSetProperty("ssl", ssl);
@@ -326,8 +326,8 @@ public interface HivemqComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default HivemqComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

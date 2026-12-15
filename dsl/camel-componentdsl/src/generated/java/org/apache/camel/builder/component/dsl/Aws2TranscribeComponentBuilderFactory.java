@@ -43,7 +43,7 @@ public interface Aws2TranscribeComponentBuilderFactory {
      * Since: 4.15
      * Maven coordinates: org.apache.camel:camel-aws2-transcribe
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2TranscribeComponentBuilder aws2Transcribe() {
         return new Aws2TranscribeComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder configuration(org.apache.camel.component.aws2.transcribe.Transcribe2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -89,8 +89,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -107,8 +107,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder operation(org.apache.camel.component.aws2.transcribe.Transcribe2Operations operation) {
             doSetProperty("operation", operation);
@@ -126,8 +126,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -146,8 +146,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -164,8 +164,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -185,8 +185,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * Default: HTTPS
          * Group: producer
          * 
-         * @param protocol the value to set
-         * @return the dsl builder
+         * &#64;param protocol the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default Aws2TranscribeComponentBuilder protocol(software.amazon.awssdk.core.Protocol protocol) {
@@ -203,8 +203,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -220,8 +220,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -240,8 +240,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * Default: HTTPS
          * Group: producer
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -258,8 +258,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -279,8 +279,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param transcribeClient the value to set
-         * @return the dsl builder
+         * &#64;param transcribeClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder transcribeClient(software.amazon.awssdk.services.transcribe.TranscribeClient transcribeClient) {
             doSetProperty("transcribeClient", transcribeClient);
@@ -299,8 +299,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -316,8 +316,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -337,8 +337,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -357,8 +357,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -377,8 +377,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);
@@ -399,8 +399,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -419,8 +419,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -435,8 +435,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param proxyPassword the value to set
-         * @return the dsl builder
+         * &#64;param proxyPassword the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder proxyPassword(java.lang.String proxyPassword) {
             doSetProperty("proxyPassword", proxyPassword);
@@ -451,8 +451,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param proxyUsername the value to set
-         * @return the dsl builder
+         * &#64;param proxyUsername the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder proxyUsername(java.lang.String proxyUsername) {
             doSetProperty("proxyUsername", proxyUsername);
@@ -471,8 +471,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -489,8 +489,8 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranscribeComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);

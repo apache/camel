@@ -41,7 +41,7 @@ public interface VertxMqttComponentBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-vertx-mqtt
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static VertxMqttComponentBuilder vertxMqtt() {
         return new VertxMqttComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param automaticReconnect the value to set
-         * @return the dsl builder
+         * &#64;param automaticReconnect the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder automaticReconnect(boolean automaticReconnect) {
             doSetProperty("automaticReconnect", automaticReconnect);
@@ -85,8 +85,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: tcp://localhost:1883
          * Group: common
          * 
-         * @param brokerUrl the value to set
-         * @return the dsl builder
+         * &#64;param brokerUrl the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder brokerUrl(java.lang.String brokerUrl) {
             doSetProperty("brokerUrl", brokerUrl);
@@ -107,8 +107,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param cleanStart the value to set
-         * @return the dsl builder
+         * &#64;param cleanStart the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder cleanStart(boolean cleanStart) {
             doSetProperty("cleanStart", cleanStart);
@@ -126,8 +126,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -144,8 +144,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder configuration(org.apache.camel.component.vertx.mqtt.VertxMqttConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -161,8 +161,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: 30
          * Group: common
          * 
-         * @param keepAliveInterval the value to set
-         * @return the dsl builder
+         * &#64;param keepAliveInterval the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder keepAliveInterval(int keepAliveInterval) {
             doSetProperty("keepAliveInterval", keepAliveInterval);
@@ -181,8 +181,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: MQTT_5_0
          * Group: common
          * 
-         * @param mqttVersion the value to set
-         * @return the dsl builder
+         * &#64;param mqttVersion the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder mqttVersion(org.apache.camel.component.vertx.mqtt.VertxMqttVersion mqttVersion) {
             doSetProperty("mqttVersion", mqttVersion);
@@ -202,8 +202,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: 1
          * Group: common
          * 
-         * @param qos the value to set
-         * @return the dsl builder
+         * &#64;param qos the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder qos(int qos) {
             doSetProperty("qos", qos);
@@ -222,8 +222,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param retained the value to set
-         * @return the dsl builder
+         * &#64;param retained the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder retained(boolean retained) {
             doSetProperty("retained", retained);
@@ -238,8 +238,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sessionExpiryInterval the value to set
-         * @return the dsl builder
+         * &#64;param sessionExpiryInterval the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder sessionExpiryInterval(long sessionExpiryInterval) {
             doSetProperty("sessionExpiryInterval", sessionExpiryInterval);
@@ -266,8 +266,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -290,8 +290,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param manualAcksEnabled the value to set
-         * @return the dsl builder
+         * &#64;param manualAcksEnabled the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder manualAcksEnabled(boolean manualAcksEnabled) {
             doSetProperty("manualAcksEnabled", manualAcksEnabled);
@@ -307,8 +307,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param receiveMaximum the value to set
-         * @return the dsl builder
+         * &#64;param receiveMaximum the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder receiveMaximum(int receiveMaximum) {
             doSetProperty("receiveMaximum", receiveMaximum);
@@ -327,8 +327,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: 1000
          * Group: consumer (advanced)
          * 
-         * @param maxPendingMessages the value to set
-         * @return the dsl builder
+         * &#64;param maxPendingMessages the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder maxPendingMessages(int maxPendingMessages) {
             doSetProperty("maxPendingMessages", maxPendingMessages);
@@ -346,8 +346,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: 30
          * Group: producer
          * 
-         * @param ackTimeout the value to set
-         * @return the dsl builder
+         * &#64;param ackTimeout the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder ackTimeout(int ackTimeout) {
             doSetProperty("ackTimeout", ackTimeout);
@@ -371,8 +371,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -390,8 +390,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: 10
          * Group: producer
          * 
-         * @param maxInflightQueue the value to set
-         * @return the dsl builder
+         * &#64;param maxInflightQueue the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder maxInflightQueue(int maxInflightQueue) {
             doSetProperty("maxInflightQueue", maxInflightQueue);
@@ -412,8 +412,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -431,8 +431,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: 30000
          * Group: advanced
          * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectTimeout the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder connectTimeout(long connectTimeout) {
             doSetProperty("connectTimeout", connectTimeout);
@@ -450,8 +450,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: 268435455
          * Group: advanced
          * 
-         * @param maxMessageSize the value to set
-         * @return the dsl builder
+         * &#64;param maxMessageSize the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder maxMessageSize(int maxMessageSize) {
             doSetProperty("maxMessageSize", maxMessageSize);
@@ -468,8 +468,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: 60000
          * Group: advanced
          * 
-         * @param maxReconnectDelay the value to set
-         * @return the dsl builder
+         * &#64;param maxReconnectDelay the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder maxReconnectDelay(long maxReconnectDelay) {
             doSetProperty("maxReconnectDelay", maxReconnectDelay);
@@ -488,8 +488,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: 1000
          * Group: advanced
          * 
-         * @param reconnectDelay the value to set
-         * @return the dsl builder
+         * &#64;param reconnectDelay the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder reconnectDelay(long reconnectDelay) {
             doSetProperty("reconnectDelay", reconnectDelay);
@@ -506,8 +506,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param vertx the value to set
-         * @return the dsl builder
+         * &#64;param vertx the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder vertx(io.vertx.core.Vertx vertx) {
             doSetProperty("vertx", vertx);
@@ -524,8 +524,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param vertxOptions the value to set
-         * @return the dsl builder
+         * &#64;param vertxOptions the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder vertxOptions(io.vertx.core.VertxOptions vertxOptions) {
             doSetProperty("vertxOptions", vertxOptions);
@@ -540,8 +540,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param willPayload the value to set
-         * @return the dsl builder
+         * &#64;param willPayload the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder willPayload(java.lang.String willPayload) {
             doSetProperty("willPayload", willPayload);
@@ -556,8 +556,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param willQos the value to set
-         * @return the dsl builder
+         * &#64;param willQos the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder willQos(int willQos) {
             doSetProperty("willQos", willQos);
@@ -574,8 +574,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param willRetained the value to set
-         * @return the dsl builder
+         * &#64;param willRetained the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder willRetained(boolean willRetained) {
             doSetProperty("willRetained", willRetained);
@@ -590,8 +590,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param willTopic the value to set
-         * @return the dsl builder
+         * &#64;param willTopic the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder willTopic(java.lang.String willTopic) {
             doSetProperty("willTopic", willTopic);
@@ -605,8 +605,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -626,8 +626,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -644,8 +644,8 @@ public interface VertxMqttComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -659,8 +659,8 @@ public interface VertxMqttComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default VertxMqttComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

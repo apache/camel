@@ -43,7 +43,7 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-atmosphere-websocket
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AtmosphereWebsocketComponentBuilder atmosphereWebsocket() {
         return new AtmosphereWebsocketComponentBuilderImpl();
@@ -74,8 +74,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -94,8 +94,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param muteException the value to set
-         * @return the dsl builder
+         * &#64;param muteException the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder muteException(boolean muteException) {
             doSetProperty("muteException", muteException);
@@ -114,8 +114,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * Default: CamelServlet
          * Group: consumer
          * 
-         * @param servletName the value to set
-         * @return the dsl builder
+         * &#64;param servletName the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder servletName(java.lang.String servletName) {
             doSetProperty("servletName", servletName);
@@ -128,8 +128,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * attachments on the Camel message, keyed by the part (form field) name
          * and with the part headers as attachment headers. The parts are read
          * with HttpServletRequest.getParts(), which the Servlet API allows only
-         * for a servlet with a multipart configuration (MultipartConfig, or
-         * multipart-config in web.xml), so configure one for the
+         * for a servlet with a multipart configuration (&#64;MultipartConfig,
+         * or multipart-config in web.xml), so configure one for the
          * CamelHttpTransportServlet. Enabling it turns on disableStreamCache;
          * an explicit disableStreamCache=false fails the endpoint creation.
          * This is the default of the endpoints, also of the Rest DSL consumers.
@@ -139,8 +139,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param attachmentMultipartBinding the value to set
-         * @return the dsl builder
+         * &#64;param attachmentMultipartBinding the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder attachmentMultipartBinding(boolean attachmentMultipartBinding) {
             doSetProperty("attachmentMultipartBinding", attachmentMultipartBinding);
@@ -160,8 +160,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param fileNameExtWhitelist the value to set
-         * @return the dsl builder
+         * &#64;param fileNameExtWhitelist the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder fileNameExtWhitelist(java.lang.String fileNameExtWhitelist) {
             doSetProperty("fileNameExtWhitelist", fileNameExtWhitelist);
@@ -180,8 +180,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param httpRegistry the value to set
-         * @return the dsl builder
+         * &#64;param httpRegistry the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder httpRegistry(org.apache.camel.http.common.HttpRegistry httpRegistry) {
             doSetProperty("httpRegistry", httpRegistry);
@@ -205,8 +205,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -229,8 +229,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param allowJavaSerializedObject the value to set
-         * @return the dsl builder
+         * &#64;param allowJavaSerializedObject the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder allowJavaSerializedObject(boolean allowJavaSerializedObject) {
             doSetProperty("allowJavaSerializedObject", allowJavaSerializedObject);
@@ -251,8 +251,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -271,8 +271,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpBinding the value to set
-         * @return the dsl builder
+         * &#64;param httpBinding the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder httpBinding(org.apache.camel.http.common.HttpBinding httpBinding) {
             doSetProperty("httpBinding", httpBinding);
@@ -292,8 +292,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param httpConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder httpConfiguration(org.apache.camel.http.common.HttpConfiguration httpConfiguration) {
             doSetProperty("httpConfiguration", httpConfiguration);
@@ -310,8 +310,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -331,8 +331,8 @@ public interface AtmosphereWebsocketComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param deserializationFilter the value to set
-         * @return the dsl builder
+         * &#64;param deserializationFilter the value to set
+         * &#64;return the dsl builder
          */
         default AtmosphereWebsocketComponentBuilder deserializationFilter(java.lang.String deserializationFilter) {
             doSetProperty("deserializationFilter", deserializationFilter);

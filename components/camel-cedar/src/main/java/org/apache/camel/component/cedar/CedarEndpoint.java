@@ -62,6 +62,13 @@ public class CedarEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation to perform. Only authorize is supported: it evaluates the Cedar authorization request of the
+     * message against the policy set and stores the result (outcome ALLOW, DENY or ERROR, the engine decision, the
+     * determining policies, the diagnostics and the policy revision) in the CamelCedarAuthorizationResult exchange
+     * property. It does not change the message body and does not stop the message on a DENY or ERROR outcome: the route
+     * decides, or use the CedarSecurityPolicy to enforce the decision.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }

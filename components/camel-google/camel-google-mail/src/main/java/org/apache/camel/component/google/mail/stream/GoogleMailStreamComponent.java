@@ -80,10 +80,17 @@ public class GoogleMailStreamComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the component, whose options are the defaults of the options of each endpoint.
+     */
     public void setConfiguration(GoogleMailStreamConfiguration configuration) {
         this.configuration = configuration;
     }
 
+    /**
+     * To use a custom GoogleMailClientFactory as factory for creating the client. The default is
+     * BatchGoogleMailClientFactory.
+     */
     public void setClientFactory(GoogleMailClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

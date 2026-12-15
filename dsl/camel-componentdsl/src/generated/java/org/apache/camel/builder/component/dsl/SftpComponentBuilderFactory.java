@@ -41,7 +41,7 @@ public interface SftpComponentBuilderFactory {
      * Since: 1.1
      * Maven coordinates: org.apache.camel:camel-ftp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SftpComponentBuilder sftp() {
         return new SftpComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface SftpComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default SftpComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -97,8 +97,8 @@ public interface SftpComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SftpComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -119,8 +119,8 @@ public interface SftpComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SftpComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -137,8 +137,8 @@ public interface SftpComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SftpComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -157,8 +157,8 @@ public interface SftpComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SftpComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -176,8 +176,8 @@ public interface SftpComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param autoCreateKnownHostsFile the value to set
-         * @return the dsl builder
+         * &#64;param autoCreateKnownHostsFile the value to set
+         * &#64;return the dsl builder
          */
         default SftpComponentBuilder autoCreateKnownHostsFile(boolean autoCreateKnownHostsFile) {
             doSetProperty("autoCreateKnownHostsFile", autoCreateKnownHostsFile);
@@ -192,8 +192,8 @@ public interface SftpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param knownHosts the value to set
-         * @return the dsl builder
+         * &#64;param knownHosts the value to set
+         * &#64;return the dsl builder
          */
         default SftpComponentBuilder knownHosts(byte[] knownHosts) {
             doSetProperty("knownHosts", knownHosts);
@@ -208,8 +208,8 @@ public interface SftpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param knownHostsFile the value to set
-         * @return the dsl builder
+         * &#64;param knownHostsFile the value to set
+         * &#64;return the dsl builder
          */
         default SftpComponentBuilder knownHostsFile(java.lang.String knownHostsFile) {
             doSetProperty("knownHostsFile", knownHostsFile);
@@ -224,8 +224,8 @@ public interface SftpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param knownHostsUri the value to set
-         * @return the dsl builder
+         * &#64;param knownHostsUri the value to set
+         * &#64;return the dsl builder
          */
         default SftpComponentBuilder knownHostsUri(java.lang.String knownHostsUri) {
             doSetProperty("knownHostsUri", knownHostsUri);
@@ -244,8 +244,8 @@ public interface SftpComponentBuilderFactory {
          * Default: no
          * Group: security
          * 
-         * @param strictHostKeyChecking the value to set
-         * @return the dsl builder
+         * &#64;param strictHostKeyChecking the value to set
+         * &#64;return the dsl builder
          */
         default SftpComponentBuilder strictHostKeyChecking(java.lang.String strictHostKeyChecking) {
             doSetProperty("strictHostKeyChecking", strictHostKeyChecking);
@@ -263,8 +263,8 @@ public interface SftpComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param useUserKnownHostsFile the value to set
-         * @return the dsl builder
+         * &#64;param useUserKnownHostsFile the value to set
+         * &#64;return the dsl builder
          */
         default SftpComponentBuilder useUserKnownHostsFile(boolean useUserKnownHostsFile) {
             doSetProperty("useUserKnownHostsFile", useUserKnownHostsFile);

@@ -75,6 +75,11 @@ public class EventGridConfiguration implements Cloneable {
         return topicEndpoint;
     }
 
+    /**
+     * The endpoint URL of the Event Grid topic that the producer publishes the events to, for example
+     * https://mytopic.westeurope-1.eventgrid.azure.net/api/events. The topic must accept the CloudEvents 1.0 schema.
+     * Not used when the publisherClient option is set.
+     */
     public void setTopicEndpoint(String topicEndpoint) {
         this.topicEndpoint = topicEndpoint;
     }
@@ -83,6 +88,10 @@ public class EventGridConfiguration implements Cloneable {
         return accessKey;
     }
 
+    /**
+     * The access key of the Event Grid topic, for credentialType ACCESS_KEY. The azureKeyCredential option replaces it,
+     * and it is not used when the tokenCredential option is set.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -91,6 +100,10 @@ public class EventGridConfiguration implements Cloneable {
         return azureKeyCredential;
     }
 
+    /**
+     * The access key of the Event Grid topic as a com.azure.core.credential.AzureKeyCredential, for credentialType
+     * ACCESS_KEY. It replaces the accessKey option, and it is not used when the tokenCredential option is set.
+     */
     public void setAzureKeyCredential(AzureKeyCredential azureKeyCredential) {
         this.azureKeyCredential = azureKeyCredential;
     }
@@ -99,6 +112,12 @@ public class EventGridConfiguration implements Cloneable {
         return tokenCredential;
     }
 
+    /**
+     * The com.azure.core.credential.TokenCredential that authenticates the producer with Microsoft Entra ID, such as a
+     * DefaultAzureCredential built with a managed identity client id or a tenant id; this instance is used as it is,
+     * also with credentialType AZURE_IDENTITY. When it is set, the accessKey and azureKeyCredential options are not
+     * used.
+     */
     public void setTokenCredential(TokenCredential tokenCredential) {
         this.tokenCredential = tokenCredential;
     }
@@ -107,6 +126,13 @@ public class EventGridConfiguration implements Cloneable {
         return credentialType;
     }
 
+    /**
+     * How the producer authenticates: ACCESS_KEY with the azureKeyCredential or accessKey option, TOKEN_CREDENTIAL with
+     * the tokenCredential option, or AZURE_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the
+     * tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at
+     * ACCESS_KEY, Camel uses AZURE_IDENTITY for a DefaultAzureCredential and TOKEN_CREDENTIAL for any other credential.
+     * With only accessKey or azureKeyCredential set, Camel uses ACCESS_KEY.
+     */
     public void setCredentialType(CredentialType credentialType) {
         this.credentialType = credentialType;
     }
@@ -115,6 +141,10 @@ public class EventGridConfiguration implements Cloneable {
         return publisherClient;
     }
 
+    /**
+     * To use a custom com.azure.messaging.eventgrid.EventGridPublisherClient for CloudEvents. When it is set or
+     * autowired, the topicEndpoint and the credential options are not used.
+     */
     public void setPublisherClient(EventGridPublisherClient<CloudEvent> publisherClient) {
         this.publisherClient = publisherClient;
     }

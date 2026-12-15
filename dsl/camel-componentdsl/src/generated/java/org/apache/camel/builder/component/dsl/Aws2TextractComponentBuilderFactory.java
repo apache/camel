@@ -41,7 +41,7 @@ public interface Aws2TextractComponentBuilderFactory {
      * Since: 4.15
      * Maven coordinates: org.apache.camel:camel-aws2-textract
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2TextractComponentBuilder aws2Textract() {
         return new Aws2TextractComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder configuration(org.apache.camel.component.aws2.textract.Textract2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -87,8 +87,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -106,8 +106,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: detectDocumentText
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder operation(org.apache.camel.component.aws2.textract.Textract2Operations operation) {
             doSetProperty("operation", operation);
@@ -125,8 +125,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -148,8 +148,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -167,8 +167,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -187,8 +187,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param s3Bucket the value to set
-         * @return the dsl builder
+         * &#64;param s3Bucket the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder s3Bucket(java.lang.String s3Bucket) {
             doSetProperty("s3Bucket", s3Bucket);
@@ -204,8 +204,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param s3Object the value to set
-         * @return the dsl builder
+         * &#64;param s3Object the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder s3Object(java.lang.String s3Object) {
             doSetProperty("s3Object", s3Object);
@@ -222,8 +222,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param s3ObjectVersion the value to set
-         * @return the dsl builder
+         * &#64;param s3ObjectVersion the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder s3ObjectVersion(java.lang.String s3ObjectVersion) {
             doSetProperty("s3ObjectVersion", s3ObjectVersion);
@@ -239,8 +239,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -261,8 +261,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -282,8 +282,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param textractClient the value to set
-         * @return the dsl builder
+         * &#64;param textractClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder textractClient(software.amazon.awssdk.services.textract.TextractClient textractClient) {
             doSetProperty("textractClient", textractClient);
@@ -300,8 +300,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -320,8 +320,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -336,8 +336,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -352,8 +352,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -371,8 +371,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -389,8 +389,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -407,8 +407,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -425,8 +425,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -443,8 +443,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -462,8 +462,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -483,8 +483,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -503,8 +503,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -523,8 +523,8 @@ public interface Aws2TextractComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TextractComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

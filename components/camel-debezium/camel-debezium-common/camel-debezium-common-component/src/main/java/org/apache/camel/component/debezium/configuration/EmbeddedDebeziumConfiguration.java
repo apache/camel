@@ -371,6 +371,10 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         return name;
     }
 
+    /**
+     * The name of the connector, which is also the name of the Debezium engine. The offsets are stored by this name: a
+     * connector with a new name starts from the beginning again, as set by its snapshot mode.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -379,6 +383,12 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         return offsetStorage;
     }
 
+    /**
+     * The Java class of the Kafka Connect OffsetBackingStore that stores the offsets (the position of the connector in
+     * the database log), so that a restarted consumer continues where it stopped. The default FileOffsetBackingStore
+     * writes them to the offsetStorageFileName file, KafkaOffsetBackingStore to the offsetStorageTopic topic, and
+     * MemoryOffsetBackingStore keeps them in memory only.
+     */
     public void setOffsetStorage(String offsetStorage) {
         this.offsetStorage = offsetStorage;
     }
@@ -387,6 +397,10 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         return offsetStorageFileName;
     }
 
+    /**
+     * The file that the FileOffsetBackingStore writes the offsets to. Required with the default offsetStorage: creating
+     * the endpoint fails when it is not set, or when its folder does not exist or cannot be written.
+     */
     public void setOffsetStorageFileName(String offsetStorageFileName) {
         this.offsetStorageFileName = offsetStorageFileName;
     }
@@ -395,6 +409,11 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         return offsetStorageTopic;
     }
 
+    /**
+     * The Kafka topic that the KafkaOffsetBackingStore writes the offsets to. Required with that offsetStorage,
+     * together with offsetStoragePartitions, offsetStorageReplicationFactor and the Kafka brokers as
+     * additionalProperties.bootstrap.servers.
+     */
     public void setOffsetStorageTopic(String offsetStorageTopic) {
         this.offsetStorageTopic = offsetStorageTopic;
     }
@@ -403,6 +422,10 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         return offsetStorageReplicationFactor;
     }
 
+    /**
+     * The replication factor of the offset topic, when the KafkaOffsetBackingStore creates it. Required when
+     * offsetStorage is the KafkaOffsetBackingStore.
+     */
     public void setOffsetStorageReplicationFactor(int offsetStorageReplicationFactor) {
         this.offsetStorageReplicationFactor = offsetStorageReplicationFactor;
     }
@@ -411,6 +434,11 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         return offsetCommitPolicy;
     }
 
+    /**
+     * The Java class that decides when the offsets are committed. It must implement
+     * io.debezium.engine.spi.OffsetCommitPolicy. The default PeriodicCommitOffsetPolicy commits every
+     * offsetFlushIntervalMs, and AlwaysCommitOffsetPolicy commits after each batch of events.
+     */
     public void setOffsetCommitPolicy(String offsetCommitPolicy) {
         this.offsetCommitPolicy = offsetCommitPolicy;
     }
@@ -419,6 +447,10 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         return offsetFlushIntervalMs;
     }
 
+    /**
+     * How often the default periodic commit policy commits the offsets. The events processed since the last commit are
+     * sent again after a crash. The default is 1 minute.
+     */
     public void setOffsetFlushIntervalMs(long offsetFlushIntervalMs) {
         this.offsetFlushIntervalMs = offsetFlushIntervalMs;
     }
@@ -427,6 +459,11 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         return offsetCommitTimeoutMs;
     }
 
+    /**
+     * How long to wait for the offsets to be written to the offset store before the commit is cancelled; the offsets
+     * are then committed in a later attempt. Camel passes it to Debezium as offset.flush.timeout.ms. The default is 5
+     * seconds.
+     */
     public void setOffsetCommitTimeoutMs(long offsetCommitTimeoutMs) {
         this.offsetCommitTimeoutMs = offsetCommitTimeoutMs;
     }
@@ -435,6 +472,10 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         return offsetStoragePartitions;
     }
 
+    /**
+     * The number of partitions of the offset topic, when the KafkaOffsetBackingStore creates it. Required when
+     * offsetStorage is the KafkaOffsetBackingStore.
+     */
     public void setOffsetStoragePartitions(int offsetStoragePartitions) {
         this.offsetStoragePartitions = offsetStoragePartitions;
     }
@@ -443,6 +484,10 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         return internalKeyConverter;
     }
 
+    /**
+     * The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this
+     * property: it always stores the keys of the offsets as JSON, so this option has no effect.
+     */
     public void setInternalKeyConverter(String internalKeyConverter) {
         this.internalKeyConverter = internalKeyConverter;
     }
@@ -451,10 +496,19 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         return internalValueConverter;
     }
 
+    /**
+     * The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this
+     * property: it always stores the values of the offsets as JSON, so this option has no effect.
+     */
     public void setInternalValueConverter(String internalValueConverter) {
         this.internalValueConverter = internalValueConverter;
     }
 
+    /**
+     * Properties for the Debezium engine and connector that have no option of their own, such as the Kafka brokers of
+     * the KafkaOffsetBackingStore or single message transformations, for example
+     * additionalProperties.bootstrap.servers=localhost:9092.
+     */
     public void setAdditionalProperties(Map<String, Object> additionalProperties) {
         this.additionalProperties = additionalProperties;
     }

@@ -20,6 +20,9 @@ import org.apache.camel.spi.Metadata;
 
 public final class Iso8583Constants {
 
+    /**
+     * The ISO-Type
+     */
     @Metadata(description = "The ISO-Type", javaType = "String")
     public static final String ISO_TYPE = "CamelIso8583IsoType";
 

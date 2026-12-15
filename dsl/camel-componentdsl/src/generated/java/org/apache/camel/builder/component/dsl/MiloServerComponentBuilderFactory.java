@@ -41,7 +41,7 @@ public interface MiloServerComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-milo
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MiloServerComponentBuilder miloServer() {
         return new MiloServerComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param applicationName the value to set
-         * @return the dsl builder
+         * &#64;param applicationName the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder applicationName(java.lang.String applicationName) {
             doSetProperty("applicationName", applicationName);
@@ -76,8 +76,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param applicationUri the value to set
-         * @return the dsl builder
+         * &#64;param applicationUri the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder applicationUri(java.lang.String applicationUri) {
             doSetProperty("applicationUri", applicationUri);
@@ -94,8 +94,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param bindAddresses the value to set
-         * @return the dsl builder
+         * &#64;param bindAddresses the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder bindAddresses(java.lang.String bindAddresses) {
             doSetProperty("bindAddresses", bindAddresses);
@@ -112,8 +112,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param buildInfo the value to set
-         * @return the dsl builder
+         * &#64;param buildInfo the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder buildInfo(org.eclipse.milo.opcua.stack.core.types.structured.BuildInfo buildInfo) {
             doSetProperty("buildInfo", buildInfo);
@@ -131,8 +131,8 @@ public interface MiloServerComponentBuilderFactory {
          * Default: urn:org:apache:camel
          * Group: common
          * 
-         * @param namespaceUri the value to set
-         * @return the dsl builder
+         * &#64;param namespaceUri the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder namespaceUri(java.lang.String namespaceUri) {
             doSetProperty("namespaceUri", namespaceUri);
@@ -148,8 +148,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param path the value to set
-         * @return the dsl builder
+         * &#64;param path the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder path(java.lang.String path) {
             doSetProperty("path", path);
@@ -163,8 +163,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param port the value to set
-         * @return the dsl builder
+         * &#64;param port the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder port(int port) {
             doSetProperty("port", port);
@@ -179,8 +179,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param productUri the value to set
-         * @return the dsl builder
+         * &#64;param productUri the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder productUri(java.lang.String productUri) {
             doSetProperty("productUri", productUri);
@@ -207,8 +207,8 @@ public interface MiloServerComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -232,8 +232,8 @@ public interface MiloServerComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -254,8 +254,8 @@ public interface MiloServerComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -272,8 +272,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param certificate the value to set
-         * @return the dsl builder
+         * &#64;param certificate the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder certificate(java.security.cert.X509Certificate certificate) {
             doSetProperty("certificate", certificate);
@@ -293,8 +293,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param certificateManager the value to set
-         * @return the dsl builder
+         * &#64;param certificateManager the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder certificateManager(org.eclipse.milo.opcua.stack.core.security.CertificateManager certificateManager) {
             doSetProperty("certificateManager", certificateManager);
@@ -314,8 +314,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param certificateValidator the value to set
-         * @return the dsl builder
+         * &#64;param certificateValidator the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder certificateValidator(org.eclipse.milo.opcua.stack.core.security.CertificateValidator certificateValidator) {
             doSetProperty("certificateValidator", certificateValidator);
@@ -334,8 +334,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param defaultCertificateValidator the value to set
-         * @return the dsl builder
+         * &#64;param defaultCertificateValidator the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder defaultCertificateValidator(java.lang.String defaultCertificateValidator) {
             doSetProperty("defaultCertificateValidator", defaultCertificateValidator);
@@ -352,8 +352,8 @@ public interface MiloServerComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param enableAnonymousAuthentication the value to set
-         * @return the dsl builder
+         * &#64;param enableAnonymousAuthentication the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder enableAnonymousAuthentication(boolean enableAnonymousAuthentication) {
             doSetProperty("enableAnonymousAuthentication", enableAnonymousAuthentication);
@@ -372,8 +372,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param securityPolicies the value to set
-         * @return the dsl builder
+         * &#64;param securityPolicies the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder securityPolicies(java.util.Set<org.eclipse.milo.opcua.stack.core.security.SecurityPolicy> securityPolicies) {
             doSetProperty("securityPolicies", securityPolicies);
@@ -391,8 +391,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param securityPoliciesById the value to set
-         * @return the dsl builder
+         * &#64;param securityPoliciesById the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder securityPoliciesById(java.lang.String securityPoliciesById) {
             doSetProperty("securityPoliciesById", securityPoliciesById);
@@ -409,8 +409,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param userAuthenticationCredentials the value to set
-         * @return the dsl builder
+         * &#64;param userAuthenticationCredentials the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder userAuthenticationCredentials(java.lang.String userAuthenticationCredentials) {
             doSetProperty("userAuthenticationCredentials", userAuthenticationCredentials);
@@ -429,8 +429,8 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param usernameSecurityPolicyUri the value to set
-         * @return the dsl builder
+         * &#64;param usernameSecurityPolicyUri the value to set
+         * &#64;return the dsl builder
          */
         default MiloServerComponentBuilder usernameSecurityPolicyUri(org.eclipse.milo.opcua.stack.core.security.SecurityPolicy usernameSecurityPolicyUri) {
             doSetProperty("usernameSecurityPolicyUri", usernameSecurityPolicyUri);

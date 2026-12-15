@@ -41,7 +41,7 @@ public interface SpringAiChatComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-spring-ai-chat
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringAiChatComponentBuilder springAiChat() {
         return new SpringAiChatComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface SpringAiChatComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiChatComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface SpringAiChatComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiChatComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -109,8 +109,8 @@ public interface SpringAiChatComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param chatModel the value to set
-         * @return the dsl builder
+         * &#64;param chatModel the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiChatComponentBuilder chatModel(org.springframework.ai.chat.model.ChatModel chatModel) {
             doSetProperty("chatModel", chatModel);

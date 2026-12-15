@@ -54,6 +54,10 @@ public class InfluxDbComponent extends DefaultComponent {
         return influxDB;
     }
 
+    /**
+     * The org.influxdb.InfluxDB client that all endpoints of the component use. When it is set or autowired, the
+     * endpoints do not look up the bean named in their URI path.
+     */
     public void setInfluxDB(InfluxDB influxDB) {
         this.influxDB = influxDB;
     }

@@ -49,6 +49,10 @@ public class MilvusComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints start from. Each endpoint gets a copy, and its options replace the values of
+     * the copy. It also holds the MilvusClient that MilvusConfiguration.setClient() sets, which the endpoints share.
+     */
     public void setConfiguration(MilvusConfiguration configuration) {
         this.configuration = configuration;
     }

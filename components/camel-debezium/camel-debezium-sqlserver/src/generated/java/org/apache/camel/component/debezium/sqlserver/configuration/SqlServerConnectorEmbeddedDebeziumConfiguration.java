@@ -16,228 +16,225 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
             EmbeddedDebeziumConfiguration {
 
     private static final String LABEL_NAME = "consumer,sqlserver";
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "A semicolon-separated list of expressions that match fully-qualified tables and column(s) to be used as message key. Each expression must match the pattern '{fully-qualified table name}:{key columns}', where the table names could be defined as (DB_NAME.TABLE_NAME) or (SCHEMA_NAME.TABLE_NAME), depending on the specific connector, and the key columns are a comma-separated list of columns representing the custom key. For any table without an explicit key configuration the table's primary key column(s) will be used as message key. Example: dbserver1.inventory.orderlines:orderId,orderLineId;dbserver1.inventory.orders:id")
     private String messageKeyColumns;
-    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.pipeline.txmetadata.DefaultTransactionMetadataFactory")
+    @UriParam(label = LABEL_NAME, description = "Class to make transaction context & transaction struct/schemas", defaultValue = "io.debezium.pipeline.txmetadata.DefaultTransactionMetadataFactory")
     private String transactionMetadataFactory = "io.debezium.pipeline.txmetadata.DefaultTransactionMetadataFactory";
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "When true, the SSRF guard permits notification URLs that resolve to loopback, site-local or link-local addresses (e.g. an in-cluster Service). Defaults to false so only public addresses are allowed.", defaultValue = "false")
     private boolean notificationHttpAllowPrivateNetworks = false;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "A comma-separated list of key-value pairs that are appended to the MBean object name. Keys must be valid JMX ObjectName property keys. For example: k1=v1,k2=v2")
     private String customMetricTags;
-    @UriParam(label = LABEL_NAME, defaultValue = "direct")
+    @UriParam(label = LABEL_NAME, description = "Controls how the connector queries CDC data. The default is 'direct', which makes the connector to query the change tables directly. The value of 'function' means the data is queried by means of calling cdc.[fn_cdc_get_all_changes_#] function.", defaultValue = "direct")
     private String dataQueryMode = "direct";
-    @UriParam(label = LABEL_NAME, defaultValue = "5s", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "Connect and read timeout, in milliseconds, for HTTP notification delivery.", defaultValue = "5s", javaType = "java.time.Duration")
     private int notificationHttpTimeoutMs = 5000;
-    @UriParam(label = LABEL_NAME, defaultValue = "source")
+    @UriParam(label = LABEL_NAME, description = "List of channels names that are enabled. Source channel is enabled by default", defaultValue = "source")
     private String signalEnabledChannels = "source";
-    @UriParam(label = LABEL_NAME, defaultValue = "10s", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "Duration to sleep for after encountering an error emitting a window event, given in milliseconds. Defaults to 10 seconds.", defaultValue = "10s", javaType = "java.time.Duration")
     private long signalEmitFailureBackoffMs = 10000;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The SQL Server instance name")
     private String databaseInstance;
-    @UriParam(label = LABEL_NAME, defaultValue = "true")
+    @UriParam(label = LABEL_NAME, description = "Whether the connector should publish changes in the database schema to a Kafka topic with the same name as the database server ID. Each schema change will be recorded using a key that contains the database name and whose value include logical description of the new schema and optionally the DDL statement(s). The default is 'true'. This is independent of how the connector internally records database schema history.", defaultValue = "true")
     private boolean includeSchemaChanges = true;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The name of the data collection that is used to send signals/commands to Debezium. For multi-partition mode connectors, multiple signal data collections can be specified as a comma-separated list. Signaling is disabled when not set.")
     private String signalDataCollection;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "Optional list of custom converters that would be used instead of default ones. The converters are defined using '{converter.prefix}.type' config option and configured using options '{converter.prefix}.{option}'")
     private String converters;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The maximum number of records that should be loaded into memory while performing a snapshot.")
     private int snapshotFetchSize;
-    @UriParam(label = LABEL_NAME, defaultValue = "1")
+    @UriParam(label = LABEL_NAME, description = "The factor used to scale the number of snapshot chunks per table. The default behavior is to take 'row_count/snapshot.max.threads' to compute the number of rows per chunks. This may not be ideal for larger tables, and using the multiplier, the formula is adjusted to increase the number of chunks by using 'row_count/(snapshot.max.threads * snapshot.max.threads.multiplier).", defaultValue = "1")
     private int snapshotMaxThreadsMultiplier = 1;
-    @UriParam(label = LABEL_NAME, defaultValue = "10s", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "The maximum number of millis to wait for table locks at the beginning of a snapshot. If locks cannot be acquired in this time frame, the snapshot will be aborted. Defaults to 10 seconds", defaultValue = "10s", javaType = "java.time.Duration")
     private long snapshotLockTimeoutMs = 10000;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The job's tags emitted by Debezium. A comma-separated list of key-value pairs.For example: k1=v1,k2=v2")
     private String openlineageIntegrationJobTags;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The names of the databases from which the connector should capture changes")
     private String databaseNames;
-    @UriParam(label = LABEL_NAME, defaultValue = "disabled")
+    @UriParam(label = LABEL_NAME, description = "Controls the order in which tables are processed in the initial snapshot. A `descending` value will order the tables by row count descending. A `ascending` value will order the tables by row count ascending. A value of `disabled` (the default) will disable ordering by row count.", defaultValue = "disabled")
     private String snapshotTablesOrderByRowCount = "disabled";
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = " This property contains a comma-separated list of fully-qualified tables (DB_NAME.TABLE_NAME) or (SCHEMA_NAME.TABLE_NAME), depending on the specific connectors. Select statements for the individual tables are specified in further configuration properties, one for each table, identified by the id 'snapshot.select.statement.overrides.[DB_NAME].[TABLE_NAME]' or 'snapshot.select.statement.overrides.[SCHEMA_NAME].[TABLE_NAME]', respectively. The value of those properties is the select statement to use when retrieving data from the specific table during snapshotting. A possible use case for large append-only tables is setting a specific point where to start (resume) snapshotting, in case a previous snapshotting was interrupted.")
     private String snapshotSelectStatementOverrides;
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "Detect schema change during an incremental snapshot and re-select a current chunk to avoid locking DDLs. Note that changes to a primary key are not supported and can cause incorrect results if performed during an incremental snapshot. Another limitation is that if a schema change affects only columns' default values, then the change won't be detected until the DDL is processed from the binlog stream. This doesn't affect the snapshot events' values, but the schema of snapshot events may have outdated defaults.", defaultValue = "false")
     private boolean incrementalSnapshotAllowSchemaChanges = false;
-    @UriParam(label = LABEL_NAME, defaultValue = "0")
+    @UriParam(label = LABEL_NAME, description = "Specifies the maximum number of rows that should be read in one go from each table while streaming. The connector will read the table contents in multiple batches of this size. Defaults to 0 which means no limit.", defaultValue = "0")
     private int streamingFetchSize = 0;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "A comma-separated list of regular expressions that match the fully-qualified names of tables to be excluded from monitoring")
     private String tableExcludeList;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "A comma-separated list of regular expressions that match database names to be excluded from monitoring")
     private String databaseExcludeList;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The URL to which notifications are POSTed as JSON. Required when 'http' is in the list of enabled channels.")
     private String notificationHttpUrl;
-    @UriParam(label = LABEL_NAME, defaultValue = "warn")
+    @UriParam(label = LABEL_NAME, description = "Specify how failures during converting of event should be handled, including: 'fail' throw an exception that the column of event conversion is failed with unmatched schema type, causing the connector to be stopped. it could need schema recovery to covert successfully; 'warn' (the default) the value of column of event that conversion failed will be null and be logged with warn level; 'skip' the value of column of event that conversion failed will be null and be logged with debug level.", defaultValue = "warn")
     private String eventConvertingFailureHandlingMode = "warn";
-    @UriParam(label = LABEL_NAME, defaultValue = "2048")
+    @UriParam(label = LABEL_NAME, description = "Maximum size of each batch of source records. Defaults to 2048.", defaultValue = "2048")
     private int maxBatchSize = 2048;
-    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.schema.SchemaTopicNamingStrategy")
+    @UriParam(label = LABEL_NAME, description = "The name of the TopicNamingStrategy class that should be used to determine the topic name for data change, schema change, transaction, heartbeat event etc.", defaultValue = "io.debezium.schema.SchemaTopicNamingStrategy")
     private String topicNamingStrategy = "io.debezium.schema.SchemaTopicNamingStrategy";
-    @UriParam(label = LABEL_NAME, defaultValue = "initial")
+    @UriParam(label = LABEL_NAME, description = "The criteria for running a snapshot upon startup of the connector. Select one of the following snapshot options: 'initial' (default): If the connector does not detect any offsets for the logical server name, it runs a snapshot that captures the current full state of the configured tables. After the snapshot completes, the connector begins to stream changes from the transaction log.; 'initial_only': The connector performs a snapshot as it does for the 'initial' option, but after the connector completes the snapshot, it stops, and does not stream changes from the transaction log.; 'schema_only': If the connector does not detect any offsets for the logical server name, it runs a snapshot that captures only the schema (table structures), but not any table data. After the snapshot completes, the connector begins to stream changes from the transaction log.", defaultValue = "initial")
     private String snapshotMode = "initial";
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the data should be snapshotted or not.", defaultValue = "false")
     private boolean snapshotModeConfigurationBasedSnapshotData = false;
-    @UriParam(label = LABEL_NAME, defaultValue = "1024")
+    @UriParam(label = LABEL_NAME, description = "The maximum size of chunk (number of documents/rows) for incremental snapshotting", defaultValue = "1024")
     private int incrementalSnapshotChunkSize = 1024;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The job's owners emitted by Debezium. A comma-separated list of key-value pairs.For example: k1=v1,k2=v2")
     private String openlineageIntegrationJobOwners;
-    @UriParam(label = LABEL_NAME, defaultValue = "./openlineage.yml")
+    @UriParam(label = LABEL_NAME, description = "Path to OpenLineage file configuration. See https://openlineage.io/docs/client/java/configuration", defaultValue = "./openlineage.yml")
     private String openlineageIntegrationConfigFilePath = "./openlineage.yml";
-    @UriParam(label = LABEL_NAME, defaultValue = "10s", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "Time to wait before restarting connector after retriable exception occurs. Defaults to 10000ms.", defaultValue = "10s", javaType = "java.time.Duration")
     private long retriableRestartConnectorWaitMs = 10000;
-    @UriParam(label = LABEL_NAME, defaultValue = "0ms", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "A delay period before a snapshot will begin, given in milliseconds. Defaults to 0 ms.", defaultValue = "0ms", javaType = "java.time.Duration")
     private long snapshotDelayMs = 0;
-    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.relational.ConcurrentMapTableMappingStorage")
+    @UriParam(label = LABEL_NAME, description = "The fully-qualified class name of the storage implementation for table metadata. The class must implement io.debezium.relational.TableMappingStorage of io.debezium.relational.Table. Defaults to io.debezium.relational.ConcurrentMapTableMappingStorage for in-memory storage.", defaultValue = "io.debezium.relational.ConcurrentMapTableMappingStorage")
     private String memoryManagementTablesClass = "io.debezium.relational.ConcurrentMapTableMappingStorage";
-    @UriParam(label = LABEL_NAME, defaultValue = "4s", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "The maximum time in milliseconds to wait for task executor to shut down.", defaultValue = "4s", javaType = "java.time.Duration")
     private long executorShutdownTimeoutMs = 4000;
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the data should be snapshotted or not in case of error.", defaultValue = "false")
     private boolean snapshotModeConfigurationBasedSnapshotOnDataError = false;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The path to the file that will be used to record the database schema history")
     private String schemaHistoryInternalFileFilename;
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "Whether delete operations should be represented by a delete event and a subsequent tombstone event (true) or only by a delete event (false). Emitting the tombstone event (the default behavior) allows Kafka to completely delete all events pertaining to the given key once the source record got deleted.", defaultValue = "false")
     private boolean tombstonesOnDelete = false;
-    @UriParam(label = LABEL_NAME, defaultValue = "bytes")
+    @UriParam(label = LABEL_NAME, description = "Specify how binary (blob, binary, etc.) columns should be represented in change events, including: 'bytes' represents binary data as byte array (default); 'base64' represents binary data as base64-encoded string; 'base64-url-safe' represents binary data as base64-url-safe-encoded string; 'hex' represents binary data as hex-encoded (base16) string", defaultValue = "bytes")
     private String binaryHandlingMode = "bytes";
-    @UriParam(label = LABEL_NAME, defaultValue = "precise")
+    @UriParam(label = LABEL_NAME, description = "Specify how DECIMAL and NUMERIC columns should be represented in change events, including: 'precise' (the default) uses java.math.BigDecimal to represent values, which are encoded in the change events using a binary representation and Kafka Connect's 'org.apache.kafka.connect.data.Decimal' type; 'string' uses string to represent values; 'double' represents values using Java's 'double', which may not offer the precision but will be far easier to use in consumers.", defaultValue = "precise")
     private String decimalHandlingMode = "precise";
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The Kafka bootstrap server address used as input/output namespace/")
     private String openlineageIntegrationDatasetKafkaBootstrapServers;
-    @UriParam(label = LABEL_NAME, defaultValue = "true")
+    @UriParam(label = LABEL_NAME, description = "Flag specifying whether built-in tables should be ignored.", defaultValue = "true")
     private boolean tableIgnoreBuiltin = true;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "This setting must be set to specify a list of tables/collections whose snapshot must be taken on creating or restarting the connector.")
     private String snapshotIncludeCollectionList;
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the stream should start or not after snapshot.", defaultValue = "false")
     private boolean snapshotModeConfigurationBasedStartStream = false;
-    @UriParam(label = LABEL_NAME, defaultValue = "true")
+    @UriParam(label = LABEL_NAME, description = "Enable to collect various kind of statistics, like latencies in record processing, and derived data like quantiles. By default collecting statistics is enabled.", defaultValue = "true")
     private boolean statisticsMetricsEnabled = true;
-    @UriParam(label = LABEL_NAME, defaultValue = "5s", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "Interval for looking for new signals in registered channels, given in milliseconds. Defaults to 5 seconds.", defaultValue = "5s", javaType = "java.time.Duration")
     private long signalPollIntervalMs = 5000;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "List of notification channels names that are enabled.")
     private String notificationEnabledChannels;
-    @UriParam(label = LABEL_NAME, defaultValue = "repeatable_read")
+    @UriParam(label = LABEL_NAME, description = "Controls which transaction isolation level is used and how long the connector locks the captured tables. The default is 'repeatable_read', which means that repeatable read isolation level is used. In addition, type of acquired lock during schema snapshot depends on `snapshot.locking.mode` property. Using a value of 'exclusive' ensures that the connector holds the type of lock specified with `snapshot.locking.mode` property (and thus prevents any reads and updates) for all captured tables during the entire snapshot duration. When 'snapshot' is specified, connector runs the initial snapshot in SNAPSHOT isolation level, which guarantees snapshot consistency. In addition, neither table nor row-level locks are held. When 'read_committed' is specified, connector runs the initial snapshot in READ COMMITTED isolation level. No long-running locks are taken, so that initial snapshot does not prevent other transactions from updating table rows. Snapshot consistency is not guaranteed.In 'read_uncommitted' mode neither table nor row-level locks are acquired, but connector does not guarantee snapshot consistency.", defaultValue = "repeatable_read")
     private String snapshotIsolationMode = "repeatable_read";
-    @UriParam(label = LABEL_NAME, defaultValue = "fail")
+    @UriParam(label = LABEL_NAME, description = "Specify how failures during processing of events (i.e. when encountering a corrupted event) should be handled, including: 'fail' (the default) an exception indicating the problematic event and its position is raised, causing the connector to be stopped; 'warn' the problematic event and its position will be logged and the event will be skipped; 'ignore' the problematic event will be skipped.", defaultValue = "fail")
     private String eventProcessingFailureHandlingMode = "fail";
-    @UriParam(label = LABEL_NAME, defaultValue = "1")
+    @UriParam(label = LABEL_NAME, description = "The maximum number of threads used to perform the snapshot. Defaults to 1.", defaultValue = "1")
     private int snapshotMaxThreads = 1;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The name of the topic for the notifications. This is required in case 'sink' is in the list of enabled channels")
     private String notificationSinkTopicName;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "When 'snapshot.mode' is set as custom, this setting must be set to specify a the name of the custom implementation provided in the 'name()' method. The implementations must implement the 'Snapshotter' interface and is called on each app boot to determine whether to do a snapshot.")
     private String snapshotModeCustomName;
-    @UriParam(label = LABEL_NAME, defaultValue = "500")
+    @UriParam(label = LABEL_NAME, description = "This property can be used to reduce the connector memory usage footprint when changes are streamed from multiple tables per database.", defaultValue = "500")
     private int maxIterationTransactions = 500;
-    @UriParam(label = LABEL_NAME, defaultValue = "none")
+    @UriParam(label = LABEL_NAME, description = "Specify how schema names should be adjusted for compatibility with the message converter used by the connector, including: 'avro' replaces the characters that cannot be used in the Avro type name with underscore; 'avro_unicode' replaces the underscore or characters that cannot be used in the Avro type name with corresponding unicode like _uxxxx. Note: _ is an escape sequence like backslash in Java;'none' does not apply any adjustment (default)", defaultValue = "none")
     private String schemaNameAdjustmentMode = "none";
-    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.relational.ConcurrentMapTableMappingStorage")
+    @UriParam(label = LABEL_NAME, description = "The fully-qualified class name of the storage implementation for schema metadata. The class must implement io.debezium.relational.TableMappingStorage of io.debezium.relational.TableSchema. Defaults to io.debezium.relational.ConcurrentMapTableMappingStorage for in-memory storage.", defaultValue = "io.debezium.relational.ConcurrentMapTableMappingStorage")
     private String memoryManagementSchemasClass = "io.debezium.relational.ConcurrentMapTableMappingStorage";
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "Enable to skip publishing messages when there is no change in included columns.This would essentially filter messages to be sent when there is no change in columns included as per column.include.list/column.exclude.list.For Postgres - this would require REPLICA IDENTITY of table to be FULL.", defaultValue = "false")
     private boolean skipMessagesWithoutChange = false;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The tables for which changes are to be captured")
     private String tableIncludeList;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The databases for which changes are to be captured")
     private String databaseIncludeList;
-    @UriParam(label = LABEL_NAME, defaultValue = "none")
+    @UriParam(label = LABEL_NAME, description = "Specify how field names should be adjusted for compatibility with the message converter used by the connector, including: 'avro' replaces the characters that cannot be used in the Avro type name with underscore; 'avro_unicode' replaces the underscore or characters that cannot be used in the Avro type name with corresponding unicode like _uxxxx. Note: _ is an escape sequence like backslash in Java;'none' does not apply any adjustment (default)", defaultValue = "none")
     private String fieldNameAdjustmentMode = "none";
-    @UriParam(label = LABEL_NAME, defaultValue = "0ms", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "A delay period after the snapshot is completed and the streaming begins, given in milliseconds. Defaults to 0 ms.", defaultValue = "0ms", javaType = "java.time.Duration")
     private long streamingDelayMs = 0;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The job's namespace emitted by Debezium")
     private String openlineageIntegrationJobNamespace;
-    @UriParam(label = LABEL_NAME, defaultValue = "10m", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "Time to wait for a query to execute, given in milliseconds. Defaults to 600 seconds (600,000 ms); zero means there is no limit.", defaultValue = "10m", javaType = "java.time.Duration")
     private int databaseQueryTimeoutMs = 600000;
-    @UriParam(label = LABEL_NAME, defaultValue = "10000")
+    @UriParam(label = LABEL_NAME, description = "The maximum number of records that should be loaded into memory while streaming. A value of '0' uses the default JDBC fetch size. The default value is '10000'.", defaultValue = "10000")
     private int queryFetchSize = 10000;
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "When enabled, uses the legacy table-per-thread parallel snapshot algorithm. When set to false (the default), tables are split into chunks and processed across all snapshot threads, allowing for higher concurrency for snapshots.", defaultValue = "false")
     private boolean legacySnapshotMaxThreads = false;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "The query executed with every heartbeat.")
     private String heartbeatActionQuery;
-    @UriParam(label = LABEL_NAME, defaultValue = "500ms", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "Time to wait for new change events to appear after receiving no events, given in milliseconds. Defaults to 500 ms. Values will be capped at 5000 ms.", defaultValue = "500ms", javaType = "java.time.Duration")
     private long pollIntervalMs = 500;
-    @UriParam(label = LABEL_NAME, defaultValue = "0")
+    @UriParam(label = LABEL_NAME, description = "The maximum number of collections or tables that can be captured by the connector. When this limit is exceeded, the action specified by 'guardrail.collections.limit.action' will be taken. Set to 0 to disable this guardrail.", defaultValue = "0")
     private int guardrailCollectionsMax = 0;
-    @UriParam(label = LABEL_NAME, defaultValue = "__debezium-heartbeat")
+    @UriParam(label = LABEL_NAME, description = "The prefix that is used to name heartbeat topics.Defaults to __debezium-heartbeat.", defaultValue = "__debezium-heartbeat")
     private String heartbeatTopicsPrefix = "__debezium-heartbeat";
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "Name of the database user to be used when connecting to the database.")
     private String databaseUser;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "A comma-separated list of regular expressions matching the database-specific data type names that adds the data type's original type and original length as parameters to the corresponding field schemas in the emitted change records.")
     private String datatypePropagateSourceType;
-    @UriParam(label = LABEL_NAME, defaultValue = "INSERT_INSERT")
+    @UriParam(label = LABEL_NAME, description = "Specify the strategy used for watermarking during an incremental snapshot: 'insert_insert' both open and close signal is written into signal data collection (default); 'insert_delete' only open signal is written on signal data collection, the close will delete the relative open signal;", defaultValue = "INSERT_INSERT")
     private String incrementalSnapshotWatermarkingStrategy = "INSERT_INSERT";
-    @UriParam(label = LABEL_NAME, defaultValue = "0ms", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "Length of an interval in milli-seconds in in which the connector periodically sends heartbeat messages to a heartbeat topic. Use 0 to disable heartbeat messages. Disabled by default.", defaultValue = "0ms", javaType = "java.time.Duration")
     private int heartbeatIntervalMs = 0;
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the schema should be snapshotted or not in case of error.", defaultValue = "false")
     private boolean snapshotModeConfigurationBasedSnapshotOnSchemaError = false;
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "Controls the action Debezium will take when it meets a DDL statement in binlog, that it cannot parse.By default the connector will stop operating but by changing the setting it can ignore the statements which it cannot parse. If skipping is enabled then Debezium can miss metadata changes.", defaultValue = "false")
     private boolean schemaHistoryInternalSkipUnparseableDdl = false;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "Regular expressions matching columns to include in change events")
     private String columnIncludeList;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "A comma-separated list of regular expressions matching fully-qualified names of columns that adds the columns original type and original length as parameters to the corresponding field schemas in the emitted change records.")
     private String columnPropagateSourceType;
-    @UriParam(label = LABEL_NAME, defaultValue = "-1")
+    @UriParam(label = LABEL_NAME, description = "The maximum number of retries on connection errors before failing (-1 = no limit, 0 = disabled, > 0 = num of retries).", defaultValue = "-1")
     private int errorsMaxRetries = -1;
-    @UriParam(label = LABEL_NAME, secret = true)
+    @UriParam(label = LABEL_NAME, description = "Password of the database user to be used when connecting to the database.", secret = true)
     @Metadata(required = true)
     private String databasePassword;
-    @UriParam(label = LABEL_NAME, defaultValue = "t")
+    @UriParam(label = LABEL_NAME, description = "The comma-separated list of operations to skip during streaming, defined as: 'c' for inserts/create; 'u' for updates; 'd' for deletes, 't' for truncates, and 'none' to indicate nothing skipped. By default, only truncate operations will be skipped.", defaultValue = "t")
     private String skippedOperations = "t";
-    @UriParam(label = LABEL_NAME, defaultValue = "Debezium change data capture job")
+    @UriParam(label = LABEL_NAME, description = "The job's description emitted by Debezium", defaultValue = "Debezium change data capture job")
     private String openlineageIntegrationJobDescription = "Debezium change data capture job";
-    @UriParam(label = LABEL_NAME, defaultValue = "true")
+    @UriParam(label = LABEL_NAME, description = "Enable/Disable Debezium context headers that provides essential metadata for tracking and identifying the source of CDC events in downstream processing systems.", defaultValue = "true")
     private boolean extendedHeadersEnabled = true;
-    @UriParam(label = LABEL_NAME, defaultValue = "8192")
+    @UriParam(label = LABEL_NAME, description = "Maximum size of the queue for change events read from the database log but not yet recorded or forwarded. Defaults to 8192, and should always be larger than the maximum batch size.", defaultValue = "8192")
     private int maxQueueSize = 8192;
-    @UriParam(label = LABEL_NAME, defaultValue = "warn")
+    @UriParam(label = LABEL_NAME, description = "Specify the action to take when a guardrail collections limit is exceeded: 'warn' (the default) logs a warning message and continues processing; 'fail' stops the connector with an error.", defaultValue = "warn")
     private String guardrailCollectionsLimitAction = "warn";
-    @UriParam(label = LABEL_NAME, defaultValue = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$")
+    @UriParam(label = LABEL_NAME, description = "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.", defaultValue = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$")
     private String customSanitizePattern = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$";
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "Enables transaction metadata extraction together with event counting", defaultValue = "false")
     private boolean provideTransactionMetadata = false;
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "Controls what DDL will Debezium store in database schema history. By default (false) Debezium will store all incoming DDL statements. If set to true, then only DDL that manipulates a captured table will be stored.", defaultValue = "false")
     private boolean schemaHistoryInternalStoreOnlyCapturedTablesDdl = false;
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "Controls what DDL will Debezium store in database schema history. By default (false) Debezium will store all incoming DDL statements. If set to true, then only DDL that manipulates a table from captured schema/database will be stored.", defaultValue = "false")
     private boolean schemaHistoryInternalStoreOnlyCapturedDatabasesDdl = false;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "Topic prefix that identifies and provides a namespace for the particular database server/cluster is capturing changes. The topic prefix should be unique across all other connectors, since it is used as a prefix for all Kafka topic names that receive events emitted by this connector. Only alphanumeric characters, hyphens, dots and underscores must be accepted.")
     @Metadata(required = true)
     private String topicPrefix;
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "Whether the connector parse table and column's comment to metadata object. Note: Enable this option will bring the implications on memory usage. The number and size of ColumnImpl objects is what largely impacts how much memory is consumed by the Debezium connectors, and adding a String to each of them can potentially be quite heavy. The default is 'false'.", defaultValue = "false")
     private boolean includeSchemaComments = false;
-    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.connector.sqlserver.SqlServerSourceInfoStructMaker")
+    @UriParam(label = LABEL_NAME, description = "The name of the SourceInfoStructMaker class that returns SourceInfo schema and struct.", defaultValue = "io.debezium.connector.sqlserver.SqlServerSourceInfoStructMaker")
     private String sourceinfoStructMaker = "io.debezium.connector.sqlserver.SqlServerSourceInfoStructMaker";
-    @UriParam(label = LABEL_NAME, defaultValue = "off")
+    @UriParam(label = LABEL_NAME, description = "Controls how Debezium deduplicates identical schema objects (tables, columns, attributes) in memory using an interner.", defaultValue = "off")
     private String schemaHistoryInternalMemoryOptimization = "off";
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "Add OPTION(RECOMPILE) on each SELECT statement during the incremental snapshot process. This prevents parameter sniffing but can cause CPU pressure on the source database.", defaultValue = "false")
     private boolean incrementalSnapshotOptionRecompile = false;
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "Enable Debezium to emit data lineage metadata through OpenLineage API", defaultValue = "false")
     private boolean openlineageIntegrationEnabled = false;
-    @UriParam(label = LABEL_NAME, defaultValue = "0")
+    @UriParam(label = LABEL_NAME, description = "Maximum size of the queue in bytes for change events read from the database log but not yet recorded or forwarded. Defaults to 0. Mean the feature is not enabled", defaultValue = "0")
     private long maxQueueSizeInBytes = 0;
-    @UriParam(label = LABEL_NAME, defaultValue = "0")
+    @UriParam(label = LABEL_NAME, description = "The maximum number of retries after encountering an error emitting a window event (-1 = no limit, 0 = disabled, > 0 = num of retries). Defaults to 0.", defaultValue = "0")
     private int signalEmitFailureMaxRetries = 0;
-    @UriParam(label = LABEL_NAME, defaultValue = "adaptive")
+    @UriParam(label = LABEL_NAME, description = "Time, date, and timestamps can be represented with different kinds of precisions, including: 'adaptive' (the default) bases the precision of time, date, and timestamp values on the database column's precision; 'adaptive_time_microseconds' like 'adaptive' mode, but TIME fields always use microseconds precision; 'connect' always represents time, date, and timestamp values using Kafka Connect's built-in representations for Time, Date, and Timestamp, which uses millisecond precision regardless of the database columns' precision; 'isostring' represents time, date, and timestamp values as ISO-8601 formatted strings at the UTC time zone; 'structured' represents time, date, timestamp, and datetime values as Kafka Connect structs with separate calendar and clock components; 'microseconds' always represents time, date, and timestamp values using microsecond precision; 'nanoseconds' always represents time, date, and timestamp values using nanosecond precision.", defaultValue = "adaptive")
     private String timePrecisionMode = "adaptive";
-    @UriParam(label = LABEL_NAME, defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the schema should be snapshotted or not.", defaultValue = "false")
     private boolean snapshotModeConfigurationBasedSnapshotSchema = false;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "Optional list of post processors. The processors are defined using '{post.processor.prefix}.type' config option and configured using options '{post.processor.prefix}.{option}'")
     private String postProcessors;
-    @UriParam(label = LABEL_NAME, defaultValue = "1433")
+    @UriParam(label = LABEL_NAME, description = "Port of the database server.", defaultValue = "1433")
     private int databasePort = 1433;
-    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.storage.file.history.FileSchemaHistory")
+    @UriParam(label = LABEL_NAME, description = "The name of the SchemaHistory class that should be used to store and recover database schema changes. The configuration properties for the history are prefixed with the 'schema.history.internal.' string.", defaultValue = "io.debezium.storage.file.history.FileSchemaHistory")
     private String schemaHistoryInternal = "io.debezium.storage.file.history.FileSchemaHistory";
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "Regular expressions matching columns to exclude from change events")
     private String columnExcludeList;
-    @UriParam(label = LABEL_NAME, defaultValue = "2")
+    @UriParam(label = LABEL_NAME, description = "Number of retries after the first failed HTTP notification delivery attempt. Terminal notifications (COMPLETED/ABORTED/SKIPPED) are always retried at least 3 times.", defaultValue = "2")
     private int notificationHttpRetries = 2;
-    @UriParam(label = LABEL_NAME)
+    @UriParam(label = LABEL_NAME, description = "Resolvable hostname or IP address of the database server.")
     private String databaseHostname;
-    @UriParam(label = LABEL_NAME, defaultValue = "1m", javaType = "java.time.Duration")
+    @UriParam(label = LABEL_NAME, description = "The maximum time in milliseconds to wait for connection validation to complete. Defaults to 60 seconds.", defaultValue = "1m", javaType = "java.time.Duration")
     private long connectionValidationTimeoutMs = 60000;
 
     /**
-     * A semicolon-separated list of expressions that match fully-qualified
-     * tables and column(s) to be used as message key. Each expression must
-     * match the pattern '{fully-qualified table name}:{key columns}', where the
-     * table names could be defined as (DB_NAME.TABLE_NAME) or
-     * (SCHEMA_NAME.TABLE_NAME), depending on the specific connector, and the
-     * key columns are a comma-separated list of columns representing the custom
-     * key. For any table without an explicit key configuration the table's
-     * primary key column(s) will be used as message key. Example:
+     * A semicolon-separated list of expressions that match fully-qualified tables and column(s) to be used as message
+     * key. Each expression must match the pattern '{fully-qualified table name}:{key columns}', where the table names
+     * could be defined as (DB_NAME.TABLE_NAME) or (SCHEMA_NAME.TABLE_NAME), depending on the specific connector, and
+     * the key columns are a comma-separated list of columns representing the custom key. For any table without an
+     * explicit key configuration the table's primary key column(s) will be used as message key. Example:
      * dbserver1.inventory.orderlines:orderId,orderLineId;dbserver1.inventory.orders:id
      */
     public void setMessageKeyColumns(String messageKeyColumns) {
@@ -249,7 +246,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Class to make transaction context & transaction struct/schemas
+     * Class to make transaction context &amp; transaction struct/schemas
      */
     public void setTransactionMetadataFactory(String transactionMetadataFactory) {
         this.transactionMetadataFactory = transactionMetadataFactory;
@@ -260,9 +257,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * When true, the SSRF guard permits notification URLs that resolve to
-     * loopback, site-local or link-local addresses (e.g. an in-cluster
-     * Service). Defaults to false so only public addresses are allowed.
+     * When true, the SSRF guard permits notification URLs that resolve to loopback, site-local or link-local addresses
+     * (e.g. an in-cluster Service). Defaults to false so only public addresses are allowed.
      */
     public void setNotificationHttpAllowPrivateNetworks(
             boolean notificationHttpAllowPrivateNetworks) {
@@ -274,9 +270,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * A comma-separated list of key-value pairs that are appended to the MBean
-     * object name. Keys must be valid JMX ObjectName property keys. For
-     * example: k1=v1,k2=v2
+     * A comma-separated list of key-value pairs that are appended to the MBean object name. Keys must be valid JMX
+     * ObjectName property keys. For example: k1=v1,k2=v2
      */
     public void setCustomMetricTags(String customMetricTags) {
         this.customMetricTags = customMetricTags;
@@ -287,9 +282,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Controls how the connector queries CDC data. The default is 'direct',
-     * which makes the connector to query the change tables directly. The value
-     * of 'function' means the data is queried by means of calling
+     * Controls how the connector queries CDC data. The default is 'direct', which makes the connector to query the
+     * change tables directly. The value of 'function' means the data is queried by means of calling
      * cdc.[fn_cdc_get_all_changes_#] function.
      */
     public void setDataQueryMode(String dataQueryMode) {
@@ -301,8 +295,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Connect and read timeout, in milliseconds, for HTTP notification
-     * delivery.
+     * Connect and read timeout, in milliseconds, for HTTP notification delivery.
      */
     public void setNotificationHttpTimeoutMs(int notificationHttpTimeoutMs) {
         this.notificationHttpTimeoutMs = notificationHttpTimeoutMs;
@@ -313,8 +306,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * List of channels names that are enabled. Source channel is enabled by
-     * default
+     * List of channels names that are enabled. Source channel is enabled by default
      */
     public void setSignalEnabledChannels(String signalEnabledChannels) {
         this.signalEnabledChannels = signalEnabledChannels;
@@ -325,8 +317,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Duration to sleep for after encountering an error emitting a window
-     * event, given in milliseconds. Defaults to 10 seconds.
+     * Duration to sleep for after encountering an error emitting a window event, given in milliseconds. Defaults to 10
+     * seconds.
      */
     public void setSignalEmitFailureBackoffMs(long signalEmitFailureBackoffMs) {
         this.signalEmitFailureBackoffMs = signalEmitFailureBackoffMs;
@@ -348,12 +340,10 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Whether the connector should publish changes in the database schema to a
-     * Kafka topic with the same name as the database server ID. Each schema
-     * change will be recorded using a key that contains the database name and
-     * whose value include logical description of the new schema and optionally
-     * the DDL statement(s). The default is 'true'. This is independent of how
-     * the connector internally records database schema history.
+     * Whether the connector should publish changes in the database schema to a Kafka topic with the same name as the
+     * database server ID. Each schema change will be recorded using a key that contains the database name and whose
+     * value include logical description of the new schema and optionally the DDL statement(s). The default is 'true'.
+     * This is independent of how the connector internally records database schema history.
      */
     public void setIncludeSchemaChanges(boolean includeSchemaChanges) {
         this.includeSchemaChanges = includeSchemaChanges;
@@ -364,10 +354,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The name of the data collection that is used to send signals/commands to
-     * Debezium. For multi-partition mode connectors, multiple signal data
-     * collections can be specified as a comma-separated list. Signaling is
-     * disabled when not set.
+     * The name of the data collection that is used to send signals/commands to Debezium. For multi-partition mode
+     * connectors, multiple signal data collections can be specified as a comma-separated list. Signaling is disabled
+     * when not set.
      */
     public void setSignalDataCollection(String signalDataCollection) {
         this.signalDataCollection = signalDataCollection;
@@ -378,9 +367,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Optional list of custom converters that would be used instead of default
-     * ones. The converters are defined using '{converter.prefix}.type' config
-     * option and configured using options '{converter.prefix}.{option}'
+     * Optional list of custom converters that would be used instead of default ones. The converters are defined using
+     * '{converter.prefix}.type' config option and configured using options '{converter.prefix}.{option}'
      */
     public void setConverters(String converters) {
         this.converters = converters;
@@ -391,8 +379,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The maximum number of records that should be loaded into memory while
-     * performing a snapshot.
+     * The maximum number of records that should be loaded into memory while performing a snapshot.
      */
     public void setSnapshotFetchSize(int snapshotFetchSize) {
         this.snapshotFetchSize = snapshotFetchSize;
@@ -403,12 +390,10 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The factor used to scale the number of snapshot chunks per table. The
-     * default behavior is to take 'row_count/snapshot.max.threads' to compute
-     * the number of rows per chunks. This may not be ideal for larger tables,
-     * and using the multiplier, the formula is adjusted to increase the number
-     * of chunks by using 'row_count/(snapshot.max.threads *
-     * snapshot.max.threads.multiplier).
+     * The factor used to scale the number of snapshot chunks per table. The default behavior is to take
+     * 'row_count/snapshot.max.threads' to compute the number of rows per chunks. This may not be ideal for larger
+     * tables, and using the multiplier, the formula is adjusted to increase the number of chunks by using
+     * 'row_count/(snapshot.max.threads * snapshot.max.threads.multiplier).
      */
     public void setSnapshotMaxThreadsMultiplier(int snapshotMaxThreadsMultiplier) {
         this.snapshotMaxThreadsMultiplier = snapshotMaxThreadsMultiplier;
@@ -419,9 +404,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The maximum number of millis to wait for table locks at the beginning of
-     * a snapshot. If locks cannot be acquired in this time frame, the snapshot
-     * will be aborted. Defaults to 10 seconds
+     * The maximum number of millis to wait for table locks at the beginning of a snapshot. If locks cannot be acquired
+     * in this time frame, the snapshot will be aborted. Defaults to 10 seconds
      */
     public void setSnapshotLockTimeoutMs(long snapshotLockTimeoutMs) {
         this.snapshotLockTimeoutMs = snapshotLockTimeoutMs;
@@ -432,8 +416,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The job's tags emitted by Debezium. A comma-separated list of key-value
-     * pairs.For example: k1=v1,k2=v2
+     * The job's tags emitted by Debezium. A comma-separated list of key-value pairs.For example: k1=v1,k2=v2
      */
     public void setOpenlineageIntegrationJobTags(
             String openlineageIntegrationJobTags) {
@@ -445,8 +428,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The names of the databases from which the connector should capture
-     * changes
+     * The names of the databases from which the connector should capture changes
      */
     public void setDatabaseNames(String databaseNames) {
         this.databaseNames = databaseNames;
@@ -457,10 +439,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Controls the order in which tables are processed in the initial snapshot.
-     * A `descending` value will order the tables by row count descending. A
-     * `ascending` value will order the tables by row count ascending. A value
-     * of `disabled` (the default) will disable ordering by row count.
+     * Controls the order in which tables are processed in the initial snapshot. A {@code descending} value will order
+     * the tables by row count descending. A {@code ascending} value will order the tables by row count ascending. A
+     * value of {@code disabled} (the default) will disable ordering by row count.
      */
     public void setSnapshotTablesOrderByRowCount(
             String snapshotTablesOrderByRowCount) {
@@ -472,17 +453,13 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     *  This property contains a comma-separated list of fully-qualified tables
-     * (DB_NAME.TABLE_NAME) or (SCHEMA_NAME.TABLE_NAME), depending on the
-     * specific connectors. Select statements for the individual tables are
-     * specified in further configuration properties, one for each table,
-     * identified by the id
+     * This property contains a comma-separated list of fully-qualified tables (DB_NAME.TABLE_NAME) or
+     * (SCHEMA_NAME.TABLE_NAME), depending on the specific connectors. Select statements for the individual tables are
+     * specified in further configuration properties, one for each table, identified by the id
      * 'snapshot.select.statement.overrides.[DB_NAME].[TABLE_NAME]' or
-     * 'snapshot.select.statement.overrides.[SCHEMA_NAME].[TABLE_NAME]',
-     * respectively. The value of those properties is the select statement to
-     * use when retrieving data from the specific table during snapshotting. A
-     * possible use case for large append-only tables is setting a specific
-     * point where to start (resume) snapshotting, in case a previous
+     * 'snapshot.select.statement.overrides.[SCHEMA_NAME].[TABLE_NAME]', respectively. The value of those properties is
+     * the select statement to use when retrieving data from the specific table during snapshotting. A possible use case
+     * for large append-only tables is setting a specific point where to start (resume) snapshotting, in case a previous
      * snapshotting was interrupted.
      */
     public void setSnapshotSelectStatementOverrides(
@@ -495,14 +472,11 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Detect schema change during an incremental snapshot and re-select a
-     * current chunk to avoid locking DDLs. Note that changes to a primary key
-     * are not supported and can cause incorrect results if performed during an
-     * incremental snapshot. Another limitation is that if a schema change
-     * affects only columns' default values, then the change won't be detected
-     * until the DDL is processed from the binlog stream. This doesn't affect
-     * the snapshot events' values, but the schema of snapshot events may have
-     * outdated defaults.
+     * Detect schema change during an incremental snapshot and re-select a current chunk to avoid locking DDLs. Note
+     * that changes to a primary key are not supported and can cause incorrect results if performed during an
+     * incremental snapshot. Another limitation is that if a schema change affects only columns' default values, then
+     * the change won't be detected until the DDL is processed from the binlog stream. This doesn't affect the snapshot
+     * events' values, but the schema of snapshot events may have outdated defaults.
      */
     public void setIncrementalSnapshotAllowSchemaChanges(
             boolean incrementalSnapshotAllowSchemaChanges) {
@@ -514,9 +488,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specifies the maximum number of rows that should be read in one go from
-     * each table while streaming. The connector will read the table contents in
-     * multiple batches of this size. Defaults to 0 which means no limit.
+     * Specifies the maximum number of rows that should be read in one go from each table while streaming. The connector
+     * will read the table contents in multiple batches of this size. Defaults to 0 which means no limit.
      */
     public void setStreamingFetchSize(int streamingFetchSize) {
         this.streamingFetchSize = streamingFetchSize;
@@ -527,8 +500,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * A comma-separated list of regular expressions that match the
-     * fully-qualified names of tables to be excluded from monitoring
+     * A comma-separated list of regular expressions that match the fully-qualified names of tables to be excluded from
+     * monitoring
      */
     public void setTableExcludeList(String tableExcludeList) {
         this.tableExcludeList = tableExcludeList;
@@ -539,8 +512,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * A comma-separated list of regular expressions that match database names
-     * to be excluded from monitoring
+     * A comma-separated list of regular expressions that match database names to be excluded from monitoring
      */
     public void setDatabaseExcludeList(String databaseExcludeList) {
         this.databaseExcludeList = databaseExcludeList;
@@ -551,8 +523,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The URL to which notifications are POSTed as JSON. Required when 'http'
-     * is in the list of enabled channels.
+     * The URL to which notifications are POSTed as JSON. Required when 'http' is in the list of enabled channels.
      */
     public void setNotificationHttpUrl(String notificationHttpUrl) {
         this.notificationHttpUrl = notificationHttpUrl;
@@ -563,13 +534,11 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specify how failures during converting of event should be handled,
-     * including: 'fail' throw an exception that the column of event conversion
-     * is failed with unmatched schema type, causing the connector to be
-     * stopped. it could need schema recovery to covert successfully; 'warn'
-     * (the default) the value of column of event that conversion failed will be
-     * null and be logged with warn level; 'skip' the value of column of event
-     * that conversion failed will be null and be logged with debug level.
+     * Specify how failures during converting of event should be handled, including: 'fail' throw an exception that the
+     * column of event conversion is failed with unmatched schema type, causing the connector to be stopped. it could
+     * need schema recovery to covert successfully; 'warn' (the default) the value of column of event that conversion
+     * failed will be null and be logged with warn level; 'skip' the value of column of event that conversion failed
+     * will be null and be logged with debug level.
      */
     public void setEventConvertingFailureHandlingMode(
             String eventConvertingFailureHandlingMode) {
@@ -592,9 +561,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The name of the TopicNamingStrategy class that should be used to
-     * determine the topic name for data change, schema change, transaction,
-     * heartbeat event etc.
+     * The name of the TopicNamingStrategy class that should be used to determine the topic name for data change, schema
+     * change, transaction, heartbeat event etc.
      */
     public void setTopicNamingStrategy(String topicNamingStrategy) {
         this.topicNamingStrategy = topicNamingStrategy;
@@ -605,19 +573,14 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The criteria for running a snapshot upon startup of the connector. Select
-     * one of the following snapshot options: 'initial' (default): If the
-     * connector does not detect any offsets for the logical server name, it
-     * runs a snapshot that captures the current full state of the configured
-     * tables. After the snapshot completes, the connector begins to stream
-     * changes from the transaction log.; 'initial_only': The connector performs
-     * a snapshot as it does for the 'initial' option, but after the connector
-     * completes the snapshot, it stops, and does not stream changes from the
-     * transaction log.; 'schema_only': If the connector does not detect any
-     * offsets for the logical server name, it runs a snapshot that captures
-     * only the schema (table structures), but not any table data. After the
-     * snapshot completes, the connector begins to stream changes from the
-     * transaction log.
+     * The criteria for running a snapshot upon startup of the connector. Select one of the following snapshot options:
+     * 'initial' (default): If the connector does not detect any offsets for the logical server name, it runs a snapshot
+     * that captures the current full state of the configured tables. After the snapshot completes, the connector begins
+     * to stream changes from the transaction log.; 'initial_only': The connector performs a snapshot as it does for the
+     * 'initial' option, but after the connector completes the snapshot, it stops, and does not stream changes from the
+     * transaction log.; 'schema_only': If the connector does not detect any offsets for the logical server name, it
+     * runs a snapshot that captures only the schema (table structures), but not any table data. After the snapshot
+     * completes, the connector begins to stream changes from the transaction log.
      */
     public void setSnapshotMode(String snapshotMode) {
         this.snapshotMode = snapshotMode;
@@ -628,8 +591,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * When 'snapshot.mode' is set as configuration_based, this setting permits
-     * to specify whenever the data should be snapshotted or not.
+     * When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the data should be
+     * snapshotted or not.
      */
     public void setSnapshotModeConfigurationBasedSnapshotData(
             boolean snapshotModeConfigurationBasedSnapshotData) {
@@ -641,8 +604,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The maximum size of chunk (number of documents/rows) for incremental
-     * snapshotting
+     * The maximum size of chunk (number of documents/rows) for incremental snapshotting
      */
     public void setIncrementalSnapshotChunkSize(int incrementalSnapshotChunkSize) {
         this.incrementalSnapshotChunkSize = incrementalSnapshotChunkSize;
@@ -653,8 +615,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The job's owners emitted by Debezium. A comma-separated list of key-value
-     * pairs.For example: k1=v1,k2=v2
+     * The job's owners emitted by Debezium. A comma-separated list of key-value pairs.For example: k1=v1,k2=v2
      */
     public void setOpenlineageIntegrationJobOwners(
             String openlineageIntegrationJobOwners) {
@@ -666,8 +627,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Path to OpenLineage file configuration. See
-     * https://openlineage.io/docs/client/java/configuration
+     * Path to OpenLineage file configuration. See https://openlineage.io/docs/client/java/configuration
      */
     public void setOpenlineageIntegrationConfigFilePath(
             String openlineageIntegrationConfigFilePath) {
@@ -679,8 +639,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Time to wait before restarting connector after retriable exception
-     * occurs. Defaults to 10000ms.
+     * Time to wait before restarting connector after retriable exception occurs. Defaults to 10000ms.
      */
     public void setRetriableRestartConnectorWaitMs(
             long retriableRestartConnectorWaitMs) {
@@ -692,8 +651,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * A delay period before a snapshot will begin, given in milliseconds.
-     * Defaults to 0 ms.
+     * A delay period before a snapshot will begin, given in milliseconds. Defaults to 0 ms.
      */
     public void setSnapshotDelayMs(long snapshotDelayMs) {
         this.snapshotDelayMs = snapshotDelayMs;
@@ -704,12 +662,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The fully-qualified class name of the storage implementation for table
-     * metadata. The class must implement
-     * io.debezium.relational.TableMappingStorage of
-     * io.debezium.relational.Table. Defaults to
-     * io.debezium.relational.ConcurrentMapTableMappingStorage for in-memory
-     * storage.
+     * The fully-qualified class name of the storage implementation for table metadata. The class must implement
+     * io.debezium.relational.TableMappingStorage of io.debezium.relational.Table. Defaults to
+     * io.debezium.relational.ConcurrentMapTableMappingStorage for in-memory storage.
      */
     public void setMemoryManagementTablesClass(
             String memoryManagementTablesClass) {
@@ -732,9 +687,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * When 'snapshot.mode' is set as configuration_based, this setting permits
-     * to specify whenever the data should be snapshotted or not in case of
-     * error.
+     * When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the data should be
+     * snapshotted or not in case of error.
      */
     public void setSnapshotModeConfigurationBasedSnapshotOnDataError(
             boolean snapshotModeConfigurationBasedSnapshotOnDataError) {
@@ -746,8 +700,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The path to the file that will be used to record the database schema
-     * history
+     * The path to the file that will be used to record the database schema history
      */
     public void setSchemaHistoryInternalFileFilename(
             String schemaHistoryInternalFileFilename) {
@@ -759,11 +712,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Whether delete operations should be represented by a delete event and a
-     * subsequent tombstone event (true) or only by a delete event (false).
-     * Emitting the tombstone event (the default behavior) allows Kafka to
-     * completely delete all events pertaining to the given key once the source
-     * record got deleted.
+     * Whether delete operations should be represented by a delete event and a subsequent tombstone event (true) or only
+     * by a delete event (false). Emitting the tombstone event (the default behavior) allows Kafka to completely delete
+     * all events pertaining to the given key once the source record got deleted.
      */
     public void setTombstonesOnDelete(boolean tombstonesOnDelete) {
         this.tombstonesOnDelete = tombstonesOnDelete;
@@ -774,11 +725,10 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specify how binary (blob, binary, etc.) columns should be represented in
-     * change events, including: 'bytes' represents binary data as byte array
-     * (default); 'base64' represents binary data as base64-encoded string;
-     * 'base64-url-safe' represents binary data as base64-url-safe-encoded
-     * string; 'hex' represents binary data as hex-encoded (base16) string
+     * Specify how binary (blob, binary, etc.) columns should be represented in change events, including: 'bytes'
+     * represents binary data as byte array (default); 'base64' represents binary data as base64-encoded string;
+     * 'base64-url-safe' represents binary data as base64-url-safe-encoded string; 'hex' represents binary data as
+     * hex-encoded (base16) string
      */
     public void setBinaryHandlingMode(String binaryHandlingMode) {
         this.binaryHandlingMode = binaryHandlingMode;
@@ -789,13 +739,11 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specify how DECIMAL and NUMERIC columns should be represented in change
-     * events, including: 'precise' (the default) uses java.math.BigDecimal to
-     * represent values, which are encoded in the change events using a binary
-     * representation and Kafka Connect's
-     * 'org.apache.kafka.connect.data.Decimal' type; 'string' uses string to
-     * represent values; 'double' represents values using Java's 'double', which
-     * may not offer the precision but will be far easier to use in consumers.
+     * Specify how DECIMAL and NUMERIC columns should be represented in change events, including: 'precise' (the
+     * default) uses java.math.BigDecimal to represent values, which are encoded in the change events using a binary
+     * representation and Kafka Connect's 'org.apache.kafka.connect.data.Decimal' type; 'string' uses string to
+     * represent values; 'double' represents values using Java's 'double', which may not offer the precision but will be
+     * far easier to use in consumers.
      */
     public void setDecimalHandlingMode(String decimalHandlingMode) {
         this.decimalHandlingMode = decimalHandlingMode;
@@ -829,8 +777,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * This setting must be set to specify a list of tables/collections whose
-     * snapshot must be taken on creating or restarting the connector.
+     * This setting must be set to specify a list of tables/collections whose snapshot must be taken on creating or
+     * restarting the connector.
      */
     public void setSnapshotIncludeCollectionList(
             String snapshotIncludeCollectionList) {
@@ -842,8 +790,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * When 'snapshot.mode' is set as configuration_based, this setting permits
-     * to specify whenever the stream should start or not after snapshot.
+     * When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the stream should
+     * start or not after snapshot.
      */
     public void setSnapshotModeConfigurationBasedStartStream(
             boolean snapshotModeConfigurationBasedStartStream) {
@@ -855,9 +803,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Enable to collect various kind of statistics, like latencies in record
-     * processing, and derived data like quantiles. By default collecting
-     * statistics is enabled.
+     * Enable to collect various kind of statistics, like latencies in record processing, and derived data like
+     * quantiles. By default collecting statistics is enabled.
      */
     public void setStatisticsMetricsEnabled(boolean statisticsMetricsEnabled) {
         this.statisticsMetricsEnabled = statisticsMetricsEnabled;
@@ -868,8 +815,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Interval for looking for new signals in registered channels, given in
-     * milliseconds. Defaults to 5 seconds.
+     * Interval for looking for new signals in registered channels, given in milliseconds. Defaults to 5 seconds.
      */
     public void setSignalPollIntervalMs(long signalPollIntervalMs) {
         this.signalPollIntervalMs = signalPollIntervalMs;
@@ -892,23 +838,17 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Controls which transaction isolation level is used and how long the
-     * connector locks the captured tables. The default is 'repeatable_read',
-     * which means that repeatable read isolation level is used. In addition,
-     * type of acquired lock during schema snapshot depends on
-     * `snapshot.locking.mode` property. Using a value of 'exclusive' ensures
-     * that the connector holds the type of lock specified with
-     * `snapshot.locking.mode` property (and thus prevents any reads and
-     * updates) for all captured tables during the entire snapshot duration.
-     * When 'snapshot' is specified, connector runs the initial snapshot in
-     * SNAPSHOT isolation level, which guarantees snapshot consistency. In
-     * addition, neither table nor row-level locks are held. When
-     * 'read_committed' is specified, connector runs the initial snapshot in
-     * READ COMMITTED isolation level. No long-running locks are taken, so that
-     * initial snapshot does not prevent other transactions from updating table
-     * rows. Snapshot consistency is not guaranteed.In 'read_uncommitted' mode
-     * neither table nor row-level locks are acquired, but connector does not
-     * guarantee snapshot consistency.
+     * Controls which transaction isolation level is used and how long the connector locks the captured tables. The
+     * default is 'repeatable_read', which means that repeatable read isolation level is used. In addition, type of
+     * acquired lock during schema snapshot depends on {@code snapshot.locking.mode} property. Using a value of
+     * 'exclusive' ensures that the connector holds the type of lock specified with {@code snapshot.locking.mode}
+     * property (and thus prevents any reads and updates) for all captured tables during the entire snapshot duration.
+     * When 'snapshot' is specified, connector runs the initial snapshot in SNAPSHOT isolation level, which guarantees
+     * snapshot consistency. In addition, neither table nor row-level locks are held. When 'read_committed' is
+     * specified, connector runs the initial snapshot in READ COMMITTED isolation level. No long-running locks are
+     * taken, so that initial snapshot does not prevent other transactions from updating table rows. Snapshot
+     * consistency is not guaranteed.In 'read_uncommitted' mode neither table nor row-level locks are acquired, but
+     * connector does not guarantee snapshot consistency.
      */
     public void setSnapshotIsolationMode(String snapshotIsolationMode) {
         this.snapshotIsolationMode = snapshotIsolationMode;
@@ -919,12 +859,10 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specify how failures during processing of events (i.e. when encountering
-     * a corrupted event) should be handled, including: 'fail' (the default) an
-     * exception indicating the problematic event and its position is raised,
-     * causing the connector to be stopped; 'warn' the problematic event and its
-     * position will be logged and the event will be skipped; 'ignore' the
-     * problematic event will be skipped.
+     * Specify how failures during processing of events (i.e. when encountering a corrupted event) should be handled,
+     * including: 'fail' (the default) an exception indicating the problematic event and its position is raised, causing
+     * the connector to be stopped; 'warn' the problematic event and its position will be logged and the event will be
+     * skipped; 'ignore' the problematic event will be skipped.
      */
     public void setEventProcessingFailureHandlingMode(
             String eventProcessingFailureHandlingMode) {
@@ -936,8 +874,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The maximum number of threads used to perform the snapshot. Defaults to
-     * 1.
+     * The maximum number of threads used to perform the snapshot. Defaults to 1.
      */
     public void setSnapshotMaxThreads(int snapshotMaxThreads) {
         this.snapshotMaxThreads = snapshotMaxThreads;
@@ -948,8 +885,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The name of the topic for the notifications. This is required in case
-     * 'sink' is in the list of enabled channels
+     * The name of the topic for the notifications. This is required in case 'sink' is in the list of enabled channels
      */
     public void setNotificationSinkTopicName(String notificationSinkTopicName) {
         this.notificationSinkTopicName = notificationSinkTopicName;
@@ -960,9 +896,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * When 'snapshot.mode' is set as custom, this setting must be set to
-     * specify a the name of the custom implementation provided in the 'name()'
-     * method. The implementations must implement the 'Snapshotter' interface
+     * When 'snapshot.mode' is set as custom, this setting must be set to specify a the name of the custom
+     * implementation provided in the 'name()' method. The implementations must implement the 'Snapshotter' interface
      * and is called on each app boot to determine whether to do a snapshot.
      */
     public void setSnapshotModeCustomName(String snapshotModeCustomName) {
@@ -974,8 +909,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * This property can be used to reduce the connector memory usage footprint
-     * when changes are streamed from multiple tables per database.
+     * This property can be used to reduce the connector memory usage footprint when changes are streamed from multiple
+     * tables per database.
      */
     public void setMaxIterationTransactions(int maxIterationTransactions) {
         this.maxIterationTransactions = maxIterationTransactions;
@@ -986,13 +921,11 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specify how schema names should be adjusted for compatibility with the
-     * message converter used by the connector, including: 'avro' replaces the
-     * characters that cannot be used in the Avro type name with underscore;
-     * 'avro_unicode' replaces the underscore or characters that cannot be used
-     * in the Avro type name with corresponding unicode like _uxxxx. Note: _ is
-     * an escape sequence like backslash in Java;'none' does not apply any
-     * adjustment (default)
+     * Specify how schema names should be adjusted for compatibility with the message converter used by the connector,
+     * including: 'avro' replaces the characters that cannot be used in the Avro type name with underscore;
+     * 'avro_unicode' replaces the underscore or characters that cannot be used in the Avro type name with corresponding
+     * unicode like _uxxxx. Note: _ is an escape sequence like backslash in Java;'none' does not apply any adjustment
+     * (default)
      */
     public void setSchemaNameAdjustmentMode(String schemaNameAdjustmentMode) {
         this.schemaNameAdjustmentMode = schemaNameAdjustmentMode;
@@ -1003,12 +936,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The fully-qualified class name of the storage implementation for schema
-     * metadata. The class must implement
-     * io.debezium.relational.TableMappingStorage of
-     * io.debezium.relational.TableSchema. Defaults to
-     * io.debezium.relational.ConcurrentMapTableMappingStorage for in-memory
-     * storage.
+     * The fully-qualified class name of the storage implementation for schema metadata. The class must implement
+     * io.debezium.relational.TableMappingStorage of io.debezium.relational.TableSchema. Defaults to
+     * io.debezium.relational.ConcurrentMapTableMappingStorage for in-memory storage.
      */
     public void setMemoryManagementSchemasClass(
             String memoryManagementSchemasClass) {
@@ -1020,11 +950,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Enable to skip publishing messages when there is no change in included
-     * columns.This would essentially filter messages to be sent when there is
-     * no change in columns included as per
-     * column.include.list/column.exclude.list.For Postgres - this would require
-     * REPLICA IDENTITY of table to be FULL.
+     * Enable to skip publishing messages when there is no change in included columns.This would essentially filter
+     * messages to be sent when there is no change in columns included as per
+     * column.include.list/column.exclude.list.For Postgres - this would require REPLICA IDENTITY of table to be FULL.
      */
     public void setSkipMessagesWithoutChange(boolean skipMessagesWithoutChange) {
         this.skipMessagesWithoutChange = skipMessagesWithoutChange;
@@ -1057,13 +985,11 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specify how field names should be adjusted for compatibility with the
-     * message converter used by the connector, including: 'avro' replaces the
-     * characters that cannot be used in the Avro type name with underscore;
-     * 'avro_unicode' replaces the underscore or characters that cannot be used
-     * in the Avro type name with corresponding unicode like _uxxxx. Note: _ is
-     * an escape sequence like backslash in Java;'none' does not apply any
-     * adjustment (default)
+     * Specify how field names should be adjusted for compatibility with the message converter used by the connector,
+     * including: 'avro' replaces the characters that cannot be used in the Avro type name with underscore;
+     * 'avro_unicode' replaces the underscore or characters that cannot be used in the Avro type name with corresponding
+     * unicode like _uxxxx. Note: _ is an escape sequence like backslash in Java;'none' does not apply any adjustment
+     * (default)
      */
     public void setFieldNameAdjustmentMode(String fieldNameAdjustmentMode) {
         this.fieldNameAdjustmentMode = fieldNameAdjustmentMode;
@@ -1074,8 +1000,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * A delay period after the snapshot is completed and the streaming begins,
-     * given in milliseconds. Defaults to 0 ms.
+     * A delay period after the snapshot is completed and the streaming begins, given in milliseconds. Defaults to 0 ms.
      */
     public void setStreamingDelayMs(long streamingDelayMs) {
         this.streamingDelayMs = streamingDelayMs;
@@ -1098,8 +1023,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Time to wait for a query to execute, given in milliseconds. Defaults to
-     * 600 seconds (600,000 ms); zero means there is no limit.
+     * Time to wait for a query to execute, given in milliseconds. Defaults to 600 seconds (600,000 ms); zero means
+     * there is no limit.
      */
     public void setDatabaseQueryTimeoutMs(int databaseQueryTimeoutMs) {
         this.databaseQueryTimeoutMs = databaseQueryTimeoutMs;
@@ -1110,9 +1035,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The maximum number of records that should be loaded into memory while
-     * streaming. A value of '0' uses the default JDBC fetch size. The default
-     * value is '10000'.
+     * The maximum number of records that should be loaded into memory while streaming. A value of '0' uses the default
+     * JDBC fetch size. The default value is '10000'.
      */
     public void setQueryFetchSize(int queryFetchSize) {
         this.queryFetchSize = queryFetchSize;
@@ -1123,10 +1047,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * When enabled, uses the legacy table-per-thread parallel snapshot
-     * algorithm. When set to false (the default), tables are split into chunks
-     * and processed across all snapshot threads, allowing for higher
-     * concurrency for snapshots.
+     * When enabled, uses the legacy table-per-thread parallel snapshot algorithm. When set to false (the default),
+     * tables are split into chunks and processed across all snapshot threads, allowing for higher concurrency for
+     * snapshots.
      */
     public void setLegacySnapshotMaxThreads(boolean legacySnapshotMaxThreads) {
         this.legacySnapshotMaxThreads = legacySnapshotMaxThreads;
@@ -1148,9 +1071,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Time to wait for new change events to appear after receiving no events,
-     * given in milliseconds. Defaults to 500 ms. Values will be capped at 5000
-     * ms.
+     * Time to wait for new change events to appear after receiving no events, given in milliseconds. Defaults to 500
+     * ms. Values will be capped at 5000 ms.
      */
     public void setPollIntervalMs(long pollIntervalMs) {
         this.pollIntervalMs = pollIntervalMs;
@@ -1161,10 +1083,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The maximum number of collections or tables that can be captured by the
-     * connector. When this limit is exceeded, the action specified by
-     * 'guardrail.collections.limit.action' will be taken. Set to 0 to disable
-     * this guardrail.
+     * The maximum number of collections or tables that can be captured by the connector. When this limit is exceeded,
+     * the action specified by 'guardrail.collections.limit.action' will be taken. Set to 0 to disable this guardrail.
      */
     public void setGuardrailCollectionsMax(int guardrailCollectionsMax) {
         this.guardrailCollectionsMax = guardrailCollectionsMax;
@@ -1175,8 +1095,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The prefix that is used to name heartbeat topics.Defaults to
-     * __debezium-heartbeat.
+     * The prefix that is used to name heartbeat topics.Defaults to __debezium-heartbeat.
      */
     public void setHeartbeatTopicsPrefix(String heartbeatTopicsPrefix) {
         this.heartbeatTopicsPrefix = heartbeatTopicsPrefix;
@@ -1198,10 +1117,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * A comma-separated list of regular expressions matching the
-     * database-specific data type names that adds the data type's original type
-     * and original length as parameters to the corresponding field schemas in
-     * the emitted change records.
+     * A comma-separated list of regular expressions matching the database-specific data type names that adds the data
+     * type's original type and original length as parameters to the corresponding field schemas in the emitted change
+     * records.
      */
     public void setDatatypePropagateSourceType(
             String datatypePropagateSourceType) {
@@ -1213,11 +1131,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specify the strategy used for watermarking during an incremental
-     * snapshot: 'insert_insert' both open and close signal is written into
-     * signal data collection (default); 'insert_delete' only open signal is
-     * written on signal data collection, the close will delete the relative
-     * open signal;
+     * Specify the strategy used for watermarking during an incremental snapshot: 'insert_insert' both open and close
+     * signal is written into signal data collection (default); 'insert_delete' only open signal is written on signal
+     * data collection, the close will delete the relative open signal;
      */
     public void setIncrementalSnapshotWatermarkingStrategy(
             String incrementalSnapshotWatermarkingStrategy) {
@@ -1229,9 +1145,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Length of an interval in milli-seconds in in which the connector
-     * periodically sends heartbeat messages to a heartbeat topic. Use 0 to
-     * disable heartbeat messages. Disabled by default.
+     * Length of an interval in milli-seconds in in which the connector periodically sends heartbeat messages to a
+     * heartbeat topic. Use 0 to disable heartbeat messages. Disabled by default.
      */
     public void setHeartbeatIntervalMs(int heartbeatIntervalMs) {
         this.heartbeatIntervalMs = heartbeatIntervalMs;
@@ -1242,9 +1157,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * When 'snapshot.mode' is set as configuration_based, this setting permits
-     * to specify whenever the schema should be snapshotted or not in case of
-     * error.
+     * When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the schema should be
+     * snapshotted or not in case of error.
      */
     public void setSnapshotModeConfigurationBasedSnapshotOnSchemaError(
             boolean snapshotModeConfigurationBasedSnapshotOnSchemaError) {
@@ -1256,10 +1170,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Controls the action Debezium will take when it meets a DDL statement in
-     * binlog, that it cannot parse.By default the connector will stop operating
-     * but by changing the setting it can ignore the statements which it cannot
-     * parse. If skipping is enabled then Debezium can miss metadata changes.
+     * Controls the action Debezium will take when it meets a DDL statement in binlog, that it cannot parse.By default
+     * the connector will stop operating but by changing the setting it can ignore the statements which it cannot parse.
+     * If skipping is enabled then Debezium can miss metadata changes.
      */
     public void setSchemaHistoryInternalSkipUnparseableDdl(
             boolean schemaHistoryInternalSkipUnparseableDdl) {
@@ -1282,10 +1195,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * A comma-separated list of regular expressions matching fully-qualified
-     * names of columns that adds the columns original type and original length
-     * as parameters to the corresponding field schemas in the emitted change
-     * records.
+     * A comma-separated list of regular expressions matching fully-qualified names of columns that adds the columns
+     * original type and original length as parameters to the corresponding field schemas in the emitted change records.
      */
     public void setColumnPropagateSourceType(String columnPropagateSourceType) {
         this.columnPropagateSourceType = columnPropagateSourceType;
@@ -1296,8 +1207,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The maximum number of retries on connection errors before failing (-1 =
-     * no limit, 0 = disabled, > 0 = num of retries).
+     * The maximum number of retries on connection errors before failing (-1 = no limit, 0 = disabled, &gt; 0 = num of
+     * retries).
      */
     public void setErrorsMaxRetries(int errorsMaxRetries) {
         this.errorsMaxRetries = errorsMaxRetries;
@@ -1319,10 +1230,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The comma-separated list of operations to skip during streaming, defined
-     * as: 'c' for inserts/create; 'u' for updates; 'd' for deletes, 't' for
-     * truncates, and 'none' to indicate nothing skipped. By default, only
-     * truncate operations will be skipped.
+     * The comma-separated list of operations to skip during streaming, defined as: 'c' for inserts/create; 'u' for
+     * updates; 'd' for deletes, 't' for truncates, and 'none' to indicate nothing skipped. By default, only truncate
+     * operations will be skipped.
      */
     public void setSkippedOperations(String skippedOperations) {
         this.skippedOperations = skippedOperations;
@@ -1345,9 +1255,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Enable/Disable Debezium context headers that provides essential metadata
-     * for tracking and identifying the source of CDC events in downstream
-     * processing systems.
+     * Enable/Disable Debezium context headers that provides essential metadata for tracking and identifying the source
+     * of CDC events in downstream processing systems.
      */
     public void setExtendedHeadersEnabled(boolean extendedHeadersEnabled) {
         this.extendedHeadersEnabled = extendedHeadersEnabled;
@@ -1358,9 +1267,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Maximum size of the queue for change events read from the database log
-     * but not yet recorded or forwarded. Defaults to 8192, and should always be
-     * larger than the maximum batch size.
+     * Maximum size of the queue for change events read from the database log but not yet recorded or forwarded.
+     * Defaults to 8192, and should always be larger than the maximum batch size.
      */
     public void setMaxQueueSize(int maxQueueSize) {
         this.maxQueueSize = maxQueueSize;
@@ -1371,9 +1279,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specify the action to take when a guardrail collections limit is
-     * exceeded: 'warn' (the default) logs a warning message and continues
-     * processing; 'fail' stops the connector with an error.
+     * Specify the action to take when a guardrail collections limit is exceeded: 'warn' (the default) logs a warning
+     * message and continues processing; 'fail' stops the connector with an error.
      */
     public void setGuardrailCollectionsLimitAction(
             String guardrailCollectionsLimitAction) {
@@ -1385,9 +1292,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Regular expression identifying configuration keys whose values should be
-     * masked. When set, this custom pattern replaces Debeziums default password
-     * masking pattern.
+     * Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern
+     * replaces Debeziums default password masking pattern.
      */
     public void setCustomSanitizePattern(String customSanitizePattern) {
         this.customSanitizePattern = customSanitizePattern;
@@ -1409,9 +1315,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Controls what DDL will Debezium store in database schema history. By
-     * default (false) Debezium will store all incoming DDL statements. If set
-     * to true, then only DDL that manipulates a captured table will be stored.
+     * Controls what DDL will Debezium store in database schema history. By default (false) Debezium will store all
+     * incoming DDL statements. If set to true, then only DDL that manipulates a captured table will be stored.
      */
     public void setSchemaHistoryInternalStoreOnlyCapturedTablesDdl(
             boolean schemaHistoryInternalStoreOnlyCapturedTablesDdl) {
@@ -1423,10 +1328,9 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Controls what DDL will Debezium store in database schema history. By
-     * default (false) Debezium will store all incoming DDL statements. If set
-     * to true, then only DDL that manipulates a table from captured
-     * schema/database will be stored.
+     * Controls what DDL will Debezium store in database schema history. By default (false) Debezium will store all
+     * incoming DDL statements. If set to true, then only DDL that manipulates a table from captured schema/database
+     * will be stored.
      */
     public void setSchemaHistoryInternalStoreOnlyCapturedDatabasesDdl(
             boolean schemaHistoryInternalStoreOnlyCapturedDatabasesDdl) {
@@ -1438,11 +1342,10 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Topic prefix that identifies and provides a namespace for the particular
-     * database server/cluster is capturing changes. The topic prefix should be
-     * unique across all other connectors, since it is used as a prefix for all
-     * Kafka topic names that receive events emitted by this connector. Only
-     * alphanumeric characters, hyphens, dots and underscores must be accepted.
+     * Topic prefix that identifies and provides a namespace for the particular database server/cluster is capturing
+     * changes. The topic prefix should be unique across all other connectors, since it is used as a prefix for all
+     * Kafka topic names that receive events emitted by this connector. Only alphanumeric characters, hyphens, dots and
+     * underscores must be accepted.
      */
     public void setTopicPrefix(String topicPrefix) {
         this.topicPrefix = topicPrefix;
@@ -1453,12 +1356,10 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Whether the connector parse table and column's comment to metadata
-     * object. Note: Enable this option will bring the implications on memory
-     * usage. The number and size of ColumnImpl objects is what largely impacts
-     * how much memory is consumed by the Debezium connectors, and adding a
-     * String to each of them can potentially be quite heavy. The default is
-     * 'false'.
+     * Whether the connector parse table and column's comment to metadata object. Note: Enable this option will bring
+     * the implications on memory usage. The number and size of ColumnImpl objects is what largely impacts how much
+     * memory is consumed by the Debezium connectors, and adding a String to each of them can potentially be quite
+     * heavy. The default is 'false'.
      */
     public void setIncludeSchemaComments(boolean includeSchemaComments) {
         this.includeSchemaComments = includeSchemaComments;
@@ -1469,8 +1370,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The name of the SourceInfoStructMaker class that returns SourceInfo
-     * schema and struct.
+     * The name of the SourceInfoStructMaker class that returns SourceInfo schema and struct.
      */
     public void setSourceinfoStructMaker(String sourceinfoStructMaker) {
         this.sourceinfoStructMaker = sourceinfoStructMaker;
@@ -1481,8 +1381,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Controls how Debezium deduplicates identical schema objects (tables,
-     * columns, attributes) in memory using an interner.
+     * Controls how Debezium deduplicates identical schema objects (tables, columns, attributes) in memory using an
+     * interner.
      */
     public void setSchemaHistoryInternalMemoryOptimization(
             String schemaHistoryInternalMemoryOptimization) {
@@ -1494,9 +1394,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Add OPTION(RECOMPILE) on each SELECT statement during the incremental
-     * snapshot process. This prevents parameter sniffing but can cause CPU
-     * pressure on the source database.
+     * Add OPTION(RECOMPILE) on each SELECT statement during the incremental snapshot process. This prevents parameter
+     * sniffing but can cause CPU pressure on the source database.
      */
     public void setIncrementalSnapshotOptionRecompile(
             boolean incrementalSnapshotOptionRecompile) {
@@ -1520,9 +1419,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Maximum size of the queue in bytes for change events read from the
-     * database log but not yet recorded or forwarded. Defaults to 0. Mean the
-     * feature is not enabled
+     * Maximum size of the queue in bytes for change events read from the database log but not yet recorded or
+     * forwarded. Defaults to 0. Mean the feature is not enabled
      */
     public void setMaxQueueSizeInBytes(long maxQueueSizeInBytes) {
         this.maxQueueSizeInBytes = maxQueueSizeInBytes;
@@ -1533,9 +1431,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The maximum number of retries after encountering an error emitting a
-     * window event (-1 = no limit, 0 = disabled, > 0 = num of retries).
-     * Defaults to 0.
+     * The maximum number of retries after encountering an error emitting a window event (-1 = no limit, 0 = disabled,
+     * &gt; 0 = num of retries). Defaults to 0.
      */
     public void setSignalEmitFailureMaxRetries(int signalEmitFailureMaxRetries) {
         this.signalEmitFailureMaxRetries = signalEmitFailureMaxRetries;
@@ -1546,20 +1443,15 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Time, date, and timestamps can be represented with different kinds of
-     * precisions, including: 'adaptive' (the default) bases the precision of
-     * time, date, and timestamp values on the database column's precision;
-     * 'adaptive_time_microseconds' like 'adaptive' mode, but TIME fields always
-     * use microseconds precision; 'connect' always represents time, date, and
-     * timestamp values using Kafka Connect's built-in representations for Time,
-     * Date, and Timestamp, which uses millisecond precision regardless of the
-     * database columns' precision; 'isostring' represents time, date, and
-     * timestamp values as ISO-8601 formatted strings at the UTC time zone;
-     * 'structured' represents time, date, timestamp, and datetime values as
-     * Kafka Connect structs with separate calendar and clock components;
-     * 'microseconds' always represents time, date, and timestamp values using
-     * microsecond precision; 'nanoseconds' always represents time, date, and
-     * timestamp values using nanosecond precision.
+     * Time, date, and timestamps can be represented with different kinds of precisions, including: 'adaptive' (the
+     * default) bases the precision of time, date, and timestamp values on the database column's precision;
+     * 'adaptive_time_microseconds' like 'adaptive' mode, but TIME fields always use microseconds precision; 'connect'
+     * always represents time, date, and timestamp values using Kafka Connect's built-in representations for Time, Date,
+     * and Timestamp, which uses millisecond precision regardless of the database columns' precision; 'isostring'
+     * represents time, date, and timestamp values as ISO-8601 formatted strings at the UTC time zone; 'structured'
+     * represents time, date, timestamp, and datetime values as Kafka Connect structs with separate calendar and clock
+     * components; 'microseconds' always represents time, date, and timestamp values using microsecond precision;
+     * 'nanoseconds' always represents time, date, and timestamp values using nanosecond precision.
      */
     public void setTimePrecisionMode(String timePrecisionMode) {
         this.timePrecisionMode = timePrecisionMode;
@@ -1570,8 +1462,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * When 'snapshot.mode' is set as configuration_based, this setting permits
-     * to specify whenever the schema should be snapshotted or not.
+     * When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the schema should be
+     * snapshotted or not.
      */
     public void setSnapshotModeConfigurationBasedSnapshotSchema(
             boolean snapshotModeConfigurationBasedSnapshotSchema) {
@@ -1583,9 +1475,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Optional list of post processors. The processors are defined using
-     * '{post.processor.prefix}.type' config option and configured using options
-     * '{post.processor.prefix}.{option}'
+     * Optional list of post processors. The processors are defined using '{post.processor.prefix}.type' config option
+     * and configured using options '{post.processor.prefix}.{option}'
      */
     public void setPostProcessors(String postProcessors) {
         this.postProcessors = postProcessors;
@@ -1607,9 +1498,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The name of the SchemaHistory class that should be used to store and
-     * recover database schema changes. The configuration properties for the
-     * history are prefixed with the 'schema.history.internal.' string.
+     * The name of the SchemaHistory class that should be used to store and recover database schema changes. The
+     * configuration properties for the history are prefixed with the 'schema.history.internal.' string.
      */
     public void setSchemaHistoryInternal(String schemaHistoryInternal) {
         this.schemaHistoryInternal = schemaHistoryInternal;
@@ -1631,9 +1521,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Number of retries after the first failed HTTP notification delivery
-     * attempt. Terminal notifications (COMPLETED/ABORTED/SKIPPED) are always
-     * retried at least 3 times.
+     * Number of retries after the first failed HTTP notification delivery attempt. Terminal notifications
+     * (COMPLETED/ABORTED/SKIPPED) are always retried at least 3 times.
      */
     public void setNotificationHttpRetries(int notificationHttpRetries) {
         this.notificationHttpRetries = notificationHttpRetries;
@@ -1655,8 +1544,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * The maximum time in milliseconds to wait for connection validation to
-     * complete. Defaults to 60 seconds.
+     * The maximum time in milliseconds to wait for connection validation to complete. Defaults to 60 seconds.
      */
     public void setConnectionValidationTimeoutMs(
             long connectionValidationTimeoutMs) {

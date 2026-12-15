@@ -123,6 +123,9 @@ public class SecurityHubEndpoint extends DefaultEndpoint implements EndpointServ
         return label;
     }
 
+    /**
+     * A logical name of your choice for the endpoint. The producer does not send it to Security Hub.
+     */
     public void setLabel(String label) {
         this.label = label;
     }

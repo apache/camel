@@ -24,7 +24,8 @@ import org.apache.camel.spi.Metadata;
 public interface TwilioConstants {
 
     /**
-     * Suffix for parameters when passed as exchange header properties
+     * The prefix of the headers that carry the parameters of the API method: the header CamelTwilio.pathAccountSid
+     * holds the pathAccountSid parameter. The name without the dot, such as CamelTwilioPathAccountSid, works too.
      */
     @Metadata(label = "producer",
               description = "The prefix of the headers that carry the parameters of the API method: the header CamelTwilio.pathAccountSid holds the pathAccountSid parameter."

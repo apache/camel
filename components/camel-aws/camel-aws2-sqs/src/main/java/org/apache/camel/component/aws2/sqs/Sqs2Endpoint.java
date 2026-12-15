@@ -129,6 +129,12 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return headerFilterStrategy;
     }
 
+    /**
+     * To use a custom HeaderFilterStrategy to choose which headers the producer sends as message attributes, and which
+     * received message attributes the consumer sets as headers. The default skips the names that start with Camel or
+     * camel, and the breadcrumbId header when sending. The producer sends a header only if its value is a non-empty
+     * String, a Number, Boolean, Date, byte[] or ByteBuffer.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy strategy) {
         this.headerFilterStrategy = strategy;
@@ -442,6 +448,14 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of messages to receive in each poll. A receive request returns at most 10 messages, so a value
+     * above 10 is split into several receive requests of at most 10 messages each, of which up to
+     * concurrentRequestLimit run at the same time, and 0 or a negative value receives one message per poll. The
+     * messages of a poll are routed one after the other, and the visibility timeout of each one runs from its receive:
+     * with a slow route, enable extendMessageVisibility together with visibilityTimeout, or use a visibility timeout
+     * that covers the whole poll.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }

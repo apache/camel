@@ -2248,8 +2248,9 @@ public interface ServiceBusEndpointBuilderFactory {
             return "CamelAzureServiceBusTimeToLive";
         }
         /**
-         * The to address of the received message, which the broker does not use
-         * (it is meant for routing scenarios such as auto-forward chaining).
+         * The &quot;to&quot; address of the received message, which the broker
+         * does not use (it is meant for routing scenarios such as auto-forward
+         * chaining).
          * 
          * The option is a: {@code String} type.
          * 

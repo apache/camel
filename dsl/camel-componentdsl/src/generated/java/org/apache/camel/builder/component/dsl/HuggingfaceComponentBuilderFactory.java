@@ -42,7 +42,7 @@ public interface HuggingfaceComponentBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-huggingface
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HuggingfaceComponentBuilder huggingface() {
         return new HuggingfaceComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param autoSelect the value to set
-         * @return the dsl builder
+         * &#64;param autoSelect the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder autoSelect(boolean autoSelect) {
             doSetProperty("autoSelect", autoSelect);
@@ -82,8 +82,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder configuration(org.apache.camel.component.huggingface.HuggingFaceConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -101,8 +101,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param device the value to set
-         * @return the dsl builder
+         * &#64;param device the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder device(java.lang.String device) {
             doSetProperty("device", device);
@@ -126,8 +126,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -146,8 +146,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: 1000
          * Group: producer
          * 
-         * @param maxChatHistories the value to set
-         * @return the dsl builder
+         * &#64;param maxChatHistories the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder maxChatHistories(int maxChatHistories) {
             doSetProperty("maxChatHistories", maxChatHistories);
@@ -167,8 +167,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: 50
          * Group: producer
          * 
-         * @param maxHistoryMessages the value to set
-         * @return the dsl builder
+         * &#64;param maxHistoryMessages the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder maxHistoryMessages(int maxHistoryMessages) {
             doSetProperty("maxHistoryMessages", maxHistoryMessages);
@@ -184,8 +184,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param maxTokens the value to set
-         * @return the dsl builder
+         * &#64;param maxTokens the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder maxTokens(int maxTokens) {
             doSetProperty("maxTokens", maxTokens);
@@ -204,8 +204,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: CamelChatMemoryId
          * Group: producer
          * 
-         * @param memoryIdHeader the value to set
-         * @return the dsl builder
+         * &#64;param memoryIdHeader the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder memoryIdHeader(java.lang.String memoryIdHeader) {
             doSetProperty("memoryIdHeader", memoryIdHeader);
@@ -220,8 +220,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param minLength the value to set
-         * @return the dsl builder
+         * &#64;param minLength the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder minLength(int minLength) {
             doSetProperty("minLength", minLength);
@@ -237,8 +237,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param modelId the value to set
-         * @return the dsl builder
+         * &#64;param modelId the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder modelId(java.lang.String modelId) {
             doSetProperty("modelId", modelId);
@@ -254,8 +254,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param modelLoadingTimeout the value to set
-         * @return the dsl builder
+         * &#64;param modelLoadingTimeout the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder modelLoadingTimeout(int modelLoadingTimeout) {
             doSetProperty("modelLoadingTimeout", modelLoadingTimeout);
@@ -273,8 +273,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param multiLabel the value to set
-         * @return the dsl builder
+         * &#64;param multiLabel the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder multiLabel(boolean multiLabel) {
             doSetProperty("multiLabel", multiLabel);
@@ -293,8 +293,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param pooling the value to set
-         * @return the dsl builder
+         * &#64;param pooling the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder pooling(boolean pooling) {
             doSetProperty("pooling", pooling);
@@ -312,8 +312,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param predictorBean the value to set
-         * @return the dsl builder
+         * &#64;param predictorBean the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder predictorBean(java.lang.String predictorBean) {
             doSetProperty("predictorBean", predictorBean);
@@ -329,8 +329,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param predictTimeout the value to set
-         * @return the dsl builder
+         * &#64;param predictTimeout the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder predictTimeout(int predictTimeout) {
             doSetProperty("predictTimeout", predictTimeout);
@@ -345,8 +345,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param revision the value to set
-         * @return the dsl builder
+         * &#64;param revision the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder revision(java.lang.String revision) {
             doSetProperty("revision", revision);
@@ -361,8 +361,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param systemPrompt the value to set
-         * @return the dsl builder
+         * &#64;param systemPrompt the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder systemPrompt(java.lang.String systemPrompt) {
             doSetProperty("systemPrompt", systemPrompt);
@@ -379,8 +379,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param temperature the value to set
-         * @return the dsl builder
+         * &#64;param temperature the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder temperature(float temperature) {
             doSetProperty("temperature", temperature);
@@ -397,8 +397,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: 5
          * Group: producer
          * 
-         * @param topK the value to set
-         * @return the dsl builder
+         * &#64;param topK the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder topK(int topK) {
             doSetProperty("topK", topK);
@@ -416,8 +416,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: user
          * Group: producer
          * 
-         * @param userRole the value to set
-         * @return the dsl builder
+         * &#64;param userRole the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder userRole(java.lang.String userRole) {
             doSetProperty("userRole", userRole);
@@ -438,8 +438,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -456,8 +456,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -476,8 +476,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -493,8 +493,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param authToken the value to set
-         * @return the dsl builder
+         * &#64;param authToken the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder authToken(java.lang.String authToken) {
             doSetProperty("authToken", authToken);
@@ -511,8 +511,8 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthProfile the value to set
-         * @return the dsl builder
+         * &#64;param oauthProfile the value to set
+         * &#64;return the dsl builder
          */
         default HuggingfaceComponentBuilder oauthProfile(java.lang.String oauthProfile) {
             doSetProperty("oauthProfile", oauthProfile);

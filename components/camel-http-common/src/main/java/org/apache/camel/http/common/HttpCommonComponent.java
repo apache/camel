@@ -130,6 +130,11 @@ public abstract class HttpCommonComponent extends HeaderFilterStrategyComponent 
         return httpBinding;
     }
 
+    /**
+     * To use a custom HttpBinding for the consumers of this component, which reads the HTTP servlet request into the
+     * Camel message and writes the Camel message to the HTTP servlet response. The HTTP producer (camel-http) does not
+     * use it.
+     */
     public void setHttpBinding(HttpBinding httpBinding) {
         this.httpBinding = httpBinding;
     }
@@ -138,6 +143,12 @@ public abstract class HttpCommonComponent extends HeaderFilterStrategyComponent 
         return httpConfiguration;
     }
 
+    /**
+     * A shared HttpConfiguration with default options for the endpoints that this component creates; an option set on
+     * the endpoint takes precedence. Only the HTTP producer (camel-http) uses it, and only its authentication options
+     * (authMethod, which must be set, with the credentials) configure the HTTP client. The consumer components ignore
+     * it.
+     */
     public void setHttpConfiguration(HttpConfiguration httpConfiguration) {
         this.httpConfiguration = httpConfiguration;
     }
@@ -146,6 +157,10 @@ public abstract class HttpCommonComponent extends HeaderFilterStrategyComponent 
         return muteException;
     }
 
+    /**
+     * Whether to keep the exception out of the response when an exchange fails on a consumer: the response is the 500
+     * status code with an empty body. It is the default of the muteException option of the endpoints.
+     */
     public void setMuteException(boolean muteException) {
         this.muteException = muteException;
     }
@@ -154,6 +169,13 @@ public abstract class HttpCommonComponent extends HeaderFilterStrategyComponent 
         return allowJavaSerializedObject;
     }
 
+    /**
+     * Whether to allow Java serialization of a message body with Content-Type application/x-java-serialized-object: a
+     * consumer deserializes such a request body and can write a Java object as such a response, and the HTTP producer
+     * deserializes such a response body. When not allowed, such a body that is received is dropped (null). This is
+     * turned off by default: if you enable it, be aware that Java deserializes the data that the other side sends,
+     * which can be a security risk.
+     */
     public void setAllowJavaSerializedObject(boolean allowJavaSerializedObject) {
         this.allowJavaSerializedObject = allowJavaSerializedObject;
     }
@@ -162,6 +184,13 @@ public abstract class HttpCommonComponent extends HeaderFilterStrategyComponent 
         return deserializationFilter;
     }
 
+    /**
+     * Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing Java objects from requests
+     * or responses with Content-Type application/x-java-serialized-object (only used when allowJavaSerializedObject or
+     * transferException is enabled). When not set, the JVM-wide jdk.serialFilter is used if present; otherwise a
+     * default filter is applied that rejects java.net.*, allows java.*, javax.* and org.apache.camel.*, and rejects
+     * every other class.
+     */
     public void setDeserializationFilter(String deserializationFilter) {
         this.deserializationFilter = deserializationFilter;
     }

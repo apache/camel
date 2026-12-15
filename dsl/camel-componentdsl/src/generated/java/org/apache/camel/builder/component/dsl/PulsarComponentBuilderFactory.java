@@ -39,7 +39,7 @@ public interface PulsarComponentBuilderFactory {
      * Since: 2.24
      * Maven coordinates: org.apache.camel:camel-pulsar
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PulsarComponentBuilder pulsar() {
         return new PulsarComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param authenticationClass the value to set
-         * @return the dsl builder
+         * &#64;param authenticationClass the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder authenticationClass(java.lang.String authenticationClass) {
             doSetProperty("authenticationClass", authenticationClass);
@@ -78,8 +78,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param authenticationParams the value to set
-         * @return the dsl builder
+         * &#64;param authenticationParams the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder authenticationParams(java.lang.String authenticationParams) {
             doSetProperty("authenticationParams", authenticationParams);
@@ -95,8 +95,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder configuration(org.apache.camel.component.pulsar.PulsarConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -112,8 +112,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceUrl the value to set
-         * @return the dsl builder
+         * &#64;param serviceUrl the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder serviceUrl(java.lang.String serviceUrl) {
             doSetProperty("serviceUrl", serviceUrl);
@@ -131,8 +131,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: 100
          * Group: consumer
          * 
-         * @param ackGroupTimeMillis the value to set
-         * @return the dsl builder
+         * &#64;param ackGroupTimeMillis the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder ackGroupTimeMillis(long ackGroupTimeMillis) {
             doSetProperty("ackGroupTimeMillis", ackGroupTimeMillis);
@@ -150,8 +150,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: 10000
          * Group: consumer
          * 
-         * @param ackTimeoutMillis the value to set
-         * @return the dsl builder
+         * &#64;param ackTimeoutMillis the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder ackTimeoutMillis(long ackTimeoutMillis) {
             doSetProperty("ackTimeoutMillis", ackTimeoutMillis);
@@ -169,8 +169,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param ackTimeoutRedeliveryBackoff the value to set
-         * @return the dsl builder
+         * &#64;param ackTimeoutRedeliveryBackoff the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder ackTimeoutRedeliveryBackoff(org.apache.pulsar.client.api.RedeliveryBackoff ackTimeoutRedeliveryBackoff) {
             doSetProperty("ackTimeoutRedeliveryBackoff", ackTimeoutRedeliveryBackoff);
@@ -190,8 +190,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param allowManualAcknowledgement the value to set
-         * @return the dsl builder
+         * &#64;param allowManualAcknowledgement the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder allowManualAcknowledgement(boolean allowManualAcknowledgement) {
             doSetProperty("allowManualAcknowledgement", allowManualAcknowledgement);
@@ -218,8 +218,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -236,8 +236,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: sole-consumer
          * Group: consumer
          * 
-         * @param consumerName the value to set
-         * @return the dsl builder
+         * &#64;param consumerName the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder consumerName(java.lang.String consumerName) {
             doSetProperty("consumerName", consumerName);
@@ -255,8 +255,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: cons
          * Group: consumer
          * 
-         * @param consumerNamePrefix the value to set
-         * @return the dsl builder
+         * &#64;param consumerNamePrefix the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder consumerNamePrefix(java.lang.String consumerNamePrefix) {
             doSetProperty("consumerNamePrefix", consumerNamePrefix);
@@ -274,8 +274,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: 10
          * Group: consumer
          * 
-         * @param consumerQueueSize the value to set
-         * @return the dsl builder
+         * &#64;param consumerQueueSize the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder consumerQueueSize(int consumerQueueSize) {
             doSetProperty("consumerQueueSize", consumerQueueSize);
@@ -291,8 +291,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param deadLetterTopic the value to set
-         * @return the dsl builder
+         * &#64;param deadLetterTopic the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder deadLetterTopic(java.lang.String deadLetterTopic) {
             doSetProperty("deadLetterTopic", deadLetterTopic);
@@ -312,8 +312,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param enableBatchIndexAcknowledgment the value to set
-         * @return the dsl builder
+         * &#64;param enableBatchIndexAcknowledgment the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder enableBatchIndexAcknowledgment(boolean enableBatchIndexAcknowledgment) {
             doSetProperty("enableBatchIndexAcknowledgment", enableBatchIndexAcknowledgment);
@@ -334,8 +334,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param enableRetry the value to set
-         * @return the dsl builder
+         * &#64;param enableRetry the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder enableRetry(boolean enableRetry) {
             doSetProperty("enableRetry", enableRetry);
@@ -353,8 +353,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param keySharedPolicy the value to set
-         * @return the dsl builder
+         * &#64;param keySharedPolicy the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder keySharedPolicy(java.lang.String keySharedPolicy) {
             doSetProperty("keySharedPolicy", keySharedPolicy);
@@ -371,8 +371,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param maxRedeliverCount the value to set
-         * @return the dsl builder
+         * &#64;param maxRedeliverCount the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder maxRedeliverCount(java.lang.Integer maxRedeliverCount) {
             doSetProperty("maxRedeliverCount", maxRedeliverCount);
@@ -391,8 +391,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param messageListener the value to set
-         * @return the dsl builder
+         * &#64;param messageListener the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder messageListener(boolean messageListener) {
             doSetProperty("messageListener", messageListener);
@@ -410,8 +410,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param negativeAckRedeliveryBackoff the value to set
-         * @return the dsl builder
+         * &#64;param negativeAckRedeliveryBackoff the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder negativeAckRedeliveryBackoff(org.apache.pulsar.client.api.RedeliveryBackoff negativeAckRedeliveryBackoff) {
             doSetProperty("negativeAckRedeliveryBackoff", negativeAckRedeliveryBackoff);
@@ -429,8 +429,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: 60000000
          * Group: consumer
          * 
-         * @param negativeAckRedeliveryDelayMicros the value to set
-         * @return the dsl builder
+         * &#64;param negativeAckRedeliveryDelayMicros the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder negativeAckRedeliveryDelayMicros(long negativeAckRedeliveryDelayMicros) {
             doSetProperty("negativeAckRedeliveryDelayMicros", negativeAckRedeliveryDelayMicros);
@@ -448,8 +448,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param numberOfConsumers the value to set
-         * @return the dsl builder
+         * &#64;param numberOfConsumers the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder numberOfConsumers(int numberOfConsumers) {
             doSetProperty("numberOfConsumers", numberOfConsumers);
@@ -466,8 +466,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param numberOfConsumerThreads the value to set
-         * @return the dsl builder
+         * &#64;param numberOfConsumerThreads the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder numberOfConsumerThreads(int numberOfConsumerThreads) {
             doSetProperty("numberOfConsumerThreads", numberOfConsumerThreads);
@@ -487,8 +487,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param readCompacted the value to set
-         * @return the dsl builder
+         * &#64;param readCompacted the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder readCompacted(boolean readCompacted) {
             doSetProperty("readCompacted", readCompacted);
@@ -504,8 +504,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param retryLetterTopic the value to set
-         * @return the dsl builder
+         * &#64;param retryLetterTopic the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder retryLetterTopic(java.lang.String retryLetterTopic) {
             doSetProperty("retryLetterTopic", retryLetterTopic);
@@ -524,8 +524,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: LATEST
          * Group: consumer
          * 
-         * @param subscriptionInitialPosition the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionInitialPosition the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder subscriptionInitialPosition(org.apache.camel.component.pulsar.utils.consumers.SubscriptionInitialPosition subscriptionInitialPosition) {
             doSetProperty("subscriptionInitialPosition", subscriptionInitialPosition);
@@ -544,8 +544,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: DURABLE
          * Group: consumer
          * 
-         * @param subscriptionMode the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionMode the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder subscriptionMode(org.apache.camel.component.pulsar.utils.consumers.SubscriptionMode subscriptionMode) {
             doSetProperty("subscriptionMode", subscriptionMode);
@@ -562,8 +562,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: subs
          * Group: consumer
          * 
-         * @param subscriptionName the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionName the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder subscriptionName(java.lang.String subscriptionName) {
             doSetProperty("subscriptionName", subscriptionName);
@@ -582,8 +582,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: PersistentOnly
          * Group: consumer
          * 
-         * @param subscriptionTopicsMode the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionTopicsMode the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder subscriptionTopicsMode(org.apache.pulsar.client.api.RegexSubscriptionMode subscriptionTopicsMode) {
             doSetProperty("subscriptionTopicsMode", subscriptionTopicsMode);
@@ -605,8 +605,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: EXCLUSIVE
          * Group: consumer
          * 
-         * @param subscriptionType the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionType the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder subscriptionType(org.apache.camel.component.pulsar.utils.consumers.SubscriptionType subscriptionType) {
             doSetProperty("subscriptionType", subscriptionType);
@@ -624,8 +624,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param topicsPattern the value to set
-         * @return the dsl builder
+         * &#64;param topicsPattern the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder topicsPattern(boolean topicsPattern) {
             doSetProperty("topicsPattern", topicsPattern);
@@ -642,8 +642,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param pulsarMessageReceiptFactory the value to set
-         * @return the dsl builder
+         * &#64;param pulsarMessageReceiptFactory the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder pulsarMessageReceiptFactory(org.apache.camel.component.pulsar.PulsarMessageReceiptFactory pulsarMessageReceiptFactory) {
             doSetProperty("pulsarMessageReceiptFactory", pulsarMessageReceiptFactory);
@@ -665,8 +665,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: DEFAULT
          * Group: producer
          * 
-         * @param batcherBuilder the value to set
-         * @return the dsl builder
+         * &#64;param batcherBuilder the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder batcherBuilder(org.apache.pulsar.client.api.BatcherBuilder batcherBuilder) {
             doSetProperty("batcherBuilder", batcherBuilder);
@@ -683,8 +683,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param batchingEnabled the value to set
-         * @return the dsl builder
+         * &#64;param batchingEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder batchingEnabled(boolean batchingEnabled) {
             doSetProperty("batchingEnabled", batchingEnabled);
@@ -701,8 +701,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: 1000
          * Group: producer
          * 
-         * @param batchingMaxMessages the value to set
-         * @return the dsl builder
+         * &#64;param batchingMaxMessages the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder batchingMaxMessages(int batchingMaxMessages) {
             doSetProperty("batchingMaxMessages", batchingMaxMessages);
@@ -720,8 +720,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: 1000
          * Group: producer
          * 
-         * @param batchingMaxPublishDelayMicros the value to set
-         * @return the dsl builder
+         * &#64;param batchingMaxPublishDelayMicros the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder batchingMaxPublishDelayMicros(long batchingMaxPublishDelayMicros) {
             doSetProperty("batchingMaxPublishDelayMicros", batchingMaxPublishDelayMicros);
@@ -739,8 +739,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param blockIfQueueFull the value to set
-         * @return the dsl builder
+         * &#64;param blockIfQueueFull the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder blockIfQueueFull(boolean blockIfQueueFull) {
             doSetProperty("blockIfQueueFull", blockIfQueueFull);
@@ -759,8 +759,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param chunkingEnabled the value to set
-         * @return the dsl builder
+         * &#64;param chunkingEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder chunkingEnabled(boolean chunkingEnabled) {
             doSetProperty("chunkingEnabled", chunkingEnabled);
@@ -778,8 +778,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: NONE
          * Group: producer
          * 
-         * @param compressionType the value to set
-         * @return the dsl builder
+         * &#64;param compressionType the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder compressionType(org.apache.pulsar.client.api.CompressionType compressionType) {
             doSetProperty("compressionType", compressionType);
@@ -797,8 +797,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: JavaStringHash
          * Group: producer
          * 
-         * @param hashingScheme the value to set
-         * @return the dsl builder
+         * &#64;param hashingScheme the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder hashingScheme(java.lang.String hashingScheme) {
             doSetProperty("hashingScheme", hashingScheme);
@@ -817,8 +817,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: -1
          * Group: producer
          * 
-         * @param initialSequenceId the value to set
-         * @return the dsl builder
+         * &#64;param initialSequenceId the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder initialSequenceId(long initialSequenceId) {
             doSetProperty("initialSequenceId", initialSequenceId);
@@ -842,8 +842,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -862,8 +862,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: 1000
          * Group: producer
          * 
-         * @param maxPendingMessages the value to set
-         * @return the dsl builder
+         * &#64;param maxPendingMessages the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder maxPendingMessages(int maxPendingMessages) {
             doSetProperty("maxPendingMessages", maxPendingMessages);
@@ -885,8 +885,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: 50000
          * Group: producer
          * 
-         * @param maxPendingMessagesAcrossPartitions the value to set
-         * @return the dsl builder
+         * &#64;param maxPendingMessagesAcrossPartitions the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default PulsarComponentBuilder maxPendingMessagesAcrossPartitions(int maxPendingMessagesAcrossPartitions) {
@@ -904,8 +904,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param messageRouter the value to set
-         * @return the dsl builder
+         * &#64;param messageRouter the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder messageRouter(org.apache.pulsar.client.api.MessageRouter messageRouter) {
             doSetProperty("messageRouter", messageRouter);
@@ -927,8 +927,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: RoundRobinPartition
          * Group: producer
          * 
-         * @param messageRoutingMode the value to set
-         * @return the dsl builder
+         * &#64;param messageRoutingMode the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder messageRoutingMode(org.apache.pulsar.client.api.MessageRoutingMode messageRoutingMode) {
             doSetProperty("messageRoutingMode", messageRoutingMode);
@@ -943,8 +943,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param producerName the value to set
-         * @return the dsl builder
+         * &#64;param producerName the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder producerName(java.lang.String producerName) {
             doSetProperty("producerName", producerName);
@@ -961,8 +961,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: 30000
          * Group: producer
          * 
-         * @param sendTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param sendTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder sendTimeoutMs(int sendTimeoutMs) {
             doSetProperty("sendTimeoutMs", sendTimeoutMs);
@@ -984,8 +984,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param allowJavaSerializedObject the value to set
-         * @return the dsl builder
+         * &#64;param allowJavaSerializedObject the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default PulsarComponentBuilder allowJavaSerializedObject(boolean allowJavaSerializedObject) {
@@ -1003,8 +1003,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param autoConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param autoConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder autoConfiguration(org.apache.camel.component.pulsar.utils.AutoConfiguration autoConfiguration) {
             doSetProperty("autoConfiguration", autoConfiguration);
@@ -1025,8 +1025,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -1044,8 +1044,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param pulsarClient the value to set
-         * @return the dsl builder
+         * &#64;param pulsarClient the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder pulsarClient(org.apache.pulsar.client.api.PulsarClient pulsarClient) {
             doSetProperty("pulsarClient", pulsarClient);
@@ -1064,8 +1064,8 @@ public interface PulsarComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param hostnameVerification the value to set
-         * @return the dsl builder
+         * &#64;param hostnameVerification the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder hostnameVerification(boolean hostnameVerification) {
             doSetProperty("hostnameVerification", hostnameVerification);
@@ -1082,8 +1082,8 @@ public interface PulsarComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param tlsTrustCertsFilePath the value to set
-         * @return the dsl builder
+         * &#64;param tlsTrustCertsFilePath the value to set
+         * &#64;return the dsl builder
          */
         default PulsarComponentBuilder tlsTrustCertsFilePath(java.lang.String tlsTrustCertsFilePath) {
             doSetProperty("tlsTrustCertsFilePath", tlsTrustCertsFilePath);

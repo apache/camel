@@ -81,16 +81,28 @@ public class ReceiveDevConsole extends AbstractDevConsole {
               description = "Whether all received messages should be removed when dumping. By default, the messages are removed, which means that dumping will not contain previous dumped messages.")
     private boolean removeOnDump = true;
 
+    /**
+     * Set to false to stop receiving: stops the consumers the console started. Receiving starts when an endpoint is
+     * given
+     */
     @Metadata(label = "query",
               description = "Set to false to stop receiving: stops the consumers the console started. Receiving starts when an endpoint is given",
               javaType = "java.lang.String", enums = "true,false")
     public static final String ENABLED = "enabled";
 
+    /**
+     * Set to true to return the received messages the console keeps (they are removed after the dump unless
+     * removeOnDump is false)
+     */
     @Metadata(label = "query",
               description = "Set to true to return the received messages the console keeps (they are removed after the dump unless removeOnDump is false)",
               javaType = "java.lang.String", enums = "true,false")
     public static final String DUMP = "dump";
 
+    /**
+     * The endpoint to receive from: an endpoint URI, or a pattern matched against the endpoints the routes send to (a
+     * text without a colon matches as a prefix, such as kafka)
+     */
     @Metadata(label = "query",
               description = "The endpoint to receive from: an endpoint URI, or a pattern matched against the endpoints the routes send to (a text without a colon matches as a prefix, such as kafka)",
               javaType = "java.lang.String")

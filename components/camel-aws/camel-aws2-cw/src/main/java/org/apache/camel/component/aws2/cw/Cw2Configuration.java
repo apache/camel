@@ -140,6 +140,11 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it,
+     * unless amazonCwClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -148,6 +153,11 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it,
+     * unless amazonCwClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -156,6 +166,11 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -164,6 +179,11 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return name;
     }
 
+    /**
+     * The metric name. putMetricData uses it for the metric that it builds when the body is not a MetricDatum,
+     * listMetrics lists only the metrics with this name, and describeAlarmsForMetric, which requires a metric name,
+     * describes the alarms of this metric. The CamelAwsCwMetricName header replaces it.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -172,6 +192,11 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return value;
     }
 
+    /**
+     * The value of the metric that putMetricData builds when the body is not a MetricDatum. The CamelAwsCwMetricValue
+     * header replaces it, and the value is 1 when neither is set. CloudWatch rejects NaN, infinity, and values outside
+     * the range -2^360 to 2^360.
+     */
     public void setValue(Double value) {
         this.value = value;
     }
@@ -180,6 +205,12 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return unit;
     }
 
+    /**
+     * The unit of the metric that putMetricData builds when the body is not a MetricDatum: the name of a StandardUnit
+     * of CloudWatch, such as Count, Bytes, Percent or Kilobytes/Second, or its constant name, such as KILOBYTES_SECOND,
+     * in any case. An unknown unit fails the exchange. The CamelAwsCwMetricUnit header replaces it, and the unit is
+     * Count when neither is set.
+     */
     public void setUnit(String unit) {
         this.unit = unit;
     }
@@ -188,6 +219,12 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return namespace;
     }
 
+    /**
+     * The CloudWatch namespace of the metrics, for example MyApp/Orders. putMetricData puts the metric data into it,
+     * listMetrics lists only the metrics of it, and describeAlarmsForMetric looks up the metric in it. The
+     * CamelAwsCwMetricNamespace header replaces it. putMetricData fails for a namespace that starts with AWS/, which
+     * CloudWatch reserves for the metrics of AWS services.
+     */
     public void setNamespace(String namespace) {
         this.namespace = namespace;
     }
@@ -196,10 +233,21 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs: putMetricData puts metric data, listMetrics lists metrics,
+     * describeAlarms describes alarms, and describeAlarmsForMetric describes the alarms of one metric. The
+     * CamelAwsCwOperation header replaces this option.
+     */
     public void setOperation(Cw2Operations operation) {
         this.operation = operation;
     }
 
+    /**
+     * The timestamp of the metric that putMetricData builds when the body is not a MetricDatum, as an ISO-8601 instant
+     * such as 2026-11-18T22:00:00Z. The CamelAwsCwMetricTimestamp header replaces it. If neither is set, CloudWatch
+     * uses the time it receives the data. CloudWatch accepts timestamps from up to two weeks in the past to up to two
+     * hours in the future.
+     */
     public void setTimestamp(Instant timestamp) {
         this.timestamp = timestamp;
     }
@@ -212,6 +260,11 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return amazonCwClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.cloudwatch.CloudWatchClient, which is autowired when the registry
+     * has a single one. When this option is set, the credentials, region, proxy, endpoint override and
+     * trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired.
+     */
     public void setAmazonCwClient(CloudWatchClient amazonCwClient) {
         this.amazonCwClient = amazonCwClient;
     }
@@ -220,6 +273,10 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
+    /**
+     * The protocol of the proxy that the CloudWatch client uses. It is used only when the proxyHost and proxyPort
+     * options are both set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -228,6 +285,10 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the CloudWatch client uses. The client uses a proxy only when the proxyPort
+     * option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -236,6 +297,10 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the CloudWatch client uses. The client uses a proxy only when the proxyHost option is
+     * set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -244,6 +309,11 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
+    /**
+     * The ID of the AWS region of CloudWatch, in lower case, for example eu-west-1 (the value of
+     * Region.EU_WEST_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS_REGION
+     * environment variable.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -252,6 +322,10 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the CloudWatch client accepts any TLS certificate of the server without checking it. It applies whether
+     * or not the endpoint is overridden. Use it only for tests, for example with a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -260,6 +334,10 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
+    /**
+     * Whether the CloudWatch client sends the requests to the URI of the uriEndpointOverride option instead of the
+     * CloudWatch endpoint of the region. It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -268,10 +346,19 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI that the CloudWatch client sends the requests to, for example http://localhost:4566 for a local emulator.
+     * It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(Boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -284,6 +371,11 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -292,6 +384,11 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -300,6 +397,10 @@ public class Cw2Configuration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

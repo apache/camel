@@ -41,7 +41,7 @@ public interface QuartzComponentBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-quartz
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static QuartzComponentBuilder quartz() {
         return new QuartzComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface QuartzComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -93,8 +93,8 @@ public interface QuartzComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param enableJmx the value to set
-         * @return the dsl builder
+         * &#64;param enableJmx the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder enableJmx(boolean enableJmx) {
             doSetProperty("enableJmx", enableJmx);
@@ -117,8 +117,8 @@ public interface QuartzComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param prefixInstanceName the value to set
-         * @return the dsl builder
+         * &#64;param prefixInstanceName the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder prefixInstanceName(boolean prefixInstanceName) {
             doSetProperty("prefixInstanceName", prefixInstanceName);
@@ -138,8 +138,8 @@ public interface QuartzComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param prefixJobNameWithEndpointId the value to set
-         * @return the dsl builder
+         * &#64;param prefixJobNameWithEndpointId the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder prefixJobNameWithEndpointId(boolean prefixJobNameWithEndpointId) {
             doSetProperty("prefixJobNameWithEndpointId", prefixJobNameWithEndpointId);
@@ -159,8 +159,8 @@ public interface QuartzComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param properties the value to set
-         * @return the dsl builder
+         * &#64;param properties the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder properties(java.util.Map properties) {
             doSetProperty("properties", properties);
@@ -184,8 +184,8 @@ public interface QuartzComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param propertiesFile the value to set
-         * @return the dsl builder
+         * &#64;param propertiesFile the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder propertiesFile(java.lang.String propertiesFile) {
             doSetProperty("propertiesFile", propertiesFile);
@@ -203,8 +203,8 @@ public interface QuartzComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param propertiesRef the value to set
-         * @return the dsl builder
+         * &#64;param propertiesRef the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder propertiesRef(java.lang.String propertiesRef) {
             doSetProperty("propertiesRef", propertiesRef);
@@ -225,8 +225,8 @@ public interface QuartzComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -247,8 +247,8 @@ public interface QuartzComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param scheduler the value to set
-         * @return the dsl builder
+         * &#64;param scheduler the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder scheduler(org.quartz.Scheduler scheduler) {
             doSetProperty("scheduler", scheduler);
@@ -266,8 +266,8 @@ public interface QuartzComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param schedulerFactory the value to set
-         * @return the dsl builder
+         * &#64;param schedulerFactory the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder schedulerFactory(org.quartz.SchedulerFactory schedulerFactory) {
             doSetProperty("schedulerFactory", schedulerFactory);
@@ -287,8 +287,8 @@ public interface QuartzComponentBuilderFactory {
          * Default: true
          * Group: scheduler
          * 
-         * @param autoStartScheduler the value to set
-         * @return the dsl builder
+         * &#64;param autoStartScheduler the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder autoStartScheduler(boolean autoStartScheduler) {
             doSetProperty("autoStartScheduler", autoStartScheduler);
@@ -311,8 +311,8 @@ public interface QuartzComponentBuilderFactory {
          * Default: false
          * Group: scheduler
          * 
-         * @param interruptJobsOnShutdown the value to set
-         * @return the dsl builder
+         * &#64;param interruptJobsOnShutdown the value to set
+         * &#64;return the dsl builder
          */
         default QuartzComponentBuilder interruptJobsOnShutdown(boolean interruptJobsOnShutdown) {
             doSetProperty("interruptJobsOnShutdown", interruptJobsOnShutdown);

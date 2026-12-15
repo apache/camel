@@ -146,6 +146,9 @@ public class MicrometerEndpoint extends DefaultEndpoint {
         return metricsDescription;
     }
 
+    /**
+     * The description of the meter. Micrometer uses it only when the meter is first registered.
+     */
     public void setMetricsDescription(String metricsDescription) {
         this.metricsDescription = metricsDescription;
     }
@@ -154,6 +157,10 @@ public class MicrometerEndpoint extends DefaultEndpoint {
         return tags;
     }
 
+    /**
+     * The tags of the meter, one tags.key=value parameter per tag. The keys and values support Simple expressions.
+     * Camel also adds the camelContext tag with the name of the CamelContext.
+     */
     public void setTags(Map<String, String> tags) {
         this.tags = tags;
     }
@@ -162,6 +169,10 @@ public class MicrometerEndpoint extends DefaultEndpoint {
         return action;
     }
 
+    /**
+     * The action for the timer type: start begins a timer sample on the exchange, and stop records the time since the
+     * start in the timer. If not set, the timer is not updated.
+     */
     public void setAction(String action) {
         this.action = action;
     }
@@ -170,6 +181,10 @@ public class MicrometerEndpoint extends DefaultEndpoint {
         return value;
     }
 
+    /**
+     * The value to record in the distribution summary for the summary type, as a number or a Simple expression that
+     * gives one. If not set, nothing is recorded. Micrometer ignores negative values.
+     */
     public void setValue(String value) {
         this.value = value;
     }
@@ -178,6 +193,10 @@ public class MicrometerEndpoint extends DefaultEndpoint {
         return increment;
     }
 
+    /**
+     * The amount to add to the counter for the counter type, as a number or a Simple expression that gives one. If
+     * neither increment nor decrement is set, the counter is incremented by 1. If both are set, increment is used.
+     */
     public void setIncrement(String increment) {
         this.increment = increment;
     }
@@ -187,6 +206,11 @@ public class MicrometerEndpoint extends DefaultEndpoint {
         return decrement;
     }
 
+    /**
+     * The amount to subtract from the counter for the counter type, as a number or a Simple expression that gives one.
+     * Micrometer counters are meant to only increase, and some registries, such as Prometheus, ignore a decrement.
+     * Deprecated: use a gauge instead for values that can decrease.
+     */
     @Deprecated(since = "4.25.0")
     public void setDecrement(String decrement) {
         this.decrement = decrement;

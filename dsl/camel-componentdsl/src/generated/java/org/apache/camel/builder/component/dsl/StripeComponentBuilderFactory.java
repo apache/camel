@@ -41,7 +41,7 @@ public interface StripeComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-stripe
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StripeComponentBuilder stripe() {
         return new StripeComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface StripeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default StripeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -84,8 +84,8 @@ public interface StripeComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param apiBase the value to set
-         * @return the dsl builder
+         * &#64;param apiBase the value to set
+         * &#64;return the dsl builder
          */
         default StripeComponentBuilder apiBase(java.lang.String apiBase) {
             doSetProperty("apiBase", apiBase);
@@ -106,8 +106,8 @@ public interface StripeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default StripeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -121,8 +121,8 @@ public interface StripeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default StripeComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);

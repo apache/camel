@@ -41,7 +41,7 @@ public interface DebeziumDb2ComponentBuilderFactory {
      * Since: 3.17
      * Maven coordinates: org.apache.camel:camel-debezium-db2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumDb2ComponentBuilder debeziumDb2() {
         return new DebeziumDb2ComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param additionalProperties the value to set
-         * @return the dsl builder
+         * &#64;param additionalProperties the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder additionalProperties(java.util.Map<java.lang.String, java.lang.Object> additionalProperties) {
             doSetProperty("additionalProperties", additionalProperties);
@@ -92,8 +92,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -110,8 +110,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder configuration(org.apache.camel.component.debezium.db2.configuration.Db2ConnectorEmbeddedDebeziumConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -130,8 +130,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalKeyConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalKeyConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder internalKeyConverter(java.lang.String internalKeyConverter) {
             doSetProperty("internalKeyConverter", internalKeyConverter);
@@ -150,8 +150,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalValueConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalValueConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder internalValueConverter(java.lang.String internalValueConverter) {
             doSetProperty("internalValueConverter", internalValueConverter);
@@ -168,8 +168,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetCommitPolicy the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitPolicy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder offsetCommitPolicy(java.lang.String offsetCommitPolicy) {
             doSetProperty("offsetCommitPolicy", offsetCommitPolicy);
@@ -188,8 +188,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param offsetCommitTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder offsetCommitTimeoutMs(long offsetCommitTimeoutMs) {
             doSetProperty("offsetCommitTimeoutMs", offsetCommitTimeoutMs);
@@ -207,8 +207,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 60000
          * Group: consumer
          * 
-         * @param offsetFlushIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetFlushIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder offsetFlushIntervalMs(long offsetFlushIntervalMs) {
             doSetProperty("offsetFlushIntervalMs", offsetFlushIntervalMs);
@@ -229,8 +229,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: org.apache.kafka.connect.storage.FileOffsetBackingStore
          * Group: consumer
          * 
-         * @param offsetStorage the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorage the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder offsetStorage(java.lang.String offsetStorage) {
             doSetProperty("offsetStorage", offsetStorage);
@@ -247,8 +247,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageFileName the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageFileName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder offsetStorageFileName(java.lang.String offsetStorageFileName) {
             doSetProperty("offsetStorageFileName", offsetStorageFileName);
@@ -264,8 +264,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStoragePartitions the value to set
-         * @return the dsl builder
+         * &#64;param offsetStoragePartitions the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder offsetStoragePartitions(int offsetStoragePartitions) {
             doSetProperty("offsetStoragePartitions", offsetStoragePartitions);
@@ -281,8 +281,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageReplicationFactor the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageReplicationFactor the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder offsetStorageReplicationFactor(int offsetStorageReplicationFactor) {
             doSetProperty("offsetStorageReplicationFactor", offsetStorageReplicationFactor);
@@ -299,8 +299,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageTopic the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageTopic the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder offsetStorageTopic(java.lang.String offsetStorageTopic) {
             doSetProperty("offsetStorageTopic", offsetStorageTopic);
@@ -321,8 +321,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -339,8 +339,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: ASNCDC
          * Group: db2
          * 
-         * @param cdcChangeTablesSchema the value to set
-         * @return the dsl builder
+         * &#64;param cdcChangeTablesSchema the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder cdcChangeTablesSchema(java.lang.String cdcChangeTablesSchema) {
             doSetProperty("cdcChangeTablesSchema", cdcChangeTablesSchema);
@@ -357,8 +357,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: ASNCDC
          * Group: db2
          * 
-         * @param cdcControlSchema the value to set
-         * @return the dsl builder
+         * &#64;param cdcControlSchema the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder cdcControlSchema(java.lang.String cdcControlSchema) {
             doSetProperty("cdcControlSchema", cdcControlSchema);
@@ -372,8 +372,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param columnExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param columnExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder columnExcludeList(java.lang.String columnExcludeList) {
             doSetProperty("columnExcludeList", columnExcludeList);
@@ -387,8 +387,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param columnIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param columnIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder columnIncludeList(java.lang.String columnIncludeList) {
             doSetProperty("columnIncludeList", columnIncludeList);
@@ -405,8 +405,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param columnPropagateSourceType the value to set
-         * @return the dsl builder
+         * &#64;param columnPropagateSourceType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder columnPropagateSourceType(java.lang.String columnPropagateSourceType) {
             doSetProperty("columnPropagateSourceType", columnPropagateSourceType);
@@ -423,8 +423,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 1m
          * Group: db2
          * 
-         * @param connectionValidationTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param connectionValidationTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder connectionValidationTimeoutMs(long connectionValidationTimeoutMs) {
             doSetProperty("connectionValidationTimeoutMs", connectionValidationTimeoutMs);
@@ -441,8 +441,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param converters the value to set
-         * @return the dsl builder
+         * &#64;param converters the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder converters(java.lang.String converters) {
             doSetProperty("converters", converters);
@@ -458,8 +458,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param customMetricTags the value to set
-         * @return the dsl builder
+         * &#64;param customMetricTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder customMetricTags(java.lang.String customMetricTags) {
             doSetProperty("customMetricTags", customMetricTags);
@@ -478,8 +478,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
          * Group: db2
          * 
-         * @param customSanitizePattern the value to set
-         * @return the dsl builder
+         * &#64;param customSanitizePattern the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder customSanitizePattern(java.lang.String customSanitizePattern) {
             doSetProperty("customSanitizePattern", customSanitizePattern);
@@ -494,8 +494,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param databaseDbname the value to set
-         * @return the dsl builder
+         * &#64;param databaseDbname the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder databaseDbname(java.lang.String databaseDbname) {
             doSetProperty("databaseDbname", databaseDbname);
@@ -510,8 +510,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param databaseExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder databaseExcludeList(java.lang.String databaseExcludeList) {
             doSetProperty("databaseExcludeList", databaseExcludeList);
@@ -525,8 +525,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param databaseHostname the value to set
-         * @return the dsl builder
+         * &#64;param databaseHostname the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder databaseHostname(java.lang.String databaseHostname) {
             doSetProperty("databaseHostname", databaseHostname);
@@ -540,8 +540,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param databaseIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder databaseIncludeList(java.lang.String databaseIncludeList) {
             doSetProperty("databaseIncludeList", databaseIncludeList);
@@ -556,8 +556,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param databasePassword the value to set
-         * @return the dsl builder
+         * &#64;param databasePassword the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder databasePassword(java.lang.String databasePassword) {
             doSetProperty("databasePassword", databasePassword);
@@ -573,8 +573,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 50000
          * Group: db2
          * 
-         * @param databasePort the value to set
-         * @return the dsl builder
+         * &#64;param databasePort the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder databasePort(int databasePort) {
             doSetProperty("databasePort", databasePort);
@@ -591,8 +591,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 10m
          * Group: db2
          * 
-         * @param databaseQueryTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param databaseQueryTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder databaseQueryTimeoutMs(int databaseQueryTimeoutMs) {
             doSetProperty("databaseQueryTimeoutMs", databaseQueryTimeoutMs);
@@ -606,8 +606,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param databaseUser the value to set
-         * @return the dsl builder
+         * &#64;param databaseUser the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder databaseUser(java.lang.String databaseUser) {
             doSetProperty("databaseUser", databaseUser);
@@ -624,8 +624,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param datatypePropagateSourceType the value to set
-         * @return the dsl builder
+         * &#64;param datatypePropagateSourceType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder datatypePropagateSourceType(java.lang.String datatypePropagateSourceType) {
             doSetProperty("datatypePropagateSourceType", datatypePropagateSourceType);
@@ -644,8 +644,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: LUW
          * Group: db2
          * 
-         * @param db2Platform the value to set
-         * @return the dsl builder
+         * &#64;param db2Platform the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder db2Platform(java.lang.String db2Platform) {
             doSetProperty("db2Platform", db2Platform);
@@ -668,8 +668,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: precise
          * Group: db2
          * 
-         * @param decimalHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param decimalHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder decimalHandlingMode(java.lang.String decimalHandlingMode) {
             doSetProperty("decimalHandlingMode", decimalHandlingMode);
@@ -686,8 +686,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: -1
          * Group: db2
          * 
-         * @param errorsMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param errorsMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder errorsMaxRetries(int errorsMaxRetries) {
             doSetProperty("errorsMaxRetries", errorsMaxRetries);
@@ -710,8 +710,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: warn
          * Group: db2
          * 
-         * @param eventConvertingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventConvertingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder eventConvertingFailureHandlingMode(java.lang.String eventConvertingFailureHandlingMode) {
             doSetProperty("eventConvertingFailureHandlingMode", eventConvertingFailureHandlingMode);
@@ -732,8 +732,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: fail
          * Group: db2
          * 
-         * @param eventProcessingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventProcessingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder eventProcessingFailureHandlingMode(java.lang.String eventProcessingFailureHandlingMode) {
             doSetProperty("eventProcessingFailureHandlingMode", eventProcessingFailureHandlingMode);
@@ -750,8 +750,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 4s
          * Group: db2
          * 
-         * @param executorShutdownTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param executorShutdownTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder executorShutdownTimeoutMs(long executorShutdownTimeoutMs) {
             doSetProperty("executorShutdownTimeoutMs", executorShutdownTimeoutMs);
@@ -769,8 +769,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: true
          * Group: db2
          * 
-         * @param extendedHeadersEnabled the value to set
-         * @return the dsl builder
+         * &#64;param extendedHeadersEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder extendedHeadersEnabled(boolean extendedHeadersEnabled) {
             doSetProperty("extendedHeadersEnabled", extendedHeadersEnabled);
@@ -792,8 +792,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: none
          * Group: db2
          * 
-         * @param fieldNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param fieldNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder fieldNameAdjustmentMode(java.lang.String fieldNameAdjustmentMode) {
             doSetProperty("fieldNameAdjustmentMode", fieldNameAdjustmentMode);
@@ -811,8 +811,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: warn
          * Group: db2
          * 
-         * @param guardrailCollectionsLimitAction the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsLimitAction the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder guardrailCollectionsLimitAction(java.lang.String guardrailCollectionsLimitAction) {
             doSetProperty("guardrailCollectionsLimitAction", guardrailCollectionsLimitAction);
@@ -829,8 +829,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param guardrailCollectionsMax the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsMax the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder guardrailCollectionsMax(int guardrailCollectionsMax) {
             doSetProperty("guardrailCollectionsMax", guardrailCollectionsMax);
@@ -848,8 +848,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 0ms
          * Group: db2
          * 
-         * @param heartbeatIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder heartbeatIntervalMs(int heartbeatIntervalMs) {
             doSetProperty("heartbeatIntervalMs", heartbeatIntervalMs);
@@ -866,8 +866,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: __debezium-heartbeat
          * Group: db2
          * 
-         * @param heartbeatTopicsPrefix the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatTopicsPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder heartbeatTopicsPrefix(java.lang.String heartbeatTopicsPrefix) {
             doSetProperty("heartbeatTopicsPrefix", heartbeatTopicsPrefix);
@@ -889,8 +889,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: true
          * Group: db2
          * 
-         * @param includeSchemaChanges the value to set
-         * @return the dsl builder
+         * &#64;param includeSchemaChanges the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder includeSchemaChanges(boolean includeSchemaChanges) {
             doSetProperty("includeSchemaChanges", includeSchemaChanges);
@@ -907,8 +907,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 1024
          * Group: db2
          * 
-         * @param incrementalSnapshotChunkSize the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotChunkSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder incrementalSnapshotChunkSize(int incrementalSnapshotChunkSize) {
             doSetProperty("incrementalSnapshotChunkSize", incrementalSnapshotChunkSize);
@@ -928,8 +928,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: INSERT_INSERT
          * Group: db2
          * 
-         * @param incrementalSnapshotWatermarkingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotWatermarkingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder incrementalSnapshotWatermarkingStrategy(java.lang.String incrementalSnapshotWatermarkingStrategy) {
             doSetProperty("incrementalSnapshotWatermarkingStrategy", incrementalSnapshotWatermarkingStrategy);
@@ -948,8 +948,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param legacySnapshotMaxThreads the value to set
-         * @return the dsl builder
+         * &#64;param legacySnapshotMaxThreads the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder legacySnapshotMaxThreads(boolean legacySnapshotMaxThreads) {
             doSetProperty("legacySnapshotMaxThreads", legacySnapshotMaxThreads);
@@ -965,8 +965,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 2048
          * Group: db2
          * 
-         * @param maxBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param maxBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder maxBatchSize(int maxBatchSize) {
             doSetProperty("maxBatchSize", maxBatchSize);
@@ -984,8 +984,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 8192
          * Group: db2
          * 
-         * @param maxQueueSize the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder maxQueueSize(int maxQueueSize) {
             doSetProperty("maxQueueSize", maxQueueSize);
@@ -1001,8 +1001,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param maxQueueSizeInBytes the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSizeInBytes the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder maxQueueSizeInBytes(long maxQueueSizeInBytes) {
             doSetProperty("maxQueueSizeInBytes", maxQueueSizeInBytes);
@@ -1023,8 +1023,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: io.debezium.relational.ConcurrentMapTableMappingStorage
          * Group: db2
          * 
-         * @param memoryManagementSchemasClass the value to set
-         * @return the dsl builder
+         * &#64;param memoryManagementSchemasClass the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder memoryManagementSchemasClass(java.lang.String memoryManagementSchemasClass) {
             doSetProperty("memoryManagementSchemasClass", memoryManagementSchemasClass);
@@ -1045,8 +1045,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: io.debezium.relational.ConcurrentMapTableMappingStorage
          * Group: db2
          * 
-         * @param memoryManagementTablesClass the value to set
-         * @return the dsl builder
+         * &#64;param memoryManagementTablesClass the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder memoryManagementTablesClass(java.lang.String memoryManagementTablesClass) {
             doSetProperty("memoryManagementTablesClass", memoryManagementTablesClass);
@@ -1069,8 +1069,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param messageKeyColumns the value to set
-         * @return the dsl builder
+         * &#64;param messageKeyColumns the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder messageKeyColumns(java.lang.String messageKeyColumns) {
             doSetProperty("messageKeyColumns", messageKeyColumns);
@@ -1084,8 +1084,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param notificationEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param notificationEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder notificationEnabledChannels(java.lang.String notificationEnabledChannels) {
             doSetProperty("notificationEnabledChannels", notificationEnabledChannels);
@@ -1103,8 +1103,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param notificationHttpAllowPrivateNetworks the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpAllowPrivateNetworks the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder notificationHttpAllowPrivateNetworks(boolean notificationHttpAllowPrivateNetworks) {
             doSetProperty("notificationHttpAllowPrivateNetworks", notificationHttpAllowPrivateNetworks);
@@ -1122,8 +1122,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 2
          * Group: db2
          * 
-         * @param notificationHttpRetries the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder notificationHttpRetries(int notificationHttpRetries) {
             doSetProperty("notificationHttpRetries", notificationHttpRetries);
@@ -1140,8 +1140,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 5s
          * Group: db2
          * 
-         * @param notificationHttpTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder notificationHttpTimeoutMs(int notificationHttpTimeoutMs) {
             doSetProperty("notificationHttpTimeoutMs", notificationHttpTimeoutMs);
@@ -1156,8 +1156,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param notificationHttpUrl the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpUrl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder notificationHttpUrl(java.lang.String notificationHttpUrl) {
             doSetProperty("notificationHttpUrl", notificationHttpUrl);
@@ -1172,8 +1172,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param notificationSinkTopicName the value to set
-         * @return the dsl builder
+         * &#64;param notificationSinkTopicName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder notificationSinkTopicName(java.lang.String notificationSinkTopicName) {
             doSetProperty("notificationSinkTopicName", notificationSinkTopicName);
@@ -1190,8 +1190,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: ./openlineage.yml
          * Group: db2
          * 
-         * @param openlineageIntegrationConfigFilePath the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationConfigFilePath the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder openlineageIntegrationConfigFilePath(java.lang.String openlineageIntegrationConfigFilePath) {
             doSetProperty("openlineageIntegrationConfigFilePath", openlineageIntegrationConfigFilePath);
@@ -1205,9 +1205,9 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param openlineageIntegrationDatasetKafkaBootstrapServers the value
-         * to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationDatasetKafkaBootstrapServers the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder openlineageIntegrationDatasetKafkaBootstrapServers(java.lang.String openlineageIntegrationDatasetKafkaBootstrapServers) {
             doSetProperty("openlineageIntegrationDatasetKafkaBootstrapServers", openlineageIntegrationDatasetKafkaBootstrapServers);
@@ -1224,8 +1224,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param openlineageIntegrationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder openlineageIntegrationEnabled(boolean openlineageIntegrationEnabled) {
             doSetProperty("openlineageIntegrationEnabled", openlineageIntegrationEnabled);
@@ -1241,8 +1241,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: Debezium change data capture job
          * Group: db2
          * 
-         * @param openlineageIntegrationJobDescription the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobDescription the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder openlineageIntegrationJobDescription(java.lang.String openlineageIntegrationJobDescription) {
             doSetProperty("openlineageIntegrationJobDescription", openlineageIntegrationJobDescription);
@@ -1256,8 +1256,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param openlineageIntegrationJobNamespace the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobNamespace the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder openlineageIntegrationJobNamespace(java.lang.String openlineageIntegrationJobNamespace) {
             doSetProperty("openlineageIntegrationJobNamespace", openlineageIntegrationJobNamespace);
@@ -1272,8 +1272,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param openlineageIntegrationJobOwners the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobOwners the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder openlineageIntegrationJobOwners(java.lang.String openlineageIntegrationJobOwners) {
             doSetProperty("openlineageIntegrationJobOwners", openlineageIntegrationJobOwners);
@@ -1288,8 +1288,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param openlineageIntegrationJobTags the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder openlineageIntegrationJobTags(java.lang.String openlineageIntegrationJobTags) {
             doSetProperty("openlineageIntegrationJobTags", openlineageIntegrationJobTags);
@@ -1307,8 +1307,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 500ms
          * Group: db2
          * 
-         * @param pollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param pollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder pollIntervalMs(long pollIntervalMs) {
             doSetProperty("pollIntervalMs", pollIntervalMs);
@@ -1324,8 +1324,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param postProcessors the value to set
-         * @return the dsl builder
+         * &#64;param postProcessors the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder postProcessors(java.lang.String postProcessors) {
             doSetProperty("postProcessors", postProcessors);
@@ -1341,8 +1341,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param provideTransactionMetadata the value to set
-         * @return the dsl builder
+         * &#64;param provideTransactionMetadata the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder provideTransactionMetadata(boolean provideTransactionMetadata) {
             doSetProperty("provideTransactionMetadata", provideTransactionMetadata);
@@ -1360,8 +1360,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 10000
          * Group: db2
          * 
-         * @param queryFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param queryFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder queryFetchSize(int queryFetchSize) {
             doSetProperty("queryFetchSize", queryFetchSize);
@@ -1378,8 +1378,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 10s
          * Group: db2
          * 
-         * @param retriableRestartConnectorWaitMs the value to set
-         * @return the dsl builder
+         * &#64;param retriableRestartConnectorWaitMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder retriableRestartConnectorWaitMs(long retriableRestartConnectorWaitMs) {
             doSetProperty("retriableRestartConnectorWaitMs", retriableRestartConnectorWaitMs);
@@ -1397,8 +1397,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: io.debezium.storage.file.history.FileSchemaHistory
          * Group: db2
          * 
-         * @param schemaHistoryInternal the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternal the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder schemaHistoryInternal(java.lang.String schemaHistoryInternal) {
             doSetProperty("schemaHistoryInternal", schemaHistoryInternal);
@@ -1413,8 +1413,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param schemaHistoryInternalFileFilename the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalFileFilename the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder schemaHistoryInternalFileFilename(java.lang.String schemaHistoryInternalFileFilename) {
             doSetProperty("schemaHistoryInternalFileFilename", schemaHistoryInternalFileFilename);
@@ -1431,8 +1431,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: off
          * Group: db2
          * 
-         * @param schemaHistoryInternalMemoryOptimization the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalMemoryOptimization the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder schemaHistoryInternalMemoryOptimization(java.lang.String schemaHistoryInternalMemoryOptimization) {
             doSetProperty("schemaHistoryInternalMemoryOptimization", schemaHistoryInternalMemoryOptimization);
@@ -1452,8 +1452,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param schemaHistoryInternalSkipUnparseableDdl the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalSkipUnparseableDdl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder schemaHistoryInternalSkipUnparseableDdl(boolean schemaHistoryInternalSkipUnparseableDdl) {
             doSetProperty("schemaHistoryInternalSkipUnparseableDdl", schemaHistoryInternalSkipUnparseableDdl);
@@ -1472,9 +1472,9 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param schemaHistoryInternalStoreOnlyCapturedDatabasesDdl the value
-         * to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalStoreOnlyCapturedDatabasesDdl the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder schemaHistoryInternalStoreOnlyCapturedDatabasesDdl(boolean schemaHistoryInternalStoreOnlyCapturedDatabasesDdl) {
             doSetProperty("schemaHistoryInternalStoreOnlyCapturedDatabasesDdl", schemaHistoryInternalStoreOnlyCapturedDatabasesDdl);
@@ -1493,9 +1493,9 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param schemaHistoryInternalStoreOnlyCapturedTablesDdl the value to
-         * set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalStoreOnlyCapturedTablesDdl the value
+         * to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder schemaHistoryInternalStoreOnlyCapturedTablesDdl(boolean schemaHistoryInternalStoreOnlyCapturedTablesDdl) {
             doSetProperty("schemaHistoryInternalStoreOnlyCapturedTablesDdl", schemaHistoryInternalStoreOnlyCapturedTablesDdl);
@@ -1517,8 +1517,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: none
          * Group: db2
          * 
-         * @param schemaNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param schemaNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder schemaNameAdjustmentMode(java.lang.String schemaNameAdjustmentMode) {
             doSetProperty("schemaNameAdjustmentMode", schemaNameAdjustmentMode);
@@ -1535,8 +1535,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param signalDataCollection the value to set
-         * @return the dsl builder
+         * &#64;param signalDataCollection the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder signalDataCollection(java.lang.String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
@@ -1553,8 +1553,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 10s
          * Group: db2
          * 
-         * @param signalEmitFailureBackoffMs the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureBackoffMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder signalEmitFailureBackoffMs(long signalEmitFailureBackoffMs) {
             doSetProperty("signalEmitFailureBackoffMs", signalEmitFailureBackoffMs);
@@ -1570,8 +1570,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param signalEmitFailureMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder signalEmitFailureMaxRetries(int signalEmitFailureMaxRetries) {
             doSetProperty("signalEmitFailureMaxRetries", signalEmitFailureMaxRetries);
@@ -1588,8 +1588,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: source
          * Group: db2
          * 
-         * @param signalEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param signalEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder signalEnabledChannels(java.lang.String signalEnabledChannels) {
             doSetProperty("signalEnabledChannels", signalEnabledChannels);
@@ -1606,8 +1606,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 5s
          * Group: db2
          * 
-         * @param signalPollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param signalPollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder signalPollIntervalMs(long signalPollIntervalMs) {
             doSetProperty("signalPollIntervalMs", signalPollIntervalMs);
@@ -1627,8 +1627,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param skipMessagesWithoutChange the value to set
-         * @return the dsl builder
+         * &#64;param skipMessagesWithoutChange the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder skipMessagesWithoutChange(boolean skipMessagesWithoutChange) {
             doSetProperty("skipMessagesWithoutChange", skipMessagesWithoutChange);
@@ -1647,8 +1647,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: t
          * Group: db2
          * 
-         * @param skippedOperations the value to set
-         * @return the dsl builder
+         * &#64;param skippedOperations the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder skippedOperations(java.lang.String skippedOperations) {
             doSetProperty("skippedOperations", skippedOperations);
@@ -1665,8 +1665,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 0ms
          * Group: db2
          * 
-         * @param snapshotDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param snapshotDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotDelayMs(long snapshotDelayMs) {
             doSetProperty("snapshotDelayMs", snapshotDelayMs);
@@ -1681,8 +1681,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param snapshotFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param snapshotFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotFetchSize(int snapshotFetchSize) {
             doSetProperty("snapshotFetchSize", snapshotFetchSize);
@@ -1697,8 +1697,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param snapshotIncludeCollectionList the value to set
-         * @return the dsl builder
+         * &#64;param snapshotIncludeCollectionList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotIncludeCollectionList(java.lang.String snapshotIncludeCollectionList) {
             doSetProperty("snapshotIncludeCollectionList", snapshotIncludeCollectionList);
@@ -1714,7 +1714,7 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * snapshot. Using a value of 'exclusive' ensures that the connector
          * holds the exclusive lock (and thus prevents any reads and updates)
          * for all monitored tables during the entire snapshot duration. In
-         * 'read_committed' mode no table locks or any long-lasting* row-level
+         * 'read_committed' mode no table locks or any *long-lasting* row-level
          * locks are acquired, but connector does not guarantee snapshot
          * consistency.In 'read_uncommitted' mode neither table nor row-level
          * locks are acquired, but connector does not guarantee snapshot
@@ -1725,8 +1725,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: repeatable_read
          * Group: db2
          * 
-         * @param snapshotIsolationMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotIsolationMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotIsolationMode(java.lang.String snapshotIsolationMode) {
             doSetProperty("snapshotIsolationMode", snapshotIsolationMode);
@@ -1752,8 +1752,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: exclusive
          * Group: db2
          * 
-         * @param snapshotLockingMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotLockingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotLockingMode(java.lang.String snapshotLockingMode) {
             doSetProperty("snapshotLockingMode", snapshotLockingMode);
@@ -1771,8 +1771,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 10s
          * Group: db2
          * 
-         * @param snapshotLockTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param snapshotLockTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotLockTimeoutMs(long snapshotLockTimeoutMs) {
             doSetProperty("snapshotLockTimeoutMs", snapshotLockTimeoutMs);
@@ -1793,8 +1793,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 1
          * Group: db2
          * 
-         * @param snapshotMaxThreadsMultiplier the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMaxThreadsMultiplier the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotMaxThreadsMultiplier(int snapshotMaxThreadsMultiplier) {
             doSetProperty("snapshotMaxThreadsMultiplier", snapshotMaxThreadsMultiplier);
@@ -1815,8 +1815,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: initial
          * Group: db2
          * 
-         * @param snapshotMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotMode(java.lang.String snapshotMode) {
             doSetProperty("snapshotMode", snapshotMode);
@@ -1833,8 +1833,9 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param snapshotModeConfigurationBasedSnapshotData the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotData the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotModeConfigurationBasedSnapshotData(boolean snapshotModeConfigurationBasedSnapshotData) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotData", snapshotModeConfigurationBasedSnapshotData);
@@ -1852,9 +1853,9 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnDataError the value to
-         * set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnDataError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotModeConfigurationBasedSnapshotOnDataError(boolean snapshotModeConfigurationBasedSnapshotOnDataError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnDataError", snapshotModeConfigurationBasedSnapshotOnDataError);
@@ -1872,9 +1873,9 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnSchemaError the value
-         * to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnSchemaError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotModeConfigurationBasedSnapshotOnSchemaError(boolean snapshotModeConfigurationBasedSnapshotOnSchemaError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnSchemaError", snapshotModeConfigurationBasedSnapshotOnSchemaError);
@@ -1891,8 +1892,9 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param snapshotModeConfigurationBasedSnapshotSchema the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotSchema the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotModeConfigurationBasedSnapshotSchema(boolean snapshotModeConfigurationBasedSnapshotSchema) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotSchema", snapshotModeConfigurationBasedSnapshotSchema);
@@ -1910,8 +1912,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param snapshotModeConfigurationBasedStartStream the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedStartStream the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotModeConfigurationBasedStartStream(boolean snapshotModeConfigurationBasedStartStream) {
             doSetProperty("snapshotModeConfigurationBasedStartStream", snapshotModeConfigurationBasedStartStream);
@@ -1929,8 +1931,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param snapshotModeCustomName the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeCustomName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotModeCustomName(java.lang.String snapshotModeCustomName) {
             doSetProperty("snapshotModeCustomName", snapshotModeCustomName);
@@ -1955,8 +1957,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param snapshotSelectStatementOverrides the value to set
-         * @return the dsl builder
+         * &#64;param snapshotSelectStatementOverrides the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotSelectStatementOverrides(java.lang.String snapshotSelectStatementOverrides) {
             doSetProperty("snapshotSelectStatementOverrides", snapshotSelectStatementOverrides);
@@ -1976,8 +1978,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: disabled
          * Group: db2
          * 
-         * @param snapshotTablesOrderByRowCount the value to set
-         * @return the dsl builder
+         * &#64;param snapshotTablesOrderByRowCount the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder snapshotTablesOrderByRowCount(java.lang.String snapshotTablesOrderByRowCount) {
             doSetProperty("snapshotTablesOrderByRowCount", snapshotTablesOrderByRowCount);
@@ -1994,8 +1996,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: io.debezium.connector.db2.Db2SourceInfoStructMaker
          * Group: db2
          * 
-         * @param sourceinfoStructMaker the value to set
-         * @return the dsl builder
+         * &#64;param sourceinfoStructMaker the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder sourceinfoStructMaker(java.lang.String sourceinfoStructMaker) {
             doSetProperty("sourceinfoStructMaker", sourceinfoStructMaker);
@@ -2013,8 +2015,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: true
          * Group: db2
          * 
-         * @param statisticsMetricsEnabled the value to set
-         * @return the dsl builder
+         * &#64;param statisticsMetricsEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder statisticsMetricsEnabled(boolean statisticsMetricsEnabled) {
             doSetProperty("statisticsMetricsEnabled", statisticsMetricsEnabled);
@@ -2031,8 +2033,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 0ms
          * Group: db2
          * 
-         * @param streamingDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param streamingDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder streamingDelayMs(long streamingDelayMs) {
             doSetProperty("streamingDelayMs", streamingDelayMs);
@@ -2049,8 +2051,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param streamingQueryTimespanSeconds the value to set
-         * @return the dsl builder
+         * &#64;param streamingQueryTimespanSeconds the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder streamingQueryTimespanSeconds(int streamingQueryTimespanSeconds) {
             doSetProperty("streamingQueryTimespanSeconds", streamingQueryTimespanSeconds);
@@ -2065,8 +2067,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param tableExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param tableExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder tableExcludeList(java.lang.String tableExcludeList) {
             doSetProperty("tableExcludeList", tableExcludeList);
@@ -2082,8 +2084,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: true
          * Group: db2
          * 
-         * @param tableIgnoreBuiltin the value to set
-         * @return the dsl builder
+         * &#64;param tableIgnoreBuiltin the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder tableIgnoreBuiltin(boolean tableIgnoreBuiltin) {
             doSetProperty("tableIgnoreBuiltin", tableIgnoreBuiltin);
@@ -2097,8 +2099,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param tableIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param tableIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder tableIncludeList(java.lang.String tableIncludeList) {
             doSetProperty("tableIncludeList", tableIncludeList);
@@ -2128,8 +2130,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: adaptive
          * Group: db2
          * 
-         * @param timePrecisionMode the value to set
-         * @return the dsl builder
+         * &#64;param timePrecisionMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder timePrecisionMode(java.lang.String timePrecisionMode) {
             doSetProperty("timePrecisionMode", timePrecisionMode);
@@ -2149,8 +2151,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param tombstonesOnDelete the value to set
-         * @return the dsl builder
+         * &#64;param tombstonesOnDelete the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder tombstonesOnDelete(boolean tombstonesOnDelete) {
             doSetProperty("tombstonesOnDelete", tombstonesOnDelete);
@@ -2168,8 +2170,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: io.debezium.schema.SchemaTopicNamingStrategy
          * Group: db2
          * 
-         * @param topicNamingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param topicNamingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder topicNamingStrategy(java.lang.String topicNamingStrategy) {
             doSetProperty("topicNamingStrategy", topicNamingStrategy);
@@ -2188,8 +2190,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param topicPrefix the value to set
-         * @return the dsl builder
+         * &#64;param topicPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder topicPrefix(java.lang.String topicPrefix) {
             doSetProperty("topicPrefix", topicPrefix);
@@ -2206,8 +2208,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * io.debezium.pipeline.txmetadata.DefaultTransactionMetadataFactory
          * Group: db2
          * 
-         * @param transactionMetadataFactory the value to set
-         * @return the dsl builder
+         * &#64;param transactionMetadataFactory the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder transactionMetadataFactory(java.lang.String transactionMetadataFactory) {
             doSetProperty("transactionMetadataFactory", transactionMetadataFactory);
@@ -2222,8 +2224,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param updateCaptureTablePruneApplyQual the value to set
-         * @return the dsl builder
+         * &#64;param updateCaptureTablePruneApplyQual the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder updateCaptureTablePruneApplyQual(java.lang.String updateCaptureTablePruneApplyQual) {
             doSetProperty("updateCaptureTablePruneApplyQual", updateCaptureTablePruneApplyQual);
@@ -2242,8 +2244,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param updateCaptureTablePruneInd the value to set
-         * @return the dsl builder
+         * &#64;param updateCaptureTablePruneInd the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder updateCaptureTablePruneInd(boolean updateCaptureTablePruneInd) {
             doSetProperty("updateCaptureTablePruneInd", updateCaptureTablePruneInd);
@@ -2262,8 +2264,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: true
          * Group: db2
          * 
-         * @param updateCaptureTablePruneLsnDecrement the value to set
-         * @return the dsl builder
+         * &#64;param updateCaptureTablePruneLsnDecrement the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder updateCaptureTablePruneLsnDecrement(boolean updateCaptureTablePruneLsnDecrement) {
             doSetProperty("updateCaptureTablePruneLsnDecrement", updateCaptureTablePruneLsnDecrement);
@@ -2281,8 +2283,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: 10s
          * Group: db2
          * 
-         * @param updateCaptureTablePruneMinIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param updateCaptureTablePruneMinIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder updateCaptureTablePruneMinIntervalMs(int updateCaptureTablePruneMinIntervalMs) {
             doSetProperty("updateCaptureTablePruneMinIntervalMs", updateCaptureTablePruneMinIntervalMs);
@@ -2298,8 +2300,9 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param updateCaptureTablePruneProcedureOverrideName the value to set
-         * @return the dsl builder
+         * &#64;param updateCaptureTablePruneProcedureOverrideName the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder updateCaptureTablePruneProcedureOverrideName(java.lang.String updateCaptureTablePruneProcedureOverrideName) {
             doSetProperty("updateCaptureTablePruneProcedureOverrideName", updateCaptureTablePruneProcedureOverrideName);
@@ -2314,8 +2317,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param updateCaptureTablePruneSetName the value to set
-         * @return the dsl builder
+         * &#64;param updateCaptureTablePruneSetName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder updateCaptureTablePruneSetName(java.lang.String updateCaptureTablePruneSetName) {
             doSetProperty("updateCaptureTablePruneSetName", updateCaptureTablePruneSetName);
@@ -2330,8 +2333,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * 
          * Group: db2
          * 
-         * @param updateCaptureTablePruneTargetServer the value to set
-         * @return the dsl builder
+         * &#64;param updateCaptureTablePruneTargetServer the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder updateCaptureTablePruneTargetServer(java.lang.String updateCaptureTablePruneTargetServer) {
             doSetProperty("updateCaptureTablePruneTargetServer", updateCaptureTablePruneTargetServer);
@@ -2350,8 +2353,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * Default: false
          * Group: db2
          * 
-         * @param zStopLsnIgnore the value to set
-         * @return the dsl builder
+         * &#64;param zStopLsnIgnore the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumDb2ComponentBuilder zStopLsnIgnore(boolean zStopLsnIgnore) {
             doSetProperty("zStopLsnIgnore", zStopLsnIgnore);

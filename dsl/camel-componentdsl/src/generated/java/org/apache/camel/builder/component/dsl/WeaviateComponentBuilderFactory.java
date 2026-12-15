@@ -41,7 +41,7 @@ public interface WeaviateComponentBuilderFactory {
      * Since: 4.12
      * Maven coordinates: org.apache.camel:camel-weaviate
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WeaviateComponentBuilder weaviate() {
         return new WeaviateComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface WeaviateComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param action the value to set
-         * @return the dsl builder
+         * &#64;param action the value to set
+         * &#64;return the dsl builder
          */
         default WeaviateComponentBuilder action(org.apache.camel.component.weaviate.WeaviateVectorDbAction action) {
             doSetProperty("action", action);
@@ -78,8 +78,8 @@ public interface WeaviateComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default WeaviateComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);
@@ -95,8 +95,8 @@ public interface WeaviateComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default WeaviateComponentBuilder configuration(org.apache.camel.component.weaviate.WeaviateVectorDbConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -111,8 +111,8 @@ public interface WeaviateComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param grpcHost the value to set
-         * @return the dsl builder
+         * &#64;param grpcHost the value to set
+         * &#64;return the dsl builder
          */
         default WeaviateComponentBuilder grpcHost(java.lang.String grpcHost) {
             doSetProperty("grpcHost", grpcHost);
@@ -128,8 +128,8 @@ public interface WeaviateComponentBuilderFactory {
          * Default: 50051
          * Group: producer
          * 
-         * @param grpcPort the value to set
-         * @return the dsl builder
+         * &#64;param grpcPort the value to set
+         * &#64;return the dsl builder
          */
         default WeaviateComponentBuilder grpcPort(java.lang.Integer grpcPort) {
             doSetProperty("grpcPort", grpcPort);
@@ -145,8 +145,8 @@ public interface WeaviateComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default WeaviateComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -170,8 +170,8 @@ public interface WeaviateComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default WeaviateComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -190,8 +190,8 @@ public interface WeaviateComponentBuilderFactory {
          * Default: http
          * Group: producer
          * 
-         * @param scheme the value to set
-         * @return the dsl builder
+         * &#64;param scheme the value to set
+         * &#64;return the dsl builder
          */
         default WeaviateComponentBuilder scheme(java.lang.String scheme) {
             doSetProperty("scheme", scheme);
@@ -212,8 +212,8 @@ public interface WeaviateComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default WeaviateComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

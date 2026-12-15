@@ -117,6 +117,9 @@ public class IgniteSetEndpoint extends AbstractIgniteEndpoint {
         return name;
     }
 
+    /**
+     * The name of the IgniteSet. It is created with configuration when it does not exist.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -125,6 +128,11 @@ public class IgniteSetEndpoint extends AbstractIgniteEndpoint {
         return configuration;
     }
 
+    /**
+     * The CollectionConfiguration of the set when this endpoint creates it, such as the cache mode, backups and
+     * collocation. Its properties can also be set with configuration.xyz=123 options, such as configuration.backups=1.
+     * Ignored when the set exists.
+     */
     public void setConfiguration(CollectionConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -133,6 +141,9 @@ public class IgniteSetEndpoint extends AbstractIgniteEndpoint {
         return operation;
     }
 
+    /**
+     * The set operation to invoke. The CamelIgniteSetsOperation header overrides it; with neither, the producer fails.
+     */
     public void setOperation(IgniteSetOperation operation) {
         this.operation = operation;
     }

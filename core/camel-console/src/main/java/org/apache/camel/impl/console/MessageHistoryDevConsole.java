@@ -42,6 +42,9 @@ import org.apache.camel.util.json.Jsoner;
 @Configurer(extended = true)
 public class MessageHistoryDevConsole extends AbstractDevConsole {
 
+    /**
+     * Number of source code lines around each step to include; 0 leaves the source code out
+     */
     @Metadata(label = "query",
               description = "Number of source code lines around each step to include; 0 leaves the source code out",
               javaType = "java.lang.Integer", defaultValue = "5")

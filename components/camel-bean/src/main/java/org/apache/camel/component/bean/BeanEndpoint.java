@@ -164,6 +164,11 @@ public class BeanEndpoint extends DefaultEndpoint {
         return beanName;
     }
 
+    /**
+     * The name of the bean to invoke. The bean component looks it up in the Camel registry and, when no bean has that
+     * name, takes it as a class name and creates an instance. The class component takes it as the fully qualified class
+     * name.
+     */
     public void setBeanName(String beanName) {
         this.beanName = beanName;
     }
@@ -172,6 +177,12 @@ public class BeanEndpoint extends DefaultEndpoint {
         return scope;
     }
 
+    /**
+     * How long a bean instance is reused. Singleton: the bean is looked up or created once and used for the lifetime of
+     * the endpoint, so it must be thread-safe. Request: one instance per exchange, so the bean can keep state while the
+     * same exchange calls it several times. Prototype: the bean is looked up or created on each call, and a bean from a
+     * registry such as Spring or CDI is a new instance only when that registry creates one.
+     */
     public void setScope(BeanScope scope) {
         this.scope = scope;
     }
@@ -180,6 +191,12 @@ public class BeanEndpoint extends DefaultEndpoint {
         return method;
     }
 
+    /**
+     * The name of the method to invoke on the bean. When not set, Camel chooses the method with the bean binding rules,
+     * for example the method annotated with &#64;Handler or the method whose parameter matches the message body.
+     * Parameters can follow in parentheses, as types to choose among overloaded methods, such as foo(String), or as
+     * values to bind, such as foo(${body}, true).
+     */
     public void setMethod(String method) {
         this.method = method;
     }
@@ -196,6 +213,11 @@ public class BeanEndpoint extends DefaultEndpoint {
         return parameters;
     }
 
+    /**
+     * Properties to set on the bean, each given with the bean. prefix: bean.timeout=5000 calls setTimeout(5000) on the
+     * bean. The properties are set each time the bean is looked up or created, once for Singleton scope, so a bean from
+     * the registry is changed for every user of it.
+     */
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters;
     }

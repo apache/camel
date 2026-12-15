@@ -163,6 +163,11 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return subject;
     }
 
+    /**
+     * The subject of the message, which Amazon SNS uses as the Subject line of the email for email subscriptions. The
+     * CamelAwsSnsSubject header replaces this option. The producer cuts a subject longer than 100 characters, and does
+     * not use it when batchEnabled is true.
+     */
     public void setSubject(String subject) {
         this.subject = subject;
     }
@@ -182,6 +187,11 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it,
+     * unless amazonSNSClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -190,6 +200,11 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it,
+     * unless amazonSNSClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -198,6 +213,11 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -206,6 +226,11 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return amazonSNSClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.sns.SnsClient, which is autowired when the registry has a single
+     * one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options
+     * are not used. The endpoint does not close a client that is set or autowired.
+     */
     public void setAmazonSNSClient(SnsClient amazonSNSClient) {
         this.amazonSNSClient = amazonSNSClient;
     }
@@ -225,6 +250,11 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return policy;
     }
 
+    /**
+     * The access policy of the topic, a JSON document that the endpoint sets on the topic when it starts, also on a
+     * topic that exists already. It is loaded from the classpath by default; use the prefix file: or http: to load it
+     * from another location.
+     */
     public void setPolicy(String policy) {
         this.policy = policy;
     }
@@ -233,6 +263,11 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return messageStructure;
     }
 
+    /**
+     * Set to json to send a different message for each protocol: the body is then a JSON object with a default key and
+     * a key per protocol, such as email or sqs. The CamelAwsSnsMessageStructure header replaces this option. It is not
+     * used when batchEnabled is true.
+     */
     public void setMessageStructure(String messageStructure) {
         this.messageStructure = messageStructure;
     }
@@ -241,6 +276,10 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP client of Amazon SNS uses to connect to the proxy. It is used only when the proxyHost
+     * and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -249,6 +288,10 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP client of Amazon SNS connects through. The proxy is used only when the
+     * proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -257,6 +300,10 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP client of Amazon SNS connects through. The proxy is used only when the
+     * proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -265,6 +312,11 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
+    /**
+     * The AWS region of Amazon SNS, as a region ID such as eu-west-1, which is the value of Region.EU_WEST_1.id(). If
+     * not set, the default region provider chain of the AWS SDK is used. When the topic is given as an ARN, its region
+     * replaces the region of the component, and this option on the endpoint replaces both.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -273,6 +325,10 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return queueArn;
     }
 
+    /**
+     * The ARN of the Amazon SQS queue that the endpoint subscribes to the topic when it starts, if subscribeSNStoSQS is
+     * true. The access policy of the queue must allow the topic to send messages to it.
+     */
     public void setQueueArn(String queueArn) {
         this.queueArn = queueArn;
     }
@@ -281,6 +337,10 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return subscribeSNStoSQS;
     }
 
+    /**
+     * Whether the endpoint subscribes the Amazon SQS queue of the queueArn option to the topic when it starts. The
+     * queueArn option is required then.
+     */
     public void setSubscribeSNStoSQS(boolean subscribeSNStoSQS) {
         this.subscribeSNStoSQS = subscribeSNStoSQS;
     }
@@ -289,6 +349,11 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return kmsMasterKeyId;
     }
 
+    /**
+     * The ID, alias or ARN of the AWS KMS key that encrypts the topic, for example alias/aws/sns for the AWS managed
+     * key of Amazon SNS. It is used only when the endpoint creates the topic and serverSideEncryptionEnabled is true,
+     * and it is required then.
+     */
     public void setKmsMasterKeyId(String kmsMasterKeyId) {
         this.kmsMasterKeyId = kmsMasterKeyId;
     }
@@ -297,6 +362,10 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return serverSideEncryptionEnabled;
     }
 
+    /**
+     * Whether the topic that the endpoint creates, see autoCreateTopic, is encrypted with the AWS KMS key of the
+     * kmsMasterKeyId option. It does not change a topic that exists already.
+     */
     public void setServerSideEncryptionEnabled(boolean serverSideEncryptionEnabled) {
         this.serverSideEncryptionEnabled = serverSideEncryptionEnabled;
     }
@@ -305,6 +374,10 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return autoCreateTopic;
     }
 
+    /**
+     * Whether the endpoint creates the topic when it starts, if no topic with this name exists in the region. A name
+     * that ends with .fifo creates a FIFO topic. If false and the topic does not exist, the publish fails.
+     */
     public void setAutoCreateTopic(boolean autoCreateTopic) {
         this.autoCreateTopic = autoCreateTopic;
     }
@@ -313,6 +386,10 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client of Amazon SNS trusts every TLS certificate without checking it. It applies to any
+     * endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -321,10 +398,20 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return useDefaultCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -337,6 +424,11 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -345,10 +437,20 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }
 
+    /**
+     * How the producer sets the message group ID for a FIFO topic: useConstant puts all messages in one group,
+     * useExchangeId uses the ID of the exchange, and usePropertyValue the exchange property CamelAwsSnsMessageGroupId.
+     * Amazon SNS requires a message group ID for a FIFO topic, so set this option for one. It is not used for a
+     * standard topic.
+     */
     public void setMessageGroupIdStrategy(String strategy) {
         if ("useConstant".equalsIgnoreCase(strategy)) {
             messageGroupIdStrategy = new ConstantMessageGroupIdStrategy();
@@ -361,6 +463,12 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         }
     }
 
+    /**
+     * How the producer sets the message group ID for a FIFO topic: useConstant puts all messages in one group,
+     * useExchangeId uses the ID of the exchange, and usePropertyValue the exchange property CamelAwsSnsMessageGroupId.
+     * Amazon SNS requires a message group ID for a FIFO topic, so set this option for one. It is not used for a
+     * standard topic.
+     */
     public void setMessageGroupIdStrategy(MessageGroupIdStrategy messageGroupIdStrategy) {
         this.messageGroupIdStrategy = messageGroupIdStrategy;
     }
@@ -373,6 +481,12 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return messageDeduplicationIdStrategy;
     }
 
+    /**
+     * How the producer sets the message deduplication ID for a FIFO topic: useExchangeId uses the ID of the exchange,
+     * and useContentBasedDeduplication sets none, so that Amazon SNS deduplicates by the content of the message, which
+     * the topic must enable. A FIFO topic that the endpoint creates with useContentBasedDeduplication has content-based
+     * deduplication enabled.
+     */
     public void setMessageDeduplicationIdStrategy(String strategy) {
         if ("useExchangeId".equalsIgnoreCase(strategy)) {
             messageDeduplicationIdStrategy = new ExchangeIdMessageDeduplicationIdStrategy();
@@ -383,6 +497,12 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         }
     }
 
+    /**
+     * How the producer sets the message deduplication ID for a FIFO topic: useExchangeId uses the ID of the exchange,
+     * and useContentBasedDeduplication sets none, so that Amazon SNS deduplicates by the content of the message, which
+     * the topic must enable. A FIFO topic that the endpoint creates with useContentBasedDeduplication has content-based
+     * deduplication enabled.
+     */
     public void setMessageDeduplicationIdStrategy(MessageDeduplicationIdStrategy messageDeduplicationIdStrategy) {
         this.messageDeduplicationIdStrategy = messageDeduplicationIdStrategy;
     }
@@ -391,6 +511,10 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -399,6 +523,10 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
@@ -407,6 +535,12 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
         return batchEnabled;
     }
 
+    /**
+     * Whether the producer publishes a batch of messages instead of one. The body must then be a List of the
+     * PublishBatchRequestEntry of the AWS SDK, at most 10, and the producer replaces it with the PublishBatchResponse.
+     * The subject, messageStructure and message group and deduplication options and the headers are not used for a
+     * batch.
+     */
     public void setBatchEnabled(boolean batchEnabled) {
         this.batchEnabled = batchEnabled;
     }

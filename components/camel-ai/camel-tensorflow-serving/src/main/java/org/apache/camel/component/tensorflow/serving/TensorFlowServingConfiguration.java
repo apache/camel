@@ -70,6 +70,9 @@ public class TensorFlowServingConfiguration implements Cloneable {
         return rpcDeadline;
     }
 
+    /**
+     * The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset.
+     */
     public void setRpcDeadline(long rpcDeadline) {
         if (rpcDeadline < 0) {
             throw new IllegalArgumentException("rpcDeadline must be zero or greater");
@@ -81,6 +84,11 @@ public class TensorFlowServingConfiguration implements Cloneable {
         return target;
     }
 
+    /**
+     * The target of the gRPC channel to the model server, as host:port or as a gRPC target URI such as
+     * dns:///host:8500. The default is the gRPC port of TensorFlow Serving on the local host. The channel is created
+     * once, when the endpoint is initialized.
+     */
     public void setTarget(String target) {
         this.target = target;
     }
@@ -89,6 +97,10 @@ public class TensorFlowServingConfiguration implements Cloneable {
         return credentials;
     }
 
+    /**
+     * The io.grpc.ChannelCredentials of the gRPC channel, for example a TlsChannelCredentials for TLS, given as a bean
+     * reference. If not set, InsecureChannelCredentials is used, and the calls are sent in plaintext.
+     */
     public void setCredentials(ChannelCredentials credentials) {
         this.credentials = credentials;
     }
@@ -97,6 +109,11 @@ public class TensorFlowServingConfiguration implements Cloneable {
         return modelName;
     }
 
+    /**
+     * The name of the model (servable) to call. The CamelTensorFlowServingModelName header replaces this option, and
+     * the model_spec of a request in the body replaces both. The option or the header must be set, even when the
+     * request in the body names the model.
+     */
     public void setModelName(String modelName) {
         this.modelName = modelName;
     }
@@ -105,6 +122,11 @@ public class TensorFlowServingConfiguration implements Cloneable {
         return modelVersion;
     }
 
+    /**
+     * The version number of the model to use. If no version and no version label is set, the server uses the best
+     * available version, typically the latest. The CamelTensorFlowServingModelVersion header replaces this option, and
+     * a version label, if one is set, is used instead of it.
+     */
     public void setModelVersion(Long modelVersion) {
         this.modelVersion = modelVersion;
     }
@@ -113,6 +135,11 @@ public class TensorFlowServingConfiguration implements Cloneable {
         return modelVersionLabel;
     }
 
+    /**
+     * The label of the model version to use, as assigned by version_labels in the model server configuration, for
+     * example stable or canary. The CamelTensorFlowServingModelVersionLabel header replaces this option. A version
+     * label is used instead of a version number.
+     */
     public void setModelVersionLabel(String modelVersionLabel) {
         this.modelVersionLabel = modelVersionLabel;
     }
@@ -121,6 +148,11 @@ public class TensorFlowServingConfiguration implements Cloneable {
         return signatureName;
     }
 
+    /**
+     * The name of the signature (SignatureDef) of the model to evaluate, for classify, regress and predict. If not set,
+     * the server uses the default signature, serving_default. The CamelTensorFlowServingSignatureName header replaces
+     * this option.
+     */
     public void setSignatureName(String signatureName) {
         this.signatureName = signatureName;
     }

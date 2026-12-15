@@ -150,6 +150,10 @@ public class CamundaEndpoint extends DefaultEndpoint implements EndpointServiceL
         return consumer;
     }
 
+    /**
+     * The operation to perform. worker is the operation of the consumer, a job worker; the others are operations of the
+     * producer.
+     */
     public void setOperationName(OperationName operationName) {
         this.operationName = operationName;
     }
@@ -158,6 +162,10 @@ public class CamundaEndpoint extends DefaultEndpoint implements EndpointServiceL
         return operationName;
     }
 
+    /**
+     * Whether the body is JSON text instead of a Java object: the response of a producer operation, or the activated
+     * job (JobWorkerMessage) of the worker consumer.
+     */
     public void setFormatJSON(boolean formatJSON) {
         this.formatJSON = formatJSON;
     }
@@ -170,6 +178,10 @@ public class CamundaEndpoint extends DefaultEndpoint implements EndpointServiceL
         return jobType;
     }
 
+    /**
+     * The job type that the job worker activates jobs of: the type of the task definition of a service task in the BPMN
+     * process. Required for the worker operation.
+     */
     public void setJobType(String jobType) {
         this.jobType = jobType;
     }
@@ -178,6 +190,11 @@ public class CamundaEndpoint extends DefaultEndpoint implements EndpointServiceL
         return timeout;
     }
 
+    /**
+     * The job timeout of the job worker, in seconds: how long an activated job is assigned to this worker only. When
+     * the route has not completed or failed the job in this time, the job can be activated again, by this or another
+     * worker. Must be greater than 0.
+     */
     public void setTimeout(int timeout) {
         this.timeout = timeout;
     }

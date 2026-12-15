@@ -41,7 +41,7 @@ public interface SagaComponentBuilderFactory {
      * Since: 2.21
      * Maven coordinates: org.apache.camel:camel-saga
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SagaComponentBuilder saga() {
         return new SagaComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface SagaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SagaComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface SagaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SagaComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

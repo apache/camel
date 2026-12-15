@@ -89,21 +89,35 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
             @Metadata(description = "Route structure data, as opaque JSON objects (only present when requested)") List<Map<String, Object>> routes) {
     }
 
+    /**
+     * Whether to include the message counts (total and failed exchanges, from JMX) of the routes and the external
+     * endpoints (JSON output only)
+     */
     @Metadata(label = "query",
               description = "Whether to include the message counts (total and failed exchanges, from JMX) of the routes and the external endpoints (JSON output only)",
               defaultValue = "false", javaType = "java.lang.Boolean")
     public static final String METRIC = "metric";
 
+    /**
+     * Whether to include the external systems (databases, messaging brokers, etc.) the routes consume from or send to
+     */
     @Metadata(label = "query",
               description = "Whether to include the external systems (databases, messaging brokers, etc.) the routes consume from or send to",
               defaultValue = "false", javaType = "java.lang.Boolean")
     public static final String EXTERNAL = "external";
 
+    /**
+     * Whether to include the structure of every route, as the route-structure console returns it (JSON output only)
+     */
     @Metadata(label = "query",
               description = "Whether to include the structure of every route, as the route-structure console returns it (JSON output only)",
               defaultValue = "false", javaType = "java.lang.Boolean")
     public static final String ROUTES = "routes";
 
+    /**
+     * Whether to include routes created by Kamelets. These are hidden by default, as they are an implementation detail
+     * of the Kamelet
+     */
     @Metadata(label = "query",
               description = "Whether to include routes created by Kamelets. These are hidden by default, as they are an implementation detail of the Kamelet",
               defaultValue = "false", javaType = "java.lang.Boolean")

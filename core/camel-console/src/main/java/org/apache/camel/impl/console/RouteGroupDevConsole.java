@@ -86,14 +86,24 @@ public class RouteGroupDevConsole extends AbstractDevConsole {
             @Metadata(description = "The route groups (only present when no action was requested)") List<RouteGroupEntry> routeGroups) {
     }
 
+    /**
+     * Only include the route groups whose name matches this pattern (exact, wildcard such as foo* or regular
+     * expression). With action, a comma-separated list of patterns of the groups to act on, all groups when not given
+     */
     @Metadata(label = "query",
               description = "Only include the route groups whose name matches this pattern (exact, wildcard such as foo* or regular expression). With action, a comma-separated list of patterns of the groups to act on, all groups when not given",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Maximum number of route groups to show
+     */
     @Metadata(label = "query", description = "Maximum number of route groups to show", javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
+    /**
+     * Starts or stops the routes of the route groups that match filter (all groups when no filter is given)
+     */
     @Metadata(label = "query",
               description = "Starts or stops the routes of the route groups that match filter (all groups when no filter is given)",
               javaType = "java.lang.String",

@@ -39,7 +39,7 @@ public interface SshComponentBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-ssh
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SshComponentBuilder ssh() {
         return new SshComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface SshComponentBuilderFactory {
          * Default: 30000
          * Group: common
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder timeout(long timeout) {
             doSetProperty("timeout", timeout);
@@ -90,8 +90,8 @@ public interface SshComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -108,8 +108,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param pollCommand the value to set
-         * @return the dsl builder
+         * &#64;param pollCommand the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder pollCommand(java.lang.String pollCommand) {
             doSetProperty("pollCommand", pollCommand);
@@ -133,8 +133,8 @@ public interface SshComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -151,8 +151,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param authTimeout the value to set
-         * @return the dsl builder
+         * &#64;param authTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder authTimeout(long authTimeout) {
             doSetProperty("authTimeout", authTimeout);
@@ -173,8 +173,8 @@ public interface SshComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -190,8 +190,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param channelOpenTimeout the value to set
-         * @return the dsl builder
+         * &#64;param channelOpenTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder channelOpenTimeout(long channelOpenTimeout) {
             doSetProperty("channelOpenTimeout", channelOpenTimeout);
@@ -210,8 +210,8 @@ public interface SshComponentBuilderFactory {
          * Default: exec
          * Group: advanced
          * 
-         * @param channelType the value to set
-         * @return the dsl builder
+         * &#64;param channelType the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder channelType(java.lang.String channelType) {
             doSetProperty("channelType", channelType);
@@ -229,8 +229,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param clientBuilder the value to set
-         * @return the dsl builder
+         * &#64;param clientBuilder the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder clientBuilder(org.apache.sshd.client.ClientBuilder clientBuilder) {
             doSetProperty("clientBuilder", clientBuilder);
@@ -246,8 +246,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param compressions the value to set
-         * @return the dsl builder
+         * &#64;param compressions the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder compressions(java.lang.String compressions) {
             doSetProperty("compressions", compressions);
@@ -263,8 +263,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder configuration(org.apache.camel.component.ssh.SshConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -281,8 +281,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder connectTimeout(long connectTimeout) {
             doSetProperty("connectTimeout", connectTimeout);
@@ -298,8 +298,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param heartbeatInterval the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatInterval the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder heartbeatInterval(long heartbeatInterval) {
             doSetProperty("heartbeatInterval", heartbeatInterval);
@@ -315,8 +315,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param heartbeatReplyMaxWait the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatReplyMaxWait the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder heartbeatReplyMaxWait(int heartbeatReplyMaxWait) {
             doSetProperty("heartbeatReplyMaxWait", heartbeatReplyMaxWait);
@@ -335,8 +335,8 @@ public interface SshComponentBuilderFactory {
          * Default: 600000
          * Group: advanced
          * 
-         * @param idleTimeout the value to set
-         * @return the dsl builder
+         * &#64;param idleTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder idleTimeout(long idleTimeout) {
             doSetProperty("idleTimeout", idleTimeout);
@@ -354,8 +354,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param shellPrompt the value to set
-         * @return the dsl builder
+         * &#64;param shellPrompt the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder shellPrompt(java.lang.String shellPrompt) {
             doSetProperty("shellPrompt", shellPrompt);
@@ -372,8 +372,8 @@ public interface SshComponentBuilderFactory {
          * Default: 100
          * Group: advanced
          * 
-         * @param sleepForShellPrompt the value to set
-         * @return the dsl builder
+         * &#64;param sleepForShellPrompt the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder sleepForShellPrompt(long sleepForShellPrompt) {
             doSetProperty("sleepForShellPrompt", sleepForShellPrompt);
@@ -390,8 +390,8 @@ public interface SshComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -410,8 +410,8 @@ public interface SshComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -433,8 +433,8 @@ public interface SshComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allowUsernameAndPasswordFromHeaders the value to set
-         * @return the dsl builder
+         * &#64;param allowUsernameAndPasswordFromHeaders the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder allowUsernameAndPasswordFromHeaders(boolean allowUsernameAndPasswordFromHeaders) {
             doSetProperty("allowUsernameAndPasswordFromHeaders", allowUsernameAndPasswordFromHeaders);
@@ -452,8 +452,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param certResource the value to set
-         * @return the dsl builder
+         * &#64;param certResource the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder certResource(java.lang.String certResource) {
             doSetProperty("certResource", certResource);
@@ -468,8 +468,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param certResourcePassword the value to set
-         * @return the dsl builder
+         * &#64;param certResourcePassword the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder certResourcePassword(java.lang.String certResourcePassword) {
             doSetProperty("certResourcePassword", certResourcePassword);
@@ -486,8 +486,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param ciphers the value to set
-         * @return the dsl builder
+         * &#64;param ciphers the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder ciphers(java.lang.String ciphers) {
             doSetProperty("ciphers", ciphers);
@@ -508,8 +508,8 @@ public interface SshComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param failOnUnknownHost the value to set
-         * @return the dsl builder
+         * &#64;param failOnUnknownHost the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder failOnUnknownHost(boolean failOnUnknownHost) {
             doSetProperty("failOnUnknownHost", failOnUnknownHost);
@@ -529,8 +529,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param kex the value to set
-         * @return the dsl builder
+         * &#64;param kex the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder kex(java.lang.String kex) {
             doSetProperty("kex", kex);
@@ -548,8 +548,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param keyPairProvider the value to set
-         * @return the dsl builder
+         * &#64;param keyPairProvider the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder keyPairProvider(org.apache.sshd.common.keyprovider.KeyPairProvider keyPairProvider) {
             doSetProperty("keyPairProvider", keyPairProvider);
@@ -565,8 +565,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param keyType the value to set
-         * @return the dsl builder
+         * &#64;param keyType the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder keyType(java.lang.String keyType) {
             doSetProperty("keyType", keyType);
@@ -586,8 +586,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param knownHostsResource the value to set
-         * @return the dsl builder
+         * &#64;param knownHostsResource the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder knownHostsResource(java.lang.String knownHostsResource) {
             doSetProperty("knownHostsResource", knownHostsResource);
@@ -605,8 +605,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param macs the value to set
-         * @return the dsl builder
+         * &#64;param macs the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder macs(java.lang.String macs) {
             doSetProperty("macs", macs);
@@ -623,8 +623,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -641,8 +641,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param signatures the value to set
-         * @return the dsl builder
+         * &#64;param signatures the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder signatures(java.lang.String signatures) {
             doSetProperty("signatures", signatures);
@@ -658,8 +658,8 @@ public interface SshComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default SshComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

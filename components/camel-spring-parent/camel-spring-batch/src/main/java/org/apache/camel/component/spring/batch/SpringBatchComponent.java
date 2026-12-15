@@ -63,6 +63,10 @@ public class SpringBatchComponent extends DefaultComponent {
         return jobLauncher;
     }
 
+    /**
+     * The JobLauncher that runs the jobs of all endpoints, unless an endpoint sets its own. When not set, the component
+     * uses the single JobLauncher of the registry, or else the bean named jobLauncher.
+     */
     public void setJobLauncher(JobLauncher jobLauncher) {
         this.jobLauncher = jobLauncher;
     }
@@ -71,6 +75,10 @@ public class SpringBatchComponent extends DefaultComponent {
         return jobRegistry;
     }
 
+    /**
+     * The JobRegistry in which the endpoints look up the job by its name, unless an endpoint sets its own. A job that
+     * is not in it, or every job when no JobRegistry is set, is looked up in the Camel registry as a Job bean.
+     */
     public void setJobRegistry(JobRegistry jobRegistry) {
         this.jobRegistry = jobRegistry;
     }

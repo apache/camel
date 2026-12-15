@@ -143,6 +143,9 @@ public class IgniteQueueEndpoint extends AbstractIgniteEndpoint {
         return name;
     }
 
+    /**
+     * The name of the IgniteQueue. It is created with capacity and configuration when it does not exist.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -151,6 +154,10 @@ public class IgniteQueueEndpoint extends AbstractIgniteEndpoint {
         return operation;
     }
 
+    /**
+     * The queue operation to invoke. The CamelIgniteQueueOperation header overrides it; with neither, the producer
+     * fails.
+     */
     public void setOperation(IgniteQueueOperation operation) {
         this.operation = operation;
     }
@@ -159,6 +166,10 @@ public class IgniteQueueEndpoint extends AbstractIgniteEndpoint {
         return capacity;
     }
 
+    /**
+     * The capacity of the queue when this endpoint creates it. 0 (the default) is unbounded. Ignored when the queue
+     * exists.
+     */
     public void setCapacity(int capacity) {
         this.capacity = capacity;
     }
@@ -167,6 +178,11 @@ public class IgniteQueueEndpoint extends AbstractIgniteEndpoint {
         return configuration;
     }
 
+    /**
+     * The CollectionConfiguration of the queue when this endpoint creates it, such as the cache mode, backups and
+     * collocation. Its properties can also be set with configuration.xyz=123 options, such as configuration.backups=1.
+     * Ignored when the queue exists.
+     */
     public void setConfiguration(CollectionConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -175,6 +191,10 @@ public class IgniteQueueEndpoint extends AbstractIgniteEndpoint {
         return timeoutMillis;
     }
 
+    /**
+     * The timeout in milliseconds that OFFER waits for space, and POLL for an element. By default they do not wait. The
+     * CamelIgniteQueueTimeoutMillis header overrides it. PUT and TAKE do not use it: they wait as long as needed.
+     */
     public void setTimeoutMillis(Long timeoutMillis) {
         this.timeoutMillis = timeoutMillis;
     }

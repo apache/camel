@@ -32,10 +32,6 @@
     <name>Camel :: AWS2 Athena</name>
     <description>Execute queries on AWS Athena Analysis service</description>
 
-    <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.apache.camel</groupId>

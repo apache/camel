@@ -41,7 +41,7 @@ public interface AiToolComponentBuilderFactory {
      * Since: 4.22
      * Maven coordinates: org.apache.camel:camel-ai-tool
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AiToolComponentBuilder aiTool() {
         return new AiToolComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param argSchema the value to set
-         * @return the dsl builder
+         * &#64;param argSchema the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder argSchema(java.lang.String argSchema) {
             doSetProperty("argSchema", argSchema);
@@ -91,8 +91,8 @@ public interface AiToolComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param argumentsAsBody the value to set
-         * @return the dsl builder
+         * &#64;param argumentsAsBody the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder argumentsAsBody(boolean argumentsAsBody) {
             doSetProperty("argumentsAsBody", argumentsAsBody);
@@ -119,8 +119,8 @@ public interface AiToolComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -141,8 +141,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder configuration(org.apache.camel.component.ai.tool.AiToolConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -158,8 +158,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param description the value to set
-         * @return the dsl builder
+         * &#64;param description the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder description(java.lang.String description) {
             doSetProperty("description", description);
@@ -174,8 +174,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destructiveHint the value to set
-         * @return the dsl builder
+         * &#64;param destructiveHint the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder destructiveHint(java.lang.Boolean destructiveHint) {
             doSetProperty("destructiveHint", destructiveHint);
@@ -190,8 +190,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param idempotentHint the value to set
-         * @return the dsl builder
+         * &#64;param idempotentHint the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder idempotentHint(java.lang.Boolean idempotentHint) {
             doSetProperty("idempotentHint", idempotentHint);
@@ -207,8 +207,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param openWorldHint the value to set
-         * @return the dsl builder
+         * &#64;param openWorldHint the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder openWorldHint(java.lang.Boolean openWorldHint) {
             doSetProperty("openWorldHint", openWorldHint);
@@ -229,8 +229,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param outputParameters the value to set
-         * @return the dsl builder
+         * &#64;param outputParameters the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder outputParameters(java.util.Map<java.lang.String, java.lang.String> outputParameters) {
             doSetProperty("outputParameters", outputParameters);
@@ -251,8 +251,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param outputSchema the value to set
-         * @return the dsl builder
+         * &#64;param outputSchema the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder outputSchema(java.lang.String outputSchema) {
             doSetProperty("outputSchema", outputSchema);
@@ -274,8 +274,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param parameters the value to set
-         * @return the dsl builder
+         * &#64;param parameters the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder parameters(java.util.Map<java.lang.String, java.lang.String> parameters) {
             doSetProperty("parameters", parameters);
@@ -290,8 +290,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param readOnlyHint the value to set
-         * @return the dsl builder
+         * &#64;param readOnlyHint the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder readOnlyHint(java.lang.Boolean readOnlyHint) {
             doSetProperty("readOnlyHint", readOnlyHint);
@@ -311,8 +311,8 @@ public interface AiToolComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param returnDirect the value to set
-         * @return the dsl builder
+         * &#64;param returnDirect the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder returnDirect(java.lang.Boolean returnDirect) {
             doSetProperty("returnDirect", returnDirect);
@@ -329,8 +329,8 @@ public interface AiToolComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param schemaValidationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param schemaValidationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder schemaValidationEnabled(java.lang.Boolean schemaValidationEnabled) {
             doSetProperty("schemaValidationEnabled", schemaValidationEnabled);
@@ -350,8 +350,8 @@ public interface AiToolComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param searchable the value to set
-         * @return the dsl builder
+         * &#64;param searchable the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder searchable(boolean searchable) {
             doSetProperty("searchable", searchable);
@@ -370,8 +370,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param tags the value to set
-         * @return the dsl builder
+         * &#64;param tags the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder tags(java.lang.String tags) {
             doSetProperty("tags", tags);
@@ -387,8 +387,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param title the value to set
-         * @return the dsl builder
+         * &#64;param title the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder title(java.lang.String title) {
             doSetProperty("title", title);
@@ -409,8 +409,8 @@ public interface AiToolComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -431,8 +431,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param allowedRoles the value to set
-         * @return the dsl builder
+         * &#64;param allowedRoles the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder allowedRoles(java.lang.String allowedRoles) {
             doSetProperty("allowedRoles", allowedRoles);
@@ -449,8 +449,8 @@ public interface AiToolComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allRolesRequired the value to set
-         * @return the dsl builder
+         * &#64;param allRolesRequired the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder allRolesRequired(boolean allRolesRequired) {
             doSetProperty("allRolesRequired", allRolesRequired);
@@ -476,8 +476,8 @@ public interface AiToolComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param authorizationPolicy the value to set
-         * @return the dsl builder
+         * &#64;param authorizationPolicy the value to set
+         * &#64;return the dsl builder
          */
         default AiToolComponentBuilder authorizationPolicy(org.apache.camel.spi.AuthorizationPolicy authorizationPolicy) {
             doSetProperty("authorizationPolicy", authorizationPolicy);

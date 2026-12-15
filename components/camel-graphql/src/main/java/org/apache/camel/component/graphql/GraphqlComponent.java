@@ -66,6 +66,11 @@ public class GraphqlComponent extends HeaderFilterStrategyComponent {
         return httpClient;
     }
 
+    /**
+     * A custom Apache HttpClient 5 (classic) to send the requests with, instead of one that the http component creates.
+     * The proxyHost, accessToken, username and password options, and the client settings of the http component, are not
+     * applied to it: configure them on the client itself.
+     */
     public void setHttpClient(HttpClient httpClient) {
         this.httpClient = httpClient;
     }
@@ -74,6 +79,11 @@ public class GraphqlComponent extends HeaderFilterStrategyComponent {
         return throwExceptionOnFailure;
     }
 
+    /**
+     * Whether to fail the exchange with an HttpOperationFailedException when the HTTP status code of the response is
+     * not 2xx. Set it to false to get the response body whatever the status code, with the code in the
+     * CamelHttpResponseCode header. GraphQL errors in a 2xx response do not fail the exchange.
+     */
     public void setThrowExceptionOnFailure(boolean throwExceptionOnFailure) {
         this.throwExceptionOnFailure = throwExceptionOnFailure;
     }

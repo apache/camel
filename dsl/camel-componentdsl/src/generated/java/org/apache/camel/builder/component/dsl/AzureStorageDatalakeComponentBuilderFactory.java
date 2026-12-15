@@ -39,7 +39,7 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
      * Since: 3.8
      * Maven coordinates: org.apache.camel:camel-azure-storage-datalake
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureStorageDatalakeComponentBuilder azureStorageDatalake() {
         return new AzureStorageDatalakeComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -80,8 +80,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param close the value to set
-         * @return the dsl builder
+         * &#64;param close the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder close(java.lang.Boolean close) {
             doSetProperty("close", close);
@@ -98,8 +98,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param closeStreamAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param closeStreamAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder closeStreamAfterRead(java.lang.Boolean closeStreamAfterRead) {
             doSetProperty("closeStreamAfterRead", closeStreamAfterRead);
@@ -115,8 +115,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder configuration(org.apache.camel.component.azure.storage.datalake.DataLakeConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -143,8 +143,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: CLIENT_SECRET
          * Group: common
          * 
-         * @param credentialType the value to set
-         * @return the dsl builder
+         * &#64;param credentialType the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder credentialType(org.apache.camel.component.azure.common.CredentialType credentialType) {
             doSetProperty("credentialType", credentialType);
@@ -162,8 +162,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param dataCount the value to set
-         * @return the dsl builder
+         * &#64;param dataCount the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder dataCount(java.lang.Long dataCount) {
             doSetProperty("dataCount", dataCount);
@@ -181,8 +181,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param directoryName the value to set
-         * @return the dsl builder
+         * &#64;param directoryName the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder directoryName(java.lang.String directoryName) {
             doSetProperty("directoryName", directoryName);
@@ -202,8 +202,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param downloadLinkExpiration the value to set
-         * @return the dsl builder
+         * &#64;param downloadLinkExpiration the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder downloadLinkExpiration(java.lang.Long downloadLinkExpiration) {
             doSetProperty("downloadLinkExpiration", downloadLinkExpiration);
@@ -221,8 +221,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param expression the value to set
-         * @return the dsl builder
+         * &#64;param expression the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder expression(java.lang.String expression) {
             doSetProperty("expression", expression);
@@ -242,8 +242,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param fileDir the value to set
-         * @return the dsl builder
+         * &#64;param fileDir the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder fileDir(java.lang.String fileDir) {
             doSetProperty("fileDir", fileDir);
@@ -263,8 +263,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param fileName the value to set
-         * @return the dsl builder
+         * &#64;param fileName the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder fileName(java.lang.String fileName) {
             doSetProperty("fileName", fileName);
@@ -282,8 +282,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param fileOffset the value to set
-         * @return the dsl builder
+         * &#64;param fileOffset the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder fileOffset(java.lang.Long fileOffset) {
             doSetProperty("fileOffset", fileOffset);
@@ -301,8 +301,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param maxResults the value to set
-         * @return the dsl builder
+         * &#64;param maxResults the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder maxResults(java.lang.Integer maxResults) {
             doSetProperty("maxResults", maxResults);
@@ -320,8 +320,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param maxRetryRequests the value to set
-         * @return the dsl builder
+         * &#64;param maxRetryRequests the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder maxRetryRequests(int maxRetryRequests) {
             doSetProperty("maxRetryRequests", maxRetryRequests);
@@ -340,8 +340,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param openOptions the value to set
-         * @return the dsl builder
+         * &#64;param openOptions the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder openOptions(java.util.Set<java.nio.file.OpenOption> openOptions) {
             doSetProperty("openOptions", openOptions);
@@ -359,8 +359,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param path the value to set
-         * @return the dsl builder
+         * &#64;param path the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder path(java.lang.String path) {
             doSetProperty("path", path);
@@ -378,8 +378,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param permission the value to set
-         * @return the dsl builder
+         * &#64;param permission the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder permission(java.lang.String permission) {
             doSetProperty("permission", permission);
@@ -397,8 +397,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param position the value to set
-         * @return the dsl builder
+         * &#64;param position the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder position(java.lang.Long position) {
             doSetProperty("position", position);
@@ -419,8 +419,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param recursive the value to set
-         * @return the dsl builder
+         * &#64;param recursive the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder recursive(java.lang.Boolean recursive) {
             doSetProperty("recursive", recursive);
@@ -438,8 +438,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param regex the value to set
-         * @return the dsl builder
+         * &#64;param regex the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder regex(java.lang.String regex) {
             doSetProperty("regex", regex);
@@ -458,8 +458,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param retainUncommitedData the value to set
-         * @return the dsl builder
+         * &#64;param retainUncommitedData the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder retainUncommitedData(java.lang.Boolean retainUncommitedData) {
             doSetProperty("retainUncommitedData", retainUncommitedData);
@@ -478,8 +478,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceClient the value to set
-         * @return the dsl builder
+         * &#64;param serviceClient the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder serviceClient(com.azure.storage.file.datalake.DataLakeServiceClient serviceClient) {
             doSetProperty("serviceClient", serviceClient);
@@ -499,8 +499,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sharedKeyCredential the value to set
-         * @return the dsl builder
+         * &#64;param sharedKeyCredential the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder sharedKeyCredential(com.azure.storage.common.StorageSharedKeyCredential sharedKeyCredential) {
             doSetProperty("sharedKeyCredential", sharedKeyCredential);
@@ -518,8 +518,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param tenantId the value to set
-         * @return the dsl builder
+         * &#64;param tenantId the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder tenantId(java.lang.String tenantId) {
             doSetProperty("tenantId", tenantId);
@@ -541,8 +541,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder timeout(java.time.Duration timeout) {
             doSetProperty("timeout", timeout);
@@ -559,8 +559,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param umask the value to set
-         * @return the dsl builder
+         * &#64;param umask the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder umask(java.lang.String umask) {
             doSetProperty("umask", umask);
@@ -580,8 +580,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param userPrincipalNameReturned the value to set
-         * @return the dsl builder
+         * &#64;param userPrincipalNameReturned the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder userPrincipalNameReturned(java.lang.Boolean userPrincipalNameReturned) {
             doSetProperty("userPrincipalNameReturned", userPrincipalNameReturned);
@@ -608,8 +608,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -627,8 +627,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param deleteAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param deleteAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder deleteAfterRead(boolean deleteAfterRead) {
             doSetProperty("deleteAfterRead", deleteAfterRead);
@@ -652,8 +652,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -671,8 +671,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: listFileSystem
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder operation(org.apache.camel.component.azure.storage.datalake.DataLakeOperationsDefinition operation) {
             doSetProperty("operation", operation);
@@ -693,8 +693,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -711,8 +711,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -731,8 +731,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -750,8 +750,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accountKey the value to set
-         * @return the dsl builder
+         * &#64;param accountKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder accountKey(java.lang.String accountKey) {
             doSetProperty("accountKey", accountKey);
@@ -768,8 +768,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -789,8 +789,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecretCredential the value to set
-         * @return the dsl builder
+         * &#64;param clientSecretCredential the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder clientSecretCredential(com.azure.identity.ClientSecretCredential clientSecretCredential) {
             doSetProperty("clientSecretCredential", clientSecretCredential);
@@ -810,8 +810,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sasCredential the value to set
-         * @return the dsl builder
+         * &#64;param sasCredential the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder sasCredential(com.azure.core.credential.AzureSasCredential sasCredential) {
             doSetProperty("sasCredential", sasCredential);
@@ -828,8 +828,8 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sasSignature the value to set
-         * @return the dsl builder
+         * &#64;param sasSignature the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageDatalakeComponentBuilder sasSignature(java.lang.String sasSignature) {
             doSetProperty("sasSignature", sasSignature);

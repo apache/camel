@@ -80,6 +80,10 @@ public class Transcribe2Component extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its
+     * own URI options replace the values.
+     */
     public void setConfiguration(Transcribe2Configuration configuration) {
         this.configuration = configuration;
     }

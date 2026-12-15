@@ -123,6 +123,11 @@ public class Sjms2Endpoint extends SjmsEndpoint implements AsyncEndpoint {
         return subscriptionId;
     }
 
+    /**
+     * The name of the topic subscription that the consumer creates. A durable or shared subscription needs it: without
+     * a name the consumer subscribes to the topic with a plain non-durable, non-shared consumer. Setting
+     * durableSubscriptionName sets this option too. Not used for a queue.
+     */
     public void setSubscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
     }
@@ -131,6 +136,11 @@ public class Sjms2Endpoint extends SjmsEndpoint implements AsyncEndpoint {
         return durable;
     }
 
+    /**
+     * Whether the consumer creates a durable topic subscription, which the JMS broker keeps while the consumer is
+     * offline. Needs subscriptionId, and an unshared durable subscription also needs clientId. Setting
+     * durableSubscriptionName turns this option on. Not used for a queue.
+     */
     public void setDurable(boolean durable) {
         this.durable = durable;
     }
@@ -139,6 +149,11 @@ public class Sjms2Endpoint extends SjmsEndpoint implements AsyncEndpoint {
         return shared;
     }
 
+    /**
+     * Whether the consumer creates a shared topic subscription, a JMS 2.0 feature: all consumers of the subscription,
+     * also on other connections, share its messages, and each message goes to one of them. Needs subscriptionId;
+     * combine with durable for a shared durable subscription. Not used for a queue.
+     */
     public void setShared(boolean shared) {
         this.shared = shared;
     }

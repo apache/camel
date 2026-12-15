@@ -33,7 +33,6 @@
     <description>For storing and accessing data on Google Cloud Platform</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <camel.surefire.forkTimeout>300</camel.surefire.forkTimeout>
 
         <!-- Floci GCP is not available for these -->

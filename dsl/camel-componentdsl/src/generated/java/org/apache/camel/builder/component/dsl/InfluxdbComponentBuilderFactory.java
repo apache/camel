@@ -39,7 +39,7 @@ public interface InfluxdbComponentBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-influxdb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static InfluxdbComponentBuilder influxdb() {
         return new InfluxdbComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface InfluxdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param influxDB the value to set
-         * @return the dsl builder
+         * &#64;param influxDB the value to set
+         * &#64;return the dsl builder
          */
         default InfluxdbComponentBuilder influxDB(org.influxdb.InfluxDB influxDB) {
             doSetProperty("influxDB", influxDB);
@@ -84,8 +84,8 @@ public interface InfluxdbComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default InfluxdbComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -106,8 +106,8 @@ public interface InfluxdbComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default InfluxdbComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

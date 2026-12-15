@@ -44,23 +44,50 @@ import org.apache.camel.util.json.JsonRecordSupport;
 @DevConsole(name = "semantic-evaluate", displayName = "Semantic Evaluation",
             description = "Evaluate sample input through a semantic definition or expert operation", readOnly = false)
 public class SemanticEvaluateConsole extends AbstractDevConsole {
+    /**
+     * Name of the published evaluation to execute
+     */
     @Metadata(label = "query", description = "Name of the published evaluation to execute", javaType = "java.lang.String")
     public static final String EVALUATION = "evaluation";
+    /**
+     * Sample message body
+     */
     @Metadata(label = "query", description = "Sample message body", javaType = "java.lang.Object")
     public static final String BODY = "body";
+    /**
+     * Sample message headers
+     */
     @Metadata(label = "query", description = "Sample message headers", javaType = "java.util.Map")
     public static final String HEADERS = "headers";
+    /**
+     * Sample exchange variables
+     */
     @Metadata(label = "query", description = "Sample exchange variables", javaType = "java.util.Map")
     public static final String VARIABLES = "variables";
+    /**
+     * Expert reference for direct evaluation
+     */
     @Metadata(label = "query", description = "Expert reference for direct evaluation", javaType = "java.lang.String")
     public static final String EXPERT = "expert";
+    /**
+     * Expert operation for direct evaluation
+     */
     @Metadata(label = "query", description = "Expert operation for direct evaluation", javaType = "java.lang.String")
     public static final String OPERATION = "operation";
+    /**
+     * Already-selected input for direct evaluation
+     */
     @Metadata(label = "query", description = "Already-selected input for direct evaluation", javaType = "java.lang.Object")
     public static final String INPUT = "input";
+    /**
+     * Expert operation parameters
+     */
     @Metadata(label = "query", description = "Expert operation parameters", javaType = "java.util.Map")
     public static final String PARAMETERS = "parameters";
 
+    /**
+     * Maximum evaluation time in milliseconds (1 to 50000, default 50000)
+     */
     @Metadata(label = "query", description = "Maximum evaluation time in milliseconds (1 to 50000, default 50000)",
               javaType = "java.lang.Long")
     public static final String TIMEOUT = "timeout";

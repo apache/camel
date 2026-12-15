@@ -39,7 +39,7 @@ public interface LdifComponentBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-ldif
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LdifComponentBuilder ldif() {
         return new LdifComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface LdifComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default LdifComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface LdifComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default LdifComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
