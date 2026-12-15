@@ -234,6 +234,7 @@ public interface GoogleCalendarStreamEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: https://www.googleapis.com/auth/calendar
          * Group: consumer
          * 
          * @param scopes the value to set
