@@ -260,8 +260,6 @@ public class DockerConfiguration implements Cloneable {
     }
 
     /**
-     * Whether to use logging filter
-     *
      * @deprecated Not used: nothing reads this option when the Docker client is built
      */
     @Deprecated
@@ -280,8 +278,6 @@ public class DockerConfiguration implements Cloneable {
     }
 
     /**
-     * Whether to follow redirect filter
-     *
      * @deprecated Not used: nothing reads this option when the Docker client is built
      */
     @Deprecated
