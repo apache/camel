@@ -290,6 +290,44 @@ public class ExportHelperTest {
     }
 
     @Test
+    void hasVisibleFilesIgnoresNamesThatStartWithADot(@TempDir Path dir) throws Exception {
+        // on Windows these do not have the hidden attribute (CAMEL-28390)
+        Files.writeString(dir.resolve(".camel-run-pid"), "1");
+        Files.createDirectories(dir.resolve(".git"));
+        assertThat(ExportHelper.hasVisibleFiles(dir)).isFalse();
+
+        Files.writeString(dir.resolve("pom.xml"), "");
+        assertThat(ExportHelper.hasVisibleFiles(dir)).isTrue();
+    }
+
+    @Test
+    void cleanExportDirKeepsNamesThatStartWithADot(@TempDir Path dir) throws Exception {
+        Path pid = Files.writeString(dir.resolve(".camel-run-pid"), "1");
+        Path head = Files.writeString(Files.createDirectories(dir.resolve(".git")).resolve("HEAD"), "ref");
+        Path pom = Files.writeString(dir.resolve("pom.xml"), "");
+        Path src = Files.createDirectories(dir.resolve("src"));
+
+        ExportHelper.cleanExportDir(dir.toString());
+        assertThat(pid).hasContent("1");
+        assertThat(head).hasContent("ref");
+        assertThat(pom).doesNotExist();
+        assertThat(src).doesNotExist();
+
+        // unless the hidden files are to be deleted too
+        ExportHelper.cleanExportDir(dir.toString(), false);
+        assertThat(dir).isEmptyDirectory();
+    }
+
+    @Test
+    void dirToFilesIgnoresNamesThatStartWithADot(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve(".DS_Store"), "");
+        Files.writeString(dir.resolve("route.camel.yaml"), "");
+        List<String> files = new ArrayList<>();
+        ExportHelper.dirToFiles(dir.toString(), files);
+        assertThat(files).containsExactly(dir + "/route.camel.yaml");
+    }
+
+    @Test
     void expandWildcardsLeavesNonWildcardEntriesUntouched(@TempDir Path dir) throws Exception {
         Path file = Files.writeString(dir.resolve("route.camel.yaml"), "");
         List<String> files = new ArrayList<>(List.of(file.toString()));
