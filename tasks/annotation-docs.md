@@ -65,6 +65,10 @@ header constants). An option counts as described when one of its annotations has
 - Some modules share their options with other modules, such as `camel-ftp-common`, `camel-kafka-common` or
   `camel-jms` (which `camel-amqp` and others extend). A text change there changes the JSON of those modules as well:
   regenerate them too.
+- A shared module without components of its own, such as `camel-ftp-common`, has no row in the tables. The report of
+  the components that use it lists its options, so fix them together with those components. Turn on the strict mode in
+  the shared module too: its own build writes the Javadoc of its classes, as the build of a component does not write
+  the sources of another module. `camel-kafka-common` is done.
 
 ## Regenerating the files
 
